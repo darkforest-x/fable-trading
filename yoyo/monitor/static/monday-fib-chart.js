@@ -618,7 +618,7 @@
     if(!target?.replay||controller||paused)return;
     const current=target,token=version,c=new AbortController();controller=c;
     const timeout=setTimeout(()=>c.abort(),30000);message('正在读取原始回测 K 线…',{busy:true});
-    const paper=current.paper,trade=current.replay,isPaperBacktest=!paper&&trade?.origin==='paper',breadth=current.replaySource==='breadth-ema20',cloud=!paper&&!isPaperBacktest&&current.track==='live-cloud-v17',tl4h=!paper&&!isPaperBacktest&&(current.track==='live-tl4h-combo'||current.track==='live-tl4h-l3');
+    const paper=current.paper,trade=current.replay,isPaperBacktest=!paper&&trade?.origin==='paper',breadth=current.replaySource==='breadth-ema20',cloud=!paper&&!isPaperBacktest&&current.track==='live-cloud-v17',tl4h=!paper&&!isPaperBacktest&&['live-tl4h-combo','live-tl4h-l3','live-tl4h-b3'].includes(current.track);
     const eventId=current.replayOptions?.event_id||trade.event_id;
     const reqPeriod=tl4h&&!['1H','4H','12H','1D'].includes(current.period)?'1H':current.period;
     const url=breadth?'/api/breadth-replay/candles?'+new URLSearchParams({event_id:eventId,symbol:trade.symbol,period:current.period})

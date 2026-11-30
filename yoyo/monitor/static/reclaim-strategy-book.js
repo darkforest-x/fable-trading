@@ -9,13 +9,13 @@
 (() => {
   'use strict';
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const BREADTH='breadth-ema20',LIVE_BREADTH='live-breadth',CLOUD='live-cloud-v17',TL4H_COMBO='live-tl4h-combo',TL4H_L3='live-tl4h-l3';
-  const isTl4hTrack=t=>t===TL4H_COMBO||t===TL4H_L3;
+  const BREADTH='breadth-ema20',LIVE_BREADTH='live-breadth',CLOUD='live-cloud-v17',TL4H_COMBO='live-tl4h-combo',TL4H_L3='live-tl4h-l3',TL4H_B3='live-tl4h-b3';
+  const isTl4hTrack=t=>t===TL4H_COMBO||t===TL4H_L3||t===TL4H_B3;
   const label=t=>({60:'60m',5:'5m',[BREADTH]:'全市场下轨反弹',[CLOUD]:'云带 v1.7 · 12H 逆向'}[t]||t);
   // Stitch 1e1df06e25b64257b3f0de741e8f8c81: independent pre-touch account.
-  // Stitch b68a20f625754c90bcb269e72f43844c: 4H trendline L3/S1 forward paper accounts.
-  const TITLES={[TL4H_COMBO]:'4H趋势线 · L3多 + S1空 · 等风险1.5%',[TL4H_L3]:'4H趋势线 · 纯多L3 · 等风险1.5%','live-breadth':'全市场宽度信号 · SOL 计资金','live-wick6x3':'插针收盘 · 6份3倍','live-wick6x3mid':'浅穿中点 · 6份3倍','live-wick3x3':'插针收盘 · 3份3倍','live-wick6x3hi':'插针收盘 · 6份3倍 · 高分加仓','live-wick3x3far':'插针收盘 · 3份3倍 · 离1.618≥1.5%','live-allin3':'触价前评分 · 模拟运行',60:'等待回收',5:'快速确认',v3:'分数决定目标',v3add:'逆向分步加仓',spike:'排列过滤插针',v3lock:'回收后锁住利润',allin3:'单仓 · 梭哈3倍',v3add20:'20份动态保证金 · 3倍加仓'};
-  const ROW_SUBTITLES={...TITLES,[TL4H_COMBO]:'L3多+S1空',[TL4H_L3]:'1H云带多','live-breadth':'6日持仓','live-wick6x3':'插针 · 6份3倍','live-wick3x3':'插针 · 3份3倍','live-wick6x3mid':'6份3倍','live-wick6x3hi':'高分×1.5 · 6份3倍','live-wick3x3far':'离1.618≥1.5% · 3份','live-allin3':'触价前评分',[BREADTH]:'SOL 篮子回测',[CLOUD]:'12H 云带回测'};
+  // Stitch b68a20f625754c90bcb269e72f43844c: 4H trendline L3/S1/B3 forward paper accounts.
+  const TITLES={[TL4H_COMBO]:'4H趋势线 · L3多 + S1空 · 等风险1.5%',[TL4H_L3]:'4H趋势线 · 纯多L3 · 等风险1.5%',[TL4H_B3]:'4H趋势线 · 三步共振B3 · 等风险1.2%','live-breadth':'全市场宽度信号 · SOL 计资金','live-wick6x3':'插针收盘 · 6份3倍','live-wick6x3mid':'浅穿中点 · 6份3倍','live-wick3x3':'插针收盘 · 3份3倍','live-wick6x3hi':'插针收盘 · 6份3倍 · 高分加仓','live-wick3x3far':'插针收盘 · 3份3倍 · 离1.618≥1.5%','live-allin3':'触价前评分 · 模拟运行',60:'等待回收',5:'快速确认',v3:'分数决定目标',v3add:'逆向分步加仓',spike:'排列过滤插针',v3lock:'回收后锁住利润',allin3:'单仓 · 梭哈3倍',v3add20:'20份动态保证金 · 3倍加仓'};
+  const ROW_SUBTITLES={...TITLES,[TL4H_COMBO]:'L3多+S1空',[TL4H_L3]:'1H云带多',[TL4H_B3]:'报警72h+绿云多','live-breadth':'6日持仓','live-wick6x3':'插针 · 6份3倍','live-wick3x3':'插针 · 3份3倍','live-wick6x3mid':'6份3倍','live-wick6x3hi':'高分×1.5 · 6份3倍','live-wick3x3far':'离1.618≥1.5% · 3份','live-allin3':'触价前评分',[BREADTH]:'SOL 篮子回测',[CLOUD]:'12H 云带回测'};
   const rowSubtitle=t=>ROW_SUBTITLES[t]||'';
   // Existing account picker and book, Stitch 1caa5938d14240e6b8e95e0436d44c5e.
   const BOOK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v15c3-1 6-1 10 2 4-3 7-3 10-2V4c-2-1-6-2-10 1Zm0 0v16"/></svg>';
@@ -37,6 +37,9 @@
   }
   function flowHTML(track){
     if(isTl4hTrack(track)){
+      if(track===TL4H_B3){
+        return '<ol class="rs-flow"><li><b>等急跌洗盘报警</b><span>只读监听全市场下轨 1.618 急跌全局报警（5m ≥ 25 币），开启 72 小时右侧观察窗。</span></li><li><b>等 BTC 4H 绿云 + 1H 突破</b><span>要求 BTC 4H EMA20 &gt; 50 确认企稳，个币（排除稳定币与 BTC，24h 量 ≥ 500 万 U）1H 收盘上破 V1.9 4H 压力线（止损宽幅 1%–25%），同小时按成交额优先录取。</span></li><li><b>等风险 + 限流定仓</b><span>单笔风险锁定为净值 1.2%，滚动 24h 限开 2 笔，最多并发 6 槽，单槽上限 0.75x、3x 杠杆。</span></li><li><b>纪律退出</b><span>触发前低止损、1H 云带翻红或满 240h（10 天）市价退出。</span></li></ol>';
+      }
       const isCombo=track===TL4H_COMBO;
       return `<ol class="rs-flow"><li><b>锚定 4H 压力线</b><span>复用 SPIKE V1.9 4H 主下降压力线引擎（贴合度优先、至少 3 触点、无穿线），仅纳入 OKX 24h 成交额 ≥ 500 万 U 的永续合约（排除 BTC）。</span></li><li><b>确认入场</b><span>L3 做多：1H 收盘首次上破压力线且本币 1H EMA20 &gt; 50、BTC 4H EMA20 &gt; 50，收盘市价开多；止损取前 11 根 1H 低点（夹在 0.4%–6.5%）。${isCombo?'S1 做空：连续 2 根 4H 上破后 30 根内冲高 ≤ 6.5% 且 4H 收盘收回线下方开空，止损取高点与收盘+0.5 ATR 较大值（0.4%–6.5%）。':'本账户专注纯多底座，不做空 S1。'}</span></li><li><b>等风险分配仓位</b><span>单笔止损风险严格锁定为已实现权益的 1.5%，同时单槽名义上限 0.75x 权益、3x 杠杆，最多并发 6 槽，同币不重开。</span></li><li><b>纪律退出</b><span>L3 触发前低止损、1H 云带死叉翻红或满 240h（10 天）市价退出；${isCombo?'S1 触发高点止损、5R 限价止盈或满 336h（14 天）平仓。':'保留 240h 鱼尾止盈保护，单笔亏损按保证金封顶。'}</span></li></ol>`;
     }
@@ -68,7 +71,7 @@
   }
   const DRAG_GRIP='<svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1"/><circle cx="7" cy="3" r="1"/><circle cx="3" cy="7" r="1"/><circle cx="7" cy="7" r="1"/><circle cx="3" cy="11" r="1"/><circle cx="7" cy="11" r="1"/></svg>';
   function rowMetaHTML(t){
-    const tag=t===TL4H_COMBO?'<em class="rs-account-tag">多空·等风险1.5%</em>':t===TL4H_L3?'<em class="rs-account-tag">纯多·等风险1.5%</em>':t===LIVE_BREADTH?'<em class="rs-account-tag">宽度·SOL</em>':t==='live-wick6x3mid'?'<em class="rs-account-tag">浅穿中点</em>':'';
+    const tag=t===TL4H_COMBO?'<em class="rs-account-tag">多空·等风险1.5%</em>':t===TL4H_L3?'<em class="rs-account-tag">纯多·等风险1.5%</em>':t===TL4H_B3?'<em class="rs-account-tag">三步共振·1.2%</em>':t===LIVE_BREADTH?'<em class="rs-account-tag">宽度·SOL</em>':t==='live-wick6x3mid'?'<em class="rs-account-tag">浅穿中点</em>':'';
     const sub=rowSubtitle(t);
     return (tag||sub)?`<span class="rs-row-sub">${tag}${sub?`<small>${esc(sub)}</small>`:''}</span>`:'';
   }
@@ -159,7 +162,7 @@
   const utcTime=ms=>new Date(ms).toISOString().slice(0,16).replace('T',' ');
   function dayTradeHTML(r){
     const score=r.entry_rules?.score,view=pnlView(r.pnl),side=r.side===1?'做多':'做空',tlKind=r.entry_rules?.kind;
-    const ruleLabel=r.kind==='cloud-v17'?'12H 云带收盘':tlKind==='tl4h_l3'?'L3 1H突破':tlKind==='tl4h_s1'?'S1 4H收回':r.eventId?'下轨反弹':Number.isFinite(score)?'评分 '+score.toFixed(4):'评分未留存';
+    const ruleLabel=r.kind==='cloud-v17'?'12H 云带收盘':tlKind==='tl4h_b3'?'B3 三步共振':tlKind==='tl4h_l3'?'L3 1H突破':tlKind==='tl4h_s1'?'S1 4H收回':r.eventId?'下轨反弹':Number.isFinite(score)?'评分 '+score.toFixed(4):'评分未留存';
     return `<button type="button" class="rs-day-trade" data-day-trade="${r.id}" aria-label="查看 ${esc(r.symbol.replace(/USDT$/,''))} ${side} ${utcTime(r.entry_ms)} 历史K线"><span class="rs-day-trade-head"><span><b>${esc(r.symbol.replace(/USDT$/,''))}</b><em class="${r.side===1?'rp-positive':'rp-negative'}">${side}</em></span><strong class="${view.tone}">${view.text}<small> USDT</small></strong></span><span class="rs-day-trade-times"><span>开 ${utcTime(r.entry_ms)}</span><span>平 ${utcTime(r.exit_ms)}</span></span><span class="rs-day-trade-foot"><span>${ruleLabel} · 单笔 ${signed(r.return_pct)}%</span><span>查看K线 ↗</span></span></button>`;
   }
   function dayTradesHTML(s){

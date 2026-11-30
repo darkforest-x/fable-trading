@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "inverse-surface": "#213145", "secondary-fixed": "#94f4d9", "surface-container-low": "#eff4ff", "on-surface-variant": "#414753", "on-tertiary": "#ffffff", "on-primary-container": "#fcfbff", "error": "#ba1a1a", "inverse-primary": "#abc7ff", "on-secondary": "#ffffff", "surface-tint": "#005cbb", "on-error": "#ffffff", "on-tertiary-fixed": "#40000d", "on-tertiary-container": "#fffaf9", "outline": "#717785", "surface-variant": "#d3e4fe", "primary-fixed": "#d7e2ff", "on-secondary-fixed": "#002019", "on-primary": "#ffffff", "secondary": "#006b58", "primary-container": "#0071e3", "surface-bright": "#f8f9ff", "tertiary-container": "#db2b4e", "tertiary-fixed": "#ffdadb", "on-secondary-container": "#00705c", "surface-dim": "#cbdbf5", "primary-fixed-dim": "#abc7ff", "surface": "#f8f9ff", "surface-container-lowest": "#ffffff", "secondary-container": "#92f2d7", "on-surface": "#0b1c30", "on-primary-fixed-variant": "#00458f", "outline-variant": "#c1c6d6", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#92002a", "inverse-on-surface": "#eaf1ff", "on-secondary-fixed-variant": "#005142", "on-error-container": "#93000a", "secondary-fixed-dim": "#78d8be", "primary": "#0059b5", "surface-container": "#e5eeff", "surface-container-highest": "#d3e4fe", "surface-container-high": "#dce9ff", "background": "#f8f9ff", "on-primary-fixed": "#001b3f", "tertiary-fixed-dim": "#ffb2b7", "on-background": "#0b1c30", "tertiary": "#b70438" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xs": "0.25rem", "gutter": "0.75rem", "space-xl": "1.5rem", "margin-desktop": "2.5rem", "margin": "1rem", "margin-tablet": "1.5rem", "space-lg": "1rem", "space-sm": "0.5rem", "space-md": "0.75rem", "gutter-desktop": "1.5rem", "gutter-tablet": "1rem" }, "fontFamily": { "label-numeric-md": ["JetBrains Mono"], "body-lg": ["Inter"], "label-caps": ["Inter"], "label-numeric-sm": ["JetBrains Mono"], "display": ["Inter"], "headline-sm": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "label-numeric-lg": ["JetBrains Mono"], "headline-lg": ["Inter"], "headline-md": ["Inter"], "headline-lg-mobile": ["Inter"] }, "fontSize": { "label-numeric-md": ["14px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "500" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "400" }], "label-caps": ["10px", { "lineHeight": "12px", "letterSpacing": "0.08em", "fontWeight": "600" }], "label-numeric-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }], "display": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.025em", "fontWeight": "600" }], "headline-sm": ["17px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.005em", "fontWeight": "400" }], "label-numeric-lg": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 h-16 z-50 bg-surface/75 backdrop-blur-2xl shadow-[0_1px_12px_rgba(11,28,48,0.04)]"><div class="h-16 w-full px-margin-desktop flex items-center justify-between gap-space-lg"><div class="flex items-center gap-space-xl"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.4)]"><span class="material-symbols-outlined text-on-primary-container text-[20px]">ssid_chart</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface leading-tight tracking-tight">SPIKE</span><span class="font-label-caps text-label-caps text-outline tracking-wider uppercase">Quant Lab</span></div></div><div class="hidden lg:flex items-center gap-space-sm"><div class="flex items-center gap-space-xs bg-surface-container-low/80 backdrop-blur-md px-space-md py-1.5 rounded-full shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.9)]"><span class="font-label-caps text-label-caps text-outline">SYMBOL</span><span class="font-label-numeric-md text-label-numeric-md text-on-surface font-semibold">BTC-PERP</span><span class="material-symbols-outlined text-outline text-[16px]">unfold_more</span></div><div class="flex items-center gap-space-xs bg-surface-container-low/80 backdrop-blur-md px-space-md py-1.5 rounded-full shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.9)]"><span class="font-label-caps text-label-caps text-outline">STRAT</span><span class="font-body-md text-body-md text-on-surface font-medium">Vol-Arb Alpha V4</span><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div><div class="flex items-center gap-space-xs bg-secondary-container/40 px-space-md py-1 rounded-full"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-label-caps text-label-caps text-on-secondary-container uppercase tracking-wide">Paper Live</span></div></div></div><nav class="hidden md:flex items-center gap-space-xs bg-surface-container-low/60 p-1 rounded-xl backdrop-blur-md" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-[0_2px_8px_rgba(0,113,227,0.25)]"><a class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="overview" href="#">Overview</a><a class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="research-ide" href="#">Research IDE</a><a class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="backtesting" href="#">Backtesting</a><a aria-current="page" class="px-space-md py-1.5 rounded-lg transition-all bg-primary-container text-on-primary-container font-semibold shadow-[0_2px_8px_rgba(0,113,227,0.25)]" data-path="paper-execution" href="#">Paper Execution</a><a class="px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-body-md text-body-md" data-path="risk-portfolio" href="#">Risk &amp; Portfolio</a></nav><div class="flex items-center gap-space-md"><div class="hidden sm:flex items-center gap-space-xs bg-surface-container-lowest/80 px-space-md py-1.5 rounded-full shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.95)]"><span class="font-label-caps text-label-caps text-outline">LATENCY</span><span class="font-label-numeric-sm text-label-numeric-sm text-secondary font-medium">1.4ms</span></div><button class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span></button><button class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">tune</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-64 bg-surface-container-lowest/70 backdrop-blur-2xl z-40 flex flex-col justify-between p-space-md shadow-[1px_0_12px_rgba(11,28,48,0.03)]"><div class="flex flex-col gap-space-lg"><div class="px-space-sm pt-space-xs"><div class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Navigation Engine</div></div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-[0_2px_8px_rgba(0,113,227,0.2)]"><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="overview" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-body-md text-body-md">Workspace Core</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="research-ide" href="#"><span class="material-symbols-outlined text-[20px]">terminal</span><span class="font-body-md text-body-md">Research IDE</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="backtesting" href="#"><span class="material-symbols-outlined text-[20px]">query_stats</span><span class="font-body-md text-body-md">Alpha Backtests</span></a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-2.5 rounded-xl transition-all bg-primary-container text-on-primary-container font-semibold shadow-[0_2px_8px_rgba(0,113,227,0.2)]" data-path="paper-execution" href="#"><span class="material-symbols-outlined text-[20px]">bolt</span><span class="font-body-md text-body-md">Paper Execution</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="risk-portfolio" href="#"><span class="material-symbols-outlined text-[20px]">shield</span><span class="font-body-md text-body-md">Risk Guard</span></a><a class="flex items-center gap-space-md px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="quant-models" href="#"><span class="material-symbols-outlined text-[20px]">model_training</span><span class="font-body-md text-body-md">Factor Models</span></a></nav></div><div class="flex flex-col gap-space-sm p-space-sm bg-surface-container-low/60 rounded-xl backdrop-blur-md"><div class="flex items-center justify-between"><span class="font-label-caps text-label-caps text-outline uppercase">Paper Balance</span><span class="font-label-numeric-sm text-label-numeric-sm text-secondary font-semibold">+$48,290</span></div><div class="font-label-numeric-lg text-label-numeric-lg text-on-surface">$1,248,320.00</div><div class="w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden"><div class="bg-primary-container h-full w-[64%]"></div></div><div class="flex justify-between font-label-caps text-label-caps text-on-surface-variant"><span>MARGIN UTIL</span><span>64.2%</span></div></div></aside><div class="pl-64"><main class="relative w-full pt-16 bg-background px-margin-desktop"><div class="flex flex-col w-full pb-12">
+<!-- Top Bar: Apple Clear Liquid Glass HUD Bar -->
+<div class="w-full mb-space-lg">
+<div class="w-full bg-surface-container-lowest/85 backdrop-blur-2xl rounded-2xl p-space-md shadow-[0_8px_32px_-4px_rgba(15,23,42,0.06),0_1px_1px_0_rgba(255,255,255,0.9)_inset] flex flex-wrap items-center justify-between gap-space-md">
+<!-- Left side badges -->
+<div class="flex items-center gap-space-md flex-wrap">
+<div class="flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.4)]">
+<span class="material-symbols-outlined text-[16px]">polyline</span>
+<span class="font-label-numeric-sm text-label-numeric-sm tracking-wide font-semibold">SPIKE 1.618</span>
+</div>
+<div class="h-4 w-px bg-outline-variant/60 hidden sm:block"></div>
+<!-- Indices Ticker Pill Group -->
+<div class="hidden xl:flex items-center gap-space-xs bg-surface-container-low/70 px-space-md py-1 rounded-full backdrop-blur-md">
+<div class="flex items-center gap-1">
+<span class="font-label-caps text-label-caps text-outline">BTC</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-secondary font-semibold">+1.84%</span>
+</div>
+<span class="text-outline-variant text-[10px]">•</span>
+<div class="flex items-center gap-1">
+<span class="font-label-caps text-label-caps text-outline">ETH</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-secondary font-semibold">+2.15%</span>
+</div>
+<span class="text-outline-variant text-[10px]">•</span>
+<div class="flex items-center gap-1">
+<span class="font-label-caps text-label-caps text-outline">SOL</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-secondary font-semibold">+2.41%</span>
+</div>
+<span class="text-outline-variant text-[10px]">•</span>
+<div class="flex items-center gap-1">
+<span class="font-label-caps text-label-caps text-outline">XAU</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-tertiary font-semibold">-0.12%</span>
+</div>
+</div>
+<!-- Strategy Selector Pill -->
+<button class="flex items-center gap-space-xs bg-primary-fixed/60 hover:bg-primary-fixed text-on-primary-fixed px-space-md py-1.5 rounded-full transition-all group" id="strategyToggleBtn">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-numeric-sm text-label-numeric-sm font-semibold tracking-tight">live-tl4h-combo</span>
+<span class="material-symbols-outlined text-[16px] text-on-primary-fixed group-hover:rotate-180 transition-transform">keyboard_arrow_down</span>
+</button>
+</div>
+<!-- Right side telemetry & quick actions -->
+<div class="flex items-center gap-space-md ml-auto">
+<div class="flex items-center gap-space-sm bg-surface-container-low/60 px-space-md py-1 rounded-xl">
+<span class="font-body-sm text-body-sm text-on-surface-variant">已实现净值</span>
+<span class="font-label-numeric-md text-label-numeric-md text-on-surface font-semibold">1,000.00 USDT</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-outline px-1.5 py-0.5 rounded bg-surface-container-lowest">+0.00</span>
+</div>
+<a class="hidden md:flex items-center gap-1 px-space-md py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-primary font-body-sm text-body-sm font-medium transition-colors" href="#">
+<span>统计分析</span>
+<span class="material-symbols-outlined text-[15px]">north_east</span>
+</a>
+<button class="w-8 h-8 rounded-full bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">light_mode</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Main Grid Workspace -->
+<div class="grid grid-cols-12 gap-gutter-desktop items-start">
+<!-- 1. Left Floating Strategy Selector Drawer / Popover (Span 3 on desktop) -->
+<div class="col-span-12 lg:col-span-3 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest/80 backdrop-blur-2xl rounded-2xl p-space-md shadow-[0_8px_32px_-4px_rgba(15,23,42,0.05),0_1px_1px_0_rgba(255,255,255,0.9)_inset] flex flex-col gap-space-md">
+<!-- Section Header -->
+<div class="flex items-center justify-between px-space-xs pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-primary">bookmark</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">常用策略</span>
+<span class="font-label-numeric-sm text-label-numeric-sm px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">8</span>
+</div>
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Drag to Rank</span>
+</div>
+<!-- Strategy List -->
+<div class="flex flex-col gap-space-xs" id="strategyList">
+<!-- Strategy 1: Active Combo -->
+<div class="group relative rounded-xl p-space-sm bg-primary-container text-on-primary-container shadow-[0_4px_16px_rgba(0,113,227,0.25)] transition-all cursor-pointer">
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[16px] text-on-primary-container/70 cursor-grab opacity-80 group-hover:opacity-100">drag_indicator</span>
+<span class="font-label-numeric-md text-label-numeric-md font-semibold truncate">live-tl4h-combo</span>
+</div>
+<span class="font-label-caps text-label-caps bg-on-primary-container/15 text-on-primary-container px-2 py-0.5 rounded-full shrink-0">多空·等风险1.5%</span>
+</div>
+<div class="flex items-center justify-between text-on-primary-container/85 pl-6 pr-1">
+<span class="font-body-sm text-body-sm truncate">4H趋势线 · L3多+S1空</span>
+<div class="flex items-center gap-2">
+<span class="font-label-numeric-sm text-label-numeric-sm font-semibold">0.00 U</span>
+<span class="material-symbols-outlined text-[16px] hover:text-white" title="小册">menu_book</span>
+<span class="material-symbols-outlined text-[16px] hover:text-white" title="图表">trending_up</span>
+</div>
+</div>
+</div>
+<!-- Strategy 2: L3 Long -->
+<div class="group relative rounded-xl p-space-sm bg-surface-container-low/60 hover:bg-surface-container text-on-surface transition-all cursor-pointer">
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[16px] text-outline cursor-grab opacity-50 group-hover:opacity-100">drag_indicator</span>
+<span class="font-label-numeric-md text-label-numeric-md font-semibold truncate">live-tl4h-l3</span>
+</div>
+<span class="font-label-caps text-label-caps bg-secondary-container/50 text-on-secondary-container px-2 py-0.5 rounded-full shrink-0">纯多·等风险1.5%</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant pl-6 pr-1">
+<span class="font-body-sm text-body-sm truncate">4H趋势线 · 1H云带多</span>
+<div class="flex items-center gap-2">
+<span class="font-label-numeric-sm text-label-numeric-sm font-semibold text-on-surface">0.00 U</span>
+<span class="material-symbols-outlined text-[16px] text-outline hover:text-primary" title="小册">menu_book</span>
+<span class="material-symbols-outlined text-[16px] text-outline hover:text-primary" title="图表">trending_up</span>
+</div>
+</div>
+</div>
+<!-- Strategy 3: Dynamic Allin -->
+<div class="group relative rounded-xl p-space-sm bg-surface-container-low/60 hover:bg-surface-container text-on-surface transition-all cursor-pointer">
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[16px] text-outline cursor-grab opacity-50 group-hover:opacity-100">drag_indicator</span>
+<span class="font-label-numeric-md text-label-numeric-md font-semibold truncate">live-allin3</span>
+</div>
+<span class="font-label-caps text-label-caps bg-surface-container text-on-surface-variant px-2 py-0.5 rounded-full shrink-0">激进·动态仓位</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant pl-6 pr-1">
+<span class="font-body-sm text-body-sm truncate">三阶马丁弹性回填</span>
+<div class="flex items-center gap-2">
+<span class="font-label-numeric-sm text-label-numeric-sm font-semibold text-on-surface">0.00 U</span>
+<span class="material-symbols-outlined text-[16px] text-outline hover:text-primary">menu_book</span>
+<span class="material-symbols-outlined text-[16px] text-outline hover:text-primary">trending_up</span>
+</div>
+</div>
+</div>
+<!-- Strategy 4: Wick 6x3 -->
+<div class="group relative rounded-xl p-space-sm bg-surface-container-low/60 hover:bg-surface-container text-on-surface transition-all cursor-pointer">
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[16px] text-outline cursor-grab opacity-50 group-hover:opacity-100">drag_indicator</span>
+<span class="font-label-numeric-md text-label-numeric-md font-semibold truncate">live-wick6x3</span>
+</div>
+<span class="font-label-caps text-label-caps bg-tertiary-fixed/60 text-on-tertiary-fixed-variant px-2 py-0.5 rounded-full shrink-0">插针收盘·6份3倍</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant pl-6 pr-1">
+<span class="font-body-sm text-body-sm truncate">长下影针尖右侧反包</span>
+<div class="flex items-center gap-2">
+<span class="font-label-numeric-sm text-label-numeric-sm font-semibold text-on-surface">0.00 U</span>
+<span class="material-symbols-outlined text-[16px] text-outline hover:text-primary">menu_book</span>
+<span class="material-symbols-outlined text-[16px] text-outline hover:text-primary">trending_up</span>
+</div>
+</div>
+</div>
+<!-- Strategy 5: Wick Mid -->
+<div class="group relative rounded-xl p-space-sm bg-surface-container-low/60 hover:bg-surface-container text-on-surface transition-all cursor-pointer">
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[16px] text-outline cursor-grab opacity-50 group-hover:opacity-100">drag_indicator</span>
+<span class="font-label-numeric-md text-label-numeric-md font-semibold truncate">live-wick6x3mid</span>
+</div>
+<span class="font-label-caps text-label-caps bg-surface-container text-on-surface-variant px-2 py-0.5 rounded-full shrink-0">浅穿中点</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant pl-6 pr-1">
+<span class="font-body-sm text-body-sm truncate">50%影线中枢回踩</span>
+<div class="flex items-center gap-2">
+<span class="font-label-numeric-sm text-label-numeric-sm font-semibold text-on-surface">0.00 U</span>
+<span class="material-symbols-outlined text-[16px] text-outline hover:text-primary">menu_book</span>
+<span class="material-symbols-outlined text-[16px] text-outline hover:text-primary">trending_up</span>
+</div>
+</div>
+</div>
+<!-- Strategy 6: Breadth -->
+<div class="group relative rounded-xl p-space-sm bg-surface-container-low/60 hover:bg-surface-container text-on-surface transition-all cursor-pointer">
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-[16px] text-outline cursor-grab opacity-50 group-hover:opacity-100">drag_indicator</span>
+<span class="font-label-numeric-md text-label-numeric-md font-semibold truncate">live-breadth</span>
+</div>
+<span class="font-label-caps text-label-caps bg-primary-fixed/50 text-on-primary-fixed px-2 py-0.5 rounded-full shrink-0">宽度·SOL计资金</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant pl-6 pr-1">
+<span class="font-body-sm text-body-sm truncate">全市场腾落线广度</span>
+<div class="flex items-center gap-2">
+<span class="font-label-numeric-sm text-label-numeric-sm font-semibold text-on-surface">0.00 U</span>
+<span class="material-symbols-outlined text-[16px] text-outline hover:text-primary">menu_book</span>
+<span class="material-symbols-outlined text-[16px] text-outline hover:text-primary">trending_up</span>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-space-xs">
+<button class="w-full py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-body-sm font-body-sm font-medium flex items-center justify-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[16px]">add_circle</span>
+<span>导入/配置新前向策略</span>
+</button>
+</div>
+</div>
+<!-- Quick Strategy Metrics Mini-Card -->
+<div class="bg-surface-container-lowest/70 backdrop-blur-xl rounded-2xl p-space-md shadow-[0_4px_24px_rgba(15,23,42,0.04)] flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Active State</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-secondary font-semibold">100% HEALTHY</span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="font-headline-md text-headline-md text-on-surface">前向回放模拟</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-on-surface-variant">4H Tick Sync</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">全自动定界阻力突破，1H 实体 K 线收盘共振，严格限制 1.5% 账户损失上限。</p>
+</div>
+</div>
+<!-- 2. Central Area: Candlestick Chart Workspace (Span 5 on desktop) -->
+<div class="col-span-12 lg:col-span-5 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest/90 backdrop-blur-2xl rounded-2xl p-space-md shadow-[0_8px_32px_-4px_rgba(15,23,42,0.06),0_1px_1px_0_rgba(255,255,255,0.95)_inset] flex flex-col">
+<!-- Chart Header Controls -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-headline-md text-on-surface">SAMPLE-USDT-SWAP</span>
+<span class="font-label-numeric-sm text-label-numeric-sm px-2 py-0.5 rounded bg-surface-container text-primary font-semibold">1H</span>
+</div>
+<div class="flex items-center gap-space-sm mt-0.5">
+<span class="font-label-numeric-lg text-label-numeric-lg text-secondary font-bold">1.2400</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-secondary bg-secondary-container/40 px-1.5 py-0.5 rounded-full font-semibold">+24.00%</span>
+<span class="font-body-sm text-body-sm text-outline">前向回放标本 #819</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 bg-surface-container-low p-1 rounded-xl">
+<button class="px-2.5 py-1 rounded-lg text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface">5m</button>
+<button class="px-2.5 py-1 rounded-lg text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface">15m</button>
+<button class="px-2.5 py-1 rounded-lg text-body-sm font-body-sm bg-primary-container text-on-primary-container font-semibold shadow-sm">1H</button>
+<button class="px-2.5 py-1 rounded-lg text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface">4H</button>
+<button class="px-2.5 py-1 rounded-lg text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface">1D</button>
+</div>
+</div>
+<!-- Chart Canvas / Precision SVG Plotter -->
+<div class="relative w-full h-[440px] rounded-xl bg-surface-container-low/40 overflow-hidden flex items-center justify-center">
+<!-- Background Subtle Grid -->
+<div class="absolute inset-0 grid grid-cols-6 grid-rows-6 opacity-30 pointer-events-none">
+<div class="bg-surface-container-high/40"></div>
+<div></div>
+<div class="bg-surface-container-high/40"></div>
+<div></div>
+<div class="bg-surface-container-high/40"></div>
+<div></div>
+<div></div>
+<div class="bg-surface-container-high/40"></div>
+<div></div>
+<div class="bg-surface-container-high/40"></div>
+<div></div>
+<div class="bg-surface-container-high/40"></div>
+</div>
+<!-- Professional Interactive Candlestick SVG -->
+<svg class="w-full h-full relative z-10" preserveaspectratio="none" viewbox="0 0 600 400">
+<defs>
+<!-- EMA Bullish Ribbon Gradient -->
+<lineargradient id="bullCloudGrad" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#f43f5e" stop-opacity="0.12"></stop>
+<stop offset="35%" stop-color="#f43f5e" stop-opacity="0.05"></stop>
+<stop offset="48%" stop-color="#10b981" stop-opacity="0.08"></stop>
+<stop offset="100%" stop-color="#10b981" stop-opacity="0.28"></stop>
+</lineargradient>
+</defs>
+<!-- 1H EMA Cloud Dynamic Ribbon -->
+<path d="M 20,290 C 80,310 140,290 200,280 C 270,265 310,240 370,195 C 440,145 520,110 580,75 L 580,95 C 520,130 440,170 370,215 C 310,255 270,278 200,292 C 140,302 80,320 20,305 Z" fill="url(#bullCloudGrad)"></path>
+<path d="M 20,290 C 80,310 140,290 200,280 C 270,265 310,240 370,195 C 440,145 520,110 580,75" fill="none" stroke="#10b981" stroke-opacity="0.75" stroke-width="1.5"></path>
+<path d="M 20,305 C 80,320 140,302 200,292 C 270,278 310,255 370,215 C 440,170 520,130 580,95" fill="none" stroke="#0071e3" stroke-dasharray="3,3" stroke-opacity="0.65" stroke-width="1.2"></path>
+<!-- 4H Downward Trendline (Slate / Charcoal) -->
+<!-- Drawn precisely from lower highs: Point A (40, 95) -> Point B (290, 225) -> Extension to (360, 260) -->
+<line stroke="#334155" stroke-linecap="round" stroke-width="2.5" x1="30" x2="410" y1="90" y2="280"></line>
+<circle cx="45" cy="98" fill="#334155" r="4"></circle>
+<circle cx="210" cy="180" fill="#334155" r="4"></circle>
+<circle cx="295" cy="222" fill="#334155" r="4"></circle>
+<!-- Candlesticks (Synthetic sample replay sequence) -->
+<!-- Group 1: Bear descent -->
+<g stroke="#ba1a1a" stroke-width="1.5">
+<line x1="45" x2="45" y1="85" y2="135"></line>
+<rect fill="#ffdad6" height="28" width="10" x="40" y="98"></rect>
+<line x1="75" x2="75" y1="110" y2="165"></line>
+<rect fill="#ffdad6" height="35" width="10" x="70" y="120"></rect>
+<line x1="105" x2="105" y1="140" y2="190"></line>
+<rect fill="#ffdad6" height="30" width="10" x="100" y="150"></rect>
+</g>
+<!-- Group 2: Consolidating base -->
+<g stroke="#006b58" stroke-width="1.5">
+<line x1="135" x2="135" y1="165" y2="210"></line>
+<rect fill="#92f2d7" height="25" width="10" x="130" y="172"></rect>
+</g>
+<g stroke="#ba1a1a" stroke-width="1.5">
+<line x1="165" x2="165" y1="180" y2="235"></line>
+<rect fill="#ffdad6" height="30" width="10" x="160" y="190"></rect>
+</g>
+<g stroke="#006b58" stroke-width="1.5">
+<line x1="195" x2="195" y1="190" y2="245"></line>
+<rect fill="#92f2d7" height="32" width="10" x="190" y="200"></rect>
+</g>
+<!-- Group 3: Fake rejection under trendline -->
+<g stroke="#ba1a1a" stroke-width="1.5">
+<line x1="225" x2="225" y1="205" y2="270"></line>
+<rect fill="#ffdad6" height="38" width="10" x="220" y="218"></rect>
+<line x1="255" x2="255" y1="230" y2="285"></line>
+<rect fill="#ffdad6" height="35" width="10" x="250" y="240"></rect>
+</g>
+<!-- Group 4: Piercing Candle & Breakout (Entry Point at x=310, y=250 -> scaled to 1.0000) -->
+<g stroke="#006b58" stroke-width="2">
+<line x1="285" x2="285" y1="235" y2="280"></line>
+<rect fill="#92f2d7" height="30" width="10" x="280" y="242"></rect>
+<!-- THE 1H BREAKOUT CANDLE penetrating the 4H trendline -->
+<line x1="315" x2="315" y1="210" y2="265"></line>
+<rect fill="#006b58" height="42" width="10" x="310" y="215"></rect>
+<!-- Expansion Candles -->
+<line x1="345" x2="345" y1="180" y2="235"></line>
+<rect fill="#006b58" height="40" width="10" x="340" y="185"></rect>
+<line x1="375" x2="375" y1="150" y2="205"></line>
+<rect fill="#006b58" height="38" width="10" x="370" y="155"></rect>
+<line x1="405" x2="405" y1="130" y2="185"></line>
+<rect fill="#006b58" height="36" width="10" x="400" y="135"></rect>
+<line x1="435" x2="435" y1="110" y2="165"></line>
+<rect fill="#006b58" height="35" width="10" x="430" y="115"></rect>
+<line x1="465" x2="465" y1="90" y2="145"></line>
+<rect fill="#006b58" height="34" width="10" x="460" y="98"></rect>
+<line x1="495" x2="495" y1="75" y2="125"></line>
+<rect fill="#006b58" height="32" width="10" x="490" y="80"></rect>
+<!-- Peak Candle at 1.2400 (Exit Point) -->
+<line x1="525" x2="525" y1="55" y2="105"></line>
+<rect fill="#006b58" height="30" width="10" x="520" y="60"></rect>
+</g>
+<!-- Annotation Lines & Tags (Cleanly aligned without overlap) -->
+<!-- 1. Entry Line (Green 1.0000 -> Y=240) -->
+<line stroke="#006b58" stroke-dasharray="4,4" stroke-width="1.5" x1="290" x2="590" y1="240" y2="240"></line>
+<!-- 2. Stop Loss Line (Red 0.9650 -> Y=270) -->
+<line stroke="#ba1a1a" stroke-dasharray="3,3" stroke-width="1.5" x1="290" x2="590" y1="270" y2="270"></line>
+<!-- 3. Take Profit Line (Blue 1.2400 -> Y=60) -->
+<line stroke="#0071e3" stroke-dasharray="4,4" stroke-width="1.5" x1="330" x2="590" y1="60" y2="60"></line>
+</svg>
+<!-- Trendline Floating Overlay Label -->
+<div class="absolute top-16 left-12 bg-inverse-surface/85 text-inverse-on-surface px-2.5 py-1 rounded-md text-[11px] font-label-numeric-sm shadow-md pointer-events-none flex items-center gap-1.5 backdrop-blur-md">
+<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+<span>4H 下降趋势线 (A → B) · 定界阻力</span>
+</div>
+<!-- Trade Annotation Overlays (Strict non-overlapping absolute positioning) -->
+<!-- ① Entry Marker Pill -->
+<div class="absolute top-[226px] right-4 bg-secondary text-on-secondary px-2.5 py-1 rounded-full text-label-numeric-sm font-label-numeric-sm font-semibold shadow-md flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed animate-ping"></span>
+<span>① 开多 (1.0000)</span>
+</div>
+<!-- Stop Loss Marker Pill -->
+<div class="absolute top-[256px] right-4 bg-error text-on-error px-2 py-0.5 rounded-md text-label-numeric-sm font-label-numeric-sm shadow-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">security</span>
+<span>止损 (0.9650, -3.5%)</span>
+</div>
+<!-- ② Exit / TP Marker Pill -->
+<div class="absolute top-[48px] right-4 bg-primary-container text-on-primary-container px-2.5 py-1 rounded-full text-label-numeric-sm font-label-numeric-sm font-bold shadow-lg flex items-center gap-1.5 border-t border-white/40">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>② 平仓 (1.2400, +24.0%, +6.85 R)</span>
+</div>
+<!-- EMA Cloud Ribbon Floating Marker -->
+<div class="absolute bottom-6 left-6 bg-surface-container-lowest/90 text-on-surface px-2.5 py-1 rounded-lg text-label-caps font-label-caps uppercase tracking-wider shadow-sm flex items-center gap-2">
+<div class="w-2 h-2 rounded bg-secondary"></div>
+<span>1H EMA 20/50 顺向绿云带翻转确认</span>
+</div>
+</div>
+<!-- Bottom Chart Controls & Dock -->
+<div class="flex flex-wrap items-center justify-between pt-space-md gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<button class="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-body-sm font-body-sm font-medium flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[16px] text-primary">wallpaper</span>
+<span>全屏壁纸</span>
+</button>
+<button class="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-body-sm font-body-sm font-medium flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[16px] text-secondary">my_location</span>
+<span>跟随最新</span>
+</button>
+</div>
+<div class="flex items-center gap-space-xs text-outline font-label-numeric-sm text-label-numeric-sm">
+<span>R:R </span>
+<span class="text-secondary font-bold">1:6.85</span>
+<span class="text-outline-variant">|</span>
+<span>HOLD </span>
+<span class="text-on-surface font-semibold">22H</span>
+</div>
+</div>
+</div>
+<!-- Live Execution Telemetry Bar under chart -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-space-md shadow-[0_4px_24px_rgba(15,23,42,0.04)] grid grid-cols-3 gap-space-md">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline uppercase">突破角度动量</span>
+<span class="font-label-numeric-md text-label-numeric-md text-on-surface font-semibold mt-0.5">58.4° (极强)</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline uppercase">24H 现货/合约成交量</span>
+<span class="font-label-numeric-md text-label-numeric-md text-on-surface font-semibold mt-0.5">4,820 万 U</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline uppercase">当前前向状态</span>
+<span class="font-label-numeric-md text-label-numeric-md text-secondary font-semibold mt-0.5">多单已获利了结</span>
+</div>
+</div>
+</div>
+<!-- 3. Right Strategy Booklet Overview Panel (Span 4 on desktop, Apple Glass Specimen) -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest/85 backdrop-blur-2xl rounded-2xl p-space-md shadow-[0_8px_32px_-4px_rgba(15,23,42,0.06),0_1px_1px_0_rgba(255,255,255,0.95)_inset] flex flex-col gap-space-md">
+<!-- Header -->
+<div class="flex flex-col pb-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-primary uppercase tracking-widest font-bold">EXECUTIVE MANUAL</span>
+<span class="material-symbols-outlined text-[20px] text-outline">verified</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-1">4H 趋势线前向模拟小册</h2>
+<span class="font-body-sm text-body-sm text-outline mt-0.5">live-tl4h-combo · 双向趋势突变与 1H EMA 云带共振确认引擎</span>
+</div>
+<!-- Top 3 Facts Cards (Horizontal row) -->
+<div class="grid grid-cols-3 gap-space-sm">
+<!-- Card 1 -->
+<div class="flex flex-col p-2.5 rounded-xl bg-surface-container-low/70">
+<span class="font-label-caps text-label-caps text-outline">单笔计划风险</span>
+<span class="font-label-numeric-lg text-label-numeric-lg text-primary font-bold mt-1">1.5%</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-on-surface-variant mt-0.5 truncate">硬性锁定 1R</span>
+</div>
+<!-- Card 2 -->
+<div class="flex flex-col p-2.5 rounded-xl bg-surface-container-low/70">
+<span class="font-label-caps text-label-caps text-outline">最大并发槽位</span>
+<span class="font-label-numeric-lg text-label-numeric-lg text-on-surface font-bold mt-1">6 槽</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-on-surface-variant mt-0.5 truncate">独立核算</span>
+</div>
+<!-- Card 3 -->
+<div class="flex flex-col p-2.5 rounded-xl bg-surface-container-low/70">
+<span class="font-label-caps text-label-caps text-outline">流动性门槛</span>
+<span class="font-label-numeric-lg text-label-numeric-lg text-on-surface font-bold mt-1">≥500万</span>
+<span class="font-label-numeric-sm text-label-numeric-sm text-on-surface-variant mt-0.5 truncate">24h 剔长尾</span>
+</div>
+</div>
+<!-- 4-Stage Execution Flow (Pipeline diagram) -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between px-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface text-[15px]">4 阶自动化执行流水线</span>
+<span class="font-label-caps text-label-caps text-outline">PIPELINE V4.2</span>
+</div>
+<div class="flex flex-col gap-space-sm relative">
+<!-- Continuous connector vertical bar -->
+<div class="absolute left-4 top-4 bottom-4 w-0.5 bg-surface-container-highest -z-0"></div>
+<!-- Stage 1 -->
+<div class="flex items-start gap-space-md p-space-sm rounded-xl bg-surface-container-low/50 relative z-10">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container font-label-numeric-md text-label-numeric-md font-bold flex items-center justify-center shrink-0 shadow-sm">
+                1
+              </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-[14px] text-on-surface font-semibold">锚定 4H 极值趋势线</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-snug">
+                  自动检测近 40 根 4H K 线关键转折高低点并连结有效定界线。
+                </p>
+</div>
+</div>
+<!-- Stage 2 -->
+<div class="flex items-start gap-space-md p-space-sm rounded-xl bg-surface-container-low/50 relative z-10">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container font-label-numeric-md text-label-numeric-md font-bold flex items-center justify-center shrink-0 shadow-sm">
+                2
+              </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-[14px] text-on-surface font-semibold">1H 级别穿透与收盘确认</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-snug">
+                  1H 实体 K 线完全穿透 4H 趋势线，过滤假刺探与上影线欺诈。
+                </p>
+</div>
+</div>
+<!-- Stage 3 -->
+<div class="flex items-start gap-space-md p-space-sm rounded-xl bg-surface-container-low/50 relative z-10">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container font-label-numeric-md text-label-numeric-md font-bold flex items-center justify-center shrink-0 shadow-sm">
+                3
+              </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-[14px] text-on-surface font-semibold">EMA 20/50 顺向翻转共振</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-snug">
+                  1H EMA 快线穿越慢线形成顺势云带，验证流动性动量。
+                </p>
+</div>
+</div>
+<!-- Stage 4 -->
+<div class="flex items-start gap-space-md p-space-sm rounded-xl bg-surface-container-low/50 relative z-10">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface font-label-numeric-md text-label-numeric-md font-bold flex items-center justify-center shrink-0 shadow-sm">
+                4
+              </div>
+<div class="flex flex-col min-w-0">
+<span class="font-headline-sm text-headline-sm text-[14px] text-on-surface font-semibold">前向资金风控与移动保护</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-snug">
+                  开仓锁定 1.5% 资金 R 值，浮盈达 2R 自动推至保本止损。
+                </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom section: 前向模拟账本摘要 -->
+<div class="p-space-md rounded-xl bg-surface-container-low/80 flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-[14px] text-on-surface">前向模拟账本摘要</span>
+<span class="font-label-caps text-label-caps text-secondary font-bold uppercase">LIVE POOL</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline">初始资金</span>
+<span class="font-label-numeric-md text-label-numeric-md text-on-surface font-semibold">1,000.00 USDT</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-outline">当前净权益</span>
+<span class="font-label-numeric-md text-label-numeric-md text-primary font-bold">1,000.00 USDT</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs text-on-surface-variant">
+<span class="font-body-sm text-body-sm">待触发监控中标的</span>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-numeric-md text-label-numeric-md font-bold text-on-surface">18 个标的</span>
+</div>
+</div>
+<button class="w-full mt-space-xs py-2 rounded-xl bg-primary text-on-primary font-body-sm text-body-sm font-semibold hover:bg-primary/90 transition-colors shadow-sm flex items-center justify-center gap-1">
+<span>下载前向模拟规则 JSON 规范</span>
+<span class="material-symbols-outlined text-[16px]">download</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for active strategy card toggle
+  document.addEventListener('DOMContentLoaded', () => {
+    const listItems = document.querySelectorAll('#strategyList > div');
+    listItems.forEach(item => {
+      item.addEventListener('click', () => {
+        listItems.forEach(el => {
+          el.className = 'group relative rounded-xl p-space-sm bg-surface-container-low/60 hover:bg-surface-container text-on-surface transition-all cursor-pointer';
+          const iconDrag = el.querySelector('.material-symbols-outlined');
+          if (iconDrag) iconDrag.className = 'material-symbols-outlined text-[16px] text-outline cursor-grab opacity-50 group-hover:opacity-100';
+        });
+        item.className = 'group relative rounded-xl p-space-sm bg-primary-container text-on-primary-container shadow-[0_4px_16px_rgba(0,113,227,0.25)] transition-all cursor-pointer';
+        const activeDrag = item.querySelector('.material-symbols-outlined');
+        if (activeDrag) activeDrag.className = 'material-symbols-outlined text-[16px] text-on-primary-container/70 cursor-grab opacity-80 group-hover:opacity-100';
+      });
+    });
+  });
+</script></main></div></body></html>

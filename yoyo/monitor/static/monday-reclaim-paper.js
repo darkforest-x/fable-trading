@@ -41,7 +41,7 @@
   const heldSignals = data => new Set(Object.values(data.tracks||{}).flatMap(t=>t.open||[])
     .filter(p=>funded(p)&&['pending_confirm','breakeven'].includes(p.stage)&&p.fill_ms>0&&p.entry>0&&(p.remaining_notional??p.notional)>0)
     .map(p=>p.signal_id));
-  const TRACKS = ['60','5','v3','v3add','spike','v3lock','allin3','v3add20','live-allin3','live-wick6x3','live-wick6x3mid','live-wick3x3','live-wick6x3hi','live-wick3x3far','live-breadth','live-tl4h-combo','live-tl4h-l3'];
+  const TRACKS = ['60','5','v3','v3add','spike','v3lock','allin3','v3add20','live-allin3','live-wick6x3','live-wick6x3mid','live-wick3x3','live-wick6x3hi','live-wick3x3far','live-breadth','live-tl4h-combo','live-tl4h-l3','live-tl4h-b3'];
   const CLOUD='live-cloud-v17', BREADTH_EMA='breadth-ema20';
   const isCloudTrack = key => key===CLOUD || key===BREADTH_EMA;
   const isCloudRow = row => row?.track===CLOUD||row?.cloud===true||row?.track===BREADTH_EMA;
@@ -219,7 +219,7 @@
   const SORTS = {score:'评分优先',time_desc:'时间：最新优先',time_asc:'时间：最早优先',change_desc:'涨跌%：由高到低',change_asc:'涨跌%：由低到高'};
   const defaultSortFor = (tab='open', source='') => (source === 'week' || source === 'alarm' || (tab === 'events' && (!source || source === 'paper'))) ? 'score' : 'time_desc';
   const recordSort = (value, fallback='score') => Object.hasOwn(SORTS,value) ? value : fallback;
-  const trackLabel = key => ({60:'60m',5:'5m',v3:'v3',v3add:'v3add',spike:'spike',v3lock:'v3lock',allin3:'allin3',v3add20:'v3add20','live-allin3':'live-allin3','live-wick6x3':'live-wick6x3','live-wick6x3mid':'live-wick6x3mid','live-wick3x3':'live-wick3x3','live-wick6x3hi':'live-wick6x3hi','live-wick3x3far':'live-wick3x3far','live-breadth':'live-breadth','live-tl4h-combo':'live-tl4h-combo','live-tl4h-l3':'live-tl4h-l3','breadth-ema20':'全市场下轨反弹',[CLOUD]:'云带 v1.7 · 12H 逆向'}[key] || '未知策略');
+  const trackLabel = key => ({60:'60m',5:'5m',v3:'v3',v3add:'v3add',spike:'spike',v3lock:'v3lock',allin3:'allin3',v3add20:'v3add20','live-allin3':'live-allin3','live-wick6x3':'live-wick6x3','live-wick6x3mid':'live-wick6x3mid','live-wick3x3':'live-wick3x3','live-wick6x3hi':'live-wick6x3hi','live-wick3x3far':'live-wick3x3far','live-breadth':'live-breadth','live-tl4h-combo':'live-tl4h-combo','live-tl4h-l3':'live-tl4h-l3','live-tl4h-b3':'live-tl4h-b3','breadth-ema20':'全市场下轨反弹',[CLOUD]:'云带 v1.7 · 12H 逆向'}[key] || '未知策略');
   const isAllinTrack = key => ['allin3','live-allin3'].includes(key);
   const isWickTrack = key => ['live-wick6x3','live-wick6x3mid','live-wick3x3','live-wick6x3hi','live-wick3x3far'].includes(key);
   // Owner 2026-11-08, Stitch 2762455ffefe4f5a9784c2e2e0fd4db5: the breadth account is booked by breadth_paper.py
@@ -227,13 +227,13 @@
   const BREADTH_ID = 9260;
   const isBreadthTrack = key => key==='live-breadth';
   const isBreadthRow = row => row?.track===BREADTH_ID||row?.breadth===true;
-  // Owner 2026-11-23, Stitch b68a20f625754c90bcb269e72f43844c: 4H trendline L3/S1 forward paper accounts.
-  const TL4H_TRACKS = ['live-tl4h-combo','live-tl4h-l3'];
-  const TL4H_IDS = [9360,9460];
+  // Owner 2026-11-23 / 2026-11-30, Stitch b68a20f625754c90bcb269e72f43844c: 4H trendline L3/S1/B3 forward paper accounts.
+  const TL4H_TRACKS = ['live-tl4h-combo','live-tl4h-l3','live-tl4h-b3'];
+  const TL4H_IDS = [9360,9460,9560];
   const isTl4hTrack = key => TL4H_TRACKS.includes(key);
   const isTl4hRow = row => TL4H_IDS.includes(row?.track)||row?.tl4h===true;
-  const TL4H_STATUS = {qualified:'已达标',low_liquidity:'24h量不足5M',filtered:'云带未共振',slots_full:'满仓6槽',duplicate_symbol:'同币持仓中',depleted:'净值不足'};
-  const TL4H_REASON = {btc_4h_bear:'BTC 4H 云带空头',own_1h_bear:'本币 1H 云带空头',slots_full:'满仓6槽',duplicate_symbol:'同币持仓中',depleted:'净值不足'};
+  const TL4H_STATUS = {qualified:'已达标',low_liquidity:'24h量不足5M',filtered:'云带未共振',no_recent_alarm:'72h内无急跌报警',stablecoin:'稳定币排除',burst_cap_24h:'24h限开2笔已满',slots_full:'满仓6槽',duplicate_symbol:'同币持仓中',depleted:'净值不足'};
+  const TL4H_REASON = {btc_4h_bear:'BTC 4H 云带空头',own_1h_bear:'本币 1H 云带空头',no_recent_alarm:'72h内无全局急跌报警',stablecoin:'稳定币排除',risk_out_of_bounds:'止损越界(非1%–25%)',burst_cap_24h:'24h限开2笔已满',slots_full:'满仓6槽',duplicate_symbol:'同币持仓中',depleted:'净值不足'};
   const BREADTH_STATUS = {taken:'已开仓',closed:'已平仓',followers:'观察期有新币 · 取消',busy:'已有持仓 · 跳过',out_of_band:'币数不在区间',watching:'观察中',entering:'等待开仓价',price_missing:'缺少开仓价'};
   const BREADTH_TONE = {taken:'is-open',closed:'is-open',followers:'is-muted',busy:'is-warn',out_of_band:'is-muted',watching:'is-watch',entering:'is-watch',price_missing:'is-muted'};
   const span = ms => {if(!finite(ms))return '—';const m=Math.max(0,Math.round(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d}天${h}小时`:h?`${h}小时${m%60}分`:`${m%60}分`;};
@@ -507,7 +507,12 @@
       <p>入场采用公网盘口实时买一/卖一模拟成交，首小时受 1 分钟连续保护监控；固定信号止损，前 12 小时触达 2R 减仓 2/3，其余随确认 12H EMA20/EMA50 交叉平仓。计 Taker 0.05% / Maker 0.02%，不计资金费，仅前向模拟，不下真单。</p>`;
     }
     if (isTl4hTrack(key)) {
-      const cfg=data?.[key]||{}, t=data?.tracks?.[key], isCombo=key==='live-tl4h-combo';
+      const cfg=data?.[key]||{}, t=data?.tracks?.[key], isCombo=key==='live-tl4h-combo', isB3=key==='live-tl4h-b3';
+      if (isB3) {
+        return `<p>${trackLabel(key)} · 独立模拟对照账户，单独记账，初始资金 ${num(t?.start_equity??cfg.start_equity)} USDT。</p>
+      <p>三步共振做多（B3）：① 真实下轨急跌全局报警（5m ≥ 25 币）确认后 ${num(cfg.alarm_window_h??72,0)}h 内；② BTC 4H EMA20 > EMA50 绿云确认企稳；③ OKX USDT 永续（24h 成交额 ≥ ${num((cfg.min_vol24h_usdt??5000000)/1e4,0)} 万 USDT，排除稳定币与 BTC）1H 收盘首次上破 V1.9 4H 压力线（前低止损宽幅 1%–25%，同小时按成交额优先），1H 云带翻红或满 ${num(cfg.l3_max_hold_h??240,0)}h 退出。</p>
+      <p>仓位管理：等风险 ${num(cfg.risk_pct??1.2,1)}%/笔，滚动 24h 限开 ${num(cfg.burst_cap_24h??2,0)} 笔，最多 ${num(cfg.slots??6,0)} 个并发槽位，单槽名义上限 ${num(cfg.max_slot_notional_x??0.75,2)}x 权益，${num(cfg.leverage??3,0)} 倍杠杆。手续费按 OKX Lv1（Taker 0.05%/边），仅前向模拟，不下真单。</p>`;
+      }
       return `<p>${trackLabel(key)} · 独立模拟账户，单独记账，初始资金 ${num(t?.start_equity??cfg.start_equity)} USDT。</p>
       <p>基于 OKX V1.9 4H 主下降压力线（流动性过滤：24h 成交额 ≥ ${num((cfg.min_vol24h_usdt??5000000)/1e4,0)} 万 USDT，排除 BTC）。L3 做多：1H 收盘首次上破 4H 压力线，且本币 1H EMA20 > EMA50、BTC 4H EMA20 > EMA50，前 11 根 1H 低点止损（夹在 0.4%–6.5%），1H 云带翻红或满 ${num(cfg.l3_max_hold_h??240,0)}h 退出。${isCombo?`S1 做空：4H 确认上破后 30 根 4H 内冲高 ≤ 6.5% 且 4H 收盘收回线下方开空，高点止损（0.4%–6.5%），${num(cfg.s1_tp_r??5,0)}R 限价止盈或满 ${num(cfg.s1_max_hold_h??336,0)}h 退出。`:'本账户仅跑纯净 L3 做多，与 live-tl4h-combo 共享多头信号作前向对照，不做空 S1。'}</p>
       <p>仓位管理：等风险 ${num(cfg.risk_pct??1.5,1)}%/笔，最多 ${num(cfg.slots??6,0)} 个并发槽位，单槽名义上限 ${num(cfg.max_slot_notional_x??0.75,2)}x 权益，${num(cfg.leverage??3,0)} 倍杠杆，同币不重开，单笔亏损按槽位保证金封顶。手续费按 OKX Lv1（Maker 0.02% / Taker 0.05%），不含滑点与资金费。仅前向模拟，不下真单。</p>`;
@@ -2019,7 +2024,7 @@
     root.querySelector('[data-rp-action="more"]').hidden=archive?!past.has_more:items.length<=shown;
     root.querySelector('[data-rp-action="more"]').disabled=archive&&past.busy;
     replace('pending',archive?'':pendingHTML(track,state,data?.now_ms,data?.v3add20));
-    el('record-note').textContent=cloud ? 'OKX · 12H EMA20/EMA50 逆向 · 独立策略 · 最多 9 仓 × 1.5 倍杠杆 · 净值含持仓浮盈，已扣除 Taker 0.05% / Maker 0.02% 手续费。' : tl4h ? (state.track==='live-tl4h-combo' ? 'OKX · 4H 主下降压力线（L3 1H云带多 + S1 4H假突破空）· 24h量≥500万U · 等风险 1.5%/笔 · 最多 6 槽 · 3倍杠杆 · Maker 0.02% / Taker 0.05% · 仅模拟' : 'OKX · 4H 主下降压力线（纯 L3 1H云带多对照底座）· 24h量≥500万U · 等风险 1.5%/笔 · 最多 6 槽 · 3倍杠杆 · Maker 0.02% / Taker 0.05% · 仅模拟') : breadth ? (state.tab==='events' ? '同一根5分钟K 31–62 个 OKX 币首次碰周一下轨、之后30分钟无新币才开仓；31–62 是币安 50–99 的近似换算。' : '同一根5分钟K 31–62 个币首次碰周一下轨，之后30分钟无新币 → 买入 SOL，6天后按开盘价平仓；BTC/ETH 只作对照 · OKX 计数为近似换算') : state.tab==='events' ? '共用触价记录 · 评分结果为 v2 门槛；评分 > 0.5 高亮，非胜率。各策略是否入场请看其持仓与已结束记录。' : state.tab==='open' ? '参考浮动收益未扣费；策略净值包含已减仓盈亏，不包含余仓浮盈。' : '净收益已扣手续费；滑点情景仅供对照，不重复扣入策略净值。';
+    el('record-note').textContent=cloud ? 'OKX · 12H EMA20/EMA50 逆向 · 独立策略 · 最多 9 仓 × 1.5 倍杠杆 · 净值含持仓浮盈，已扣除 Taker 0.05% / Maker 0.02% 手续费。' : tl4h ? (state.track==='live-tl4h-combo' ? 'OKX · 4H 主下降压力线（L3 1H云带多 + S1 4H假突破空）· 24h量≥500万U · 等风险 1.5%/笔 · 最多 6 槽 · 3倍杠杆 · Maker 0.02% / Taker 0.05% · 仅模拟' : state.track==='live-tl4h-b3' ? 'OKX · 4H 主下降压力线三步共振（急跌报警72h + BTC 4H绿云 + 1H突破）· 排除稳定币 · 等风险 1.2%/笔 · 24h限开2笔 · 最多 6 槽 · Taker 0.05% · 仅模拟' : 'OKX · 4H 主下降压力线（纯 L3 1H云带多对照底座）· 24h量≥500万U · 等风险 1.5%/笔 · 最多 6 槽 · 3倍杠杆 · Maker 0.02% / Taker 0.05% · 仅模拟') : breadth ? (state.tab==='events' ? '同一根5分钟K 31–62 个 OKX 币首次碰周一下轨、之后30分钟无新币才开仓；31–62 是币安 50–99 的近似换算。' : '同一根5分钟K 31–62 个币首次碰周一下轨，之后30分钟无新币 → 买入 SOL，6天后按开盘价平仓；BTC/ETH 只作对照 · OKX 计数为近似换算') : state.tab==='events' ? '共用触价记录 · 评分结果为 v2 门槛；评分 > 0.5 高亮，非胜率。各策略是否入场请看其持仓与已结束记录。' : state.tab==='open' ? '参考浮动收益未扣费；策略净值包含已减仓盈亏，不包含余仓浮盈。' : '净收益已扣手续费；滑点情景仅供对照，不重复扣入策略净值。';
     renderSelectionDetail({data,items,track,selected,publicTouches:false,breadth,cloud,source});
   }
   // Owner 2026-11-06: the SPIKE menu's 1.618 entry always lands on the BTC 15m range wallpaper,

@@ -5,8 +5,8 @@
   'use strict';
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const CLOUD='live-cloud-v17';
-  const TL4H=['live-tl4h-combo','live-tl4h-l3'];
-  const isTl4hRow=r=>['tl4h_l3','tl4h_s1'].includes(r?.entry_rules?.kind)||['L3','S1'].includes(r?.tag);
+  const TL4H=['live-tl4h-combo','live-tl4h-l3','live-tl4h-b3'];
+  const isTl4hRow=r=>['tl4h_l3','tl4h_s1','tl4h_b3'].includes(r?.entry_rules?.kind)||['L3','S1','B3'].includes(r?.tag);
   const tracks=['60','5','v3','v3add','spike','v3lock','allin3','v3add20','live-allin3','live-wick6x3','live-wick6x3mid','live-wick3x3','live-wick6x3hi','live-wick3x3far','live-breadth',...TL4H,CLOUD];
   const BREADTH='breadth-ema20', SEPTEMBER_CASE='BTC|2026-09-15T19:20:00Z';
   tracks.push(BREADTH);
@@ -77,8 +77,8 @@
   function rulesHTML(r){
     if(r.event_id&&r.branch_label){const b=r.signal_snapshot;return `<span class="bt-entry">${esc(r.branch_label)}${Number.isInteger(b?.initial_touch_count)?' · 首触 '+b.initial_touch_count+' 币':''}${Number.isInteger(b?.new_coins)?' · 新增 '+b.new_coins+' 币':''}</span>`;}
     const e=r.entry_rules;
-    if(e?.kind==='tl4h_l3'||e?.kind==='tl4h_s1'){
-      const tag=e.kind==='tl4h_l3'?'L3 做多 · 1H突破':'S1 做空 · 4H收回';
+    if(e?.kind==='tl4h_l3'||e?.kind==='tl4h_s1'||e?.kind==='tl4h_b3'){
+      const tag=e.kind==='tl4h_b3'?'B3 三步共振 · 1H突破':e.kind==='tl4h_l3'?'L3 做多 · 1H突破':'S1 做空 · 4H收回';
       const rTxt=Number.isFinite(e.net_r)?`${e.net_r>=0?'+':''}${e.net_r.toFixed(2)}R`:'';
       return `<span class="bt-entry"><span>${tag}</span>${Number.isFinite(e.stop_pct)?`<span>止损 ${e.stop_pct}%</span>`:''}${rTxt?`<span>${rTxt}</span>`:''}${e.exit_label?`<span>${esc(e.exit_label)}</span>`:''}</span>`;
     }
@@ -219,7 +219,7 @@
       select.setAttribute('aria-label',research?'下轨入场类型':'回测币种');
       if(select.innerHTML!==options)select.innerHTML=options;select.value=research?(breadth?.kind||''):s.symbol;
       panel.querySelectorAll('[data-bt-cloud]').forEach(input=>{const key=input.dataset.btCloud,value=s[key]||'';if(input.value!==value)input.value=value;});
-      node('[data-bt-hint]').textContent=cloud?'12H OKX · 入场日期按北京时间 · 原始 1H 退出分组':tl4h?'OKX 52核币 · V1.9 4H 压力线 · 等风险 1.5% · 已扣 OKX Lv1 实测费率':'原回测入场条件 · 评分非胜率 · 北京时间 · 收益已扣原研究成本';
+      node('[data-bt-hint]').textContent=cloud?'12H OKX · 入场日期按北京时间 · 原始 1H 退出分组':s.track==='live-tl4h-b3'?'632币 · 急跌报警72h + BTC 4H绿云 + 1H突破 · 等风险 1.2% · 已扣 OKX Lv1 费率':tl4h?'OKX 52核币 · V1.9 4H 压力线 · 等风险 1.5% · 已扣 OKX Lv1 实测费率':'原回测入场条件 · 评分非胜率 · 北京时间 · 收益已扣原研究成本';
       if(research)node('[data-bt-hint]').textContent='北京时间 · 一次山寨篮子入场计一笔';
       panel.querySelectorAll('[data-bt-sort]').forEach(b=>{const key=b.dataset.btSort,active=s.sort===key;b.hidden=(research||cloud||tl4h)&&key==='score';b.setAttribute('aria-pressed',String(active));b.textContent=({time:'开仓时间',pnl:'净收益',score:'评分'}[key])+(active?(s.direction==='desc'?' ↓':' ↑'):'');b.setAttribute('aria-label',b.textContent+(active?'，点击反向排序':'，点击降序排序'));});
       const markup=s.rows.map(r=>rowHTML(r,selected)).join('');

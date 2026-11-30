@@ -11,6 +11,7 @@ function ruleSnapshot(){
  d['live-breadth']={count_min:31,count_max:62,observe_minutes:30,hold_days:6};
  d['live-tl4h-combo']={risk_pct:1.5,slots:6,max_slot_notional_x:0.75,min_vol24h_usdt:5000000};
  d['live-tl4h-l3']={risk_pct:1.5,slots:6,max_slot_notional_x:0.75,min_vol24h_usdt:5000000};
+ d['live-tl4h-b3']={risk_pct:1.2,slots:6,max_slot_notional_x:0.75,min_vol24h_usdt:5000000,alarm_window_h:72,burst_cap_24h:2};
  return d;
 }
 test('each booklet overview uses its strategy entry threshold and protection, not the shared signal gate',()=>{
@@ -30,6 +31,7 @@ test('each booklet overview uses its strategy entry threshold and protection, no
  assert.match(breadth,/<b>30 <small>分钟零新增<\/small><\/b>/);assert.match(breadth,/<b>6 <small>天<\/small><\/b>/);
  assert.doesNotMatch(breadth,/入场分门槛|保护偏移|0\.2262/);
  // live-tl4h-combo / live-tl4h-l3 have equal-risk sizing, slot cap and 24h liquidity gate instead of score gates.
+ assert.match(ui.overviewHTML(d,'live-tl4h-b3'),/<small>单笔风险<\/small><b>1\.2% <small>等风险定仓<\/small><\/b>/);
  for(const t of ['live-tl4h-combo','live-tl4h-l3']){
   const html=ui.overviewHTML(d,t);
   assert.match(html,/<small>单笔风险<\/small><b>1\.5% <small>等风险定仓<\/small><\/b>/);
@@ -48,7 +50,7 @@ test('missing live strategy configuration cannot fall back to an unrelated model
  assert.match(ui.overviewHTML(null,'live-wick6x3hi'),/策略规则尚未读取/);
  delete d['live-breadth'];const breadth=ui.overviewHTML(d,'live-breadth');
  assert.match(breadth,/策略规则尚未读取/);assert.match(breadth,/<b>—–— <small>个币/);assert.doesNotMatch(breadth,/0\.2262/);
- for(const t of ['live-tl4h-combo','live-tl4h-l3']){
+ for(const t of ['live-tl4h-combo','live-tl4h-l3','live-tl4h-b3']){
   delete d[t];const html=ui.overviewHTML(d,t);
   assert.match(html,/策略规则尚未读取/);assert.match(html,/<b>—% <small>等风险定仓/);assert.doesNotMatch(html,/0\.2262/);
  }
@@ -327,4 +329,20 @@ test('live-tl4h-combo and live-tl4h-l3 booklets, paper rows and backtest helpers
  const tlDayRes={...dayPage({...tlDayQuery,offset:0},[tlDayRow],1,120),source:'OKX'};
  assert.equal(ui.validateDayPage(tlDayRes,tlDayQuery,0,backtest.valid),tlDayRes);
  assert.match(ui.dayTradeHTML(tlDayRow),/S1 4H收回/);
+
+ // Verify live-tl4h-b3 booklet, status badges, rulesHTML and dayPage reconciliation
+ const hb3=ui.validateHistory(require('../../yoyo/monitor/static/strategy-booklet/live-tl4h-b3-history.json'),'live-tl4h-b3');
+ assert.equal(hb3.summary.trades,209);
+ assert.equal(hb3.summary.start,1000);
+ assert.match(ui.flowHTML('live-tl4h-b3'),/72 小时/);
+ assert.match(ui.researchHTML(data,'live-tl4h-b3',hb3),/三重基准对照/);
+ const b3SigNoAlarm={id:95600001,symbol:'AAPL-USDT-SWAP',side:1,tag:'B3',candle_ms:1730000000000,entry:200,stop:180,stop_pct:10.0,vol24h_usdt:60000000,btc_bull:true,own_bull:false,status:'no_recent_alarm',reason:'no_recent_alarm',taken:0,tl4h:true};
+ assert.match(paper.rowHTML(b3SigNoAlarm,{track:'live-tl4h-b3',tab:'events',symbol:'',period:'1H'},1730003600000),/72h内无急跌报警/);
+ const btB3={id:7,symbol:'SOLUSDT',side:1,tag:'B3',entry_ms:1730000000000,exit_ms:1730100000000,pnl:45,return_pct:6.2,entry_rules:{status:'saved',kind:'tl4h_b3',tag:'B3',stop_pct:4.8,net_r:1.85,exit_label:'1H云带翻红平仓'},fills:{entry_price:160,exit_price:174,stop_price:152.32,target_price:null,entry_start_ms:1729996400000,entry_end_ms:1730000000000,exit_start_ms:1730100000000,exit_end_ms:1730100000000}};
+ assert.match(backtest.rulesHTML(btB3),/B3 三步共振 · 1H突破/);
+ const b3DayQuery={track:'live-tl4h-b3',date:'2024-02-29',expectedPnl:45};
+ const b3DayRow={...dayRow(7,45),side:1,entry_rules:{kind:'tl4h_b3'}};
+ const b3DayRes={...dayPage({...b3DayQuery,offset:0},[b3DayRow],1,45),source:'OKX'};
+ assert.equal(ui.validateDayPage(b3DayRes,b3DayQuery,0,backtest.valid),b3DayRes);
+ assert.match(ui.dayTradeHTML(b3DayRow),/B3 三步共振/);
 });

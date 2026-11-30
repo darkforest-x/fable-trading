@@ -1,16 +1,19 @@
-"""Forward paper accounts for V1.9 4H trendline L3 (long) and S1 (short).
+"""Forward paper accounts for V1.9 4H trendline L3 (long), S1 (short), and B3 (post-alarm resonance long).
 
-Accounts (both paper-only, starting independently from 1,000 USDT on enablement):
+Accounts (all paper-only, starting independently from 1,000 USDT on enablement):
   - live-tl4h-combo (track 9360): L3 1H-cloud long + S1 4H-reclaim 5R short, equal-risk 1.5%/trade,
     max 6 slots, max 0.75x equity notional per slot, 3x leverage.
   - live-tl4h-l3 (track 9460): L3 1H-cloud long only (control leg sharing exact L3 entries and sizing).
+  - live-tl4h-b3 (track 9560): Three-step resonance B3 long (within 72h of a real spike-alerts lower-band
+    crash alarm + BTC 4H green cloud + liquidity-ranked 1H breakout of 4H trendline, excluding stablecoins,
+    1.2% equal-risk, max 2 entries per rolling 24h, max 6 slots, 1H cloud / 240h exit).
 
 Live universe & data discipline:
-  - Read-only reuse of TrendlineBreakFeed's live 532 OKX USDT swap scan and shared public OKX client.
+  - Read-only reuse of TrendlineBreakFeed's live OKX USDT swap scan, SpikeAlert's SQLite ledger, and shared public OKX client.
   - Liquidity gate: 24h OKX SWAP turnover (volCcy24h * last) >= 5,000,000 USDT; BTC-USDT-SWAP excluded
-    (BTC serves as the 4H cloud regime filter).
+    (BTC serves as the 4H cloud regime filter); live-tl4h-b3 additionally excludes stablecoin swaps.
   - Fees: OKX USDT swap Lv1 (maker 2bp on S1 5R limit TP; taker 5bp on market entries and stop/cloud/time exits).
-  - Notifications: one Telegram/Bark message per signal event (combining combo/l3 status) and per close;
+  - Notifications: one Telegram/Bark message per signal event (combining combo/l3/b3 status) and per close;
     uncertain outcomes are marked unknown and never retried.
   - Paper only: no private API key or order endpoint is ever called.
 """
@@ -43,16 +46,23 @@ SHANGHAI = ZoneInfo("Asia/Shanghai")
 
 COMBO_TRACK = "live-tl4h-combo"
 L3_TRACK = "live-tl4h-l3"
-TRACK_IDS = {COMBO_TRACK: 9360, L3_TRACK: 9460}
-ID_OFFSETS = {COMBO_TRACK: 9_360_000_000, L3_TRACK: 9_460_000_000}
+B3_TRACK = "live-tl4h-b3"
+ALL_TRACKS = (COMBO_TRACK, L3_TRACK, B3_TRACK)
+TRACK_IDS = {COMBO_TRACK: 9360, L3_TRACK: 9460, B3_TRACK: 9560}
+ID_OFFSETS = {COMBO_TRACK: 9_360_000_000, L3_TRACK: 9_460_000_000, B3_TRACK: 9_560_000_000}
 
 START_EQUITY = 1000.0
 MAX_SLOTS = 6
 RISK_PCT = 0.015
+B3_RISK_PCT = 0.012
 MAX_SLOT_NOTIONAL_X = 0.75
 LEVERAGE = 3.0
 MIN_STOP_FRAC = 0.004
 MAX_STOP_FRAC = 0.065
+B3_MIN_STOP_FRAC = 0.01
+B3_MAX_STOP_FRAC = 0.25
+B3_ALARM_WINDOW_MS = 72 * H1_MS
+B3_BURST_CAP_24H = 2
 L3_MAX_HOLD_MS = 240 * H1_MS
 S1_MAX_HOLD_MS = 336 * H1_MS
 S1_TP_R = 5.0
@@ -64,6 +74,12 @@ TAKER_BP = 5.0
 SIGNAL_MAX_AGE_MS = 6 * H1_MS  # ignore stale historical events on cold start / restart
 TICKER_TTL_MS = 60_000
 
+# Stablecoin & fiat-pegged bases excluded from live-tl4h-b3 (owner 2026-11-30: exclude stablecoins only; keep equity/commodity swaps).
+STABLECOIN_BASES = frozenset({
+    "USDC", "FDUSD", "TUSD", "BUSD", "USDP", "DAI", "EUR", "AEUR",
+    "USDE", "XUSD", "BFUSD", "USD1", "RLUSD", "USDT", "PYUSD",
+})
+
 
 def _bj(ms: int) -> str:
     return datetime.fromtimestamp(ms / 1000.0, SHANGHAI).strftime("%m-%d %H:%M")
@@ -71,6 +87,10 @@ def _bj(ms: int) -> str:
 
 def _base(symbol: str) -> str:
     return symbol.split("-")[0]
+
+
+def is_stablecoin_swap(symbol: str) -> bool:
+    return _base(str(symbol or "").strip().upper()) in STABLECOIN_BASES
 
 
 def _ema_bull(closes: list[float]) -> bool | None:
@@ -105,6 +125,31 @@ def _clamp_stop(entry: float, raw_stop: float, side: int) -> tuple[float, float]
 
 def _rule_payload(track_key: str) -> dict:
     is_combo = track_key == COMBO_TRACK
+    is_b3 = track_key == B3_TRACK
+    if is_b3:
+        return {
+            "track": track_key,
+            "paper_only": True,
+            "start_equity": START_EQUITY,
+            "slots": MAX_SLOTS,
+            "risk_pct": B3_RISK_PCT * 100.0,
+            "max_slot_notional_x": MAX_SLOT_NOTIONAL_X,
+            "leverage": LEVERAGE,
+            "min_vol24h_usdt": MIN_VOL24H_USDT,
+            "maker_bp": MAKER_BP,
+            "taker_bp": TAKER_BP,
+            "l3_max_hold_h": 240,
+            "alarm_window_h": 72,
+            "burst_cap_24h": B3_BURST_CAP_24H,
+            "min_stop_pct": B3_MIN_STOP_FRAC * 100.0,
+            "max_stop_pct": B3_MAX_STOP_FRAC * 100.0,
+            "exclude_stablecoins": True,
+            "s1_enabled": False,
+            "s1_tp_r": None,
+            "s1_max_hold_h": None,
+            "universe": "OKX USDT 永续合约（24h 成交额 ≥ 500 万 U，排除稳定币与 BTC）",
+            "source": "exp-breadth-alarm-then-1h-break-long-20261126-v1",
+        }
     return {
         "track": track_key,
         "paper_only": True,
@@ -163,6 +208,7 @@ class TrendlineL3S1Paper:
         self.runtime = Path(runtime)
         self.path = self.runtime / "trendline-l3s1-paper.sqlite3"
         self.trendline_db = self.runtime / "trendline-break-feed.sqlite3"
+        self.spike_alert_db = self.runtime / "spike-alerts.sqlite3"
         self.client = client
         self.trendline_feed = trendline_feed
         self.clock = clock or client.clock
@@ -263,7 +309,7 @@ class TrendlineL3S1Paper:
                 CREATE INDEX IF NOT EXISTS idx_tl4h_pos_track ON positions(track, stage, entry_ms DESC);
                 CREATE INDEX IF NOT EXISTS idx_tl4h_sig_time ON signals(confirmed_ms DESC);
             """)
-            for tk in (COMBO_TRACK, L3_TRACK):
+            for tk in ALL_TRACKS:
                 db.execute(
                     "INSERT OR IGNORE INTO accounts (track, equity, started_ms) VALUES (?, ?, ?)",
                     (tk, START_EQUITY, now),
@@ -518,9 +564,125 @@ class TrendlineL3S1Paper:
             })
         return candidates
 
+    def _latest_lower_alarm_ms(self, at_ms: int) -> int | None:
+        """Read-only lookup of the most recent real lower-band crash alarm <= at_ms from spike-alerts.sqlite3."""
+        if not self.spike_alert_db.is_file():
+            return None
+        try:
+            conn = sqlite3.connect(f"file:{self.spike_alert_db}?mode=ro", uri=True, timeout=5)
+            conn.row_factory = sqlite3.Row
+            try:
+                row = conn.execute(
+                    "SELECT MAX(last_ms) AS m FROM alerts WHERE side='lower' AND test=0 AND last_ms <= ?",
+                    (int(at_ms),),
+                ).fetchone()
+                return int(row["m"]) if row and row["m"] is not None else None
+            finally:
+                conn.close()
+        except Exception as exc:
+            LOG.warning("Read spike-alerts sqlite failed: %s", exc)
+            return None
+
+    def _ingest_b3_signals(self, now: int, started_ms: int) -> list[dict]:
+        """Evaluate B3 three-step resonance (<=72h post-alarm + BTC 4H bull + 1H break, ex-stablecoin, liquidity-ranked)."""
+        since = max(started_ms, now - SIGNAL_MAX_AGE_MS)
+        breaks = self._read_recent_1h_breaks(since)
+        if not breaks:
+            return []
+        btc_bull = self._btc_4h_bull(now)
+        candidates: list[dict] = []
+        for ev in breaks:
+            sym = str(ev.get("symbol") or "")
+            if not sym.endswith("-USDT-SWAP") or sym == "BTC-USDT-SWAP":
+                continue
+            confirmed_ms = int(ev["confirmed_ms"])
+            if confirmed_ms < started_ms or now - confirmed_ms > SIGNAL_MAX_AGE_MS:
+                continue
+            signal_key = f"B3|{sym}|{int(ev['a_ms'])}|{int(ev['b_ms'])}|{confirmed_ms}"
+            with self.db() as db:
+                if db.execute("SELECT 1 FROM signals WHERE signal_key=?", (signal_key,)).fetchone():
+                    continue
+                # Deduplicate same symbol within 24h (matching step1_align_alarms_and_breaks.py)
+                dup24 = db.execute(
+                    "SELECT 1 FROM signals WHERE tag='B3' AND symbol=? AND confirmed_ms > ? AND confirmed_ms < ? LIMIT 1",
+                    (sym, confirmed_ms - DAY_MS, confirmed_ms),
+                ).fetchone()
+                if dup24:
+                    continue
+
+            entry = float(ev["close"])
+            raw_stop = float(ev["prebreak_low"])
+            vol = self._vol24h_usdt.get(sym)
+
+            if is_stablecoin_swap(sym):
+                self._record_filtered_signal(
+                    signal_key, "B3", 1, sym, confirmed_ms, int(ev["candle_ms"]),
+                    entry, raw_stop, None, vol, btc_bull, None, ev, "stablecoin", "稳定币排除", clamp=False,
+                )
+                continue
+            if vol is not None and vol < MIN_VOL24H_USDT:
+                self._record_filtered_signal(
+                    signal_key, "B3", 1, sym, confirmed_ms, int(ev["candle_ms"]),
+                    entry, raw_stop, None, vol, btc_bull, None, ev, "low_liquidity", f"24h成交额 {vol/1e6:.1f}M < 5M", clamp=False,
+                )
+                continue
+            risk = entry - raw_stop
+            risk_frac = (risk / entry) if entry > 0 else 0.0
+            if entry <= 0 or risk <= 0 or not (B3_MIN_STOP_FRAC <= risk_frac <= B3_MAX_STOP_FRAC):
+                self._record_filtered_signal(
+                    signal_key, "B3", 1, sym, confirmed_ms, int(ev["candle_ms"]),
+                    entry, raw_stop, None, vol, btc_bull, None, ev, "filtered", "risk_out_of_bounds", clamp=False,
+                )
+                continue
+            alarm_ms = self._latest_lower_alarm_ms(confirmed_ms)
+            if alarm_ms is None or confirmed_ms - alarm_ms > B3_ALARM_WINDOW_MS:
+                self._record_filtered_signal(
+                    signal_key, "B3", 1, sym, confirmed_ms, int(ev["candle_ms"]),
+                    entry, raw_stop, None, vol, btc_bull, None, ev, "no_recent_alarm", "no_recent_alarm", clamp=False,
+                )
+                continue
+            if btc_bull is None:
+                continue
+            if not btc_bull:
+                self._record_filtered_signal(
+                    signal_key, "B3", 1, sym, confirmed_ms, int(ev["candle_ms"]),
+                    entry, raw_stop, None, vol, btc_bull, None, ev, "filtered", "btc_4h_bear", clamp=False,
+                )
+                continue
+
+            bars1 = self._get_bars(sym, "1H", limit=150)
+            bars1_upto = [b for b in bars1 if b["t"] + H1_MS <= confirmed_ms]
+            own_bull = _ema_bull([float(b["c"]) for b in bars1_upto]) if bars1_upto else None
+            candidates.append({
+                "signal_key": signal_key,
+                "tag": "B3",
+                "side": 1,
+                "symbol": sym,
+                "confirmed_ms": confirmed_ms,
+                "candle_ms": int(ev["candle_ms"]),
+                "entry": entry,
+                "stop": raw_stop,
+                "target": None,
+                "risk": risk,
+                "vol24h_usdt": vol,
+                "btc_bull": btc_bull,
+                "own_bull": own_bull,
+                "a_ms": int(ev["a_ms"]),
+                "a_price": float(ev["a_price"]),
+                "b_ms": int(ev["b_ms"]),
+                "b_price": float(ev["b_price"]),
+            })
+        # Liquidity priority within the same confirmation bar (highest 24h USDT volume first)
+        candidates.sort(key=lambda c: (int(c["confirmed_ms"]), -(float(c["vol24h_usdt"] or 0.0)), str(c["symbol"])))
+        return candidates
+
     def _record_filtered_signal(self, signal_key, tag, side, sym, confirmed_ms, candle_ms,
-                                entry, raw_stop, target, vol, btc_bull, own_bull, ev, status, reason):
-        stop, risk = _clamp_stop(entry, raw_stop, side)
+                                entry, raw_stop, target, vol, btc_bull, own_bull, ev, status, reason, *, clamp: bool = True):
+        if clamp:
+            stop, risk = _clamp_stop(entry, raw_stop, side)
+        else:
+            stop = float(raw_stop)
+            risk = max(0.0, side * (entry - stop))
         stop_pct = round(risk / entry * 100.0, 2) if entry > 0 else 0.0
         now = int(self.clock())
         with self.db() as db:
@@ -536,7 +698,7 @@ class TrendlineL3S1Paper:
                 status, reason, now,
             ))
 
-    def _admit_candidate(self, cand: dict) -> None:
+    def _admit_candidate(self, cand: dict, *, grouped_notices: dict | None = None) -> None:
         now = int(self.clock())
         stop_pct = round(cand["risk"] / cand["entry"] * 100.0, 2)
         vol = cand.get("vol24h_usdt", self._vol24h_usdt.get(cand["symbol"]))
@@ -557,7 +719,13 @@ class TrendlineL3S1Paper:
                 return
             sig_id = int(cur.lastrowid)
 
-            target_tracks = (COMBO_TRACK, L3_TRACK) if cand["tag"] == "L3" else (COMBO_TRACK,)
+            if cand["tag"] == "B3":
+                target_tracks = (B3_TRACK,)
+            elif cand["tag"] == "L3":
+                target_tracks = (COMBO_TRACK, L3_TRACK)
+            else:
+                target_tracks = (COMBO_TRACK,)
+
             decisions: list[str] = []
             any_notify = False
             for tk in target_tracks:
@@ -574,8 +742,15 @@ class TrendlineL3S1Paper:
                     skip_reason = "duplicate_symbol"
                 elif len(open_rows) >= MAX_SLOTS:
                     skip_reason = "slots_full"
+                elif tk == B3_TRACK:
+                    taken_24h = db.execute(
+                        "SELECT COUNT(*) c FROM positions WHERE track=? AND taken=1 AND entry_ms > ? AND entry_ms <= ?",
+                        (tk, cand["confirmed_ms"] - DAY_MS, cand["confirmed_ms"]),
+                    ).fetchone()["c"]
+                    if int(taken_24h) >= B3_BURST_CAP_24H:
+                        skip_reason = "burst_cap_24h"
 
-                exit_due = cand["confirmed_ms"] + (L3_MAX_HOLD_MS if cand["tag"] == "L3" else S1_MAX_HOLD_MS)
+                exit_due = cand["confirmed_ms"] + (L3_MAX_HOLD_MS if cand["tag"] in ("L3", "B3") else S1_MAX_HOLD_MS)
                 if skip_reason is not None:
                     db.execute("""
                         INSERT OR IGNORE INTO positions
@@ -587,13 +762,19 @@ class TrendlineL3S1Paper:
                         cand["confirmed_ms"], cand["entry"], cand["stop"], cand["target"], cand["risk"], exit_due,
                         cand["confirmed_ms"], cand["a_ms"], cand["a_price"], cand["b_ms"], cand["b_price"],
                     ))
-                    reason_cn = {"slots_full": "满仓6槽", "duplicate_symbol": "同币持仓中", "depleted": "净值不足"}.get(skip_reason, skip_reason)
+                    reason_cn = {
+                        "slots_full": "满仓6槽",
+                        "duplicate_symbol": "同币持仓中",
+                        "depleted": "净值不足",
+                        "burst_cap_24h": "24h限开2笔已满",
+                    }.get(skip_reason, skip_reason)
                     decisions.append(f"{tk}: 未开({reason_cn})")
                     any_notify = True
                     continue
 
+                tk_risk_pct = B3_RISK_PCT if tk == B3_TRACK else RISK_PCT
                 risk_frac = max(cand["risk"] / cand["entry"], 1e-4)
-                notional = min((eq * RISK_PCT) / risk_frac, eq * MAX_SLOT_NOTIONAL_X)
+                notional = min((eq * tk_risk_pct) / risk_frac, eq * MAX_SLOT_NOTIONAL_X)
                 margin = notional / LEVERAGE
                 db.execute("""
                     INSERT OR IGNORE INTO positions
@@ -609,15 +790,27 @@ class TrendlineL3S1Paper:
                 any_notify = True
 
             if any_notify:
-                dir_txt = "做多(L3)" if cand["side"] == 1 else "做空(S1)"
-                tp_txt = f" | 5R止盈 {cand['target']:.6g}" if cand["target"] else " | 1H云带/240h退出"
-                vol_txt = f" | 24h量 {vol/1e6:.1f}M" if vol else ""
-                msg = (
-                    f"[模拟 · 4H趋势线] {_base(cand['symbol'])} {dir_txt} ({_bj(cand['confirmed_ms'])})\n"
-                    f"开仓 {cand['entry']:.6g} | 止损 {cand['stop']:.6g} (-{stop_pct:.2f}%){tp_txt}{vol_txt}\n"
-                    + " · ".join(decisions)
-                )
-                self._queue_notice(db, cand["signal_key"], "open", msg, now)
+                if grouped_notices is not None and cand["side"] == 1:
+                    ev_key = f"BRK|{cand['symbol']}|{cand['a_ms']}|{cand['b_ms']}|{cand['confirmed_ms']}"
+                    grp = grouped_notices.setdefault(ev_key, {
+                        "cand": cand,
+                        "vol": vol,
+                        "tags": [],
+                        "decisions": [],
+                    })
+                    if cand["tag"] not in grp["tags"]:
+                        grp["tags"].append(cand["tag"])
+                    grp["decisions"].extend(decisions)
+                else:
+                    dir_txt = f"做多({cand['tag']})" if cand["side"] == 1 else "做空(S1)"
+                    tp_txt = f" | 5R止盈 {cand['target']:.6g}" if cand["target"] else " | 1H云带/240h退出"
+                    vol_txt = f" | 24h量 {vol/1e6:.1f}M" if vol else ""
+                    msg = (
+                        f"[模拟 · 4H趋势线] {_base(cand['symbol'])} {dir_txt} ({_bj(cand['confirmed_ms'])})\n"
+                        f"开仓 {cand['entry']:.6g} | 止损 {cand['stop']:.6g} (-{stop_pct:.2f}%){tp_txt}{vol_txt}\n"
+                        + " · ".join(decisions)
+                    )
+                    self._queue_notice(db, cand["signal_key"], "open", msg, now)
 
     def _advance_open_positions(self, now: int) -> None:
         with self.db() as db:
@@ -656,7 +849,7 @@ class TrendlineL3S1Paper:
             if t_open < entry_ms or t_close <= last_bar_ms:
                 continue
             newest_processed = t_close
-            if pos["tag"] == "L3":
+            if pos["tag"] in ("L3", "B3"):
                 if float(b["l"]) <= stop:
                     exit_reason, exit_price, exit_ms = "sl", stop, t_close
                     break
@@ -789,11 +982,29 @@ class TrendlineL3S1Paper:
             self.refresh_tickers(now)
             self._advance_open_positions(now)
             with self.db() as db:
-                row = db.execute("SELECT MIN(started_ms) s FROM accounts").fetchone()
-                started_ms = int(row["s"]) if row and row["s"] else now
-            for cand in self._ingest_l3_signals(now, started_ms):
-                self._admit_candidate(cand)
-            for cand in self._scan_s1_reclaims(now, started_ms):
+                rows = {r["track"]: int(r["started_ms"]) for r in db.execute("SELECT track, started_ms FROM accounts").fetchall()}
+            l3s1_started = min([rows.get(COMBO_TRACK, now), rows.get(L3_TRACK, now)])
+            b3_started = rows.get(B3_TRACK, now)
+            grouped_notices: dict[str, dict] = {}
+            for cand in self._ingest_l3_signals(now, l3s1_started):
+                self._admit_candidate(cand, grouped_notices=grouped_notices)
+            for cand in self._ingest_b3_signals(now, b3_started):
+                self._admit_candidate(cand, grouped_notices=grouped_notices)
+            if grouped_notices:
+                with self.db() as db:
+                    for ev_key, grp in grouped_notices.items():
+                        cand = grp["cand"]
+                        vol = grp["vol"]
+                        stop_pct = round(cand["risk"] / cand["entry"] * 100.0, 2) if cand["entry"] > 0 else 0.0
+                        tag_str = "+".join(grp["tags"])
+                        vol_txt = f" | 24h量 {vol/1e6:.1f}M" if vol else ""
+                        msg = (
+                            f"[模拟 · 4H趋势线] {_base(cand['symbol'])} 做多({tag_str}) ({_bj(cand['confirmed_ms'])})\n"
+                            f"开仓 {cand['entry']:.6g} | 止损 {cand['stop']:.6g} (-{stop_pct:.2f}%) | 1H云带/240h退出{vol_txt}\n"
+                            + " · ".join(grp["decisions"])
+                        )
+                        self._queue_notice(db, ev_key, "open", msg, now)
+            for cand in self._scan_s1_reclaims(now, l3s1_started):
                 self._admit_candidate(cand)
             self.flush_notices()
             self._last_step_ms = now
@@ -906,12 +1117,19 @@ class TrendlineL3S1Paper:
             "tl4h": True,
         }
 
+    def _sig_where_for_track(self, track_key: str, *, prefix: str = "WHERE") -> str:
+        if track_key == B3_TRACK:
+            return f"{prefix} tag='B3'"
+        if track_key == L3_TRACK:
+            return f"{prefix} tag='L3'"
+        return f"{prefix} tag IN ('L3','S1')"
+
     def paper_track(self, track_key: str, quotes=None, detail=True, today=False, day_start_ms=None):
         now = int(self.clock())
         with self.db() as db:
             acct = dict(db.execute("SELECT * FROM accounts WHERE track=?", (track_key,)).fetchone())
             rows = [dict(r) for r in db.execute("SELECT * FROM positions WHERE track=? ORDER BY entry_ms DESC, id DESC", (track_key,))]
-            sig_filter = "" if track_key == COMBO_TRACK else "WHERE tag='L3'"
+            sig_filter = self._sig_where_for_track(track_key, prefix="WHERE")
             signals = [dict(r) for r in db.execute(f"SELECT * FROM signals {sig_filter} ORDER BY confirmed_ms DESC LIMIT 100")]
         shaped = [self._paper_row(track_key, p, quotes) for p in rows]
         open_rows = [r for r in shaped if r["stage"] == "holding"]
@@ -942,12 +1160,24 @@ class TrendlineL3S1Paper:
             track["record_closed"] = closed[:100] if detail else []
         if not detail:
             track["detail_omitted"] = True
+        eligible = sum(
+            1 for sym, v in self._vol24h_usdt.items()
+            if sym != "BTC-USDT-SWAP"
+            and v >= MIN_VOL24H_USDT
+            and (track_key != B3_TRACK or not is_stablecoin_swap(sym))
+        )
+        extra_cfg: dict = {}
+        if track_key == B3_TRACK:
+            latest_alarm = self._latest_lower_alarm_ms(now)
+            extra_cfg["latest_alarm_ms"] = latest_alarm
+            extra_cfg["in_alarm_72h"] = bool(latest_alarm is not None and 0 <= now - latest_alarm <= B3_ALARM_WINDOW_MS)
         config = dict(
             _rule_payload(track_key),
             signals=[self._paper_signal(track_key, s) for s in signals],
             now_ms=now,
             btc_4h_bull=self._btc_bull_cache[1],
-            eligible_symbols=sum(1 for sym, v in self._vol24h_usdt.items() if sym != "BTC-USDT-SWAP" and v >= MIN_VOL24H_USDT),
+            eligible_symbols=eligible,
+            **extra_cfg,
         )
         return track, config
 
@@ -972,7 +1202,7 @@ class TrendlineL3S1Paper:
         reverse = sort != "time_asc"
         with self.db() as db:
             if tab == "events":
-                sig_filter = "AND tag='L3'" if track_key == L3_TRACK else ""
+                sig_filter = self._sig_where_for_track(track_key, prefix="AND")
                 items = [
                     self._paper_signal(track_key, dict(r))
                     for r in db.execute(f"SELECT * FROM signals WHERE confirmed_ms < ? {sig_filter}", (day_start_ms,))
@@ -1018,7 +1248,7 @@ class TrendlineL3S1Paper:
     def snapshot(self) -> dict:
         quotes = self.quotes() or {}
         tracks_out = {}
-        for tk in (COMBO_TRACK, L3_TRACK):
+        for tk in ALL_TRACKS:
             tr, cfg = self.paper_track(tk, quotes=quotes, detail=True)
             tracks_out[tk] = {"account": tr, "config": cfg}
         with self.db() as db:

@@ -504,7 +504,7 @@ def _tl4h_paper_rows(track: str, runtime: Path, now_ms: int, quotes: dict | None
             "exit_reason_label": tl4h.REASON_LABEL.get(reason_str, "持仓中" if not is_closed else reason_str),
             "entry_rules": {
                 "status": "saved",
-                "kind": "tl4h_l3" if side == 1 else "tl4h_s1",
+                "kind": "tl4h_b3" if tag == "B3" else ("tl4h_l3" if side == 1 else "tl4h_s1"),
                 "tag": tag,
                 "stop_pct": stop_pct,
                 "exit_label": tl4h.REASON_LABEL.get(reason_str, "持仓中" if not is_closed else reason_str),

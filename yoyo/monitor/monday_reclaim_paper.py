@@ -1596,7 +1596,7 @@ def install(app, engine):
     def analytics(track: Literal["60", "5", "v3", "v3add", "spike", "v3lock", "allin3", "v3add20", "live-allin3",
                                   "live-wick6x3", "live-wick3x3",
                                   "live-wick6x3hi", "live-wick3x3far", "live-wick6x3mid", "live-breadth",
-                                  "live-tl4h-combo", "live-tl4h-l3",
+                                  "live-tl4h-combo", "live-tl4h-l3", "live-tl4h-b3",
                                   "breadth-ema20", "live-cloud-v17"] = "60",
                   days: Literal["0", "7", "30"] = "0"):
         return engine.analytics(track, int(days))
@@ -1605,7 +1605,7 @@ def install(app, engine):
     def record_history(track: Literal["60", "5", "v3", "v3add", "spike", "v3lock", "allin3", "v3add20", "live-allin3",
                                   "live-wick6x3", "live-wick3x3",
                                   "live-wick6x3hi", "live-wick3x3far", "live-wick6x3mid", "live-breadth",
-                                  "live-tl4h-combo", "live-tl4h-l3"] = "60",
+                                  "live-tl4h-combo", "live-tl4h-l3", "live-tl4h-b3"] = "60",
                        tab: Literal["events", "closed"] = "events",
                        scope: Literal["funded", "shadow", "all"] = "funded",
                        q: str = Query("", max_length=100), offset: int = Query(0, ge=0),

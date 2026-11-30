@@ -11,6 +11,7 @@ struct StrategyTrackInfo: Identifiable, Hashable {
         StrategyTrackInfo(key: "spike", label: "spike · 插针高胜率", group: "常规"),
         StrategyTrackInfo(key: "live-tl4h-combo", label: "live-tl4h-combo · 4H趋势线组合", group: "前向"),
         StrategyTrackInfo(key: "live-tl4h-l3", label: "live-tl4h-l3 · 4H趋势线纯多", group: "前向"),
+        StrategyTrackInfo(key: "live-tl4h-b3", label: "live-tl4h-b3 · 4H趋势线三步共振", group: "前向"),
         StrategyTrackInfo(key: "live-allin3", label: "live-allin3 · 触价前", group: "前向"),
         StrategyTrackInfo(key: "live-wick6x3", label: "live-wick6x3 · 6份3x", group: "前向"),
         StrategyTrackInfo(key: "live-wick3x3", label: "live-wick3x3 · 3份3x", group: "前向"),

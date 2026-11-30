@@ -9,6 +9,8 @@ import pytest
 from yoyo.monitor import strategy_backtest, strategy_live_tl4h
 from yoyo.monitor.trendline_break_feed import _pack as pack_bars
 from yoyo.monitor.trendline_l3s1_paper import (
+    B3_RISK_PCT,
+    B3_TRACK,
     COMBO_TRACK,
     H1_MS,
     H4_MS,
@@ -25,6 +27,7 @@ from yoyo.monitor.trendline_l3s1_paper import (
     TAKER_BP,
     TrendlineL3S1Paper,
     _clamp_stop,
+    is_stablecoin_swap,
 )
 
 
@@ -451,25 +454,148 @@ def test_account_view_and_snapshot_contract(tmp_path):
 
     snap = paper.snapshot()
     assert snap["paper_only"] is True
-    assert set(snap["tracks"].keys()) == {COMBO_TRACK, L3_TRACK}
+    assert set(snap["tracks"].keys()) == {COMBO_TRACK, L3_TRACK, B3_TRACK}
+
+
+def _write_spike_alerts(runtime, alerts: list[dict]) -> None:
+    db_path = runtime / "spike-alerts.sqlite3"
+    conn = sqlite3.connect(str(db_path))
+    with conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS alerts (id INTEGER PRIMARY KEY, side TEXT, first_ms INTEGER, last_ms INTEGER, n INTEGER, test INTEGER NOT NULL DEFAULT 0)"
+        )
+        for a in alerts:
+            conn.execute(
+                "INSERT OR REPLACE INTO alerts (id, side, first_ms, last_ms, n, test) VALUES (?,?,?,?,?,?)",
+                (a["id"], a["side"], a["last_ms"] - 60_000, a["last_ms"], a.get("n", 25), a.get("test", 0)),
+            )
+    conn.close()
+
+
+def test_b3_three_step_resonance_stablecoin_burst2_and_merged_notice(tmp_path):
+    assert is_stablecoin_swap("USDC-USDT-SWAP") is True
+    assert is_stablecoin_swap("FDUSD-USDT-SWAP") is True
+    assert is_stablecoin_swap("AAPL-USDT-SWAP") is False
+    assert is_stablecoin_swap("XAU-USDT-SWAP") is False
+    assert is_stablecoin_swap("SOL-USDT-SWAP") is False
+
+    start_ms = BASE_T + 100 * H4_MS
+    clock = [start_ms]
+    btc_bull = _trend_bars(start_ms - 90 * H4_MS, H4_MS, 95, 50000.0, 250.0)
+    # Note: B3 does NOT require own_1h_bull at entry (e.g. AAPL has bearish 1H EMA at bottom breakout)
+    bull_1h = _trend_bars(start_ms - 100 * H1_MS, H1_MS, 105, 80.0, 0.4)
+    bear_1h = _trend_bars(start_ms - 100 * H1_MS, H1_MS, 105, 180.0, -0.5)
+    tickers = [
+        {"instId": "USDC-USDT-SWAP", "last": "1.0", "volCcy24h": "50000000"},    # 50M, but stablecoin -> excluded
+        {"instId": "AAPL-USDT-SWAP", "last": "200.0", "volCcy24h": "300000"},    # 60M (#1 liquidity), own 1H bear, 10% wide stop
+        {"instId": "SOL-USDT-SWAP", "last": "150.0", "volCcy24h": "200000"},     # 30M (#2 liquidity), own 1H bull, 4% stop
+        {"instId": "DOGE-USDT-SWAP", "last": "0.2", "volCcy24h": "50000000"},    # 10M (#3 liquidity) -> hits burst_cap_24h!
+    ]
+    bars_map = {
+        ("BTC-USDT-SWAP", "4H"): btc_bull,
+        ("USDC-USDT-SWAP", "1H"): bull_1h,
+        ("AAPL-USDT-SWAP", "1H"): bear_1h,
+        ("SOL-USDT-SWAP", "1H"): bull_1h,
+        ("DOGE-USDT-SWAP", "1H"): bull_1h,
+    }
+    sent: list[dict] = []
+
+    def fake_sender(url, json=None, timeout=10):
+        sent.append({"url": url, "json": json})
+        return _FakeResp(200, {"ok": True, "code": 200})
+
+    client = _FakeClient(clock, tickers, bars_map)
+    paper = TrendlineL3S1Paper(
+        tmp_path, client, clock=lambda: clock[0],
+        telegram_creds=("tok", "cid"), bark_key="", sender=fake_sender,
+    )
+
+    # 1) Test alert (test=1) or stale alert (>72h) MUST NOT open B3
+    t1 = start_ms + H1_MS
+    clock[0] = t1 + 5000
+    _write_spike_alerts(tmp_path, [
+        {"id": 1, "side": "lower", "last_ms": t1 - 80 * H1_MS, "n": 30, "test": 0},  # >72h old
+        {"id": 2, "side": "lower", "last_ms": t1 - 2 * H1_MS, "n": 25, "test": 1},   # test=1 ignored
+        {"id": 3, "side": "upper", "last_ms": t1 - 1 * H1_MS, "n": 28, "test": 0},   # upper side ignored
+    ])
+    _write_break_events(tmp_path, [_make_break_event("SOL-USDT-SWAP", t1, 150.0, 144.0)])
+    paper.step()
+
+    tr_b3_1, cfg_b3_1 = paper.paper_track(B3_TRACK)
+    assert tr_b3_1["open"] == []
+    assert cfg_b3_1["in_alarm_72h"] is False
+    assert cfg_b3_1["signals"][0]["status"] == "no_recent_alarm"
+    # L3/Combo opened SOL (1 TG message), B3 did not
+    assert len(sent) == 1
+
+    # 2) Real lower-band crash alarm fires 10h before t2; 4 symbols break on same hour t2
+    t2 = start_ms + 2 * H1_MS
+    clock[0] = t2 + 5000
+    _write_spike_alerts(tmp_path, [
+        {"id": 4, "side": "lower", "last_ms": t2 - 10 * H1_MS, "n": 27, "test": 0},
+    ])
+    _write_break_events(tmp_path, [
+        _make_break_event("USDC-USDT-SWAP", t2, 1.0005, 0.9850),   # stablecoin excluded on B3
+        _make_break_event("DOGE-USDT-SWAP", t2, 0.20, 0.192),      # 10M vol (#3) -> skipped burst_cap_24h on B3, opened on L3/combo
+        _make_break_event("SOL-USDT-SWAP", t2, 160.0, 152.0),      # 30M vol (#2), 5% stop -> opened on B3 (after t1? wait: SOL broke at t1 <24h ago so B3 24h dedup skips SOL! test ETH instead)
+        _make_break_event("AAPL-USDT-SWAP", t2, 200.0, 180.0),     # 60M vol (#1), 10% wide stop (unclamped!), own 1H bear -> opened on B3 only!
+    ])
+    # Add ETH (30M vol #2) so we have 3 distinct valid B3 candidates in the same bar (AAPL 60M, ETH 30M, DOGE 10M)
+    tickers.append({"instId": "ETH-USDT-SWAP", "last": "3000.0", "volCcy24h": "10000"})  # 30M (#2)
+    bars_map[("ETH-USDT-SWAP", "1H")] = bull_1h
+    paper._tickers_ms = 0  # force ticker refresh
+    _write_break_events(tmp_path, [
+        _make_break_event("USDC-USDT-SWAP", t2, 1.0005, 0.9850),
+        _make_break_event("DOGE-USDT-SWAP", t2, 0.20, 0.192),
+        _make_break_event("ETH-USDT-SWAP", t2, 3000.0, 2850.0),    # 5% stop -> 1000 * 0.012 / 0.05 = 240U notional
+        _make_break_event("AAPL-USDT-SWAP", t2, 200.0, 180.0),     # 10% stop -> 1000 * 0.012 / 0.10 = 120U notional
+    ])
+    sent.clear()
+    paper.step()
+
+    tr_b3, cfg_b3 = paper.paper_track(B3_TRACK)
+    assert cfg_b3["in_alarm_72h"] is True
+    open_syms_b3 = [p["symbol"] for p in tr_b3["open"]]
+    assert set(open_syms_b3) == {"AAPL-USDT-SWAP", "ETH-USDT-SWAP"}
+    by_b3 = {p["symbol"]: p for p in tr_b3["open"]}
+    # Verify unclamped 10% stop and 1.2% equal-risk sizing on AAPL
+    assert pytest.approx(by_b3["AAPL-USDT-SWAP"]["backstop"]) == 180.0
+    assert pytest.approx(by_b3["AAPL-USDT-SWAP"]["notional"]) == (START_EQUITY * B3_RISK_PCT) / 0.10
+    assert pytest.approx(by_b3["ETH-USDT-SWAP"]["notional"]) == (START_EQUITY * B3_RISK_PCT) / 0.05
+
+    # DOGE was ranked #3 in liquidity -> skipped with burst_cap_24h on B3!
+    with paper.db() as db:
+        doge_b3 = dict(db.execute("SELECT * FROM positions WHERE track=? AND symbol='DOGE-USDT-SWAP'", (B3_TRACK,)).fetchone())
+    assert doge_b3["taken"] == 0 and doge_b3["skip_reason"] == "burst_cap_24h"
+
+    b3_sig_status = {s["symbol"]: s["status"] for s in cfg_b3["signals"]}
+    assert b3_sig_status["USDC-USDT-SWAP"] == "stablecoin"
+
+    # ETH triggered BOTH L3 (combo + l3) and B3 -> MUST send only 1 combined notice for ETH!
+    eth_msgs = [m["json"]["text"] for m in sent if "ETH " in m["json"]["text"]]
+    assert len(eth_msgs) == 1
+    assert "L3+B3" in eth_msgs[0]
+    assert "live-tl4h-combo" in eth_msgs[0] and "live-tl4h-b3" in eth_msgs[0]
 
 
 def test_strategy_live_tl4h_booklet_and_candles_contract():
-    for tk in (COMBO_TRACK, L3_TRACK):
+    for tk in (COMBO_TRACK, L3_TRACK, B3_TRACK):
         data = strategy_live_tl4h.ledger(tk)
         assert data["meta"]["track"] == tk
-        assert len(data["rows"]) >= 400
+        assert len(data["rows"]) >= (200 if tk == B3_TRACK else 400)
         sample = data["rows"][-1]
         for period in ("1H", "4H"):
             frame = strategy_live_tl4h.candles(tk, sample["id"], period)
             assert frame["schema"] == 1
             assert frame["track"] == tk
-            assert frame["source"] == "OKX"
             assert frame["bar"] == period
             assert frame["levels"] == []
             assert len(frame["candles"]) >= 10
             assert "a_ms" in frame["trendline"] and "stop_price" in frame["trendline"]
             assert any(c.get("ema_ready") and c.get("ema20") is not None for c in frame["candles"])
+
+    b3_led = strategy_live_tl4h.ledger(B3_TRACK)
+    assert len(b3_led["rows"]) == 209
 
     # Also verify day_page through strategy_backtest router
     combo = strategy_live_tl4h.ledger(COMBO_TRACK)

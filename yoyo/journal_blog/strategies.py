@@ -314,6 +314,33 @@ STRATEGIES: dict[str, dict] = {
             ("等风险仓位", "1,000U 起步，单笔风险 1.5% 净值，最多 6 槽，单槽上限 0.75x 权益，3x 杠杆，不做空 S1。"),
         ],
     },
+    "live-tl4h-b3": {
+        "slug": "live-tl4h-b3",
+        "name": "live-tl4h-b3",
+        "track": 9560,
+        "is_live": False,
+        "has_lookahead": False,
+        "badge": "观察",
+        "status_label": "4H趋势线 · 三步共振1.2%",
+        "subtitle": "急跌全局报警72h内 + BTC 4H绿云 + 1H上破4H压力线 · 24h限开2龙头",
+        "started_date": "2026-11-30",
+        "initial_equity": 1000.0,
+        "source_exp": "exp-breadth-alarm-then-1h-break-long-20261126-v1",
+        "fee_model": "taker 5bp / 边",
+        "threshold_note": "处女封印 OOS（10bp滑点、1.2%等风险）守住 35% 5m MTM 回撤（OOS DD 25.12%），单段周聚类 p=0.252 列为前向对照；排除稳定币，24h 成交额 ≥ 500 万 U",
+        "is_post_hoc": False,
+        "backtest_expectancy": {
+            "win_rate": 38.1,
+            "avg_r": 0.41,
+            "profit_factor": 1.99,
+            "max_loss_r": -1.05,
+            "sample_n": 209,
+        },
+        "rules": [
+            ("三步共振入场", "真实下轨急跌全局报警（5m ≥ 25 币）后 72h 内 + BTC 4H 绿云 + 1H 收盘首次上破 V1.9 4H 压力线（止损宽幅 1%–25%），同小时按成交额优先。"),
+            ("风控与出场", "1,000U 起步，等风险 1.2% 净值，滚动 24h 限开 2 笔，最多 6 槽，单槽上限 0.75x，3x 杠杆；1H 云带翻红或满 240h 退出，排除稳定币。"),
+        ],
+    },
     "breadth-ema20": {
         "slug": "breadth-ema20",
         "name": "breadth-ema20",
@@ -523,11 +550,13 @@ TRACK_TO_SLUG: dict[int, str] = {
     9160: "live-wick3x3far",
     9360: "live-tl4h-combo",
     9460: "live-tl4h-l3",
+    9560: "live-tl4h-b3",
 }
 
 # Primary accounts highlighted in sidebar and daily summary table
 PRIMARY_ACCOUNTS = [
     "okx-live",
+    "live-tl4h-b3",
     "live-tl4h-combo",
     "live-tl4h-l3",
     "live-allin3",

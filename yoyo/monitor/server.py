@@ -112,16 +112,18 @@ def create_app(runtime=None, start_monitor=True):
     breadth_paper = BreadthPaper(runtime, monday_fib.client, quotes=fib_quotes)
     reclaim_paper.extra_accounts["live-breadth"] = breadth_paper  # shown on the paper page, booked separately
     from yoyo.monitor.trendline_l3s1_paper import (
+        B3_TRACK as TL4H_B3_TRACK,
         COMBO_TRACK as TL4H_COMBO_TRACK,
         L3_TRACK as TL4H_L3_TRACK,
         TrendlineL3S1Paper,
         install as install_trendline_l3s1_paper,
     )
-    # Owner 2026-11-23: two independent 4H trendline forward paper accounts (live-tl4h-combo & live-tl4h-l3),
-    # equal-risk 1.5%/trade, 6 slots, 24h turnover >= 5M USDT, starting from 1,000 USDT each.
+    # Owner 2026-11-23 / 2026-11-30: independent 4H trendline forward paper accounts (live-tl4h-combo, live-tl4h-l3, live-tl4h-b3),
+    # starting from 1,000 USDT each on enablement.
     trendline_l3s1_paper = TrendlineL3S1Paper(runtime, monday_fib.client, trendline_breaks, quotes=fib_quotes)
     reclaim_paper.extra_accounts[TL4H_COMBO_TRACK] = trendline_l3s1_paper.view(TL4H_COMBO_TRACK)
     reclaim_paper.extra_accounts[TL4H_L3_TRACK] = trendline_l3s1_paper.view(TL4H_L3_TRACK)
+    reclaim_paper.extra_accounts[TL4H_B3_TRACK] = trendline_l3s1_paper.view(TL4H_B3_TRACK)
     from yoyo.monitor.price_alerts import PriceAlertService, install as install_price_alerts
     price_alerts = PriceAlertService(runtime, quotes_fn=fib_quotes)
     from yoyo.monitor.fanshen_alerts import FanshenAlertService, install as install_fanshen_alerts
