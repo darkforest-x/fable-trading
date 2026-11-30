@@ -463,3 +463,35 @@ artifacts/monday-sep16-report-20261024/*.zip
 /yoyo/monitor/static/strategy-booklet/breadth-ema20-forward.tmp
 /yoyo/monitor/static/strategy-booklet/live-cloud-v17-forward.json
 /yoyo/monitor/static/strategy-booklet/live-cloud-v17-forward.tmp
+
+# Local supplementary 1H OKX cache for V1.9 touch-short experiment (re-fetchable).
+/experiments/active/exp-trendline4h-v19-touch-short-20261117-v1/cache_1h/**
+/experiments/active/exp-trendline4h-v19-touch-short-20261117-v1/results.csv
+
+# Local native/mobile build artifacts, fixture bundles, and transient scan logs.
+/yoyo/discipline_app/native/SpikeDesktop/build/
+/yoyo/discipline_app/mobile/dist-*-fixture/
+/yoyo/evaluation/pine/未命名*.txt
+/scan.exit
+/scan.stderr.log
+/scan.stdout.log
+
+# Large reproducible caches and raw trade tables for Nov 17-26 full-market experiments;
+# source scripts, configs, locked rules, summary JSON/CSVs, and figures remain tracked.
+/experiments/active/exp-ma6-retest-rejection-20261117-v1/results_v1/trades.csv.gz
+/experiments/active/exp-trendline4h-reclaim-matrix-20261123-v1/cache_full/**
+/experiments/active/exp-trendline4h-reclaim-matrix-20261123-v1/results.csv
+/experiments/active/exp-trendline4h-5m-wick-short-20261124-v1/**/*.parquet
+/experiments/active/exp-trendline4h-5m-wick-short-20261124-v1/**/*.npz
+/experiments/active/exp-trendline4h-5m-wick-short-20261124-v1/cache*/**
+/experiments/active/exp-trendline4h-5m-wick-short-20261124-v1/windows*/**
+/experiments/active/exp-trendline4h-5m-wick-short-20261124-v1/events_catalog.csv
+/experiments/active/exp-trendline4h-fullmarket-20261124-shared/**/*.parquet
+/experiments/active/exp-trendline4h-fullmarket-20261124-shared/**/*.npz
+/experiments/active/exp-trendline4h-l3s1-fullmarket-20261124-v1/**/*.parquet
+/experiments/active/exp-trendline4h-breadth-top-short-20261124-v1/**/*.parquet
+/experiments/active/exp-us-open-clock-microstructure-20261124-v1/**/*.parquet
+/experiments/active/exp-btc-regime-alt-dispersion-20261124-v1/**/*.parquet
+/experiments/active/exp-trendline4h-r2-pulse-eth-checkup-20261125-v1/**/*.parquet
+/experiments/active/exp-trendline4h-touch-cloudflip-short-20261125-v1/**/*.parquet
+/experiments/active/exp-breadth-alarm-then-1h-break-long-20261126-v1/**/*.parquet
