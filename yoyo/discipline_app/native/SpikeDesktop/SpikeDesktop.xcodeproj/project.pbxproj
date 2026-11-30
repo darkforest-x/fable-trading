@@ -1,0 +1,143 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		13E1D2CBC6B2CC47739DC71E /* coins in Resources */ = {isa = PBXBuildFile; fileRef = 3657297BB1AF4E7BEA548D89 /* coins */; };
+		DACC1D5A068389A0608A08DF = {isa = PBXContainerItemProxy; containerPortal = 8629BA95E7B45EF84C1D1EA5; proxyType = 1; remoteGlobalIDString = 33D60AB35B4FD4E15EC8691F; remoteInfo = SpikeDesktop; };
+		FBA79AE6D99C7645B141A0E1 /* SPIKE.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SPIKE.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		29BA503135D614E020047A5F /* SpikeDesktopTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SpikeDesktopTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3657297BB1AF4E7BEA548D89 /* coins */ = {isa = PBXFileReference; lastKnownFileType = folder; name = coins; path = ../../mobile/src/assets/coins; sourceTree = SOURCE_ROOT; };
+		083E196CD805D617D874F05F /* SpikeDesktop */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SpikeDesktop; sourceTree = "<group>"; };
+		70BDC13EA8645F4BB5EF8A27 /* SpikeDesktopTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SpikeDesktopTests; sourceTree = "<group>"; };
+		3A26A4018C7894E7BA638479 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A18939905EE01111526A2D71 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		41955AA8DA428FDBD2EAEAE8 = {isa = PBXGroup; children = (083E196CD805D617D874F05F, 70BDC13EA8645F4BB5EF8A27, 3657297BB1AF4E7BEA548D89, 8C99E0859286648951B384C1); sourceTree = "<group>"; };
+		8C99E0859286648951B384C1 /* Products */ = {isa = PBXGroup; children = (FBA79AE6D99C7645B141A0E1, 29BA503135D614E020047A5F); name = Products; sourceTree = "<group>"; };
+		33D60AB35B4FD4E15EC8691F /* SpikeDesktop */ = {isa = PBXNativeTarget; buildConfigurationList = D5383BE9185E9AE7D7913FE7; buildPhases = (C103BE104B29A5DC43FDF01D, 3A26A4018C7894E7BA638479, 56C1979533BF3083DA393EC4); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (083E196CD805D617D874F05F); name = SpikeDesktop; packageProductDependencies = (); productName = SPIKE; productReference = FBA79AE6D99C7645B141A0E1; productType = "com.apple.product-type.application"; };
+		63871F868E105889158F61A4 /* SpikeDesktopTests */ = {isa = PBXNativeTarget; buildConfigurationList = 392DB639257916A17BF6BC3D; buildPhases = (68918EE04754614116F08D48, A18939905EE01111526A2D71, F7438B08D0F0F023AC8BD197); buildRules = (); dependencies = (5B40C95C89EBD65ED74F724B); fileSystemSynchronizedGroups = (70BDC13EA8645F4BB5EF8A27); name = SpikeDesktopTests; packageProductDependencies = (); productName = SpikeDesktopTests; productReference = 29BA503135D614E020047A5F; productType = "com.apple.product-type.bundle.unit-test"; };
+		8629BA95E7B45EF84C1D1EA5 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2600; LastUpgradeCheck = 2600; TargetAttributes = {33D60AB35B4FD4E15EC8691F = {CreatedOnToolsVersion = 26.0; }; 63871F868E105889158F61A4 = {CreatedOnToolsVersion = 26.0; TestTargetID = 33D60AB35B4FD4E15EC8691F; }; }; }; buildConfigurationList = C94D7ADC014653BB1106103A; developmentRegion = "zh-Hans"; hasScannedForEncodings = 0; knownRegions = (en, Base, "zh-Hans"); mainGroup = 41955AA8DA428FDBD2EAEAE8; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = 8C99E0859286648951B384C1; projectDirPath = ""; projectRoot = ""; targets = (33D60AB35B4FD4E15EC8691F, 63871F868E105889158F61A4); };
+		56C1979533BF3083DA393EC4 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (13E1D2CBC6B2CC47739DC71E); runOnlyForDeploymentPostprocessing = 0; };
+		F7438B08D0F0F023AC8BD197 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		C103BE104B29A5DC43FDF01D /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		68918EE04754614116F08D48 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5B40C95C89EBD65ED74F724B = {isa = PBXTargetDependency; target = 33D60AB35B4FD4E15EC8691F; targetProxy = DACC1D5A068389A0608A08DF; };
+		26073BD16A3ED15591D36FC1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = Debug;
+		};
+		E0D46B9DB986C6927661A112 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		64DB9A281A86AEFE56FD774D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "SpikeDesktop.entitlements";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SpikeDesktop-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "SPIKE 看盘";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.spike.desktop";
+				PRODUCT_MODULE_NAME = "SpikeDesktop";
+				PRODUCT_NAME = "SPIKE";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		9FCFAA5C21073E98D119B3B5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "SpikeDesktop.entitlements";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SpikeDesktop-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "SPIKE 看盘";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.spike.desktop";
+				PRODUCT_MODULE_NAME = "SpikeDesktop";
+				PRODUCT_NAME = "SPIKE";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		9F464D5B314E84877B423F35 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.spike.desktop.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SPIKE.app/Contents/MacOS/SPIKE";
+			};
+			name = Debug;
+		};
+		94E36875504C6B61D4A58422 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.spike.desktop.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SPIKE.app/Contents/MacOS/SPIKE";
+			};
+			name = Release;
+		};
+		C94D7ADC014653BB1106103A = {isa = XCConfigurationList; buildConfigurations = (26073BD16A3ED15591D36FC1, E0D46B9DB986C6927661A112); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		D5383BE9185E9AE7D7913FE7 = {isa = XCConfigurationList; buildConfigurations = (64DB9A281A86AEFE56FD774D, 9FCFAA5C21073E98D119B3B5); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		392DB639257916A17BF6BC3D = {isa = XCConfigurationList; buildConfigurations = (9F464D5B314E84877B423F35, 94E36875504C6B61D4A58422); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 8629BA95E7B45EF84C1D1EA5 /* Project object */;
+}

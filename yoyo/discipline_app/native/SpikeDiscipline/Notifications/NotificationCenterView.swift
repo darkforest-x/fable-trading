@@ -155,7 +155,7 @@ private struct NotificationRow: View {
         }
         let origin = event.isMonthlyNotice ? "月首周 1.618" : "周一 1.618"
         let state = event.isMonthReclaim ? event.close.map { "收盘 " + MonthTouchStyle.price($0) } ?? "收盘确认"
-                   : event.isMonthlyNotice ? (event.source == "history" ? "历史回补" : event.isLiveMonthTouch ? "实时触及" : "首次触价") : Fmt.pushStatus(event)
+                   : event.isMonthlyNotice ? (event.eventProvenance == "history" ? "历史回补" : event.isLiveMonthTouch ? "实时触及" : "首次触价") : Fmt.pushStatus(event)
         if let time = event.confirmedTouchHour?.closeMs {
             return origin + " · 1H 已收回 " + Fmt.hourMinute(time) + " · " + state
         }

@@ -336,6 +336,7 @@ struct CandleChart: View {
     var highlightColor: Color? = nil
     /// Highlight the event's actual candle when the service resolved one. Nil means the bar is unknown.
     var focusBarTime: Double? = nil
+    var showFocusGuide = false
     /// Caller-level exclusion for explicit replay fits; live charts always use visible candles.
     var fitReferenceLevels = true
     /// Also mark the first 1.618 touch of each previous week in `history` (found from the bars).
@@ -925,6 +926,14 @@ struct CandleChart: View {
             if right > left {
                 clipped.fill(Path(CGRect(x: left, y: plot.minY, width: right - left, height: plot.height)),
                              with: .color(ChartPalette.accent.opacity(dark ? 0.12 : 0.08)))
+                if showFocusGuide {
+                    let guide = Path { line in
+                        line.move(to: CGPoint(x: x, y: plot.minY))
+                        line.addLine(to: CGPoint(x: x, y: plot.maxY))
+                    }
+                    clipped.stroke(guide, with: .color(ChartPalette.accent.opacity(0.7)),
+                                   style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                }
             }
         }
 

@@ -70,6 +70,7 @@ struct Position: Codable, Hashable, Identifiable {
     let opened: Double?
     let closed: Double?
     let closeReason: String?
+    var journalUrl: String? = nil
     let emergencyCloseSubmitted: Bool?
     let protectionEditable: Bool?
     let takeProfitPrices: [String?]?

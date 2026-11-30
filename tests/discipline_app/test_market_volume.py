@@ -42,3 +42,32 @@ def test_market_keeps_quote_when_volume_is_missing():
     assert Decimal(book.quotes['BTC-USDT-SWAP']['volume24h_usdt']) == 1250
     assert book.quotes['ETH-USDT-SWAP']['volume24h_usdt'] is None
     assert book.quotes['ETH-USDT-SWAP']['last'] == '100'
+
+
+def test_public_market_uses_reusable_httpx_client_with_gzip_and_closes():
+    import httpx
+    seen = []
+
+    def handler(request):
+        seen.append(dict(url=str(request.url), accept_encoding=request.headers.get('accept-encoding', '')))
+        if request.url.path.endswith('/public/instruments'):
+            return httpx.Response(200, json={'code': '0', 'data': []})
+        return httpx.Response(200, json={'code': '0', 'data': [{'instId': 'BTC-USDT-SWAP'}]})
+
+    class Book:
+        pass
+
+    client = httpx.Client(base_url='https://www.okx.com/api/v5/', transport=httpx.MockTransport(handler))
+    market = PublicMarket(Book(), client=client)
+    rows = market.get('market/tickers', {'instType': 'SWAP'})
+    assert rows == [{'instId': 'BTC-USDT-SWAP'}]
+    assert 'gzip' in seen[0]['accept_encoding'].lower()
+    assert seen[0]['url'] == 'https://www.okx.com/api/v5/market/tickers?instType=SWAP'
+    client.close()
+
+    owned_market = PublicMarket(Book())
+    http = owned_market._http()
+    assert not http.is_closed
+    owned_market.stop()
+    assert http.is_closed
+    assert owned_market._client is None

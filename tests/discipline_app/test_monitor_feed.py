@@ -6,13 +6,17 @@ never cross into the discipline service, and reading them never touches the ledg
 """
 from pathlib import Path
 from io import BytesIO
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlsplit
 import pytest
 from fastapi.testclient import TestClient
 from yoyo.discipline_app.api import create_app
 from yoyo.discipline_app.book import Book
 from yoyo.discipline_app.monitor_feed import (MonitorFeed, MonitorUnavailable, TRACKS, project_alerts,
                                               project_cloud, project_notifications, project_paper,
-                                              project_paper_history, project_touch_scores, project_trendline_breaks, project_trendline_line)
+                                              project_paper_history, project_touch_scores,
+                                              project_trendline_breaks, project_trendline_line,
+                                              valid_touch_event_id)
 from yoyo.discipline_app import monitor_feed as monitor_feed_module
 from yoyo.discipline_app.strategy_book import (BookUnavailable, downsample, project_breadth_ema20,
                                                project_cloud_backtest, project_cloud_booklet,
@@ -95,6 +99,65 @@ def fib_raw():
                 events=[event('AAA-USDT-SWAP', 'sent'), event('BBB-USDT-SWAP', 'skipped', 'score_not_above_0_4'),
                         event('CCC-USDT-SWAP', 'skipped', 'expired_or_disabled'),
                         event('DDD-USDT-SWAP', 'history', source='history')])
+
+
+TOUCH_EVENT_ID = '2026-11-02|AAA-USDT-SWAP|lower'
+
+
+def touch_event_raw(source='week', event_id=TOUCH_EVENT_ID):
+    period, symbol, side = event_id.split('|')
+    processing = dict(status='recorded', score=.61, score_basis='touch_close', pre_touch_score=.58,
+                      accounts=[dict(track='live-wick6x3', status='funded', note=None, position_id=123, stage='closed'),
+                                dict(track='live-wick3x3', status='no_record', note='未产生策略记录', position_id=None),
+                                dict(track='replica-v3', status='shadow', note=None, position_id=None)],
+                      model_features={'private_feature': 99})
+    if source == 'month':
+        processing = dict(status='not_applicable', score=None, score_basis=None,
+                          pre_touch_score=None, accounts=[])
+    return dict(source=source, event_id=event_id,
+                event=dict(period=period, source='history', symbol=symbol, side=side, level=1.0,
+                           price=.99, candle_extreme=.98, candle_ms=1_790_000_100_000,
+                           observed_ms=1_790_000_160_000,
+                           reclaims={'1H': dict(status='reclaimed', close=1.02, close_ms=1_790_003_700_000),
+                                     '4H': dict(status='pending', close=None, close_ms=None),
+                                     '12H': dict(status='not_applicable', close=None, close_ms=None)},
+                           features={'private_feature': 99}, telegram='private receipt'),
+                processing=processing, private='must not cross the discipline boundary')
+
+
+TREND_EVENT_ID = '0123456789abcdef01234567'
+
+
+def trendline_breaks_raw():
+    candle_ms = 1_790_000_100_000
+    return dict(items=[dict(event_id=TREND_EVENT_ID, symbol='AAA-USDT-SWAP', confirmed_ms=candle_ms + 3_600_000,
+                            candle_ms=candle_ms, level=100.0, close=101.0,
+                            a_ms=candle_ms - 20 * 3_600_000, a_price=110.0,
+                            b_ms=candle_ms - 10 * 3_600_000, b_price=105.0,
+                            prebreak_low=98.0, prebreak_low_start_ms=candle_ms - 10 * 3_600_000,
+                            prebreak_low_end_ms=candle_ms, prebreak_low_bars=11,
+                            validity_schema=2, validity_status='valid', validity_checked_ms=candle_ms + 4 * 3_600_000,
+                            validity_reason='validated', rally_target=111.1,
+                            feed_asof_ms=candle_ms + 4 * 3_600_000, feed_updated_ms=candle_ms + 4 * 3_600_000,
+                            private='must not cross the discipline boundary')],
+                total=1, offset=0, limit=None, next_offset=None, has_more=False, state='ready',
+                coverage=dict(symbols_total=2, covered=2, errors=0, gap_symbols=0, insufficient_history=0,
+                              stale_4h=0, stale_1h=0, issues=[dict(symbol='PRIVATE-USDT-SWAP', code='trace')]),
+                progress=dict(done=2, total=2, percent=100, symbol='PRIVATE-USDT-SWAP'),
+                asof_ms=1_790_014_500_000, last_complete_asof_ms=1_790_014_500_000,
+                last_error='private stack', lookback_days=30)
+
+
+def trendline_line_raw(symbol):
+    return dict(schema='trendline_line.v1', symbol=symbol, status='ready', reason=None,
+                line=dict(a_ms=1_790_000_100_000, a_price=110.0,
+                          b_ms=1_790_000_200_000, b_price=105.0,
+                          known_ms=1_790_000_300_000, born_ms=1_790_000_280_000,
+                          retired_ms=None, asof_ms=1_790_014_500_000,
+                          private='must not cross the discipline boundary'),
+                asof_ms=1_790_014_500_000,
+                coverage=dict(latest_4h_close_ms=1_790_014_400_000, h4_rows=1000, h4_gaps=0,
+                              issues=['private']))
 
 
 def history_raw():
@@ -204,6 +267,32 @@ def test_month_first_week_bark_proxy_uses_its_scoped_same_origin_action(monkeypa
     assert request.get_header('X-spike-action') == 'update-month-first-week-1618-bark'
     assert request.get_header('Origin') == 'http://127.0.0.1:8766'
     assert request.get_header('Sec-fetch-site') == 'same-origin'
+
+
+def test_month_h1_reclaim_feed_uses_separate_validated_cursor():
+    candle_ms = 1_700_000_000_000
+    close_ms = (candle_ms // 3_600_000 + 1) * 3_600_000
+    touch_event_id = '2026-11|AAA-USDT-SWAP|upper'
+    event = dict(id=1, event_id=f'{touch_event_id}|1H_RECLAIM', touch_event_id=touch_event_id,
+                 type='month_first_week_1h_reclaim', kind='month_first_week_1h_reclaim',
+                 month='2026-11', symbol='AAA-USDT-SWAP', side='upper', level=100.0, close=99.0,
+                 close_ms=close_ms, created_ms=close_ms + 1, fresh_until_ms=close_ms + 90_000,
+                 touch_candle_ms=candle_ms, touch_occurred_ms=candle_ms + 60_000,
+                 touch_expires_ms=close_ms + 3_600_000, status='reclaimed', source='live', provenance='live')
+    calls = []
+
+    def fetch(path):
+        calls.append(path)
+        return dict(schema='month_first_week_1618.reclaim_events.v1', latest_id=1, events=[event])
+
+    feed = MonitorFeed(fetch, ttl=60)
+    assert feed.month_first_week_1618_reclaim_events(after_id=0, limit=2) == [event]
+    assert calls == ['/api/month-first-week-1618/reclaim-events?after_id=0&limit=2']
+
+    invalid = dict(event, provenance='history')
+    with pytest.raises(MonitorUnavailable):
+        MonitorFeed(lambda _path: dict(schema='month_first_week_1618.reclaim_events.v1',
+                                       latest_id=1, events=[invalid])).month_first_week_1618_reclaim_events()
 
 
 def cloud_symbol_raw():
@@ -354,6 +443,10 @@ def test_notification_feed_maps_push_outcomes_without_receipts():
         'AAA-USDT-SWAP': ('pushed', True), 'BBB-USDT-SWAP': ('below_threshold', False),
         'CCC-USDT-SWAP': ('not_sent', False), 'DDD-USDT-SWAP': ('history', False)}
     assert fib['DDD-USDT-SWAP']['at_ms'] == 4 and fib['AAA-USDT-SWAP']['at_ms'] == 5
+    assert fib['AAA-USDT-SWAP']['source'] == 'week'
+    assert fib['AAA-USDT-SWAP']['event_id'] == '2026-11-02|AAA-USDT-SWAP|lower'
+    assert fib['AAA-USDT-SWAP']['provenance'] == 'live'
+    assert fib['DDD-USDT-SWAP']['provenance'] == 'history'
     alarm = next(e for e in value['events'] if e['kind'] == 'alarm')
     assert alarm['id'] == 'alarm:3' and alarm['pushed'] is True and alarm['acknowledged'] is True
     assert value['channels'] == dict(fib=dict(bark=True, bark_configured=True, bark_sent=7, telegram=True, min_score=.4),
@@ -374,14 +467,23 @@ def client(tmp_path):
                 '/api/monday-fib': fib_raw, '/api/monday-reclaim-paper/history': history_raw,
                 '/static/strategy-booklet/research.json': research_raw,
                 '/static/strategy-booklet/live-wick6x3-history.json': booklet_history_raw,
-                '/api/strategy-backtest': backtest_raw, '/api/strategy-backtest/candles': candles_raw, '/api/trendline-breaks': trendline_breaks_raw}
+                '/api/strategy-backtest': backtest_raw, '/api/strategy-backtest/candles': candles_raw,
+                '/api/trendline-breaks': trendline_breaks_raw,
+                '/api/trendline-breaks/channels': lambda: {
+                    'telegram': {'enabled': True, 'configured': True, 'sent': 1},
+                    'bark': {'enabled': True, 'configured': True, 'sent': 2},
+                }}
 
     def fetch(path, body=None):
         calls.append((path, body) if body is not None else path)
-        if path.startswith('/api/trendline-line?'):
-            return trendline_line_raw(path.split('symbol=',1)[1])
-        if path == '/api/monday-fib/bark':
+        if path in ('/api/monday-fib/bark', '/api/trendline-breaks/channels/bark', '/api/trendline-breaks/channels/telegram'):
             return {}
+        if path.startswith('/api/touch-event?'):
+            query = parse_qs(urlsplit(path).query)
+            return touch_event_raw(query['source'][0], query['event_id'][0])
+        if path.startswith('/api/trendline-line?'):
+            query = parse_qs(urlsplit(path).query)
+            return trendline_line_raw(query['symbol'][0])
         return payloads[path.split('?')[0]]()
 
     app = create_app(book, TOKEN, market_enabled=False, monitor_feed=MonitorFeed(fetch, ttl=60))
@@ -392,17 +494,23 @@ def test_monitor_routes_need_token_are_get_only_and_never_touch_the_ledger(clien
     http, book, calls, app = client
     before = book.snapshot()
     for path in ('/v1/monitor/paper', '/v1/monitor/alerts', '/v1/monitor/cloud', '/v1/monitor/notifications',
-                 '/v1/monitor/touch-scores', '/v1/monitor/paper/history?track=live-wick6x3&tab=closed',
+                 '/v1/monitor/touch-scores',
+                 '/v1/monitor/trendline-breaks',
+                 '/v1/monitor/trendline-breaks/channels',
+                 '/v1/monitor/trendline-line?symbol=AAA-USDT-SWAP',
+                 '/v1/monitor/touch-event?source=week&event_id=2026-11-02%7CAAA-USDT-SWAP%7Clower',
+                 '/v1/monitor/paper/history?track=live-wick6x3&tab=closed',
                  '/v1/monitor/booklet?track=live-wick6x3', '/v1/monitor/backtest?track=live-wick6x3',
                  '/v1/monitor/backtest/candles?track=live-wick6x3&trade=3&period=15m'):
         assert http.get(path).status_code == 401
         assert http.get(path, headers=AUTH).status_code == 200
         assert http.post(path, headers=AUTH, json={}).status_code == 405
     monitor_routes = [r for r in app.routes if getattr(r, 'path', '').startswith('/v1/monitor')]
-    # Read-only except the existing Monday switch and the new monthly-touch Bark switch.
+    # Read-only except the Monday, monthly-touch, and trendline Bark switches.
     assert {(r.path, frozenset(r.methods)) for r in monitor_routes if r.methods != {'GET'}} == {
         ('/v1/monitor/fib-bark', frozenset({'POST'})),
-        ('/v1/monitor/month-first-week-1618/bark', frozenset({'POST'}))}
+        ('/v1/monitor/month-first-week-1618/bark', frozenset({'POST'})),
+        ('/v1/monitor/trendline-breaks/bark', frozenset({'POST'}))}
     assert http.get('/v1/monitor/paper?track=../x', headers=AUTH).status_code == 422
     assert http.get('/v1/monitor/paper?track=unknown', headers=AUTH).status_code == 503
     assert http.get('/v1/monitor/cloud?side=short', headers=AUTH).status_code == 200
@@ -459,6 +567,147 @@ def test_touch_scores_cover_this_week_per_touch_without_model_internals(client):
     assert sum(isinstance(c, str) and 'history' in c for c in calls) == count
     after = book.snapshot()
     assert before['positions'] == after['positions'] and before['pending'] == after['pending']
+
+
+def test_touch_event_route_returns_one_sanitized_exact_event_for_week_and_month(client):
+    http, book, calls, _ = client
+    before = book.snapshot()
+    weekly_id = TOUCH_EVENT_ID
+    week = http.get('/v1/monitor/touch-event', params={'source': 'week', 'event_id': weekly_id}, headers=AUTH)
+    assert week.status_code == 200
+    body = week.json()
+    assert body['source'] == 'week' and body['event_id'] == weekly_id
+    assert body['event']['period'] == '2026-11-02'
+    assert body['event']['source'] == 'history' and body['event']['symbol'] == 'AAA-USDT-SWAP'
+    assert body['event']['side'] == 'lower' and body['event']['level'] == 1.0
+    assert body['event']['candle_ms'] == 1_790_000_100_000
+    assert body['event']['reclaims']['1H'] == dict(status='reclaimed', close=1.02, close_ms=1_790_003_700_000)
+    assert body['processing']['status'] == 'recorded' and body['processing']['score_basis'] == 'touch_close'
+    assert [row['status'] for row in body['processing']['accounts']] == ['funded', 'no_record', 'shadow']
+    assert body['processing']['accounts'][0]['stage'] == 'closed'
+    assert body['processing']['accounts'][0]['position_id'] == 123
+    assert body['processing']['accounts'][1]['stage'] is None
+    assert body['processing']['accounts'][1]['note'] == '未产生策略记录'
+    assert not set(walk(body)) & {'private', 'private_feature', 'features', 'model_features', 'telegram'}
+    assert any(isinstance(call, str) and call.startswith('/api/touch-event?') and
+               parse_qs(urlsplit(call).query) == {'source': ['week'], 'event_id': [weekly_id]} for call in calls)
+
+    monthly_id = '2026-11|BTC-USDT-SWAP|upper'
+    month = http.get('/v1/monitor/touch-event', params={'source': 'month', 'event_id': monthly_id}, headers=AUTH)
+    assert month.status_code == 200
+    assert month.json()['processing'] == dict(status='not_applicable', score=None, score_basis=None,
+                                               pre_touch_score=None, accounts=[])
+    assert http.post('/v1/monitor/touch-event', headers=AUTH, json={}).status_code == 405
+    for params in ({'source': 'year', 'event_id': weekly_id},
+                   {'source': 'week', 'event_id': '2026-11-03|AAA-USDT-SWAP|lower'},
+                   {'source': 'month', 'event_id': '2026-13|AAA-USDT-SWAP|lower'},
+                   {'source': 'week', 'event_id': '2026-11-02|AAA-USDT-SWAP|diagonal'}):
+        assert http.get('/v1/monitor/touch-event', params=params, headers=AUTH).status_code == 422
+    after = book.snapshot()
+    assert before['positions'] == after['positions'] and before['pending'] == after['pending']
+    assert before['daily'] == after['daily']
+
+
+def test_touch_event_id_requires_a_real_monday_or_month_and_monitor_404_is_preserved(tmp_path):
+    assert valid_touch_event_id('week', TOUCH_EVENT_ID)
+    assert valid_touch_event_id('month', '2026-11|AAA-USDT-SWAP|upper')
+    assert not valid_touch_event_id('week', '2026-11-03|AAA-USDT-SWAP|lower')
+    assert not valid_touch_event_id('month', '2026-13|AAA-USDT-SWAP|lower')
+    assert not valid_touch_event_id('week', '2026-11-02|AAA-USDT-SWAP|lower|other')
+
+    book = Book(Path(tmp_path) / 'paper.sqlite3', Clock())
+    def missing(_path):
+        raise HTTPError('http://127.0.0.1/api/touch-event', 404, 'missing', {}, None)
+    http = TestClient(create_app(book, TOKEN, market_enabled=False, monitor_feed=MonitorFeed(missing)))
+    response = http.get('/v1/monitor/touch-event', params={'source': 'week', 'event_id': TOUCH_EVENT_ID}, headers=AUTH)
+    assert response.status_code == 404 and response.json()['detail'] == '未找到这条触价事件'
+
+
+def test_trendline_break_and_current_line_proxies_keep_exact_public_coordinates_only(client):
+    http, book, calls, _ = client
+    before = book.snapshot()
+    response = http.get('/v1/monitor/trendline-breaks', headers=AUTH)
+    assert response.status_code == 200
+    page = response.json()
+    assert page['state'] == 'ready' and page['total'] == 1
+    event = page['items'][0]
+    assert event['event_id'] == TREND_EVENT_ID and event['symbol'] == 'AAA-USDT-SWAP'
+    assert event['level'] == 100 and event['close'] == 101
+    assert event['a_ms'] < event['b_ms'] < event['candle_ms'] < event['confirmed_ms']
+    assert event['validity_status'] == 'valid' and event['prebreak_low_bars'] == 11
+    assert not set(walk(page)) & {'private', 'issues', 'last_error'}
+
+    line = http.get('/v1/monitor/trendline-line', params={'symbol': 'AAA-USDT-SWAP'}, headers=AUTH)
+    assert line.status_code == 200
+    value = line.json()
+    assert value['status'] == 'ready' and value['symbol'] == 'AAA-USDT-SWAP'
+    assert value['line']['a_price'] == 110 and value['line']['b_price'] == 105
+    assert value['line']['known_ms'] < value['line']['asof_ms']
+    assert not set(walk(value)) & {'private', 'issues'}
+    assert http.get('/v1/monitor/trendline-line?symbol=../BTC', headers=AUTH).status_code == 422
+    assert http.post('/v1/monitor/trendline-breaks', headers=AUTH, json={}).status_code == 405
+    assert any(isinstance(call, str) and call.startswith('/api/trendline-breaks?') for call in calls)
+    assert any(isinstance(call, str) and call.startswith('/api/trendline-line?symbol=AAA-USDT-SWAP') for call in calls)
+    after = book.snapshot()
+    assert before['positions'] == after['positions'] and before['pending'] == after['pending']
+    assert before['daily'] == after['daily']
+
+
+def test_trendline_projections_reject_fake_direction_and_preserve_no_candidate_as_ready_none():
+    raw = trendline_breaks_raw()
+    raw['items'][0]['close'] = 99.0
+    with pytest.raises(MonitorUnavailable):
+        project_trendline_breaks(raw)
+    raw_line = trendline_line_raw('AAA-USDT-SWAP')
+    raw_line['line'] = None
+    projected = project_trendline_line(raw_line, 'AAA-USDT-SWAP')
+    assert projected['status'] == 'ready' and projected['line'] is None
+    raw_line['status'] = 'unavailable'
+    raw_line['reason'] = 'stale_scan'
+    unavailable = project_trendline_line(raw_line, 'AAA-USDT-SWAP')
+    assert unavailable['status'] == 'unavailable' and unavailable['line'] is None
+
+
+def test_trendline_5m_touch_projection_and_bark_channel_switch(client, monkeypatch):
+    candle_ms = 1_790_000_100_000
+    raw = trendline_breaks_raw()
+    raw['items'][0].update(kind='touch', timeframe='5m', confirmed_ms=candle_ms + 300_000,
+                           close=99.6, high=100.3, level=100.0)
+    projected = project_trendline_breaks(raw)
+    assert projected['items'][0]['timeframe'] == '5m'
+    assert projected['items'][0]['confirmed_ms'] == candle_ms + 300_000
+
+    # Reject 5m break and inconsistent 1H timeframe with 5m confirmation step.
+    bad_break = trendline_breaks_raw()
+    bad_break['items'][0].update(kind='break', timeframe='5m', confirmed_ms=candle_ms + 300_000)
+    with pytest.raises(MonitorUnavailable):
+        project_trendline_breaks(bad_break)
+
+    bad_tf = trendline_breaks_raw()
+    bad_tf['items'][0].update(kind='touch', timeframe='1H', confirmed_ms=candle_ms + 300_000, close=99.6, high=100.3)
+    with pytest.raises(MonitorUnavailable):
+        project_trendline_breaks(bad_tf)
+
+    # Check _http scoped action header for trendline channel switch.
+    captured = []
+
+    def fake_urlopen(request, timeout):
+        captured.append((request, timeout))
+        return BytesIO(b'{"enabled":false,"configured":true,"sent":2}')
+
+    monkeypatch.setattr(monitor_feed_module, 'urlopen', fake_urlopen)
+    out = monitor_feed_module._http('/api/trendline-breaks/channels/bark', dict(enabled=False))
+    assert out['enabled'] is False and captured[0][0].get_header('X-spike-action') == 'update-trendline-breaks-bark'
+
+    http, book, calls, _ = client
+    before = book.snapshot()
+    assert http.post('/v1/monitor/trendline-breaks/bark', json={'enabled': False}).status_code == 401
+    assert http.post('/v1/monitor/trendline-breaks/bark', headers=AUTH, json={'enabled': 'no'}).status_code == 422
+    res = http.post('/v1/monitor/trendline-breaks/bark', headers=AUTH, json={'enabled': False})
+    assert res.status_code == 200 and set(res.json()) == {'telegram', 'bark'}
+    assert ('/api/trendline-breaks/channels/bark', {'enabled': False}) in calls
+    after = book.snapshot()
+    assert before['positions'] == after['positions'] and before['daily'] == after['daily']
 
 
 def test_touch_scores_projection_drops_other_weeks_and_bad_rows():
@@ -590,108 +839,3 @@ def test_alarm_projection_keeps_every_coin_and_the_trigger_count():
     raw['alerts'][0].pop('trigger_n'); raw['alerts'][0].pop('complete')
     alarm = project_alerts(raw)['alerts'][0]
     assert (alarm['trigger_n'], alarm['complete']) == (117, True), 'older monitor: the trigger count defaults to n'
-
-TREND_EVENT_ID = '0123456789abcdef01234567'
-
-
-def trendline_breaks_raw():
-    candle_ms = 1_790_000_100_000
-    return dict(items=[dict(event_id=TREND_EVENT_ID, symbol='AAA-USDT-SWAP', confirmed_ms=candle_ms + 3_600_000,
-                            candle_ms=candle_ms, level=100.0, close=101.0,
-                            a_ms=candle_ms - 20 * 3_600_000, a_price=110.0,
-                            b_ms=candle_ms - 10 * 3_600_000, b_price=105.0,
-                            prebreak_low=98.0, prebreak_low_start_ms=candle_ms - 10 * 3_600_000,
-                            prebreak_low_end_ms=candle_ms, prebreak_low_bars=11,
-                            validity_schema=2, validity_status='valid', validity_checked_ms=candle_ms + 4 * 3_600_000,
-                            validity_reason='validated', rally_target=111.1,
-                            feed_asof_ms=candle_ms + 4 * 3_600_000, feed_updated_ms=candle_ms + 4 * 3_600_000,
-                            private='must not cross the discipline boundary')],
-                total=1, offset=0, limit=None, next_offset=None, has_more=False, state='ready',
-                coverage=dict(symbols_total=2, covered=2, errors=0, gap_symbols=0, insufficient_history=0,
-                              stale_4h=0, stale_1h=0, issues=[dict(symbol='PRIVATE-USDT-SWAP', code='trace')]),
-                progress=dict(done=2, total=2, percent=100, symbol='PRIVATE-USDT-SWAP'),
-                asof_ms=1_790_014_500_000, last_complete_asof_ms=1_790_014_500_000,
-                last_error='private stack', lookback_days=30)
-
-
-def trendline_line_raw(symbol):
-    return dict(schema='trendline_line.v1', symbol=symbol, status='ready', reason=None,
-                line=dict(a_ms=1_790_000_100_000, a_price=110.0,
-                          b_ms=1_790_000_200_000, b_price=105.0,
-                          known_ms=1_790_000_300_000, born_ms=1_790_000_280_000,
-                          retired_ms=None, asof_ms=1_790_014_500_000,
-                          private='must not cross the discipline boundary'),
-                asof_ms=1_790_014_500_000,
-                coverage=dict(latest_4h_close_ms=1_790_014_400_000, h4_rows=1000, h4_gaps=0,
-                              issues=['private']))
-
-
-def test_trendline_break_and_current_line_proxies_keep_exact_public_coordinates_only(client):
-    http, book, calls, _ = client
-    before = book.snapshot()
-    response = http.get('/v1/monitor/trendline-breaks', headers=AUTH)
-    assert response.status_code == 200
-    page = response.json()
-    assert page['state'] == 'ready' and page['total'] == 1
-    event = page['items'][0]
-    assert event['event_id'] == TREND_EVENT_ID and event['symbol'] == 'AAA-USDT-SWAP'
-    assert event['level'] == 100 and event['close'] == 101
-    assert event['a_ms'] < event['b_ms'] < event['candle_ms'] < event['confirmed_ms']
-    assert event['validity_status'] == 'valid' and event['prebreak_low_bars'] == 11
-    assert not set(walk(page)) & {'private', 'issues', 'last_error'}
-
-    line = http.get('/v1/monitor/trendline-line', params={'symbol': 'AAA-USDT-SWAP'}, headers=AUTH)
-    assert line.status_code == 200
-    value = line.json()
-    assert value['status'] == 'ready' and value['symbol'] == 'AAA-USDT-SWAP'
-    assert value['line']['a_price'] == 110 and value['line']['b_price'] == 105
-    assert value['line']['known_ms'] < value['line']['asof_ms']
-    assert not set(walk(value)) & {'private', 'issues'}
-    assert http.get('/v1/monitor/trendline-line?symbol=../BTC', headers=AUTH).status_code == 422
-    assert http.post('/v1/monitor/trendline-breaks', headers=AUTH, json={}).status_code == 405
-    assert any(isinstance(call, str) and call.startswith('/api/trendline-breaks?') for call in calls)
-    assert any(isinstance(call, str) and call.startswith('/api/trendline-line?symbol=AAA-USDT-SWAP') for call in calls)
-    after = book.snapshot()
-    assert before['positions'] == after['positions'] and before['pending'] == after['pending']
-    assert before['daily'] == after['daily']
-
-
-def test_trendline_projections_reject_fake_direction_and_preserve_no_candidate_as_ready_none():
-    raw = trendline_breaks_raw()
-    raw['items'][0]['close'] = 99.0
-    with pytest.raises(MonitorUnavailable):
-        project_trendline_breaks(raw)
-    raw_line = trendline_line_raw('AAA-USDT-SWAP')
-    raw_line['line'] = None
-    projected = project_trendline_line(raw_line, 'AAA-USDT-SWAP')
-    assert projected['status'] == 'ready' and projected['line'] is None
-    raw_line['status'] = 'unavailable'
-    raw_line['reason'] = 'stale_scan'
-    unavailable = project_trendline_line(raw_line, 'AAA-USDT-SWAP')
-    assert unavailable['status'] == 'unavailable' and unavailable['line'] is None
-
-
-def test_month_h1_reclaim_feed_uses_separate_validated_cursor():
-    candle_ms = 1_700_000_000_000
-    close_ms = (candle_ms // 3_600_000 + 1) * 3_600_000
-    touch_event_id = '2026-11|AAA-USDT-SWAP|upper'
-    event = dict(id=1, event_id=f'{touch_event_id}|1H_RECLAIM', touch_event_id=touch_event_id,
-                 type='month_first_week_1h_reclaim', kind='month_first_week_1h_reclaim',
-                 month='2026-11', symbol='AAA-USDT-SWAP', side='upper', level=100.0, close=99.0,
-                 close_ms=close_ms, created_ms=close_ms + 1, fresh_until_ms=close_ms + 90_000,
-                 touch_candle_ms=candle_ms, touch_occurred_ms=candle_ms + 60_000,
-                 touch_expires_ms=close_ms + 3_600_000, status='reclaimed', source='live', provenance='live')
-    calls = []
-
-    def fetch(path):
-        calls.append(path)
-        return dict(schema='month_first_week_1618.reclaim_events.v1', latest_id=1, events=[event])
-
-    feed = MonitorFeed(fetch, ttl=60)
-    assert feed.month_first_week_1618_reclaim_events(after_id=0, limit=2) == [event]
-    assert calls == ['/api/month-first-week-1618/reclaim-events?after_id=0&limit=2']
-
-    invalid = dict(event, provenance='history')
-    with pytest.raises(MonitorUnavailable):
-        MonitorFeed(lambda _path: dict(schema='month_first_week_1618.reclaim_events.v1',
-                                       latest_id=1, events=[invalid])).month_first_week_1618_reclaim_events()

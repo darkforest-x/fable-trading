@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPIKE macOS · TradingView 桌面端极客浅色行情与图表终端</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'SFMono-Regular', 'Consolas', 'monospace'],
+          },
+          colors: {
+            tv: {
+              bg: '#FFFFFF',
+              sidebar: '#F8FAFC',
+              titlebar: '#F1F5F9',
+              border: '#E2E8F0',
+              hover: '#F1F5F9',
+              active: '#EBF4FF',
+              blue: '#2962FF',
+              green: '#169873',
+              red: '#D7355D',
+              text: '#0F172A',
+              muted: '#64748B',
+              dim: '#94A3B8'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    /* Hide scrollbar for tabs and tool strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    /* Native macOS window frame styling */
+    body {
+      background-color: #E2E8F0;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    .macos-window {
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    }
+    
+    /* Crisp hairline borders */
+    .hairline-b { border-bottom: 1px solid #E2E8F0; }
+    .hairline-r { border-right: 1px solid #E2E8F0; }
+    .hairline-l { border-left: 1px solid #E2E8F0; }
+    .hairline-t { border-top: 1px solid #E2E8F0; }
+  </style>
+</head>
+<body class="w-screen h-screen flex items-center justify-center p-0 md:p-3 overflow-hidden font-sans">
+
+  <!-- Main 1440x900 macOS Window Container -->
+  <div class="macos-window w-[1440px] h-[900px] max-w-full max-h-full bg-white rounded-xl flex flex-col overflow-hidden relative text-tv-text text-[13px] leading-tight">
+
+    <!-- 1. Native macOS Titlebar with Tab Strip (Height: 38px) -->
+    <header class="h-[38px] bg-tv-titlebar hairline-b flex items-center justify-between px-3 select-none flex-shrink-0 z-30">
+      
+      <!-- Left: macOS Traffic Lights + Tab Strip -->
+      <div class="flex items-center h-full gap-3 overflow-hidden">
+        <!-- macOS Traffic Lights -->
+        <div class="flex items-center gap-[7px] pl-1 pr-2">
+          <div class="w-[12px] h-[12px] rounded-full bg-[#FF5F57] border border-[#E0443E] hover:opacity-80 transition cursor-pointer flex items-center justify-center group">
+            <span class="opacity-0 group-hover:opacity-100 text-[8px] text-black font-bold leading-none">×</span>
+          </div>
+          <div class="w-[12px] h-[12px] rounded-full bg-[#FEBC2E] border border-[#D89E24] hover:opacity-80 transition cursor-pointer flex items-center justify-center group">
+            <span class="opacity-0 group-hover:opacity-100 text-[8px] text-black font-bold leading-none">-</span>
+          </div>
+          <div class="w-[12px] h-[12px] rounded-full bg-[#28C840] border border-[#1AAB29] hover:opacity-80 transition cursor-pointer flex items-center justify-center group">
+            <span class="opacity-0 group-hover:opacity-100 text-[8px] text-black font-bold leading-none">+</span>
+          </div>
+        </div>
+
+        <!-- Integrated Browser-Like Tab Strip -->
+        <div class="flex items-center h-full pt-1.5 gap-1 overflow-x-auto no-scrollbar">
+          <!-- Active Tab -->
+          <div class="bg-white text-tv-text font-medium text-[12px] h-[31px] px-3 rounded-t-md hairline-r hairline-l hairline-t flex items-center gap-2 shadow-[0_-1px_3px_rgba(0,0,0,0.02)] cursor-default">
+            <span class="w-1.5 h-1.5 rounded-full bg-tv-green"></span>
+            <span class="font-mono font-semibold tracking-tight">ETHUSDT.P</span>
+            <span class="font-mono text-tv-green text-[11px] font-semibold tabular-nums">▲ 1,722.04 +2.20%</span>
+            <button class="ml-1 text-tv-dim hover:text-tv-text rounded hover:bg-slate-100 w-4 h-4 flex items-center justify-center text-[10px] transition">×</button>
+          </div>
+
+          <!-- Inactive Tab -->
+          <div class="text-tv-muted hover:text-tv-text hover:bg-slate-200/50 text-[12px] h-[28px] px-3 rounded-t-md flex items-center gap-2 transition cursor-pointer">
+            <span class="font-mono font-medium text-slate-700">BTCUSDT.P</span>
+            <span class="font-mono text-tv-red text-[11px] tabular-nums">▼ 91,420.0 -0.45%</span>
+            <button class="ml-0.5 text-slate-400 hover:text-tv-text rounded w-3.5 h-3.5 flex items-center justify-center text-[10px]">×</button>
+          </div>
+
+          <!-- Inactive Tab 2 (SOL) -->
+          <div class="text-tv-muted hover:text-tv-text hover:bg-slate-200/50 text-[12px] h-[28px] px-2.5 rounded-t-md hidden lg:flex items-center gap-1.5 transition cursor-pointer">
+            <span class="font-mono font-medium text-slate-700">SOLUSDT.P</span>
+            <span class="font-mono text-tv-green text-[11px] tabular-nums">+4.18%</span>
+          </div>
+
+          <!-- New Tab '+' Button -->
+          <button title="打开新标签页 (⌘T)" class="w-6 h-6 rounded flex items-center justify-center text-tv-muted hover:text-tv-text hover:bg-slate-200/70 text-[14px] transition ml-1">
+            +
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Direct Link Status + Sun/Moon Theme Toggle -->
+      <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-[11px] font-mono">
+          <span class="w-1.5 h-1.5 rounded-full bg-tv-green animate-pulse"></span>
+          <span>本机直连 · 1ms</span>
+        </div>
+        <div class="h-3.5 w-px bg-slate-300"></div>
+        <button class="w-6 h-6 rounded hover:bg-slate-200/70 text-tv-muted hover:text-tv-text flex items-center justify-center transition" title="深浅主题切换">
+          <span class="material-symbols-outlined text-[17px]">light_mode</span>
+        </button>
+        <button class="w-6 h-6 rounded hover:bg-slate-200/70 text-tv-muted hover:text-tv-text flex items-center justify-center transition" title="全屏视口">
+          <span class="material-symbols-outlined text-[16px]">fullscreen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. Single-Row Chart Toolbar (Height: 38px) -->
+    <div class="h-[38px] bg-white hairline-b flex items-center justify-between px-2 flex-shrink-0 text-[12px] z-20">
+      
+      <!-- Left Controls: Symbol Selector + Timeframe Quick Strip + Indicators -->
+      <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <!-- Symbol Selector -->
+        <button class="flex items-center gap-1.5 px-2 py-1 rounded hover:bg-tv-hover font-semibold text-tv-text text-[13px] tracking-tight group transition">
+          <span class="material-symbols-outlined text-tv-blue text-[18px]">search</span>
+          <span class="font-mono">ETHUSDT.P</span>
+          <span class="text-[10px] text-tv-dim font-mono bg-slate-100 px-1 py-0.2 rounded border border-slate-200">⌘K</span>
+          <span class="material-symbols-outlined text-tv-dim text-[16px] group-hover:text-tv-text">arrow_drop_down</span>
+        </button>
+
+        <div class="h-4 w-px bg-tv-border mx-1"></div>
+
+        <!-- Period Quick-Toggle Strip -->
+        <div class="flex items-center gap-0.5 text-tv-muted font-medium text-[11.5px]">
+          <button class="px-1.5 py-0.5 rounded hover:bg-tv-hover hover:text-tv-text transition">1m</button>
+          <button class="px-1.5 py-0.5 rounded hover:bg-tv-hover hover:text-tv-text transition">3m</button>
+          <button class="px-1.5 py-0.5 rounded hover:bg-tv-hover hover:text-tv-text transition">5m</button>
+          <button class="px-1.5 py-0.5 rounded hover:bg-tv-hover hover:text-tv-text transition">15m</button>
+          <button class="px-1.5 py-0.5 rounded hover:bg-tv-hover hover:text-tv-text transition">30m</button>
+          <button class="px-1.5 py-0.5 rounded hover:bg-tv-hover hover:text-tv-text transition">1H</button>
+          <button class="px-2 py-0.5 rounded bg-tv-active text-tv-blue font-semibold border border-blue-200/80 transition">4H</button>
+          <button class="px-1.5 py-0.5 rounded hover:bg-tv-hover hover:text-tv-text transition">12H</button>
+          <button class="px-1.5 py-0.5 rounded hover:bg-tv-hover hover:text-tv-text transition">1D</button>
+          <button class="w-5 h-5 flex items-center justify-center rounded hover:bg-tv-hover text-tv-dim hover:text-tv-text">
+            <span class="material-symbols-outlined text-[14px]">more_horiz</span>
+          </button>
+        </div>
+
+        <div class="h-4 w-px bg-tv-border mx-1"></div>
+
+        <!-- Chart Style Button -->
+        <button class="flex items-center gap-1 px-1.5 py-1 rounded hover:bg-tv-hover text-tv-muted hover:text-tv-text transition" title="K线样式 (蜡烛图)">
+          <span class="material-symbols-outlined text-[17px] text-slate-700">candlestick_chart</span>
+          <span class="material-symbols-outlined text-[13px] text-tv-dim">arrow_drop_down</span>
+        </button>
+
+        <!-- Indicators Button -->
+        <button class="flex items-center gap-1 px-2 py-0.5 rounded hover:bg-tv-hover text-tv-text font-medium transition bg-slate-50 border border-slate-200/70">
+          <span class="material-symbols-outlined text-[16px] text-tv-blue">function</span>
+          <span>指标</span>
+          <span class="text-[10px] font-mono px-1 rounded-full bg-blue-100 text-tv-blue font-bold ml-0.5">3</span>
+        </button>
+
+        <!-- Template/Compare Pill -->
+        <div class="hidden xl:flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100/80 hover:bg-slate-200/80 text-tv-muted text-[11px] cursor-pointer transition">
+          <span class="material-symbols-outlined text-[14px]">layers</span>
+          <span>指标模板 ▾</span>
+        </div>
+      </div>
+
+      <!-- Right Controls: Paper Comparison Toggle + Layout + Camera + Settings -->
+      <div class="flex items-center gap-1.5">
+        <!-- Paper Trading Reference Toggle (No live trade buttons) -->
+        <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200/80 text-slate-700 text-[11px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+          <span class="font-medium">模拟盘对照</span>
+          <span class="text-[10px] text-slate-400 font-mono">v4.8</span>
+        </div>
+
+        <div class="h-4 w-px bg-tv-border mx-0.5"></div>
+
+        <button class="w-7 h-7 rounded hover:bg-tv-hover text-tv-muted hover:text-tv-text flex items-center justify-center transition" title="多图表分屏布局">
+          <span class="material-symbols-outlined text-[17px]">grid_view</span>
+        </button>
+        <button class="w-7 h-7 rounded hover:bg-tv-hover text-tv-muted hover:text-tv-text flex items-center justify-center transition" title="截取快照 / 导出图表 (⌥S)">
+          <span class="material-symbols-outlined text-[17px]">photo_camera</span>
+        </button>
+        <button class="w-7 h-7 rounded hover:bg-tv-hover text-tv-muted hover:text-tv-text flex items-center justify-center transition" title="图表全局属性设置">
+          <span class="material-symbols-outlined text-[17px]">settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. Main Center Workspace: Left Drawing Rail (42px) + Canvas (>75%) + Right Sidebar (300px) + Far-Right Dock (38px) -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+      <!-- 3A. Far-Left Narrow Drawing Tool Rail (Width: 42px) -->
+      <nav class="w-[42px] bg-white hairline-r flex flex-col items-center py-2 gap-1 flex-shrink-0 z-20 select-none">
+        <!-- Active Crosshair -->
+        <button title="十字光标 (十字准星)" class="w-7 h-7 rounded bg-tv-active text-tv-blue border border-blue-200/60 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[17px]">colorize</span>
+        </button>
+        
+        <!-- Trendline -->
+        <button title="趋势线 (Alt+T)" class="w-7 h-7 rounded hover:bg-tv-hover text-slate-700 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[17px]">show_chart</span>
+        </button>
+
+        <!-- Horizontal Ray -->
+        <button title="水平射线 (Alt+J)" class="w-7 h-7 rounded hover:bg-tv-hover text-slate-700 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[17px]">trending_flat</span>
+        </button>
+
+        <!-- Horizontal Line -->
+        <button title="水平线 (Alt+H)" class="w-7 h-7 rounded hover:bg-tv-hover text-slate-700 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[17px]">horizontal_rule</span>
+        </button>
+
+        <!-- Parallel Channel -->
+        <button title="平行通道" class="w-7 h-7 rounded hover:bg-tv-hover text-slate-700 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[17px]">density_medium</span>
+        </button>
+
+        <!-- Fib Retracement -->
+        <button title="斐波那契回撤 (1.618 扩展)" class="w-7 h-7 rounded hover:bg-tv-hover text-slate-700 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[17px]">stacked_line_chart</span>
+        </button>
+
+        <!-- Long/Short Position Tool -->
+        <button title="盈亏比测算盒 (多头/空头)" class="w-7 h-7 rounded hover:bg-tv-hover text-slate-700 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[17px]">aspect_ratio</span>
+        </button>
+
+        <!-- Ruler Measure -->
+        <button title="测量标尺 (Shift+点击)" class="w-7 h-7 rounded hover:bg-tv-hover text-slate-700 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[17px]">straighten</span>
+        </button>
+
+        <div class="w-5 h-px bg-tv-border my-1"></div>
+
+        <!-- Magnet Mode -->
+        <button title="磁铁吸附 (K线高低点)" class="w-7 h-7 rounded hover:bg-tv-hover text-slate-700 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[17px]">auto_fix_high</span>
+        </button>
+
+        <!-- Lock Drawings -->
+        <button title="锁定所有绘图工具" class="w-7 h-7 rounded hover:bg-tv-hover text-slate-700 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[17px]">lock_open</span>
+        </button>
+
+        <!-- Hide/Show Drawings -->
+        <button title="隐藏所有图元" class="w-7 h-7 rounded hover:bg-tv-hover text-slate-700 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[17px]">visibility</span>
+        </button>
+
+        <!-- Trash / Remove -->
+        <button title="清空图面对象" class="w-7 h-7 rounded hover:bg-rose-50 text-slate-500 hover:text-tv-red flex items-center justify-center mt-auto transition">
+          <span class="material-symbols-outlined text-[17px]">delete</span>
+        </button>
+      </nav>
+
+      <!-- 3B. Center Ultra-Clean Candlestick Chart Canvas (>75% Width) -->
+      <main class="flex-1 bg-white relative overflow-hidden flex flex-col">
+        
+        <!-- Top-Left Compact Floating Legend -->
+        <div class="absolute top-2.5 left-3 z-10 flex flex-col gap-1 pointer-events-none select-text">
+          <!-- Symbol & OHLC Info Line -->
+          <div class="flex items-center gap-2 text-[12px] bg-white/90 backdrop-blur-sm px-2 py-1 rounded border border-slate-200/80 shadow-sm pointer-events-auto">
+            <span class="font-bold text-tv-text font-mono">ETHUSDT 永续</span>
+            <span class="text-[11px] text-slate-500 font-mono">· 4H · OKX</span>
+            <div class="h-3 w-px bg-slate-300"></div>
+            <div class="flex items-center gap-2 font-mono text-[11px] tabular-nums">
+              <span class="text-slate-500">开 <strong class="text-tv-text font-medium">1,712.50</strong></span>
+              <span class="text-slate-500">高 <strong class="text-tv-green font-medium">1,734.20</strong></span>
+              <span class="text-slate-500">低 <strong class="text-tv-red font-medium">1,705.10</strong></span>
+              <span class="text-slate-500">收 <strong class="text-tv-green font-semibold">1,722.04</strong></span>
+              <span class="text-tv-green font-semibold">(+0.56%)</span>
+            </div>
+          </div>
+
+          <!-- Stack of Clean Compact Indicator Pills with Eye Toggles -->
+          <div class="flex items-center gap-1.5 pointer-events-auto mt-0.5">
+            <!-- Indicator 1: 月首周 1.618 -->
+            <div class="flex items-center gap-1 bg-white/95 px-2 py-0.5 rounded border border-slate-200/80 text-[11px] font-medium text-slate-700 shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>月首周 1.618</span>
+              <span class="text-slate-400 font-mono text-[10px] ml-1">上 1,748.20 / 下 1,672.40</span>
+              <button class="material-symbols-outlined text-[13px] text-slate-400 hover:text-tv-text ml-1" title="隐藏指标">visibility</button>
+            </div>
+
+            <!-- Indicator 2: SPIKE 云带 -->
+            <div class="flex items-center gap-1 bg-white/95 px-2 py-0.5 rounded border border-slate-200/80 text-[11px] font-medium text-slate-700 shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+              <span>SPIKE 云带</span>
+              <span class="text-slate-400 font-mono text-[10px] ml-1">EMA 20/50</span>
+              <button class="material-symbols-outlined text-[13px] text-slate-400 hover:text-tv-text ml-1" title="隐藏指标">visibility</button>
+            </div>
+
+            <!-- Indicator 3: 双均线 -->
+            <div class="flex items-center gap-1 bg-white/95 px-2 py-0.5 rounded border border-slate-200/80 text-[11px] font-medium text-slate-700 shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span>均线组 (20/60/120)</span>
+              <button class="material-symbols-outlined text-[13px] text-slate-400 hover:text-tv-text ml-1" title="隐藏指标">visibility</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SVG Candlestick & Technical Chart Area -->
+        <div class="flex-1 w-full h-full relative overflow-hidden">
+          
+          <svg class="w-full h-full" viewBox="0 0 980 770" preserveAspectRatio="none">
+            <defs>
+              <!-- Subtle Hairline Grid Pattern -->
+              <pattern id="tv-grid" width="70" height="42" patternUnits="userSpaceOnUse">
+                <path d="M 70 0 L 0 0 0 42" fill="none" stroke="#F1F5F9" stroke-width="1" />
+              </pattern>
+
+              <!-- Monthly First Week Zone Gradient -->
+              <linearGradient id="monthFirstWeekGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#169873" stop-opacity="0.08" />
+                <stop offset="50%" stop-color="#169873" stop-opacity="0.03" />
+                <stop offset="100%" stop-color="#169873" stop-opacity="0.07" />
+              </linearGradient>
+
+              <!-- EMA 20/50 Translucent Ribbon Cloud -->
+              <linearGradient id="emaCloudGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#169873" stop-opacity="0.14" />
+                <stop offset="60%" stop-color="#2962FF" stop-opacity="0.10" />
+                <stop offset="100%" stop-color="#169873" stop-opacity="0.18" />
+              </linearGradient>
+
+              <!-- Long Target / Stop Reference Box Fill -->
+              <linearGradient id="targetBoxGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#169873" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#169873" stop-opacity="0.03" />
+              </linearGradient>
+            </defs>
+
+            <!-- Background Grid -->
+            <rect width="100%" height="100%" fill="url(#tv-grid)" />
+
+            <!-- 1. Month-First-Week Vertical Zone Band (Visual Anchor) -->
+            <g id="first-week-band">
+              <rect x="280" y="0" width="220" height="730" fill="url(#monthFirstWeekGrad)" />
+              <line x1="280" y1="0" x2="280" y2="730" stroke="#169873" stroke-width="1" stroke-dasharray="3,3" opacity="0.45" />
+              <line x1="500" y1="0" x2="500" y2="730" stroke="#169873" stroke-width="1" stroke-dasharray="3,3" opacity="0.45" />
+              <text x="288" y="24" fill="#0D9488" font-size="10" font-family="'JetBrains Mono'" font-weight="600" opacity="0.85">月首周锚定区间 (11/03 - 11/09)</text>
+            </g>
+
+            <!-- 2. Stepped Horizontal 1.618 Support & Resistance Lines -->
+            <!-- Upper 1.618 Resistance -->
+            <g id="fib-levels">
+              <line x1="0" y1="184" x2="980" y2="184" stroke="#334155" stroke-width="1.2" opacity="0.85" />
+              <text x="12" y="178" fill="#475569" font-size="10.5" font-family="'JetBrains Mono'" font-weight="600">月首周上轨 1.618 (1,748.20)</text>
+
+              <!-- Monthly High Equilibrium Line -->
+              <line x1="280" y1="282" x2="980" y2="282" stroke="#64748B" stroke-width="1" stroke-dasharray="4,4" opacity="0.6" />
+              <text x="290" y="276" fill="#64748B" font-size="9.5" font-family="'JetBrains Mono'">月首周高点 (1,732.50)</text>
+
+              <!-- Mid Equilibrium Line -->
+              <line x1="180" y1="410" x2="980" y2="410" stroke="#94A3B8" stroke-width="1" stroke-dasharray="2,3" opacity="0.5" />
+              <text x="190" y="405" fill="#94A3B8" font-size="9" font-family="'JetBrains Mono'">EQ 0.5 (1,710.00)</text>
+
+              <!-- Monthly Low Support Line -->
+              <line x1="280" y1="520" x2="980" y2="520" stroke="#64748B" stroke-width="1" stroke-dasharray="4,4" opacity="0.6" />
+              <text x="290" y="514" fill="#64748B" font-size="9.5" font-family="'JetBrains Mono'">月首周低点 (1,688.00)</text>
+
+              <!-- Lower 1.618 Support -->
+              <line x1="0" y1="610" x2="980" y2="610" stroke="#169873" stroke-width="1.2" opacity="0.85" />
+              <text x="12" y="604" fill="#169873" font-size="10.5" font-family="'JetBrains Mono'" font-weight="600">月首周下轨 1.618 刺破收回点 (1,672.40)</text>
+            </g>
+
+            <!-- 3. Dynamic EMA Cloud Ribbon (20 / 50 Smooth Curve) -->
+            <path d="M 0,580 Q 140,540 280,510 T 560,390 T 780,310 T 980,260 L 980,310 Q 780,370 560,450 T 280,560 T 0,630 Z" fill="url(#emaCloudGrad)" />
+            <path d="M 0,580 Q 140,540 280,510 T 560,390 T 780,310 T 980,260" fill="none" stroke="#169873" stroke-width="1.5" opacity="0.75" />
+            <path d="M 0,630 Q 140,590 280,560 T 560,450 T 780,370 T 980,310" fill="none" stroke="#2962FF" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.6" />
+
+            <!-- 4. One Crisp Diagonal Black Trendline Drawing (Mac-like precision) -->
+            <line x1="380" y1="620" x2="940" y2="240" stroke="#0F172A" stroke-width="1.5" opacity="0.9" />
+            <!-- Trendline Anchor Dots -->
+            <circle cx="380" cy="620" r="3.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+            <circle cx="940" cy="240" r="3.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+
+            <!-- 5. Trading Candlesticks Array (Clean High-Contrast TradingView Look) -->
+            <!-- Historical Falling Wave into Lower 1.618 -->
+            <!-- Bar 1 (Green) -->
+            <line x1="60" y1="440" x2="60" y2="520" stroke="#169873" stroke-width="1.2" />
+            <rect x="54" y="460" width="12" height="40" fill="#169873" rx="0.5" />
+
+            <!-- Bar 2 (Red) -->
+            <line x1="88" y1="470" x2="88" y2="550" stroke="#D7355D" stroke-width="1.2" />
+            <rect x="82" y="490" width="12" height="50" fill="#D7355D" rx="0.5" />
+
+            <!-- Bar 3 (Red) -->
+            <line x1="116" y1="520" x2="116" y2="590" stroke="#D7355D" stroke-width="1.2" />
+            <rect x="110" y="530" width="12" height="48" fill="#D7355D" rx="0.5" />
+
+            <!-- Bar 4 (Green Pullback) -->
+            <line x1="144" y1="510" x2="144" y2="580" stroke="#169873" stroke-width="1.2" />
+            <rect x="138" y="525" width="12" height="35" fill="#169873" rx="0.5" />
+
+            <!-- Bar 5 (Red) -->
+            <line x1="172" y1="530" x2="172" y2="610" stroke="#D7355D" stroke-width="1.2" />
+            <rect x="166" y="550" width="12" height="48" fill="#D7355D" rx="0.5" />
+
+            <!-- Bar 6 (Red Drop) -->
+            <line x1="200" y1="560" x2="200" y2="640" stroke="#D7355D" stroke-width="1.2" />
+            <rect x="194" y="580" width="12" height="45" fill="#D7355D" rx="0.5" />
+
+            <!-- Bar 7 (Red into lower support) -->
+            <line x1="228" y1="590" x2="228" y2="660" stroke="#D7355D" stroke-width="1.2" />
+            <rect x="222" y="605" width="12" height="40" fill="#D7355D" rx="0.5" />
+
+            <!-- Bar 8 (Small Doji) -->
+            <line x1="256" y1="610" x2="256" y2="665" stroke="#475569" stroke-width="1.2" />
+            <rect x="250" y="630" width="12" height="8" fill="#475569" rx="0.5" />
+
+            <!-- Bar 9 (Inside Month-First-Week: Spike Trigger Pin Bar Piercing 1.618 and Reclaimed!) -->
+            <g id="spike-trigger-candle">
+              <!-- Long lower shadow puncturing the lower 1.618 line down to 680 -->
+              <line x1="284" y1="580" x2="284" y2="685" stroke="#169873" stroke-width="2.2" />
+              <!-- Solid body reclaimed inside -->
+              <rect x="277" y="588" width="14" height="28" fill="#169873" stroke="#047857" stroke-width="1" rx="0.5" />
+              <!-- Spike Signal Bubble Tag -->
+              <g transform="translate(284, 695)">
+                <circle cx="0" cy="0" r="10" fill="#169873" />
+                <path d="M -3 -1 L 0 -5 L 3 -1 L 1 -1 L 1 4 L -1 4 L -1 -1 Z" fill="#FFFFFF" />
+              </g>
+              <rect x="240" y="710" width="90" height="18" fill="#ECFDF5" stroke="#A7F3D0" rx="3" />
+              <text x="245" y="723" fill="#065F46" font-size="9.5" font-family="'JetBrains Mono'" font-weight="bold">触及收回 0.88分</text>
+            </g>
+
+            <!-- Ascending Rebound Wave -->
+            <!-- Bar 10 (Strong Green Rebound) -->
+            <line x1="312" y1="540" x2="312" y2="600" stroke="#169873" stroke-width="1.2" />
+            <rect x="306" y="550" width="12" height="42" fill="#169873" rx="0.5" />
+
+            <!-- Bar 11 (Green Confirmation) -->
+            <line x1="340" y1="510" x2="340" y2="570" stroke="#169873" stroke-width="1.2" />
+            <rect x="334" y="520" width="12" height="38" fill="#169873" rx="0.5" />
+
+            <!-- Bar 12 (Red breath) -->
+            <line x1="368" y1="515" x2="368" y2="560" stroke="#D7355D" stroke-width="1.2" />
+            <rect x="362" y="525" width="12" height="22" fill="#D7355D" rx="0.5" />
+
+            <!-- Bar 13 (Green) -->
+            <line x1="396" y1="475" x2="396" y2="540" stroke="#169873" stroke-width="1.2" />
+            <rect x="390" y="485" width="12" height="44" fill="#169873" rx="0.5" />
+
+            <!-- Bar 14 (Green) -->
+            <line x1="424" y1="440" x2="424" y2="500" stroke="#169873" stroke-width="1.2" />
+            <rect x="418" y="450" width="12" height="42" fill="#169873" rx="0.5" />
+
+            <!-- Bar 15 (Green Piercing EQ) -->
+            <line x1="452" y1="395" x2="452" y2="465" stroke="#169873" stroke-width="1.2" />
+            <rect x="446" y="405" width="12" height="46" fill="#169873" rx="0.5" />
+
+            <!-- Bar 16 (Red test) -->
+            <line x1="480" y1="400" x2="480" y2="450" stroke="#D7355D" stroke-width="1.2" />
+            <rect x="474" y="410" width="12" height="26" fill="#D7355D" rx="0.5" />
+
+            <!-- Bar 17 (Green continuation) -->
+            <line x1="508" y1="360" x2="508" y2="425" stroke="#169873" stroke-width="1.2" />
+            <rect x="502" y="375" width="12" height="40" fill="#169873" rx="0.5" />
+
+            <!-- Bar 18 (Green) -->
+            <line x1="536" y1="340" x2="536" y2="395" stroke="#169873" stroke-width="1.2" />
+            <rect x="530" y="350" width="12" height="36" fill="#169873" rx="0.5" />
+
+            <!-- Bar 19 (Red pull into EMA) -->
+            <line x1="564" y1="345" x2="564" y2="410" stroke="#D7355D" stroke-width="1.2" />
+            <rect x="558" y="360" width="12" height="35" fill="#D7355D" rx="0.5" />
+
+            <!-- Bar 20 (Green) -->
+            <line x1="592" y1="320" x2="592" y2="380" stroke="#169873" stroke-width="1.2" />
+            <rect x="586" y="330" width="12" height="40" fill="#169873" rx="0.5" />
+
+            <!-- Bar 21 (Green) -->
+            <line x1="620" y1="290" x2="620" y2="350" stroke="#169873" stroke-width="1.2" />
+            <rect x="614" y="300" width="12" height="38" fill="#169873" rx="0.5" />
+
+            <!-- Bar 22 (Green breaking Month-High) -->
+            <line x1="648" y1="260" x2="648" y2="320" stroke="#169873" stroke-width="1.2" />
+            <rect x="642" y="270" width="12" height="38" fill="#169873" rx="0.5" />
+
+            <!-- Bar 23 (Red retest) -->
+            <line x1="676" y1="265" x2="676" y2="310" stroke="#D7355D" stroke-width="1.2" />
+            <rect x="670" y="275" width="12" height="24" fill="#D7355D" rx="0.5" />
+
+            <!-- Bar 24 (Green) -->
+            <line x1="704" y1="230" x2="704" y2="290" stroke="#169873" stroke-width="1.2" />
+            <rect x="698" y="240" width="12" height="42" fill="#169873" rx="0.5" />
+
+            <!-- Bar 25 (Green rally) -->
+            <line x1="732" y1="205" x2="732" y2="265" stroke="#169873" stroke-width="1.2" />
+            <rect x="726" y="215" width="12" height="38" fill="#169873" rx="0.5" />
+
+            <!-- Bar 26 (Red shadow) -->
+            <line x1="760" y1="210" x2="760" y2="260" stroke="#D7355D" stroke-width="1.2" />
+            <rect x="754" y="222" width="12" height="26" fill="#D7355D" rx="0.5" />
+
+            <!-- Bar 27 (Green testing Upper 1.618) -->
+            <line x1="788" y1="180" x2="788" y2="245" stroke="#169873" stroke-width="1.2" />
+            <rect x="782" y="190" width="12" height="40" fill="#169873" rx="0.5" />
+
+            <!-- Bar 28 (Red pullback from 1.618) -->
+            <line x1="816" y1="185" x2="816" y2="255" stroke="#D7355D" stroke-width="1.2" />
+            <rect x="810" y="195" width="12" height="45" fill="#D7355D" rx="0.5" />
+
+            <!-- Bar 29 (Green recovery) -->
+            <line x1="844" y1="195" x2="844" y2="260" stroke="#169873" stroke-width="1.2" />
+            <rect x="838" y="205" width="12" height="38" fill="#169873" rx="0.5" />
+
+            <!-- Bar 30 (Active Live Candle - Currently at 1,722.04) -->
+            <g id="live-candle">
+              <line x1="872" y1="190" x2="872" y2="255" stroke="#169873" stroke-width="1.5" />
+              <rect x="865" y="200" width="14" height="42" fill="#169873" rx="0.5" />
+              
+              <!-- Subtle Event Flash Marker / Lightning Near Candle -->
+              <circle cx="872" cy="180" r="7" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1" />
+              <path d="M 872 175 L 870 180 L 873 180 L 871 185 L 874 179 L 871.5 179 Z" fill="#D97706" />
+            </g>
+
+            <!-- Horizontal Live Price Dashed Line across chart -->
+            <line x1="0" y1="228" x2="980" y2="228" stroke="#0F172A" stroke-width="1" stroke-dasharray="4,4" opacity="0.75" />
+          </svg>
+
+          <!-- Floating Target / Risk Reward Readout overlay in Blank Area -->
+          <div class="absolute right-4 top-28 bg-white/95 border border-slate-200/90 rounded-md p-2 shadow-sm pointer-events-auto text-[11px] font-mono flex flex-col gap-1 w-[160px]">
+            <div class="flex items-center justify-between text-slate-500 font-sans text-[10px]">
+              <span>做多执行参考 (4H)</span>
+              <span class="text-tv-green font-bold">达标 3.2R</span>
+            </div>
+            <div class="flex justify-between border-t border-slate-100 pt-1">
+              <span class="text-slate-500">入场价</span>
+              <span class="font-medium text-slate-800">1,682.50</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">硬性止损</span>
+              <span class="font-medium text-tv-red">1,668.00 (-1R)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">止盈目标</span>
+              <span class="font-medium text-tv-green">1,748.20 (+3.2R)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Time Axis (Height: 24px) -->
+        <div class="h-[24px] bg-white hairline-t flex items-center justify-between px-4 text-[11px] font-mono text-slate-500 select-none">
+          <span>11/01 00:00</span>
+          <span>11/04 12:00</span>
+          <span class="text-emerald-700 font-semibold bg-emerald-50 px-1 rounded">11/08 (月首周确认)</span>
+          <span>11/12 08:00</span>
+          <span>11/16 16:00</span>
+          <span>11/20 04:00</span>
+          <span class="text-tv-text font-bold bg-slate-100 px-1 rounded">11/22 16:00 (实时)</span>
+          <span class="text-[10px] text-slate-400">UTC+8</span>
+        </div>
+      </main>
+
+      <!-- 3C. Right Price Axis (Width: 68px) -->
+      <aside class="w-[68px] bg-white hairline-l hairline-r flex flex-col justify-between py-2 text-[11px] font-mono text-slate-500 tabular-nums select-none flex-shrink-0 relative">
+        <div class="flex flex-col justify-between h-full py-1">
+          <div class="text-right pr-2">1,760.00</div>
+          <div class="text-right pr-2 text-slate-700 font-medium">1,748.20</div>
+          <div class="text-right pr-2">1,740.00</div>
+          
+          <!-- Highlighted Dark Current Price Tag with Countdown -->
+          <div class="relative -mr-px my-1">
+            <div class="bg-tv-text text-white font-bold text-[11px] px-1.5 py-1 rounded-l flex flex-col items-end shadow-sm">
+              <span class="leading-none">1,722.04</span>
+              <span class="text-[9px] text-slate-300 font-normal mt-0.5 leading-none">03:25:39</span>
+            </div>
+          </div>
+
+          <div class="text-right pr-2">1,720.00</div>
+          <div class="text-right pr-2">1,700.00</div>
+          <div class="text-right pr-2">1,688.00</div>
+          <div class="text-right pr-2 text-tv-green font-semibold">1,672.40</div>
+          <div class="text-right pr-2">1,660.00</div>
+          <div class="text-right pr-2">1,640.00</div>
+        </div>
+
+        <!-- Quick Set-Alert '+' button that appears on axis hover -->
+        <button class="absolute top-[220px] -left-2.5 w-5 h-5 rounded-full bg-tv-blue text-white flex items-center justify-center text-[12px] shadow-sm hover:scale-110 transition" title="在此价格添加警报 (1,722.04)">
+          +
+        </button>
+      </aside>
+
+      <!-- 3D. Right Collapsible Signal/Watchlist Sidebar (Width: 300px) -->
+      <section class="w-[300px] bg-tv-sidebar hairline-r flex flex-col flex-shrink-0 z-10">
+        
+        <!-- Sidebar Header: Selector Dropdown + Filter Pills + Action Icons -->
+        <div class="p-2.5 hairline-b bg-white flex flex-col gap-2">
+          
+          <!-- Top Row: Selector Dropdown & Action Icons -->
+          <div class="flex items-center justify-between">
+            <!-- Mode Dropdown -->
+            <div class="relative group cursor-pointer">
+              <button class="flex items-center gap-1 font-bold text-tv-text text-[13px] hover:text-tv-blue transition">
+                <span>月首周触价</span>
+                <span class="material-symbols-outlined text-[16px] text-slate-500">arrow_drop_down</span>
+              </button>
+            </div>
+
+            <!-- Header Action Icons -->
+            <div class="flex items-center gap-1 text-slate-500">
+              <button class="w-6 h-6 rounded hover:bg-slate-100 flex items-center justify-center hover:text-tv-text transition" title="搜索币种">
+                <span class="material-symbols-outlined text-[16px]">search</span>
+              </button>
+              <button class="w-6 h-6 rounded hover:bg-slate-100 flex items-center justify-center hover:text-tv-text transition" title="按评分或时间排序">
+                <span class="material-symbols-outlined text-[16px]">swap_vert</span>
+              </button>
+              <button class="w-6 h-6 rounded hover:bg-slate-100 flex items-center justify-center hover:text-tv-text transition" title="更多选项">
+                <span class="material-symbols-outlined text-[16px]">more_horiz</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Filter Pills + Items Count -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1 text-[11px]">
+              <button class="px-2 py-0.5 rounded-full bg-tv-blue text-white font-medium">全部</button>
+              <button class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600">上轨</button>
+              <button class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600">下轨</button>
+            </div>
+            <span class="text-[11px] font-mono text-slate-400 font-medium">309 标的</span>
+          </div>
+        </div>
+
+        <!-- High-Density Tabular Column Headers -->
+        <div class="h-[24px] bg-slate-100/70 hairline-b flex items-center px-3 text-[10.5px] text-slate-500 font-medium select-none">
+          <div class="w-[124px]">合约 / 北京时间</div>
+          <div class="w-[90px] text-center font-mono tracking-wider">1H  4H 12H</div>
+          <div class="flex-1 text-right font-mono">评分</div>
+        </div>
+
+        <!-- High-Density Signal Rows List (34px Row Height, Hairline Dividers) -->
+        <div class="flex-1 overflow-y-auto divide-y divide-slate-100 text-[12px]">
+          
+          <!-- Row 1: Selected ETH Row (Highlighted Cool Tint) -->
+          <div class="h-[34px] px-3 flex items-center bg-blue-50/80 border-l-[3px] border-tv-blue hover:bg-blue-50 cursor-pointer transition">
+            <div class="w-[121px] flex items-center gap-1.5 overflow-hidden">
+              <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[9px] font-bold font-mono">Ξ</span>
+              <span class="font-bold text-tv-text font-mono truncate">ETH</span>
+              <span class="text-[9.5px] px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 font-medium">下轨</span>
+              <span class="text-[10px] font-mono text-slate-400">16:14</span>
+            </div>
+            <div class="w-[90px] flex items-center justify-center gap-2.5 font-mono text-[11px]">
+              <span class="text-tv-green font-bold">✓</span>
+              <span class="text-tv-green font-bold">✓</span>
+              <span class="text-tv-dim">×</span>
+            </div>
+            <div class="flex-1 text-right font-mono font-bold text-tv-green tabular-nums">0.82</div>
+          </div>
+
+          <!-- Row 2: SOL (上轨) -->
+          <div class="h-[34px] px-3 flex items-center hover:bg-slate-100/70 cursor-pointer transition">
+            <div class="w-[124px] flex items-center gap-1.5 overflow-hidden">
+              <span class="w-4 h-4 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-[9px] font-bold font-mono">S</span>
+              <span class="font-bold text-slate-800 font-mono truncate">SOL</span>
+              <span class="text-[9.5px] px-1 py-0.2 rounded bg-rose-100 text-rose-800 font-medium">上轨</span>
+              <span class="text-[10px] font-mono text-slate-400">15:30</span>
+            </div>
+            <div class="w-[90px] flex items-center justify-center gap-2.5 font-mono text-[11px]">
+              <span class="text-tv-green font-bold">✓</span>
+              <span class="text-tv-dim">×</span>
+              <span class="text-tv-dim">×</span>
+            </div>
+            <div class="flex-1 text-right font-mono font-medium text-slate-700 tabular-nums">0.74</div>
+          </div>
+
+          <!-- Row 3: BTC (下轨) -->
+          <div class="h-[34px] px-3 flex items-center hover:bg-slate-100/70 cursor-pointer transition">
+            <div class="w-[124px] flex items-center gap-1.5 overflow-hidden">
+              <span class="w-4 h-4 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center text-[9px] font-bold font-mono">₿</span>
+              <span class="font-bold text-slate-800 font-mono truncate">BTC</span>
+              <span class="text-[9.5px] px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 font-medium">下轨</span>
+              <span class="text-[10px] font-mono text-slate-400">14:02</span>
+            </div>
+            <div class="w-[90px] flex items-center justify-center gap-2.5 font-mono text-[11px]">
+              <span class="text-tv-green font-bold">✓</span>
+              <span class="text-tv-green font-bold">✓</span>
+              <span class="text-tv-green font-bold">✓</span>
+            </div>
+            <div class="flex-1 text-right font-mono font-bold text-tv-green tabular-nums">0.91</div>
+          </div>
+
+          <!-- Row 4: SUI (下轨) -->
+          <div class="h-[34px] px-3 flex items-center hover:bg-slate-100/70 cursor-pointer transition">
+            <div class="w-[124px] flex items-center gap-1.5 overflow-hidden">
+              <span class="w-4 h-4 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center text-[9px] font-bold font-mono">U</span>
+              <span class="font-bold text-slate-800 font-mono truncate">SUI</span>
+              <span class="text-[9.5px] px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 font-medium">下轨</span>
+              <span class="text-[10px] font-mono text-slate-400">13:45</span>
+            </div>
+            <div class="w-[90px] flex items-center justify-center gap-2.5 font-mono text-[11px]">
+              <span class="text-tv-dim">×</span>
+              <span class="text-tv-green font-bold">✓</span>
+              <span class="text-tv-dim">×</span>
+            </div>
+            <div class="flex-1 text-right font-mono font-medium text-slate-700 tabular-nums">0.68</div>
+          </div>
+
+          <!-- Row 5: DOGE (上轨) -->
+          <div class="h-[34px] px-3 flex items-center hover:bg-slate-100/70 cursor-pointer transition">
+            <div class="w-[124px] flex items-center gap-1.5 overflow-hidden">
+              <span class="w-4 h-4 rounded-full bg-yellow-100 text-yellow-800 flex items-center justify-center text-[9px] font-bold font-mono">Ð</span>
+              <span class="font-bold text-slate-800 font-mono truncate">DOGE</span>
+              <span class="text-[9.5px] px-1 py-0.2 rounded bg-rose-100 text-rose-800 font-medium">上轨</span>
+              <span class="text-[10px] font-mono text-slate-400">12:10</span>
+            </div>
+            <div class="w-[90px] flex items-center justify-center gap-2.5 font-mono text-[11px]">
+              <span class="text-tv-green font-bold">✓</span>
+              <span class="text-tv-dim">×</span>
+              <span class="text-tv-dim">×</span>
+            </div>
+            <div class="flex-1 text-right font-mono font-medium text-slate-700 tabular-nums">0.55</div>
+          </div>
+
+          <!-- Row 6: NEAR (下轨) -->
+          <div class="h-[34px] px-3 flex items-center hover:bg-slate-100/70 cursor-pointer transition">
+            <div class="w-[124px] flex items-center gap-1.5 overflow-hidden">
+              <span class="w-4 h-4 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-[9px] font-bold font-mono">N</span>
+              <span class="font-bold text-slate-800 font-mono truncate">NEAR</span>
+              <span class="text-[9.5px] px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 font-medium">下轨</span>
+              <span class="text-[10px] font-mono text-slate-400">11:22</span>
+            </div>
+            <div class="w-[90px] flex items-center justify-center gap-2.5 font-mono text-[11px]">
+              <span class="text-tv-green font-bold">✓</span>
+              <span class="text-tv-green font-bold">✓</span>
+              <span class="text-tv-dim">×</span>
+            </div>
+            <div class="flex-1 text-right font-mono font-medium text-slate-700 tabular-nums">0.78</div>
+          </div>
+
+          <!-- Row 7: AVAX (上轨) -->
+          <div class="h-[34px] px-3 flex items-center hover:bg-slate-100/70 cursor-pointer transition">
+            <div class="w-[124px] flex items-center gap-1.5 overflow-hidden">
+              <span class="w-4 h-4 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-[9px] font-bold font-mono">A</span>
+              <span class="font-bold text-slate-800 font-mono truncate">AVAX</span>
+              <span class="text-[9.5px] px-1 py-0.2 rounded bg-rose-100 text-rose-800 font-medium">上轨</span>
+              <span class="text-[10px] font-mono text-slate-400">10:05</span>
+            </div>
+            <div class="w-[90px] flex items-center justify-center gap-2.5 font-mono text-[11px]">
+              <span class="text-tv-dim">×</span>
+              <span class="text-tv-dim">×</span>
+              <span class="text-tv-dim">×</span>
+            </div>
+            <div class="flex-1 text-right font-mono text-slate-400 tabular-nums">0.42</div>
+          </div>
+
+          <!-- Row 8: LINK (下轨) -->
+          <div class="h-[34px] px-3 flex items-center hover:bg-slate-100/70 cursor-pointer transition">
+            <div class="w-[124px] flex items-center gap-1.5 overflow-hidden">
+              <span class="w-4 h-4 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[9px] font-bold font-mono">⬡</span>
+              <span class="font-bold text-slate-800 font-mono truncate">LINK</span>
+              <span class="text-[9.5px] px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 font-medium">下轨</span>
+              <span class="text-[10px] font-mono text-slate-400">09:18</span>
+            </div>
+            <div class="w-[90px] flex items-center justify-center gap-2.5 font-mono text-[11px]">
+              <span class="text-tv-green font-bold">✓</span>
+              <span class="text-tv-green font-bold">✓</span>
+              <span class="text-tv-dim">×</span>
+            </div>
+            <div class="flex-1 text-right font-mono font-medium text-slate-700 tabular-nums">0.80</div>
+          </div>
+
+          <!-- Row 9: PEPE (上轨) -->
+          <div class="h-[34px] px-3 flex items-center hover:bg-slate-100/70 cursor-pointer transition">
+            <div class="w-[124px] flex items-center gap-1.5 overflow-hidden">
+              <span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[9px] font-bold font-mono">P</span>
+              <span class="font-bold text-slate-800 font-mono truncate">PEPE</span>
+              <span class="text-[9.5px] px-1 py-0.2 rounded bg-rose-100 text-rose-800 font-medium">上轨</span>
+              <span class="text-[10px] font-mono text-slate-400">08:44</span>
+            </div>
+            <div class="w-[90px] flex items-center justify-center gap-2.5 font-mono text-[11px]">
+              <span class="text-tv-dim">×</span>
+              <span class="text-tv-dim">×</span>
+              <span class="text-tv-dim">×</span>
+            </div>
+            <div class="flex-1 text-right font-mono text-slate-400 tabular-nums">0.39</div>
+          </div>
+        </div>
+
+        <!-- Sidebar Compact Bottom Info -->
+        <div class="p-2 hairline-t bg-white text-[11px] text-slate-500 flex items-center justify-between font-mono">
+          <span class="truncate">已选: ETH 1H+4H 双共振</span>
+          <span class="text-tv-blue hover:underline cursor-pointer flex-shrink-0">查看小册 ↗</span>
+        </div>
+      </section>
+
+      <!-- 3E. Far-Right Vertical Icon Dock (Width: 38px) -->
+      <aside class="w-[38px] bg-white hairline-l flex flex-col items-center py-2.5 gap-2 flex-shrink-0 z-20 select-none">
+        
+        <!-- Tab 1: Signals / Watchlist (Active Blue) -->
+        <button title="自选与信号中心" class="w-7 h-7 rounded bg-tv-active text-tv-blue border border-blue-200/80 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[18px]">format_list_bulleted</span>
+        </button>
+
+        <!-- Tab 2: Alarm Bell with Red Badge "12" -->
+        <button title="全市场报警中心" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-600 flex items-center justify-center relative transition">
+          <span class="material-symbols-outlined text-[18px]">notifications</span>
+          <span class="absolute -top-1 -right-1 bg-tv-red text-white text-[9px] font-mono font-bold px-1 rounded-full leading-tight border border-white">12</span>
+        </button>
+
+        <!-- Tab 3: Custom Price Alerts -->
+        <button title="独立价格警报" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-600 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[18px]">access_alarm</span>
+        </button>
+
+        <!-- Tab 4: Paper Ledger Book -->
+        <button title="模拟盘与回测账本" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-600 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[18px]">menu_book</span>
+        </button>
+
+        <!-- Tab 5: Order Flow / Tape -->
+        <button title="高频盘口明细 (Tape)" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-600 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[18px]">waterfall_chart</span>
+        </button>
+
+        <div class="w-4 h-px bg-tv-border my-1"></div>
+
+        <!-- Tab 6: Chart Settings -->
+        <button title="侧边栏与图表配置" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-600 flex items-center justify-center transition">
+          <span class="material-symbols-outlined text-[18px]">tune</span>
+        </button>
+
+        <!-- Tab 7: Collapse/Expand Sidebar toggle -->
+        <button title="收折/展开右侧边栏" class="w-7 h-7 rounded hover:bg-slate-100 text-slate-500 hover:text-tv-text flex items-center justify-center mt-auto transition">
+          <span class="material-symbols-outlined text-[18px]">arrow_forward_ios</span>
+        </button>
+      </aside>
+
+    </div>
+
+    <!-- 4. Bottom Micro Status Strip (Height: 26px) -->
+    <footer class="h-[26px] bg-tv-sidebar hairline-t flex items-center justify-between px-3 text-[11px] font-mono text-slate-500 select-none flex-shrink-0 z-30">
+      
+      <!-- Left: Timeframe Zoom Presets -->
+      <div class="flex items-center gap-2">
+        <span class="text-slate-400 font-sans text-[10px]">缩放范围:</span>
+        <div class="flex items-center gap-1 text-[10.5px]">
+          <button class="px-1.5 py-0.2 rounded hover:bg-slate-200 text-slate-600">1天</button>
+          <button class="px-1.5 py-0.2 rounded hover:bg-slate-200 text-slate-600">5天</button>
+          <button class="px-1.5 py-0.2 rounded bg-slate-200/80 text-tv-text font-semibold">1个月</button>
+          <button class="px-1.5 py-0.2 rounded hover:bg-slate-200 text-slate-600">3个月</button>
+          <button class="px-1.5 py-0.2 rounded hover:bg-slate-200 text-slate-600">1年</button>
+          <button class="px-1.5 py-0.2 rounded hover:bg-slate-200 text-slate-600">全部</button>
+        </div>
+      </div>
+
+      <!-- Right: Clock + Connection Health -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-tv-green"></span>
+          <span>本地直连 127.0.0.1:8765</span>
+        </div>
+        <div class="h-3 w-px bg-slate-300"></div>
+        <span class="font-medium text-slate-700">00:34:20 (UTC+8)</span>
+      </div>
+    </footer>
+
+  </div>
+
+</body>
+</html>

@@ -46,7 +46,8 @@ final class TrendlineChartFeed {
             guard bars.contains(where: { $0.time * 1000 == markerMs && $0.confirmed }) else {
                 throw APIError(status: 0, message: "此周期没有已收盘的突破 K 线")
             }
-            if period == .h1 {
+            let expectedPeriod: CandlePeriod = event.is5mTouch ? .m5 : .h1
+            if period == expectedPeriod {
                 guard let hit = bars.first(where: { $0.time * 1000 == event.candleMs }), hit.confirmed,
                       abs(hit.close - event.close) <= 1e-9 * max(event.close, 1e-12) else {
                     throw APIError(status: 0, message: "历史收盘价与突破记录不一致")

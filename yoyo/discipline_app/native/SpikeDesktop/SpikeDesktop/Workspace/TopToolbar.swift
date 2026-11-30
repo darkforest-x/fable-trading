@@ -1,0 +1,522 @@
+import AppKit
+import SwiftUI
+
+/// Single-row flush macOS titlebar + TradingView toolbar (38px total height).
+/// Eliminates the wasted blank titlebar gap while embedding traffic lights cleanly on the left.
+struct TopToolbar: View {
+    var store: WorkspaceStore
+    let palette: TerminalPalette
+
+    @State private var showIndicatorsPopover = false
+    @State private var showAppearancePopover = false
+    @State private var hoveredId: String?
+    @Namespace private var periodNS
+
+    var body: some View {
+        let tab = store.activeTab
+        VStack(spacing: 0) {
+            HStack(spacing: 5) {
+                // Flush traffic-light safe zone (traffic lights sit vertically centered inside this 38px bar)
+                Color.clear.frame(width: 72, height: 38)
+
+                symbolSearchButton(tab)
+                divider
+                periodStrip(tab)
+                divider
+                indicatorsButton(tab)
+                replayButton(tab)
+
+                WindowDragArea()
+                    .frame(minWidth: 24, maxWidth: .infinity, maxHeight: .infinity)
+
+                screenshotButton
+                newTabButton
+                appearanceButton
+                settingsButton(tab)
+            }
+            .padding(.trailing, 8)
+            .frame(height: 38)
+            .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: AppRadius.panel)
+
+            // Multi-tab strip appears smoothly only when 2+ tabs are open
+            if store.tabs.count > 1 {
+                MultiTabStrip(store: store, palette: palette)
+                    .padding(.top, 4)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(AppMotion.snappy, value: store.tabs.count)
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(palette.hairline)
+            .frame(width: 1, height: 16)
+            .padding(.horizontal, 2)
+    }
+
+    private func symbolSearchButton(_ tab: ChartTabState) -> some View {
+        let pillBg = palette.darkChrome ? Color.white.opacity(0.09) : Color.black.opacity(0.065)
+        let pillHoverBg = palette.darkChrome ? Color.white.opacity(0.14) : Color.black.opacity(0.095)
+        let innerCircleBg = palette.darkChrome ? Color(hex: 0x2A2E39) : Color.white
+        let symText = PriceFormatter.tabSymbol(tab.symbol)
+
+        return HStack(spacing: 7) {
+            // 1:1 TradingView top-left symbol capsule: bold symbol text (no coin icon) + embedded circular hollow-candle button
+            HStack(spacing: 4) {
+                Button {
+                    withAnimation(.spring(response: 0.22, dampingFraction: 0.88)) {
+                        store.openQuickSymbolPicker()
+                    }
+                } label: {
+                    Text(symText)
+                        .font(.system(size: 13, weight: .semibold))
+                        .tracking(-0.15)
+                        .foregroundStyle(palette.textPrimary)
+                        .lineLimit(1)
+                        .frame(maxWidth: 96, alignment: .leading)
+                        .padding(.leading, 10)
+                        .padding(.vertical, 4)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("切换合约 (⌘K 或直接打字输入币名)")
+
+                Button {
+                    tab.overlayConfig.hollowBullCandles.toggle()
+                } label: {
+                    TVCandlesIcon(
+                        color: palette.textPrimary,
+                        hollowRight: !tab.overlayConfig.hollowBullCandles
+                    )
+                    .frame(width: 14, height: 14)
+                    .frame(width: 24, height: 22)
+                    .background(
+                        Capsule()
+                            .fill(innerCircleBg)
+                            .shadow(color: Color.black.opacity(palette.darkChrome ? 0.22 : 0.08), radius: 1.5, y: 0.5)
+                    )
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 2)
+                .help(tab.overlayConfig.hollowBullCandles ? "当前空心阳线（点击切为实心阳线）" : "当前实心阳线（点击切为空心阳线）")
+            }
+            .frame(height: 26)
+            .background(Capsule().fill(hoveredId == "sym" ? pillHoverBg : pillBg))
+            .onHover { hoveredId = $0 ? "sym" : (hoveredId == "sym" ? nil : hoveredId) }
+
+            // 1:1 TradingView standalone circular outline plus button (⊕) right beside the symbol pill
+            Button {
+                withAnimation(.spring(response: 0.22, dampingFraction: 0.88)) {
+                    store.openQuickSymbolPicker(addToWatchlist: true)
+                }
+            } label: {
+                ZStack {
+                    Circle()
+                        .stroke(hoveredId == "symPlus" ? palette.textPrimary : palette.textPrimary.opacity(0.72), lineWidth: 1.25)
+                        .frame(width: 19, height: 19)
+                    Image(systemName: "plus")
+                        .font(.system(size: 10.5, weight: .regular))
+                        .foregroundStyle(hoveredId == "symPlus" ? palette.textPrimary : palette.textPrimary.opacity(0.85))
+                }
+                .frame(width: 26, height: 26)
+                .background(hoveredId == "symPlus" ? palette.rowHoverBg : Color.clear)
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+                .contentShape(Rectangle())
+            }
+            .onHover { hoveredId = $0 ? "symPlus" : (hoveredId == "symPlus" ? nil : hoveredId) }
+            .buttonStyle(.plain)
+            .help("添加合约到自选列表")
+        }
+    }
+
+    private func periodStrip(_ tab: ChartTabState) -> some View {
+        let curBar = tab.replayPayload?.bar ?? tab.period.rawValue
+        return HStack(spacing: 1) {
+            ForEach(CandlePeriod.allCases) { p in
+                let selected = (curBar == p.rawValue)
+                let hid = "p-\(p.rawValue)"
+                Button {
+                    withAnimation(AppMotion.snappy) {
+                        tab.setPeriod(p, pineScripts: store.pineScripts)
+                    }
+                } label: {
+                    Text(p.label)
+                        .font(.system(size: 12.5, weight: selected ? .semibold : .regular))
+                        .monospacedDigit()
+                        .foregroundStyle(selected ? palette.textPrimary : (hoveredId == hid ? palette.textPrimary : palette.textSecondary))
+                        .padding(.horizontal, 6.5)
+                        .padding(.vertical, 4)
+                        .background {
+                            if selected {
+                                RoundedRectangle(cornerRadius: AppRadius.pill, style: .continuous)
+                                    .fill(palette.tabActiveBg)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: AppRadius.pill, style: .continuous)
+                                            .stroke(palette.accent.opacity(0.35), lineWidth: 0.8)
+                                    )
+                                    .matchedGeometryEffect(id: "topPeriodPill", in: periodNS)
+                            } else if hoveredId == hid {
+                                RoundedRectangle(cornerRadius: AppRadius.pill, style: .continuous)
+                                    .fill(palette.rowHoverBg)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .onHover { hoveredId = $0 ? hid : (hoveredId == hid ? nil : hoveredId) }
+                .buttonStyle(TactileButtonStyle(pressedScale: 0.96))
+            }
+        }
+    }
+
+    private func indicatorsButton(_ tab: ChartTabState) -> some View {
+        let cfg = tab.overlayConfig
+        let activeCount = [cfg.showMonthFib, cfg.showMondayFib, cfg.showInternalFib, cfg.showCloud, cfg.showAverages, cfg.showTrendline].filter { $0 }.count + store.enabledPineCount
+
+        return Button {
+            showIndicatorsPopover.toggle()
+        } label: {
+            // 1:1 TradingView hollow line-over-bars indicators icon + delicate downward chevron (zero heavy 'fx 指标' text)
+            HStack(spacing: 4) {
+                TVIndicatorsIcon(color: (showIndicatorsPopover || hoveredId == "ind") ? palette.textPrimary : palette.textSecondary)
+                    .frame(width: 17, height: 16)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 8.5, weight: .regular))
+                    .foregroundStyle((showIndicatorsPopover || hoveredId == "ind") ? palette.textPrimary : palette.textMuted)
+            }
+            .padding(.horizontal, 6)
+            .frame(height: 26)
+            .background((showIndicatorsPopover || hoveredId == "ind") ? palette.rowHoverBg : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .contentShape(Rectangle())
+        }
+        .onHover { hoveredId = $0 ? "ind" : (hoveredId == "ind" ? nil : hoveredId) }
+        .buttonStyle(.plain)
+        .help("指标与脚本 (\(activeCount))")
+        .popover(isPresented: $showIndicatorsPopover, arrowEdge: .bottom) {
+            indicatorsPopover(tab)
+        }
+    }
+
+    private func indicatorsPopover(_ tab: ChartTabState) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("内置原生指标 (1:1 TradingView)")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(palette.textPrimary)
+
+            HStack {
+                Toggle("SPIKE 云带 V1.9 (EMA 20/50)", isOn: Binding(get: { tab.overlayConfig.showCloud }, set: { tab.overlayConfig.showCloud = $0; tab.recomputeIndicators() }))
+                Spacer()
+                indicatorGearButton(.cloudV19)
+            }
+            Toggle("V1.9 历史交易参考框 & R 数字", isOn: Binding(get: { tab.overlayConfig.showV19Plans }, set: { tab.overlayConfig.showV19Plans = $0 }))
+                .disabled(!tab.overlayConfig.showCloud)
+            Toggle("V1.9 区间外 Stoch 勾叉 (✓ / ×)", isOn: Binding(get: { tab.overlayConfig.showV19Markers }, set: { tab.overlayConfig.showV19Markers = $0 }))
+                .disabled(!tab.overlayConfig.showCloud)
+            Toggle("V1.9 灰绿 K 线配色 (周一绿)", isOn: Binding(get: { tab.overlayConfig.useV19CandlePalette }, set: { tab.overlayConfig.useV19CandlePalette = $0 }))
+                .disabled(!tab.overlayConfig.showCloud)
+            Toggle("V1.9 信号关键 K 蓝标", isOn: Binding(get: { tab.overlayConfig.showV19KeyCandles }, set: { tab.overlayConfig.showV19KeyCandles = $0 }))
+                .disabled(!tab.overlayConfig.showCloud)
+            Divider()
+            HStack {
+                Toggle("月首周 1.618 V1.5", isOn: Binding(get: { tab.overlayConfig.showMonthFib }, set: { tab.overlayConfig.showMonthFib = $0 }))
+                Spacer()
+                indicatorGearButton(.monthFib)
+            }
+            Toggle("周一 1.618 与高低边界", isOn: Binding(get: { tab.overlayConfig.showMondayFib }, set: { tab.overlayConfig.showMondayFib = $0 }))
+            Toggle("内部线 (0.705 / 0.618 / 0.5)", isOn: Binding(get: { tab.overlayConfig.showInternalFib }, set: { tab.overlayConfig.showInternalFib = $0 }))
+            HStack {
+                Toggle("双均线 V1.1 (SMA/EMA)", isOn: Binding(get: { tab.overlayConfig.showAverages }, set: { tab.overlayConfig.showAverages = $0; tab.recomputeIndicators() }))
+                Spacer()
+                indicatorGearButton(.dualMA)
+            }
+            HStack {
+                Toggle("做单指标 V3.0 (1:1 正式版)", isOn: Binding(get: { tab.overlayConfig.showOrderSignalV3 }, set: { tab.overlayConfig.showOrderSignalV3 = $0; tab.recomputeIndicators() }))
+                Spacer()
+                indicatorGearButton(.orderSignalV3)
+            }
+            HStack {
+                Toggle("4H 主趋势线 (全历史淡线)", isOn: Binding(
+                    get: { tab.overlayConfig.showTrendline },
+                    set: { next in
+                        tab.overlayConfig.showTrendline = next
+                        if next && tab.backendTrendline == nil {
+                            tab.refreshTrendlineOnly()
+                        }
+                    }
+                ))
+                Spacer()
+                indicatorGearButton(.cloudV19)
+            }
+            Toggle("成交量柱", isOn: Binding(get: { tab.overlayConfig.showVolume }, set: { tab.overlayConfig.showVolume = $0 }))
+            Toggle("背景网格线", isOn: Binding(get: { tab.overlayConfig.showGrid }, set: { tab.overlayConfig.showGrid = $0 }))
+            Divider()
+            Toggle("叠加所选模拟盘进出场点位", isOn: Binding(get: { tab.overlayConfig.showPaperTrades }, set: { tab.overlayConfig.showPaperTrades = $0 }))
+
+            Divider()
+            HStack {
+                Text("自定义 Pine 脚本")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(palette.textSecondary)
+                Spacer()
+                Button("编辑 / 新建") {
+                    showIndicatorsPopover = false
+                    withAnimation(.easeOut(duration: 0.16)) {
+                        store.openPineEditor()
+                    }
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(palette.textPrimary)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(palette.controlActiveBg)
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+            }
+            ForEach(store.pineScripts) { script in
+                HStack(spacing: 6) {
+                    Toggle(script.name, isOn: Binding(
+                        get: { script.enabled },
+                        set: { _ in store.togglePineScript(id: script.id) }
+                    ))
+                    Spacer()
+                    Button {
+                        showIndicatorsPopover = false
+                        withAnimation(.easeOut(duration: 0.16)) {
+                            store.openPineEditor(scriptId: script.id)
+                        }
+                    } label: {
+                        Image(systemName: "curlybraces")
+                            .font(.system(size: 10.5, weight: .medium))
+                            .foregroundStyle(palette.textSecondary)
+                            .frame(width: 20, height: 18)
+                    }
+                    .buttonStyle(.plain)
+                    .help("编辑脚本源码")
+                }
+            }
+        }
+        .toggleStyle(.checkbox)
+        .font(.system(size: 12))
+        .foregroundStyle(palette.textPrimary)
+        .padding(14)
+        .frame(width: 274)
+        .background(palette.chromeBg)
+        .preferredColorScheme(palette.darkChrome ? .dark : .light)
+    }
+
+    private func replayButton(_ tab: ChartTabState) -> some View {
+        let active = tab.barReplayActive
+        return Button {
+            withAnimation(.easeOut(duration: 0.16)) {
+                tab.toggleFreeBarReplay(pineScripts: store.pineScripts)
+            }
+        } label: {
+            // 1:1 TradingView hollow double-left-triangle replay icon (◁◁, zero redundant text)
+            TVReplayIcon(
+                color: active ? palette.solidActiveFg : (hoveredId == "replay" ? palette.textPrimary : palette.textSecondary)
+            )
+            .frame(width: 17, height: 15)
+            .frame(width: 28, height: 26)
+            .background(active ? palette.solidActiveBg : (hoveredId == "replay" ? palette.rowHoverBg : Color.clear))
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .contentShape(Rectangle())
+        }
+        .onHover { hoveredId = $0 ? "replay" : (hoveredId == "replay" ? nil : hoveredId) }
+        .buttonStyle(.plain)
+        .fastTooltip("K 线回放 (TradingView 同款复盘)", edge: .bottom, darkChrome: palette.darkChrome)
+    }
+
+    private var screenshotButton: some View {
+        Button {
+            store.copyWindowSnapshotToClipboard()
+        } label: {
+            Image(systemName: "camera")
+                .font(.system(size: 13, weight: .light))
+                .foregroundStyle(hoveredId == "shot" ? palette.textPrimary : palette.textSecondary)
+                .frame(width: 26, height: 26)
+                .background(hoveredId == "shot" ? palette.rowHoverBg : Color.clear)
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .contentShape(Rectangle())
+        }
+        .onHover { hoveredId = $0 ? "shot" : (hoveredId == "shot" ? nil : hoveredId) }
+        .buttonStyle(.plain)
+        .fastTooltip("复制截图 (⌥S)", edge: .bottom, darkChrome: palette.darkChrome)
+    }
+
+    private var newTabButton: some View {
+        Button {
+            store.openTab(symbol: store.activeTab.symbol, period: store.activeTab.period)
+        } label: {
+            Image(systemName: "plus.rectangle.on.rectangle")
+                .font(.system(size: 12.5, weight: .light))
+                .foregroundStyle(hoveredId == "newtab" ? palette.textPrimary : palette.textSecondary)
+                .frame(width: 26, height: 26)
+                .background(hoveredId == "newtab" ? palette.rowHoverBg : Color.clear)
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .contentShape(Rectangle())
+        }
+        .onHover { hoveredId = $0 ? "newtab" : (hoveredId == "newtab" ? nil : hoveredId) }
+        .buttonStyle(.plain)
+        .fastTooltip("新建标签页 (⌘T)", edge: .bottom, darkChrome: palette.darkChrome)
+    }
+
+    private func indicatorGearButton(_ target: IndicatorSettingsTarget) -> some View {
+        Button {
+            showIndicatorsPopover = false
+            withAnimation(.spring(response: 0.2, dampingFraction: 0.9)) {
+                store.editingIndicatorTarget = target
+            }
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: 11))
+                .foregroundStyle(palette.textSecondary)
+                .frame(width: 20, height: 18)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("自定义 \(target.title) 参数与样式")
+    }
+
+    private var appearanceButton: some View {
+        let active = showAppearancePopover
+        return Button {
+            showAppearancePopover.toggle()
+        } label: {
+            Image(systemName: palette.darkCanvas ? "moon.stars" : "sun.max")
+                .font(.system(size: 13, weight: .light))
+                .foregroundStyle(active ? palette.accent : (hoveredId == "appearance" ? palette.textPrimary : palette.textSecondary))
+                .frame(width: 26, height: 26)
+                .background(active ? palette.accentSoft : (hoveredId == "appearance" ? palette.rowHoverBg : Color.clear))
+                .overlay(
+                    RoundedRectangle(cornerRadius: AppRadius.pill, style: .continuous)
+                        .stroke(active ? palette.accent.opacity(0.45) : Color.clear, lineWidth: 0.9)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: AppRadius.pill, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .onHover { hoveredId = $0 ? "appearance" : (hoveredId == "appearance" ? nil : hoveredId) }
+        .buttonStyle(TactileButtonStyle())
+        .fastTooltip("外观主题与液态玻璃 (\(store.themeMode.label) · ⌘D)", edge: .bottom, darkChrome: palette.darkChrome)
+        .popover(isPresented: $showAppearancePopover, arrowEdge: .bottom) {
+            AppearancePopover(store: store, palette: palette) {
+                showAppearancePopover = false
+            }
+        }
+    }
+
+    private func settingsButton(_ tab: ChartTabState) -> some View {
+        Button {
+            withAnimation(.spring(response: 0.22, dampingFraction: 0.9)) {
+                store.showChartSettingsModal.toggle()
+            }
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: 13, weight: .light))
+                .foregroundStyle((hoveredId == "set" || store.showChartSettingsModal) ? palette.textPrimary : palette.textSecondary)
+                .frame(width: 26, height: 26)
+                .background((hoveredId == "set" || store.showChartSettingsModal) ? palette.rowHoverBg : Color.clear)
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .contentShape(Rectangle())
+        }
+        .onHover { hoveredId = $0 ? "set" : (hoveredId == "set" ? nil : hoveredId) }
+        .buttonStyle(.plain)
+        .fastTooltip("图表与 K 线设置", edge: .bottom, darkChrome: palette.darkChrome)
+    }
+}
+
+// MARK: - 1:1 TradingView Precision Hollow Line Icons (1.25–1.35px stroke)
+
+/// 1:1 TradingView dual hollow candlestick glyph (tall left candle + shorter right candle with crisp wicks).
+private struct TVCandlesIcon: View {
+    let color: Color
+    var hollowRight: Bool = true
+
+    var body: some View {
+        Canvas { ctx, size in
+            let w = size.width, h = size.height
+            func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+                CGPoint(x: x / 18.0 * w, y: y / 18.0 * h)
+            }
+            let st = StrokeStyle(lineWidth: 1.25, lineCap: .round, lineJoin: .round)
+
+            // Left candle (taller, lower)
+            var leftWicks = Path()
+            leftWicks.move(to: pt(5.5, 2.0)); leftWicks.addLine(to: pt(5.5, 4.8))
+            leftWicks.move(to: pt(5.5, 13.4)); leftWicks.addLine(to: pt(5.5, 16.0))
+            ctx.stroke(leftWicks, with: .color(color), style: st)
+            let leftBody = CGRect(x: 3.3 / 18 * w, y: 4.8 / 18 * h, width: 4.4 / 18 * w, height: 8.6 / 18 * h)
+            ctx.stroke(Path(roundedRect: leftBody, cornerRadius: 0.7), with: .color(color), style: st)
+
+            // Right candle (shorter, higher)
+            var rightWicks = Path()
+            rightWicks.move(to: pt(12.5, 3.0)); rightWicks.addLine(to: pt(12.5, 5.8))
+            rightWicks.move(to: pt(12.5, 11.4)); rightWicks.addLine(to: pt(12.5, 14.5))
+            ctx.stroke(rightWicks, with: .color(color), style: st)
+            let rightBody = CGRect(x: 10.3 / 18 * w, y: 5.8 / 18 * h, width: 4.4 / 18 * w, height: 5.6 / 18 * h)
+            if !hollowRight {
+                ctx.fill(Path(roundedRect: rightBody, cornerRadius: 0.7), with: .color(color.opacity(0.24)))
+            }
+            ctx.stroke(Path(roundedRect: rightBody, cornerRadius: 0.7), with: .color(color), style: st)
+        }
+    }
+}
+
+/// 1:1 TradingView indicators icon: rising zigzag line over 3 hollow bars (exact match to TradingView macOS topbar).
+private struct TVIndicatorsIcon: View {
+    let color: Color
+
+    var body: some View {
+        Canvas { ctx, size in
+            let w = size.width, h = size.height
+            func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+                CGPoint(x: x / 18.0 * w, y: y / 18.0 * h)
+            }
+            let st = StrokeStyle(lineWidth: 1.25, lineCap: .round, lineJoin: .round)
+
+            var trend = Path()
+            trend.move(to: pt(2.2, 8.2))
+            trend.addLine(to: pt(6.4, 4.2))
+            trend.addLine(to: pt(10.0, 6.8))
+            trend.addLine(to: pt(15.6, 2.4))
+            ctx.stroke(trend, with: .color(color), style: st)
+
+            let b1 = CGRect(x: 2.2 / 18 * w, y: 12.2 / 18 * h, width: 3.2 / 18 * w, height: 3.6 / 18 * h)
+            let b2 = CGRect(x: 7.4 / 18 * w, y: 10.2 / 18 * h, width: 3.2 / 18 * w, height: 5.6 / 18 * h)
+            let b3 = CGRect(x: 12.6 / 18 * w, y: 7.8 / 18 * h, width: 3.2 / 18 * w, height: 8.0 / 18 * h)
+            ctx.stroke(Path(roundedRect: b1, cornerRadius: 0.5), with: .color(color), style: st)
+            ctx.stroke(Path(roundedRect: b2, cornerRadius: 0.5), with: .color(color), style: st)
+            ctx.stroke(Path(roundedRect: b3, cornerRadius: 0.5), with: .color(color), style: st)
+        }
+    }
+}
+
+/// 1:1 TradingView Bar Replay icon: twin crisp hollow left-pointing triangles (◁◁).
+private struct TVReplayIcon: View {
+    let color: Color
+
+    var body: some View {
+        Canvas { ctx, size in
+            let w = size.width, h = size.height
+            func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+                CGPoint(x: x / 18.0 * w, y: y / 18.0 * h)
+            }
+            let st = StrokeStyle(lineWidth: 1.25, lineCap: .round, lineJoin: .round)
+
+            var leftTri = Path()
+            leftTri.move(to: pt(2.2, 9.0))
+            leftTri.addLine(to: pt(8.4, 4.0))
+            leftTri.addLine(to: pt(8.4, 14.0))
+            leftTri.closeSubpath()
+            ctx.stroke(leftTri, with: .color(color), style: st)
+
+            var rightTri = Path()
+            rightTri.move(to: pt(9.4, 9.0))
+            rightTri.addLine(to: pt(15.6, 4.0))
+            rightTri.addLine(to: pt(15.6, 14.0))
+            rightTri.closeSubpath()
+            ctx.stroke(rightTri, with: .color(color), style: st)
+        }
+    }
+}

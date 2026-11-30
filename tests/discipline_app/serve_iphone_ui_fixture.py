@@ -9,8 +9,10 @@ paper accounts, alarms and cloud signals. No credentials, no live service, no ne
 import sys
 import time
 from datetime import datetime, timedelta
+from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 import serve_fib_ui_fixture as fib
+from yoyo.discipline_app.candles import CandleUnavailable
 from yoyo.discipline_app.monitor_feed import MonitorFeed, TRACKS
 
 PORT = 18923
@@ -267,7 +269,8 @@ def synthetic_monitor():
 
     def fib():
         t = now()
-        event = lambda i, coin, status, error=None: dict(week='2026-11-02', symbol=coin+'-USDT-SWAP', side=['lower', 'upper'][i % 2],
+        week, _ = ny_week()
+        event = lambda i, coin, status, error=None: dict(week=week, symbol=coin+'-USDT-SWAP', side=['lower', 'upper'][i % 2],
                                                          level=.5+i*.01, price=.5, observed_ms=t-900_000*(i+1), candle_ms=t-900_000*(i+1),
                                                          source='live', generation=1, status=status, error=error, due_ms=0, message_id=None)
         events = [event(i, c, 'sent' if i % 3 == 0 else 'skipped', None if i % 3 == 0 else 'score_not_above_0_4') for i, c in enumerate(coins)]
@@ -276,13 +279,75 @@ def synthetic_monitor():
                     bark=dict(enabled=state['bark'], configured=True, min_score_exclusive=.4, counts=dict(sent=668, skipped=540)),
                     events=events)
 
+    def month_first_week():
+        month = datetime.now(ZoneInfo('America/New_York')).strftime('%Y-%m')
+        return dict(schema='month_first_week_1618.v1', month=month, now_ms=now(),
+                    window=dict(start_ms=0, end_ms=0), coverage=dict(), stream=dict(), worker=dict(),
+                    items=[], touches=[], channels=dict(bark=dict(enabled=True, configured=True, counts=dict(sent=0))))
+
     def bark(body):
         state['bark'] = bool(body['enabled'])
         return {}
 
+    def touch_event(path):
+        query = parse_qs(urlsplit(path).query)
+        source, event_id = query['source'][0], query['event_id'][0]
+        period, symbol, edge = event_id.split('|')
+        is_week = source == 'week'
+        now_ms = int(time.time() * 1000)
+        observed_ms = now_ms - 3 * 60_000
+        level = 100.5
+        # Use a closed exact timestamp in the synthetic candle series. The page is never mixed
+        # with exchange data; it exists only to exercise marker and back-navigation behavior.
+        candle_ms = observed_ms // (15 * 60_000) * (15 * 60_000)
+        return dict(source=source, event_id=event_id,
+                    event=dict(period=period, week=period if is_week else None, month=None if is_week else period,
+                               symbol=symbol, side=edge, level=level, candle_ms=candle_ms,
+                               observed_ms=observed_ms, source='live', price=level,
+                               reclaims={
+                                   '1H': dict(status='reclaimed', close=level * 1.002, close_ms=candle_ms + 3_600_000),
+                                   '4H': dict(status='not_reclaimed', close=level * .998, close_ms=candle_ms + 14_400_000),
+                                   '12H': dict(status='pending', close=None, close_ms=None)}),
+                    processing=dict(status='recorded' if is_week else 'not_applicable',
+                                    score=.61 if is_week else None,
+                                    score_basis='touch_close' if is_week else None,
+                                    pre_touch_score=.58 if is_week else None,
+                                    accounts=([dict(track=track,
+                                                    status='funded' if i == 0 else 'no_record',
+                                                    stage='closed' if i == 0 else None,
+                                                    note=None if i == 0 else '合成验收：未产生策略记录',
+                                                    position_id=9000 + i if i == 0 else None)
+                                               for i, track in enumerate(TRACKS)] if is_week else [])))
+
+    def candle_rows(symbol, period, before=None):
+        import math
+        step = {'1m': 60, '5m': 300, '15m': 900, '1H': 3600, '4H': 14400, '1D': 86400}[period]
+        anchor = int(before) if before else int(time.time())
+        newest = anchor // step * step - (step if before else 0)
+        base = 100.0 if symbol.startswith('BTC') else 1.0
+        rows = []
+        for i in range(300):
+            stamp = newest - i * step
+            opening = base * (1 + .002 * math.sin(stamp / step / 9))
+            closing = opening * (1 + .001 * math.cos(stamp / step / 4))
+            high, low = max(opening, closing) * 1.001, min(opening, closing) * .999
+            confirmed = '1' if stamp + step <= time.time() else '0'
+            rows.append([str(stamp * 1000), str(opening), str(high), str(low), str(closing), '100', '20', '2000', confirmed])
+        return dict(code='0', data=rows)
+
+    class History:
+        available = True
+
+        def read(self, symbol, period, before=None):
+            if not self.available:
+                raise CandleUnavailable('synthetic candle relay unavailable')
+            return candle_rows(symbol, period, before)
+
     def fetch(path, body=None):
         if path == '/api/monday-fib/bark':
             return bark(body)
+        if path.startswith('/api/touch-event?'):
+            return touch_event(path)
         if path.startswith('/static/strategy-booklet/'):
             return fetch_static(path)
         return routes[path.split('?')[0]](path)
@@ -302,9 +367,10 @@ def synthetic_monitor():
               '/api/strategy-backtest/candles': lambda p: backtest_candles(dict(x.split('=') for x in p.split('?')[1].split('&'))),
               '/api/monday-reclaim-paper/history': lambda p: history(p.split('?')[1]),
               '/api/spike-alerts': lambda p: alerts_with_extra(), '/api/cloud-signals': lambda p: cloud(),
-              '/api/monday-fib': lambda p: fib()}
+              '/api/monday-fib': lambda p: fib(), '/api/month-first-week-1618': lambda p: month_first_week()}
     feed = MonitorFeed(fetch, ttl=2)
     feed.qa_state = state
+    feed.fixture_candle_history = History()
     return feed
 
 
@@ -315,7 +381,8 @@ def qa_trigger(feed, kind):
         feed.qa_state['extra'].insert(0, dict(id=900+len(feed.qa_state['extra']), side='upper', first_ms=t-120_000, last_ms=t, n=29,
                                               active=True, ack_ms=None, test=0, symbols=['BTC-USDT-SWAP', 'ETH-USDT-SWAP', 'SOL-USDT-SWAP']))
     else:
-        feed.qa_state.setdefault('extra_fib', []).insert(0, dict(week='2026-11-02', symbol='SUI-USDT-SWAP', side='lower', level=.47, price=.47,
+        week, _ = ny_week()
+        feed.qa_state.setdefault('extra_fib', []).insert(0, dict(week=week, symbol='SUI-USDT-SWAP', side='lower', level=.47, price=.47,
                                                                 observed_ms=t, candle_ms=t, source='live', generation=len(feed.qa_state.get('extra_fib', []))+2,
                                                                 status='sent', error=None, due_ms=0, message_id=None))
     feed._cache.clear()
@@ -337,6 +404,11 @@ def terminal_quotes(book, price='100'):
     book.update_market(instruments, quotes)
 
 
+def set_candles_available(history, state):
+    history.available = state != 'off'
+    return dict(available=history.available)
+
+
 def main():
     fib.quote = terminal_quotes
     original = fib.create_app
@@ -346,6 +418,8 @@ def main():
     def create_app(*args, **kwargs):
         feed = synthetic_monitor()
         app = original(*args, monitor_feed=feed, **kwargs)
+        app.state.candle_history = feed.fixture_candle_history
+        app.get('/qa/candles/{state}')(lambda state: set_candles_available(feed.fixture_candle_history, state))
         app.post('/qa/notify/{kind}')(lambda kind: qa_trigger(feed, 'alarm' if kind == 'alarm' else 'fib'))
         return app
     fib.create_app = create_app

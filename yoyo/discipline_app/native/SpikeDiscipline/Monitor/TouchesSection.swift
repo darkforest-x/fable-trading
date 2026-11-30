@@ -27,7 +27,7 @@ struct TouchesSection: View {
             if source == "trendline" {
                 TrendlineBreakSection(connection: connection, refresh: refresh) { event in
                     Haptics.open()
-                    fib.period = .h1
+                    fib.period = event.is5mTouch ? .m5 : .h1
                     openChart(event.symbol)
                     navigation.openTrendlineEvent(event)
                     UserDefaults.standard.set("trendline", forKey: "touch.source")
@@ -126,7 +126,10 @@ struct TouchesSection: View {
     private func row(_ signal: ScoredTouch, now: Double) -> some View {
         let volume = Trading.turnover(account.state?.quotes[signal.symbol])
         let time = Fmt.clock(signal.candleMs, now: now)
-        return Button { Haptics.open(); openChart(signal.symbol) } label: {
+        return Button {
+            openChart(signal.symbol)
+            navigation.openScoredTouch(signal)
+        } label: {
             HStack(spacing: 11) {
                 CoinLogo(coin: Fmt.coin(signal.symbol), size: 32)
                 VStack(alignment: .leading, spacing: 3) {
@@ -145,6 +148,7 @@ struct TouchesSection: View {
         }
         .buttonStyle(RowPressStyle())
     }
+
 }
 
 /// BTC against this week's NY Monday range (high/low of Monday 00:00–24:00 America/New_York, 1.618

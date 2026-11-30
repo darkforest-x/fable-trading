@@ -159,7 +159,8 @@ def test_sender_starts_from_now_sends_fresh_events_and_drops_dead_devices(tmp_pa
     monitor.events = [dict(id='fib:old', kind='fib', symbol='OLD-USDT-SWAP', side='lower', at_ms=1000, pushed=True)]
     service.tick()
     assert run.calls == []  # first run only moves the cursor
-    monitor.events = [dict(id='fib:new', kind='fib', symbol='AAA-USDT-SWAP', side='upper', at_ms=2000, pushed=True),
+    monitor.events = [dict(id='fib:new', kind='fib', source='week', event_id='2026-11-02|AAA-USDT-SWAP|upper',
+                           provenance='live', symbol='AAA-USDT-SWAP', side='upper', at_ms=2000, pushed=True),
                       dict(id='fib:quiet', kind='fib', symbol='BBB-USDT-SWAP', side='upper', at_ms=2500, pushed=False),
                       dict(id='alarm:9', kind='alarm', side='lower', n=27, symbols=['BTC-USDT-SWAP'], at_ms=3000, pushed=True)
                       ] + monitor.events
@@ -169,6 +170,8 @@ def test_sender_starts_from_now_sends_fresh_events_and_drops_dead_devices(tmp_pa
     assert sent == [(DEVICE, 'fib'), (DEVICE, 'alarm'), ('cd' * 32, 'alarm')]
     assert run.calls[0]['body']['aps']['alert']['title'] == '1.618 上沿触价 · AAA'
     assert '评分 0.82' in run.calls[0]['body']['aps']['alert']['body']
+    assert (run.calls[0]['body']['source'], run.calls[0]['body']['event_id']) == (
+        'week', '2026-11-02|AAA-USDT-SWAP|upper')
     run.calls.clear()
     service.tick()
     assert run.calls == []  # nothing new
@@ -318,6 +321,7 @@ def test_month_touch_apns_only_new_live_fresh_touch_confirmed_rows_send_once(tmp
     body = recorder.calls[0]['body']
     assert body['kind'] == body['type'] == MONTH_TOUCH_TYPE
     assert body['event_id'] == event['event_id'] and body['symbol'] == event['symbol']
+    assert body['source'] == 'month' and body['provenance'] == 'live'
     assert body['aps']['alert']['title'] == '月首周 1.618 触价 · BBB'
     assert service.month_journal.delivery_status(event['event_id'])['apns'] == 'sent'
     assert service.month_journal.delivery_statuses([event['event_id'], 'missing']) == {

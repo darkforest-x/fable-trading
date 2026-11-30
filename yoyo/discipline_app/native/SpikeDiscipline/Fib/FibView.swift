@@ -10,11 +10,13 @@ struct FibView: View {
     @Environment(TouchFeed.self) private var touches
     @Environment(MonthFirstWeekLevels.self) private var monthlyLevels
     @Environment(FibNavigation.self) private var navigation
+    @Environment(\.colorScheme) private var colorScheme
     let active: Bool
     var onQuick: (FibQuickEntry, CandlePeriod) -> Void
-    var onTrendlineBack: () -> Void = {}
+    var onEventBack: () -> Void = {}
     @State private var candles = CandleStore()
     @State private var monthlyReplay = MonthFirstWeekChartFeed()
+    @State private var touchEventReplay = TouchEventReplayFeed()
     @State private var trendlineReplay = TrendlineChartFeed()
     @State private var trendlineLineFeed = TrendlineLineFeed()
     @State private var monthlyFeed = MonthFirstWeekFeed()
@@ -40,13 +42,35 @@ struct FibView: View {
                             .padding(.horizontal, 12)
                             .padding(.top, 4)
                         Spacer(minLength: 8)
-                        trendlineEventDock.padding(.horizontal, 12)
+                        eventDock.padding(.horizontal, 12)
                         Text(trendlineIndicatorText)
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(trendlineReplay.error == nil ? ChartPalette.up : Color.muted)
                             .lineLimit(1)
                             .padding(.horizontal, 10).padding(.vertical, 6)
                             .background(ChartPalette.hex(0x11151B).opacity(0.9), in: Capsule())
+                            .padding(.bottom, bottom + 76)
+                    }
+                }
+                .background(ChartPalette.hex(0x0B0E13))
+            } else if let eventRoute = navigation.touchEvent {
+                let bottom = proxy.safeAreaInsets.bottom
+                let eventPanelHeight = min(proxy.size.height * 0.42, 360)
+                ZStack(alignment: .top) {
+                    chart(top: proxy.safeAreaInsets.top + 58, bottom: bottom + eventPanelHeight + 128)
+                        .environment(\.colorScheme, .dark)
+                        .ignoresSafeArea()
+                    VStack(spacing: 8) {
+                        eventHeader(eventRoute)
+                            .padding(.horizontal, 12)
+                            .padding(.top, 4)
+                        Spacer(minLength: 8)
+                        eventDock.padding(.horizontal, 12)
+                        TouchEventDeskView(route: eventRoute, snapshot: touchEventReplay.snapshot,
+                                          loading: touchEventReplay.loading, error: touchEventReplay.error,
+                                          onBack: onEventBack)
+                            .frame(height: eventPanelHeight)
+                            .padding(.horizontal, 5)
                             .padding(.bottom, bottom + 76)
                     }
                 }
@@ -70,24 +94,33 @@ struct FibView: View {
             guard active, stripSource == .monthFirstWeek, let connection = session.connection else { return }
             await monthlyFeed.watch(connection: connection, session: session)
         }
-        .task(id: "\(chartSymbol)|\(active)|\(navigation.monthlyTouch?.id ?? 0)|\(navigation.trendlineEvent?.id ?? 0)|\(session.connection?.token.hashValue ?? 0)") {
-            guard active, navigation.monthlyTouch == nil, navigation.trendlineEvent == nil,
+        .task(id: "\(chartSymbol)|\(active)|\(navigation.monthlyTouch?.id ?? 0)|\(navigation.touchEvent?.id ?? 0)|\(navigation.trendlineEvent?.id ?? 0)|\(session.connection?.token.hashValue ?? 0)") {
+            guard active, navigation.monthlyTouch == nil, navigation.touchEvent == nil, navigation.trendlineEvent == nil,
                   let connection = session.connection else { return }
             await history.watchCurrent(chartSymbol, connection: connection)
         }
         // Full history (owner 2026-11-09): weeks back to the oldest loaded bar; older bars → older weeks.
-        .task(id: "\(chartSymbol)|\(style.showHistory)|\(active)|\(navigation.monthlyTouch?.id ?? 0)|\(navigation.trendlineEvent?.id ?? 0)|\(Int((candles.bars.first?.time ?? 0) / 86_400))|\(session.connection?.token.hashValue ?? 0)") {
-            guard active, navigation.monthlyTouch == nil, navigation.trendlineEvent == nil, style.showHistory else { return }
+        .task(id: "\(chartSymbol)|\(style.showHistory)|\(active)|\(navigation.monthlyTouch?.id ?? 0)|\(navigation.touchEvent?.id ?? 0)|\(navigation.trendlineEvent?.id ?? 0)|\(Int((candles.bars.first?.time ?? 0) / 86_400))|\(session.connection?.token.hashValue ?? 0)") {
+            guard active, navigation.monthlyTouch == nil, navigation.touchEvent == nil, navigation.trendlineEvent == nil, style.showHistory else { return }
             await history.load(chartSymbol, from: candles.bars.first?.time, connection: session.connection)
         }
-        .task(id: "\(active)|\(stripSourceKey)|\(chartSymbol)|\(navigation.monthlyTouch?.id ?? 0)|\(navigation.trendlineEvent?.id ?? 0)|\(session.connection?.token.hashValue ?? 0)") {
-            guard active, stripSource == .monthFirstWeek, navigation.monthlyTouch == nil, navigation.trendlineEvent == nil else { return }
+        .task(id: "\(active)|\(stripSourceKey)|\(chartSymbol)|\(navigation.monthlyTouch?.id ?? 0)|\(navigation.touchEvent?.id ?? 0)|\(navigation.trendlineEvent?.id ?? 0)|\(session.connection?.token.hashValue ?? 0)") {
+            guard active, stripSource == .monthFirstWeek, navigation.monthlyTouch == nil, navigation.touchEvent == nil, navigation.trendlineEvent == nil else { return }
             await monthlyLevels.watch(chartSymbol, connection: session.connection)
         }
-        .task(id: "\(active)|\(navigation.monthlyTouch?.id ?? 0)|\(fib.period.rawValue)|\(session.connection?.token.hashValue ?? 0)") {
-            guard active, navigation.trendlineEvent == nil, let request = navigation.monthlyTouch,
+        .task(id: "\(active)|\(replayEventId ?? "")|\(fib.period.rawValue)|\(session.connection?.token.hashValue ?? 0)") {
+            guard active, let eventId = replayEventId, let connection = session.connection else { return }
+            await monthlyReplay.load(request: .event(eventId), period: fib.period, connection: connection)
+        }
+        .task(id: "\(active)|\(navigation.touchEvent?.id ?? 0)|\(fib.period.rawValue)|\(session.connection?.token.hashValue ?? 0)") {
+            guard active, let route = navigation.touchEvent, let connection = session.connection else { return }
+            await touchEventReplay.load(route: route, period: fib.period, connection: connection)
+        }
+        .task(id: "\(active)|\(navigation.touchEvent?.id ?? 0)|\(touchEventReplay.snapshot?.event.candleMs ?? 0)|\(session.connection?.token.hashValue ?? 0)") {
+            guard active, let route = navigation.touchEvent, route.source == .week,
+                  let marker = touchEventReplay.snapshot?.event.candleMs,
                   let connection = session.connection else { return }
-            await monthlyReplay.load(request: .event(request.eventId), period: fib.period, connection: connection)
+            await history.load(route.symbol, from: marker / 1000, connection: connection)
         }
         .task(id: "\(active)|\(navigation.trendlineEvent?.id ?? 0)|\(fib.period.rawValue)|\(session.connection?.token.hashValue ?? 0)") {
             guard active, let route = navigation.trendlineEvent else { return }
@@ -116,7 +149,8 @@ struct FibView: View {
             Divider()
             chart(top: 0, bottom: 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if navigation.monthlyTouch == nil, navigation.trendlineEvent == nil, fib.current == nil, fib.error != nil, candles.bars.isEmpty {
+            if navigation.monthlyTouch == nil, navigation.touchEvent == nil, navigation.trendlineEvent == nil,
+               fib.current == nil, fib.error != nil, candles.bars.isEmpty {
                 offlineNote
             }
             Divider()
@@ -126,29 +160,34 @@ struct FibView: View {
         .background(Color(uiColor: .systemBackground))
     }
 
-    private var chartSymbol: String { navigation.trendlineEvent?.symbol ?? navigation.monthlyTouch?.symbol ?? fib.chartSymbol }
+    private var chartSymbol: String { navigation.trendlineEvent?.symbol ?? navigation.touchEvent?.symbol ?? navigation.monthlyTouch?.symbol ?? fib.chartSymbol }
     private var stripSource: FibCoinStripSource { FibCoinStripSource(rawValue: stripSourceKey) ?? .monday }
+    private var replayEventId: String? {
+        navigation.touchEvent?.source == .month ? navigation.touchEvent?.eventId : navigation.monthlyTouch?.eventId
+    }
     private var chartKey: String {
-        "\(chartSymbol)|\(fib.period.rawValue)|\(session.connection?.token.hashValue ?? 0)|\(navigation.monthlyTouch?.id ?? 0)|\(navigation.trendlineEvent?.id ?? 0)"
+        "\(chartSymbol)|\(fib.period.rawValue)|\(session.connection?.token.hashValue ?? 0)|\(navigation.monthlyTouch?.id ?? 0)|\(navigation.touchEvent?.id ?? 0)|\(navigation.trendlineEvent?.id ?? 0)"
     }
 
     private var replaySnapshot: MonthFirstWeekChartSnapshot? {
-        guard let request = navigation.monthlyTouch,
-              monthlyReplay.snapshot?.eventId == request.eventId,
+        guard let eventId = replayEventId,
+              monthlyReplay.snapshot?.eventId == eventId,
               monthlyReplay.snapshot?.bar == fib.period.rawValue else { return nil }
         return monthlyReplay.snapshot
     }
 
-    private var chartBars: [Candle] {
-        if navigation.trendlineEvent != nil { return trendlineChartSnapshot?.candles ?? [] }
-        return navigation.monthlyTouch == nil ? candles.bars : (replaySnapshot?.chartCandles ?? [])
+    private var selectedEventRange: FibRange? {
+        guard navigation.touchEvent?.source == .week,
+              let event = touchEventReplay.snapshot?.event else { return nil }
+        let marker = event.candleMs / 1000
+        return history.ranges[chartSymbol]?.first { marker >= $0.start && marker < $0.end }
     }
 
-    private var trendlineChartSnapshot: TrendlineChartSnapshot? {
-        guard let route = navigation.trendlineEvent,
-              trendlineReplay.snapshot?.routeId == route.id,
-              trendlineReplay.snapshot?.period == fib.period else { return nil }
-        return trendlineReplay.snapshot
+    private var eventFocusRange: ClosedRange<Double>? {
+        guard let event = touchEventReplay.snapshot?.event else { return nil }
+        let marker = event.candleMs / 1000
+        let halfWindow = max(fib.period.seconds * 60, 86_400)
+        return (marker - halfWindow)...(marker + halfWindow)
     }
 
     private var trendlineFocusRange: ClosedRange<Double>? {
@@ -158,17 +197,49 @@ struct FibView: View {
         return (marker - halfWindow)...(marker + halfWindow)
     }
 
+    private var chartEventTime: Double? {
+        if let route = navigation.trendlineEvent { return route.event.candleMs / 1000 }
+        if navigation.touchEvent != nil { return touchEventReplay.snapshot.map { $0.event.candleMs / 1000 } }
+        if navigation.monthlyTouch != nil { return replaySnapshot?.markerMs.map { $0 / 1000 } }
+        return nil
+    }
+
     private var trendlineIndicatorText: String {
         guard style.showTrendline else { return "4H 趋势线已关闭" }
-        if navigation.trendlineEvent != nil {
-            if trendlineReplay.error != nil { return "历史 1H K 线暂不可用" }
-            return trendlineChartSnapshot == nil ? "正在读取历史 1H K 线" : "1H 收盘确认有效 · 4H 下降线"
+        if let route = navigation.trendlineEvent {
+            let periodLabel = route.event.is5mTouch ? "5m" : "1H"
+            let actionLabel = route.event.isTouch ? "触达" : "上破"
+            if trendlineReplay.error != nil { return "历史 \(periodLabel) K 线暂不可用" }
+            return trendlineChartSnapshot == nil ? "正在读取历史 \(periodLabel) K 线" : "\(periodLabel) \(actionLabel)确认有效 · 4H 下降线"
+        }
+        if navigation.touchEvent != nil || navigation.monthlyTouch != nil {
+            guard let chartEventTime else {
+                if monthlyReplay.loading || touchEventReplay.loading { return "正在读取历史时点" }
+                return "历史时点趋势线暂不可用"
+            }
+            if trendlineLineFeed.snapshot?.status == "unavailable" || trendlineLineFeed.error != nil { return "此历史时点 4H 趋势线暂不可用" }
+            return trendlineLineFeed.chartLine(endingAt: (chartBars.last?.time ?? 0) * 1000,
+                                               historicalTime: chartEventTime * 1000) == nil
+                ? "此历史时点无可用 4H 趋势线" : "此历史时点 4H 趋势线"
         }
         return trendlineLineFeed.availabilityLabel
     }
 
+    private var chartBars: [Candle] {
+        if navigation.trendlineEvent != nil { return trendlineChartSnapshot?.candles ?? [] }
+        if navigation.touchEvent?.source == .week { return touchEventReplay.candles }
+        return replayEventId == nil ? candles.bars : (replaySnapshot?.chartCandles ?? [])
+    }
+
+    private var trendlineChartSnapshot: TrendlineChartSnapshot? {
+        guard let route = navigation.trendlineEvent,
+              trendlineReplay.snapshot?.routeId == route.id,
+              trendlineReplay.snapshot?.period == fib.period else { return nil }
+        return trendlineReplay.snapshot
+    }
+
     private func showCandles() {
-        guard navigation.monthlyTouch == nil, navigation.trendlineEvent == nil else { candles.stop(); return }
+        guard navigation.monthlyTouch == nil, navigation.touchEvent == nil, navigation.trendlineEvent == nil else { candles.stop(); return }
         let symbol = chartSymbol
         guard active, !symbol.isEmpty else { candles.stop(); return }
         candles.show(symbol: symbol, period: fib.period, connection: session.connection)
@@ -204,14 +275,31 @@ struct FibView: View {
 
     private func chart(top: CGFloat, bottom: CGFloat) -> some View {
         let row = fib.selected, symbol = chartSymbol, replay = replaySnapshot
+        let eventRoute = navigation.touchEvent
         let trendlineRoute = navigation.trendlineEvent
-        let currentRange = replay == nil
-            ? (row.flatMap { fib.range(for: $0) } ?? history.currentRange(for: symbol))
-            : replay?.chartWeeklyRanges.last
-        let eventHistory = replay.map { Array($0.chartWeeklyRanges.dropLast()) } ?? []
-        let past = replay == nil ? (style.showHistory ? (history.ranges[symbol] ?? []) : [])
-            : (style.showHistory ? eventHistory : [])
-        var lines = replay?.chartMonthlyLines ?? (navigation.monthlyTouch == nil
+        let eventRange = selectedEventRange
+        let currentRange: FibRange?
+        if eventRoute?.source == .week {
+            currentRange = eventRange
+        } else if eventRoute?.source == .month || navigation.monthlyTouch != nil {
+            currentRange = replay?.chartWeeklyRanges.first(where: { range in
+                guard let marker = replay?.markerMs else { return false }
+                let time = marker / 1000
+                return time >= range.start && time < range.end
+            }) ?? replay?.chartWeeklyRanges.last
+        } else {
+            currentRange = row.flatMap { fib.range(for: $0) } ?? history.currentRange(for: symbol)
+        }
+        let eventHistory = replay.map { Array($0.chartWeeklyRanges.filter { $0 != currentRange }) } ?? []
+        let past: [FibRange]
+        if eventRoute?.source == .week {
+            past = style.showHistory ? (history.ranges[symbol] ?? []).filter { $0 != currentRange } : []
+        } else if replay == nil {
+            past = navigation.touchEvent == nil && style.showHistory ? (history.ranges[symbol] ?? []) : []
+        } else {
+            past = style.showHistory ? eventHistory : []
+        }
+        var lines = replay?.chartMonthlyLines ?? (navigation.touchEvent == nil && navigation.monthlyTouch == nil
             ? FibCoinStripProjection.monthlyLines(source: stripSource, ranges: monthlyLevels.ranges[symbol] ?? [],
                                                    bars: chartBars, period: fib.period) : [])
         if style.showTrendline, let trendlineRoute, let first = chartBars.first, let last = chartBars.last,
@@ -219,43 +307,55 @@ struct FibView: View {
                                                       startingAt: first.time * 1000) {
             lines.append(line)
         } else if style.showTrendline, trendlineRoute == nil, let last = chartBars.last,
-                  navigation.monthlyTouch == nil,
-                  let line = trendlineLineFeed.chartLine(endingAt: (last.time + fib.period.seconds) * 1000) {
-            lines.append(line)
-        } else if style.showTrendline, trendlineRoute == nil, navigation.monthlyTouch != nil,
-                  let markerMs = replay?.markerMs, let last = chartBars.last,
+                  navigation.touchEvent == nil, navigation.monthlyTouch == nil,
                   let line = trendlineLineFeed.chartLine(endingAt: (last.time + fib.period.seconds) * 1000,
-                                                         historicalTime: markerMs) {
+                                                         historicalTime: nil) {
+            lines.append(line)
+        } else if style.showTrendline, trendlineRoute == nil, let last = chartBars.last,
+                  let chartEventTime, (navigation.touchEvent != nil || navigation.monthlyTouch != nil),
+                  let line = trendlineLineFeed.chartLine(endingAt: (last.time + fib.period.seconds) * 1000,
+                                                         historicalTime: chartEventTime * 1000) {
             lines.append(line)
         }
-        let markers = replay?.chartMarkers ?? (navigation.monthlyTouch == nil ? touches.markers(row) : [])
+        let eventMarker: [ChartMarker] = {
+            guard eventRoute?.source == .week, let event = touchEventReplay.snapshot?.event else { return [] }
+            return [ChartMarker(time: event.candleMs / 1000, price: event.level, edge: event.side,
+                                score: touchEventReplay.snapshot?.processing.score)]
+        }()
+        let markers = replay?.chartMarkers ?? (eventRoute?.source == .week ? eventMarker : navigation.monthlyTouch == nil && navigation.touchEvent == nil ? touches.markers(row) : [])
         let periodIndex = CandlePeriod.allCases.firstIndex(of: fib.period) ?? 0
         let firstBarTime = Int(chartBars.first?.time ?? 0)
         let generation: Int
         if let trendlineRoute { generation = trendlineRoute.id * 100 + periodIndex + firstBarTime }
+        else if let eventRoute { generation = eventRoute.id * 100 + periodIndex + firstBarTime }
         else if let monthlyRoute = navigation.monthlyTouch { generation = monthlyRoute.id * 100 + periodIndex + (replay == nil ? 0 : 1) }
         else { generation = candles.generation }
-        let focusBarTime = trendlineRoute == nil ? replay?.locatedMarkerMs.map { $0 / 1000 }
-            : trendlineChartSnapshot.map { $0.markerMs / 1000 }
+        let focusBarTime: Double?
+        if trendlineRoute != nil { focusBarTime = trendlineChartSnapshot.map { $0.markerMs / 1000 } }
+        else if eventRoute?.source == .week { focusBarTime = touchEventReplay.snapshot.map { $0.event.candleMs / 1000 } }
+        else { focusBarTime = replay?.locatedMarkerMs.map { $0 / 1000 } }
         return ZStack {
             CandleChart(bars: chartBars, generation: generation, period: fib.period, decimals: decimals(symbol),
                         range: currentRange, history: past, innerLines: fib.showInternal, averages: fib.showAverages,
                         cloud: fib.showCloud, lines: lines, markers: markers,
-                        focusRange: replay?.chartFocusRange ?? trendlineFocusRange,
-                        timestampFocus: replay != nil || trendlineRoute != nil,
+                        focusRange: replay?.chartFocusRange ?? eventFocusRange ?? trendlineFocusRange,
+                        timestampFocus: replay != nil || eventRoute != nil || trendlineRoute != nil,
                         highlightedBarTimes: replay?.chartHighlightedBarTimes ?? [],
                         highlightRange: replay?.chartHighlightedBarTimes == nil ? replay?.chartHighlightRange : nil,
                         highlightColor: replay == nil ? nil : ChartPalette.hex(0x30D158),
                         focusBarTime: focusBarTime, fitReferenceLevels: replay == nil,
-                        markHistory: replay == nil && trendlineRoute == nil, colors: style.colors,
+                        markHistory: replay == nil && eventRoute == nil && trendlineRoute == nil, colors: style.colors,
                         watermark: symbol.isEmpty ? nil : Fmt.coin(symbol) + "USDT", followToken: follow, wallpaper: true,
                         topInset: top, bottomOverlay: bottom,
-                        onNeedOlder: { if replay == nil && trendlineRoute == nil { candles.loadOlder() } })
+                        onNeedOlder: { if replay == nil && eventRoute == nil && trendlineRoute == nil { candles.loadOlder() } })
             if chartBars.isEmpty && !symbol.isEmpty {
-                if trendlineRoute != nil {
-                    if trendlineReplay.loading { ProgressView("正在读取历史 1H K 线").font(.footnote).foregroundStyle(Color.muted) }
-                    else { Text(trendlineReplay.error ?? "趋势线突破历史 K 线暂不可用").font(.footnote).foregroundStyle(Color.muted) }
-                } else if navigation.monthlyTouch != nil {
+                if let trendlineRoute {
+                    if trendlineReplay.loading { ProgressView("正在读取历史 \(trendlineRoute.event.is5mTouch ? "5m" : "1H") K 线").font(.footnote).foregroundStyle(Color.muted) }
+                    else { Text(trendlineReplay.error ?? "趋势线历史 K 线暂不可用").font(.footnote).foregroundStyle(Color.muted) }
+                } else if eventRoute?.source == .week {
+                    if touchEventReplay.loading { ProgressView("正在读取触价 K 线").font(.footnote).foregroundStyle(Color.muted) }
+                    else { Text(touchEventReplay.error ?? "周一历史 K 线暂不可用").font(.footnote).foregroundStyle(Color.muted) }
+                } else if replayEventId != nil {
                     if monthlyReplay.loading { ProgressView("正在读取触价 K 线").font(.footnote).foregroundStyle(Color.muted) }
                     else { Text(monthlyReplay.error ?? "月首周 K 线暂不可用").font(.footnote).foregroundStyle(Color.muted) }
                 } else if candles.error == nil { ProgressView() }
@@ -277,14 +377,16 @@ struct FibView: View {
 
     private func trendlineEventHeader(_ route: TrendlineEventRoute) -> some View {
         HStack(spacing: 9) {
-            Button { Haptics.tap(); onTrendlineBack() } label: {
+            Button { Haptics.tap(); onEventBack() } label: {
                 Image(systemName: "chevron.left").font(.system(size: 14, weight: .bold))
                     .foregroundStyle(.white).frame(width: 34, height: 34).contentShape(.circle)
             }
             .buttonStyle(.plain).accessibilityLabel("返回趋势线列表")
             CoinLogo(coin: Fmt.coin(route.symbol), size: 28)
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(Fmt.coin(route.symbol)) · 1H 上破 4H 趋势线")
+                let periodLabel = route.event.is5mTouch ? "5m" : "1H"
+                let actionLabel = route.event.isTouch ? "触达" : "上破"
+                Text("\(Fmt.coin(route.symbol)) · \(periodLabel) \(actionLabel) 4H 趋势线")
                     .font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
                     .lineLimit(1).minimumScaleFactor(0.8)
                 Text("\(Fmt.clock(route.event.confirmedMs)) · 线价 \(Fmt.price(route.event.level)) · 收盘 \(Fmt.price(route.event.close))")
@@ -292,7 +394,7 @@ struct FibView: View {
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             Spacer(minLength: 0)
-            Text("有效上破")
+            Text(route.event.isTouch ? "有效触达" : "有效上破")
                 .font(.system(size: 10, weight: .bold)).foregroundStyle(ChartPalette.up)
                 .padding(.horizontal, 8).padding(.vertical, 5)
                 .background(ChartPalette.up.opacity(0.13), in: Capsule())
@@ -302,18 +404,44 @@ struct FibView: View {
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
     }
 
-    private var trendlineEventDock: some View {
+    private func eventHeader(_ route: TouchEventRoute) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "chart.xyaxis.line")
+                .font(.system(size: 16, weight: .bold)).foregroundStyle(ChartPalette.hex(0x0A84FF))
+            Text("SPIKE · EVENT DESK")
+                .font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                .lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 5)
+            Text(route.source == .week ? "周一 1.618" : "月首周 1.618")
+                .font(.system(size: 11, weight: .bold)).foregroundStyle(ChartPalette.hex(0x69B4FF))
+                .padding(.horizontal, 9).padding(.vertical, 6)
+                .background(ChartPalette.hex(0x0A84FF).opacity(0.12), in: Capsule())
+        }
+        .padding(.horizontal, 12).padding(.vertical, 9)
+        .background(ChartPalette.hex(0x11151B).opacity(0.96), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+    }
+
+    private var eventDock: some View {
         @Bindable var fib = fib
         return HStack(spacing: 3) {
             PeriodChips(selection: $fib.period).layoutPriority(1)
-            Button { Haptics.tap(); settings = true } label: {
+            Button { Haptics.tap(); fib.showCloud.toggle() } label: {
+                Image(systemName: fib.showCloud ? "cloud.fill" : "cloud")
+                    .font(.system(size: 13, weight: .bold)).foregroundStyle(fib.showCloud ? ChartPalette.hex(0x0A84FF) : Color.ink)
+                    .frame(width: 30, height: 34).contentShape(.rect)
+            }
+            .buttonStyle(.plain).accessibilityLabel(fib.showCloud ? "隐藏云带" : "显示云带")
+            Button { Haptics.open(); settings = true } label: {
                 Image(systemName: "slider.horizontal.3").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.ink)
                     .frame(width: 30, height: 34).contentShape(.rect)
             }
             .buttonStyle(.plain).accessibilityLabel("图表设置")
-            Button { Haptics.tap(); navigation.showLiveChart(); follow += 1 } label: {
-                Text("最新").font(.system(size: 12, weight: .bold)).foregroundStyle(ChartPalette.up)
-                    .padding(.horizontal, 9).frame(height: 32).background(ChartPalette.up.opacity(0.12), in: Capsule())
+            Button {
+                Haptics.tap(); navigation.showLiveChart(); follow += 1
+            } label: {
+                Text("最新").font(.system(size: 12, weight: .bold)).foregroundStyle(ChartPalette.hex(0x10B981))
+                    .padding(.horizontal, 9).frame(height: 32).background(ChartPalette.hex(0x10B981).opacity(0.12), in: Capsule())
             }
             .buttonStyle(.plain).accessibilityLabel("返回实时图表")
         }
@@ -372,7 +500,7 @@ struct FibView: View {
     }
 
     private var quickEntry: FibQuickEntry? {
-        guard navigation.monthlyTouch == nil else { return nil }
+        guard navigation.monthlyTouch == nil, navigation.touchEvent == nil else { return nil }
         if stripSource == .monthFirstWeek {
             return FibCoinStripProjection.monthlyQuickEntry(events: monthlyFeed.events,
                                                             month: monthlyFeed.snapshot?.month,
@@ -616,11 +744,11 @@ struct ChartSettingsSheet: View {
                     Text("图内参考线按真实价格绘制。点图表边缘的箭头可查看屏外价位，K 线比例不变。")
                 }
                 Section("图层") {
+                    Toggle("4H 趋势线", isOn: $style.showTrendline)
                     Toggle("云带", isOn: $fib.showCloud)
                     Toggle("六均线", isOn: $fib.showAverages)
                     Toggle("内部线 0.705 · 0.618 · 0.5", isOn: $fib.showInternal)
                     Toggle("历史周区间", isOn: $style.showHistory)
-                    Toggle("4H 趋势线", isOn: $style.showTrendline)
                 }
                 Section("K 线配色") {
                     SoftSegment(selection: $style.palette, options: ChartStyle.Palette.allCases.map { ($0, $0.title) })

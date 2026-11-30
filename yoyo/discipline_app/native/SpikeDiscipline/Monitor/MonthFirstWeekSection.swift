@@ -77,7 +77,7 @@ struct MonthFirstWeekSection: View {
     private func eventRow(_ event: MonthFirstWeekTouch, now: Double) -> some View {
         Button {
             Haptics.open()
-            openChart.monthlyTouch(event)
+            openChart.touchEvent(source: .month, eventId: event.eventId, symbol: event.symbol)
         } label: {
             HStack(spacing: 10) {
                 CoinLogo(coin: Fmt.coin(event.symbol), size: 32).accessibilityHidden(true)

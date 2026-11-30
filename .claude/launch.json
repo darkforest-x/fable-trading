@@ -48,6 +48,20 @@
         "analysis/output/v10_scan_report"
       ],
       "port": 8775
+    },
+    {
+      "name": "ma6-major-charts",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8776",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "artifacts/monday-ma6-retest-20261024/主流品种全部成交K线"
+      ],
+      "port": 8776
     }
   ]
 }

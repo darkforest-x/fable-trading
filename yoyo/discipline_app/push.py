@@ -349,7 +349,8 @@ class PushService:
             local = datetime.fromtimestamp(event['occurred_ms'] / 1000, timezone.utc).astimezone(
                 ZoneInfo('Asia/Shanghai')).strftime('%m-%d %H:%M')
             payload = dict(aps=dict(alert=dict(title=title, body=f"{event['month']} · {edge} · {local}"), sound='default'),
-                           kind=MONTH_TOUCH_TYPE, type=MONTH_TOUCH_TYPE, event_id=event['event_id'],
+                           kind=MONTH_TOUCH_TYPE, type=MONTH_TOUCH_TYPE, source='month',
+                           provenance=event['source'], event_id=event['event_id'],
                            month=event['month'], symbol=event['symbol'], side=event['side'],
                            level=event['level'], price=event['price'], occurred_ms=event['occurred_ms'],
                            candle_ms=event['candle_ms'], expires_ms=event['expires_ms'],
@@ -471,11 +472,12 @@ class PushService:
                                      close_ms=reclaim['close_ms'], source='OKX')
             events.append(dict(id=f"{MONTH_TOUCH_TYPE}:{event['event_id']}", event_id=event['event_id'],
                                type=MONTH_TOUCH_TYPE, kind=MONTH_TOUCH_TYPE, month=event['month'],
+                               source=event['source'], event_scope='month', provenance=event['source'],
                                symbol=event['symbol'], side=event['side'], level=event['level'], price=event['price'],
                                candle_extreme=event['candle_extreme'], at_ms=event['occurred_ms'],
                                occurred_ms=event['occurred_ms'], candle_ms=event['candle_ms'],
                                created_ms=event['created_ms'], expires_ms=event['expires_ms'],
-                               fresh_until_ms=event['fresh_until_ms'], source=event['source'],
+                               fresh_until_ms=event['fresh_until_ms'],
                                touch_confirmed=event['touch_confirmed'], candle_confirmed=event['candle_confirmed'],
                                pushed=delivery['apns'] == 'sent', apns_status=delivery['apns'],
                                reclaims=reclaims,
@@ -541,6 +543,12 @@ class PushService:
             kind = 'alarm' if event.get('kind') == 'alarm' else 'fib'
             payload = dict(aps=dict(alert=text, sound='default', **({'interruption-level': 'time-sensitive'} if kind == 'alarm' else {})),
                            kind=kind, symbol=event.get('symbol'))
+            if kind == 'fib':
+                event_id = event.get('event_id')
+                if isinstance(event_id, str) and event_id:
+                    payload.update(source='week', provenance=event.get('provenance'), event_id=event_id,
+                                   side=event.get('side'), level=event.get('level'),
+                                   occurred_ms=event.get('at_ms'), candle_ms=event.get('candle_ms'))
             for device in value['devices']:
                 if device.get(kind, True) and device['token'] not in dead:
                     status, reason = self.apns.send(device['token'], payload, device['environment'], collapse=str(event.get('id')))

@@ -1542,6 +1542,10 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
             # Acknowledgement proves who submitted the emergency order, even on older ledgers.
             # It is not evidence that every fill in a position came from that order.
             by_position = {row['id']: row for row in result['closed']}
+            # An App-owned lot may settle at the same moment as the whole exchange position.
+            for root, row in by_position.items():
+                if state.get('intents', {}).get(root, {}).get('owned_accounting'):
+                    row['owned_settlement'] = True
             by_command = {stable_id(root, 'missing-protection-close'): row for root, row in by_position.items()}
             for command, root in state.get('owned_exit_commands', {}).items():
                 if root in by_position:

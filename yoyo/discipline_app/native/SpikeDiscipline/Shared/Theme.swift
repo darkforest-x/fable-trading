@@ -171,8 +171,10 @@ struct FlowLayout: Layout {
 struct OpenChartAction {
     var run: (String) -> Void = { _ in }
     var runMonthlyTouch: (MonthFirstWeekTouch) -> Void = { _ in }
+    var runTouchEvent: (TouchEventSource, String, String) -> Void = { _, _, _ in }
     func callAsFunction(_ symbol: String) { run(symbol) }
     func monthlyTouch(_ event: MonthFirstWeekTouch) { runMonthlyTouch(event) }
+    func touchEvent(source: TouchEventSource, eventId: String, symbol: String) { runTouchEvent(source, eventId, symbol) }
 }
 private struct OpenChartKey: EnvironmentKey { static let defaultValue = OpenChartAction() }
 extension EnvironmentValues {

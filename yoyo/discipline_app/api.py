@@ -20,7 +20,8 @@ from .book import Book
 from .market import PublicMarket
 from .candles import CandleHistory, CandleUnavailable
 from .monday_fib import MondayFibFeed, FibUnavailable
-from .monitor_feed import MonitorFeed, MonitorUnavailable, MonthTouchNotFound
+from .monitor_feed import (MonitorFeed, MonitorUnavailable, MonthTouchNotFound, TouchEventNotFound,
+                           valid_touch_event_id)
 from .push import PushService, PushUnavailable
 from .wick_stop import WickStops
 from .policy import Rejected
@@ -351,9 +352,17 @@ def create_app(book: Book, token: str, market_enabled=True, origins=(), web_dire
     @app.get('/v1/monitor/trendline-breaks', dependencies=[Depends(auth)])
     def monitor_trendline_breaks(limit: Optional[int] = Query(default=None, ge=1, le=10000),
                                  offset: int = Query(default=0, ge=0, le=100000)):
-        """The monitor's existing, verified upward 1H-close / 4H-resistance events."""
+        """The monitor's verified 5m-touch and 1H-break / 4H-resistance events."""
         try:
             return app.state.monitor.trendline_breaks(limit, offset)
+        except MonitorUnavailable as error:
+            raise HTTPException(503, str(error)) from None
+
+    @app.get('/v1/monitor/trendline-breaks/channels', dependencies=[Depends(auth)])
+    def monitor_trendline_channels():
+        """Read-only trendline Telegram/Bark channel enable states and sent counts."""
+        try:
+            return app.state.monitor.trendline_channels()
         except MonitorUnavailable as error:
             raise HTTPException(503, str(error)) from None
 
@@ -362,6 +371,19 @@ def create_app(book: Book, token: str, market_enabled=True, origins=(), web_dire
         """Exact current V1.9 4H resistance line for one contract, when its window is covered."""
         try:
             return app.state.monitor.trendline_line(symbol)
+        except MonitorUnavailable as error:
+            raise HTTPException(503, str(error)) from None
+
+    @app.get('/v1/monitor/touch-event', dependencies=[Depends(auth)])
+    def monitor_touch_event(source: Literal['week', 'month'],
+                            event_id: str = Query(min_length=1, max_length=96)):
+        """One authenticated, read-only touch event for event-first chart navigation."""
+        if not valid_touch_event_id(source, event_id):
+            raise HTTPException(422, '触价事件参数无效')
+        try:
+            return app.state.monitor.touch_event(source, event_id)
+        except TouchEventNotFound as error:
+            raise HTTPException(404, str(error)) from None
         except MonitorUnavailable as error:
             raise HTTPException(503, str(error)) from None
 
@@ -431,13 +453,25 @@ def create_app(book: Book, token: str, market_enabled=True, origins=(), web_dire
         except MonitorUnavailable as error:
             raise HTTPException(409, str(error)) from None
 
+    @app.post('/v1/monitor/trendline-breaks/bark', dependencies=[Depends(auth)])
+    def monitor_trendline_breaks_bark(body: BarkSwitch):
+        """Change only the trendline Bark switch; the loopback monitor owns delivery and persistence."""
+        try:
+            return app.state.monitor.set_trendline_channel('bark', body.enabled)
+        except MonitorUnavailable as error:
+            raise HTTPException(409, str(error)) from None
+
     @app.get('/v1/state', dependencies=[Depends(auth)])
     def state(current=Depends(selected), x_spike_account: str = Header(default='')):
         identity = x_spike_account or 'primary'
         name = next((r['name'] for r in getattr(book, 'records', []) if r['id']==identity), '主账户')
         # The ledger already emits JSON-safe primitives. Avoid recursively
         # re-encoding ~500 contracts through FastAPI on every polling request.
-        return JSONResponse(dict(current.snapshot(), account_id=identity, account_name=name,
+        snapshot = current.snapshot()
+        if live and snapshot.get("closed"):
+            from yoyo.journal_links import attach_published_links
+            attach_published_links(snapshot["closed"], identity == "primary")
+        return JSONResponse(dict(snapshot, account_id=identity, account_name=name,
                                  supports_custom_protection=True))
 
     @app.get('/v1/events', dependencies=[Depends(auth)])

@@ -52,9 +52,6 @@ def main():
             parser.error('Existing live service configuration differs; inspect before replacing')
         PLIST.write_bytes(plistlib.dumps(document));PLIST.chmod(0o600)
     if not PLIST.exists():parser.error('Run install first')
-    if loaded(target):
-        print('Independent live service already loaded')
-        return 0
     paper_target=f'{domain}/{PAPER}'
     paper_loaded=loaded(paper_target)
     if paper_loaded:
@@ -68,12 +65,16 @@ def main():
             if not loaded(paper_target):break
             time.sleep(.1)
         if loaded(paper_target):parser.error('Paper process has not stopped')
-    try:
-        subprocess.run(['launchctl','bootstrap',domain,str(PLIST)],check=True)
-    except subprocess.CalledProcessError:
-        if paper_loaded:
-            subprocess.run(['launchctl','bootstrap',domain,str(PLIST.parent/f'{PAPER}.plist')],check=True)
-        raise
+    if not loaded(target):
+        try:
+            subprocess.run(['launchctl','bootstrap',domain,str(PLIST)],check=True)
+        except subprocess.CalledProcessError:
+            if paper_loaded:
+                subprocess.run(['launchctl','bootstrap',domain,str(PLIST.parent/f'{PAPER}.plist')],check=True)
+            raise
+    # bootout alone lasts only for this login. Both agents' plists claim port 8897.
+    if (PLIST.parent/f'{PAPER}.plist').exists():
+        subprocess.run(['launchctl','disable',paper_target],check=True)
     print('Independent live service started; no order submitted; paper.sqlite3 preserved')
     return 0
 

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SPIKE · TradingView macOS 桌面极客深色行情终端</title>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#2962ff',
+              emerald: '#169873',
+              crimson: '#d7355d',
+              surface: '#101319',
+              sidebar: '#181c24',
+              dock: '#141720',
+              border: '#2a2e39',
+              muted: '#64748b',
+              secondary: '#94a3b8',
+              primary: '#e2e8f0',
+            }
+          },
+          fontFamily: {
+            mono: ['JetBrains Mono', 'SF Pro Text', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'PingFang SC', 'Hiragino Sans GB', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- Typography & Global Crisp Styles -->
+<style data-purpose="base-styling">
+    * {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #0b0d13;
+      color: #e2e8f0;
+      overflow: hidden;
+      font-feature-settings: 'tnum' on, 'lnum' on;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #2a2e39;
+      border-radius: 2px;
+    }
+  </style>
+<!-- Chart Grid Lines CSS Overlay (High Performance Canvas Look) -->
+<style data-purpose="chart-grid">
+    .chart-grid-bg {
+      background-color: #101319;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 80px 48px;
+    }
+    .dashed-fibo-line {
+      stroke-dasharray: 4 4;
+    }
+    .dotted-box {
+      stroke-dasharray: 3 3;
+    }
+  </style>
+</head>
+<body class="h-full flex items-center justify-center font-sans antialiased text-xs p-0 m-0">
+<!-- BEGIN: DesktopContainer (Fixed 1440x900 viewport wrapper matching macOS app frame) -->
+<div class="w-[1440px] h-[900px] max-w-[1440px] max-h-[900px] bg-[#101319] border border-[#2a2e39] rounded-xl shadow-2xl flex flex-col overflow-hidden relative" data-purpose="desktop-app-window">
+<!-- BEGIN: MacOSTitlebar & NativeTabs -->
+<header class="h-9 bg-[#181c24] border-b border-[#2a2e39] flex items-center justify-between px-3 select-none flex-shrink-0 z-30" data-purpose="macos-titlebar">
+<!-- Window Dots & Tabs -->
+<div class="flex items-center space-x-3 h-full">
+<!-- macOS Traffic Lights -->
+<div class="flex items-center space-x-2 pr-3">
+<span class="w-3 h-3 rounded-full bg-[#ff5f56] inline-block border border-[#e0443e] cursor-pointer hover:brightness-90"></span>
+<span class="w-3 h-3 rounded-full bg-[#ffbd2e] inline-block border border-[#dea123] cursor-pointer hover:brightness-90"></span>
+<span class="w-3 h-3 rounded-full bg-[#27c93f] inline-block border border-[#1aab29] cursor-pointer hover:brightness-90"></span>
+</div>
+<!-- Terminal Tabs List -->
+<nav aria-label="Terminal Tabs" class="flex items-end h-full space-x-1">
+<!-- Active Tab: ETHUSDT.P -->
+<div class="h-8 bg-[#101319] border-t-2 border-t-[#2962ff] border-x border-[#2a2e39] px-3.5 rounded-t flex items-center space-x-2 text-white font-medium cursor-pointer shadow-sm" data-purpose="active-tab">
+<span class="w-1.5 h-1.5 rounded-full bg-[#169873] animate-pulse"></span>
+<span class="font-mono font-semibold tracking-tight text-[11.5px]">ETHUSDT.P</span>
+<span class="text-[#169873] font-mono text-[11px] flex items-center space-x-0.5">
+<span>▲</span>
+<span>1,722.04</span>
+<span class="text-[10px] font-sans">+2.20%</span>
+</span>
+<button class="ml-1 text-gray-500 hover:text-white transition-colors" title="Close Tab">✕</button>
+</div>
+<!-- Inactive Tab: BTC -->
+<div class="h-7 bg-transparent hover:bg-[#1f242e] text-[#94a3b8] px-3 rounded-t flex items-center space-x-2 cursor-pointer transition-colors border-r border-[#222733]/60 text-[11.5px]">
+<span class="font-mono">BTCUSDT.P</span>
+<span class="text-[#d7355d] font-mono text-[11px]">▼ 91,420.0 -0.45%</span>
+<span class="text-xs text-gray-600 hover:text-gray-300">✕</span>
+</div>
+<!-- Inactive Tab: SOL -->
+<div class="h-7 bg-transparent hover:bg-[#1f242e] text-[#94a3b8] px-3 rounded-t flex items-center space-x-2 cursor-pointer transition-colors border-r border-[#222733]/60 text-[11.5px]">
+<span class="font-mono">SOLUSDT.P</span>
+<span class="text-[#169873] font-mono text-[11px]">+4.18%</span>
+<span class="text-xs text-gray-600 hover:text-gray-300">✕</span>
+</div>
+<!-- New Tab Button -->
+<button class="h-7 px-2 text-[#94a3b8] hover:text-white flex items-center justify-center rounded hover:bg-[#202531] text-sm" title="New Workspace Tab">+</button>
+</nav>
+</div>
+<!-- Right Titlebar Status & Quick Actions -->
+<div class="flex items-center space-x-4 text-[11px] text-[#94a3b8]">
+<div class="flex items-center space-x-1.5 px-2 py-0.5 rounded bg-[#101319] border border-[#2a2e39]/80 font-mono text-[#169873]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#169873]"></span>
+<span>本机直连 · 1ms</span>
+</div>
+<!-- Theme toggle icon (Dark active moon) -->
+<button class="text-[#e2e8f0] hover:text-white p-1 hover:bg-[#242936] rounded" title="深浅主题切换">
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 24 24"><path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-5.4-5.4c0-1.81 1-3.39 2.46-4.23A9.04 9.04 0 0012 3z"></path></svg>
+</button>
+<!-- Fullscreen Window Icon -->
+<button class="text-[#94a3b8] hover:text-white p-1 hover:bg-[#242936] rounded" title="全屏">
+<svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><path d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+</div>
+</header>
+<!-- END: MacOSTitlebar & NativeTabs -->
+<!-- BEGIN: SingleRowTradingViewToolbar -->
+<div class="h-10 bg-[#181c24] border-b border-[#2a2e39] flex items-center justify-between px-3 flex-shrink-0 z-20 text-[12px]" data-purpose="top-chart-toolbar">
+<!-- Left: Symbol Search, Intervals & Types -->
+<div class="flex items-center space-x-1.5 h-full">
+<!-- Symbol Button -->
+<button class="flex items-center space-x-1.5 bg-[#101319] hover:bg-[#1a202c] text-white px-2.5 py-1 rounded border border-[#2a2e39] font-medium transition-colors">
+<svg class="w-3.5 h-3.5 text-[#94a3b8]" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="font-mono font-bold tracking-tight">ETHUSDT.P</span>
+<span class="text-[10px] bg-[#222735] px-1 rounded text-[#94a3b8] font-mono">⌘K</span>
+<span class="text-[9px] text-[#64748b]">▾</span>
+</button>
+<span class="h-4 w-[1px] bg-[#2a2e39] mx-1"></span>
+<!-- Timeframe Pills -->
+<div class="flex items-center space-x-0.5 text-[#94a3b8]">
+<button class="px-1.5 py-1 hover:text-white rounded hover:bg-[#222734]">1m</button>
+<button class="px-1.5 py-1 hover:text-white rounded hover:bg-[#222734]">3m</button>
+<button class="px-1.5 py-1 hover:text-white rounded hover:bg-[#222734]">5m</button>
+<button class="px-1.5 py-1 hover:text-white rounded hover:bg-[#222734]">15m</button>
+<button class="px-1.5 py-1 hover:text-white rounded hover:bg-[#222734]">30m</button>
+<button class="px-1.5 py-1 hover:text-white rounded hover:bg-[#222734]">1h</button>
+<!-- Active 4H Pill -->
+<button class="px-2 py-0.5 bg-[#2962ff] text-white font-bold rounded shadow-sm">4H</button>
+<button class="px-1.5 py-1 hover:text-white rounded hover:bg-[#222734]">12H</button>
+<button class="px-1.5 py-1 hover:text-white rounded hover:bg-[#222734]">1D</button>
+<button class="px-1 py-1 text-[#64748b] hover:text-white">⋯</button>
+</div>
+<span class="h-4 w-[1px] bg-[#2a2e39] mx-1"></span>
+<!-- Chart Type Icon (Candles) -->
+<button class="p-1.5 text-[#94a3b8] hover:text-white rounded hover:bg-[#222734]" title="蜡烛图">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<line stroke-linecap="round" x1="9" x2="9" y1="2" y2="22"></line>
+<rect fill="#169873" height="12" stroke="none" width="6" x="6" y="6"></rect>
+<line stroke-linecap="round" x1="17" x2="17" y1="5" y2="19"></line>
+<rect fill="#d7355d" height="6" stroke="none" width="6" x="14" y="9"></rect>
+</svg>
+</button>
+<!-- Indicator Menu -->
+<button class="flex items-center space-x-1 px-2 py-1 text-[#94a3b8] hover:text-white rounded hover:bg-[#222734]">
+<span class="text-[#2962ff] font-serif font-bold italic text-sm">ƒx</span>
+<span class="font-medium text-[11.5px]">指标</span>
+<span class="ml-0.5 bg-[#20293d] text-[#60a5fa] px-1 rounded text-[10px] font-mono">3</span>
+</button>
+<button class="flex items-center space-x-1 px-2 py-1 text-[#94a3b8] hover:text-white rounded hover:bg-[#222734] text-[11.5px]">
+<span>指标模板</span>
+<span class="text-[9px] text-[#64748b]">▾</span>
+</button>
+</div>
+<!-- Right Toolbar Tools -->
+<div class="flex items-center space-x-3 text-[#94a3b8]">
+<!-- Paper Trading Badge -->
+<div class="flex items-center space-x-1 px-2.5 py-0.5 bg-[#172338] border border-[#1e3a6c] rounded-full text-[#60a5fa] text-[11px] font-mono">
+<span class="w-1.5 h-1.5 rounded-full bg-[#3b82f6] animate-ping"></span>
+<span>模拟盘对照 v4.8</span>
+</div>
+<!-- Split Grid Icon -->
+<button class="p-1 hover:text-white rounded hover:bg-[#222734]" title="分屏布局">
+<svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<rect height="8" rx="1" width="8" x="3" y="3"></rect>
+<rect height="8" rx="1" width="8" x="13" y="3"></rect>
+<rect height="8" rx="1" width="8" x="3" y="13"></rect>
+<rect height="8" rx="1" width="8" x="13" y="13"></rect>
+</svg>
+</button>
+<!-- Camera Screenshot Icon -->
+<button class="p-1 hover:text-white rounded hover:bg-[#222734]" title="保存图表快照">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" stroke-linecap="round" stroke-linejoin="round"></path>
+<circle cx="12" cy="13" r="3"></circle>
+</svg>
+</button>
+<!-- Settings Gear -->
+<button class="p-1 hover:text-white rounded hover:bg-[#222734]" title="图表设置">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24">
+<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round"></path>
+<circle cx="12" cy="12" r="3"></circle>
+</svg>
+</button>
+</div>
+</div>
+<!-- END: SingleRowTradingViewToolbar -->
+<!-- BEGIN: MainWorkspaceLayout -->
+<main class="flex-1 flex overflow-hidden relative" data-purpose="trading-workspace">
+<!-- LEFT: Drawing Tool Rail (42px) -->
+<aside class="w-[42px] bg-[#181c24] border-r border-[#2a2e39] flex flex-col items-center py-2.5 space-y-3 flex-shrink-0 z-10 text-[#94a3b8]" data-purpose="drawing-toolbar">
+<!-- Crosshair / Pointer -->
+<button class="w-8 h-8 rounded flex items-center justify-center bg-[#2962ff]/20 text-[#2962ff] border border-[#2962ff]/40 shadow-sm" title="光标十字线">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+<!-- Trend Line -->
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-[#222734] hover:text-white" title="趋势线">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><line x1="4" x2="20" y1="20" y2="4"></line><circle cx="4" cy="20" fill="currentColor" r="1.5"></circle><circle cx="20" cy="4" fill="currentColor" r="1.5"></circle></svg>
+</button>
+<!-- Fibonacci Retracement -->
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-[#222734] hover:text-white" title="斐波那契回撤">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><line x1="3" x2="21" y1="6" y2="6"></line><line x1="3" x2="21" y1="12" y2="12"></line><line x1="3" x2="21" y1="18" y2="18"></line></svg>
+</button>
+<!-- Brush / Annotation -->
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-[#222734] hover:text-white" title="画笔工具">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+<!-- Text Tool -->
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-[#222734] hover:text-white font-serif font-bold text-sm" title="文本标注">T</button>
+<!-- Pattern / Elliott Wave -->
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-[#222734] hover:text-white" title="波浪形态">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><polyline points="3 17 9 7 13 14 21 4"></polyline></svg>
+</button>
+<!-- Long / Short Position -->
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-[#222734] hover:text-white" title="盈亏比预测">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><rect height="16" rx="2" width="16" x="4" y="4"></rect><line x1="4" x2="20" y1="12" y2="12"></line></svg>
+</button>
+<!-- Ruler Measure -->
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-[#222734] hover:text-white" title="测量标尺">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><path d="M3 6l3 3m-3 6l6 6m12-18l-3 3m3 6l-6 6M4 4l16 16" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+<!-- Zoom In -->
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-[#222734] hover:text-white" title="局部缩放">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg>
+</button>
+<!-- Lock Tools -->
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-[#222734] hover:text-white" title="锁定所有绘图">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><rect height="10" rx="2" width="14" x="5" y="11"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg>
+</button>
+<!-- Hide Indicators -->
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-[#222734] hover:text-white" title="隐藏绘图">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+</button>
+<div class="flex-1"></div>
+<!-- Trash Bin -->
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-rose-950/40 hover:text-[#d7355d] text-[#64748b] transition-colors" title="清除全部绘图">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+</aside>
+<!-- CENTER: Candlestick Chart Area (Clean, Unobstructed, 100% visible) -->
+<section class="flex-1 flex flex-col relative overflow-hidden chart-grid-bg" data-purpose="chart-main-viewport">
+<!-- Floating Chart Header: OHLC & Indicators (Top-Left) -->
+<div class="absolute top-2 left-4 z-10 space-y-1.5 select-none pointer-events-none" data-purpose="chart-floating-data">
+<!-- OHLC Header -->
+<div class="flex items-center space-x-2 text-[11px] font-mono tracking-tight bg-[#101319]/80 backdrop-blur-none px-2 py-1 rounded border border-[#2a2e39]/60 pointer-events-auto">
+<span class="font-sans font-bold text-white text-[12px]">ETHUSDT 永续</span>
+<span class="text-[#64748b]">·</span>
+<span class="text-[#94a3b8]">4H</span>
+<span class="text-[#64748b]">·</span>
+<span class="text-[#94a3b8]">OKX</span>
+<span class="text-[#64748b]">|</span>
+<span class="text-[#94a3b8]">开 <b class="text-white font-medium">1,712.50</b></span>
+<span class="text-[#94a3b8]">高 <b class="text-[#169873] font-medium">1,734.20</b></span>
+<span class="text-[#94a3b8]">低 <b class="text-[#d7355d] font-medium">1,705.10</b></span>
+<span class="text-[#94a3b8]">收 <b class="text-[#169873] font-medium">1,722.04</b></span>
+<span class="text-[#169873] font-semibold">(+0.56%)</span>
+</div>
+<!-- Active Indicators Tags -->
+<div class="flex items-center space-x-2 text-[10.5px] pointer-events-auto">
+<!-- Indicator 1 -->
+<div class="flex items-center space-x-1.5 px-2 py-0.5 rounded bg-[#181c24] border border-[#2a2e39] text-[#94a3b8]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#169873]"></span>
+<span class="font-medium text-white">月首周 1.618</span>
+<span class="font-mono text-[#64748b]">上 1,748.20 / 下 1,672.40</span>
+<span class="text-[#64748b] hover:text-white cursor-pointer ml-1">👁</span>
+</div>
+<!-- Indicator 2 -->
+<div class="flex items-center space-x-1.5 px-2 py-0.5 rounded bg-[#181c24] border border-[#2a2e39] text-[#94a3b8]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#2962ff]"></span>
+<span class="font-medium text-white">SPIKE 云带</span>
+<span class="font-mono text-[#64748b]">EMA 20/50</span>
+<span class="text-[#64748b] hover:text-white cursor-pointer ml-1">👁</span>
+</div>
+<!-- Indicator 3 -->
+<div class="flex items-center space-x-1.5 px-2 py-0.5 rounded bg-[#181c24] border border-[#2a2e39] text-[#94a3b8]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#f59e0b]"></span>
+<span class="font-medium text-white">均线组</span>
+<span class="font-mono text-[#64748b]">(20/60/120)</span>
+<span class="text-[#64748b] hover:text-white cursor-pointer ml-1">👁</span>
+</div>
+</div>
+</div>
+<!-- SVG Candlestick & Technical Elements Canvas -->
+<div class="flex-1 w-full h-full relative" data-purpose="chart-canvas-container">
+<svg class="w-full h-full block" preserveaspectratio="none" viewbox="0 0 980 680">
+<defs>
+<!-- SPIKE EMA Ribbon Gradient -->
+<lineargradient id="emaRibbonGradient" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#169873" stop-opacity="0.10"></stop>
+<stop offset="60%" stop-color="#2962ff" stop-opacity="0.18"></stop>
+<stop offset="100%" stop-color="#00bcd4" stop-opacity="0.25"></stop>
+</lineargradient>
+<!-- Monthly Anchor Zone Fill -->
+<lineargradient id="monthZoneFill" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#169873" stop-opacity="0.08"></stop>
+<stop offset="100%" stop-color="#169873" stop-opacity="0.02"></stop>
+</lineargradient>
+</defs>
+<!-- 1. Month First-Week Shaded Anchor Area (11/01 - 11/08 zone) -->
+<rect fill="url(#monthZoneFill)" height="430" opacity="0.6" stroke="#169873" stroke-dasharray="3 3" stroke-width="1" width="140" x="180" y="160"></rect>
+<!-- Monthly Range Reference Boundaries -->
+<line opacity="0.35" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1" x1="180" x2="920" y1="230" y2="230"></line>
+<text fill="#94a3b8" font-family="monospace" font-size="10" x="186" y="224">月首周高点 (1,732.50)</text>
+<line opacity="0.35" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1" x1="180" x2="920" y1="365" y2="365"></line>
+<text fill="#94a3b8" font-family="monospace" font-size="10" x="120" y="360">EQ 0.5 (1,710.00)</text>
+<line opacity="0.35" stroke="#64748b" stroke-dasharray="4 4" stroke-width="1" x1="180" x2="920" y1="440" y2="440"></line>
+<text fill="#94a3b8" font-family="monospace" font-size="10" x="186" y="448">月首周低点 (1,688.00)</text>
+<!-- Fibonacci 1.618 Upper Extension Line -->
+<line opacity="0.75" stroke="#64748b" stroke-dasharray="5 3" stroke-width="1.2" x1="0" x2="920" y1="190" y2="190"></line>
+<text fill="#94a3b8" font-family="monospace" font-size="10" x="12" y="184">月首周上轨 1.618 (1,748.20)</text>
+<!-- Fibonacci 1.618 Lower Extension Line (Target hit) -->
+<line opacity="0.9" stroke="#169873" stroke-dasharray="2 0" stroke-width="1.5" x1="0" x2="920" y1="500" y2="500"></line>
+<text fill="#169873" font-family="monospace" font-size="10" x="12" y="494">月首周下轨 1.618 刺破收回点 (1,672.40)</text>
+<!-- 2. SPIKE Ribbon (EMA 20 / EMA 50 smooth curving dynamic bands) -->
+<!-- Ribbon shaded band -->
+<path d="M 0,510 C 200,480 340,430 460,350 C 580,270 720,270 920,240 L 920,310 C 740,340 600,370 480,440 C 350,520 180,525 0,520 Z" fill="url(#emaRibbonGradient)"></path>
+<!-- Fast EMA 20 (Cyan line) -->
+<path d="M 0,510 C 200,480 340,430 460,350 C 580,270 720,270 920,240" fill="none" opacity="0.85" stroke="#22d3ee" stroke-width="1.8"></path>
+<!-- Slow EMA 50 (Blue line) -->
+<path d="M 0,520 C 180,525 350,520 480,440 C 600,370 740,340 920,310" fill="none" opacity="0.8" stroke="#2962ff" stroke-dasharray="4 2" stroke-width="1.8"></path>
+<!-- Background Baseline EMA 120 -->
+<path d="M 0,480 C 220,430 450,330 650,285 750,260 920,245" fill="none" opacity="0.5" stroke="#10b981" stroke-width="1.2"></path>
+<!-- 3. Key Trendline Regression: Black/Cyan Dynamic Bullish Trendline -->
+<line stroke="#00e5ff" stroke-linecap="round" stroke-width="2" x1="250" x2="620" y1="506" y2="248"></line>
+<line stroke="#ffffff" stroke-dasharray="2 2" stroke-linecap="round" stroke-width="1" x1="250" x2="620" y1="506" y2="248"></line>
+<circle cx="250" cy="506" fill="#101319" r="3" stroke="#00e5ff" stroke-width="2"></circle>
+<circle cx="620" cy="248" fill="#101319" r="3.5" stroke="#ffffff" stroke-width="2"></circle>
+<!-- 4. Pure Candlestick Sequence Rendering -->
+<!-- Group 1: 11/01 Initial Dips -->
+<!-- Candle 1 (Bull) -->
+<line stroke="#169873" stroke-width="1.2" x1="38" x2="38" y1="390" y2="455"></line>
+<rect fill="#169873" height="38" width="8" x="34" y="405"></rect>
+<!-- Candle 2 (Bear) -->
+<line stroke="#d7355d" stroke-width="1.2" x1="56" x2="56" y1="420" y2="495"></line>
+<rect fill="#d7355d" height="35" width="8" x="52" y="430"></rect>
+<!-- Candle 3 (Bear) -->
+<line stroke="#d7355d" stroke-width="1.2" x1="74" x2="74" y1="445" y2="520"></line>
+<rect fill="#d7355d" height="42" width="8" x="70" y="458"></rect>
+<!-- Candle 4 (Bull hammer) -->
+<line stroke="#169873" stroke-width="1.2" x1="92" x2="92" y1="465" y2="525"></line>
+<rect fill="#169873" height="28" width="8" x="88" y="475"></rect>
+<!-- Candle 5 (Bear breakdown) -->
+<line stroke="#d7355d" stroke-width="1.2" x1="110" x2="110" y1="480" y2="540"></line>
+<rect fill="#d7355d" height="36" width="8" x="106" y="490"></rect>
+<!-- Candle 6 (Capitulation spike low) -->
+<line stroke="#d7355d" stroke-width="1.2" x1="128" x2="128" y1="500" y2="565"></line>
+<rect fill="#d7355d" height="30" width="8" x="124" y="510"></rect>
+<!-- Candle 7 (Doji at bottom) -->
+<line stroke="#94a3b8" stroke-width="1.2" x1="146" x2="146" y1="520" y2="550"></line>
+<rect fill="#94a3b8" height="4" width="8" x="142" y="534"></rect>
+<!-- Candle 8 (Reversal Green Hammer) -->
+<line stroke="#169873" stroke-width="1.5" x1="164" x2="164" y1="495" y2="575"></line>
+<rect fill="#169873" height="22" width="8" x="160" y="500"></rect>
+<!-- Candle 9 (First Strong Bullish Marubozu) -->
+<line stroke="#169873" stroke-width="1.2" x1="182" x2="182" y1="455" y2="525"></line>
+<rect fill="#169873" height="48" width="8" x="178" y="465"></rect>
+<!-- Candle 10 (Bullish continuation) -->
+<line stroke="#169873" stroke-width="1.2" x1="200" x2="200" y1="435" y2="495"></line>
+<rect fill="#169873" height="38" width="8" x="196" y="445"></rect>
+<!-- Candle 11 (Small pull back red) -->
+<line stroke="#d7355d" stroke-width="1.2" x1="218" x2="218" y1="440" y2="475"></line>
+<rect fill="#d7355d" height="18" width="8" x="214" y="448"></rect>
+<!-- Candle 12 (Trend ignition Bullish) -->
+<line stroke="#169873" stroke-width="1.2" x1="236" x2="236" y1="400" y2="455"></line>
+<rect fill="#169873" height="35" width="8" x="232" y="410"></rect>
+<!-- Candle 13 (Ascending green) -->
+<line stroke="#169873" stroke-width="1.2" x1="272" x2="272" y1="360" y2="425"></line>
+<rect fill="#169873" height="38" width="8" x="268" y="370"></rect>
+<!-- Candle 14 (Green continuation) -->
+<line stroke="#169873" stroke-width="1.2" x1="290" x2="290" y1="330" y2="390"></line>
+<rect fill="#169873" height="35" width="8" x="286" y="340"></rect>
+<!-- Candle 15 (Red pullback) -->
+<line stroke="#d7355d" stroke-width="1.2" x1="308" x2="308" y1="335" y2="370"></line>
+<rect fill="#d7355d" height="22" width="8" x="304" y="342"></rect>
+<!-- Candle 16 (Breakout green) -->
+<line stroke="#169873" stroke-width="1.2" x1="326" x2="326" y1="300" y2="355"></line>
+<rect fill="#169873" height="35" width="8" x="322" y="308"></rect>
+<!-- Candle 17 (Strong Bull) -->
+<line stroke="#169873" stroke-width="1.2" x1="344" x2="344" y1="270" y2="330"></line>
+<rect fill="#169873" height="38" width="8" x="340" y="278"></rect>
+<!-- Candle 18 (Green candle) -->
+<line stroke="#169873" stroke-width="1.2" x1="362" x2="362" y1="250" y2="310"></line>
+<rect fill="#169873" height="32" width="8" x="358" y="258"></rect>
+<!-- Candle 19 (Red resting candle) -->
+<line stroke="#d7355d" stroke-width="1.2" x1="380" x2="380" y1="270" y2="305"></line>
+<rect fill="#d7355d" height="20" width="8" x="376" y="275"></rect>
+<!-- Candle 20 (Impulse Green) -->
+<line stroke="#169873" stroke-width="1.2" x1="398" x2="398" y1="235" y2="290"></line>
+<rect fill="#169873" height="35" width="8" x="394" y="242"></rect>
+<!-- Candle 21 (Impulse Green) -->
+<line stroke="#169873" stroke-width="1.2" x1="416" x2="416" y1="215" y2="270"></line>
+<rect fill="#169873" height="38" width="8" x="412" y="222"></rect>
+<!-- Candle 22 (High pause red) -->
+<line stroke="#d7355d" stroke-width="1.2" x1="434" x2="434" y1="220" y2="255"></line>
+<rect fill="#d7355d" height="18" width="8" x="430" y="226"></rect>
+<!-- Candle 23 (Consolidation green) -->
+<line stroke="#169873" stroke-width="1.2" x1="452" x2="452" y1="215" y2="245"></line>
+<rect fill="#169873" height="15" width="8" x="448" y="220"></rect>
+<!-- Candle 24 (Consolidation red) -->
+<line stroke="#d7355d" stroke-width="1.2" x1="470" x2="470" y1="220" y2="250"></line>
+<rect fill="#d7355d" height="16" width="8" x="466" y="224"></rect>
+<!-- Candle 25 (Consolidation green) -->
+<line stroke="#169873" stroke-width="1.2" x1="488" x2="488" y1="210" y2="245"></line>
+<rect fill="#169873" height="20" width="8" x="484" y="216"></rect>
+<!-- Candle 26 (Current Active Candle 1,722.04) -->
+<line stroke="#169873" stroke-width="1.5" x1="506" x2="506" y1="205" y2="248"></line>
+<rect fill="#169873" height="24" width="8" x="502" y="212"></rect>
+</svg>
+<!-- Reversal Confirmed Badge on Chart -->
+<div class="absolute bottom-28 left-[142px] z-10 flex flex-col items-center">
+<div class="w-5 h-5 rounded-full bg-[#169873] text-white flex items-center justify-center text-[10px] shadow-lg animate-bounce">
+              ↑
+            </div>
+<div class="mt-1 px-2 py-0.5 rounded bg-[#169873]/20 border border-[#169873] text-[#169873] font-mono text-[10.5px] font-semibold">
+              触及收回 0.88分
+            </div>
+</div>
+<!-- Current Realtime Horizontal Crosshair Line -->
+<div class="absolute left-0 right-0 top-[236px] border-b border-dashed border-[#169873]/60 pointer-events-none z-10"></div>
+</div>
+<!-- RIGHT Price Scale Column (Fixed 72px) -->
+<aside class="w-[72px] absolute right-0 top-0 bottom-0 bg-[#141822] border-l border-[#2a2e39] flex flex-col justify-between py-6 text-right pr-2 text-[11px] font-mono text-[#94a3b8] select-none z-20" data-purpose="chart-price-axis">
+<div>1,760.00</div>
+<div>1,748.20</div>
+<div>1,740.00</div>
+<!-- Active Price Marker with Glow & Countdown -->
+<div class="relative -my-3 pr-0 z-30">
+<div class="bg-[#101319] border border-[#169873] text-[#169873] rounded-l px-1.5 py-1 font-bold shadow-[0_0_12px_rgba(22,152,115,0.4)] flex flex-col items-end">
+<span class="text-white text-[11.5px] tracking-tight">1,722.04</span>
+<span class="text-[9.5px] text-[#169873] font-sans font-medium">03:25:39</span>
+</div>
+</div>
+<div>1,720.00</div>
+<div>1,700.00</div>
+<div>1,688.00</div>
+<div class="text-[#169873] font-semibold">1,672.40</div>
+<div>1,660.00</div>
+<div>1,640.00</div>
+</aside>
+</section>
+<!-- RIGHT Watchlist & Multi-Timeframe Matrix (300px) -->
+<aside class="w-[300px] bg-[#181c24] border-l border-[#2a2e39] flex flex-col flex-shrink-0 z-10" data-purpose="watchlist-panel">
+<!-- Watchlist Header -->
+<div class="h-10 px-3 flex items-center justify-between border-b border-[#2a2e39] text-[#e2e8f0]">
+<div class="flex items-center space-x-1.5 font-semibold text-[13px] cursor-pointer hover:text-white">
+<span>月首周触价</span>
+<span class="text-[10px] text-[#64748b]">▾</span>
+</div>
+<div class="flex items-center space-x-2 text-[#94a3b8]">
+<button class="p-1 hover:text-white hover:bg-[#232836] rounded" title="搜索标的">
+<svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg>
+</button>
+<button class="p-1 hover:text-white hover:bg-[#232836] rounded" title="筛选过滤">
+<svg class="w-3.5 h-3.5 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"></path></svg>
+</button>
+<button class="p-1 hover:text-white hover:bg-[#232836] rounded" title="列表设置">⋯</button>
+</div>
+</div>
+<!-- Filter Sub-Header -->
+<div class="px-3 py-2 flex items-center justify-between border-b border-[#2a2e39]/60 text-[11px]">
+<div class="flex items-center space-x-1">
+<button class="px-2 py-0.5 rounded bg-[#2962ff] text-white font-medium">全部</button>
+<button class="px-2 py-0.5 rounded text-[#94a3b8] hover:text-white hover:bg-[#232836]">上轨</button>
+<button class="px-2 py-0.5 rounded text-[#94a3b8] hover:text-white hover:bg-[#232836]">下轨</button>
+</div>
+<span class="font-mono text-[10.5px] text-[#64748b]">309 标的</span>
+</div>
+<!-- Watchlist Column Titles -->
+<div class="px-3 py-1.5 bg-[#141720] border-b border-[#2a2e39] text-[#64748b] text-[10.5px] flex items-center justify-between font-mono">
+<span class="w-[120px]">合约 / 北京时间</span>
+<span class="w-[75px] text-center">1H 4H 12H</span>
+<span class="w-[45px] text-right">评分</span>
+</div>
+<!-- Watchlist Rows (Scrollable list with exact signal details) -->
+<div class="flex-1 overflow-y-auto custom-scrollbar divide-y divide-[#242938]/60 text-[11px] font-mono">
+<!-- Row 1: ETH (Active Selected) -->
+<div class="px-3 py-2 flex items-center justify-between bg-[#1f2533] border-l-2 border-l-[#2962ff] hover:bg-[#232a3a] cursor-pointer">
+<div class="w-[120px] flex items-center space-x-2">
+<span class="text-[#64748b] text-[10px]">≡</span>
+<div>
+<div class="text-white font-bold tracking-tight">ETH</div>
+<div class="text-[10px] text-[#169873] flex items-center space-x-1">
+<span class="bg-[#169873]/15 px-1 rounded text-[9.5px]">下轨</span>
+<span class="text-[#64748b]">16:14</span>
+</div>
+</div>
+</div>
+<!-- Matrix Checkmarks -->
+<div class="w-[75px] flex items-center justify-center space-x-1.5 text-xs">
+<span class="text-[#169873] font-bold">✓</span>
+<span class="text-[#169873] font-bold">✓</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+</div>
+<!-- Score -->
+<div class="w-[45px] text-right text-[#169873] font-bold text-xs">
+              0.82
+            </div>
+</div>
+<!-- Row 2: SOL -->
+<div class="px-3 py-2 flex items-center justify-between hover:bg-[#1d222e] cursor-pointer">
+<div class="w-[120px] flex items-center space-x-2">
+<span class="w-4 h-4 rounded-full bg-[#1e2330] flex items-center justify-center text-[9px] text-[#a855f7]">S</span>
+<div>
+<div class="text-white font-medium">SOL</div>
+<div class="text-[10px] text-[#d7355d] flex items-center space-x-1">
+<span class="bg-[#d7355d]/15 px-1 rounded text-[9.5px]">上轨</span>
+<span class="text-[#64748b]">15:30</span>
+</div>
+</div>
+</div>
+<div class="w-[75px] flex items-center justify-center space-x-1.5 text-xs">
+<span class="text-[#169873] font-bold">✓</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+</div>
+<div class="w-[45px] text-right text-gray-300 font-semibold">0.74</div>
+</div>
+<!-- Row 3: BTC (High Score) -->
+<div class="px-3 py-2 flex items-center justify-between hover:bg-[#1d222e] cursor-pointer">
+<div class="w-[120px] flex items-center space-x-2">
+<span class="w-4 h-4 rounded-full bg-[#f59e0b]/20 flex items-center justify-center text-[9px] text-[#f59e0b]">₿</span>
+<div>
+<div class="text-white font-medium">BTC</div>
+<div class="text-[10px] text-[#169873] flex items-center space-x-1">
+<span class="bg-[#169873]/15 px-1 rounded text-[9.5px]">下轨</span>
+<span class="text-[#64748b]">14:02</span>
+</div>
+</div>
+</div>
+<div class="w-[75px] flex items-center justify-center space-x-1.5 text-xs">
+<span class="text-[#169873] font-bold">✓</span>
+<span class="text-[#169873] font-bold">✓</span>
+<span class="text-[#169873] font-bold">✓</span>
+</div>
+<div class="w-[45px] text-right text-[#169873] font-bold">0.91</div>
+</div>
+<!-- Row 4: SUI -->
+<div class="px-3 py-2 flex items-center justify-between hover:bg-[#1d222e] cursor-pointer">
+<div class="w-[120px] flex items-center space-x-2">
+<span class="w-4 h-4 rounded-full bg-[#3b82f6]/20 flex items-center justify-center text-[9px] text-[#3b82f6]">U</span>
+<div>
+<div class="text-white font-medium">SUI</div>
+<div class="text-[10px] text-[#169873] flex items-center space-x-1">
+<span class="bg-[#169873]/15 px-1 rounded text-[9.5px]">下轨</span>
+<span class="text-[#64748b]">13:45</span>
+</div>
+</div>
+</div>
+<div class="w-[75px] flex items-center justify-center space-x-1.5 text-xs">
+<span class="text-[#64748b] text-[10px]">✕</span>
+<span class="text-[#169873] font-bold">✓</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+</div>
+<div class="w-[45px] text-right text-gray-300 font-semibold">0.68</div>
+</div>
+<!-- Row 5: DOGE -->
+<div class="px-3 py-2 flex items-center justify-between hover:bg-[#1d222e] cursor-pointer">
+<div class="w-[120px] flex items-center space-x-2">
+<span class="w-4 h-4 rounded-full bg-[#eab308]/20 flex items-center justify-center text-[9px] text-[#eab308]">Ð</span>
+<div>
+<div class="text-white font-medium">DOGE</div>
+<div class="text-[10px] text-[#d7355d] flex items-center space-x-1">
+<span class="bg-[#d7355d]/15 px-1 rounded text-[9.5px]">上轨</span>
+<span class="text-[#64748b]">12:10</span>
+</div>
+</div>
+</div>
+<div class="w-[75px] flex items-center justify-center space-x-1.5 text-xs">
+<span class="text-[#169873] font-bold">✓</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+</div>
+<div class="w-[45px] text-right text-gray-400">0.55</div>
+</div>
+<!-- Row 6: NEAR -->
+<div class="px-3 py-2 flex items-center justify-between hover:bg-[#1d222e] cursor-pointer">
+<div class="w-[120px] flex items-center space-x-2">
+<span class="w-4 h-4 rounded-full bg-[#10b981]/20 flex items-center justify-center text-[9px] text-[#10b981]">N</span>
+<div>
+<div class="text-white font-medium">NEAR</div>
+<div class="text-[10px] text-[#169873] flex items-center space-x-1">
+<span class="bg-[#169873]/15 px-1 rounded text-[9.5px]">下轨</span>
+<span class="text-[#64748b]">11:22</span>
+</div>
+</div>
+</div>
+<div class="w-[75px] flex items-center justify-center space-x-1.5 text-xs">
+<span class="text-[#169873] font-bold">✓</span>
+<span class="text-[#169873] font-bold">✓</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+</div>
+<div class="w-[45px] text-right text-gray-300 font-semibold">0.78</div>
+</div>
+<!-- Row 7: AVAX -->
+<div class="px-3 py-2 flex items-center justify-between hover:bg-[#1d222e] cursor-pointer">
+<div class="w-[120px] flex items-center space-x-2">
+<span class="w-4 h-4 rounded-full bg-[#ef4444]/20 flex items-center justify-center text-[9px] text-[#ef4444]">A</span>
+<div>
+<div class="text-white font-medium">AVAX</div>
+<div class="text-[10px] text-[#d7355d] flex items-center space-x-1">
+<span class="bg-[#d7355d]/15 px-1 rounded text-[9.5px]">上轨</span>
+<span class="text-[#64748b]">10:05</span>
+</div>
+</div>
+</div>
+<div class="w-[75px] flex items-center justify-center space-x-1.5 text-xs">
+<span class="text-[#64748b] text-[10px]">✕</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+</div>
+<div class="w-[45px] text-right text-[#64748b]">0.42</div>
+</div>
+<!-- Row 8: LINK -->
+<div class="px-3 py-2 flex items-center justify-between hover:bg-[#1d222e] cursor-pointer">
+<div class="w-[120px] flex items-center space-x-2">
+<span class="w-4 h-4 rounded-full bg-[#0284c7]/20 flex items-center justify-center text-[9px] text-[#0284c7]">⬡</span>
+<div>
+<div class="text-white font-medium">LINK</div>
+<div class="text-[10px] text-[#169873] flex items-center space-x-1">
+<span class="bg-[#169873]/15 px-1 rounded text-[9.5px]">下轨</span>
+<span class="text-[#64748b]">09:18</span>
+</div>
+</div>
+</div>
+<div class="w-[75px] flex items-center justify-center space-x-1.5 text-xs">
+<span class="text-[#169873] font-bold">✓</span>
+<span class="text-[#169873] font-bold">✓</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+</div>
+<div class="w-[45px] text-right text-[#169873] font-semibold">0.80</div>
+</div>
+<!-- Row 9: PEPE -->
+<div class="px-3 py-2 flex items-center justify-between hover:bg-[#1d222e] cursor-pointer">
+<div class="w-[120px] flex items-center space-x-2">
+<span class="w-4 h-4 rounded-full bg-[#22c55e]/20 flex items-center justify-center text-[9px] text-[#22c55e]">P</span>
+<div>
+<div class="text-white font-medium">PEPE</div>
+<div class="text-[10px] text-[#d7355d] flex items-center space-x-1">
+<span class="bg-[#d7355d]/15 px-1 rounded text-[9.5px]">上轨</span>
+<span class="text-[#64748b]">08:44</span>
+</div>
+</div>
+</div>
+<div class="w-[75px] flex items-center justify-center space-x-1.5 text-xs">
+<span class="text-[#64748b] text-[10px]">✕</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+<span class="text-[#64748b] text-[10px]">✕</span>
+</div>
+<div class="w-[45px] text-right text-[#64748b]">0.39</div>
+</div>
+</div>
+<!-- Watchlist Footer (Selected Summary & Guide Link) -->
+<div class="h-8 px-3 border-t border-[#2a2e39] bg-[#141720] flex items-center justify-between text-[11px] text-[#94a3b8]" data-purpose="watchlist-footer">
+<span class="font-sans text-[10.5px]">已选: <b class="text-white font-mono">ETH 1H+4H 双共振</b></span>
+<a class="text-[#2962ff] hover:text-[#60a5fa] flex items-center space-x-0.5" href="#">
+<span>查看小册</span>
+<span class="text-xs">↗</span>
+</a>
+</div>
+</aside>
+<!-- FAR-RIGHT: 38px Global Tool Icon Rail -->
+<aside class="w-[38px] bg-[#181c24] border-l border-[#2a2e39] flex flex-col items-center py-2 space-y-4 flex-shrink-0 z-20 text-[#94a3b8]" data-purpose="far-right-icon-rail">
+<!-- Watchlist Active Icon -->
+<button class="w-7 h-7 rounded flex items-center justify-center bg-[#2962ff]/15 text-[#2962ff]" title="自选观察列表">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+<!-- Alerts Bell with Notification 12 -->
+<div class="relative">
+<button class="w-7 h-7 rounded flex items-center justify-center hover:bg-[#232836] hover:text-white" title="警报管理">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+<span class="absolute -top-1 -right-1 bg-[#d7355d] text-white text-[9px] font-bold rounded-full w-4 h-3.5 flex items-center justify-center font-mono">12</span>
+</div>
+<!-- Clock / Order History -->
+<button class="w-7 h-7 rounded flex items-center justify-center hover:bg-[#232836] hover:text-white" title="历史成交">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+</button>
+<!-- Strategy Notebook / Docs -->
+<button class="w-7 h-7 rounded flex items-center justify-center hover:bg-[#232836] hover:text-white" title="量化交易笔记">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+<!-- Quant Analytics -->
+<button class="w-7 h-7 rounded flex items-center justify-center hover:bg-[#232836] hover:text-white" title="资金流与持仓分析">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"></line><line x1="12" x2="12" y1="20" y2="4"></line><line x1="6" x2="6" y1="20" y2="14"></line></svg>
+</button>
+<!-- Pine Script / Tune Slider -->
+<button class="w-7 h-7 rounded flex items-center justify-center hover:bg-[#232836] hover:text-white" title="参数微调">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-width="2" viewbox="0 0 24 24"><line x1="4" x2="4" y1="21" y2="14"></line><line x1="4" x2="4" y1="10" y2="3"></line><line x1="12" x2="12" y1="21" y2="12"></line><line x1="12" x2="12" y1="8" y2="3"></line><line x1="20" x2="20" y1="21" y2="16"></line><line x1="20" x2="20" y1="12" y2="3"></line><line x1="1" x2="7" y1="14" y2="14"></line><line x1="9" x2="15" y1="8" y2="8"></line><line x1="17" x2="23" y1="16" y2="16"></line></svg>
+</button>
+</aside>
+</main>
+<!-- END: MainWorkspaceLayout -->
+<!-- BEGIN: BottomStatusBar (26px height) -->
+<footer class="h-[26px] bg-[#141720] border-t border-[#2a2e39] flex items-center justify-between px-3 text-[11px] font-mono select-none flex-shrink-0 z-30" data-purpose="bottom-status-bar">
+<!-- Left: Zoom Range Presets -->
+<div class="flex items-center space-x-1 font-sans text-[11px] text-[#94a3b8]">
+<span class="text-[#64748b] text-[10.5px]">缩放范围:</span>
+<button class="px-1.5 py-0.5 hover:text-white rounded">1天</button>
+<button class="px-1.5 py-0.5 hover:text-white rounded">5天</button>
+<!-- Active Zoom -->
+<button class="px-1.5 py-0.5 rounded bg-[#101319] border border-[#2a2e39] text-white font-medium">1个月</button>
+<button class="px-1.5 py-0.5 hover:text-white rounded">3个月</button>
+<button class="px-1.5 py-0.5 hover:text-white rounded">1年</button>
+<button class="px-1.5 py-0.5 hover:text-white rounded">全部</button>
+</div>
+<!-- Center: Technical Timeline Ticks matching chart points -->
+<div class="flex items-center space-x-6 text-[#94a3b8] text-[10px]">
+<span>11/01 00:00</span>
+<span>11/04 12:00</span>
+<span class="text-[#169873] font-semibold bg-[#169873]/10 px-1.5 py-0.5 rounded border border-[#169873]/30">11/08 (月首周确认)</span>
+<span>11/12 08:00</span>
+<span>11/16 16:00</span>
+<span>11/20 04:00</span>
+<span class="text-white font-bold">11/22 16:00 (实时)</span>
+<span class="text-[#64748b]">UTC+8</span>
+</div>
+<!-- Right: Connection Status & Local Clock -->
+<div class="flex items-center space-x-3 text-[#94a3b8] text-[11px]">
+<div class="flex items-center space-x-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#169873]"></span>
+<span>本地直连 127.0.0.1:8765</span>
+</div>
+<span class="text-[#2a2e39]">|</span>
+<span class="text-white font-medium" id="terminal-clock">00:34:20 (UTC+8)</span>
+</div>
+</footer>
+<!-- END: BottomStatusBar -->
+</div>
+<!-- END: DesktopContainer -->
+</body></html>

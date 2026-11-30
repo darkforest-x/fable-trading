@@ -39,6 +39,9 @@ def main():
         return result.returncode
     if args.command == 'stop':
         return subprocess.call(['launchctl', 'bootout', target])
+    live_target = f'{domain}/com.spike.discipline.live'
+    if subprocess.run(['launchctl', 'print', live_target], capture_output=True).returncode == 0:
+        parser.error('Live service owns port 8897; paper cannot start on the same port')
     if args.command == 'install':
         if not PYTHON.exists():
             parser.error(f'Install the isolated service environment first: {PYTHON}')
@@ -61,6 +64,8 @@ def main():
         parser.error('Run install first')
     loaded = subprocess.run(['launchctl', 'print', target], capture_output=True).returncode == 0
     if not loaded:
+        # An explicit switch back to paper reverses the live installer's persistent disable.
+        subprocess.run(['launchctl', 'enable', target], check=True)
         subprocess.run(['launchctl', 'bootstrap', domain, str(PLIST)], check=True)
     print(f'{LABEL} loaded; loopback http://127.0.0.1:8897; paper only')
     return 0

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<title>天才交易员 iOS · 周一触价时间定位 K 线（2.9.9）</title>
+<!-- Tailwind CSS CDN with forms and container-queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              DEFAULT: '#0B0E14',
+              surface: '#121721',
+              card: '#181F2C',
+              border: 'rgba(255, 255, 255, 0.08)'
+            },
+            porcelain: {
+              DEFAULT: '#F8F9FA',
+              surface: '#FFFFFF',
+              card: '#F1F3F5',
+              border: 'rgba(0, 0, 0, 0.06)'
+            },
+            trade: {
+              bull: '#10B981',
+              bullSoft: 'rgba(16, 185, 129, 0.14)',
+              bear: '#F43F5E',
+              bearSoft: 'rgba(244, 63, 94, 0.14)',
+              anchor: '#0A84FF',
+              gold: '#D97706'
+            }
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Inter"', 'sans-serif'],
+            mono: ['"SF Mono"', 'Menlo', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+<!-- BEGIN: Custom CSS Styling -->
+<style data-purpose="custom-scroll-and-glass">
+    /* Disable bounce scroll and ensure crisp mobile touch */
+    html, body {
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Apple Liquid Glass dynamic blurred layers */
+    .glass-bar-dark {
+      background: rgba(18, 23, 33, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .glass-bar-light {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .glass-dock-dark {
+      background: rgba(20, 26, 38, 0.85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .glass-dock-light {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+    }
+
+    /* Subdued crosshair dashed line */
+    .vertical-ray {
+      background-image: linear-gradient(to bottom, #0A84FF 50%, rgba(255, 255, 255, 0) 0%);
+      background-position: left;
+      background-size: 1.5px 8px;
+      background-repeat: repeat-y;
+    }
+  </style>
+<!-- END: Custom CSS Styling -->
+</head>
+<body class="bg-porcelain text-slate-800 dark:bg-obsidian dark:text-slate-100 font-sans transition-colors duration-200 antialiased h-screen w-screen overflow-hidden flex flex-col justify-between">
+<!-- BEGIN: MainHeader -->
+<header class="w-full pt-11 px-3 pb-2.5 z-40 shrink-0 transition-colors duration-200 glass-bar-light dark:glass-bar-dark">
+<!-- Dynamic Island / Top notch buffer indicator -->
+<div class="flex items-center justify-between h-10 w-full max-w-[430px] mx-auto">
+<!-- Left side: Back action & Asset context -->
+<div class="flex items-center space-x-2">
+<button aria-label="返回监控列表" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-slate-800/60 active:scale-95 transition-all" id="btn-back">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+</button>
+<div class="flex flex-col">
+<div class="flex items-center space-x-1.5">
+<span class="font-bold text-[16px] tracking-tight text-slate-900 dark:text-white font-mono">DEMO / USDT</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">做多</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">1.618 模型</span>
+</div>
+<!-- Exact frozen touch event metadata -->
+<div class="flex items-center space-x-1.5 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+<span class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>
+              历史触价点
+            </span>
+<span>·</span>
+<span>10-12 13:17 (北京时间)</span>
+</div>
+</div>
+</div>
+<!-- Right side: Fast 'Return to Live' Pill + Theme Switcher -->
+<div class="flex items-center space-x-1.5">
+<!-- Return to live streaming ticker -->
+<button class="flex items-center space-x-1 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30 hover:bg-blue-500/30 active:scale-95 transition-all shadow-sm" id="btn-live">
+<svg class="w-3.5 h-3.5 animate-spin" fill="none" stroke="currentColor" style="animation-duration: 4s;" viewbox="0 0 24 24">
+<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+<path class="opacity-75" d="M4 12a8 8 0 018-8v8H4z" fill="currentColor"></path>
+</svg>
+<span>返回实时</span>
+</button>
+<!-- Light/Dark toggle button -->
+<button aria-label="切换昼夜模式" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/60 active:scale-90 transition-all" id="btn-theme">
+<!-- Sun icon -->
+<svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<!-- Moon icon -->
+<svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+<!-- Quick Stat Sub-Strip -->
+<div class="flex items-center justify-between text-xs mt-2 px-1 pt-1.5 border-t border-slate-200/50 dark:border-white/5 font-mono tabular-nums">
+<div class="flex items-center space-x-3">
+<span class="text-slate-900 dark:text-white font-bold text-sm tracking-tight">12.350</span>
+<span class="text-emerald-500 font-medium">+3.68%</span>
+</div>
+<div class="flex items-center space-x-2 text-[11px] text-slate-400">
+<span>高 12.680</span>
+<span>低 11.890</span>
+<span class="text-blue-500 dark:text-blue-400 bg-blue-500/10 px-1 py-0.5 rounded">冻结定位中</span>
+</div>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: ChartContainer -->
+<main class="relative flex-1 w-full overflow-hidden flex flex-col justify-between" data-purpose="candlestick-workspace">
+<!-- Timeframe Switcher Bar -->
+<div class="flex items-center justify-between px-3 py-1.5 z-20 bg-slate-100/70 dark:bg-obsidian-surface/60 backdrop-blur-md text-[12px] border-b border-slate-200/40 dark:border-white/5 font-medium">
+<div class="flex items-center space-x-1">
+<button class="px-2 py-0.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">5m</button>
+<!-- 15m is active for this trigger point -->
+<button class="px-2.5 py-0.5 rounded-full font-semibold bg-blue-500 text-white shadow-sm">15m</button>
+<button class="px-2 py-0.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">1h</button>
+<button class="px-2 py-0.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">4h</button>
+<button class="px-2 py-0.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">1d</button>
+</div>
+<!-- Indicators Quick Config -->
+<div class="flex items-center space-x-2 text-[11px] text-slate-500 dark:text-slate-400">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-200/60 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          周一 1.618 带
+        </span>
+<button class="p-1 hover:text-slate-900 dark:hover:text-white">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+<!-- Interactive Canvas & SVG Chart Representation -->
+<div class="relative w-full flex-1 overflow-hidden" id="chart-viewport">
+<!-- Reference Horizontal Golden Ratio Levels (1.618 Strategy) -->
+<!-- Top Level: 上 1.618 (12.720) -->
+<div class="absolute w-full flex items-center z-10 pointer-events-none" style="top: 14%;">
+<div class="w-full border-t border-amber-500/50 border-dashed"></div>
+<span class="absolute right-2 -top-2.5 px-1 py-0.2 rounded text-[10px] font-mono text-amber-500 bg-amber-500/10 backdrop-blur-sm whitespace-nowrap">
+          上 1.618 (12.720)
+        </span>
+</div>
+<!-- Mon High Level (12.480) -->
+<div class="absolute w-full flex items-center z-10 pointer-events-none" style="top: 29%;">
+<div class="w-full border-t border-slate-400/40 dark:border-slate-500/40 border-dashed"></div>
+<span class="absolute right-2 -top-2.5 px-1 py-0.2 rounded text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100/80 dark:bg-obsidian-card/80 whitespace-nowrap">
+          周一高 (12.480)
+        </span>
+</div>
+<!-- Mon Low Level (12.180) -->
+<div class="absolute w-full flex items-center z-10 pointer-events-none" style="top: 57%;">
+<div class="w-full border-t border-slate-400/40 dark:border-slate-500/40 border-dashed"></div>
+<span class="absolute right-2 -top-2.5 px-1 py-0.2 rounded text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100/80 dark:bg-obsidian-card/80 whitespace-nowrap">
+          周一低 (12.180)
+        </span>
+</div>
+<!-- Bottom Level: 下 1.618 (11.940) - The Pierced Level -->
+<div class="absolute w-full flex items-center z-10 pointer-events-none" style="top: 75%;">
+<div class="w-full border-t-2 border-emerald-500/80"></div>
+<span class="absolute right-2 -top-2.5 px-1 py-0.2 rounded text-[10px] font-mono font-semibold text-emerald-500 bg-emerald-500/15 border border-emerald-500/30 whitespace-nowrap">
+          下 1.618 (11.940) 刺破位
+        </span>
+</div>
+<!-- Vertical Ray Directly Anchored on 10-12 13:17 Candle (Centered at 50% width) -->
+<div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] vertical-ray pointer-events-none z-10"></div>
+<!-- Anchored Focus Event Badge (Attached to Trigger Candle) -->
+<div class="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-auto" style="top: 36%;">
+<div class="flex flex-col items-center">
+<!-- Glass Capsule Card -->
+<div class="px-2.5 py-1.5 rounded-lg bg-slate-900/90 dark:bg-[#151C28]/95 backdrop-blur-xl border border-blue-500/40 shadow-xl shadow-blue-500/10 flex items-center space-x-2 whitespace-nowrap">
+<span class="w-2 h-2 rounded-full bg-blue-500 shadow-sm shadow-blue-400"></span>
+<div class="flex items-center space-x-1.5 text-[11px] font-mono">
+<span class="font-bold text-white">10-12 13:17 触价</span>
+<span class="px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-sans font-semibold">评分 0.62 合格</span>
+</div>
+</div>
+<!-- Subtext indicator pill -->
+<div class="mt-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-md text-[9px] text-slate-300 font-sans border border-white/10">
+            下轨 1.618 刺破收回确认
+          </div>
+<!-- Pointer Pin Indicator -->
+<div class="w-2 h-2 bg-blue-500 rotate-45 -mt-1 shadow-md"></div>
+</div>
+</div>
+<!-- SVG Realistic Candlesticks Area (Historical Frozen Scene around 13:17) -->
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 390 290">
+<defs>
+<lineargradient id="bull-glow" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#10B981" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#10B981" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Background gridlines -->
+<g class="text-slate-200/50 dark:text-slate-800/40" stroke="currentColor" stroke-width="0.5">
+<line x1="30" x2="30" y1="0" y2="290"></line>
+<line x1="110" x2="110" y1="0" y2="290"></line>
+<line stroke-dasharray="3 3" x1="195" x2="195" y1="0" y2="290"></line>
+<line x1="280" x2="280" y1="0" y2="290"></line>
+<line x1="350" x2="350" y1="0" y2="290"></line>
+</g>
+<!-- Candlesticks Sequence (Horizontally centered around x=195 for 13:17) -->
+<!-- Candle 1 (Bear) -->
+<g class="text-trade-bear" fill="currentColor" stroke="currentColor">
+<line stroke-width="1.2" x1="45" x2="45" y1="85" y2="140"></line>
+<rect height="35" rx="1" width="9" x="40.5" y="95"></rect>
+</g>
+<!-- Candle 2 (Bear) -->
+<g class="text-trade-bear" fill="currentColor" stroke="currentColor">
+<line stroke-width="1.2" x1="75" x2="75" y1="125" y2="175"></line>
+<rect height="38" rx="1" width="9" x="70.5" y="130"></rect>
+</g>
+<!-- Candle 3 (Bear drop towards 1.618 lower band) -->
+<g class="text-trade-bear" fill="currentColor" stroke="currentColor">
+<line stroke-width="1.2" x1="105" x2="105" y1="160" y2="205"></line>
+<rect height="32" rx="1" width="9" x="100.5" y="165"></rect>
+</g>
+<!-- Candle 4 (Consolidation prior to pierce) -->
+<g class="text-trade-bull" fill="currentColor" stroke="currentColor">
+<line stroke-width="1.2" x1="135" x2="135" y1="170" y2="215"></line>
+<rect height="25" rx="1" width="9" x="130.5" y="180"></rect>
+</g>
+<!-- Candle 5 (Pre-event lower test) -->
+<g class="text-trade-bear" fill="currentColor" stroke="currentColor">
+<line stroke-width="1.2" x1="165" x2="165" y1="190" y2="228"></line>
+<rect height="26" rx="1" width="9" x="160.5" y="195"></rect>
+</g>
+<!-- Candle 6: THE ANCHOR EVENT CANDLE (x=195) 10-12 13:17 -->
+<!-- Deep pin bar piercing 1.618 level with quick reversal -->
+<g id="anchor-candle">
+<!-- Pinbar long lower shadow piercing 下1.618 (y=218) down to y=242 -->
+<line stroke="#0A84FF" stroke-width="1.6" x1="195" x2="195" y1="182" y2="242"></line>
+<!-- Candle body with emerald bull close -->
+<rect fill="#10B981" height="20" rx="1.5" stroke="#0A84FF" stroke-width="1.2" width="11" x="189.5" y="186"></rect>
+<!-- Anchor ring on the needle tip -->
+<circle cx="195" cy="242" fill="#0A84FF" r="3" stroke="#FFFFFF" stroke-width="1"></circle>
+</g>
+<!-- Candle 7 (Immediate rebound confirmation) -->
+<g class="text-trade-bull" fill="currentColor" stroke="currentColor">
+<line stroke-width="1.2" x1="225" x2="225" y1="160" y2="196"></line>
+<rect height="24" rx="1" width="9" x="220.5" y="166"></rect>
+</g>
+<!-- Candle 8 (Strong continuation candle) -->
+<g class="text-trade-bull" fill="currentColor" stroke="currentColor">
+<line stroke-width="1.2" x1="255" x2="255" y1="135" y2="175"></line>
+<rect height="26" rx="1" width="9" x="250.5" y="142"></rect>
+</g>
+<!-- Candle 9 (Consolidation above Mon Low) -->
+<g class="text-trade-bull" fill="currentColor" stroke="currentColor">
+<line stroke-width="1.2" x1="285" x2="285" y1="110" y2="150"></line>
+<rect height="25" rx="1" width="9" x="280.5" y="118"></rect>
+</g>
+<!-- Candle 10 (Bullish advance towards Mon High) -->
+<g class="text-trade-bull" fill="currentColor" stroke="currentColor">
+<line stroke-width="1.2" x1="315" x2="315" y1="88" y2="130"></line>
+<rect height="28" rx="1" width="9" x="310.5" y="94"></rect>
+</g>
+<!-- Candle 11 (Current frozen candle context) -->
+<g class="text-trade-bear" fill="currentColor" stroke="currentColor">
+<line stroke-width="1.2" x1="345" x2="345" y1="92" y2="128"></line>
+<rect height="18" rx="1" width="9" x="340.5" y="98"></rect>
+</g>
+<!-- Bottom Volume Sub-plot Bars -->
+<g opacity="0.6">
+<rect class="text-trade-bear" fill="currentColor" height="16" rx="1" width="8" x="41" y="260"></rect>
+<rect class="text-trade-bear" fill="currentColor" height="22" rx="1" width="8" x="71" y="254"></rect>
+<rect class="text-trade-bear" fill="currentColor" height="28" rx="1" width="8" x="101" y="248"></rect>
+<rect class="text-trade-bull" fill="currentColor" height="20" rx="1" width="8" x="131" y="256"></rect>
+<rect class="text-trade-bear" fill="currentColor" height="32" rx="1" width="8" x="161" y="244"></rect>
+<!-- Huge volume spike at 13:17 touch point -->
+<rect fill="#0A84FF" height="44" rx="1" width="10" x="190" y="232"></rect>
+<rect class="text-trade-bull" fill="currentColor" height="30" rx="1" width="8" x="221" y="246"></rect>
+<rect class="text-trade-bull" fill="currentColor" height="26" rx="1" width="8" x="251" y="250"></rect>
+<rect class="text-trade-bull" fill="currentColor" height="18" rx="1" width="8" x="281" y="258"></rect>
+<rect class="text-trade-bull" fill="currentColor" height="24" rx="1" width="8" x="311" y="252"></rect>
+<rect class="text-trade-bear" fill="currentColor" height="14" rx="1" width="8" x="341" y="262"></rect>
+</g>
+</svg>
+<!-- Time Axis Bar Below Candles -->
+<div class="absolute bottom-1 left-0 right-0 flex justify-between px-5 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+<span>12:00</span>
+<span>12:45</span>
+<span class="text-blue-500 font-bold bg-blue-500/10 px-1 rounded">13:17 (定焦)</span>
+<span>14:00</span>
+<span>14:45</span>
+</div>
+</div>
+<!-- Quick Trade Execution / Fast Context Strip -->
+<div class="px-3 py-2 z-20 flex items-center justify-between border-t border-slate-200/50 dark:border-white/5 bg-white/40 dark:bg-obsidian-card/40 backdrop-blur-md">
+<div class="flex items-center space-x-2 text-xs">
+<span class="text-slate-500 dark:text-slate-400">触价类型:</span>
+<span class="font-medium text-slate-900 dark:text-white">周一 1.618 假跌破反抽</span>
+</div>
+<!-- Quick Action CTA -->
+<button class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium text-xs shadow-md shadow-blue-500/20 active:scale-95 transition-all" id="btn-quick-order">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>快捷复盘下单 (1R)</span>
+</button>
+</div>
+</main>
+<!-- END: ChartContainer -->
+<!-- BEGIN: BottomNavigation -->
+<!-- Native Floating iOS Pill Bar -->
+<footer class="w-full pb-6 pt-1 px-4 z-40 shrink-0">
+<nav aria-label="底栏导航" class="max-w-[390px] mx-auto rounded-full px-2 py-2 flex items-center justify-around transition-colors duration-200 glass-dock-light dark:glass-dock-dark">
+<!-- 1.618 Tab -->
+<button class="flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 active:scale-95 transition-all">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+<span class="text-[10px] font-medium leading-tight">1.618</span>
+</button>
+<!-- 合约 Tab -->
+<button class="flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 active:scale-95 transition-all">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+<span class="text-[10px] font-medium leading-tight">合约</span>
+</button>
+<!-- 监控 Tab (Current Highlighted Origin) -->
+<button class="flex flex-col items-center justify-center w-14 py-1 text-blue-500 active:scale-95 transition-all relative">
+<div class="relative">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+<span class="absolute -top-0.5 -right-1 w-2 h-2 bg-blue-500 rounded-full"></span>
+</div>
+<span class="text-[10px] font-bold leading-tight">监控</span>
+</button>
+<!-- 持仓 Tab -->
+<button class="flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 active:scale-95 transition-all">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+<span class="text-[10px] font-medium leading-tight">持仓</span>
+</button>
+<!-- 统计 Tab -->
+<button class="flex flex-col items-center justify-center w-14 py-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 active:scale-95 transition-all">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+<span class="text-[10px] font-medium leading-tight">统计</span>
+</button>
+</nav>
+</footer>
+<!-- END: BottomNavigation -->
+<!-- BEGIN: Interactive Feedback Toast (Hidden by default) -->
+<div class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 transform -translate-y-2" id="toast">
+<div class="px-4 py-2 rounded-full bg-slate-900/90 text-white dark:bg-white dark:text-slate-900 text-xs font-semibold shadow-xl flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+<span id="toast-message">已解除历史定焦，正在切回实时行情...</span>
+</div>
+</div>
+<!-- END: Interactive Feedback Toast -->
+<!-- BEGIN: Client Interactivity Script -->
+<script data-purpose="theme-toggle">
+    // Light / Dark mode toggle logic
+    const themeBtn = document.getElementById('btn-theme');
+    themeBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+  </script>
+<script data-purpose="chart-interactions">
+    // Handler for 'Return to Live' and Back buttons
+    const liveBtn = document.getElementById('btn-live');
+    const backBtn = document.getElementById('btn-back');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-message');
+
+    function triggerToast(message) {
+      toastMsg.textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    liveBtn.addEventListener('click', () => {
+      triggerToast('已切换至实时流：正在同步最新分时...');
+    });
+
+    backBtn.addEventListener('click', () => {
+      triggerToast('正在返回触价监控历史列表...');
+    });
+
+    const orderBtn = document.getElementById('btn-quick-order');
+    if (orderBtn) {
+      orderBtn.addEventListener('click', () => {
+        triggerToast('已带入 DEMO 10-12 触价参数进入模拟试单');
+      });
+    }
+  </script>
+<!-- END: Client Interactivity Script -->
+</body></html>

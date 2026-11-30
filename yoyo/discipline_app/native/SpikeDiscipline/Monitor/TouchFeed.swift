@@ -12,6 +12,7 @@ import SwiftUI
 final class TouchFeed {
     private(set) var signals: [PaperSignal] = []
     private(set) var week: [String: TouchScore] = [:]
+    private(set) var currentWeek: String?
     private(set) var nowMs: Double = 0
     private(set) var error: String?
     private(set) var loaded = false
@@ -65,6 +66,7 @@ final class TouchFeed {
         do {
             let next: TouchScores = try await API.get("/v1/monitor/touch-scores", connection: connection)
             week = Dictionary(next.scores.map { (Self.key($0.symbol, $0.side), $0) }, uniquingKeysWith: { a, _ in a })
+            currentWeek = next.week
             weekLoadedAt = Date()
         } catch let error as APIError where error.status == 404 {
             weekUnsupported = true   // older service: keep the recent-signal match

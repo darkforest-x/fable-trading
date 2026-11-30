@@ -24,6 +24,7 @@ import math
 import re
 import threading
 import time
+from datetime import date
 from urllib.parse import urlencode
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -65,6 +66,37 @@ class MonitorUnavailable(ValueError):
 
 class MonthTouchNotFound(MonitorUnavailable):
     """The requested monthly touch does not exist in the monitor's ledger."""
+
+
+class TouchEventNotFound(MonitorUnavailable):
+    """The requested weekly or monthly 1.618 touch does not exist in the monitor's ledger."""
+
+
+TOUCH_PROCESSING_STATUSES = frozenset((
+    'recorded', 'pending_score', 'excluded', 'feature_error', 'no_record',
+    'identity_mismatch', 'not_applicable',
+))
+TOUCH_ACCOUNT_STATUSES = frozenset(('funded', 'shadow', 'pending_fill', 'no_record'))
+
+
+def valid_touch_event_id(source, event_id):
+    """Accept only the canonical period|instrument|edge identity used by touch events."""
+    if not isinstance(source, str) or not isinstance(event_id, str) or len(event_id) > 96:
+        return False
+    parts = event_id.split('|')
+    if len(parts) != 3:
+        return False
+    period, symbol, edge = parts
+    if not SYMBOL.fullmatch(symbol) or edge not in ('upper', 'lower'):
+        return False
+    try:
+        if source == 'week':
+            return date.fromisoformat(period).weekday() == 0 and len(period) == 10
+        if source == 'month':
+            return len(period) == 7 and date.fromisoformat(period + '-01').day == 1
+    except ValueError:
+        return False
+    return False
 
 
 def _num(value):
@@ -324,7 +356,11 @@ def project_notifications(fib, alerts):
                 continue
             status = FIB_STATUS.get(row.get('status')) or FIB_SKIP.get(row.get('error')) or 'not_sent'
             at = _ms(row.get('candle_ms') if row.get('source') == 'history' else row.get('observed_ms'))
-            events.append(dict(id=f"fib:{row.get('week')}:{symbol}:{side}:{row.get('generation')}", kind='fib',
+            week = row.get('week')
+            event_id = f"{week}|{symbol}|{side}" if isinstance(week, str) else None
+            events.append(dict(id=f"fib:{week}:{symbol}:{side}:{row.get('generation')}", kind='fib',
+                               source='week', provenance=row.get('source'), event_id=event_id,
+                               period=week, candle_ms=_ms(row.get('candle_ms')),
                                symbol=symbol, side=side, level=_num(row.get('level')), price=_num(row.get('price')),
                                at_ms=at, status=status, pushed=status in ('pushed', 'pushing')))
         for alert in project_alerts(alerts)['alerts']:
@@ -377,7 +413,7 @@ def project_touch_scores(rows):
 
 
 TRENDLINE_EVENT_FIELDS = (
-    'event_id', 'symbol', 'confirmed_ms', 'candle_ms', 'level', 'close', 'a_ms', 'a_price', 'b_ms', 'b_price',
+    'event_id', 'symbol', 'kind', 'timeframe', 'confirmed_ms', 'candle_ms', 'level', 'close', 'high', 'a_ms', 'a_price', 'b_ms', 'b_price',
     'prebreak_low', 'prebreak_low_start_ms', 'prebreak_low_end_ms', 'prebreak_low_bars',
     'validity_schema', 'validity_status', 'validity_checked_ms', 'validity_reason', 'rally_target',
     'invalidated_ms', 'invalidated_low', 'rally_confirmed_ms', 'feed_asof_ms', 'feed_updated_ms',
@@ -391,7 +427,7 @@ TRENDLINE_COVERAGE_FIELDS = (
 
 
 def project_trendline_breaks(raw):
-    """Validate and whitelist the existing 1H-close / 4H-resistance event feed."""
+    """Validate and whitelist the 5m-touch / 1H-break / 4H-resistance event feed."""
     states = frozenset(('warming', 'scanning', 'ready', 'partial', 'degraded', 'stopped'))
     if (not isinstance(raw, dict) or not isinstance(raw.get('items'), list)
             or raw.get('state') not in states or not isinstance(raw.get('coverage'), dict)
@@ -403,18 +439,36 @@ def project_trendline_breaks(raw):
             raise MonitorUnavailable('趋势线突破记录格式无效')
         symbol = _symbol(row.get('symbol'))
         event_id = row.get('event_id')
+        kind = row.get('kind', 'break')
+        timeframe = row.get('timeframe')
+        high_val = _num(row.get('high')) if 'high' in row and row.get('high') is not None else None
         stamps = {key: _ms(row.get(key)) for key in ('confirmed_ms', 'candle_ms', 'a_ms', 'b_ms')}
         prices = {key: _num(row.get(key)) for key in ('level', 'close', 'a_price', 'b_price')}
+        ref_price = high_val if kind == 'touch' and high_val is not None else prices['close']
+        is_5m = kind == 'touch' and (
+            timeframe == '5m'
+            or (timeframe is None and stamps['confirmed_ms'] is not None
+                and stamps['candle_ms'] is not None
+                and stamps['confirmed_ms'] - stamps['candle_ms'] == 5 * 60_000)
+        )
+        step_ms = 5 * 60_000 if is_5m else 60 * 60_000
         if (not symbol or not isinstance(event_id, str) or not re.fullmatch(r'[0-9a-f]{24}', event_id)
+                or kind not in ('touch', 'break')
+                or (timeframe is not None and timeframe not in ('5m', '1H'))
+                or (timeframe == '5m' and kind != 'touch')
+                or ('high' in row and row.get('high') is not None and (high_val is None or high_val <= 0))
                 or any(value is None for value in stamps.values())
                 or any(value is None or value <= 0 for value in prices.values())
                 or not (stamps['a_ms'] < stamps['b_ms'] < stamps['candle_ms']
-                        and stamps['confirmed_ms'] == stamps['candle_ms'] + 60 * 60_000
-                        and prices['a_price'] > prices['b_price'] and prices['close'] > prices['level'])
+                        and stamps['confirmed_ms'] == stamps['candle_ms'] + step_ms
+                        and prices['a_price'] > prices['b_price']
+                        and (ref_price >= prices['level'] if kind == 'touch' else prices['close'] > prices['level']))
                 or row.get('validity_schema') != 2 or row.get('validity_status') != 'valid'):
             raise MonitorUnavailable('趋势线突破记录格式无效')
         item = {key: row[key] for key in TRENDLINE_EVENT_FIELDS if key in row}
         item.update(symbol=symbol, **stamps, **prices)
+        if high_val is not None:
+            item['high'] = high_val
         items.append(item)
     coverage = {key: raw['coverage'][key] for key in TRENDLINE_COVERAGE_FIELDS if key in raw['coverage']}
     progress_raw = raw['progress']
@@ -437,6 +491,28 @@ def project_trendline_breaks(raw):
         'last_complete_asof_ms': _ms(raw.get('last_complete_asof_ms')),
         'lookback_days': _ms(raw.get('lookback_days')),
     }
+
+
+def project_trendline_channels(raw):
+    """Validate and whitelist the trendline notification channel switches."""
+    if not isinstance(raw, dict):
+        raise MonitorUnavailable('趋势线通知状态格式无效')
+    out = {}
+    for channel in ('telegram', 'bark'):
+        entry = raw.get(channel)
+        if (not isinstance(entry, dict)
+                or not isinstance(entry.get('enabled'), bool)
+                or not isinstance(entry.get('configured'), bool)):
+            raise MonitorUnavailable('趋势线通知状态格式无效')
+        sent = _nonnegative_int(entry.get('sent', 0))
+        if sent is None:
+            raise MonitorUnavailable('趋势线通知状态格式无效')
+        out[channel] = {
+            'enabled': entry['enabled'],
+            'configured': entry['configured'],
+            'sent': sent,
+        }
+    return out
 
 
 def project_trendline_line(raw, symbol):
@@ -484,8 +560,12 @@ def _http(path, body=None):
             return json.load(response)
     # The monitor guards its switch with a same-origin check meant for browsers on the public
     # tunnel; this authenticated loopback service is a trusted same-host client.
-    action = ('update-month-first-week-1618-bark'
-              if path == '/api/month-first-week-1618/bark' else 'update-monday-fib-bark')
+    actions = {
+        '/api/month-first-week-1618/bark': 'update-month-first-week-1618-bark',
+        '/api/trendline-breaks/channels/bark': 'update-trendline-breaks-bark',
+        '/api/trendline-breaks/channels/telegram': 'update-trendline-breaks-telegram',
+    }
+    action = actions.get(path, 'update-monday-fib-bark')
     request = Request(SOURCE + path, data=json.dumps(body).encode(), method='PUT', headers={
         'Content-Type': 'application/json', 'Origin': SOURCE, 'Sec-Fetch-Site': 'same-origin',
         'X-Spike-Action': action})
@@ -580,6 +660,118 @@ class MonitorFeed:
             return raw
 
         return self._read(path, None, load=load, ttl=2)
+
+    @staticmethod
+    def _touch_event_snapshot(raw, source, event_id):
+        """Project one exact event and its processing status; never expose unrelated ledger fields."""
+        if (not isinstance(raw, dict) or raw.get('source') != source or raw.get('event_id') != event_id
+                or not isinstance(raw.get('event'), dict) or not isinstance(raw.get('processing'), dict)):
+            raise MonitorUnavailable('触价事件数据格式无效')
+
+        period, expected_symbol, expected_edge = event_id.split('|')
+        event = raw['event']
+        symbol, side = event.get('symbol'), event.get('side')
+        if (not isinstance(symbol, str) or not SYMBOL.fullmatch(symbol) or symbol != expected_symbol
+                or side != expected_edge or side not in ('upper', 'lower')):
+            raise MonitorUnavailable('触价事件身份与请求不匹配')
+
+        level = _num(event.get('level'))
+        candle_ms = _ms(event.get('candle_ms'))
+        observed_ms = _ms(event.get('observed_ms'))
+        if level is None or candle_ms is None:
+            raise MonitorUnavailable('触价事件缺少价格或时间')
+
+        reclaims = event.get('reclaims')
+        if not isinstance(reclaims, dict):
+            raise MonitorUnavailable('触价回收状态数据格式无效')
+        projected_reclaims = {}
+        for timeframe in ('1H', '4H', '12H'):
+            row = reclaims.get(timeframe)
+            if row is None:
+                continue
+            if not isinstance(row, dict):
+                raise MonitorUnavailable('触价回收状态数据格式无效')
+            status = row.get('status')
+            if status is not None and (not isinstance(status, str) or len(status) > 32):
+                raise MonitorUnavailable('触价回收状态数据格式无效')
+            close = _num(row.get('close'))
+            close_ms = _ms(row.get('close_ms'))
+            projected_reclaims[timeframe] = dict(status=status, close=close, close_ms=close_ms)
+
+        event_source = event.get('source')
+        if event_source is not None and (not isinstance(event_source, str) or len(event_source) > 24):
+            raise MonitorUnavailable('触价来源数据格式无效')
+        projected_event = dict(
+            event_id=event_id,
+            period=period,
+            symbol=symbol,
+            side=side,
+            level=level,
+            candle_ms=candle_ms,
+            observed_ms=observed_ms,
+            source=event_source,
+            reclaims=projected_reclaims,
+        )
+        for key in ('price', 'candle_extreme'):
+            value = _num(event.get(key))
+            if value is not None:
+                projected_event[key] = value
+
+        processing = raw['processing']
+        status = processing.get('status')
+        if not isinstance(status, str) or status not in TOUCH_PROCESSING_STATUSES:
+            raise MonitorUnavailable('触价策略处理状态无效')
+        score_basis = processing.get('score_basis')
+        if score_basis is not None and (not isinstance(score_basis, str)
+                                        or score_basis not in ('touch_close', 'pre_touch')):
+            raise MonitorUnavailable('触价评分口径无效')
+        account_rows = processing.get('accounts', [])
+        if not isinstance(account_rows, list):
+            raise MonitorUnavailable('触价账户处理状态无效')
+        accounts = []
+        for row in account_rows:
+            if not isinstance(row, dict):
+                continue
+            track, account_status = row.get('track'), row.get('status')
+            if (not isinstance(track, str) or not TRACK_KEY.fullmatch(track)
+                    or not isinstance(account_status, str) or account_status not in TOUCH_ACCOUNT_STATUSES):
+                continue
+            note, position_id = row.get('note'), row.get('position_id')
+            if note is not None and not isinstance(note, str):
+                note = None
+            if type(position_id) is not int or position_id <= 0:
+                position_id = None
+            stage = row.get('stage')
+            if stage not in ('closed', 'pending_confirm', 'breakeven', 'pending_fill'):
+                stage = None
+            accounts.append(dict(track=track, status=account_status,
+                                 note=note.strip()[:160] if note else None, position_id=position_id, stage=stage))
+
+        return dict(source=source, event_id=event_id, event=projected_event, processing=dict(
+            status=status,
+            score=_num(processing.get('score')),
+            score_basis=score_basis,
+            pre_touch_score=_num(processing.get('pre_touch_score')),
+            accounts=accounts,
+        ))
+
+    def touch_event(self, source, event_id):
+        """Return one selected weekly/monthly touch, never a scan or account-wide snapshot."""
+        if not valid_touch_event_id(source, event_id):
+            raise MonitorUnavailable('触价事件参数无效')
+        path = '/api/touch-event?' + urlencode(dict(source=source, event_id=event_id))
+
+        def load():
+            try:
+                raw = self._fetch(path)
+            except HTTPError as error:
+                if error.code == 404:
+                    raise TouchEventNotFound('未找到这条触价事件') from None
+                raise MonitorUnavailable('触价事件暂不可用，请稍后重试') from None
+            return self._touch_event_snapshot(raw, source, event_id)
+
+        # Scores/strategy reconciliation may advance while this detail is open.
+        return self._read(path, None, load=load, ttl=1)
 
     def month_first_week_1618_events(self, after_id=0, limit=500):
         """Read the monitor's durable source cursor for APNs; this is not the UI snapshot."""
@@ -884,3 +1076,25 @@ class MonitorFeed:
         with self._lock:
             self._cache.pop('month-first-week-1618', None)
         return self.month_first_week_1618()
+
+    def trendline_channels(self):
+        return self._read('/api/trendline-breaks/channels', project_trendline_channels, ttl=5)
+
+    def set_trendline_channel(self, channel, enabled):
+        """Proxy the trendline notification switch; the monitor owns delivery and persistence."""
+        if channel not in ('bark', 'telegram'):
+            raise MonitorUnavailable('未知趋势线通知渠道')
+        try:
+            self._fetch(f'/api/trendline-breaks/channels/{channel}', dict(enabled=bool(enabled)))
+        except HTTPError as error:
+            detail = f'监控拒绝了趋势线 {channel} 开关'
+            try:
+                detail = str(json.load(error).get('detail') or detail)[:80]
+            except (ValueError, AttributeError, OSError):
+                pass
+            raise MonitorUnavailable(detail) from None
+        except (OSError, ValueError) as error:
+            raise MonitorUnavailable('趋势线通知开关暂未生效，请稍后重试') from error
+        with self._lock:
+            self._cache.pop('/api/trendline-breaks/channels', None)
+        return self.trendline_channels()

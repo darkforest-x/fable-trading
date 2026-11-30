@@ -76,7 +76,7 @@ struct RootView: View {
     @AppStorage("trade.period") private var tradePeriod: CandlePeriod = .m5
     @AppStorage("fib.strip.signalSource") private var fibStripSourceKey = FibCoinStripSource.monday.rawValue
     private var chartTab: Bool { tab == .fib || tab == .trade }
-    private var landscapeChart: Bool { landscape && chartTab }
+    private var landscapeChart: Bool { landscape && chartTab && (tab != .fib || fibNavigation.scoredTouch == nil) }
 
     @State private var scrolled: AppTab? = .fib
     /// Page a tab tap is scrolling to: the pages it passes must not overwrite the selection, and
@@ -188,9 +188,13 @@ struct RootView: View {
         }
         .onChange(of: tab) { before, now in
             if before == .fib && now != .fib { fibNavigation.showLiveChart() }
-            Haptics.select(); Orientation.allowLandscape(now == .fib || now == .trade)
+            Haptics.select(); Orientation.allowLandscape((now == .fib || now == .trade) && fibNavigation.touchEvent == nil)
         }
-        .onAppear { Orientation.allowLandscape(chartTab) }
+        .onChange(of: fibNavigation.touchEvent?.id) { _, routeId in
+            Orientation.allowLandscape(chartTab && routeId == nil)
+            if routeId != nil && landscape { Orientation.rotate(landscape: false) }
+        }
+        .onAppear { Orientation.allowLandscape(chartTab && fibNavigation.touchEvent == nil) }
         // Widget taps (spike://fib, spike://trade) open their page.
         .onOpenURL { url in
             guard url.scheme == "spike", let page = AppTab(rawValue: url.host() ?? "") else { return }
@@ -205,6 +209,11 @@ struct RootView: View {
                 fib.period = .h1
                 openMonthlyTouch(eventId: parent, symbol: request.symbol, month: request.month,
                                  side: request.side.flatMap(Edge.init(rawValue:)), occurredMs: request.candleMs)
+                return
+            }
+            if let source = request.source.flatMap(TouchEventSource.init(rawValue:)),
+               let eventId = request.eventId, let symbol = request.symbol {
+                openTouchEvent(source: source, eventId: eventId, symbol: symbol)
                 return
             }
             if request.kind == "month_first_week_touch" {
@@ -228,6 +237,9 @@ struct RootView: View {
             runMonthlyTouch: { event in
                 openMonthlyTouch(eventId: event.eventId, symbol: event.symbol, month: event.month,
                              side: event.side, occurredMs: event.occurredMs)
+            },
+            runTouchEvent: { source, eventId, symbol in
+                openTouchEvent(source: source, eventId: eventId, symbol: symbol)
             }
         ))
         .accessibilityHidden(showNotifications)
@@ -269,14 +281,22 @@ struct RootView: View {
         switch page {
         case .monitor: MonitorView(showNotifications: $showNotifications, active: tab == .monitor && scenePhase == .active)
         case .trade: TradeView(active: tab == .trade && scenePhase == .active && !landscape, showingChart: $tradeShowsChart, onDestination: route)
-        case .fib: FibView(active: tab == .fib && scenePhase == .active && !landscape, onQuick: { entry, period in
-            guard account.pendingEntry == nil else { return }
-            ticket.openQuick(entry, period: period, state: account.state)
-        }, onTrendlineBack: {
-            UserDefaults.standard.set(MonitorSegment.touches.rawValue, forKey: "monitor.segment")
-            UserDefaults.standard.set("trendline", forKey: "touch.source")
-            withAnimation(.snappy) { tab = .monitor }
-        })
+        case .fib:
+            if let touch = fibNavigation.scoredTouch {
+                ScoredTouchChart(touch: touch, active: tab == .fib && scenePhase == .active, onBack: {
+                    withAnimation(.snappy) { tab = .monitor }
+                }, onLive: {
+                    fib.focus(touch.symbol)
+                    fibNavigation.showLiveChart()
+                })
+                .id(touch.id)
+                .padding(.bottom, landscape ? 0 : 62)
+            } else {
+                FibView(active: tab == .fib && scenePhase == .active && !landscape, onQuick: { entry, period in
+                    guard account.pendingEntry == nil else { return }
+                    ticket.openQuick(entry, period: period, state: account.state)
+                }, onEventBack: returnToEventList)
+            }
         case .positions: PositionsView(onOpenSymbol: { symbol in
             guard !ticket.reviewing, account.pendingEntry == nil else { return }
             tradeShowsChart = true
@@ -313,6 +333,10 @@ struct RootView: View {
                              side: event.side, occurredMs: event.touchCandleMs)
             return
         }
+        if let source = event.touchSource, let eventId = event.eventId, let symbol = event.symbol {
+            openTouchEvent(source: source, eventId: eventId, symbol: symbol)
+            return
+        }
         if event.kind == "month_first_week_touch" {
             openMonthlyTouch(eventId: event.eventId, symbol: event.symbol, month: event.month,
                              side: event.side, occurredMs: event.occurredMs ?? event.candleMs ?? event.atMs)
@@ -324,6 +348,21 @@ struct RootView: View {
             fib.symbol = symbol
         }
         withAnimation(.snappy) { tab = event.kind == "alarm" ? .monitor : .fib }
+    }
+
+    private func openTouchEvent(source: TouchEventSource, eventId: String, symbol: String) {
+        guard TouchEventRoute(id: 0, source: source, eventId: eventId) != nil else { return }
+        fib.focus(symbol)
+        fibNavigation.openTouchEvent(source: source, eventId: eventId)
+        withAnimation(.snappy) { tab = .fib }
+    }
+
+    private func returnToEventList() {
+        if let source = fibNavigation.touchEvent?.source {
+            UserDefaults.standard.set(MonitorSegment.touches.rawValue, forKey: "monitor.segment")
+            UserDefaults.standard.set(source == .week ? "monday" : "month", forKey: "touch.source")
+        }
+        withAnimation(.snappy) { tab = .monitor }
     }
 
     private func openMonthlyTouch(eventId: String?, symbol: String?, month: String?, side: Edge?, occurredMs: Double?) {

@@ -18,10 +18,10 @@ final class PushRegistry: NSObject, UNUserNotificationCenterDelegate {
     private(set) var serverOutdated = false
     private(set) var error: String?
     /// A tapped notification asks the root view to open this page / coin.
-    var openRequest: (kind: String, symbol: String?, eventId: String?, month: String?, side: String?, occurredMs: Double?, candleMs: Double?)?
+    var openRequest: (kind: String, source: String?, symbol: String?, eventId: String?, month: String?, side: String?, occurredMs: Double?, candleMs: Double?)?
     var openRequestKey: String? {
         guard let request = openRequest else { return nil }
-        return [request.kind, request.eventId ?? "", request.month ?? "", request.symbol ?? "", request.side ?? "",
+        return [request.kind, request.source ?? "", request.eventId ?? "", request.month ?? "", request.symbol ?? "", request.side ?? "",
                 request.occurredMs.map { String($0) } ?? "", request.candleMs.map { String($0) } ?? ""].joined(separator: "|")
     }
 
@@ -134,13 +134,14 @@ final class PushRegistry: NSObject, UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
         let kind = info["kind"] as? String ?? info["type"] as? String ?? "fib"
+        let source = info["source"] as? String
         let symbol = info["symbol"] as? String
         let eventId = info[kind == NotificationEvent.monthReclaimKind ? "touch_event_id" : "event_id"] as? String
         let month = info["month"] as? String
         let side = info["side"] as? String
         let occurredMs = (info["occurred_ms"] as? NSNumber)?.doubleValue
         let candleMs = (info[kind == NotificationEvent.monthReclaimKind ? "touch_candle_ms" : "candle_ms"] as? NSNumber)?.doubleValue
-        await MainActor.run { openRequest = (kind, symbol, eventId, month, side, occurredMs, candleMs) }
+        await MainActor.run { openRequest = (kind, source, symbol, eventId, month, side, occurredMs, candleMs) }
     }
 }
 

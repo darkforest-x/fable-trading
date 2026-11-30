@@ -4,11 +4,10 @@ Source: OKX v5 public instruments and tickers. Only active linear, USDT-settled
 SWAP instruments with base-denominated contract values enter the sizing engine.
 Metadata refreshes every ten minutes; no fixed coin allowlist is maintained.
 """
-import json
 import threading
 import time
 import urllib.parse
-import urllib.request
+import httpx
 from .policy import dec, positive, Rejected
 
 
@@ -64,17 +63,31 @@ def parse_instruments(rows):
 
 
 class PublicMarket:
-    def __init__(self, book):
+    def __init__(self, book, client=None):
         self.book = book
         self.stop_event = threading.Event()
         self.thread = None
         self.instruments = {}
         self.metadata_at = 0
+        self._client = client
+        self._owns_client = client is None
+
+    def _http(self):
+        if self._client is None:
+            # Reuse TLS + HTTP/2/keep-alive and automatic gzip across the 2s ticker loop.
+            self._client = httpx.Client(
+                base_url='https://www.okx.com/api/v5/',
+                timeout=10,
+                follow_redirects=False,
+                headers={'User-Agent': 'SpikeDiscipline/0.6'},
+                limits=httpx.Limits(max_connections=4, max_keepalive_connections=2, keepalive_expiry=60),
+            )
+        return self._client
 
     def get(self, endpoint, params):
-        request = urllib.request.Request('https://www.okx.com/api/v5/' + endpoint + '?' + urllib.parse.urlencode(params), headers={'User-Agent': 'SpikeDiscipline/0.6'})
-        with urllib.request.urlopen(request, timeout=10) as response:
-            data = json.load(response)
+        response = self._http().get(endpoint.lstrip('/'), params=params)
+        response.raise_for_status()
+        data = response.json()
         if data.get('code') != '0':
             raise ValueError('OKX 公共行情返回错误')
         return data['data']
@@ -113,3 +126,6 @@ class PublicMarket:
         self.stop_event.set()
         if self.thread:
             self.thread.join(timeout=12)
+        if self._owns_client and self._client is not None and (self.thread is None or not self.thread.is_alive()):
+            self._client.close()
+            self._client = None

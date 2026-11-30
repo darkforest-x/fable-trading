@@ -58,7 +58,7 @@ final class AccountStore {
         guard connection != self.connection else { return }
         self.connection = connection
         statisticsSince = nil
-        state = nil; online = false; pendingEntry = nil; entryProgress = nil; closeAttempt = nil; closeStatus = "checking"
+        state = nil; online = false; lastError = nil; pendingEntry = nil; entryProgress = nil; closeAttempt = nil; closeStatus = "checking"
         guard let connection else { scope = ""; cached = nil; return }
         let digest = SHA256.hash(data: Data((AppConfig.serviceURL.absoluteString + "\n" + connection.token).utf8))
         scope = digest.prefix(16).map { String(format: "%02x", $0) }.joined() + ":\(connection.mode):\(connection.accountId)"
@@ -96,9 +96,10 @@ final class AccountStore {
         guard let connection else { return }
         do {
             let next: AccountState = try await API.get("/v1/state", connection: connection)
-            guard connection == self.connection else { return }
-            guard next.mode == connection.mode, (next.accountId ?? "primary") == connection.accountId else {
-                throw APIError(status: 0, message: "账户或服务模式已变化，请重新连接")
+            guard !Task.isCancelled, connection == self.connection else { return }
+            try Self.checkServiceMode(next.mode, expected: connection.mode)
+            guard (next.accountId ?? "primary") == connection.accountId else {
+                throw APIError(status: 0, message: "服务返回了其他账户的快照")
             }
             state = next; receivedAt = Date(); online = true; lastError = nil
             if Date().timeIntervalSince(cachedAt) > 30 { cachedAt = Date(); LaunchCache.write(next, "state", scope: scope) }
@@ -106,6 +107,7 @@ final class AccountStore {
             PositionActivities.sync(next)
         } catch is CancellationError {
         } catch {
+            guard !Task.isCancelled, connection == self.connection else { return }
             online = false; lastError = error.localizedDescription; session?.handle(error)
         }
     }
@@ -322,6 +324,14 @@ final class AccountStore {
 
     private var statisticsStartKey: String { "spike-statistics-start:" + scope }
 
+    private static func checkServiceMode(_ actual: String, expected: String) throws {
+        guard actual != expected else { return }
+        if expected == "okx_live", actual == "paper" {
+            throw APIError(status: 503, message: "实盘账户暂不可用，服务当前返回模拟盘数据")
+        }
+        throw APIError(status: 503, message: "服务模式与当前账户不匹配")
+    }
+
     func statistics(days: Int) async throws -> Statistics {
         guard let connection else { throw APIError(status: 0, message: "尚未连接") }
         return try await fetchStatistics(days: days, since: statisticsSince, connection: connection)
@@ -331,8 +341,11 @@ final class AccountStore {
         var query = [URLQueryItem(name: "days", value: String(days))]
         if let since { query.append(.init(name: "since", value: String(since))) }
         let stats: Statistics = try await API.get("/v1/statistics", query: query, connection: connection)
-        guard self.connection == connection, stats.mode == connection.mode, stats.accountId == connection.accountId,
-              stats.periodDays == days else { throw APIError(status: 0, message: "统计账户或区间已变更") }
+        try Task.checkCancellation()
+        guard self.connection == connection else { throw CancellationError() }
+        try Self.checkServiceMode(stats.mode, expected: connection.mode)
+        guard stats.accountId == connection.accountId else { throw APIError(status: 0, message: "服务返回了其他账户的统计") }
+        guard stats.periodDays == days else { throw APIError(status: 0, message: "服务返回的统计区间与所选区间不一致") }
         guard stats.appliedSince == since else { throw APIError(status: 0, message: "服务端尚未应用统计起点，请稍后重试") }
         return stats
     }

@@ -218,7 +218,7 @@ struct NotificationEvent: Codable, Identifiable, Hashable {
     let active: Bool?
     let test: Bool?
     let acknowledged: Bool?
-    // Additive monthly 1.618 contract. APNs status is separate from TG/Bark receipts.
+    // Additive event route fields. The legacy month `source` stays live/history; `event_scope` is week/month.
     var type: String? = nil
     var eventId: String? = nil
     var month: String? = nil
@@ -228,10 +228,24 @@ struct NotificationEvent: Codable, Identifiable, Hashable {
     var expiresMs: Double? = nil
     var freshUntilMs: Double? = nil
     var source: String? = nil
+    var provenance: String? = nil
+    var eventScope: String? = nil
     var touchConfirmed: Bool? = nil
     var candleConfirmed: Bool? = nil
     var apnsStatus: String? = nil
 
+    var touchSource: TouchEventSource? {
+        if let eventScope, let value = TouchEventSource(rawValue: eventScope) { return value }
+        if let source, let value = TouchEventSource(rawValue: source) { return value }
+        // Older notification snapshots used source for live/history and only carried the month kind.
+        if kind == "month_first_week_touch" { return .month }
+        if kind == "fib" { return .week }
+        return nil
+    }
+    var eventProvenance: String? {
+        if let provenance { return provenance }
+        return source == "live" || source == "history" ? source : nil
+    }
     static let monthReclaimKind = "month_first_week_1h_reclaim"
     var touchEventId: String? = nil
     var touchCandleMs: Double? = nil
@@ -246,12 +260,12 @@ struct NotificationEvent: Codable, Identifiable, Hashable {
     var isMonthReclaim: Bool { kind == Self.monthReclaimKind }
     var isMonthlyNotice: Bool { isMonthReclaim || kind == "month_first_week_touch" }
     var isLiveReclaim: Bool {
-        guard isMonthReclaim, (source == "live"), let at = closeMs, at.isFinite,
+        guard isMonthReclaim, (eventProvenance == "live"), let at = closeMs, at.isFinite,
               at == atMs, let close = close, close.isFinite, close > 0,
               let level, level.isFinite, level > 0, let touchEventId, !touchEventId.isEmpty else { return false }
         return side == .upper ? close < level : close > level
     }
-    var isLiveMonthTouch: Bool { kind == "month_first_week_touch" && source == "live" && touchConfirmed == true }
+    var isLiveMonthTouch: Bool { kind == "month_first_week_touch" && eventProvenance == "live" && touchConfirmed == true }
 }
 
 struct NotificationSnapshot: Codable {

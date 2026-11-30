@@ -6,10 +6,13 @@ import SwiftUI
 struct TrendlineBreakEvent: Decodable, Equatable, Hashable, Identifiable {
     let eventId: String
     let symbol: String
+    let kind: String?
+    let timeframe: String?
     let confirmedMs: Double
     let candleMs: Double
     let level: Double
     let close: Double
+    let high: Double?
     let aMs: Double
     let aPrice: Double
     let bMs: Double
@@ -18,11 +21,24 @@ struct TrendlineBreakEvent: Decodable, Equatable, Hashable, Identifiable {
     let validityStatus: String
 
     var id: String { eventId }
-    var risePct: Double { (close / level - 1) * 100 }
+    var isTouch: Bool { kind == "touch" }
+    var is5mTouch: Bool {
+        isTouch && (timeframe == "5m" || (timeframe == nil && confirmedMs == candleMs + 300_000))
+    }
+    var eventStepMs: Double { is5mTouch ? 300_000 : 3_600_000 }
+    var refPrice: Double {
+        if isTouch, let high, high.isFinite, high > 0 { return high }
+        return close
+    }
+    var risePct: Double { (refPrice / level - 1) * 100 }
     var isValidUpbreak: Bool {
-        [confirmedMs, candleMs, level, close, aMs, aPrice, bMs, bPrice].allSatisfy(\.isFinite)
-            && level > 0 && close > level && aPrice > bPrice && aMs < bMs && bMs < candleMs
-            && confirmedMs == candleMs + 3_600_000 && validitySchema == 2 && validityStatus == "valid"
+        let tfValid = timeframe == nil || timeframe == "5m" || timeframe == "1H"
+        let tfMatchesKind = timeframe != "5m" || isTouch
+        return [confirmedMs, candleMs, level, close, refPrice, aMs, aPrice, bMs, bPrice].allSatisfy(\.isFinite)
+            && tfValid && tfMatchesKind
+            && level > 0 && (isTouch ? refPrice >= level : close > level)
+            && aPrice > bPrice && aMs < bMs && bMs < candleMs
+            && confirmedMs == candleMs + eventStepMs && validitySchema == 2 && validityStatus == "valid"
     }
 
     func chartLine(endingAt endMs: Double, startingAt startMs: Double? = nil) -> ChartLine? {

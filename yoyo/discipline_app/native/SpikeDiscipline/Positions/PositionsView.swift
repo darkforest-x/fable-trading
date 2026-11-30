@@ -529,6 +529,10 @@ struct CompletedRow: View {
                     LabeledContent(position.totalFee != nil ? "累计交易手续费" : "开仓手续费", value: Fmt.coinQuantity(position.totalFee ?? position.entryFee) + " USDT")
                     LabeledContent("平仓原因", value: position.emergencyCloseSubmitted == true
                                    ? "App 已提交应急市价平仓" : Fmt.closeReason(position.closeReason))
+                    if let link = position.journalUrl, let url = URL(string: link),
+                       url.scheme == "https", url.host == "blog.spikeok.com" {
+                        Link("本笔实盘复盘 ↗", destination: url)
+                    }
                 }
                 .font(.caption.monospacedDigit())
                 .transition(.opacity.combined(with: .move(edge: .top)))
