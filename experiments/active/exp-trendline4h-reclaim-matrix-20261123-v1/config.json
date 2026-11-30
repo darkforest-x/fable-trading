@@ -1,0 +1,29 @@
+{
+  "experiment_id": "exp-trendline4h-reclaim-matrix-20261123-v1",
+  "owner_directive_2026_11_23": "都去跑吧 你能跑几种情况 就去跑几种情况（含 2018-2026 完整 9 年 BTC/ETH 全历史及 52 核心山寨 2020-2026 7 年全历史）",
+  "question": "Across the full 9-year history (2018-01 to 2026-11 for ETH and BTC; 2020-01 to 2026-11 for 52 core alts), which causal V1.9 4H trendline scenarios (S1: 4H break then 4H reclaim below line short; S2: 1H/4H pierce then 4H breakdown below line & prior low short; S3: 4H touch then 4H break below touch-bar low short; S4: BTC+ETH dual-leader sync short; L1: 4H confirmed break long all vs bull+tight; L2: 1H first break long under BTC 4H bull) achieve positive net expectancy after OKX Lv1 fees (maker 2bp, taker 5bp) and beat 1:2 matched random controls in NautilusTrader 1.231.0?",
+  "registered_before_results": "2026-11-23",
+  "data": {
+    "okx_spot_2018_2019": "OKX /api/v5/market/history-candles BTC-USDT and ETH-USDT 1H & 4H (2018-01-11 to 2019-12-31)",
+    "archive_2020_2023": "data/crypto/market/kline_preholdout_binance_um15m/downloads + data/crypto/market/kline_deep",
+    "okx_swap_2024_2026": "data/crypto/market/okx_swap_4h_20261109 + data/crypto/market/okx_swap_1h_windows_20261109 + experiments/active/exp-trendline4h-v19-touch-short-20261117-v1/cache_1h"
+  },
+  "costs": {
+    "taker_fee": 0.0005,
+    "maker_fee": 0.0002,
+    "source": "OKX Lv1 read 2026-10-23",
+    "slippage": "none",
+    "funding": "not modelled"
+  },
+  "engine": {
+    "framework": "NautilusTrader 1.231.0 via yoyo/layers/l3_backtest/nautilus_independent.run_native",
+    "execution_minutes": 60,
+    "static_arms": ["tp_2r", "tp_3r", "tp_5r"],
+    "dynamic_arms": ["struct_exit"]
+  },
+  "control": {
+    "draws_per_signal": 2,
+    "radius_1h_bars": 720,
+    "seed": 20261123
+  }
+}

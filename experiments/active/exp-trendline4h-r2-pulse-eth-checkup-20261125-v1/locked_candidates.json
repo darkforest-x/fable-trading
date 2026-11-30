@@ -1,0 +1,34 @@
+{
+  "locked_from": "step1_is_anatomy_and_vbt.py (STRICTLY IS-ONLY, < 2025-07-01 UTC)",
+  "post_hoc_refinement": true,
+  "candidates": [
+    {
+      "arm_id": "V0_base_144h_sl20",
+      "label_zh": "原版基线（无门控，拿6天，20%止损）",
+      "hold_h": 144,
+      "sl_pct": 0.2,
+      "gate": "G0_none"
+    },
+    {
+      "arm_id": "V1_hold48h_sl20",
+      "label_zh": "单变量A：短空2天（无门控，拿48h，20%止损）",
+      "hold_h": 48,
+      "sl_pct": 0.2,
+      "gate": "G0_none"
+    },
+    {
+      "arm_id": "V2_gate_btc30d_le15",
+      "label_zh": "单变量C1：避开BTC月涨>15%狂牛（拿6天，20%止损）",
+      "hold_h": 144,
+      "sl_pct": 0.2,
+      "gate": "G2_btc30d_le_15pct"
+    },
+    {
+      "arm_id": "V3_gate_eth_weak_vs_btc",
+      "label_zh": "单变量C2：仅在ETH30天跑输BTC时空（拿6天，20%止损）",
+      "hold_h": 144,
+      "sl_pct": 0.2,
+      "gate": "G4_eth_weak_vs_btc"
+    }
+  ]
+}

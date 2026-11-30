@@ -1,0 +1,55 @@
+{
+  "experiment_id": "exp-ma6-retest-rejection-20261117-v1",
+  "owner_approval": "2026-11-18 owner confirmed 5m+15m both-sides research with 2R/3R/5R maker targets and 1R-breakeven + EMA20 trailing exit via NautilusTrader under OKX Lv1 fees",
+  "question": "Does a causal six-MA (SMA/EMA 20/60/120) compression breakout followed by a first pullback hold / bounce rejection (retest_reject) earn positive net expectancy under real OKX Lv1 fees and beat matched random entries on 5m and 15m across both directions?",
+  "data": {
+    "base_5m_series": "data/research/spike_v128_entry_clock_long_20260923/series",
+    "tail_5m_series": "data/crypto/market/binance_um5m_20260923_20261031/series",
+    "warmup_start": "2022-11-01T00:00:00Z",
+    "start": "2023-01-01T00:00:00Z",
+    "select_before": "2025-01-01T00:00:00Z",
+    "end": "2026-11-01T00:00:00Z",
+    "monthly_top_n": 100,
+    "leaders": ["BTCUSDT", "ETHUSDT"]
+  },
+  "timeframes": [5, 15],
+  "rule": {
+    "ma_periods": [20, 60, 120],
+    "dense_len": 12,
+    "knot_mid": {"max_width_atr": 1.2, "min_flips": 4},
+    "knot_tight": {"max_width_atr": 0.7, "min_flips": 10},
+    "retest_window_bars": [1, 8],
+    "touch_atr_tol": 0.15,
+    "stop_atr_buffer": 0.2,
+    "min_risk_frac": 0.0015,
+    "max_risk_frac": 0.06,
+    "cooldown_bars": 12,
+    "active_lookback": 288,
+    "active_qv_ratio": 1.5
+  },
+  "arms": ["arm_mid", "arm_tight", "arm_active", "arm_htf"],
+  "exits": {
+    "fixed_targets_r": [2.0, 3.0, 5.0],
+    "trail_arm": "be1_ema20_trail",
+    "breakeven_r": 1.0,
+    "max_hold_bars": 192
+  },
+  "costs": {
+    "maker_fee": 0.0002,
+    "taker_fee": 0.0005,
+    "source": "OKX Lv1 read 2026-10-23",
+    "slippage": 0.0,
+    "funding": 0.0
+  },
+  "controls": {
+    "per_signal": 2,
+    "vol_band": [0.5, 2.0],
+    "seed": 2026111701
+  },
+  "stats": {
+    "flips": 10000,
+    "seed": 2026111702
+  },
+  "training_eligible": false,
+  "production_eligible": false
+}

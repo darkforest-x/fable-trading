@@ -1,0 +1,122 @@
+{
+  "locked_at_split": "IS (2020-03-01 .. 2025-06-30)",
+  "oos_blind_window": "OOS (2025-07-01 .. 2026-10-27)",
+  "stophunt_candidates": [
+    {
+      "strategy_id": "P3_SH_SHORT_TP2R_MAJORS",
+      "universe": "MAJORS",
+      "side": -1,
+      "day_filter": "nyse_open_all",
+      "min_ae_range_pct": 0.8,
+      "stop_buffer_frac": 0.002,
+      "min_stop_frac": 0.004,
+      "max_stop_frac": 0.05,
+      "target_mode": "fixed_2r",
+      "target_r": 2.0,
+      "max_exit_et": "16:00",
+      "rationale": "Pre-registered Stop-Hunt fade short on BTC/ETH/SOL: 09:30-10:00 ET single-side sweep above Asia-Europe high, causal 5m close reclaim inside 10:00-10:15 ET, stop above known sweep high + 20bp, 2R maker TP or 16:00 ET close."
+    },
+    {
+      "strategy_id": "P3_SH_LONG_TP2R_MAJORS",
+      "universe": "MAJORS",
+      "side": 1,
+      "day_filter": "nyse_open_all",
+      "min_ae_range_pct": 0.8,
+      "stop_buffer_frac": 0.002,
+      "min_stop_frac": 0.004,
+      "max_stop_frac": 0.05,
+      "target_mode": "fixed_2r",
+      "target_r": 2.0,
+      "max_exit_et": "16:00",
+      "rationale": "Mirror Stop-Hunt fade long on BTC/ETH/SOL after 09:30-10:00 ET single-side sweep below Asia-Europe low and causal 5m reclaim."
+    },
+    {
+      "strategy_id": "P3_SH_SHORT_TP2R_TOP30",
+      "universe": "TIER_TOP30",
+      "side": -1,
+      "day_filter": "nyse_open_all",
+      "min_ae_range_pct": 1.0,
+      "stop_buffer_frac": 0.002,
+      "min_stop_frac": 0.004,
+      "max_stop_frac": 0.05,
+      "target_mode": "fixed_2r",
+      "target_r": 2.0,
+      "max_exit_et": "16:00",
+      "rationale": "Liquid Top-30 causal turnover tier Stop-Hunt fade short (OHLC/OLHC tested in NautilusTrader)."
+    },
+    {
+      "strategy_id": "P3_SH_LONG_TP2R_TOP30",
+      "universe": "TIER_TOP30",
+      "side": 1,
+      "day_filter": "nyse_open_all",
+      "min_ae_range_pct": 1.0,
+      "stop_buffer_frac": 0.002,
+      "min_stop_frac": 0.004,
+      "max_stop_frac": 0.05,
+      "target_mode": "fixed_2r",
+      "target_r": 2.0,
+      "max_exit_et": "16:00",
+      "rationale": "Liquid Top-30 causal turnover tier Stop-Hunt fade long."
+    },
+    {
+      "strategy_id": "P3_SH_BOTH_MIDPOINT_MAJORS",
+      "universe": "MAJORS",
+      "side": 0,
+      "day_filter": "clean_nyse",
+      "min_ae_range_pct": 0.8,
+      "stop_buffer_frac": 0.002,
+      "min_stop_frac": 0.004,
+      "max_stop_frac": 0.05,
+      "target_mode": "ae_midpoint",
+      "target_r": null,
+      "max_exit_et": "11:30",
+      "rationale": "Clean NYSE days (ex macro/FOMC): Stop-Hunt fade to Asia-Europe range midpoint or 11:30 ET close."
+    }
+  ],
+  "ae_us_direction_candidates": [
+    {
+      "strategy_id": "P3_AE_US2H_MAJORS",
+      "universe": "MAJORS",
+      "direction_sign": -1,
+      "direction_label": "reversion",
+      "is_btc_ols_beta": -0.1153,
+      "is_btc_beta_p": 0.002,
+      "abs_ret_ae_min_bp": 249.5,
+      "day_filter": "nyse_open_all",
+      "sl_pct": 0.05,
+      "exit_et": "11:30"
+    },
+    {
+      "strategy_id": "P3_AE_US2H_TOP30",
+      "universe": "TIER_TOP30",
+      "direction_sign": -1,
+      "direction_label": "reversion",
+      "is_all632_ols_beta": -0.2118,
+      "is_all632_beta_p": 0.0,
+      "abs_ret_ae_min_bp": 379.5,
+      "day_filter": "nyse_open_all",
+      "sl_pct": 0.05,
+      "exit_et": "11:30"
+    }
+  ],
+  "phase1_ny_session_filters": [
+    {
+      "scenario": "L3_1h_break_btc_bull_long",
+      "filter_id": "drop_nyse_closed_weekend_hol",
+      "is_excess_vs_rand_del_r": 0.0388,
+      "is_rand_del_p_one": 0.137,
+      "is_day_boot_delta_p": 0.5023,
+      "is_week_boot_delta_p": 0.4773,
+      "is_passed_p05": false
+    },
+    {
+      "scenario": "S1_4h_break_reclaim_short",
+      "filter_id": "drop_nyse_closed_weekend_hol",
+      "is_excess_vs_rand_del_r": 0.139,
+      "is_rand_del_p_one": 0.0,
+      "is_day_boot_delta_p": 0.0053,
+      "is_week_boot_delta_p": 0.0037,
+      "is_passed_p05": true
+    }
+  ]
+}

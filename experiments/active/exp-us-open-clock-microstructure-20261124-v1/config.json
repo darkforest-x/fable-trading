@@ -1,0 +1,34 @@
+{
+  "experiment_id": "exp-us-open-clock-microstructure-20261124-v1",
+  "created_at": "2026-11-24",
+  "shared_dataset_dir": "experiments/active/exp-trendline4h-fullmarket-20261124-shared",
+  "phase1_dir": "experiments/active/exp-trendline4h-l3s1-fullmarket-20261124-v1",
+  "description": "Phase 3: 6-year America/New_York US-open clock microstructure census (2020-03-01 to 2026-10-27) with exact EDT/EST, NYSE holidays/early-closes, 08:30 ET CPI/NFP/PPI & 14:00 ET FOMC disentanglement, pre-ETF vs post-ETF structural split, Phase 1 L3/S1 NY-session cross-check, and single-shot NautilusTrader 1.231.0 sealed OOS evaluation.",
+  "splits": {
+    "is_start_utc": "2020-03-01T00:00:00Z",
+    "is_end_exclusive_utc": "2025-07-01T00:00:00Z",
+    "oos_start_utc": "2025-07-01T00:00:00Z",
+    "oos_end_exclusive_utc": "2026-10-28T00:00:00Z",
+    "is_start_ms": 1583020800000,
+    "oos_start_ms": 1751328000000,
+    "oos_end_ms": 1793145600000,
+    "etf_launch_date_ny": "2024-01-11"
+  },
+  "costs": {
+    "fee_tier": "OKX USDT Perpetual Lv1 (read 2026-10-23)",
+    "maker_fee": 0.0002,
+    "taker_fee": 0.0005,
+    "slippage_grid_bp": [0.0, 10.0, 15.0]
+  },
+  "universe": {
+    "majors": ["BTCUSDT", "ETHUSDT", "SOLUSDT"],
+    "liquidity_lookback_days": 14,
+    "top_tier_count": 30,
+    "mid_tier_count": 150,
+    "min_ae_bars_5m": 102
+  },
+  "bootstrap": {
+    "n_boot": 3000,
+    "seed": 20261124
+  }
+}

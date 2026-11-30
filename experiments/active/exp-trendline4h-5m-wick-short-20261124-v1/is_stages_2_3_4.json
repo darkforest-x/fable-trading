@@ -1,0 +1,3098 @@
+{
+  "stage2_surge_plateau_and_entry": [
+    {
+      "arm": "B0_all_rec05_clean",
+      "split": "IS",
+      "eligible_signals": 885,
+      "fill_rate_pct": 99.44,
+      "signal": {
+        "n": 880,
+        "win_pct": 35.23,
+        "payoff_r": 1.705,
+        "mean_gross_r": 0.0497,
+        "mean_fee_r": 0.1019,
+        "mean_net_r": -0.0522,
+        "sum_net_r": -45.97,
+        "pf_r": 0.927,
+        "mean_net_bp": -1.63,
+        "med_risk_pct": 0.881,
+        "med_hold_h": 0.5,
+        "slip5_mean_r": -0.1658,
+        "slip10_mean_r": -0.2793,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 1.48
+      },
+      "control": {
+        "n": 1760,
+        "win_pct": 35.0,
+        "payoff_r": 1.689,
+        "mean_gross_r": 0.0352,
+        "mean_fee_r": 0.1001,
+        "mean_net_r": -0.0649,
+        "sum_net_r": -114.3,
+        "pf_r": 0.91,
+        "mean_net_bp": -4.89,
+        "med_risk_pct": 0.895,
+        "med_hold_h": 1.42,
+        "slip5_mean_r": -0.1765,
+        "slip10_mean_r": -0.2881,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 1.99
+      },
+      "paired_vs_control": {
+        "paired_n": 880,
+        "days": 522,
+        "excess_r": 0.0127,
+        "day_mean_excess_r": 0.0573,
+        "day_ci95": [
+          -0.0801,
+          0.1956
+        ],
+        "day_sign_flip_p": 0.4253
+      },
+      "by_year": {
+        "2020": {
+          "n": 24,
+          "win_pct": 25.0,
+          "mean_net_r": -0.369,
+          "sum_net_r": -8.86
+        },
+        "2021": {
+          "n": 148,
+          "win_pct": 43.2,
+          "mean_net_r": 0.187,
+          "sum_net_r": 27.72
+        },
+        "2022": {
+          "n": 143,
+          "win_pct": 38.5,
+          "mean_net_r": 0.054,
+          "sum_net_r": 7.74
+        },
+        "2023": {
+          "n": 132,
+          "win_pct": 28.8,
+          "mean_net_r": -0.249,
+          "sum_net_r": -32.88
+        },
+        "2024": {
+          "n": 159,
+          "win_pct": 30.2,
+          "mean_net_r": -0.202,
+          "sum_net_r": -32.14
+        },
+        "2025": {
+          "n": 274,
+          "win_pct": 36.1,
+          "mean_net_r": -0.028,
+          "sum_net_r": -7.55
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 456,
+          "win_pct": 35.1,
+          "mean_net_r": -0.052
+        },
+        "btc_bull": {
+          "n": 424,
+          "win_pct": 35.4,
+          "mean_net_r": -0.053
+        }
+      }
+    },
+    {
+      "arm": "S2_runup4h_8",
+      "split": "IS",
+      "eligible_signals": 230,
+      "fill_rate_pct": 99.57,
+      "signal": {
+        "n": 229,
+        "win_pct": 41.48,
+        "payoff_r": 1.742,
+        "mean_gross_r": 0.2176,
+        "mean_fee_r": 0.0707,
+        "mean_net_r": 0.1469,
+        "sum_net_r": 33.63,
+        "pf_r": 1.235,
+        "mean_net_bp": 35.1,
+        "med_risk_pct": 1.381,
+        "med_hold_h": 0.33,
+        "slip5_mean_r": 0.0669,
+        "slip10_mean_r": -0.013,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 4.37
+      },
+      "control": {
+        "n": 458,
+        "win_pct": 33.84,
+        "payoff_r": 1.706,
+        "mean_gross_r": -0.0183,
+        "mean_fee_r": 0.0713,
+        "mean_net_r": -0.0896,
+        "sum_net_r": -41.02,
+        "pf_r": 0.873,
+        "mean_net_bp": -6.23,
+        "med_risk_pct": 1.388,
+        "med_hold_h": 2.17,
+        "slip5_mean_r": -0.1684,
+        "slip10_mean_r": -0.2472,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 5.02
+      },
+      "paired_vs_control": {
+        "paired_n": 229,
+        "days": 190,
+        "excess_r": 0.2364,
+        "day_mean_excess_r": 0.2331,
+        "day_ci95": [
+          0.0068,
+          0.4573
+        ],
+        "day_sign_flip_p": 0.037
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.932,
+          "sum_net_r": 5.8
+        },
+        "2021": {
+          "n": 53,
+          "win_pct": 45.3,
+          "mean_net_r": 0.249,
+          "sum_net_r": 13.17
+        },
+        "2022": {
+          "n": 29,
+          "win_pct": 48.3,
+          "mean_net_r": 0.378,
+          "sum_net_r": 10.96
+        },
+        "2023": {
+          "n": 22,
+          "win_pct": 45.5,
+          "mean_net_r": 0.246,
+          "sum_net_r": 5.41
+        },
+        "2024": {
+          "n": 36,
+          "win_pct": 25.0,
+          "mean_net_r": -0.321,
+          "sum_net_r": -11.57
+        },
+        "2025": {
+          "n": 86,
+          "win_pct": 40.7,
+          "mean_net_r": 0.115,
+          "sum_net_r": 9.87
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 132,
+          "win_pct": 43.2,
+          "mean_net_r": 0.202
+        },
+        "btc_bull": {
+          "n": 97,
+          "win_pct": 39.2,
+          "mean_net_r": 0.071
+        }
+      }
+    },
+    {
+      "arm": "S2_runup4h_10",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 44.52,
+        "payoff_r": 1.751,
+        "mean_gross_r": 0.3021,
+        "mean_fee_r": 0.0649,
+        "mean_net_r": 0.2372,
+        "sum_net_r": 36.77,
+        "pf_r": 1.405,
+        "mean_net_bp": 50.44,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.25,
+        "slip5_mean_r": 0.1633,
+        "slip10_mean_r": 0.0894,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 5.81
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 35.81,
+        "payoff_r": 1.695,
+        "mean_gross_r": 0.0285,
+        "mean_fee_r": 0.0653,
+        "mean_net_r": -0.0368,
+        "sum_net_r": -11.42,
+        "pf_r": 0.945,
+        "mean_net_bp": 1.76,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 2.54,
+        "slip5_mean_r": -0.1097,
+        "slip10_mean_r": -0.1825,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 6.45
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.274,
+        "day_mean_excess_r": 0.2544,
+        "day_ci95": [
+          -0.0263,
+          0.5352
+        ],
+        "day_sign_flip_p": 0.0717
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.932,
+          "sum_net_r": 5.8
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 48.6,
+          "mean_net_r": 0.326,
+          "sum_net_r": 11.43
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 52.4,
+          "mean_net_r": 0.501,
+          "sum_net_r": 10.52
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 50.0,
+          "mean_net_r": 0.43,
+          "sum_net_r": 5.16
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": -0.267,
+          "sum_net_r": -6.15
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 42.6,
+          "mean_net_r": 0.164,
+          "sum_net_r": 10.01
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 43.6,
+          "mean_net_r": 0.224
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 45.9,
+          "mean_net_r": 0.257
+        }
+      }
+    },
+    {
+      "arm": "S2_runup4h_12",
+      "split": "IS",
+      "eligible_signals": 100,
+      "fill_rate_pct": 99.0,
+      "signal": {
+        "n": 99,
+        "win_pct": 47.47,
+        "payoff_r": 1.734,
+        "mean_gross_r": 0.364,
+        "mean_fee_r": 0.053,
+        "mean_net_r": 0.3111,
+        "sum_net_r": 30.8,
+        "pf_r": 1.567,
+        "mean_net_bp": 65.54,
+        "med_risk_pct": 1.988,
+        "med_hold_h": 0.33,
+        "slip5_mean_r": 0.2507,
+        "slip10_mean_r": 0.1903,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 8.08
+      },
+      "control": {
+        "n": 198,
+        "win_pct": 31.31,
+        "payoff_r": 1.612,
+        "mean_gross_r": -0.1322,
+        "mean_fee_r": 0.0551,
+        "mean_net_r": -0.1873,
+        "sum_net_r": -37.09,
+        "pf_r": 0.735,
+        "mean_net_bp": -18.89,
+        "med_risk_pct": 1.989,
+        "med_hold_h": 4.08,
+        "slip5_mean_r": -0.247,
+        "slip10_mean_r": -0.3067,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 10.1
+      },
+      "paired_vs_control": {
+        "paired_n": 99,
+        "days": 90,
+        "excess_r": 0.4984,
+        "day_mean_excess_r": 0.4556,
+        "day_ci95": [
+          0.1314,
+          0.78
+        ],
+        "day_sign_flip_p": 0.0085
+      },
+      "by_year": {
+        "2020": {
+          "n": 2,
+          "win_pct": 100.0,
+          "mean_net_r": 1.93,
+          "sum_net_r": 3.86
+        },
+        "2021": {
+          "n": 15,
+          "win_pct": 73.3,
+          "mean_net_r": 1.01,
+          "sum_net_r": 15.16
+        },
+        "2022": {
+          "n": 13,
+          "win_pct": 53.8,
+          "mean_net_r": 0.554,
+          "sum_net_r": 7.2
+        },
+        "2023": {
+          "n": 7,
+          "win_pct": 28.6,
+          "mean_net_r": -0.181,
+          "sum_net_r": -1.27
+        },
+        "2024": {
+          "n": 15,
+          "win_pct": 26.7,
+          "mean_net_r": -0.232,
+          "sum_net_r": -3.48
+        },
+        "2025": {
+          "n": 47,
+          "win_pct": 44.7,
+          "mean_net_r": 0.198,
+          "sum_net_r": 9.32
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 59,
+          "win_pct": 47.5,
+          "mean_net_r": 0.327
+        },
+        "btc_bull": {
+          "n": 40,
+          "win_pct": 47.5,
+          "mean_net_r": 0.287
+        }
+      }
+    },
+    {
+      "arm": "S2_runup4h_15",
+      "split": "IS",
+      "eligible_signals": 57,
+      "fill_rate_pct": 98.25,
+      "signal": {
+        "n": 56,
+        "win_pct": 50.0,
+        "payoff_r": 1.629,
+        "mean_gross_r": 0.3726,
+        "mean_fee_r": 0.0414,
+        "mean_net_r": 0.3312,
+        "sum_net_r": 18.55,
+        "pf_r": 1.629,
+        "mean_net_bp": 83.61,
+        "med_risk_pct": 2.657,
+        "med_hold_h": 0.42,
+        "slip5_mean_r": 0.2839,
+        "slip10_mean_r": 0.2365,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 10.71
+      },
+      "control": {
+        "n": 112,
+        "win_pct": 34.82,
+        "payoff_r": 1.582,
+        "mean_gross_r": -0.0587,
+        "mean_fee_r": 0.0427,
+        "mean_net_r": -0.1015,
+        "sum_net_r": -11.36,
+        "pf_r": 0.845,
+        "mean_net_bp": -26.29,
+        "med_risk_pct": 2.669,
+        "med_hold_h": 10.46,
+        "slip5_mean_r": -0.1483,
+        "slip10_mean_r": -0.1952,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 13.39
+      },
+      "paired_vs_control": {
+        "paired_n": 56,
+        "days": 51,
+        "excess_r": 0.4327,
+        "day_mean_excess_r": 0.414,
+        "day_ci95": [
+          -0.0391,
+          0.8737
+        ],
+        "day_sign_flip_p": 0.081
+      },
+      "by_year": {
+        "2020": {
+          "n": 1,
+          "win_pct": 100.0,
+          "mean_net_r": 1.948,
+          "sum_net_r": 1.95
+        },
+        "2021": {
+          "n": 9,
+          "win_pct": 77.8,
+          "mean_net_r": 1.081,
+          "sum_net_r": 9.72
+        },
+        "2022": {
+          "n": 9,
+          "win_pct": 44.4,
+          "mean_net_r": 0.275,
+          "sum_net_r": 2.47
+        },
+        "2023": {
+          "n": 2,
+          "win_pct": 50.0,
+          "mean_net_r": 0.463,
+          "sum_net_r": 0.93
+        },
+        "2024": {
+          "n": 4,
+          "win_pct": 25.0,
+          "mean_net_r": -0.324,
+          "sum_net_r": -1.3
+        },
+        "2025": {
+          "n": 31,
+          "win_pct": 45.2,
+          "mean_net_r": 0.154,
+          "sum_net_r": 4.78
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 36,
+          "win_pct": 50.0,
+          "mean_net_r": 0.368
+        },
+        "btc_bull": {
+          "n": 20,
+          "win_pct": 50.0,
+          "mean_net_r": 0.265
+        }
+      }
+    },
+    {
+      "arm": "S2_runup1h_6",
+      "split": "IS",
+      "eligible_signals": 209,
+      "fill_rate_pct": 99.52,
+      "signal": {
+        "n": 208,
+        "win_pct": 46.15,
+        "payoff_r": 1.793,
+        "mean_gross_r": 0.3597,
+        "mean_fee_r": 0.0591,
+        "mean_net_r": 0.3006,
+        "sum_net_r": 62.51,
+        "pf_r": 1.537,
+        "mean_net_bp": 43.84,
+        "med_risk_pct": 1.751,
+        "med_hold_h": 0.42,
+        "slip5_mean_r": 0.2316,
+        "slip10_mean_r": 0.1627,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 5.29
+      },
+      "control": {
+        "n": 416,
+        "win_pct": 35.58,
+        "payoff_r": 1.723,
+        "mean_gross_r": 0.0288,
+        "mean_fee_r": 0.0612,
+        "mean_net_r": -0.0324,
+        "sum_net_r": -13.46,
+        "pf_r": 0.952,
+        "mean_net_bp": 3.02,
+        "med_risk_pct": 1.755,
+        "med_hold_h": 3.29,
+        "slip5_mean_r": -0.1004,
+        "slip10_mean_r": -0.1685,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 6.73
+      },
+      "paired_vs_control": {
+        "paired_n": 208,
+        "days": 170,
+        "excess_r": 0.3329,
+        "day_mean_excess_r": 0.2849,
+        "day_ci95": [
+          0.037,
+          0.5318
+        ],
+        "day_sign_flip_p": 0.0253
+      },
+      "by_year": {
+        "2020": {
+          "n": 4,
+          "win_pct": 75.0,
+          "mean_net_r": 1.162,
+          "sum_net_r": 4.65
+        },
+        "2021": {
+          "n": 46,
+          "win_pct": 54.3,
+          "mean_net_r": 0.526,
+          "sum_net_r": 24.17
+        },
+        "2022": {
+          "n": 34,
+          "win_pct": 44.1,
+          "mean_net_r": 0.26,
+          "sum_net_r": 8.82
+        },
+        "2023": {
+          "n": 20,
+          "win_pct": 40.0,
+          "mean_net_r": 0.143,
+          "sum_net_r": 2.86
+        },
+        "2024": {
+          "n": 25,
+          "win_pct": 28.0,
+          "mean_net_r": -0.204,
+          "sum_net_r": -5.11
+        },
+        "2025": {
+          "n": 79,
+          "win_pct": 48.1,
+          "mean_net_r": 0.343,
+          "sum_net_r": 27.11
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 114,
+          "win_pct": 46.5,
+          "mean_net_r": 0.323
+        },
+        "btc_bull": {
+          "n": 94,
+          "win_pct": 45.7,
+          "mean_net_r": 0.274
+        }
+      }
+    },
+    {
+      "arm": "S2_r10_confirm_brk_low",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 26.92,
+      "signal": {
+        "n": 42,
+        "win_pct": 45.24,
+        "payoff_r": 1.753,
+        "mean_gross_r": 0.2731,
+        "mean_fee_r": 0.0306,
+        "mean_net_r": 0.2424,
+        "sum_net_r": 10.18,
+        "pf_r": 1.448,
+        "mean_net_bp": 71.49,
+        "med_risk_pct": 3.233,
+        "med_hold_h": 3.58,
+        "slip5_mean_r": 0.2075,
+        "slip10_mean_r": 0.1726,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 11.9
+      },
+      "control": {
+        "n": 84,
+        "win_pct": 27.38,
+        "payoff_r": 1.719,
+        "mean_gross_r": -0.2286,
+        "mean_fee_r": 0.0325,
+        "mean_net_r": -0.2611,
+        "sum_net_r": -21.94,
+        "pf_r": 0.648,
+        "mean_net_bp": -49.69,
+        "med_risk_pct": 3.241,
+        "med_hold_h": 9.75,
+        "slip5_mean_r": -0.296,
+        "slip10_mean_r": -0.3308,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 7.14
+      },
+      "paired_vs_control": {
+        "paired_n": 42,
+        "days": 41,
+        "excess_r": 0.5036,
+        "day_mean_excess_r": 0.5158,
+        "day_ci95": [
+          -0.0146,
+          1.0289
+        ],
+        "day_sign_flip_p": 0.0648
+      },
+      "by_year": {
+        "2020": {
+          "n": 2,
+          "win_pct": 50.0,
+          "mean_net_r": 0.78,
+          "sum_net_r": 1.56
+        },
+        "2021": {
+          "n": 11,
+          "win_pct": 36.4,
+          "mean_net_r": 0.052,
+          "sum_net_r": 0.58
+        },
+        "2022": {
+          "n": 8,
+          "win_pct": 37.5,
+          "mean_net_r": 0.089,
+          "sum_net_r": 0.71
+        },
+        "2023": {
+          "n": 2,
+          "win_pct": 100.0,
+          "mean_net_r": 1.98,
+          "sum_net_r": 3.96
+        },
+        "2024": {
+          "n": 6,
+          "win_pct": 50.0,
+          "mean_net_r": 0.293,
+          "sum_net_r": 1.76
+        },
+        "2025": {
+          "n": 13,
+          "win_pct": 46.2,
+          "mean_net_r": 0.125,
+          "sum_net_r": 1.62
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 28,
+          "win_pct": 42.9,
+          "mean_net_r": 0.224
+        },
+        "btc_bull": {
+          "n": 14,
+          "win_pct": 50.0,
+          "mean_net_r": 0.279
+        }
+      }
+    },
+    {
+      "arm": "S2_r10_confirm_red1b",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 58.33,
+      "signal": {
+        "n": 91,
+        "win_pct": 43.96,
+        "payoff_r": 1.801,
+        "mean_gross_r": 0.2726,
+        "mean_fee_r": 0.0427,
+        "mean_net_r": 0.2299,
+        "sum_net_r": 20.92,
+        "pf_r": 1.412,
+        "mean_net_bp": 113.2,
+        "med_risk_pct": 2.242,
+        "med_hold_h": 1.08,
+        "slip5_mean_r": 0.182,
+        "slip10_mean_r": 0.1342,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 8.79
+      },
+      "control": {
+        "n": 182,
+        "win_pct": 37.36,
+        "payoff_r": 1.609,
+        "mean_gross_r": 0.0169,
+        "mean_fee_r": 0.0429,
+        "mean_net_r": -0.0259,
+        "sum_net_r": -4.72,
+        "pf_r": 0.96,
+        "mean_net_bp": 3.81,
+        "med_risk_pct": 2.247,
+        "med_hold_h": 5.0,
+        "slip5_mean_r": -0.0733,
+        "slip10_mean_r": -0.1207,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 9.89
+      },
+      "paired_vs_control": {
+        "paired_n": 91,
+        "days": 87,
+        "excess_r": 0.2558,
+        "day_mean_excess_r": 0.2552,
+        "day_ci95": [
+          -0.0899,
+          0.5911
+        ],
+        "day_sign_flip_p": 0.1585
+      },
+      "by_year": {
+        "2020": {
+          "n": 2,
+          "win_pct": 100.0,
+          "mean_net_r": 1.948,
+          "sum_net_r": 3.9
+        },
+        "2021": {
+          "n": 21,
+          "win_pct": 42.9,
+          "mean_net_r": 0.149,
+          "sum_net_r": 3.13
+        },
+        "2022": {
+          "n": 14,
+          "win_pct": 28.6,
+          "mean_net_r": -0.2,
+          "sum_net_r": -2.79
+        },
+        "2023": {
+          "n": 8,
+          "win_pct": 37.5,
+          "mean_net_r": 0.07,
+          "sum_net_r": 0.56
+        },
+        "2024": {
+          "n": 13,
+          "win_pct": 46.2,
+          "mean_net_r": 0.396,
+          "sum_net_r": 5.15
+        },
+        "2025": {
+          "n": 33,
+          "win_pct": 48.5,
+          "mean_net_r": 0.333,
+          "sum_net_r": 10.98
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 55,
+          "win_pct": 32.7,
+          "mean_net_r": -0.046
+        },
+        "btc_bull": {
+          "n": 36,
+          "win_pct": 61.1,
+          "mean_net_r": 0.651
+        }
+      }
+    },
+    {
+      "arm": "S2_r10_limit_retest35",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 73.72,
+      "signal": {
+        "n": 115,
+        "win_pct": 41.74,
+        "payoff_r": 1.766,
+        "mean_gross_r": 0.2409,
+        "mean_fee_r": 0.0723,
+        "mean_net_r": 0.1686,
+        "sum_net_r": 19.39,
+        "pf_r": 1.265,
+        "mean_net_bp": 38.28,
+        "med_risk_pct": 0.898,
+        "med_hold_h": 0.08,
+        "slip5_mean_r": 0.1067,
+        "slip10_mean_r": 0.0448,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 0.87
+      },
+      "control": {
+        "n": 230,
+        "win_pct": 33.04,
+        "payoff_r": 1.671,
+        "mean_gross_r": -0.0209,
+        "mean_fee_r": 0.1096,
+        "mean_net_r": -0.1305,
+        "sum_net_r": -30.02,
+        "pf_r": 0.825,
+        "mean_net_bp": -2.7,
+        "med_risk_pct": 0.903,
+        "med_hold_h": 0.79,
+        "slip5_mean_r": -0.2518,
+        "slip10_mean_r": -0.3732,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 2.17
+      },
+      "paired_vs_control": {
+        "paired_n": 115,
+        "days": 105,
+        "excess_r": 0.2991,
+        "day_mean_excess_r": 0.2821,
+        "day_ci95": [
+          -0.0244,
+          0.5928
+        ],
+        "day_sign_flip_p": 0.0808
+      },
+      "by_year": {
+        "2020": {
+          "n": 2,
+          "win_pct": 100.0,
+          "mean_net_r": 1.938,
+          "sum_net_r": 3.88
+        },
+        "2021": {
+          "n": 29,
+          "win_pct": 41.4,
+          "mean_net_r": 0.11,
+          "sum_net_r": 3.19
+        },
+        "2022": {
+          "n": 17,
+          "win_pct": 52.9,
+          "mean_net_r": 0.516,
+          "sum_net_r": 8.77
+        },
+        "2023": {
+          "n": 8,
+          "win_pct": 62.5,
+          "mean_net_r": 0.809,
+          "sum_net_r": 6.47
+        },
+        "2024": {
+          "n": 17,
+          "win_pct": 29.4,
+          "mean_net_r": -0.213,
+          "sum_net_r": -3.63
+        },
+        "2025": {
+          "n": 42,
+          "win_pct": 35.7,
+          "mean_net_r": 0.017,
+          "sum_net_r": 0.7
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 72,
+          "win_pct": 40.3,
+          "mean_net_r": 0.131
+        },
+        "btc_bull": {
+          "n": 43,
+          "win_pct": 44.2,
+          "mean_net_r": 0.231
+        }
+      }
+    },
+    {
+      "arm": "S2_r10_limit_retest50",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 65.38,
+      "signal": {
+        "n": 102,
+        "win_pct": 40.2,
+        "payoff_r": 1.732,
+        "mean_gross_r": 0.2059,
+        "mean_fee_r": 0.0964,
+        "mean_net_r": 0.1095,
+        "sum_net_r": 11.17,
+        "pf_r": 1.164,
+        "mean_net_bp": 5.4,
+        "med_risk_pct": 0.623,
+        "med_hold_h": 0.0,
+        "slip5_mean_r": 0.0258,
+        "slip10_mean_r": -0.0579,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 0.0
+      },
+      "control": {
+        "n": 204,
+        "win_pct": 34.31,
+        "payoff_r": 1.62,
+        "mean_gross_r": 0.0294,
+        "mean_fee_r": 0.1471,
+        "mean_net_r": -0.1177,
+        "sum_net_r": -24.0,
+        "pf_r": 0.846,
+        "mean_net_bp": 1.06,
+        "med_risk_pct": 0.646,
+        "med_hold_h": 0.42,
+        "slip5_mean_r": -0.2809,
+        "slip10_mean_r": -0.4441,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 0.0
+      },
+      "paired_vs_control": {
+        "paired_n": 102,
+        "days": 94,
+        "excess_r": 0.2272,
+        "day_mean_excess_r": 0.2319,
+        "day_ci95": [
+          -0.1049,
+          0.5744
+        ],
+        "day_sign_flip_p": 0.1915
+      },
+      "by_year": {
+        "2020": {
+          "n": 2,
+          "win_pct": 100.0,
+          "mean_net_r": 1.919,
+          "sum_net_r": 3.84
+        },
+        "2021": {
+          "n": 24,
+          "win_pct": 37.5,
+          "mean_net_r": 0.006,
+          "sum_net_r": 0.15
+        },
+        "2022": {
+          "n": 15,
+          "win_pct": 66.7,
+          "mean_net_r": 0.915,
+          "sum_net_r": 13.72
+        },
+        "2023": {
+          "n": 7,
+          "win_pct": 57.1,
+          "mean_net_r": 0.624,
+          "sum_net_r": 4.37
+        },
+        "2024": {
+          "n": 16,
+          "win_pct": 18.8,
+          "mean_net_r": -0.574,
+          "sum_net_r": -9.18
+        },
+        "2025": {
+          "n": 38,
+          "win_pct": 34.2,
+          "mean_net_r": -0.045,
+          "sum_net_r": -1.72
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 65,
+          "win_pct": 40.0,
+          "mean_net_r": 0.098
+        },
+        "btc_bull": {
+          "n": 37,
+          "win_pct": 40.5,
+          "mean_net_r": 0.13
+        }
+      }
+    },
+    {
+      "arm": "S2_r10_limit_at_line",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 60.26,
+      "signal": {
+        "n": 94,
+        "win_pct": 31.91,
+        "payoff_r": 1.412,
+        "mean_gross_r": -0.0341,
+        "mean_fee_r": 0.2787,
+        "mean_net_r": -0.3128,
+        "sum_net_r": -29.4,
+        "pf_r": 0.662,
+        "mean_net_bp": 11.13,
+        "med_risk_pct": 0.507,
+        "med_hold_h": 0.0,
+        "slip5_mean_r": -0.5255,
+        "slip10_mean_r": -0.7383,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 1.06
+      },
+      "control": {
+        "n": 188,
+        "win_pct": 32.45,
+        "payoff_r": 1.174,
+        "mean_gross_r": -0.048,
+        "mean_fee_r": 0.3777,
+        "mean_net_r": -0.4258,
+        "sum_net_r": -80.05,
+        "pf_r": 0.564,
+        "mean_net_bp": 1.35,
+        "med_risk_pct": 0.509,
+        "med_hold_h": 0.33,
+        "slip5_mean_r": -0.8349,
+        "slip10_mean_r": -1.244,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 3.19
+      },
+      "paired_vs_control": {
+        "paired_n": 94,
+        "days": 90,
+        "excess_r": 0.113,
+        "day_mean_excess_r": 0.1168,
+        "day_ci95": [
+          -0.2276,
+          0.4606
+        ],
+        "day_sign_flip_p": 0.5125
+      },
+      "by_year": {
+        "2020": {
+          "n": 1,
+          "win_pct": 100.0,
+          "mean_net_r": 1.841,
+          "sum_net_r": 1.84
+        },
+        "2021": {
+          "n": 24,
+          "win_pct": 33.3,
+          "mean_net_r": -0.52,
+          "sum_net_r": -12.48
+        },
+        "2022": {
+          "n": 15,
+          "win_pct": 60.0,
+          "mean_net_r": 0.55,
+          "sum_net_r": 8.26
+        },
+        "2023": {
+          "n": 5,
+          "win_pct": 40.0,
+          "mean_net_r": 0.074,
+          "sum_net_r": 0.37
+        },
+        "2024": {
+          "n": 14,
+          "win_pct": 7.1,
+          "mean_net_r": -1.004,
+          "sum_net_r": -14.06
+        },
+        "2025": {
+          "n": 35,
+          "win_pct": 25.7,
+          "mean_net_r": -0.381,
+          "sum_net_r": -13.32
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 59,
+          "win_pct": 30.5,
+          "mean_net_r": -0.358
+        },
+        "btc_bull": {
+          "n": 35,
+          "win_pct": 34.3,
+          "mean_net_r": -0.236
+        }
+      }
+    }
+  ],
+  "stage3_stop_and_time": [
+    {
+      "arm": "S3_stop_wick_high",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 44.52,
+        "payoff_r": 1.751,
+        "mean_gross_r": 0.3021,
+        "mean_fee_r": 0.0649,
+        "mean_net_r": 0.2372,
+        "sum_net_r": 36.77,
+        "pf_r": 1.405,
+        "mean_net_bp": 50.44,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.25,
+        "slip5_mean_r": 0.1633,
+        "slip10_mean_r": 0.0894,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 5.81
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 35.81,
+        "payoff_r": 1.695,
+        "mean_gross_r": 0.0285,
+        "mean_fee_r": 0.0653,
+        "mean_net_r": -0.0368,
+        "sum_net_r": -11.42,
+        "pf_r": 0.945,
+        "mean_net_bp": 1.76,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 2.54,
+        "slip5_mean_r": -0.1097,
+        "slip10_mean_r": -0.1825,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 6.45
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.274,
+        "day_mean_excess_r": 0.2544,
+        "day_ci95": [
+          -0.0263,
+          0.5352
+        ],
+        "day_sign_flip_p": 0.0717
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.932,
+          "sum_net_r": 5.8
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 48.6,
+          "mean_net_r": 0.326,
+          "sum_net_r": 11.43
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 52.4,
+          "mean_net_r": 0.501,
+          "sum_net_r": 10.52
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 50.0,
+          "mean_net_r": 0.43,
+          "sum_net_r": 5.16
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": -0.267,
+          "sum_net_r": -6.15
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 42.6,
+          "mean_net_r": 0.164,
+          "sum_net_r": 10.01
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 43.6,
+          "mean_net_r": 0.224
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 45.9,
+          "mean_net_r": 0.257
+        }
+      }
+    },
+    {
+      "arm": "S3_stop_atr05",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 43.87,
+        "payoff_r": 1.809,
+        "mean_gross_r": 0.2798,
+        "mean_fee_r": 0.0413,
+        "mean_net_r": 0.2385,
+        "sum_net_r": 36.97,
+        "pf_r": 1.414,
+        "mean_net_bp": 80.76,
+        "med_risk_pct": 2.241,
+        "med_hold_h": 0.83,
+        "slip5_mean_r": 0.1917,
+        "slip10_mean_r": 0.1449,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 5.81
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 37.74,
+        "payoff_r": 1.702,
+        "mean_gross_r": 0.0618,
+        "mean_fee_r": 0.0417,
+        "mean_net_r": 0.0201,
+        "sum_net_r": 6.24,
+        "pf_r": 1.032,
+        "mean_net_bp": 12.06,
+        "med_risk_pct": 2.243,
+        "med_hold_h": 4.96,
+        "slip5_mean_r": -0.0263,
+        "slip10_mean_r": -0.0728,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 8.71
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.2184,
+        "day_mean_excess_r": 0.2053,
+        "day_ci95": [
+          -0.0832,
+          0.4955
+        ],
+        "day_sign_flip_p": 0.1732
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.957,
+          "sum_net_r": 5.87
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 42.9,
+          "mean_net_r": 0.183,
+          "sum_net_r": 6.4
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 38.1,
+          "mean_net_r": 0.097,
+          "sum_net_r": 2.03
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 41.7,
+          "mean_net_r": 0.203,
+          "sum_net_r": 2.44
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 39.1,
+          "mean_net_r": 0.158,
+          "sum_net_r": 3.64
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 45.9,
+          "mean_net_r": 0.272,
+          "sum_net_r": 16.6
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 41.5,
+          "mean_net_r": 0.183
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 47.5,
+          "mean_net_r": 0.324
+        }
+      }
+    },
+    {
+      "arm": "S3_stop_atr10",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 46.45,
+        "payoff_r": 1.829,
+        "mean_gross_r": 0.3452,
+        "mean_fee_r": 0.0307,
+        "mean_net_r": 0.3145,
+        "sum_net_r": 48.74,
+        "pf_r": 1.586,
+        "mean_net_bp": 112.85,
+        "med_risk_pct": 2.897,
+        "med_hold_h": 1.92,
+        "slip5_mean_r": 0.2794,
+        "slip10_mean_r": 0.2443,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 8.39
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 35.48,
+        "payoff_r": 1.669,
+        "mean_gross_r": -0.021,
+        "mean_fee_r": 0.0319,
+        "mean_net_r": -0.0529,
+        "sum_net_r": -16.4,
+        "pf_r": 0.918,
+        "mean_net_bp": -2.32,
+        "med_risk_pct": 2.898,
+        "med_hold_h": 7.96,
+        "slip5_mean_r": -0.0878,
+        "slip10_mean_r": -0.1227,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 10.97
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.3674,
+        "day_mean_excess_r": 0.3607,
+        "day_ci95": [
+          0.0704,
+          0.6474
+        ],
+        "day_sign_flip_p": 0.017
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.969,
+          "sum_net_r": 5.91
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 45.7,
+          "mean_net_r": 0.281,
+          "sum_net_r": 9.84
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 42.9,
+          "mean_net_r": 0.22,
+          "sum_net_r": 4.61
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 41.7,
+          "mean_net_r": 0.215,
+          "sum_net_r": 2.58
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 47.8,
+          "mean_net_r": 0.417,
+          "sum_net_r": 9.59
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 45.9,
+          "mean_net_r": 0.266,
+          "sum_net_r": 16.21
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 45.7,
+          "mean_net_r": 0.305
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 47.5,
+          "mean_net_r": 0.329
+        }
+      }
+    },
+    {
+      "arm": "S3_stop_pct05",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 45.16,
+        "payoff_r": 1.809,
+        "mean_gross_r": 0.3198,
+        "mean_fee_r": 0.0434,
+        "mean_net_r": 0.2764,
+        "sum_net_r": 42.84,
+        "pf_r": 1.49,
+        "mean_net_bp": 84.22,
+        "med_risk_pct": 2.058,
+        "med_hold_h": 0.58,
+        "slip5_mean_r": 0.227,
+        "slip10_mean_r": 0.1775,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 5.81
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 37.42,
+        "payoff_r": 1.698,
+        "mean_gross_r": 0.0538,
+        "mean_fee_r": 0.0441,
+        "mean_net_r": 0.0097,
+        "sum_net_r": 3.01,
+        "pf_r": 1.015,
+        "mean_net_bp": 7.71,
+        "med_risk_pct": 2.063,
+        "med_hold_h": 4.33,
+        "slip5_mean_r": -0.0393,
+        "slip10_mean_r": -0.0884,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 8.39
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.2667,
+        "day_mean_excess_r": 0.2531,
+        "day_ci95": [
+          -0.049,
+          0.5449
+        ],
+        "day_sign_flip_p": 0.1067
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.955,
+          "sum_net_r": 5.86
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 45.7,
+          "mean_net_r": 0.267,
+          "sum_net_r": 9.35
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 42.9,
+          "mean_net_r": 0.236,
+          "sum_net_r": 4.96
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 25.0,
+          "mean_net_r": -0.301,
+          "sum_net_r": -3.61
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 52.2,
+          "mean_net_r": 0.55,
+          "sum_net_r": 12.64
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 44.3,
+          "mean_net_r": 0.224,
+          "sum_net_r": 13.64
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 45.7,
+          "mean_net_r": 0.31
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 44.3,
+          "mean_net_r": 0.224
+        }
+      }
+    },
+    {
+      "arm": "S3_stop_pct10",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 47.1,
+        "payoff_r": 1.816,
+        "mean_gross_r": 0.3639,
+        "mean_fee_r": 0.0332,
+        "mean_net_r": 0.3307,
+        "sum_net_r": 51.26,
+        "pf_r": 1.616,
+        "mean_net_bp": 102.77,
+        "med_risk_pct": 2.568,
+        "med_hold_h": 1.42,
+        "slip5_mean_r": 0.2926,
+        "slip10_mean_r": 0.2545,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 7.1
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 35.81,
+        "payoff_r": 1.693,
+        "mean_gross_r": -0.0017,
+        "mean_fee_r": 0.0345,
+        "mean_net_r": -0.0361,
+        "sum_net_r": -11.2,
+        "pf_r": 0.944,
+        "mean_net_bp": 2.65,
+        "med_risk_pct": 2.574,
+        "med_hold_h": 6.38,
+        "slip5_mean_r": -0.074,
+        "slip10_mean_r": -0.1119,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 9.35
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.3668,
+        "day_mean_excess_r": 0.3615,
+        "day_ci95": [
+          0.0834,
+          0.6352
+        ],
+        "day_sign_flip_p": 0.017
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.966,
+          "sum_net_r": 5.9
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 45.7,
+          "mean_net_r": 0.279,
+          "sum_net_r": 9.77
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 42.9,
+          "mean_net_r": 0.215,
+          "sum_net_r": 4.51
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 50.0,
+          "mean_net_r": 0.466,
+          "sum_net_r": 5.59
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 47.8,
+          "mean_net_r": 0.431,
+          "sum_net_r": 9.91
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 45.9,
+          "mean_net_r": 0.255,
+          "sum_net_r": 15.58
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 45.7,
+          "mean_net_r": 0.306
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 49.2,
+          "mean_net_r": 0.369
+        }
+      }
+    },
+    {
+      "arm": "S3_time_4h",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 45.16,
+        "payoff_r": 1.518,
+        "mean_gross_r": 0.2055,
+        "mean_fee_r": 0.0658,
+        "mean_net_r": 0.1397,
+        "sum_net_r": 21.65,
+        "pf_r": 1.25,
+        "mean_net_bp": 29.82,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.25,
+        "slip5_mean_r": 0.0658,
+        "slip10_mean_r": -0.0081,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 16.77
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 40.97,
+        "payoff_r": 1.307,
+        "mean_gross_r": 0.0193,
+        "mean_fee_r": 0.0666,
+        "mean_net_r": -0.0473,
+        "sum_net_r": -14.67,
+        "pf_r": 0.907,
+        "mean_net_bp": -8.73,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 2.54,
+        "slip5_mean_r": -0.1202,
+        "slip10_mean_r": -0.193,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 38.39
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.187,
+        "day_mean_excess_r": 0.1776,
+        "day_ci95": [
+          -0.0612,
+          0.4228
+        ],
+        "day_sign_flip_p": 0.14
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.932,
+          "sum_net_r": 5.8
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 48.6,
+          "mean_net_r": 0.286,
+          "sum_net_r": 10.0
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 52.4,
+          "mean_net_r": 0.413,
+          "sum_net_r": 8.66
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 50.0,
+          "mean_net_r": 0.389,
+          "sum_net_r": 4.67
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": -0.409,
+          "sum_net_r": -9.41
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 44.3,
+          "mean_net_r": 0.032,
+          "sum_net_r": 1.93
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 43.6,
+          "mean_net_r": 0.113
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 47.5,
+          "mean_net_r": 0.18
+        }
+      }
+    },
+    {
+      "arm": "S3_time_12h",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 46.45,
+        "payoff_r": 1.594,
+        "mean_gross_r": 0.2827,
+        "mean_fee_r": 0.0653,
+        "mean_net_r": 0.2175,
+        "sum_net_r": 33.71,
+        "pf_r": 1.382,
+        "mean_net_bp": 59.84,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.25,
+        "slip5_mean_r": 0.1436,
+        "slip10_mean_r": 0.0697,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 10.97
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 40.0,
+        "payoff_r": 1.471,
+        "mean_gross_r": 0.0545,
+        "mean_fee_r": 0.0657,
+        "mean_net_r": -0.0112,
+        "sum_net_r": -3.47,
+        "pf_r": 0.981,
+        "mean_net_bp": 3.11,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 2.54,
+        "slip5_mean_r": -0.084,
+        "slip10_mean_r": -0.1569,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 23.23
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.2287,
+        "day_mean_excess_r": 0.2083,
+        "day_ci95": [
+          -0.0632,
+          0.4803
+        ],
+        "day_sign_flip_p": 0.118
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.932,
+          "sum_net_r": 5.8
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 51.4,
+          "mean_net_r": 0.361,
+          "sum_net_r": 12.64
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 52.4,
+          "mean_net_r": 0.501,
+          "sum_net_r": 10.52
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 50.0,
+          "mean_net_r": 0.43,
+          "sum_net_r": 5.16
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": -0.373,
+          "sum_net_r": -8.57
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 45.9,
+          "mean_net_r": 0.134,
+          "sum_net_r": 8.16
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 45.7,
+          "mean_net_r": 0.191
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 47.5,
+          "mean_net_r": 0.258
+        }
+      }
+    },
+    {
+      "arm": "S3_time_24h",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 45.81,
+        "payoff_r": 1.695,
+        "mean_gross_r": 0.3121,
+        "mean_fee_r": 0.0649,
+        "mean_net_r": 0.2471,
+        "sum_net_r": 38.31,
+        "pf_r": 1.433,
+        "mean_net_bp": 68.23,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.25,
+        "slip5_mean_r": 0.1732,
+        "slip10_mean_r": 0.0993,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 7.74
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 36.77,
+        "payoff_r": 1.61,
+        "mean_gross_r": 0.0247,
+        "mean_fee_r": 0.0655,
+        "mean_net_r": -0.0407,
+        "sum_net_r": -12.63,
+        "pf_r": 0.936,
+        "mean_net_bp": -3.5,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 2.54,
+        "slip5_mean_r": -0.1136,
+        "slip10_mean_r": -0.1864,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 13.55
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.2879,
+        "day_mean_excess_r": 0.2605,
+        "day_ci95": [
+          -0.0163,
+          0.5366
+        ],
+        "day_sign_flip_p": 0.0583
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.932,
+          "sum_net_r": 5.8
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 51.4,
+          "mean_net_r": 0.368,
+          "sum_net_r": 12.89
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 52.4,
+          "mean_net_r": 0.501,
+          "sum_net_r": 10.52
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 50.0,
+          "mean_net_r": 0.43,
+          "sum_net_r": 5.16
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 30.4,
+          "mean_net_r": -0.292,
+          "sum_net_r": -6.71
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 42.6,
+          "mean_net_r": 0.175,
+          "sum_net_r": 10.65
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 44.7,
+          "mean_net_r": 0.228
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 47.5,
+          "mean_net_r": 0.277
+        }
+      }
+    },
+    {
+      "arm": "S3_time_72h",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 44.52,
+        "payoff_r": 1.751,
+        "mean_gross_r": 0.3021,
+        "mean_fee_r": 0.0649,
+        "mean_net_r": 0.2372,
+        "sum_net_r": 36.77,
+        "pf_r": 1.405,
+        "mean_net_bp": 50.44,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.25,
+        "slip5_mean_r": 0.1633,
+        "slip10_mean_r": 0.0894,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 5.81
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 35.81,
+        "payoff_r": 1.695,
+        "mean_gross_r": 0.0285,
+        "mean_fee_r": 0.0653,
+        "mean_net_r": -0.0368,
+        "sum_net_r": -11.42,
+        "pf_r": 0.945,
+        "mean_net_bp": 1.76,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 2.54,
+        "slip5_mean_r": -0.1097,
+        "slip10_mean_r": -0.1825,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 6.45
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.274,
+        "day_mean_excess_r": 0.2544,
+        "day_ci95": [
+          -0.0263,
+          0.5352
+        ],
+        "day_sign_flip_p": 0.0717
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.932,
+          "sum_net_r": 5.8
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 48.6,
+          "mean_net_r": 0.326,
+          "sum_net_r": 11.43
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 52.4,
+          "mean_net_r": 0.501,
+          "sum_net_r": 10.52
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 50.0,
+          "mean_net_r": 0.43,
+          "sum_net_r": 5.16
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": -0.267,
+          "sum_net_r": -6.15
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 42.6,
+          "mean_net_r": 0.164,
+          "sum_net_r": 10.01
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 43.6,
+          "mean_net_r": 0.224
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 45.9,
+          "mean_net_r": 0.257
+        }
+      }
+    }
+  ],
+  "stage4_exit_structure": [
+    {
+      "arm": "S4_tp_1_5r",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 45.81,
+        "payoff_r": 1.328,
+        "mean_gross_r": 0.1347,
+        "mean_fee_r": 0.0646,
+        "mean_net_r": 0.0701,
+        "sum_net_r": 10.86,
+        "pf_r": 1.123,
+        "mean_net_bp": 21.75,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.25,
+        "slip5_mean_r": -0.0038,
+        "slip10_mean_r": -0.0777,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 4.52
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 41.29,
+        "payoff_r": 1.311,
+        "mean_gross_r": 0.0158,
+        "mean_fee_r": 0.0638,
+        "mean_net_r": -0.048,
+        "sum_net_r": -14.87,
+        "pf_r": 0.922,
+        "mean_net_bp": -5.06,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 1.88,
+        "slip5_mean_r": -0.1208,
+        "slip10_mean_r": -0.1937,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 5.48
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.118,
+        "day_mean_excess_r": 0.0966,
+        "day_ci95": [
+          -0.1497,
+          0.3326
+        ],
+        "day_sign_flip_p": 0.423
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.433,
+          "sum_net_r": 4.3
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 48.6,
+          "mean_net_r": 0.098,
+          "sum_net_r": 3.44
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 52.4,
+          "mean_net_r": 0.241,
+          "sum_net_r": 5.06
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 50.0,
+          "mean_net_r": 0.182,
+          "sum_net_r": 2.19
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": -0.397,
+          "sum_net_r": -9.14
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 45.9,
+          "mean_net_r": 0.082,
+          "sum_net_r": 5.02
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 44.7,
+          "mean_net_r": 0.053
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 47.5,
+          "mean_net_r": 0.096
+        }
+      }
+    },
+    {
+      "arm": "S4_tp_2_0r",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 44.52,
+        "payoff_r": 1.751,
+        "mean_gross_r": 0.3021,
+        "mean_fee_r": 0.0649,
+        "mean_net_r": 0.2372,
+        "sum_net_r": 36.77,
+        "pf_r": 1.405,
+        "mean_net_bp": 50.44,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.25,
+        "slip5_mean_r": 0.1633,
+        "slip10_mean_r": 0.0894,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 5.81
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 35.81,
+        "payoff_r": 1.695,
+        "mean_gross_r": 0.0285,
+        "mean_fee_r": 0.0653,
+        "mean_net_r": -0.0368,
+        "sum_net_r": -11.42,
+        "pf_r": 0.945,
+        "mean_net_bp": 1.76,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 2.54,
+        "slip5_mean_r": -0.1097,
+        "slip10_mean_r": -0.1825,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 6.45
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.274,
+        "day_mean_excess_r": 0.2544,
+        "day_ci95": [
+          -0.0263,
+          0.5352
+        ],
+        "day_sign_flip_p": 0.0717
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 1.932,
+          "sum_net_r": 5.8
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 48.6,
+          "mean_net_r": 0.326,
+          "sum_net_r": 11.43
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 52.4,
+          "mean_net_r": 0.501,
+          "sum_net_r": 10.52
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 50.0,
+          "mean_net_r": 0.43,
+          "sum_net_r": 5.16
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": -0.267,
+          "sum_net_r": -6.15
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 42.6,
+          "mean_net_r": 0.164,
+          "sum_net_r": 10.01
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 43.6,
+          "mean_net_r": 0.224
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 45.9,
+          "mean_net_r": 0.257
+        }
+      }
+    },
+    {
+      "arm": "S4_tp_2_5r",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 38.71,
+        "payoff_r": 2.139,
+        "mean_gross_r": 0.2933,
+        "mean_fee_r": 0.0662,
+        "mean_net_r": 0.2271,
+        "sum_net_r": 35.21,
+        "pf_r": 1.351,
+        "mean_net_bp": 44.19,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.33,
+        "slip5_mean_r": 0.1532,
+        "slip10_mean_r": 0.0793,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 6.45
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 31.94,
+        "payoff_r": 2.052,
+        "mean_gross_r": 0.0399,
+        "mean_fee_r": 0.0665,
+        "mean_net_r": -0.0266,
+        "sum_net_r": -8.24,
+        "pf_r": 0.963,
+        "mean_net_bp": 9.97,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 3.0,
+        "slip5_mean_r": -0.0994,
+        "slip10_mean_r": -0.1723,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 7.42
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.2537,
+        "day_mean_excess_r": 0.2812,
+        "day_ci95": [
+          -0.043,
+          0.6064
+        ],
+        "day_sign_flip_p": 0.087
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 2.433,
+          "sum_net_r": 7.3
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 40.0,
+          "mean_net_r": 0.254,
+          "sum_net_r": 8.88
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 38.1,
+          "mean_net_r": 0.261,
+          "sum_net_r": 5.48
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 50.0,
+          "mean_net_r": 0.683,
+          "sum_net_r": 8.19
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": -0.136,
+          "sum_net_r": -3.14
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 37.7,
+          "mean_net_r": 0.139,
+          "sum_net_r": 8.5
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 38.3,
+          "mean_net_r": 0.223
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 39.3,
+          "mean_net_r": 0.233
+        }
+      }
+    },
+    {
+      "arm": "S4_tp_3_0r",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 35.48,
+        "payoff_r": 2.465,
+        "mean_gross_r": 0.3102,
+        "mean_fee_r": 0.0672,
+        "mean_net_r": 0.243,
+        "sum_net_r": 37.66,
+        "pf_r": 1.356,
+        "mean_net_bp": 45.0,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.42,
+        "slip5_mean_r": 0.1691,
+        "slip10_mean_r": 0.0952,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 7.74
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 31.29,
+        "payoff_r": 2.404,
+        "mean_gross_r": 0.1351,
+        "mean_fee_r": 0.0667,
+        "mean_net_r": 0.0684,
+        "sum_net_r": 21.21,
+        "pf_r": 1.095,
+        "mean_net_bp": 28.11,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 3.21,
+        "slip5_mean_r": -0.0044,
+        "slip10_mean_r": -0.0773,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 8.06
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.1746,
+        "day_mean_excess_r": 0.2184,
+        "day_ci95": [
+          -0.1429,
+          0.5864
+        ],
+        "day_sign_flip_p": 0.2365
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 2.932,
+          "sum_net_r": 8.8
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 34.3,
+          "mean_net_r": 0.209,
+          "sum_net_r": 7.3
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 33.3,
+          "mean_net_r": 0.258,
+          "sum_net_r": 5.42
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 41.7,
+          "mean_net_r": 0.593,
+          "sum_net_r": 7.12
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": -0.037,
+          "sum_net_r": -0.85
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 36.1,
+          "mean_net_r": 0.162,
+          "sum_net_r": 9.88
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 34.0,
+          "mean_net_r": 0.182
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 37.7,
+          "mean_net_r": 0.337
+        }
+      }
+    },
+    {
+      "arm": "S4_tp_4_0r",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 30.97,
+        "payoff_r": 3.022,
+        "mean_gross_r": 0.3289,
+        "mean_fee_r": 0.0686,
+        "mean_net_r": 0.2603,
+        "sum_net_r": 40.35,
+        "pf_r": 1.356,
+        "mean_net_bp": 32.4,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.42,
+        "slip5_mean_r": 0.1864,
+        "slip10_mean_r": 0.1125,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 9.68
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 27.42,
+        "payoff_r": 3.044,
+        "mean_gross_r": 0.1823,
+        "mean_fee_r": 0.0676,
+        "mean_net_r": 0.1147,
+        "sum_net_r": 35.55,
+        "pf_r": 1.15,
+        "mean_net_bp": 33.31,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 3.88,
+        "slip5_mean_r": 0.0418,
+        "slip10_mean_r": -0.031,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 9.35
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.1457,
+        "day_mean_excess_r": 0.1827,
+        "day_ci95": [
+          -0.2445,
+          0.6183
+        ],
+        "day_sign_flip_p": 0.3995
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 3.932,
+          "sum_net_r": 11.8
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 31.4,
+          "mean_net_r": 0.291,
+          "sum_net_r": 10.19
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 28.6,
+          "mean_net_r": 0.352,
+          "sum_net_r": 7.4
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 25.0,
+          "mean_net_r": 0.169,
+          "sum_net_r": 2.03
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": 0.131,
+          "sum_net_r": 3.0
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 31.1,
+          "mean_net_r": 0.097,
+          "sum_net_r": 5.94
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 28.7,
+          "mean_net_r": 0.117
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 34.4,
+          "mean_net_r": 0.481
+        }
+      }
+    },
+    {
+      "arm": "S4_be10_tp25",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 26.45,
+        "payoff_r": 3.359,
+        "mean_gross_r": 0.1714,
+        "mean_fee_r": 0.0685,
+        "mean_net_r": 0.1029,
+        "sum_net_r": 15.95,
+        "pf_r": 1.208,
+        "mean_net_bp": 15.55,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.25,
+        "slip5_mean_r": 0.029,
+        "slip10_mean_r": -0.0449,
+        "tp_pct": 0.0,
+        "be_pct": 50.32,
+        "time_exit_pct": 5.16
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 23.23,
+        "payoff_r": 3.055,
+        "mean_gross_r": 0.0285,
+        "mean_fee_r": 0.0687,
+        "mean_net_r": -0.0401,
+        "sum_net_r": -12.44,
+        "pf_r": 0.924,
+        "mean_net_bp": 12.98,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 2.04,
+        "slip5_mean_r": -0.113,
+        "slip10_mean_r": -0.1858,
+        "tp_pct": 0.0,
+        "be_pct": 47.1,
+        "time_exit_pct": 6.77
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.1431,
+        "day_mean_excess_r": 0.1643,
+        "day_ci95": [
+          -0.0967,
+          0.4312
+        ],
+        "day_sign_flip_p": 0.2188
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 66.7,
+          "mean_net_r": 1.586,
+          "sum_net_r": 4.76
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 22.9,
+          "mean_net_r": -0.008,
+          "sum_net_r": -0.26
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 28.6,
+          "mean_net_r": 0.306,
+          "sum_net_r": 6.42
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 33.3,
+          "mean_net_r": 0.426,
+          "sum_net_r": 5.11
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 17.4,
+          "mean_net_r": -0.181,
+          "sum_net_r": -4.16
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 27.9,
+          "mean_net_r": 0.067,
+          "sum_net_r": 4.09
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 24.5,
+          "mean_net_r": 0.074
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 29.5,
+          "mean_net_r": 0.148
+        }
+      }
+    },
+    {
+      "arm": "S4_be10_tp30",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 22.58,
+        "payoff_r": 4.128,
+        "mean_gross_r": 0.1708,
+        "mean_fee_r": 0.0694,
+        "mean_net_r": 0.1014,
+        "sum_net_r": 15.72,
+        "pf_r": 1.204,
+        "mean_net_bp": 10.28,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.33,
+        "slip5_mean_r": 0.0275,
+        "slip10_mean_r": -0.0464,
+        "tp_pct": 0.0,
+        "be_pct": 52.26,
+        "time_exit_pct": 5.16
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 22.26,
+        "payoff_r": 3.624,
+        "mean_gross_r": 0.0889,
+        "mean_fee_r": 0.0689,
+        "mean_net_r": 0.02,
+        "sum_net_r": 6.18,
+        "pf_r": 1.038,
+        "mean_net_bp": 26.11,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 2.08,
+        "slip5_mean_r": -0.0529,
+        "slip10_mean_r": -0.1257,
+        "tp_pct": 0.0,
+        "be_pct": 47.42,
+        "time_exit_pct": 7.1
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.0815,
+        "day_mean_excess_r": 0.122,
+        "day_ci95": [
+          -0.1695,
+          0.4287
+        ],
+        "day_sign_flip_p": 0.4193
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 66.7,
+          "mean_net_r": 1.919,
+          "sum_net_r": 5.76
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 17.1,
+          "mean_net_r": -0.081,
+          "sum_net_r": -2.84
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 28.6,
+          "mean_net_r": 0.448,
+          "sum_net_r": 9.41
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 25.0,
+          "mean_net_r": 0.339,
+          "sum_net_r": 4.07
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 17.4,
+          "mean_net_r": -0.095,
+          "sum_net_r": -2.17
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 23.0,
+          "mean_net_r": 0.025,
+          "sum_net_r": 1.5
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 20.2,
+          "mean_net_r": 0.056
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 26.2,
+          "mean_net_r": 0.171
+        }
+      }
+    },
+    {
+      "arm": "S4_retrace_50pct",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 31.61,
+        "payoff_r": 3.195,
+        "mean_gross_r": 0.4152,
+        "mean_fee_r": 0.0686,
+        "mean_net_r": 0.3466,
+        "sum_net_r": 53.73,
+        "pf_r": 1.477,
+        "mean_net_bp": 62.81,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.58,
+        "slip5_mean_r": 0.2727,
+        "slip10_mean_r": 0.1988,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 4.52
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 26.13,
+        "payoff_r": 3.158,
+        "mean_gross_r": 0.1598,
+        "mean_fee_r": 0.0684,
+        "mean_net_r": 0.0914,
+        "sum_net_r": 28.32,
+        "pf_r": 1.117,
+        "mean_net_bp": 14.45,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 3.96,
+        "slip5_mean_r": 0.0185,
+        "slip10_mean_r": -0.0543,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 5.16
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.2553,
+        "day_mean_excess_r": 0.2762,
+        "day_ci95": [
+          -0.1642,
+          0.721
+        ],
+        "day_sign_flip_p": 0.217
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 5.356,
+          "sum_net_r": 16.07
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 28.6,
+          "mean_net_r": 0.292,
+          "sum_net_r": 10.22
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 23.8,
+          "mean_net_r": 0.055,
+          "sum_net_r": 1.15
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 25.0,
+          "mean_net_r": 0.318,
+          "sum_net_r": 3.82
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": 0.171,
+          "sum_net_r": 3.94
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 36.1,
+          "mean_net_r": 0.304,
+          "sum_net_r": 18.53
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 28.7,
+          "mean_net_r": 0.217
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 36.1,
+          "mean_net_r": 0.546
+        }
+      }
+    },
+    {
+      "arm": "S4_retrace_65pct",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 99.36,
+      "signal": {
+        "n": 155,
+        "win_pct": 29.68,
+        "payoff_r": 3.65,
+        "mean_gross_r": 0.4727,
+        "mean_fee_r": 0.069,
+        "mean_net_r": 0.4037,
+        "sum_net_r": 62.57,
+        "pf_r": 1.54,
+        "mean_net_bp": 76.43,
+        "med_risk_pct": 1.54,
+        "med_hold_h": 0.58,
+        "slip5_mean_r": 0.3298,
+        "slip10_mean_r": 0.2558,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 5.81
+      },
+      "control": {
+        "n": 310,
+        "win_pct": 24.84,
+        "payoff_r": 3.493,
+        "mean_gross_r": 0.1914,
+        "mean_fee_r": 0.0687,
+        "mean_net_r": 0.1227,
+        "sum_net_r": 38.03,
+        "pf_r": 1.154,
+        "mean_net_bp": 22.96,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 4.08,
+        "slip5_mean_r": 0.0498,
+        "slip10_mean_r": -0.023,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 6.45
+      },
+      "paired_vs_control": {
+        "paired_n": 155,
+        "days": 138,
+        "excess_r": 0.281,
+        "day_mean_excess_r": 0.3062,
+        "day_ci95": [
+          -0.1608,
+          0.7862
+        ],
+        "day_sign_flip_p": 0.1958
+      },
+      "by_year": {
+        "2020": {
+          "n": 3,
+          "win_pct": 100.0,
+          "mean_net_r": 5.807,
+          "sum_net_r": 17.42
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 25.7,
+          "mean_net_r": 0.174,
+          "sum_net_r": 6.1
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 19.0,
+          "mean_net_r": 0.045,
+          "sum_net_r": 0.94
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 25.0,
+          "mean_net_r": 0.386,
+          "sum_net_r": 4.63
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 26.1,
+          "mean_net_r": 0.266,
+          "sum_net_r": 6.12
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 34.4,
+          "mean_net_r": 0.448,
+          "sum_net_r": 27.35
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 94,
+          "win_pct": 26.6,
+          "mean_net_r": 0.214
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 34.4,
+          "mean_net_r": 0.695
+        }
+      }
+    },
+    {
+      "arm": "S4_h1_cloud_exit",
+      "split": "IS",
+      "eligible_signals": 156,
+      "fill_rate_pct": 100.0,
+      "signal": {
+        "n": 156,
+        "win_pct": 44.87,
+        "payoff_r": 1.548,
+        "mean_gross_r": 0.2051,
+        "mean_fee_r": 0.0733,
+        "mean_net_r": 0.1317,
+        "sum_net_r": 20.55,
+        "pf_r": 1.26,
+        "mean_net_bp": 7.12,
+        "med_risk_pct": 1.544,
+        "med_hold_h": 0.33,
+        "slip5_mean_r": 0.0583,
+        "slip10_mean_r": -0.0151,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 0.64
+      },
+      "control": {
+        "n": 312,
+        "win_pct": 24.04,
+        "payoff_r": 3.767,
+        "mean_gross_r": 0.1853,
+        "mean_fee_r": 0.0723,
+        "mean_net_r": 0.113,
+        "sum_net_r": 35.26,
+        "pf_r": 1.192,
+        "mean_net_bp": 35.76,
+        "med_risk_pct": 1.553,
+        "med_hold_h": 0.83,
+        "slip5_mean_r": 0.0406,
+        "slip10_mean_r": -0.0318,
+        "tp_pct": 0.0,
+        "be_pct": 0.0,
+        "time_exit_pct": 8.01
+      },
+      "paired_vs_control": {
+        "paired_n": 156,
+        "days": 139,
+        "excess_r": 0.0187,
+        "day_mean_excess_r": 0.0269,
+        "day_ci95": [
+          -0.4125,
+          0.4509
+        ],
+        "day_sign_flip_p": 0.9113
+      },
+      "by_year": {
+        "2020": {
+          "n": 4,
+          "win_pct": 75.0,
+          "mean_net_r": 2.822,
+          "sum_net_r": 11.29
+        },
+        "2021": {
+          "n": 35,
+          "win_pct": 45.7,
+          "mean_net_r": 0.261,
+          "sum_net_r": 9.12
+        },
+        "2022": {
+          "n": 21,
+          "win_pct": 66.7,
+          "mean_net_r": 0.303,
+          "sum_net_r": 6.36
+        },
+        "2023": {
+          "n": 12,
+          "win_pct": 58.3,
+          "mean_net_r": 0.078,
+          "sum_net_r": 0.93
+        },
+        "2024": {
+          "n": 23,
+          "win_pct": 30.4,
+          "mean_net_r": -0.305,
+          "sum_net_r": -7.02
+        },
+        "2025": {
+          "n": 61,
+          "win_pct": 37.7,
+          "mean_net_r": -0.002,
+          "sum_net_r": -0.13
+        }
+      },
+      "btc_regime_is": {
+        "btc_bear": {
+          "n": 95,
+          "win_pct": 46.3,
+          "mean_net_r": 0.079
+        },
+        "btc_bull": {
+          "n": 61,
+          "win_pct": 42.6,
+          "mean_net_r": 0.213
+        }
+      }
+    }
+  ]
+}

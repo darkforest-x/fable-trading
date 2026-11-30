@@ -1,0 +1,28 @@
+{
+  "experiment_id": "exp-trendline4h-breadth-top-short-20261124-v1",
+  "created_at": "2026-11-24",
+  "shared_dataset": "experiments/active/exp-trendline4h-fullmarket-20261124-shared",
+  "question": "Over 6 years (IS: 2020-03-01 to 2025-06-30; sealed OOS: 2025-07-01 to 2026-10-27), does multi-coin simultaneous 4H V1.9 resistance contact/touch/break ('Breadth Top') predict profitable short returns in BTC/ETH/SOL, the touched-altcoins equal-weight basket, or the full-market altcoin basket beyond both (a) same-period random shorts and (b) 24h-surge + 30d-trend + 7d-volatility matched ordinary surge days?",
+  "splits": {
+    "IS": "2020-03-01T00:00:00Z ~ 2025-06-30T23:59:59Z",
+    "OOS_sealed": "2025-07-01T00:00:00Z ~ 2026-10-27T23:59:59Z",
+    "is_start_ms": 1583020800000,
+    "oos_start_ms": 1751328000000,
+    "oos_end_ms": 1793232000000
+  },
+  "protocol": {
+    "stage_2a_is_only": "VectorBT 1.2.0 coarse scan strictly on IS (< 2025-07-01) across event types (touch, break_close, contact), normalizations (abs, pct_active, pct_lined), shapes (level, pulse), hold horizons (24h, 48h, 72h, 144h), and stops (8%, 12%, 20%). Freeze 3 minimal rules into locked_rules.json before touching OOS.",
+    "stage_2b_blind_oos": "NautilusTrader 1.231.0 single-shot execution of locked_rules.json on FULL / IS / sealed OOS across Majors (BTC/ETH/SOL), touched-alts basket, and all-alts basket, benchmarked against 1:5 random shorts and 1:3 surge-matched controls (matched on 24h return, 30d trend, 7d volatility standardized strictly on IS), plus 680-coin 1H survivor-bias-free sensitivity and real funding / slippage stress."
+  },
+  "costs": {
+    "fee_tier": "OKX USDT Perpetual Lv1 (read 2026-10-23)",
+    "maker_fee": 0.0002,
+    "taker_fee": 0.0005,
+    "slippage_stress_bp": [0.0, 10.0, 15.0]
+  },
+  "controls": {
+    "random_ratio": 5,
+    "surge_ratio": 3,
+    "seed": 20261124
+  }
+}

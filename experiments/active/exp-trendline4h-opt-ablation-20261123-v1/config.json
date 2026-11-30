@@ -1,0 +1,24 @@
+{
+  "experiment_id": "exp-trendline4h-opt-ablation-20261123-v1",
+  "created_at": "2026-11-23",
+  "purpose": "Single-variable structural ablation + realistic slippage/funding/MTM stress tests on ALTS_core52 L3_1H_cloud + S1_tp5r using NautilusTrader 1.231.0.",
+  "baseline_experiment": "experiments/active/exp-trendline4h-reclaim-matrix-20261123-v1",
+  "engine": "NautilusTrader 1.231.0 (yoyo.layers.l3_backtest.nautilus_independent.run_native)",
+  "costs": {
+    "fee_tier": "OKX USDT Perpetual Lv1 (verified 2026-10-23)",
+    "maker_fee": 0.0002,
+    "taker_fee": 0.0005,
+    "stress_s1_market_slip_bp": 10.0,
+    "stress_s2_market_slip_bp": 15.0,
+    "stress_s2_long_funding_bp_per_8h": 1.0,
+    "stress_s2_short_funding_bp_per_8h": 0.5
+  },
+  "single_variable_arms": {
+    "V0_baseline": "Reuse frozen L3_h1_cloud(240h) + S1_tp5r(336h) Nautilus fills",
+    "V1_A_uncap_L3": "Nautilus re-run of L3_h1_cloud with max_hold_h=2400 (pure 1H cloud exit, no 10-day time cap)",
+    "V2_B1_burst_cap1_natural": "Portfolio rule: max 1 new same-direction entry per 4H bucket (natural order)",
+    "V2_B2_burst_cap1_tight_stop": "Portfolio rule: max 1 new same-direction entry per 4H bucket (prefer stop closest to 3.0% among simultaneous signals)",
+    "V3_C1_asym_weight": "Portfolio rule: L3 risk 1.5% vs S1 risk 0.75% (max 2 short slots)",
+    "V3_C2_L3_only": "Portfolio rule: L3 only (0% short allocation)"
+  }
+}

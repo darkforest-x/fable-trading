@@ -1,0 +1,37 @@
+{
+  "locked_from": "step2_is_nautilus_anatomy.py (STRICTLY IS-ONLY, < 2025-07-01 UTC)",
+  "virgin_oos_blind_test": true,
+  "exit_arm": "E1_cloud_flip_exit",
+  "rules": [
+    {
+      "rule_id": "S0_1h_base",
+      "tf": "1h",
+      "filter_id": "F0_all",
+      "label_zh": "1H原版基线（碰线未破→1H翻红空→贴红云拿到翻绿）"
+    },
+    {
+      "rule_id": "S1_1h_cohort_ge3",
+      "tf": "1h",
+      "filter_id": "F5_cohort_touch_ge3",
+      "label_zh": "1H多币共振精选（4H内≥3币同触4H压力线→1H翻红空）"
+    },
+    {
+      "rule_id": "S2_1h_wait_ge4h",
+      "tf": "1h",
+      "filter_id": "F11_wait_ge_4h",
+      "label_zh": "1H充分横盘（碰线后磨满≥4小时再1H翻红空）"
+    },
+    {
+      "rule_id": "S3_1h_btc30d_le15",
+      "tf": "1h",
+      "filter_id": "F4_btc30d_le_15pct",
+      "label_zh": "1H避BTC狂牛（BTC30天涨幅≤15%→1H翻红空）"
+    },
+    {
+      "rule_id": "S4_15m_base",
+      "tf": "15m",
+      "filter_id": "F0_all",
+      "label_zh": "15m原版对照（碰线未破→15m翻红空→贴15m红云）"
+    }
+  ]
+}

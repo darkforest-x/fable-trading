@@ -1,0 +1,52 @@
+{
+  "dataset_id": "exp-trendline4h-fullmarket-20261124-shared",
+  "created_at": "2026-11-24",
+  "description": "Shared cleaned full-market 632-coin 5m/1H/4H + 680-coin 1H/4H survivor-bias-free dataset, V1.9 4H trendlines, 1H/4H touch/break event ledgers, 4H breadth panels, funding index, and Phase 3/4 time-slice index.",
+  "splits": {
+    "is_start_utc": "2020-03-01T00:00:00Z",
+    "is_end_exclusive_utc": "2025-07-01T00:00:00Z",
+    "oos_start_utc": "2025-07-01T00:00:00Z",
+    "oos_end_exclusive_utc": "2026-10-28T00:00:00Z",
+    "is_start_ms": 1583020800000,
+    "oos_start_ms": 1751328000000,
+    "oos_end_ms": 1793232000000
+  },
+  "excluded_non_standard_crypto": [
+    "ALLUSDT",
+    "BTCDOMUSDT",
+    "DEFIUSDT",
+    "PAXGUSDT",
+    "USDCUSDT",
+    "XAUTUSDT"
+  ],
+  "special_truncation_rules": {
+    "MDTUSDT": {
+      "reason": "Delisted as crypto PERPETUAL on 2024-05-16 09:00 UTC, later relisted 2026-10-21 as TRADIFI_PERPETUAL (Medtronic equity). Strictly truncate ts < 1715850000000.",
+      "delivery_cutoff_ms": 1715850000000
+    }
+  },
+  "sources_5m_priority_order": [
+    "data/crypto/market/kline_preholdout_binance_um5m/series",
+    "data/research/cloud_close_binance_feb2022_daily",
+    "data/crypto/market/breadth_rebound_targets_20261107",
+    "data/crypto/market/research-spike_v128_recent_20260923/series",
+    "data/crypto/market/binance_um5m_20260923_20261031/series",
+    "data/research/cloud_close_november_prices/raw_fapi"
+  ],
+  "sources_1h_supplemental_48": [
+    "data/research/cloud_close_archive_cohort/symbols",
+    "data/research/cloud_close_november_supplemental/symbols"
+  ],
+  "contract_classification_csv": "experiments/active/exp-cloud-close-archive-complete-20261109-v1/original_contract_classification.csv",
+  "supplemental_evidence_csv": "experiments/active/exp-cloud-close-archive-complete-20261109-v1/supplemental_contract_evidence.csv",
+  "funding_sources": [
+    "data/research/cloud_close_funding_pressure_20261109/monthly",
+    "data/research/cloud_close_funding_pressure_20261109/funding_api",
+    "data/research/cloud_close_funding_ledger_20261109/funding_api"
+  ],
+  "costs": {
+    "fee_tier": "OKX USDT Perpetual Lv1 (read 2026-10-23)",
+    "maker_fee": 0.0002,
+    "taker_fee": 0.0005
+  }
+}

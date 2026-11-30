@@ -21,10 +21,10 @@ def schedule(f, at, levels, life=3):
     return idx, np.asarray(levels, float), exp
 
 
-def run(rows, entries, schedules):
+def run(rows, entries, schedules, **kwargs):
     f = frame(rows)
     sch = {k: schedule(f, *v) for k, v in schedules.items()}
-    out, audit = run_schedule(f, pd.DataFrame(entries), sch, TICK, symbol="TST")
+    out, audit = run_schedule(f, pd.DataFrame(entries), sch, TICK, symbol="TST", **kwargs)
     return out.set_index("trade_id"), audit
 
 
@@ -81,3 +81,55 @@ def test_rejects_entry_not_at_close():
     with pytest.raises(ValueError):
         run(flat(4), [dict(trade_id="g", entry_i=1, side=1, entry=99.0, stop=97.0, schedule="s")],
             {"s": ([1], [np.nan], 3)})
+
+
+def test_arm_schedule_on_be_waits_for_1r_and_covers_fees():
+    # Entry 100, stop 97 (1R = +3 -> 103). At bar 2, close=101 (<103) and schedule=100.5 -> ignored before BE.
+    # At bar 3, close=103.5 (>=103) -> BE arms (~100.10 to cover 5bp taker x2) + schedule=101.0 arms -> stops at 101.0 at bar 4.
+    rows = [
+        [100.0, 100.2, 99.8, 100.0],
+        [100.0, 100.2, 99.8, 100.0],  # entry bar 1
+        [100.0, 101.2, 99.2, 101.0],  # low 99.2 < schedule 100.5, not armed yet
+        [101.0, 103.8, 100.9, 103.5],  # closes >= 103 -> arms BE + schedule 101.0
+        [103.5, 103.5, 100.8, 101.2],  # intrabar hits tightened flip stop 101.0
+        flat(1, 101.2)[0],
+    ]
+    out, _ = run(
+        rows,
+        [dict(trade_id="be1", entry_i=1, side=1, entry=100.0, stop=97.0, schedule="s")],
+        {"s": ([1, 2, 3, 4], [100.5, 100.5, 101.0, 101.0], 10)},
+        breakeven_r=1.0,
+        arm_schedule_on_be=True,
+    )
+    r = out.loc["be1"]
+    assert r.exit_reason == "flip_stop" and r.exit_i == 4 and r.exit_px == pytest.approx(101.0)
+
+
+def test_be_price_protects_when_schedule_is_looser_than_entry():
+    rows = [
+        [100.0, 100.2, 99.8, 100.0],
+        [100.0, 100.2, 99.8, 100.0],  # entry 100, stop 103 (short 1R = 97)
+        [100.0, 100.1, 96.5, 96.8],   # close <= 97 -> BE arms (~99.90)
+        [97.0, 100.2, 96.9, 99.5],    # bounces back through fee-covered BE price ~99.90
+        flat(1, 99.5)[0],
+    ]
+    out, _ = run(
+        rows,
+        [dict(trade_id="be2", entry_i=1, side=-1, entry=100.0, stop=103.0, schedule="s")],
+        {"s": ([1, 2, 3], [102.0, 101.0, 101.0], 10)},
+        breakeven_r=1.0,
+        arm_schedule_on_be=True,
+    )
+    r = out.loc["be2"]
+    assert r.exit_reason == "be_stop" and r.exit_i == 3 and r.net_bp >= -1.0
+
+
+def test_timeout_end_i_exits_cleanly():
+    rows = flat(7)
+    out, _ = run(
+        rows,
+        [dict(trade_id="to1", entry_i=1, side=1, entry=100.0, stop=97.0, end_i=4, schedule="s")],
+        {"s": ([1, 2, 3, 4, 5], [np.nan] * 5, 10)},
+    )
+    r = out.loc["to1"]
+    assert r.exit_reason == "timeout" and r.exit_i == 4 and not bool(r.censored)

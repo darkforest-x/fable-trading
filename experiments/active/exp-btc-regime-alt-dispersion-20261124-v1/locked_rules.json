@@ -1,0 +1,101 @@
+{
+  "locked_at_split": "IS (2020-03-01 .. 2025-06-30, zero OOS peeking)",
+  "oos_blind_window": "OOS (2025-07-01 .. 2026-10-27)",
+  "direction_a": {
+    "rule_id": "A1_BTC_BEAR_SHORT_WEAK",
+    "btc_gate": [
+      "red_bear",
+      "shock_dump"
+    ],
+    "lookback_d": 30,
+    "hold_h": 144,
+    "k": 10,
+    "sl_pct": 0.2,
+    "min_age_days": 30,
+    "liquidity_filter": "top_60pct_14d_turnover",
+    "highliq_variant_filter": "top_100_14d_turnover",
+    "n_random_control_baskets": 5,
+    "is_diag_excess_pct": 0.062,
+    "is_diag_excess_sharpe": 0.01
+  },
+  "direction_b": {
+    "lookback_d": 7,
+    "rebalance_h": 168,
+    "k": 10,
+    "sl_pct": 0.25,
+    "min_age_days": 30,
+    "liquidity_filter": "top_60pct_14d_turnover",
+    "arms": [
+      {
+        "arm_id": "B1_MN_LONG_TOPK_SHORT_BOTK",
+        "long_leg": "TOP_K_ALTS",
+        "short_leg": "BOT_K_ALTS"
+      },
+      {
+        "arm_id": "B2_MN_LONG_BTC_SHORT_BOTK",
+        "long_leg": "BTCUSDT",
+        "short_leg": "BOT_K_ALTS"
+      }
+    ],
+    "sensitivity_variants": [
+      "base_main632_5m",
+      "ex_delist30d_top100_5m",
+      "debias_main632_1h_novol",
+      "debias_all680_1h_novol"
+    ],
+    "is_diag_b1_sharpe": 0.044,
+    "is_diag_b2_sharpe": 0.037
+  },
+  "direction_c_portfolios": [
+    {
+      "portfolio_id": "C0_BASE_P1_L3_RISK1.0",
+      "description": "Phase 1 baseline L3 only (BTC 4H green cloud long, 1.0% risk/trade, 6 slots, strict margin).",
+      "l3_risk_pct": 0.01,
+      "s1_risk_pct": 0.0,
+      "s1_apply_p3_filter": false,
+      "dir_a_gross_x": 0.0,
+      "dir_b1_gross_x": 0.0,
+      "dir_b2_gross_x": 0.0
+    },
+    {
+      "portfolio_id": "C1_REGIME_SWITCH_L3_0.6_PLUS_A1_0.5X",
+      "description": "Regime-complementary: BTC 4H bull -> Phase 1 L3 (0.6% risk); BTC 4H bear/shock -> Direction A1 weak-alt short (0.5x notional).",
+      "l3_risk_pct": 0.006,
+      "s1_risk_pct": 0.0,
+      "s1_apply_p3_filter": false,
+      "dir_a_gross_x": 0.5,
+      "dir_b1_gross_x": 0.0,
+      "dir_b2_gross_x": 0.0
+    },
+    {
+      "portfolio_id": "C2_DIVERSIFIED_L3_0.5_PLUS_B2_1.0X",
+      "description": "Low-correlation blend: Phase 1 L3 (0.5% risk) + Direction B2 Market-Neutral (0.5x Long BTC + 0.5x Short Bot-K = 1.0x gross).",
+      "l3_risk_pct": 0.005,
+      "s1_risk_pct": 0.0,
+      "s1_apply_p3_filter": false,
+      "dir_a_gross_x": 0.0,
+      "dir_b1_gross_x": 0.0,
+      "dir_b2_gross_x": 1.0
+    },
+    {
+      "portfolio_id": "C3_DIVERSIFIED_L3_0.5_PLUS_B1_1.0X",
+      "description": "Low-correlation blend: Phase 1 L3 (0.5% risk) + Direction B1 Market-Neutral (0.5x Long Top-K + 0.5x Short Bot-K = 1.0x gross).",
+      "l3_risk_pct": 0.005,
+      "s1_risk_pct": 0.0,
+      "s1_apply_p3_filter": false,
+      "dir_a_gross_x": 0.0,
+      "dir_b1_gross_x": 1.0,
+      "dir_b2_gross_x": 0.0
+    },
+    {
+      "portfolio_id": "C4_P1_L3S1_0.6_WITH_IS_P3_S1_FILTER",
+      "description": "De-risked Phase 1 L3+S1 (0.6% risk each) applying ONLY the IS-validated Phase 3 S1 weekday/open-day filter (drop closed days).",
+      "l3_risk_pct": 0.006,
+      "s1_risk_pct": 0.006,
+      "s1_apply_p3_filter": true,
+      "dir_a_gross_x": 0.0,
+      "dir_b1_gross_x": 0.0,
+      "dir_b2_gross_x": 0.0
+    }
+  ]
+}

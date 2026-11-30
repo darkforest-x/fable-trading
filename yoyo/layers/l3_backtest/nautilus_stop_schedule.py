@@ -65,13 +65,17 @@ class _Trade:
     entry_fee: float = 0.0
     exit_reason: str = ""
     updates: int = 0
+    be_armed: bool = False
+    be_price: float = float("nan")
     fills: list = field(default_factory=list)
 
 
 class StopScheduleStrategy(Strategy):
-    def __init__(self, instrument, bar_type, closes_ns, last_close, entries, schedules, tick):
+    def __init__(self, instrument, bar_type, closes_ns, last_close, entries, schedules, tick,
+                 *, breakeven_r=None, arm_schedule_on_be=False, taker=0.0005):
         super().__init__(StrategyConfig(oms_type="HEDGING", log_events=False, log_commands=False))
         self.instrument, self.bar_type, self.tick = instrument, bar_type, tick
+        self.breakeven_r, self.arm_schedule_on_be, self.taker = breakeven_r, arm_schedule_on_be, taker
         self.eps = tick * 1e-7
         self.indices = {int(t): i for i, t in enumerate(closes_ns)}
         self.closes = last_close
@@ -92,16 +96,32 @@ class StopScheduleStrategy(Strategy):
         self.subscribe_bars(self.bar_type)
 
     # --- helpers -------------------------------------------------------
+    def _maybe_arm_be(self, trade, price):
+        if self.breakeven_r is None or trade.be_armed:
+            return
+        side = trade.row["side"]
+        risk = side * (trade.entry_px - trade.row["stop"])
+        if side * (price - trade.entry_px) + self.eps >= self.breakeven_r * risk:
+            trade.be_armed = True
+            raw_be = trade.entry_px * (1.0 + side * self.taker) / (1.0 - side * self.taker)
+            q = raw_be / self.tick
+            trade.be_price = (math.ceil(q - 1e-8) if side > 0 else math.floor(q + 1e-8)) * self.tick
+
     def _level(self, trade, key, k):
         side, fixed = trade.row["side"], trade.row["stop"]
+        level, kind = fixed, "fixed"
+        if trade.be_armed and math.isfinite(trade.be_price) and side * (trade.be_price - level) > self.eps:
+            level, kind = trade.be_price, "be"
+        if self.arm_schedule_on_be and not trade.be_armed:
+            return level, kind
         cross = float(self.schedules[key][1][k])
         if not math.isfinite(cross):
-            return fixed, "fixed"
+            return level, kind
         if side > 0:
             raw = math.floor(cross / self.tick + 1e-7) * self.tick
-            return (raw, "flip") if raw > fixed + self.eps else (fixed, "fixed")
+            return (raw, "flip") if raw > level + self.eps else (level, kind)
         raw = math.ceil(cross / self.tick - 1e-7) * self.tick
-        return (raw, "flip") if raw < fixed - self.eps else (fixed, "fixed")
+        return (raw, "flip") if raw < level - self.eps else (level, kind)
 
     def _through(self, side, level, price):
         return price <= level + self.eps if side > 0 else price >= level - self.eps
@@ -149,9 +169,14 @@ class StopScheduleStrategy(Strategy):
             if i == self.last_i:
                 self._market_exit(trade, "data_end")
                 continue
+            end_i = trade.row.get("end_i")
+            if end_i is not None and np.isfinite(end_i) and i >= int(end_i):
+                self._market_exit(trade, "timeout")
+                continue
             key = trade.row["schedule"]
             if key in updates:
                 k = updates[key]
+                self._maybe_arm_be(trade, price)
                 level, kind = self._level(trade, key, k)
                 self._apply(trade, level, kind, int(self.schedules[key][2][k]), price)
             elif bar.ts_event > trade.expiry_ns:
@@ -211,7 +236,7 @@ class StopScheduleStrategy(Strategy):
 
 
 def run_schedule(frame, entries, schedules, tick, symbol="X", taker=0.0005, maker=0.0002,
-                 batch_bars=50_000, execution_minutes=5):
+                 batch_bars=50_000, execution_minutes=5, *, breakeven_r=None, arm_schedule_on_be=False):
     """Run independent close-entry trades whose stops follow ``schedules``.
 
     frame: execution_minutes OHLC, tz-aware UTC CLOSE-time index, prices on the ``tick`` grid.
@@ -248,6 +273,10 @@ def run_schedule(frame, entries, schedules, tick, symbol="X", taker=0.0005, make
             raise ValueError("Stop must be tick aligned and beyond entry")
         if r["schedule"] not in schedules:
             raise ValueError("Unknown schedule")
+    if breakeven_r is not None and (not math.isfinite(breakeven_r) or breakeven_r <= 0):
+        raise ValueError("breakeven_r must be finite and positive")
+    if arm_schedule_on_be and breakeven_r is None:
+        raise ValueError("arm_schedule_on_be requires breakeven_r")
     close_ns = frame.index.asi8
     for key, (idx, levels, expiry) in schedules.items():
         idx = np.asarray(idx)
@@ -276,7 +305,10 @@ def run_schedule(frame, entries, schedules, tick, symbol="X", taker=0.0005, make
         if execution_minutes not in (1, 5):
             raise ValueError("Expected one-minute or five-minute OHLC")
         bar_type = BarType.from_str(f"{instrument.id}-{execution_minutes}-MINUTE-LAST-EXTERNAL")
-        strategy = StopScheduleStrategy(instrument, bar_type, frame.index.asi8, closes, rows, schedules, tick)
+        strategy = StopScheduleStrategy(
+            instrument, bar_type, frame.index.asi8, closes, rows, schedules, tick,
+            breakeven_r=breakeven_r, arm_schedule_on_be=arm_schedule_on_be, taker=taker,
+        )
         engine.add_strategy(strategy)
         entry_at = sorted(strategy.by_entry)
         start, fed = 0, 0

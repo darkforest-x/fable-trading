@@ -1,0 +1,45 @@
+{
+  "experiment_id": "exp-trendline4h-5m-wick-short-20261124-v1",
+  "registered_before_oos": "2026-11-24",
+  "question": "Starting from V1.9 4H descending resistance trendline 5m wick-touch close-reclaim events across 638 Binance UM perpetuals (2020-03 to 2026-10-27), can single-variable iteration on IS (2020-03 to 2025-06) produce a simple causal short strategy (<=4 rules) with decent win rate and payoff ratio that earns positive net expectancy after OKX Lv1 fees and beats 1:2 matched random shorts on sealed OOS (2025-07 to 2026-10-27)?",
+  "split": {
+    "is_start_utc": "2020-03-01T00:00:00Z",
+    "is_end_exclusive_utc": "2025-07-01T00:00:00Z",
+    "oos_start_utc": "2025-07-01T00:00:00Z",
+    "oos_end_inclusive_utc": "2026-10-27T23:55:00Z"
+  },
+  "data": {
+    "archives": [
+      "data/crypto/market/kline_preholdout_binance_um5m/series",
+      "data/crypto/market/kline_binance_um5m_forward_20260922/series",
+      "data/crypto/market/binance_um5m_20260923_20261031/series"
+    ],
+    "trendline_engine": "yoyo/monitor/trendline_break_rules.py (_lines_by_contiguous_4h_segment)"
+  },
+  "engine": {
+    "framework": "NautilusTrader 1.231.0 via yoyo/layers/l3_backtest/nautilus_independent.run_native",
+    "execution_minutes": 5,
+    "intrabar_path": "OHLC",
+    "sensitivity_path": "OLHC",
+    "monotone_segments": true
+  },
+  "costs": {
+    "maker_fee": 0.0002,
+    "taker_fee": 0.0005,
+    "fee_source": "OKX Lv1 USDT perpetual read 2026-10-23",
+    "slippage_stress_bp_per_side": [0, 5, 10],
+    "funding": "not modelled"
+  },
+  "control": {
+    "draws_per_signal": 2,
+    "radius_5m_bars": 4032,
+    "min_gap_5m_bars": 72,
+    "seed": 20261124
+  },
+  "oos_acceptance_gates": {
+    "min_net_expectancy_r": 0.15,
+    "min_profit_factor": 1.35,
+    "beat_matched_random_control": true,
+    "positive_under_10bp_slippage_per_side": true
+  }
+}

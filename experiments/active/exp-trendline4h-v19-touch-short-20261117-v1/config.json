@@ -1,0 +1,57 @@
+{
+  "experiment_id": "exp-trendline4h-v19-touch-short-20261117-v1",
+  "owner_rule_2026_11_17": "测试 V1.9 4H 主下降压力线首次 1H 收盘触达回落（touch）做空：触线 1H 收盘市价空，含当根在内近 11 根 1H 最高点止损，固定 1.5R / 2.0R / 3.0R 限价止盈；含 24 根 4H 尾窗，补齐 528 币缺失 1H 窗口，NautilusTrader 跑一轮真实费率回测及匹配随机对照。",
+  "question": "Does shorting the first 1H close-confirmed touch of a V1.9 4H descending resistance trendline, stopped at the 11-bar 1H high and exited at fixed 1.5R, 2.0R, or 3.0R limits, earn positive net expectancy after OKX Lv1 fees and beat matched random short entries?",
+  "registered_before_results": "2026-11-17",
+  "data": {
+    "four_hour": "data/crypto/market/okx_swap_4h_20261109",
+    "one_hour_base": "data/crypto/market/okx_swap_1h_windows_20261109",
+    "one_hour_supplement": "experiments/active/exp-trendline4h-v19-touch-short-20261117-v1/cache_1h",
+    "ticks": "data/crypto/market/okx_swap_1h_windows_20261109/ticks.json",
+    "cutoff_utc": "2026-11-09T12:00:00Z",
+    "cutoff_ms": 1794225600000
+  },
+  "signal": {
+    "trendline_engine": "yoyo/monitor/trendline_break_rules.py (V1.9 4H descending resistance line-selection V1.3)",
+    "include_age_tail_bars_4h": 24,
+    "event_kind": "touch",
+    "touch_definition": "First per line (prior to break or retirement/replacement): contiguous 1H from line.known_ms - 1H; previous.close <= prev_level and previous.high < prev_level; current.high > previous.high and current.high >= level and current.close <= level",
+    "entry": "Market short (side=-1) at the opening print of the next contiguous 1H bar (j+1) immediately following touch confirmation close j (Nautilus entry_order_mode='market_open')",
+    "stop": "Resting STOP_MARKET at max(high[j-10 : j+1]) (11 contiguous 1H bars ending at signal bar j); requires full 11 contiguous 1H bars, >=1 contiguous forward execution 1H bar (j+1), and stop - open[j+1] >= 1 tick"
+  },
+  "arms": {
+    "target_1_5r": {
+      "r_multiple": 1.5,
+      "exit": "Resting reduce_only limit buy at floor((entry - 1.5 * risk) / tick + 1e-8) * tick (excludes entries where theoretical target <= 0)"
+    },
+    "target_2_0r": {
+      "r_multiple": 2.0,
+      "exit": "Resting reduce_only limit buy at floor((entry - 2.0 * risk) / tick + 1e-8) * tick (excludes entries where theoretical target <= 0)"
+    },
+    "target_3_0r": {
+      "r_multiple": 3.0,
+      "exit": "Resting reduce_only limit buy at floor((entry - 3.0 * risk) / tick + 1e-8) * tick (excludes entries where theoretical target <= 0)"
+    }
+  },
+  "control": {
+    "name": "matched_random_1h_short",
+    "pool": "Same symbol, within +-720 1H bars of signal bar j, same contiguous 1H block, >=10 prior contiguous bars, >=1 forward bar (b+1), stop - open[b+1] >= 1 tick, >=11 bars away from every touch signal bar on that symbol, no reuse",
+    "draws_per_signal": 2,
+    "seed": 20261117
+  },
+  "costs": {
+    "taker_fee": 0.0005,
+    "maker_fee": 0.0002,
+    "source": "OKX Lv1 read 2026-10-23",
+    "slippage": "none",
+    "funding": "not modelled"
+  },
+  "engine": {
+    "framework": "NautilusTrader 1.231.0 via yoyo/layers/l3_backtest/nautilus_independent.run_native",
+    "entry_order_mode": "market_open",
+    "execution_minutes": 60,
+    "intrabar_path": "OHLC",
+    "monotone_segments": true,
+    "note": "OHLC with monotone_segments tests High (short stop) before Low (short limit target) when both fall in one 1H bar; dual-touch ambiguous bars and end-of-data censoring are reported explicitly."
+  }
+}

@@ -1,0 +1,363 @@
+//@version=6
+// SPIKE signal-center port, V1.0 (2026-11-03). Private visual reference; no orders.
+// Source contracts: cloud_signals.py, cloud_signal_rules.py, cloud-signal-chart.js.
+// Signals: confirmed UTC12H, EMA20/50, NY Monday; first per week.
+// Range uses5m extrema; full30m coverage may corroborate sparse5m history.
+// Entry is retrospective touched 1.618, NOT an executable post-confirmation fill.
+// Peak R is descriptive OHLC excursion after confirmation; no costs/realized P&L.
+// Pine docs: /concepts/other-timeframes-and-data/, /visuals/lines-and-boxes/.
+indicator("SPIKE · 云带信号 V1.0", shorttitle="SPIKE 云带 V1.0", overlay=true, behind_chart=false,
+     max_lines_count=500, max_boxes_count=160, max_labels_count=150, max_bars_back=5000)
+
+string ZONE = "America/New_York"
+int STEP = 43200000
+string gView = "显示"
+bool showCloud = input.bool(true, "EMA 20/50 云带", group=gView, display=display.none)
+bool showRanges = input.bool(true, "周一区间与上下 1.618", group=gView, display=display.none,
+     tooltip="纽约周一完整区间，周二起生效。优先完整288根5m；TV省略部分5m时，只有完整48根30m覆盖且高低点与5m完全相同才认可。历史深度受TV数据与订阅限制。")
+bool showPlans = input.bool(true, "历史交易参考框", group=gView, display=display.none)
+bool showKeys = input.bool(true, "信号关键 K 高亮", group=gView, display=display.none)
+bool showR = input.bool(true, "小号 R 数字（5 / 10 / 最高）", group=gView, display=display.none)
+bool showInfo = input.bool(false, "最新参考详情", group=gView,
+     tooltip="确认后才显示，参考价回标到关键 K 触及的 1.618，不是收盘后能成交的价格。最高 R 只统计确认后的已收盘12H，首次止损或云带反向结束；同 K 路径不明时显示范围。")
+int rangeKeep = input.int(60, "可见历史周数上限", minval=1, maxval=70, group=gView, display=display.none)
+int planKeep = input.int(36, "可见交易框上限", minval=1, maxval=40, group=gView, display=display.none)
+string gCandle = "K 线颜色"
+bool colorCandles = input.bool(true, "自定义 K 线颜色", group=gCandle, display=display.none)
+color upColor = input.color(#8B9099, "普通上涨", group=gCandle, display=display.none)
+color downColor = input.color(#8B9099, "普通下跌", group=gCandle, display=display.none)
+color mondayColor = input.color(#30D158, "周一", group=gCandle, display=display.none)
+color weekendColor = input.color(#8B9099, "周末", group=gCandle, display=display.none)
+color keyColor = input.color(#0A84FF, "信号关键 K", group=gCandle, display=display.none)
+string gStyle = "云带与参考框"
+color cloudUp = input.color(color.new(#37A989, 80), "多头云带", group=gStyle, display=display.none)
+color cloudDown = input.color(color.new(#D16A81, 82), "空头云带", group=gStyle, display=display.none)
+color rewardColor = input.color(color.new(#10B981, 77), "收益区域", group=gStyle, display=display.none)
+color riskColor = input.color(color.new(#F43F5E, 73), "止损区域", group=gStyle, display=display.none)
+color rColor = input.color(#009B6B, "R 数字", group=gStyle, display=display.none)
+int textSize = input.int(9, "数字字号", minval=7, maxval=14, group=gStyle, display=display.none)
+bool darkChart = color.r(chart.bg_color) + color.g(chart.bg_color) + color.b(chart.bg_color) < 384
+color cloudBullFill = darkChart and cloudUp == color.new(#37A989, 80) ? color.new(#2DB88F, 76) : cloudUp
+color cloudBearFill = darkChart and cloudDown == color.new(#D16A81, 82) ? color.new(#D2647C, 77) : cloudDown
+color profitFill = darkChart and rewardColor == color.new(#10B981, 77) ? color.new(#10B981, 72) : rewardColor
+color lossFill = darkChart and riskColor == color.new(#F43F5E, 73) ? color.new(#F43F5E, 70) : riskColor
+color rInk = darkChart and rColor == #009B6B ? #23E6AD : rColor
+string gLevels = "四条区间线"
+color extremaColor = input.color(#9399A2, "周一高低点", group=gLevels, display=display.none)
+bool autoFibColor = input.bool(true, "1.618 随图表深浅自动配色", group=gLevels, display=display.none)
+color customFibColor = input.color(#17191D, "1.618 自定义颜色", group=gLevels, display=display.none)
+int levelWidth = input.int(1, "线宽", minval=1, maxval=3, group=gLevels, display=display.none)
+string levelStyle = input.string("实线", "线型", options=["实线", "虚线", "点线"], group=gLevels, display=display.none)
+bool debug = input.bool(false, "输出核对日志", group="核对", display=display.none)
+
+// Calendar state consumes every source bar. Strict5m is preferred.
+// Some TV feeds have sparse5m history: complete48x30m coverage can corroborate
+// the SAME observed5m extrema. Missing/disagreeing30m never substitutes a range.
+// Monday is 00:00 NY to Tuesday 00:00 NY, DST-aware. No partial-week fallback.
+mondayEngine(int sourceStep) =>
+    var int start = na
+    var int finish = na
+    var int expires = na
+    var int count = 0
+    var int expected = na
+    var bool complete = false
+    var float hi = na
+    var float lo = na
+    int d = dayofmonth(time, ZONE) - (dayofweek(time, ZONE) + 5) % 7
+    int st = timestamp(ZONE, year(time, ZONE), month(time, ZONE), d, 0, 0)
+    if na(start) or st != start
+        start := st
+        finish := timestamp(ZONE, year(time, ZONE), month(time, ZONE), d + 1, 0, 0)
+        expires := timestamp(ZONE, year(time, ZONE), month(time, ZONE), d + 7, 0, 0)
+        count := 0
+        expected := start
+        complete := true
+        hi := na
+        lo := na
+    if time >= start and time_close <= finish
+        complete := complete and time == expected and time_close - time == sourceStep
+        expected := time_close
+        count += 1
+        hi := na(hi) ? high : math.max(hi, high)
+        lo := na(lo) ? low : math.min(lo, low)
+    bool ready = complete and expected == finish and count == int(86400000 / sourceStep) and hi > lo
+    [start, finish, expires, hi, lo, ready, count, expected, complete]
+
+type WeekRange
+    int start
+    int ready
+    int expires
+    float hi
+    float lo
+
+type Plan
+    int keyAt
+    int at
+    int side
+    float entry
+    float stop
+    float target
+    float risk
+    float rr
+    float lowerR = 0.0
+    float upperR = 0.0
+    int through = 0
+    int ended = 0
+    int reason = 0
+    int drawEnd = 0
+
+type Snapshot
+    int closeAt
+    array<WeekRange> weeks
+    array<Plan> plans
+    int sourceStart
+    int total
+
+// Full independent native12H engine. Chart timeframe/viewport never enter it.
+cloudEngine() =>
+    [st, readyAt, expires, rawHigh, rawLow, fiveReady, monCount, monExpected, monComplete] = request.security(syminfo.tickerid, "5", mondayEngine(300000),
+         lookahead=barmerge.lookahead_off, calc_bars_count=100000)
+    [st30, ready30, expires30, high30, low30, thirtyReady, count30, expected30, complete30] = request.security(syminfo.tickerid, "30", mondayEngine(1800000),
+         lookahead=barmerge.lookahead_off, calc_bars_count=20000)
+    bool corroborated = thirtyReady and st == st30 and readyAt == ready30 and expires == expires30 and
+         not na(rawHigh) and rawHigh == high30 and rawLow == low30
+    float mh = fiveReady or corroborated ? rawHigh : na
+    float ml = fiveReady or corroborated ? rawLow : na
+    var float e20 = na
+    var float e50 = na
+    var int count = 0
+    var int sourceStart = time
+    var int usedWeek = na
+    var int total = 0
+    var array<WeekRange> weeks = array.new<WeekRange>()
+    var array<Plan> plans = array.new<Plan>()
+    bool contiguous = not na(time[1]) and time == time[1] + STEP
+    if not contiguous
+        e20 := close
+        e50 := close
+        count := 0
+    e20 += (close - e20) * 2.0 / 21
+    e50 += (close - e50) * 2.0 / 51
+    count += 1
+    if not na(mh) and not na(ml) and time_close >= readyAt and time_close <= expires
+        if weeks.size() == 0 or weeks.last().start != st
+            weeks.push(WeekRange.new(st, readyAt, expires, mh, ml))
+            if weeks.size() > 120
+                weeks.shift()
+    for p in plans
+        if p.ended == 0 and time >= p.at
+            if time != p.through
+                p.ended := p.through
+                p.reason := 3
+            else
+                float favor = p.side == 1 ? high : low
+                float excursion = (favor - p.entry) * p.side / p.risk
+                bool stopped = p.side == 1 ? low <= p.stop : high >= p.stop
+                p.through := time_close
+                if stopped
+                    if (open - p.stop) * p.side > 0
+                        p.lowerR := math.max(p.lowerR, (open - p.entry) * p.side / p.risk)
+                        p.upperR := math.max(p.lowerR, excursion)
+                    else
+                        p.upperR := p.lowerR
+                    p.ended := time_close
+                    p.reason := 1
+                else
+                    p.lowerR := math.max(p.lowerR, excursion)
+                    p.upperR := p.lowerR
+                    float tolerance = 2.220446049250313e-16 * math.max(1.0, math.abs(e20), math.abs(e50)) * 8
+                    if p.side == 1 ? e20 - e50 < -tolerance : e20 - e50 > tolerance
+                        p.ended := time_close
+                        p.reason := 2
+    float upper = mh + 0.618 * (mh - ml)
+    float lower = ml - 0.618 * (mh - ml)
+    bool eligible = count >= 50 and time % STEP == 0 and time_close - time == STEP and
+         not na(mh) and readyAt <= time and time_close <= expires and (na(usedWeek) or usedWeek != st)
+    int side = eligible ? (e20 > e50 and low < lower and lower < close and close < upper ? 1 :
+         e20 < e50 and lower < close and close < upper and upper < high ? -1 : 0) : 0
+    if side != 0
+        float entry = side == 1 ? lower : upper
+        float stop = side == 1 ? low : high
+        float target = side == 1 ? upper : lower
+        float risk = (entry - stop) * side
+        if math.min(entry, stop, target, risk, (target - entry) * side) > 0
+            usedWeek := st
+            total += 1
+            if plans.size() > 0
+                Plan prior = plans.last()
+                prior.drawEnd := math.min(prior.drawEnd, time_close)
+            plans.push(Plan.new(time, time_close, side, entry, stop, target, risk,
+                 (target - entry) * side / risk, 0.0, 0.0, time_close, 0, 0, time_close + 12 * STEP))
+            if plans.size() > 120
+                plans.shift()
+    // Transfer bounded deep snapshots only at the endpoint, not arrays every bar.
+    Snapshot result = na
+    if barstate.islast or barstate.islastconfirmedhistory
+        array<WeekRange> outWeeks = array.new<WeekRange>()
+        array<Plan> outPlans = array.new<Plan>()
+        for w in weeks
+            outWeeks.push(w.copy())
+        for p in plans
+            outPlans.push(p.copy())
+        result := Snapshot.new(time_close, outWeeks, outPlans, sourceStart, total)
+    if debug and barstate.islast
+        log.info("SOURCE tf={0} bars={1} weeks={2} plans={3} monday={4} ready={5} count={6} expected={7} complete={8} hi={9}", timeframe.period, count, weeks.size(), plans.size(), st, readyAt, monCount, monExpected, monComplete, mh)
+        log.info("RANGE fiveReady={0} complete30m={1} corroborated={2} hi5={3} hi30={4} lo5={5} lo30={6}", fiveReady, thirtyReady, corroborated, rawHigh, high30, rawLow, low30)
+    int lastAt = plans.size() > 0 ? plans.last().at : 0
+    int lastSide = plans.size() > 0 ? plans.last().side : 0
+    [result, lastAt, lastSide]
+
+confirmedCloud() =>
+    [s, at, side] = cloudEngine()
+    [s[1], at[1], side[1]]
+
+pairedCloud() =>
+    [s, at, side] = cloudEngine()
+    [s, s[1], at, at[1], side, side[1], time_close]
+
+float seconds = timeframe.in_seconds()
+if seconds < 300 or seconds > 86400 or not chart.is_standard
+    runtime.error("请使用标准 K 线，周期支持 5 分钟至 1 日；信号固定为 UTC 12H。")
+Snapshot snap = na
+int latestAt = 0
+int latestSide = 0
+int observedAt = barstate.isrealtime ? timenow : time_close
+if seconds < 43200
+    [s, at, side] = request.security(syminfo.tickerid, "720", confirmedCloud(),
+         lookahead=barmerge.lookahead_on, calc_bars_count=2400)
+    snap := s
+    latestAt := at
+    latestSide := side
+else
+    [s, prior, at, pat, side, pside, endAt] = request.security(syminfo.tickerid, "720", pairedCloud(),
+         lookahead=barmerge.lookahead_off, calc_bars_count=2400)
+    bool closed = endAt <= observedAt
+    snap := closed ? s : prior
+    latestAt := closed ? at : pat
+    latestSide := closed ? side : pside
+
+// Current display timeframe cloud, matching the web drawer; no border plots.
+var float display20 = na
+var float display50 = na
+if na(display20) or time != time[1] + int(seconds * 1000)
+    display20 := close
+    display50 := close
+display20 += (close - display20) * 2.0 / 21
+display50 += (close - display50) * 2.0 / 51
+p20 = plot(showCloud ? display20 : na, "EMA20", color=na, display=display.pane)
+p50 = plot(showCloud ? display50 : na, "EMA50", color=na, display=display.pane)
+fill(p20, p50, display20 > display50 ? cloudBullFill : cloudBearFill, title="EMA 云带")
+int day = dayofweek(time, ZONE)
+color ordinary = day == dayofweek.monday ? mondayColor : day == dayofweek.saturday or day == dayofweek.sunday ? weekendColor : close >= open ? upColor : downColor
+barcolor(colorCandles ? ordinary : na)
+plotcandle(colorCandles ? open : na, high, low, close, title="K 线", color=ordinary, wickcolor=ordinary, bordercolor=ordinary, display=display.pane)
+
+// Retrospective key highlight uses the chart candle containing confirmation-1ms.
+// Lower TF therefore highlights the LAST chart candle of the12H, just like web.
+type ChartBar
+    int at
+    int endAt
+    float o
+    float h
+    float l
+    float c
+var map<int, ChartBar> chartBars = map.new<int, ChartBar>()
+// Viewport timestamps trigger full recalculation. Retain visible candles, not
+// a FIFO of the latest12k: old keys remain blue after scrolling back.
+var float visibleHigh = na
+var float visibleLow = na
+if time >= chart.left_visible_bar_time and time <= chart.right_visible_bar_time
+    chartBars.put(time, ChartBar.new(time, time_close, open, high, low, close))
+    visibleHigh := na(visibleHigh) ? high : math.max(visibleHigh, high)
+    visibleLow := na(visibleLow) ? low : math.min(visibleLow, low)
+var array<line> drawnLines = array.new<line>()
+var array<box> drawnBoxes = array.new<box>()
+var array<label> drawnLabels = array.new<label>()
+var table info = table.new(position.top_right, 1, 2, border_width=0)
+style = levelStyle == "虚线" ? line.style_dashed : levelStyle == "点线" ? line.style_dotted : line.style_solid
+color fibColor = autoFibColor ? chart.fg_color : customFibColor
+
+rMark(int endAt, float price, string txt, int startAt, string details) =>
+    int tickStart = math.max(startAt, endAt - int(seconds * 1000))
+    drawnLines.push(line.new(tickStart, price, endAt, price, xloc=xloc.bar_time, color=rInk, width=1))
+    drawnLabels.push(label.new(endAt, price, txt, xloc=xloc.bar_time, style=label.style_label_lower_right,
+         color=color.new(color.white, 100), textcolor=rInk, size=textSize, tooltip=details))
+
+if barstate.islast and not na(snap)
+    for l in drawnLines
+        line.delete(l)
+    for b in drawnBoxes
+        box.delete(b)
+    for l in drawnLabels
+        label.delete(l)
+    drawnLines.clear()
+    drawnBoxes.clear()
+    drawnLabels.clear()
+    int left = chart.left_visible_bar_time
+    int right = chart.right_visible_bar_time + int(seconds * 1000)
+    int nRanges = 0
+    if showRanges and snap.weeks.size() > 0
+        for i = snap.weeks.size() - 1 to 0
+            WeekRange w = snap.weeks.get(i)
+            if w.expires >= left and w.ready <= right and nRanges < rangeKeep
+                float upper = w.hi + 0.618 * (w.hi - w.lo)
+                float lower = w.lo - 0.618 * (w.hi - w.lo)
+                for level in array.from(w.hi, w.lo, upper, lower)
+                    color col = level == w.hi or level == w.lo ? extremaColor : fibColor
+                    drawnLines.push(line.new(w.ready, level, w.expires, level, xloc=xloc.bar_time, color=col, width=levelWidth, style=style))
+                nRanges += 1
+    int nPlans = 0
+    if snap.plans.size() > 0
+        for i = snap.plans.size() - 1 to 0
+            Plan p = snap.plans.get(i)
+            int finish = p.ended > 0 ? math.min(p.drawEnd, p.ended) : p.drawEnd
+            bool visible = finish >= left and p.keyAt <= right
+            if visible and nPlans < planKeep
+                nPlans += 1
+                float extent = math.max(p.rr, p.lowerR)
+                float peak = p.entry + p.side * p.lowerR * p.risk
+                float far = p.entry + p.side * extent * p.risk
+                string details = str.format_time(p.at, "yyyy-MM-dd HH:mm", "Asia/Shanghai") + " 确认\n" + (p.side == 1 ? "多" : "空") +
+                     " · 1.618 " + str.tostring(p.entry, format.mintick) + "\n关键K止损 " + str.tostring(p.stop, format.mintick) +
+                     "\n对侧1.618 " + str.tostring(p.target, format.mintick) + " · " + str.tostring(p.rr, "#.##") + "R" +
+                     "\n参考计划，不代表成交；最高R为确认后浮盈。" + (p.reason == 1 ? "\n已触止损" : p.reason == 2 ? "\n云带反向结束" : p.reason == 3 ? "\n数据缺口，统计中断" : "")
+                if showPlans and finish > p.at
+                    drawnBoxes.push(box.new(p.at, math.max(p.entry, p.stop), finish, math.min(p.entry, p.stop), xloc=xloc.bar_time, border_color=na, bgcolor=lossFill))
+                    drawnBoxes.push(box.new(p.at, math.max(p.entry, far), finish, math.min(p.entry, far), xloc=xloc.bar_time, border_color=na, bgcolor=profitFill))
+                    if showR
+                        bool ambiguous = p.upperR - p.lowerR > 1e-8
+                        // Pine has no pixel y-coordinate API: use viewport price span
+                        // for sparse labels; zooming in restores5R/10R automatically.
+                        float minDistance = (visibleHigh - visibleLow) * 0.024
+                        float previousMark = na
+                        for r in array.from(5.0, 10.0)
+                            float markPrice = p.entry + p.side * r * p.risk
+                            bool clearPeak = not (p.lowerR > 0 or ambiguous) or math.abs(markPrice - peak) > minDistance
+                            bool clearPrior = na(previousMark) or math.abs(markPrice - previousMark) > minDistance
+                            if r <= extent and clearPeak and clearPrior
+                                rMark(finish, markPrice, str.tostring(r, "#") + "R", p.at, details)
+                                previousMark := markPrice
+                        if p.lowerR > 0 or ambiguous
+                            string peakText = str.tostring(p.lowerR, "#.##") + (ambiguous ? "–" + str.tostring(p.upperR, "#.##") : "") + "R"
+                            rMark(finish, peak, peakText, p.at, details)
+                if showKeys
+                    int keyAt = int(math.floor((p.at - 1) / (seconds * 1000))) * int(seconds * 1000)
+                    ChartBar b = chartBars.get(keyAt)
+                    if not na(b)
+                        int center = b.at
+                        int half = int(seconds * 1000 * 0.32)
+                        drawnLines.push(line.new(center, b.h, center, b.l, xloc=xloc.bar_time, color=keyColor, width=1))
+                        drawnBoxes.push(box.new(center-half, math.max(b.o, b.c), center+half, math.min(b.o, b.c), xloc=xloc.bar_time, border_color=keyColor, bgcolor=keyColor))
+        Plan last = snap.plans.last()
+        if showInfo
+            table.cell(info, 0, 0, (last.side == 1 ? "↗ " : "↘ ") + str.tostring(last.rr, "#.##") + "R", text_color=keyColor, text_size=12, bgcolor=color.new(chart.bg_color, 12))
+            table.cell(info, 0, 1, str.tostring(last.entry, format.mintick) + "  /  " + str.tostring(last.stop, format.mintick) + "  /  " + str.tostring(last.target, format.mintick), text_color=chart.fg_color, text_size=10, bgcolor=color.new(chart.bg_color, 12))
+        if debug
+            log.info("SPIKE V1.0 | plans={0} | source={1} | latest={2} | side={3} | entry={4} | stop={5} | target={6} | peak={7}..{8} | exit={9}", snap.total, snap.sourceStart, last.at, last.side, last.entry, last.stop, last.target, last.lowerR, last.upperR, last.reason)
+    else if showInfo
+        table.cell(info, 0, 0, "暂无已确认参考", text_color=chart.fg_color, text_size=10)
+
+// Explicitly opt-in via TradingView's alert UI; this script creates no alert.
+bool freshSignal = latestAt > 0 and latestAt != latestAt[1] and observedAt >= latestAt and observedAt - latestAt < 1800000
+alertcondition(freshSignal and latestSide == 1, "12H 多头确认", "{{ticker}} · 12H EMA20/50 · 下侧1.618插针收回 · 每周首个参考，非成交")
+alertcondition(freshSignal and latestSide == -1, "12H 空头确认", "{{ticker}} · 12H EMA20/50 · 上侧1.618插针收回 · 每周首个参考，非成交")

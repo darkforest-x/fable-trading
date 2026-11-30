@@ -1,0 +1,52 @@
+{
+  "locked_at_utc": "2026-11-24T16:45:24Z",
+  "is_boundary_exclusive_ms": 1751328000000,
+  "oos_touched": false,
+  "rules": [
+    {
+      "rule_id": "R1_pct_lined_level",
+      "rationale": "Primary normalized breadth ratio (count / dynamic active-lined coins), level threshold, selected purely on IS (N>=15).",
+      "event_type": "touch",
+      "metric": "pct_lined",
+      "shape": "level",
+      "threshold": 0.2,
+      "hold_h": 144,
+      "sl_pct": 0.2,
+      "pulse_mult": 2.0,
+      "is_vbt_n_episodes": 59,
+      "is_vbt_ew_mean_ret_pct": 1.212,
+      "is_vbt_majors_mean_ret_pct": -0.186,
+      "is_vbt_composite_ret_pct": 0.513
+    },
+    {
+      "rule_id": "R2_ratio_pulse",
+      "rationale": "Single-bar pulse spike (>= 2x prior 24h mean) in normalized breadth ratio, selected purely on IS (N>=15).",
+      "event_type": "touch",
+      "metric": "pct_lined",
+      "shape": "pulse",
+      "threshold": 0.2,
+      "hold_h": 144,
+      "sl_pct": 0.2,
+      "pulse_mult": 2.0,
+      "is_vbt_n_episodes": 55,
+      "is_vbt_ew_mean_ret_pct": 1.233,
+      "is_vbt_majors_mean_ret_pct": -0.258,
+      "is_vbt_composite_ret_pct": 0.488
+    },
+    {
+      "rule_id": "R3_abs_count_level",
+      "rationale": "Absolute coin-count breadth threshold, selected purely on IS (N>=15) to contrast against dynamic ratios across 6yr universe growth.",
+      "event_type": "break_close",
+      "metric": "abs",
+      "shape": "level",
+      "threshold": 15.0,
+      "hold_h": 144,
+      "sl_pct": 0.2,
+      "pulse_mult": 2.0,
+      "is_vbt_n_episodes": 32,
+      "is_vbt_ew_mean_ret_pct": 1.053,
+      "is_vbt_majors_mean_ret_pct": -0.624,
+      "is_vbt_composite_ret_pct": 0.214
+    }
+  ]
+}

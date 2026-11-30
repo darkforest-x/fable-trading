@@ -1,0 +1,63 @@
+{
+  "locked_from": "step2_is_nautilus_anatomy.py (STRICTLY IS-ONLY, < 2025-07-01 UTC)",
+  "virgin_oos_blind_test": true,
+  "exit_arm": "E1_h1_cloud_240h",
+  "rules": [
+    {
+      "rule_id": "B0_plain_no_alarm",
+      "label_zh": "对照组：平时无全局报警的普通1H突破",
+      "alarm_col": null,
+      "win_h": null,
+      "btc_4h_bull": null,
+      "no_alarm_only": true
+    },
+    {
+      "rule_id": "B0_L3_no_alarm",
+      "label_zh": "对照组：无全局报警但BTC 4H绿云的普通L3突破",
+      "alarm_col": null,
+      "win_h": null,
+      "btc_4h_bull": 1,
+      "no_alarm_only": true
+    },
+    {
+      "rule_id": "B1_abs40_72h_raw",
+      "label_zh": "纯报警A：手机同款急跌报警(≥40币)后72h内全部1H突破",
+      "alarm_col": "hrs_since_abs40",
+      "win_h": 72,
+      "btc_4h_bull": null,
+      "no_alarm_only": false
+    },
+    {
+      "rule_id": "B2_pct15_72h_raw",
+      "label_zh": "纯报警B：全市场≥15%币急跌大报警后72h内全部1H突破",
+      "alarm_col": "hrs_since_pct15",
+      "win_h": 72,
+      "btc_4h_bull": null,
+      "no_alarm_only": false
+    },
+    {
+      "rule_id": "B3_abs40_72h_btc4h_bull",
+      "label_zh": "三步共振A：急跌报警(≥40币)72h内 + BTC 4H绿云 + 1H突破",
+      "alarm_col": "hrs_since_abs40",
+      "win_h": 72,
+      "btc_4h_bull": 1,
+      "no_alarm_only": false
+    },
+    {
+      "rule_id": "B4_pct15_72h_btc4h_bull",
+      "label_zh": "三步共振B：≥15%币急跌报警72h内 + BTC 4H绿云 + 1H突破",
+      "alarm_col": "hrs_since_pct15",
+      "win_h": 72,
+      "btc_4h_bull": 1,
+      "no_alarm_only": false
+    },
+    {
+      "rule_id": "B5_pct10_144h_btc4h_bull",
+      "label_zh": "三步共振C：≥10%币急跌报警144h内 + BTC 4H绿云 + 1H突破",
+      "alarm_col": "hrs_since_pct10",
+      "win_h": 144,
+      "btc_4h_bull": 1,
+      "no_alarm_only": false
+    }
+  ]
+}

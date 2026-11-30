@@ -1,0 +1,38 @@
+{
+  "experiment_id": "exp-btc-regime-alt-dispersion-20261124-v1",
+  "created_at": "2026-11-24",
+  "shared_dataset_dir": "experiments/active/exp-trendline4h-fullmarket-20261124-shared",
+  "phase1_dir": "experiments/active/exp-trendline4h-l3s1-fullmarket-20261124-v1",
+  "phase3_dir": "experiments/active/exp-us-open-clock-microstructure-20261124-v1",
+  "description": "Phase 4: 6-year BTC causal regime -> altcoin asymmetric transmission & dispersion census (632-coin 5m + 680-coin 1H debias sensitivity) plus 3 verifiable strategies (Direction A: BTC-bear short weak alts vs random-alt controls; Direction B: market-neutral Long Top-K/BTC + Short Bot-K with 4-leg costs, real/extreme funding, strict hourly & 5m MTM DD, delist/liquidity & 680-coin debias audits; Direction C: cross-Phase IS-locked portfolio ablation against 35% MTM DD red line).",
+  "splits": {
+    "is_start_utc": "2020-03-01T00:00:00Z",
+    "is_end_exclusive_utc": "2025-07-01T00:00:00Z",
+    "oos_start_utc": "2025-07-01T00:00:00Z",
+    "oos_end_exclusive_utc": "2026-10-28T00:00:00Z",
+    "is_start_ms": 1583020800000,
+    "oos_start_ms": 1751328000000,
+    "oos_end_ms": 1793145600000
+  },
+  "costs": {
+    "fee_tier": "OKX USDT Perpetual Lv1 (read 2026-10-23)",
+    "maker_fee": 0.0002,
+    "taker_fee": 0.0005,
+    "slippage_grid_bp": [0.0, 10.0, 15.0],
+    "extreme_short_funding_8h_bp": [3.0, 5.0]
+  },
+  "btc_regime_params": {
+    "shock_4h_ret_max": -0.03,
+    "shock_24h_ret_max": -0.06,
+    "shock_4h_vol_mult_min": 1.5,
+    "shock_episode_cooldown_h": 24,
+    "low_vol_quantile_window_4h": 1080,
+    "low_vol_quantile": 0.25,
+    "low_vol_ema_spread_max": 0.012
+  },
+  "bootstrap": {
+    "n_boot": 3000,
+    "seed": 20261124
+  },
+  "mtm_dd_red_line_pct": 35.0
+}

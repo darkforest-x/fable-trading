@@ -1,0 +1,43 @@
+{
+  "experiment_id": "exp-trendline4h-r2-pulse-eth-checkup-20261125-v1",
+  "created_at": "2026-11-25",
+  "question": "针对 Phase 2 发现的 R2_ratio_pulse（4H 压力线突发共振）做空 ETHUSDT，进行前 5 年 IS 路径解剖、VectorBT 单变量体检（持有时长/止损宽度/极简因果趋势门控）、NautilusTrader 1.231.0 真实 5m 撮合与精确 5m MTM 35% 红线审计，以及 OKX 币池投影落地一致性核查。",
+  "post_hoc_refinement": true,
+  "post_hoc_note": "前序 exp-trendline4h-breadth-top-short-20261124-v1 已在 OOS 上暴露 R2_ratio_pulse 空 ETH 的结果；本轮虽然严守 IS-only 解剖与选型、OOS 仅一次性评估，但不再属于首次处女盲测，任何改进行为须通过后续前向模拟观察验证。",
+  "shared_cache": "experiments/active/exp-trendline4h-fullmarket-20261124-shared",
+  "phase2_source": "experiments/active/exp-trendline4h-breadth-top-short-20261124-v1",
+  "splits": {
+    "is_start_ms": 1583020800000,
+    "oos_start_ms": 1751328000000,
+    "oos_end_ms": 1793145600000
+  },
+  "costs": {
+    "fee_tier": "OKX USDT Perp Lv1 (read 2026-10-23)",
+    "maker_fee": 0.0002,
+    "taker_fee": 0.0005,
+    "slippage_stress_bp_per_side": [0.0, 10.0, 15.0]
+  },
+  "base_rule": {
+    "rule_id": "R2_ratio_pulse",
+    "event_type": "touch",
+    "metric": "pct_lined",
+    "shape": "pulse",
+    "threshold": 0.2,
+    "pulse_mult": 2.0,
+    "cooldown_h": 144,
+    "hold_h": 144,
+    "sl_pct": 0.2
+  },
+  "univariate_scans_is_only": {
+    "hold_hours": [12, 24, 36, 48, 72, 96, 120, 144, 168],
+    "sl_pcts": [0.05, 0.06, 0.08, 0.1, 0.12, 0.15, 0.2],
+    "gates": [
+      "G0_none",
+      "G1_btc_4h_bear",
+      "G2_btc30d_le_15pct",
+      "G3_eth30d_le_15pct",
+      "G4_eth_weak_vs_btc"
+    ]
+  },
+  "mtm_dd_redline_pct": 35.0
+}

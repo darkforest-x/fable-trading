@@ -252,6 +252,10 @@ def summarize(config):
                                else int(base.index[(base.event==r.event)&base.variant.eq('v3_be0')][0])+.5 for r in new.itertuples()]
         new=new.sort_values('source_rank',kind='stable').reset_index(drop=True)
         old_metrics,old_ledger=account(track,base);new_metrics,new_ledger=account(track,new)
+        for metrics,ledger,count in [(old_metrics,old_ledger,len(base)),(new_metrics,new_ledger,len(new))]:
+            boundary=pd.to_numeric(ledger.reason,errors='coerce').eq(0)&ledger.notional.gt(0)
+            metrics.update(independent_fills=count,boundary_settlement_funded=int(boundary.sum()),
+                           boundary_settlement_pnl=float(ledger.loc[boundary,'pnl'].sum()))
         old_ledger.to_csv(config.parent/f'{track}-baseline-ledger.csv.gz',index=False)
         new_ledger.to_csv(config.parent/f'{track}-close-ledger.csv.gz',index=False)
         primary='v3be0' if track in ('v3add','v3add20','allin3') else kinds[0]

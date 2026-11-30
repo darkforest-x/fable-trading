@@ -1,0 +1,12 @@
+# 监控台前端首屏、轮询载荷与主图悬停掉帧治理原则
+
+- **问题**：本机 127.0.0.1 响应仅数十毫秒，但公网 Cloudflare 隧道下单次 RTT 约 400ms（冷连接 1.13s），叠加首屏 43 个模块串行等待、400KB+ 冗余轮询与主图每像素 `pointermove` 强排全图重绘，导致页面整体体感“卡卡的”。
+- **死胡同**：不能仅把卡顿归咎于外网或 ECharts/LightweightCharts 本身——`startup-hints.js` 只预热 `7/43` 个文件且 `module-loader.js` 对 JS 做 `for...await` 顺序执行；`/api/monday-reclaim-paper` 默认塞入了前端完全不读的 `features`/`signal.levels`；`chart-drawings.js` 的 `pointermove` 在非价格轴区无条件调用 `primitive.requestUpdate()` 且同频触发多次同步布局读取。
+- **有效路径**：
+  1. 用 `asset_delivery.py` 把核心分组 `signals` 从 `module-loader.js` 单源提取打包为不可变双包 `/static/workspace-signals.{css,js}`（43→2 请求），并保留无清单时的逐文件单测兼容降级；
+  2. 为高频率快照接口增加 `compact=True` 投影裁剪未使用特征列与非当前轨道副本（`455.6KB -> 165.4KB`，gzip `72.1KB -> 20.9KB`），并将全表兜底（`readTrendline` 回退 `/api/monday-fib?compact=true`）改为全缺失时触发；
+  3. 仅在必要状态变化时触发 `primitive.requestUpdate()`，对普通悬停做 rAF 合帧（缺失 rAF 的 VM 单测自然保持同步），并按面板打开/活跃警报动态调频轮询与启用长列表 `content-visibility: auto`；
+  4. **禁止在含高频 K 线交互容器的祖先（如 `body`）上写 `:has(#monday-reclaim-paper...)`**：Chrome DevTools `invalidationTracking` 实测证明，每次悬停改写 `.cv-readout`/`.pa-axis-btn` 都会触发 Blink `Affected by :has()` 使 `BODY` 全页 841 个 DOM 节点每帧重算样式（耗时 ~3.8ms/帧）；改由 JS 显式维护 `body.reclaim-replay-active` / `body.reclaim-chart-focused`，并对高频数值读数改用 `node.firstChild.nodeValue = value` 就地更新（避免 `.textContent = ...` 删除重建 `#text` 子节点而每帧唤醒全局 `MutationObserver({childList:true, subtree:true})`），可将 45 帧 Hover 的 `RecalcStyleDuration` 从 `278–324ms` 压至 `12.9ms`（重算节点从 841 降至 20）；
+  5. **K 线拖拽平移（Drag）热路径必须隔离 `Intl.DateTimeFormat` 与非被动监听**：`chart-history.js` `observe()` 必须按可见起止 UTC 日桶短路跳过 `weekAt()`，左键按压拖拽（`e.buttons > 0`）期间 `chart-drawings.js` 必须直接跳过 `processHover`/`getBoundingClientRect()`，且仅在 `lock(true)` 绘图期间动态挂载 `{passive:false}` 的 `wheel`/`touchmove` 监听。
+- **通用规则**：排查“卡顿”同时测量两轴：① 公网 RTT 放大下的请求数 × 串行依赖 + 单包字段利用率；② `pointermove`/高频心跳路径下每一次 DOM/Canvas 重绘是否真有视觉变化，并用 Chrome Tracing `disabled-by-default-devtools.timeline.invalidationTracking` 捕获 `:has()` 向上失效与 `#text` childList 突变。测试 VM harness 无 `requestAnimationFrame`/`setTimeout` 等全局时，节流层须以 `typeof === 'function'` 优雅退化以同时保证 60fps 实机流畅和零 mock 侵入单测。
+- **牵连**：`yoyo/monitor/asset_delivery.py`、`yoyo/monitor/server.py`、`yoyo/monitor/monday_reclaim_paper.py`、`yoyo/monitor/static/{module-loader,startup-hints,chart-drawings,chart-history,chart-focus,range-chart,reclaim-watchlist,monday-reclaim-paper,touch-ledger}.js`、`yoyo/monitor/static/{touch-ledger,monday-reclaim-paper,chart-drawings,spike-navigation,spike-alarm,strategy-backtest}.css`。

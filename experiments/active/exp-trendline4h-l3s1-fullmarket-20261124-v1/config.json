@@ -1,0 +1,50 @@
+{
+  "experiment_id": "exp-trendline4h-l3s1-fullmarket-20261124-v1",
+  "created_at": "2026-11-24",
+  "shared_dataset": "experiments/active/exp-trendline4h-fullmarket-20261124-shared",
+  "question": "Across the full survivor-bias-corrected Binance USDT-M perpetual universe (632-coin 5m primary + 680-coin 1H complete archive including 29 early delisted coins and 19 2026 new listings), do the frozen V1.9 4H trendline strategies L3 (BTC 4H green cloud + 1H first break long, 1H cloud exit) and S1 (confirmed 4H break -> reclaim below line short, 5R fixed TP) retain genuine positive net expectancy over 1:2 matched random controls (including BTC-bull-conditioned controls for L3) in sealed OOS (2025-07-01 to 2026-10-27), survive OKX Lv1 fees + 0/10/15bp slippage + real/extreme funding stress, and stay within the 35% hourly MTM drawdown red line at 1.0%/1.2%/1.5% equal-risk sizing under strict margin enforcement?",
+  "splits": {
+    "IS": "2020-03-01T00:00:00Z ~ 2025-06-30T23:59:59Z",
+    "OOS_sealed": "2025-07-01T00:00:00Z ~ 2026-10-27T23:59:59Z",
+    "is_start_ms": 1583020800000,
+    "oos_start_ms": 1751328000000,
+    "oos_end_ms": 1793232000000
+  },
+  "frozen_rules": {
+    "L3": "V1.9 4H resistance line first 1H close break (prebreak_low valid, lv > 0) + own 1H EMA20>EMA50 (gap-reset) + BTC 4H EMA20>EMA50 (gap-reset, missing BTC => False). Entry at confirm_close, stop from prebreak_low clipped [max(2*tick, 0.4%), 6.5%]. Exit: protective stop or 1H cloud flip (EMA20<=EMA50) or max hold (240h frozen baseline; 2400h uncapped sensitivity).",
+    "S1": "V1.9 4H resistance line confirmed 2-bar 4H close break -> within 30 contiguous 4H bars, peak_hi/lv - 1 <= 6.5% and lv > 0, first 4H close < lv. Entry at confirm_close, stop from max(peak_hi, close + 0.5*ATR4) clipped [max(2*tick, 0.4%), 6.5%], TP = 5.0R limit, max hold = 336h."
+  },
+  "engine": {
+    "framework": "NautilusTrader 1.231.0 via yoyo.layers.l3_backtest.nautilus_independent.run_native",
+    "primary_632": "execution_minutes=5, entry_order_mode=market, tight-window per contiguous block, OHLC & OLHC dual-path sensitivity for S1",
+    "sensitivity_680": "execution_minutes=60 (L3 close-market, S1 market_open) across all 680 coins (main632 + delisted29 + new2026_19)"
+  },
+  "costs": {
+    "fee_tier": "OKX USDT Perpetual Lv1 (read 2026-10-23)",
+    "maker_fee": 0.0002,
+    "taker_fee": 0.0005,
+    "slippage_stress_bp": [0.0, 10.0, 15.0],
+    "funding_stress": [
+      "none (0bp/8h)",
+      "conservative (long 1bp/8h, short 0.5bp/8h)",
+      "extreme_symmetric (long 3bp/8h, short 3bp/8h)",
+      "extreme_short_squeeze (long 1bp/8h, short 5bp/8h)",
+      "real_historical_funding_covered_subset"
+    ]
+  },
+  "controls": {
+    "draws_per_signal": 2,
+    "radius_1h_bars": 720,
+    "seed": 20261124,
+    "l3_controls": ["control_uncond", "control_btc_bull"],
+    "s1_controls": ["control_uncond"]
+  },
+  "portfolio_audit": {
+    "equal_risk_levels": [0.010, 0.012, 0.015],
+    "slots": 6,
+    "leverage": 3.0,
+    "max_slot_notional_x": 0.75,
+    "margin_modes": ["strict_margin_cap", "legacy_uncapped_margin"],
+    "dd_red_line_pct": 35.0
+  }
+}
