@@ -94,6 +94,9 @@ test('inline names and prices stay inside their anchored ray, without axis badge
  offset=0;y=16;paint();assert.deepEqual(texts,[],'top clipping must not leave a partial label');
  y=120;paint();assert.deepEqual(texts,[],'offscreen levels must not acquire floating labels');
  y=40;offset=-200;paint();assert.deepEqual(texts,[],'a future interval does not draw prices over history');
+ lines.length=0;texts.length=0;owner.inlineLevelLabels=false;offset=0;y=40;paint();
+ assert.deepEqual(texts,[],'inlineLevelLabels=false suppresses canvas text and price numbers');
+ assert.deepEqual(lines,[[0,40],[180,40]],'lines stay visible when inlineLevelLabels is false');
 });
 test('range layer filters hide overlays and empty snapshots never invent candles',()=>{
  const c={symbol:'ETH-USDT-SWAP',candles:[{time:0,open:10,high:12,low:9,close:11,volume:10}],levels:[{kind:'fib',label:'Fib 0.618',price:10}]};

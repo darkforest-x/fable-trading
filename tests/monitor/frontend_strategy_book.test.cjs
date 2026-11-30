@@ -9,11 +9,13 @@ function ruleSnapshot(){
  d['live-wick6x3hi'].boost_from_score=.76;d['live-wick6x3hi'].boost=1.5;
  d['live-wick3x3far'].min_beyond_pct=1.5;
  d['live-breadth']={count_min:31,count_max:62,observe_minutes:30,hold_days:6};
+ d['live-tl4h-combo']={risk_pct:1.5,slots:6,max_slot_notional_x:0.75,min_vol24h_usdt:5000000};
+ d['live-tl4h-l3']={risk_pct:1.5,slots:6,max_slot_notional_x:0.75,min_vol24h_usdt:5000000};
  return d;
 }
 test('each booklet overview uses its strategy entry threshold and protection, not the shared signal gate',()=>{
  const d=ruleSnapshot();
- for(const t of paper.TRACKS.filter(t=>t!=='live-breadth')){
+ for(const t of paper.TRACKS.filter(t=>t!=='live-breadth'&&!paper.isTl4hTrack(t))){
   const wick=t.startsWith('live-wick'),threshold=['60','5'].includes(t)?'0.2262':['allin3','live-allin3'].includes(t)?'0.6':'0.5';
   const html=ui.overviewHTML(d,t);
   assert.ok(html.includes(`<small>入场分门槛</small><b>≥ ${threshold}</b>`),t);
@@ -27,10 +29,18 @@ test('each booklet overview uses its strategy entry threshold and protection, no
  assert.match(breadth,/<small>信号<\/small><b>31–62 <small>个币 \/ 5分钟<\/small><\/b>/);
  assert.match(breadth,/<b>30 <small>分钟零新增<\/small><\/b>/);assert.match(breadth,/<b>6 <small>天<\/small><\/b>/);
  assert.doesNotMatch(breadth,/入场分门槛|保护偏移|0\.2262/);
+ // live-tl4h-combo / live-tl4h-l3 have equal-risk sizing, slot cap and 24h liquidity gate instead of score gates.
+ for(const t of ['live-tl4h-combo','live-tl4h-l3']){
+  const html=ui.overviewHTML(d,t);
+  assert.match(html,/<small>单笔风险<\/small><b>1\.5% <small>等风险定仓<\/small><\/b>/);
+  assert.match(html,/<small>并发槽位<\/small><b>6 <small>槽 · 上限 0\.75x<\/small><\/b>/);
+  assert.match(html,/<small>流动性门槛<\/small><b>≥ 500 <small>万U \/ 24h<\/small><\/b>/);
+  assert.doesNotMatch(html,/入场分门槛|保护偏移|0\.2262/);
+ }
 });
 test('missing live strategy configuration cannot fall back to an unrelated model gate',()=>{
  const d=ruleSnapshot();
- for(const t of paper.TRACKS.filter(t=>t.startsWith('live-')&&t!=='live-breadth')){
+ for(const t of paper.TRACKS.filter(t=>t.startsWith('live-')&&t!=='live-breadth'&&!paper.isTl4hTrack(t))){
   delete d[t];const html=ui.overviewHTML(d,t);
   assert.match(html,/<small>入场分门槛<\/small><b>≥ —<\/b>/);
   assert.doesNotMatch(html,/0\.2262/);
@@ -38,6 +48,10 @@ test('missing live strategy configuration cannot fall back to an unrelated model
  assert.match(ui.overviewHTML(null,'live-wick6x3hi'),/策略规则尚未读取/);
  delete d['live-breadth'];const breadth=ui.overviewHTML(d,'live-breadth');
  assert.match(breadth,/策略规则尚未读取/);assert.match(breadth,/<b>—–— <small>个币/);assert.doesNotMatch(breadth,/0\.2262/);
+ for(const t of ['live-tl4h-combo','live-tl4h-l3']){
+  delete d[t];const html=ui.overviewHTML(d,t);
+  assert.match(html,/策略规则尚未读取/);assert.match(html,/<b>—% <small>等风险定仓/);assert.doesNotMatch(html,/0\.2262/);
+ }
 });
 test('wick flow protects at 1.618 without an entry-price offset while pre-touch scoring stays distinct',()=>{
  for(const t of paper.TRACKS.filter(t=>t.startsWith('live-wick'))){
@@ -80,6 +94,8 @@ test('all paper accounts have separate selection and accessible booklet buttons'
  const html=ui.pickerHTML(paper.TRACKS);
  for(const t of paper.TRACKS){assert.ok(html.includes(`data-strategy-select="${t}"`));assert.ok(html.includes(`data-strategy-book="${t}"`));assert.ok(html.includes(`data-strategy-backtest="${t}"`));assert.ok(data.accounts[t]);assert.doesNotThrow(()=>ui.researchHTML(data,t));}
  assert.ok(paper.TRACKS.includes('live-wick6x3mid'));
+ assert.match(html,/class="rs-row-main"><b class="rs-row-title">live-breadth<\/b><span class="rs-row-sub"><em class="rs-account-tag">宽度·SOL<\/em>/);
+ assert.match(html,/class="rs-row-main"><b class="rs-row-title">live-wick6x3mid<\/b><span class="rs-row-sub"><em class="rs-account-tag">浅穿中点<\/em>/);
  assert.equal((html.match(/<button /g)||[]).length,4*paper.TRACKS.length);
  for(const match of html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g))assert.doesNotMatch(match[1],/<button/);
 });
@@ -281,4 +297,34 @@ test('cloud settlement list reconciles its closed trades separately from that da
  const s=m.getState();assert.equal(s.error,'');assert.equal(s.data.pnl,-9);
  const detail=ui.dayTradesHTML({...s,endNav:1042});assert.match(detail,/净值变动/);assert.match(detail,/\+42.00/);
  assert.match(detail,/−9.00/);assert.match(detail,/data-day-trade="1"/);
+});
+
+test('live-tl4h-combo and live-tl4h-l3 booklets, paper rows and backtest helpers reconcile cleanly',()=>{
+ for(const t of ['live-tl4h-combo','live-tl4h-l3']){
+  const h=ui.validateHistory(require(`../../yoyo/monitor/static/strategy-booklet/${t}-history.json`),t);
+  assert.ok(h.summary.trades>=400);
+  assert.equal(h.summary.start,1000);
+  assert.match(ui.flowHTML(t),/4H 主下降压力线/);
+  assert.match(ui.researchHTML(data,t,h),/同条件随机入场对照/);
+ }
+ const sig={id:93600001,symbol:'SOL-USDT-SWAP',side:1,tag:'L3',candle_ms:1730000000000,entry:150,stop:145,stop_pct:3.33,vol24h_usdt:82000000,btc_bull:true,own_bull:true,status:'qualified',reason:null,taken:1,tl4h:true};
+ const pos={id:93600002,track:9360,tl4h:true,symbol:'ETH-USDT-SWAP',side:-1,tag:'S1',entry:3200,backstop:3360,stop_pct:5.0,target:2400,fill_ms:1730000000000,decision_ms:1731209600000,stage:'holding',taken:1,notional:600,margin_usdt:200,mark:3100,unrealized_bp:312.5,unrealized_pnl:18.75};
+ const sigRow=paper.rowHTML(sig,{track:'live-tl4h-combo',tab:'events',symbol:'',period:'1H'},1730003600000);
+ assert.match(sigRow,/L3 · 做多/);assert.match(sigRow,/已达标/);assert.doesNotMatch(sigRow,/排列 —/);
+ const sigDetail=paper.detailHTML(sig,{track:'live-tl4h-combo',tab:'events',period:'1H'},1730003600000);
+ assert.match(sigDetail,/8,200 万 USDT/);assert.match(sigDetail,/绿云多头/);
+ const posRow=paper.rowHTML(pos,{track:'live-tl4h-combo',tab:'open',trade:'',period:'4H'},1730003600000);
+ assert.match(posRow,/S1 · 做空/);assert.match(posRow,/\+3\.13%/);
+ const posDetail=paper.detailHTML(pos,{track:'live-tl4h-combo',tab:'open',period:'4H'},1730003600000);
+ assert.match(posDetail,/5R 限价止盈/);assert.match(posDetail,/2,400/);assert.doesNotMatch(posDetail,/1\.618 入场价/);
+ const btRow={id:12,symbol:'SOLUSDT',side:-1,tag:'S1',entry_ms:1730000000000,exit_ms:1730100000000,pnl:120,return_pct:15.2,entry_rules:{status:'saved',kind:'tl4h_s1',tag:'S1',stop_pct:4.2,net_r:4.88,exit_label:'5R止盈'},fills:{entry_price:160,exit_price:126.4,stop_price:166.72,target_price:126.4,entry_start_ms:1730000000000,entry_end_ms:1730000000000,exit_start_ms:1730096400000,exit_end_ms:1730100000000}};
+ assert.equal(backtest.periodFor(btRow,'15m'),'4H');
+ assert.equal(backtest.periodFor(btRow,'1H'),'1H');
+ assert.match(backtest.summaryHTML(btRow),/OKX/);assert.match(backtest.summaryHTML(btRow),/5R目标/);
+ assert.match(backtest.rulesHTML(btRow),/S1 做空 · 4H收回/);
+ const tlDayQuery={track:'live-tl4h-combo',date:'2024-02-29',expectedPnl:120};
+ const tlDayRow={...dayRow(12,120),side:-1,entry_rules:{kind:'tl4h_s1'}};
+ const tlDayRes={...dayPage({...tlDayQuery,offset:0},[tlDayRow],1,120),source:'OKX'};
+ assert.equal(ui.validateDayPage(tlDayRes,tlDayQuery,0,backtest.valid),tlDayRes);
+ assert.match(ui.dayTradeHTML(tlDayRow),/S1 4H收回/);
 });

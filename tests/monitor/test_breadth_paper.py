@@ -225,3 +225,18 @@ class BreadthOnPaperPageTests(unittest.TestCase):
     def test_backtest_list_reads_the_thirteen_saved_cases(self):
         p = self.client.get("/api/strategy-backtest?track=live-breadth").json()
         self.assertEqual((p["total"], p["rows"][0]["symbol"]), (13, "SOLUSDT"))
+
+    def test_paper_signal_exposes_symbols_and_new_symbols(self):
+        e = self.app.state.breadth_paper
+        now = e.clock()
+        with e.db() as db:
+            db.execute(
+                "INSERT INTO signals (id,bar_ms,n,symbols,decision_ms,new_n,new_symbols,status,created_ms,evaluated_ms) "
+                "VALUES (2,?,33,'[\"SOL-USDT-SWAP\",\"XRP-USDT-SWAP\"]',?,1,'[\"DOGE-USDT-SWAP\"]','skipped_new',?,?)",
+                (now-2*DAY, now-2*DAY+35*MIN, now-2*DAY, now-2*DAY+36*MIN),
+            )
+        d = self.client.get("/api/monday-reclaim-paper?list_period=today&track=live-breadth").json()
+        by_n = {s["n"]: s for s in d["live-breadth"]["signals"]}
+        self.assertEqual(by_n[33]["symbols"], ["SOL-USDT-SWAP", "XRP-USDT-SWAP"])
+        self.assertEqual(by_n[33]["new_symbols"], ["DOGE-USDT-SWAP"])
+        self.assertEqual((by_n[36]["symbols"], by_n[36]["new_symbols"]), ([], []))

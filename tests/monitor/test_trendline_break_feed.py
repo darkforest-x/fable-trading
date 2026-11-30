@@ -475,3 +475,215 @@ def test_double_touch_resolves_with_confirmed_minutes_then_trades(tmp_path, mode
         assert event["validity_status"] == "valid" and "rally_confirmed_ms" not in event
     feed.close()
 
+
+def test_snapshot_attaches_live_quote_current_price_and_change_pct(tmp_path):
+    client = CandleClient(_history())
+    feed = TrendlineBreakFeed(
+        tmp_path,
+        client=client,
+        symbols_source=lambda: [SYMBOL],
+        quotes_source=lambda: {SYMBOL: {"price": 108.15}},
+        event_fn=_events,
+        seed_root=tmp_path / "no-seed",
+        h1_seed_root=tmp_path / "no-1h-seed",
+    )
+    feed.run_once(asof_ms=ASOF_MS)
+    snap = feed.snapshot()
+    assert len(snap["items"]) == 2
+    newest = snap["items"][0]
+    assert newest["current_price"] == 108.15
+    expected_pct = round((108.15 / float(newest["close"]) - 1.0) * 100.0, 4)
+    assert newest["change_pct"] == expected_pct
+    feed.close()
+
+
+
+
+def test_on_quote_5m_touch_emission_retention_dedupe_and_gap_skipping(tmp_path, monkeypatch):
+    from yoyo.monitor.trendline_break_feed import FIVE_MINUTE_MS, MINUTE_MS
+
+    clock_state = {"now": ASOF_MS + 5_000}
+    client = CandleClient(_history())
+    client.clock = lambda: clock_state["now"]
+    a_ms = ASOF_MS - 100 * BAR_MS["4H"]
+    b_ms = ASOF_MS - 50 * BAR_MS["4H"]
+    line = {
+        "a_ms": a_ms,
+        "a_price": 120.0,
+        "b_ms": b_ms,
+        "b_price": 110.0,
+        "born_ms": b_ms,
+        "known_ms": b_ms + BAR_MS["4H"],
+        "retired_ms": None,
+        "touch_until_ms": None,
+    }
+    monkeypatch.setattr("yoyo.monitor.trendline_break_rules.active_resistance_lines",
+                        lambda _h4, _asof: [dict(line)])
+
+    feed = _feed(tmp_path, client, events=lambda *args: [])
+    feed.run_once(asof_ms=ASOF_MS)
+    assert feed._active_lines[SYMBOL] == [line]
+    assert SYMBOL in feed._line_symbols
+
+    # 1. Unconfirmed 1m quote must not aggregate into a 5m bar.
+    feed.on_quote(SYMBOL, {"candle_ms": ASOF_MS, "high": 98.5, "low": 97.5, "price": 98.0, "candle_confirmed": False})
+    assert feed._touch_queue.empty()
+
+    # 2. Missing 1m bar in [ASOF_MS - 5m .. ASOF_MS - 1m] (only 4/5 confirmed bars) skips that 5m slot.
+    for offset in range(4):
+        feed.on_quote(SYMBOL, {
+            "candle_ms": ASOF_MS - FIVE_MINUTE_MS + offset * MINUTE_MS,
+            "high": 98.0, "low": 97.0, "price": 97.5, "candle_confirmed": True,
+        })
+    assert feed._last_closed_5m.get(SYMBOL) is None
+
+    # 3. Complete first 5m slot [ASOF_MS .. ASOF_MS + 4m] below line (~100.0).
+    for offset in range(5):
+        feed.on_quote(SYMBOL, {
+            "candle_ms": ASOF_MS + offset * MINUTE_MS,
+            "high": 98.5, "low": 97.5, "price": 98.0, "candle_confirmed": True,
+        })
+    assert feed._last_closed_5m[SYMBOL]["time"] == ASOF_MS
+    assert feed._touch_queue.empty()
+
+    # 4. Complete consecutive 5m slot [ASOF_MS + 5m .. ASOF_MS + 9m] whose wick crosses line (~99.99) and closes below.
+    clock_state["now"] = ASOF_MS + 2 * FIVE_MINUTE_MS + 1_000
+    for offset in range(5):
+        feed.on_quote(SYMBOL, {
+            "candle_ms": ASOF_MS + FIVE_MINUTE_MS + offset * MINUTE_MS,
+            "high": 101.0 if offset == 2 else 99.2,
+            "low": 98.0,
+            "price": 99.0,
+            "candle_confirmed": True,
+        })
+    item = feed._touch_queue.get_nowait()
+    assert feed._touch_queue.empty()
+    added = feed._process_5m_bar(*item, notify=False)
+    assert len(added) == 1
+    touch = added[0]
+    assert touch["kind"] == "touch" and touch["timeframe"] == "5m"
+    assert touch["candle_ms"] == ASOF_MS + FIVE_MINUTE_MS
+    assert touch["confirmed_ms"] == ASOF_MS + 2 * FIVE_MINUTE_MS
+
+    # Immediately visible in snapshot() before the next 1H boundary.
+    snap = feed.snapshot()
+    assert len(snap["items"]) == 1 and snap["items"][0]["event_id"] == touch["event_id"]
+
+    # 5. Another touching 5m bar on the same (a_ms, b_ms) line must be deduped.
+    clock_state["now"] = ASOF_MS + 3 * FIVE_MINUTE_MS + 1_000
+    for offset in range(5):
+        feed.on_quote(SYMBOL, {
+            "candle_ms": ASOF_MS + 2 * FIVE_MINUTE_MS + offset * MINUTE_MS,
+            "high": 101.2, "low": 98.0, "price": 99.1, "candle_confirmed": True,
+        })
+    dup_item = feed._touch_queue.get_nowait()
+    assert feed._process_5m_bar(*dup_item, notify=False) == []
+
+    # 6. Subsequent hourly run_once retains the valid 5m touch even when event_fn yields no 1H breaks.
+    clock_state["now"] = ASOF_MS + BAR_MS["1H"] + 5_000
+    after_hourly = feed.run_once(asof_ms=ASOF_MS + BAR_MS["1H"])
+    assert [row["event_id"] for row in after_hourly["items"]] == [touch["event_id"]]
+
+    # 7. Missing a whole 5m bar resets adjacency so no pair is queued across a gap.
+    for offset in range(5):
+        feed.on_quote(SYMBOL, {
+            "candle_ms": ASOF_MS + 4 * FIVE_MINUTE_MS + offset * MINUTE_MS,
+            "high": 98.0, "low": 97.0, "price": 97.5, "candle_confirmed": True,
+        })
+    assert feed._touch_queue.empty()
+
+
+def test_trendline_channel_toggles_persistence_routes_and_notifications(tmp_path, monkeypatch):
+    from fastapi import FastAPI
+    from yoyo.monitor.trendline_break_feed import FIVE_MINUTE_MS
+
+    tg_state = {"creds": ("tg-token", "chat-42")}
+    bark_state = {"key": "bark-device-key"}
+    monkeypatch.setattr("yoyo.monitor.telegram.credentials", lambda: tg_state["creds"])
+    monkeypatch.setattr("yoyo.monitor.bark.credentials", lambda _path=None: bark_state["key"])
+
+    client = CandleClient(_history(), clock=ASOF_MS + 5_000)
+    feed = _feed(tmp_path, client, events=lambda *args: [])
+    feed.run_once(asof_ms=ASOF_MS)
+    feed._ensure_notifications_seeded()
+
+    app = FastAPI()
+    install(app, feed)
+    http = TestClient(app)
+
+    status = http.get("/api/trendline-breaks/channels")
+    assert status.status_code == 200
+    assert status.json() == {
+        "telegram": {"enabled": True, "configured": True, "sent": 0},
+        "bark": {"enabled": True, "configured": True, "sent": 0},
+    }
+
+    assert http.put("/api/trendline-breaks/channels/discord", json={"enabled": False}).status_code == 404
+    assert http.put("/api/trendline-breaks/channels/bark", json={"enabled": False}).status_code == 403
+
+    off = http.put(
+        "/api/trendline-breaks/channels/bark",
+        json={"enabled": False},
+        headers={
+            "Origin": "http://testserver",
+            "Sec-Fetch-Site": "same-origin",
+            "X-Spike-Action": "update-trendline-breaks-bark",
+        },
+    )
+    assert off.status_code == 200 and off.json()["bark"] if "bark" in off.json() else off.json()["enabled"] is False
+    assert off.json() == {"enabled": False, "configured": True, "sent": 0}
+
+    # Setting persists across reopening the SQLite store.
+    reopened = _feed(tmp_path, CandleClient(_history(), clock=ASOF_MS + 5_000), events=lambda *args: [])
+    assert reopened.channel_status()["bark"]["enabled"] is False
+    assert reopened.channel_status()["telegram"]["enabled"] is True
+
+    # Emit one fresh 5m touch and deliver notifications: only TG should fire while Bark is disabled.
+    touch_event = {
+        "event_id": "a1b2c3d4e5f60123456789ab",
+        "symbol": SYMBOL,
+        "kind": "touch",
+        "timeframe": "5m",
+        "candle_ms": ASOF_MS + FIVE_MINUTE_MS,
+        "confirmed_ms": ASOF_MS + 2 * FIVE_MINUTE_MS,
+        "level": 100.0,
+        "close": 99.4,
+        "high": 100.6,
+        "a_ms": ASOF_MS - 10 * BAR_MS["4H"],
+        "a_price": 110.0,
+        "b_ms": ASOF_MS - 5 * BAR_MS["4H"],
+        "b_price": 105.0,
+        "validity_schema": 2,
+        "validity_status": "valid",
+    }
+    with feed.lock:
+        feed._items = [touch_event]
+
+    posted = []
+    sent_count = feed._notify_new_events(
+        ASOF_MS + 2 * FIVE_MINUTE_MS,
+        sender=lambda url, **kw: posted.append((url, kw)),
+    )
+    assert sent_count == 1
+    assert len(posted) == 1 and "api.telegram.org" in posted[0][0]
+    assert "5m 触达 4H 趋势线" in posted[0][1]["json"]["text"]
+    assert feed.channel_status()["telegram"]["sent"] == 1
+    assert feed.channel_status()["bark"]["sent"] == 0
+
+    # Re-enabling Bark must not re-send the already delivered event; unconfigured Bark returns 409.
+    assert feed.set_channel_enabled("bark", True)["enabled"] is True
+    assert feed._notify_new_events(ASOF_MS + 2 * FIVE_MINUTE_MS,
+                                    sender=lambda url, **kw: posted.append((url, kw))) == 0
+    assert len(posted) == 1
+
+    bark_state["key"] = None
+    unconfigured = http.put(
+        "/api/trendline-breaks/channels/bark",
+        json={"enabled": True},
+        headers={
+            "Origin": "http://testserver",
+            "Sec-Fetch-Site": "same-origin",
+            "X-Spike-Action": "update-trendline-breaks-bark",
+        },
+    )
+    assert unconfigured.status_code == 409

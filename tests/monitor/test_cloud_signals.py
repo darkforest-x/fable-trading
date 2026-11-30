@@ -205,6 +205,8 @@ def test_legacy_same_week_projection_filters_before_card_filters_and_redirects_d
     assert selected['selected']['id'] == first['id']
     assert selected['selected_requested_id'] == duplicate['id']
     assert selected['selection_redirect_id'] == first['id']
+    exact = service.snapshot(limit=1, search='ETH', side=-1, scope='live', signal_id=duplicate['id'], exact=True)
+    assert exact['selected']['id'] == duplicate['id'] and exact['selection_redirect_id'] is None
     assert [x['id'] for x in service.history('BTC-USDT-SWAP')['items']] == [first['id'], later_week['id']]
     assert [x['id'] for x in service.history('ETH-USDT-SWAP')['items']] == [other_symbol['id']]
 

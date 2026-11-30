@@ -120,6 +120,9 @@ class CloudSignals:
         self.path = self.runtime / 'cloud-signals.sqlite3'
         self.client = client or OKX(runtime=runtime, timeout=(3, 6))
         self.levels = levels or MondayChartLevels(runtime)
+        self.sender = sender
+        self.telegram_creds = telegram_creds
+        self.bark_key = bark_key
         self.stop = threading.Event()
         self.thread = None
         self.lock = threading.Lock()
@@ -219,7 +222,90 @@ class CloudSignals:
                               (item['id'], item['confirmed_ms'], json.dumps(item, allow_nan=False), channel_state, channel_state)).rowcount == 1
             if atr is not None and math.isfinite(atr) and atr > 0:
                 db.execute('INSERT OR IGNORE INTO reference_inputs VALUES (?,?)', (item['id'], atr))
-            return added
+        if added and fresh:
+            self._deliver_if_enabled(item)
+        return added
+
+    def _resolve_creds(self):
+        from .telegram import credentials as tg_credentials
+        from .bark import credentials as bark_credentials
+        tg = self.telegram_creds if self.telegram_creds is not None else tg_credentials()
+        bk = self.bark_key if self.bark_key is not None else (
+            bark_credentials(self.runtime / 'monday-fib') or bark_credentials(self.runtime)
+        )
+        return tg, bk
+
+    def _deliver_if_enabled(self, item):
+        import requests
+        from .bark import SERVER as BARK_SERVER
+        from .alert_rules import (
+            is_rule_allowed,
+            matching_custom_alerts,
+            read_synced_watchlist,
+            record_alert_trigger,
+            record_custom_alert_hit,
+        )
+        side_str = 'long' if item.get('side') == 1 else 'short'
+        sym = str(item.get('symbol') or '').upper()
+        conf_ms = int(item.get('confirmed_ms') or 0)
+        rule_on, params = is_rule_allowed(self.runtime, 'cloud_12h_reclaim', event_ms=conf_ms, default_enabled=False)
+        if rule_on:
+            if params.get('direction', 'both') not in ('both', side_str):
+                rule_on = False
+            elif params.get('scope') == 'watchlist' and sym not in read_synced_watchlist(self.runtime):
+                rule_on = False
+        custom_hits = matching_custom_alerts(
+            self.runtime, 'cloud_12h', symbol=sym, timeframe='12H', side=side_str, event_ms=conf_ms
+        )
+        if not rule_on and not custom_hits:
+            return
+        tg, bk = self._resolve_creds()
+        post = self.sender or requests.post
+        text = notification_text(item)
+        statuses = {}
+        if tg:
+            try:
+                r = post(f'https://api.telegram.org/bot{tg[0]}/sendMessage',
+                         json={'chat_id': tg[1], 'text': text, 'disable_web_page_preview': True},
+                         timeout=(6, 15))
+                ok = r.status_code == 200 and isinstance(r.json(), dict) and r.json().get('ok') is True
+                statuses['telegram'] = 'sent' if ok else ('unknown' if r.status_code >= 500 else 'failed')
+            except Exception:
+                statuses['telegram'] = 'unknown'
+        if bk:
+            lines = text.split('\n', 1)
+            try:
+                r = post(f'{BARK_SERVER}/push',
+                         json={'device_key': bk, 'title': lines[0], 'body': lines[1] if len(lines) > 1 else lines[0],
+                               'level': 'active', 'sound': 'healthnotification', 'isArchive': '1'},
+                         timeout=(6, 15))
+                ok = r.status_code == 200 and isinstance(r.json(), dict) and r.json().get('code') == 200
+                statuses['bark'] = 'sent' if ok else ('unknown' if r.status_code >= 500 else 'failed')
+            except Exception:
+                statuses['bark'] = 'unknown'
+        if statuses:
+            with self.db() as db:
+                for ch, st in statuses.items():
+                    db.execute(f'UPDATE signals SET {ch}=? WHERE id=?', (st, item['id']))
+        if any(v == 'sent' for v in statuses.values()):
+            if custom_hits:
+                record_custom_alert_hit(self.runtime, [c['id'] for c in custom_hits], conf_ms)
+            side_cn = '做多' if side_str == 'long' else '做空'
+            rr_txt = f"{item['planned_rr']:.2f}R" if isinstance(item.get('planned_rr'), (int, float)) else ''
+            record_alert_trigger(
+                self.runtime,
+                dedup_key=f"cloud12h:{item['id']}",
+                category='signal',
+                rule_id='cloud_12h_reclaim',
+                rule_title='12H 云带插针收回',
+                symbol=sym,
+                timeframe='12H',
+                direction=side_str,
+                summary=f"12H 云带{side_cn} · 1.618 插针收回" + (f" · 计划 {rr_txt}" if rr_txt else ''),
+                price=float(item['confirmation_close']) if isinstance(item.get('confirmation_close'), (int, float)) else None,
+                level=float(item['entry']) if isinstance(item.get('entry'), (int, float)) else None,
+                event_ms=conf_ms,
+            )
 
     @staticmethod
     def _rank(item):
@@ -349,7 +435,7 @@ class CloudSignals:
         if self.thread:
             self.thread.join(timeout=3)
 
-    def snapshot(self, limit=300, signal_id='', search='', side=0, sort='newest', scope='all', offset=0):
+    def snapshot(self, limit=300, signal_id='', search='', side=0, sort='newest', scope='all', offset=0, exact=False):
         # Origin is immutable. Recency is a display window, not trade validity.
         now = self.client.clock()
         with self.db() as db:
@@ -401,7 +487,9 @@ class CloudSignals:
         with self.lock:
             status = dict(self.status)
         selected = None
-        if selected_raw:
+        if selected_raw and exact:
+            selected = selected_raw
+        elif selected_raw:
             selected = next((row for row in canonical_rows if row['id'] == selected_raw['id']), None)
             if selected is None:
                 selected_payload = json.loads(selected_raw['payload'])
@@ -412,13 +500,16 @@ class CloudSignals:
         focus = present(selected) if selected else None
         redirect_id = focus['id'] if focus and focus['id'] != signal_id else None
         counts = dict(live=live_count, history=all_count-live_count, all=all_count)
+        from .alert_rules import is_rule_allowed
+        cloud_rule_on, _ = is_rule_allowed(self.runtime, 'cloud_12h_reclaim', default_enabled=False)
+        tg_c, bk_c = self._resolve_creds() if cloud_rule_on else (None, None)
         return dict(schema=1, version=VERSION, items=items, selected=focus,
                     selected_requested_id=signal_id, selection_redirect_id=redirect_id,
                     total=counts.get(scope, all_count), now_ms=now,
                     range_mode='fib', reference_policy=POLICY, eligibility_policy=POSITION_POLICY,
                     scope=scope, counts=counts, activated_ms=activated_ms, fresh_ms=FRESH_MS, next_close_ms=(now//STEP+1)*STEP,
                     status=dict(status, worker_alive=bool(self.thread and self.thread.is_alive()),
-                                channels=dict(telegram=False, bark=False)))
+                                channels=dict(telegram=bool(cloud_rule_on and tg_c), bark=bool(cloud_rule_on and bk_c))))
 
     def history(self, symbol):
         """All stored plans for exactly one symbol, independent of card filters."""
@@ -466,6 +557,7 @@ def install(app, runtime):
     def snapshot(limit: int = Query(300, ge=1, le=1000), signal_id: str = Query('', max_length=240),
                  search: str = Query('', max_length=40), side: int = Query(0, ge=-1, le=1),
                  sort: str = Query('newest', pattern='^(newest|oldest|rr)$'),
-                 scope: str = Query('all', pattern='^(live|history|all)$'), offset: Annotated[int, Query(ge=0)] = 0):
-        return service.snapshot(limit, signal_id, search, side, sort, scope, offset)
+                 scope: str = Query('all', pattern='^(live|history|all)$'), offset: Annotated[int, Query(ge=0)] = 0,
+                 exact: bool = False):
+        return service.snapshot(limit, signal_id, search, side, sort, scope, offset, exact=exact)
 

@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {estimate,createSubmitter}=require('../../yoyo/monitor/static/reclaim-close.js');
-const {rowHTML,route}=require('../../yoyo/monitor/static/monday-reclaim-paper.js');
+const {rowHTML,detailHTML,route}=require('../../yoyo/monitor/static/monday-reclaim-paper.js');
 const position=(x={})=>({id:1,track:60,symbol:'SOL-USDT-SWAP',side:1,stage:'pending_confirm',entry:100,mark:110,notional:100,remaining_notional:75,taken:1,close_revision:1,...x});
 test('both six-slot wick accounts allocate a taker entry fee and apply the same manual exit costs',()=>{
  for(const track of [8060,8260]){
@@ -17,11 +17,14 @@ test('partial presets apply to remaining quantity, with allocated entry fee and 
  for(const percentage of [0,-1,101,NaN,'50'])assert.equal(estimate(position(),percentage),null);
  for(const p of [position({stage:'closed'}),position({taken:0}),position({remaining_notional:0})])assert.equal(estimate(p,100),null);
 });
-test('only open funded records expose close actions and tranches remain visible in the ledger',()=>{
- const html=rowHTML(position({exits:[{reason:'manual',notional:25,price:105,pnl:1.2325,exit_ms:100000}]}),route(),200000);
- assert.match(html,/data-rp-close="1"/);assert.match(html,/已减 25.0%/);assert.match(html,/逐笔平仓/);assert.match(html,/手动平仓/);
- assert.doesNotMatch(rowHTML(position({stage:'closed'}),route({tab:'closed'}),200000),/data-rp-close/);
- assert.doesNotMatch(rowHTML(position({taken:0}),route(),200000),/data-rp-close/);
+test('only open funded selection detail exposes close actions while rows stay compact',()=>{
+ const p=position({exits:[{reason:'manual',notional:25,price:105,pnl:1.2325,exit_ms:100000}]});
+ const row=rowHTML(p,route(),200000);
+ assert.doesNotMatch(row,/data-rp-close|rp-row-detail|rp-record-bottom/);
+ const detail=detailHTML(p,route(),200000);
+ assert.match(detail,/data-rp-close="1"/);assert.match(detail,/已减 25.0%/);assert.match(detail,/逐笔平仓/);assert.match(detail,/手动平仓/);
+ assert.doesNotMatch(detailHTML(position({stage:'closed'}),route({tab:'closed'}),200000),/data-rp-close/);
+ assert.doesNotMatch(detailHTML(position({taken:0}),route(),200000),/data-rp-close/);
 });
 test('spike close preview honors the configured margin cap for each closed tranche',()=>{
  const p=position({track:3060,margin_leverage:5,mark:50});

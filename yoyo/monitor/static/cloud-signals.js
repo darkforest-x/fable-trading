@@ -25,11 +25,11 @@
   const root=document.getElementById('cloud-signal-root');if(!root)return;
   const price=v=>Number.isFinite(v)?window.SpikeMondayList.price(v):'—';
   let active=false,items=[],status=null,query='',side='',sort='newest',limit=300,controller=null,timer=null,selected=null,period='12H',opener=null,closeTimer=null,signature='',openedLink=null,linkedSymbol=null,missingSymbol=null;
-  let scope=new URLSearchParams(location.hash.split('?')[1]||'').get('scope')==='history'?'history':'live',snapshot=null,clockOffset=0,loading=true,embedded=false,onReturn=null,reference=null,statsPanel=null;
+  let scope=new URLSearchParams(location.hash.split('?')[1]||'').get('scope')==='history'?'history':'live',snapshot=null,clockOffset=0,loading=true,embedded=false,onReturn=null,embeddedHooks={},reference=null,statsPanel=null;
   const now=()=>Date.now()+clockOffset;
   root.innerHTML=`<header class="cs-heading"><div class="cs-heading-start"><div class="cs-scopes" role="group" aria-label="信号时间范围"><button type="button" data-scope="live" aria-pressed="true">实时 <small data-count="live">—</small></button><button type="button" data-scope="history" aria-pressed="false">历史 <small data-count="history">—</small></button></div><details class="cs-info"><summary aria-label="监控状态与信号说明"><span data-cs-health role="status">同步中</span><span class="cs-info-mark">i</span></summary><div class="cs-info-panel cs-glass"><strong>12H · EMA 20/50 × 1.618</strong><p>云带定方向，刺穿 1.618 后收盘收回，才确认信号。每个币种每个纽约周一区间，仅保留首个合格信号。</p><dl><div><dt>实时</dt><dd>监控启动后及时捕获，最近 12 小时内的确认。</dd></div><div><dt>新确认</dt><dd>收盘后 30 分钟内，在列表中标为新确认。</dd></div><div><dt>历史</dt><dd>历史补录、延迟补录及更早的实时捕获。12H 信号仅记入列表。</dd></div></dl><p>实时仅表示来源与时间，不代表当前仍可入场。入场参考取触及侧 1.618，不是确认收盘价，也不代表已按该价成交。止损按 1.618 参考入场价固定计算：<span data-cs-stop-policy>BTC、ETH 为 1.5%，其他币种为 3%</span>；多单在入场下方，空单在入场上方。不限制整根 K 线相对云带的位置。R 为参考价差盈亏比，未计费用。入场仍等 12H 收盘确认；退出不等收盘，盘中 EMA20/50 一反向即结束，与固定止损取先触发者，转回原方向也不恢复持仓。最高 R 从确认后统计到首次退出；退出参考 R 单独显示，均不代表账户收益。历史只有 12H OHLC 时，同 K 先后未知保留上下界，退出时间只能定位到该 K 区间；开盘已反向则开盘即结束，不计后续高低点。参考框在退出 K 起点截断，区间内精确时刻未知。止损不在风险侧时不显示 R。</p><span data-cs-monitor-detail></span></div></details></div><div class="cs-filters"><label class="cs-search">${icon('search')}<input type="search" aria-label="搜索云带信号" placeholder="搜索合约" autocomplete="off" spellcheck="false"></label><div class="cs-directions" role="group" aria-label="云带信号方向"><button type="button" data-side="" aria-pressed="true">全部</button><button type="button" data-side="1" aria-pressed="false">做多</button><button type="button" data-side="-1" aria-pressed="false">做空</button></div><label class="cs-mobile-direction" title="方向">↕<select aria-label="筛选信号方向"><option value="">全部方向</option><option value="1">做多</option><option value="-1">做空</option></select></label><label class="cs-sort" title="排序">${icon('sort')}<select aria-label="云带信号排序"><option value="newest">最新确认</option><option value="oldest">最早确认</option><option value="rr">目标盈亏比</option></select></label></div></header><div class="cs-error" role="status" hidden></div><div class="cs-grid" aria-label="信号卡片"></div><div class="cs-empty cs-glass" role="status" hidden><span class="cs-empty-icon" aria-hidden="true">${icon('latest')}</span><div><h3>正在同步信号</h3><p></p></div><button type="button" data-cs-history>查看历史 ${icon('arrow')}</button></div><footer class="cs-foot"><span data-cs-count></span><span>参考计划 · 北京时间</span><button type="button" data-cs-more hidden>加载更多</button></footer>`;
   const dialog=document.createElement('dialog');dialog.className='cs-dialog';dialog.id='cloud-signal-dialog';dialog.setAttribute('aria-labelledby','cs-drawer-title');
-  dialog.innerHTML=`<section class="cs-drawer"><header class="cs-drawer-head cs-glass"><div class="cs-symbol-heading"><strong id="cs-drawer-title"></strong><span data-cs-side class="cs-side"></span><span data-cs-origin class="cs-origin"></span></div><div class="cs-head-actions"><a data-cs-tv target="_blank" rel="noopener noreferrer" title="在 TradingView 打开">TV ${icon('arrow')}</a><button type="button" data-theme-toggle class="theme-toggle" aria-label="切换浅色或深色" title="切换浅色或深色"></button><button type="button" data-cs-full aria-label="展开全屏图表" title="展开全屏图表">${icon('expand')}</button><button type="button" data-cs-close aria-label="关闭信号图表" title="关闭 · Esc">${icon('close')}</button></div></header><div class="cs-chart-space"><div class="cs-chart"></div><div class="cs-chart-notice cs-glass" role="status" hidden><span></span><button type="button">重新加载</button></div><details class="cs-plan cs-glass" aria-label="信号参考计划"><summary aria-label="展开参考价格与最高 R"><b data-cs-rr></b><span aria-hidden="true">⌄</span></summary><div class="cs-plan-meta"><span data-cs-time></span></div><div class="cs-plan-prices"><div><span>1.618 入场</span><strong data-cs-entry></strong></div><div><span data-cs-stop-label>固定止损</span><strong data-cs-stop></strong></div><div><span>对侧 1.618</span><strong data-cs-target></strong></div></div><p data-cs-excursion></p><p>收盘后确认 · 触价参考，不代表成交</p></details><div class="cs-dock cs-glass"><button type="button" data-cs-grip aria-label="移动工具栏，方向键移动，Home 复位" title="拖动工具栏 · 双击复位">${icon('grip')}</button><div class="cs-periods" role="group" aria-label="图表周期">${['5m','15m','1H','4H','12H','1D'].map(p=>`<button type="button" data-period="${p}" aria-pressed="${p==='12H'}">${p}</button>`).join('')}</div><span class="cs-divider"></span><div class="cs-layer-anchor"><button type="button" data-cs-layers aria-label="显示图层" aria-expanded="false" title="图层">${icon('layers')}</button><div class="cs-layer-menu cs-glass" hidden><strong data-cs-cloud-label>EMA 20/50 · 12H</strong>${[['cloud','EMA 云带'],['range','周一区间'],['fib','1.618 水平'],['plan','交易参考框']].map(([key,label])=>`<label><input type="checkbox" data-layer="${key}" checked>${label}</label>`).join('')}</div></div><button type="button" data-cs-focus aria-label="定位信号" title="定位信号">${icon('focus')}</button><button type="button" data-cs-latest aria-label="最新 K 线" title="最新 K 线">${icon('latest')}</button></div><button type="button" class="cs-history-status cs-glass" data-cs-history-status hidden></button></div></section>`;
+  dialog.innerHTML=`<section class="cs-drawer"><header class="cs-drawer-head cs-glass"><div class="cs-symbol-heading"><strong id="cs-drawer-title"></strong><span data-cs-side class="cs-side"></span><span data-cs-origin class="cs-origin"></span></div><div class="cs-head-actions"><a data-cs-tv target="_blank" rel="noopener noreferrer" title="在 TradingView 打开">TV ${icon('arrow')}</a><button type="button" data-theme-toggle class="theme-toggle" aria-label="切换浅色或深色" title="切换浅色或深色"></button><button type="button" data-cs-full aria-label="展开全屏图表" title="展开全屏图表">${icon('expand')}</button><button type="button" data-cs-close aria-label="关闭信号图表" title="关闭 · Esc">${icon('close')}</button></div></header><div class="cs-chart-space"><div class="cs-chart"></div><div class="cs-chart-notice cs-glass" role="status" hidden><span></span><button type="button">重新加载</button></div><details class="cs-plan cs-glass" aria-label="信号参考计划"><summary aria-label="展开参考价格与最高 R"><b data-cs-rr></b><span aria-hidden="true">⌄</span></summary><div class="cs-plan-meta"><span data-cs-time></span></div><div class="cs-plan-prices"><div><span>1.618 入场</span><strong data-cs-entry></strong></div><div><span data-cs-stop-label>固定止损</span><strong data-cs-stop></strong></div><div><span>对侧 1.618</span><strong data-cs-target></strong></div></div><p data-cs-excursion></p><p>收盘后确认 · 触价参考，不代表成交</p></details><div class="cs-dock cs-glass"><button type="button" data-cs-grip aria-label="移动工具栏，方向键移动，Home 复位" title="拖动工具栏 · 双击复位">${icon('grip')}</button><div class="cs-periods" role="group" aria-label="图表周期">${['1m','3m','5m','15m','1H','4H','12H','1D'].map(p=>`<button type="button" data-period="${p}" aria-pressed="${p==='12H'}">${p}</button>`).join('')}</div><span class="cs-divider"></span><div class="cs-layer-anchor"><button type="button" data-cs-layers aria-label="显示图层" aria-expanded="false" title="图层">${icon('layers')}</button><div class="cs-layer-menu cs-glass" hidden><strong data-cs-cloud-label>EMA 20/50 · 12H</strong>${[['cloud','EMA 云带'],['range','周一区间'],['fib','1.618 水平'],['plan','交易参考框']].map(([key,label])=>`<label><input type="checkbox" data-layer="${key}" checked>${label}</label>`).join('')}</div></div><button type="button" data-cs-focus aria-label="定位信号" title="定位信号">${icon('focus')}</button><button type="button" data-cs-latest aria-label="最新 K 线" title="最新 K 线">${icon('latest')}</button></div><button type="button" class="cs-history-status cs-glass" data-cs-history-status hidden></button></div></section>`;
   document.body.append(dialog);
   // One chart subtree moves between the modal drawer and the page wallpaper.
   // Its listeners and data owner stay stable; the wallpaper never opens a dialog.
@@ -41,17 +41,16 @@
     const exit=Number.isFinite(path?.exit_r)?' · 退出参考 '+path.exit_r.toFixed(2)+'R':'';
     const timing=path?.exit_at_open?' · 开盘即结束':path?.exit_time_precision==='within_12H_bar'?' · 退出时刻仅定位到 12H 区间':'';
     surface.querySelector('[data-cs-excursion]').textContent='确认后最高 '+r+' · '+reason+exit+timing+(path?.ambiguous?' · 同 K 先后未知':'');
-  },{stats:(summary,status)=>statsPanel?.update(summary,status),reference:value=>{reference=value;renderReference();}});
+  },{stats:(summary,status)=>statsPanel?.update(summary,status),reference:value=>{reference=value;renderReference();},onChart:(inst,frame)=>{if(embedded)embeddedHooks.onChart?.(inst,frame);}});
   const stops=window.SpikeCloudStopSettings;
-  const settings=window.SpikeCloudChartSettings.create(surface,chart,value=>{chart.stops(value);renderReference();render();},value=>{reference=null;chart.rangeMode(value);renderReference();});
+  const settings=window.SpikeCloudChartSettings.create(surface,chart,value=>{chart.stops(value);renderReference();render();},value=>{reference=null;chart.rangeMode(value);renderReference();},open=>{if(embedded)embeddedHooks.onSettingsChange?.(open);});
   statsPanel=window.SpikeCloudHistoryPanel.create(surface.querySelector('.cs-drawer-head'),{loadAll:()=>chart.loadAll(),cancel:()=>chart.cancelAll()});
-  surface.querySelector('.cs-dock').insertAdjacentHTML('afterbegin','<div class="cs-layout-switch" role="group" aria-label="图表布局" hidden><button type="button" data-cs-range-layout aria-pressed="false">区间</button><button type="button" aria-pressed="true">信号</button></div>');
   chart.rangeMode(settings.rangeMode());
   chart.stops(settings.stops());
   const health=root.querySelector('[data-cs-health]'),grid=root.querySelector('.cs-grid'),empty=root.querySelector('.cs-empty'),error=root.querySelector('.cs-error');
   function card(x){
     const name=x.symbol.replace('-USDT-SWAP',''),long=x.side===1,state=lifecycle(x,now());
-    return `<button type="button" class="cs-card${selected?.id===x.id?' is-selected':''}" data-cloud-id="${esc(x.id)}" aria-label="打开 ${esc(name)} ${long?'做多':'做空'} 12H 信号图表"><div class="cs-card-head"><strong>${esc(name)}<small>/ USDT</small></strong><span class="cs-side ${long?'is-long':'is-short'}">${long?'↗ 做多':'↘ 做空'}</span></div><div class="cs-card-meta"><span class="cs-origin${state.fresh?' is-fresh':''}">${state.label}</span><time datetime="${new Date(x.confirmed_ms).toISOString()}">${date(x.confirmed_ms)}</time></div><div class="cs-card-hero"><div><span>入场</span><strong>${price(x.entry)}</strong></div><div class="cs-card-rr" title="目标盈亏比"><span>目标</span><strong>${Number.isFinite(x.planned_rr)?x.planned_rr.toFixed(2)+'<small>R</small>':'—'}</strong></div></div><div class="cs-card-prices"><div><span>止损</span><b class="cs-loss">${price(x.stop)}</b></div><div><span>目标</span><b class="cs-profit">${price(x.target)}</b></div><span class="cs-card-open" aria-hidden="true">›</span></div></button>`;
+    return `<button type="button" class="cs-card${selected?.id===x.id?' is-selected':''}" data-cloud-id="${esc(x.id)}" aria-label="打开 ${esc(name)} ${long?'做多':'做空'} 12H 信号图表"><div class="cs-card-head"><strong>${esc(name)}</strong><span class="cs-side ${long?'is-long':'is-short'}">${long?'↗ 做多':'↘ 做空'}</span></div><div class="cs-card-meta"><span class="cs-origin${state.fresh?' is-fresh':''}">${state.label}</span><time datetime="${new Date(x.confirmed_ms).toISOString()}">${date(x.confirmed_ms)}</time></div><div class="cs-card-hero"><div><span>入场</span><strong>${price(x.entry)}</strong></div><div class="cs-card-rr" title="目标盈亏比"><span>目标</span><strong>${Number.isFinite(x.planned_rr)?x.planned_rr.toFixed(2)+'<small>R</small>':'—'}</strong></div></div><div class="cs-card-prices"><div><span>止损</span><b class="cs-loss">${price(x.stop)}</b></div><div><span>目标</span><b class="cs-profit">${price(x.target)}</b></div><span class="cs-card-open" aria-hidden="true">›</span></div></button>`;
   }
   function render(){
     const preferences=settings.stops();
@@ -74,7 +73,7 @@
     empty.querySelector('p').textContent=loading?'':filtered?'试试其他合约或方向':scope==='live'?(snapshot?.next_close_ms?'下次确认 '+date(snapshot.next_close_ms)+' · 北京时间':'仅在收盘后显示确认信号'):'监控捕获的确认会保留在这里';
     root.querySelector('[data-cs-history]').hidden=scope!=='live'||loading;
     root.querySelector('[data-cs-count]').textContent=loading?'同步中…':snapshot?`${scope==='live'?'最近 12 小时':'历史记录'} · ${rows.length} / ${snapshot.counts?.[scope]??snapshot.total} 条`:'';
-    if(dialog.open&&selected&&!embedded){surface.querySelector('[data-cs-origin]').textContent=lifecycle(selected,now()).label;}
+    if(dialog.open&&selected&&!embedded){surface.querySelector('[data-cs-origin]').textContent='12H 云带 · '+date(selected.confirmed_ms)+' · '+lifecycle(selected,now()).label;}
     if(status){
       health.textContent=status.state==='error'?'连接异常':!status.worker_alive?'监控未启动':status.state==='scanning'?'同步中':'监控中';
       health.dataset.ready=String(status.worker_alive&&status.state!=='error');
@@ -87,7 +86,7 @@
     window.SpikeChartFocus?.revealControl?.(surface.querySelector('.cs-periods [aria-pressed="true"]'));
   }
   function updateLink(){const a=surface.querySelector('[data-cs-tv]');a.href=tvURL(selected.symbol,period,navigator.platform);if(a.href.startsWith('spike-tradingview:'))a.removeAttribute('target');else a.target='_blank';a.setAttribute('aria-label','在 TradingView 打开 '+selected.symbol+' '+period);}
-  function setHash(id){if(!location.hash.startsWith('#signals'))return;const p=new URLSearchParams(location.hash.split('?')[1]||'');if(p.get('pane')==='reclaim')return;if(id){p.set('cloud',id);p.delete('cloudSymbol');}else{p.delete('cloud');p.delete('cloudSymbol');}if(scope==='history')p.set('scope','history');else p.delete('scope');history.replaceState(null,'','#signals'+(p.size?'?'+p.toString():''));}
+  function setHash(id){if(!location.hash.startsWith('#signals'))return;const p=new URLSearchParams(location.hash.split('?')[1]||'');if(p.get('pane')==='reclaim')return;if(id){p.set('cloud',id);p.delete('cloudSymbol');}else{p.delete('cloud');p.delete('cloudSymbol');p.delete('exact');}if(scope==='history')p.set('scope','history');else p.delete('scope');history.replaceState(null,'','#signals'+(p.size?'?'+p.toString():''));}
   function renderReference(){
     if(!selected)return;const item=stops.project(reference||selected,settings.stops());
     surface.querySelector('.cs-plan').hidden=!!item.context_only||(item.range_mode||'fib')!==settings.rangeMode();
@@ -107,10 +106,10 @@
     surface.querySelector('.cs-plan').open=false;dialog.classList.remove('is-closing','is-full');surface.querySelector('.cs-layer-menu').hidden=true;
     surface.querySelector('[data-cs-layers]').setAttribute('aria-expanded','false');
     surface.querySelector('[data-cs-full]').setAttribute('aria-label','展开全屏图表');
-    surface.querySelector('#cs-drawer-title').textContent=item.symbol.replace('-USDT-SWAP','')+' / USDT';
+    surface.querySelector('#cs-drawer-title').textContent=item.symbol.replace('-USDT-SWAP','');
     const badge=surface.querySelector('[data-cs-side]');badge.hidden=false;badge.textContent=item.side===1?'↗ 做多':'↘ 做空';badge.className='cs-side '+(item.side===1?'is-long':'is-short');
     surface.querySelector('[data-cs-time]').textContent=date(item.confirmed_ms)+' 确认 · '+lifecycle(item,now()).label;
-    surface.querySelector('[data-cs-origin]').textContent=lifecycle(item,now()).label;
+    surface.querySelector('[data-cs-origin]').textContent='12H 云带 · '+date(item.confirmed_ms)+' · '+lifecycle(item,now()).label;
     surface.querySelector('[data-cs-origin]').title='确认 '+date(item.confirmed_ms)+' · 记录 '+date(item.detected_ms); 
     renderReference();
     surface.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period==='12H')));
@@ -121,14 +120,14 @@
   }
   function close(immediate=false){
     if(!dialog.open&&!embedded)return;
-    if(embedded){const callback=onReturn;onReturn=null;embedded=false;chart.close();settings.close();statsPanel.setOpen(false);dialog.append(surface);wallpaper.remove();surface.querySelector('.cs-layout-switch').hidden=true;surface.querySelector('[data-cs-full]').hidden=false;callback?.();return;}
+    if(embedded){const callback=onReturn;onReturn=null;embeddedHooks={};embedded=false;chart.close();settings.setEmbedded?.(false);settings.close();statsPanel.setOpen(false);dialog.append(surface);wallpaper.remove();surface.querySelector('[data-cs-full]').hidden=false;callback?.();return;}
     chart.pause();dialog.classList.add('is-closing');setHash(null);
     const finish=()=>{dialog.close();dialog.classList.remove('is-closing');chart.close();document.body.classList.remove('cloud-drawer-open');if(opener?.isConnected)opener.focus({preventScroll:true});};
     clearTimeout(closeTimer);if(immediate||matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else closeTimer=setTimeout(finish,300);
   }
   async function refresh(){
     if(!active||document.hidden||controller)return;const c=new AbortController();controller=c;let timedOut=false;const timeout=setTimeout(()=>{timedOut=true;c.abort();},15000);
-    try{const requestedId=new URLSearchParams(location.hash.split('?')[1]||'').get('cloud');const params=new URLSearchParams({limit:String(sort==='rr'?1000:limit),search:query,side:side||'0',sort:sort==='rr'?'newest':sort,scope});if(requestedId)params.set('signal_id',requestedId);const response=await fetch('/api/cloud-signals?'+params,{signal:c.signal,cache:'no-store'});if(!response.ok)throw Error('信号读取失败，请刷新重试');const value=await response.json();if(value.schema!==1||!Array.isArray(value.items))throw Error('信号数据格式不匹配');
+    try{const requestedId=new URLSearchParams(location.hash.split('?')[1]||'').get('cloud');const params=new URLSearchParams({limit:String(sort==='rr'?1000:limit),search:query,side:side||'0',sort:sort==='rr'?'newest':sort,scope});if(requestedId){params.set('signal_id',requestedId);if(new URLSearchParams(location.hash.split('?')[1]||'').get('exact')==='1')params.set('exact','1');}const response=await fetch('/api/cloud-signals?'+params,{signal:c.signal,cache:'no-store'});if(!response.ok)throw Error('信号读取失败，请刷新重试');const value=await response.json();if(value.schema!==1||!Array.isArray(value.items))throw Error('信号数据格式不匹配');
       if(!active||controller!==c)return;items=value.items;status=value.status;snapshot=value;clockOffset=value.now_ms-Date.now();loading=false;error.hidden=true;root.querySelector('[data-cs-more]').hidden=Math.min(items.length,limit)>=value.total||limit>=1000;render();
       const linkSymbol=new URLSearchParams(location.hash.split('?')[1]||'').get('cloudSymbol');
       if(linkSymbol&&linkSymbol!==linkedSymbol&&/^[A-Z0-9]{1,32}-USDT-SWAP$/.test(linkSymbol)){
@@ -140,7 +139,7 @@
         linkedSymbol=linkSymbol;missingSymbol=target?null:linkSymbol;
         if(target)open(target);else render();
       }
-      const id=new URLSearchParams(location.hash.split('?')[1]||'').get('cloud');if(id&&id!==openedLink){const found=selectedSignal(value,id);if(found)open(found);}else if(dialog.open)chart.refreshPlans();
+      const id=new URLSearchParams(location.hash.split('?')[1]||'').get('cloud');if(id&&id!==openedLink){const found=selectedSignal(value,id);if(found&&(!params.has('exact')||found.id===id))open(found);else{error.textContent='未找到链接中的云带信号';error.hidden=false;}}else if(dialog.open)chart.refreshPlans();
     }catch(e){if(active&&(timedOut||e.name!=='AbortError')){error.textContent=timedOut?'信号读取超时，请刷新重试':e.message;error.hidden=false;loading=false;empty.hidden=true;}}
     finally{clearTimeout(timeout);if(controller===c){controller=null;clearTimeout(timer);if(active&&!document.hidden)timer=setTimeout(refresh,30000);}}
   }
@@ -156,7 +155,7 @@
   dialog.addEventListener('cancel',e=>{e.preventDefault();if(settings.isOpen())settings.close(true);else close();});
   surface.addEventListener('click',e=>{
     if(e.target.closest('[data-cs-close],[data-cs-range-layout]'))close();
-    const b=e.target.closest('[data-period]');if(b){period=b.dataset.period;surface.querySelectorAll('[data-period]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));surface.querySelector('[data-cs-cloud-label]').textContent='EMA 20/50 · '+period;revealPeriod();chart.period(period);updateLink();}
+    const b=e.target.closest('[data-period]');if(b){applyPeriod(b.dataset.period);return;}
     if(e.target.closest('[data-cs-focus]'))chart.focus();if(e.target.closest('[data-cs-latest]'))chart.latest();
     if(e.target.closest('[data-cs-full]')){const full=dialog.classList.toggle('is-full');surface.querySelector('[data-cs-full]').setAttribute('aria-label',full?'恢复 85% 图表抽屉':'展开全屏图表');resetDock();}
   });
@@ -170,15 +169,25 @@
   grip.addEventListener('dblclick',resetDock);grip.addEventListener('keydown',e=>{const d={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];if(e.key==='Home'){e.preventDefault();resetDock();}if(d){e.preventDefault();const a=dock.getBoundingClientRect(),b=space.getBoundingClientRect();moveDock(a.left-b.left+d[0],a.top-b.top+d[1]);}});
   window.addEventListener('resize',()=>{if(dialog.open||embedded)resetDock();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);controller?.abort();if(dialog.open||embedded)chart.pause();}else if(active||embedded){if(active)refresh();if(dialog.open||embedded)chart.resume();}});
-  function openEmbedded(symbol,back,mount,record=null){
+  function applyPeriod(next){
+    if(!['1m','2m','3m','5m','15m','30m','1H','4H','12H','1D'].includes(next))return false;
+    period=next;
+    surface.querySelectorAll('[data-period]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.period===period)));
+    surface.querySelector('[data-cs-cloud-label]').textContent='EMA 20/50 · '+period;
+    revealPeriod();chart.period(period);updateLink();
+    if(embedded)embeddedHooks.onPeriod?.(period);
+    return true;
+  }
+  function openEmbedded(symbol,back,mount,record=null,hooks={}){
     if(!mount||!/^[A-Z0-9]{1,32}-USDT-SWAP$/.test(symbol))return;
-    if(dialog.open||embedded){if(embedded)onReturn=null;close(true);}clearTimeout(closeTimer);embedded=true;onReturn=back;selected=record||{symbol,context_only:true};reference=record;period='12H';
-    dialog.classList.remove('is-closing','is-full');mount.append(wallpaper);wallpaper.append(surface);surface.querySelector('.cs-layout-switch').hidden=false;surface.querySelector('[data-cs-full]').hidden=true;
-    surface.querySelector('#cs-drawer-title').textContent=symbol.replace('-USDT-SWAP','')+' / USDT';surface.querySelector('[data-cs-side]').textContent='';surface.querySelector('[data-cs-origin]').textContent='实时行情';
+    if(dialog.open||embedded){if(embedded)onReturn=null;close(true);}clearTimeout(closeTimer);embedded=true;onReturn=back;embeddedHooks=hooks||{};selected=record||{symbol,context_only:true};reference=record;period='12H';
+    dialog.classList.remove('is-closing','is-full');mount.append(wallpaper);wallpaper.append(surface);settings.setEmbedded?.(true);surface.querySelector('[data-cs-full]').hidden=true;
+    surface.querySelector('#cs-drawer-title').textContent=symbol.replace('-USDT-SWAP','');surface.querySelector('[data-cs-side]').textContent='';surface.querySelector('[data-cs-origin]').textContent=record?'12H 云带 · '+date(record.confirmed_ms)+' · '+lifecycle(record,now()).label:'实时行情';
     surface.querySelector('.cs-plan').hidden=true;surface.querySelector('.cs-plan').open=false;surface.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period==='12H')));
     surface.querySelector('[data-cs-cloud-label]').textContent='EMA 20/50 · 12H';surface.querySelectorAll('[data-layer]').forEach(b=>b.checked=true);
     updateLink();resetDock();revealPeriod();
     if(record){renderReference();chart.show(record);}else chart.showSymbol(symbol);
+    embeddedHooks.onPeriod?.(period);
   }
-  window.SpikeCloudSignals={refresh,openEmbedded,closeEmbedded(){if(embedded)close(true);},setActive(value){if(active===value)return;active=value;root.hidden=!value;document.body.classList.toggle('cloud-signals-active',value);if(value){const p=new URLSearchParams(location.hash.split('?')[1]||'');scope=p.get('scope')==='history'?'history':'live';query=p.get('cloudSymbol')||'';root.querySelector('input[type=search]').value=query;linkedSymbol=null;openedLink=null;render();refresh();}else{clearTimeout(timer);controller?.abort();if(!embedded)close(true);}}};
+  window.SpikeCloudSignals={refresh,openEmbedded,closeEmbedded(){if(embedded)close(true);},setPeriod:applyPeriod,getPeriod:()=>period,focusChart:()=>chart.focus(),latestChart:()=>chart.latest(),toggleSettings:anchor=>settings.toggle(anchor),closeSettings:()=>settings.close(),isSettingsOpen:()=>settings.isOpen(),setActive(value){if(active===value)return;active=value;root.hidden=!value;document.body.classList.toggle('cloud-signals-active',value);if(value){const p=new URLSearchParams(location.hash.split('?')[1]||'');scope=p.get('scope')==='history'?'history':'live';query=p.get('cloudSymbol')||'';root.querySelector('input[type=search]').value=query;linkedSymbol=null;openedLink=null;render();refresh();}else{clearTimeout(timer);controller?.abort();if(!embedded)close(true);}}};
 })();

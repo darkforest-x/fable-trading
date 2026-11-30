@@ -135,3 +135,31 @@ def test_style_bundles_preserve_lazy_cascade_slots_and_inline_local_font_import(
     (tmp_path/'shell.css').write_text('.card{background:url(./relative.svg)}')
     assert 'shell' not in style_bundles(tmp_path)
     assert 'href="/static/shell.css?v='+version(tmp_path/'shell.css') in render_index(tmp_path)
+
+
+def test_signals_group_bundles_preserve_order_immutable_cache_and_invalidate_on_edit(tmp_path):
+    from yoyo.monitor.asset_delivery import group_bundles
+    root = tmp_path / 'monitor' / 'static'
+    root.mkdir(parents=True)
+    (root / 'index.html').write_text('<!-- asset-versions -->')
+    (root / 'a.css').write_text('.a{color:red}')
+    (root / 'b.js').write_text('window.b=1 // comment')
+    (root / 'c.js').write_text('(function(){window.c=window.b+1;})();')
+    (root / 'module-loader.js').write_text("const groups={signals:['a.css','b.js','c.js'],'monday-fib':['a.css','b.js']};")
+    gb = group_bundles(root, 'signals')
+    gb_fib = group_bundles(root, 'monday-fib')
+    assert set(gb) == {'css', 'js'}
+    assert set(gb_fib) == {'css', 'js'}
+    assert gb['js'][0].index('window.b=1') < gb['js'][0].index('window.c=window.b+1')
+    assert '// comment\n;\n(function' in gb['js'][0]
+    assert cache_policy('/static/workspace-signals.css', gb['css'][1], root, 200).startswith('public,')
+    assert cache_policy('/static/workspace-signals.js', gb['js'][1], root, 200).startswith('public,')
+    assert cache_policy('/static/workspace-monday-fib.js', gb_fib['js'][1], root, 200).startswith('public,')
+    assert cache_policy('/static/workspace-signals.js', 'stale', root, 200) == 'private, no-cache'
+    html = render_index(root)
+    assert f'"workspace-signals.css":"{gb["css"][1]}"' in html
+    assert f'"workspace-signals.js":"{gb["js"][1]}"' in html
+    assert f'"workspace-monday-fib.js":"{gb_fib["js"][1]}"' in html
+    assert '"__bundles__":{"signals":["workspace-signals.css","workspace-signals.js"],"monday-fib":["workspace-monday-fib.css","workspace-monday-fib.js"]}' in html
+    (root / 'c.js').write_text('(function(){window.c=99;})();')
+    assert group_bundles(root, 'signals')['js'][1] != gb['js'][1]

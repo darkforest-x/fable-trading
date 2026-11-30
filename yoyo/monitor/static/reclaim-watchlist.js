@@ -116,11 +116,11 @@
   function rowHTML(item,selected,{favorite=false,expanded=false,now=Date.now(),error=false,platform='',period='5m'}={}){
     const coin=base(item.symbol),event=latestTouch(item),stamp=touchTime(event),side=event?.side;
     const warning=item.catalog?(item.stale?'行情待更新':''):STATES[item.state]||((item.stale||!Number.isFinite(item.received_ms)||now-item.received_ms>=90000||error)?'行情已滞后':'');
-    const meta=item.catalog?warning||`24h ${item.volume===null?'—':Number(item.volume).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2})} USDT`:warning||(stamp?date.format(stamp):'尚未触价');
+    const meta=item.catalog?warning||`24h ${item.volume===null?'—':Number(item.volume).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2})}`:warning||(stamp?date.format(stamp):'尚未触价');
     const tv=tradingViewURL(item.symbol,platform,period);
     const change=Number.isFinite(item.change)?`${item.change>0?'+':''}${item.change.toFixed(2)}%`:'—';
     const icon=name=>`<span class="rp-watch-icon" aria-hidden="true" style="--watch-icon:url(/static/icons/${name}.svg)"></span>`;
-    return `<article class="rp-watch-row" data-symbol="${esc(item.symbol)}" data-selected="${item.symbol===selected}"><div class="rp-watch-main"><button type="button" class="rp-watch-select" data-watch-select="${esc(item.symbol)}" aria-label="查看 ${esc(coin)} K 线" aria-pressed="${item.symbol===selected}">${avatar(coin)}<span class="rp-watch-identity"><b class="rp-watch-name">${esc(coin)}${side?`<em class="rp-touch-tag ${touchTone(side)}">${touchLabel(side)}</em>`:''}</b><small class="rp-watch-time" title="${esc(meta)}">${esc(meta)}</small></span><span class="rp-watch-quote"><b>${price(item.price)}</b><span class="${item.catalog?(item.change>0?'rp-positive':item.change<0?'rp-negative':''):touchTone(side)}">${item.catalog?change:touchLabel(side)}</span></span></button><button type="button" class="rp-watch-disclosure" data-watch-action="details" aria-expanded="${expanded}" aria-controls="rp-watch-actions-${esc(item.symbol)}" aria-label="${expanded?'收起':'展开'} ${esc(coin)} 操作"><span aria-hidden="true">⌄</span></button></div><div class="rp-watch-bottom" id="rp-watch-actions-${esc(item.symbol)}"${expanded?'':' hidden'}><a class="rp-watch-tv" href="${esc(tv)}" ${tv.startsWith('https:')?'target="_blank" rel="noopener"':''} aria-label="在 TradingView 打开 ${esc(coin)}" title="TradingView">TV ↗</a><a href="${esc(inspectionURL(item.symbol,period))}" aria-label="查看 ${esc(coin)} 形态巡检" title="形态巡检">${icon('activity')}</a><button data-watch-action="favorite" aria-pressed="${favorite}" aria-label="${favorite?'取消收藏':'收藏'} ${esc(coin)}">${icon('star')}</button>${!item.catalog&&side?`<button data-watch-action="remove" aria-label="从本周列表移除 ${esc(coin)}" title="从本周列表移除">${icon('trash')}</button>`:''}</div></article>`;
+    return `<article class="rp-watch-row" data-symbol="${esc(item.symbol)}" data-selected="${item.symbol===selected}"><div class="rp-watch-main"><button type="button" class="rp-watch-select" data-watch-select="${esc(item.symbol)}" aria-label="查看 ${esc(coin)} K 线" aria-pressed="${item.symbol===selected}">${avatar(coin)}<span class="rp-watch-identity"><b class="rp-watch-name">${esc(coin)}</b><small class="rp-watch-time" title="${esc(meta)}">${esc(meta)}</small></span><span class="rp-watch-quote"><b>${price(item.price)}</b><span class="${item.catalog?(item.change>0?'rp-positive':item.change<0?'rp-negative':''):touchTone(side)}">${item.catalog?change:touchLabel(side)}</span></span></button><button type="button" class="rp-watch-disclosure" data-watch-action="details" aria-expanded="${expanded}" aria-controls="rp-watch-actions-${esc(item.symbol)}" aria-label="${expanded?'收起':'展开'} ${esc(coin)} 操作"><span aria-hidden="true">⌄</span></button></div><div class="rp-watch-bottom" id="rp-watch-actions-${esc(item.symbol)}"${expanded?'':' hidden'}><a class="rp-watch-tv" href="${esc(tv)}" ${tv.startsWith('https:')?'target="_blank" rel="noopener"':''} aria-label="在 TradingView 打开 ${esc(coin)}" title="TradingView">TV ↗</a><a href="${esc(inspectionURL(item.symbol,period))}" aria-label="查看 ${esc(coin)} 形态巡检" title="形态巡检">${icon('activity')}</a><button data-watch-action="favorite" aria-pressed="${favorite}" aria-label="${favorite?'取消收藏':'收藏'} ${esc(coin)}">${icon('star')}</button>${!item.catalog&&side?`<button data-watch-action="remove" aria-label="从本周列表移除 ${esc(coin)}" title="从本周列表移除">${icon('trash')}</button>`:''}</div></article>`;
   }
   const api={validSymbol,validate,validateMonthly,model,recentRows,monthlyRows,periodLabel,periodDescription,touchScore,selectedScore,recentHTML,PINNED,pinnedHTML,bindRecentDrag,openPosition,holdingTrack,coinTrade,rowHTML};
   if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
@@ -148,27 +148,25 @@
     container._html=html;
   }
   function create({root,createFeed,getContext,onSelect,onOpen,onScore,onPeriodChange}){
-    const trigger=root.querySelector('[data-rp-action="watch"]'),panel=document.createElement('section');
+    const trigger=root.querySelector('[data-rp-action="watch"]'),pinnedSlot=root.querySelector('[data-rp-pinned-slot]'),panel=document.createElement('section');
     panel.id='rp-watch-panel';panel.className='rp-watch-panel rp-glass';panel.setAttribute('aria-label','币种列表');
     panel.innerHTML=`<header class="rp-record-heading rp-watch-heading" data-yd-sheet-drag><strong>币种 <span data-watch="total">—</span></strong><label class="rp-search" hidden><input type="search" placeholder="搜索币种" aria-label="搜索全部合约" maxlength="80" autocomplete="off"></label><button type="button" data-watch-action="search" aria-label="搜索币种" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button type="button" data-watch-action="close" aria-label="收起币种列表">×</button></header><div class="rp-watch-tools"><div class="rp-tabs" role="group" aria-label="触价与收藏筛选">${Object.entries(FILTERS).map(([key,label])=>`<button type="button" data-watch-filter="${key}" aria-pressed="false">${label}</button>`).join('')}</div><div class="rp-watch-feedback" hidden><span role="status"></span><button data-watch-action="undo">撤销</button></div></div><div class="rp-watch-scroll"><div data-watch="rows"></div><button type="button" data-watch-action="more" hidden>再显示 50 个</button></div><p class="rp-watch-status" role="status"></p>`;
-    const recent=document.createElement('nav');recent.className='rp-recent rp-glass';recent.setAttribute('aria-label','最近触价币种');
-    recent.innerHTML='<button type="button" class="rp-recent-label" data-period-toggle aria-label="切换触价信号来源">周一⌄</button><div class="rp-recent-scroll" aria-label="滑动查看最近触价"></div><div class="rp-pinned" role="group" aria-label="固定快捷币种"></div>';
-    root.append(panel,recent);
-    const lane=recent.querySelector('.rp-recent-scroll'),resetDrag=bindRecentDrag(lane,document);
+    let recent=null,lane=null,resetDrag=()=>{};
+    root.append(panel);
     let storage;try{storage=window.localStorage;}catch{}
     const preferences=createListPreferences(storage),platform=navigator.userAgentData?.platform||navigator.platform||'';
-    let active=false,open=false,filter='all',q='',shown=50,lastRemoval=null,expandedSymbol='',searching=false,period='week';
+    let active=false,open=false,filter='all',q='',shown=50,lastRemoval=null,expandedSymbol='',searching=false,period='week',lastFeedSyncAt=0;
     const pointers=new Set();
     const requests=window.SpikeRuntime.createRequests();
-    const feed=createFeed({read:()=>requests.json('/api/monday-fib/display'),validateData:validate,cancel:()=>requests.cancel(),change:render});
+    const feed=createFeed({read:async()=>{const data=await requests.json('/api/monday-fib/display');lastFeedSyncAt=Date.now();return data;},validateData:validate,cancel:()=>requests.cancel(),change:render,interval:()=>open?10000:60000});
     const monthRequests=window.SpikeRuntime.createRequests();
     const monthFeed=createFeed({read:()=>monthRequests.json('/api/month-first-week-1618'),validateData:validateMonthly,cancel:()=>monthRequests.cancel(),change:render});
     const catalogRequests=window.SpikeRuntime.createRequests();
     const catalogFeed=createFeed({read:()=>catalogRequests.json('/api/research/paper-desk/symbols'),validateData:catalogModel.validateCatalog,cancel:()=>catalogRequests.cancel(),change:render});
     const sheet=window.SpikeYoloPreviewSheet.bind({panel,isOpen:()=>open,dismiss:()=>setOpen(false)});
-    window.SpikeYoloPreviewSheet.bindOutside({panel,triggers:[trigger,recent],isOpen:()=>open,dismiss:restore=>setOpen(false,restore)});
+    window.SpikeYoloPreviewSheet.bindOutside({panel,triggers:[trigger,recent,pinnedSlot].filter(Boolean),isOpen:()=>open,dismiss:restore=>setOpen(false,restore)});
     const el=id=>panel.querySelector(`[data-watch="${id}"]`),scroll=panel.querySelector('.rp-watch-scroll');
-    function setOpen(value,focus=true){sheet.reset();open=value;panel.classList.toggle('is-open',value);panel.inert=!value;panel.setAttribute('aria-hidden',String(!value));trigger.setAttribute('aria-expanded',String(value));catalogFeed.setActive(active&&open);feed.setActive(active&&(period==='week'||open));monthFeed.setActive(active&&period==='month');if(value){preferences.read();onOpen?.();render();}else if(focus)trigger.focus({preventScroll:true});}
+    function setOpen(value,focus=true){sheet.reset();open=value;panel.classList.toggle('is-open',value);panel.inert=!value;panel.setAttribute('aria-hidden',String(!value));trigger?.setAttribute('aria-expanded',String(value));catalogFeed.setActive(active&&open);feed.setActive(active);monthFeed.setActive(active&&!!recent&&period==='month');if(value){preferences.read();onOpen?.();if(active&&Date.now()-lastFeedSyncAt>10000)feed.refresh();render();}else if(focus)trigger?.focus({preventScroll:true});}
     function setSearch(value){
       searching=value;const heading=panel.querySelector('.rp-watch-heading'),button=heading.querySelector('[data-watch-action="search"]');
       heading.classList.toggle('is-searching',value);heading.querySelector('.rp-search').hidden=!value;
@@ -179,28 +177,33 @@
     function render(){
       const weekly=feed.getState(),monthly=monthFeed.getState(),stripState=period==='month'?monthly:weekly,{data:stripData,error:stripError}=stripState,context=getContext();
       onScore?.(period==='week'?selectedScore(stripData,context.symbol,context.signals):null);
-      const periodButton=recent.querySelector('[data-period-toggle]');
-      periodButton.textContent=periodLabel(period);periodButton.setAttribute('aria-label',`${periodDescription(period)}信号，点击切换到${periodDescription(period==='week'?'month':'week')}信号`);
-      periodButton.title=`当前：${periodDescription(period)}信号。点击切换到${periodDescription(period==='week'?'month':'week')}信号。`;
-      recent.setAttribute('aria-label',`${periodDescription(period)}币种`);
-      recent.dataset.previous=String(period==='week'&&!!stripData?.display_previous);
-      recent.title=period==='week'&&stripData?.display_previous?'本周周一区间形成中，保留上周触价记录':'';
+      if(recent){
+        const periodButton=recent.querySelector('[data-period-toggle]');
+        periodButton.textContent=periodLabel(period);periodButton.setAttribute('aria-label',`${periodDescription(period)}信号，点击切换到${periodDescription(period==='week'?'month':'week')}信号`);
+        periodButton.title=`当前：${periodDescription(period)}信号。点击切换到${periodDescription(period==='week'?'month':'week')}信号。`;
+        recent.setAttribute('aria-label',`${periodDescription(period)}币种`);
+        recent.dataset.previous=String(period==='week'&&!!stripData?.display_previous);
+        recent.title=period==='week'&&stripData?.display_previous?'本周周一区间形成中，保留上周触价记录':'';
+      }
       // Keep live controls in place, including while a finger is held down.
       if(pointers.size)return;
-      const rows=period==='week'?recentRows(stripData,preferences):monthlyRows(stripData);
-      const chips=rows.map(item=>{
-        if(period==='week')return recentHTML(item,context.symbol,touchScore(item,stripData.display_week||stripData.week,context.signals));
-        const value=monthlyTouchValue(item);
-        return recentHTML(item,context.symbol,{scored:false,title:`月首周 1.618 触价价位 ${value} · 不是实时行情`},value);
-      }).join('')||`<span class="rp-recent-empty">${!stripData?(stripError?(period==='month'?'月首周触价读取失败':'触价读取失败'):(period==='month'?'月首周触价同步中…':'触价同步中…')):period==='month'&&!stripData.window?.complete?'月首周区间形成中':period==='month'?'本月暂无触价':'暂无触价'}</span>`;
-      const offset=lane.scrollLeft;reconcile(lane,chips);lane.scrollLeft=offset;
-      reconcile(recent.querySelector('.rp-pinned'),pinnedHTML(context.symbol));
+      if(recent&&lane){
+        const rows=period==='week'?recentRows(stripData,preferences):monthlyRows(stripData);
+        const chips=rows.map(item=>{
+          if(period==='week')return recentHTML(item,context.symbol,touchScore(item,stripData.display_week||stripData.week,context.signals));
+          const value=monthlyTouchValue(item);
+          return recentHTML(item,context.symbol,{scored:false,title:`月首周 1.618 触价价位 ${value} · 不是实时行情`},value);
+        }).join('')||`<span class="rp-recent-empty">${!stripData?(stripError?(period==='month'?'月首周触价读取失败':'触价读取失败'):(period==='month'?'月首周触价同步中…':'触价同步中…')):period==='month'&&!stripData.window?.complete?'月首周区间形成中':period==='month'?'本月暂无触价':'暂无触价'}</span>`;
+        const offset=lane.scrollLeft;reconcile(lane,chips);lane.scrollLeft=offset;
+        reconcile(recent.querySelector('.rp-pinned'),pinnedHTML(context.symbol));
+      }
+      if(pinnedSlot)reconcile(pinnedSlot,pinnedHTML(context.symbol));
       if(!open)return;
       const panelData=weekly.data,catalog=catalogFeed.getState(),catalogTab=filter==='all'||filter==='favorites',view=model(panelData,preferences,{q,filter,catalog:catalog.data||[]}),panelSource=catalogTab?catalog:weekly;
-      trigger.title='选择币种';el('total').textContent=(catalogTab?catalog.data:panelData)?view.items.length:'—';
+      if(trigger)trigger.title='选择币种';el('total').textContent=(catalogTab?catalog.data:panelData)?view.items.length:'—';
       panel.querySelectorAll('[data-watch-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.watchFilter===filter)));
       panel.querySelector('[data-watch-action="search"]').classList.toggle('has-query',!!q);
-      panel.querySelector('.rp-watch-status').textContent=panelSource.error?`同步失败 · ${panelSource.error}${panelSource.data?' · 保留上次记录':''}`:!panelSource.data?'正在读取币种…':catalogTab?`OKX USDT 永续 · 24h 成交额降序 · ${view.items.length} 个`:`${panelData?.display_previous?'上周触价':'本周触价'} · 最新触价优先 · ${view.items.length} 个`;
+      panel.querySelector('.rp-watch-status').textContent=panelSource.error?`同步失败 · ${panelSource.error}${panelSource.data?' · 保留上次记录':''}`:!panelSource.data?'正在读取币种…':catalogTab?`OKX 永续 · 24h 成交额降序 · ${view.items.length} 个`:`${panelData?.display_previous?'上周触价':'本周触价'} · 最新触价优先 · ${view.items.length} 个`;
       const html=view.items.slice(0,shown).map(item=>rowHTML(item,context.symbol,{favorite:preferences.has(item.symbol),expanded:expandedSymbol===item.symbol,now:Date.now(),error:panelSource.error,platform,period:context.period})).join('')||`<div class="rp-empty">${!panelSource.data?(panelSource.error?'读取失败，正在重试':'正在读取…'):q?'没有匹配的币种':filter==='favorites'?'尚未收藏币种':catalogTab?'暂无可用币种':'暂无符合筛选的触价币种'}</div>`;
       const position=captureListScroll(scroll);reconcile(el('rows'),html);restoreListScroll(scroll,position);
       panel.querySelector('[data-watch-action="more"]').hidden=view.items.length<=shown;
@@ -218,19 +221,21 @@
       if(action==='close')setOpen(false);if(action==='more'){shown+=50;render();}
       if(row&&!event.target.closest('a,.rp-watch-bottom')&&!action){onSelect(row.dataset.symbol,{period});setOpen(false);}
     });
-    recent.addEventListener('click',event=>{
+    const handleChipClick=event=>{
       const toggle=event.target.closest('[data-period-toggle]');
-      if(toggle){period=period==='week'?'month':'week';monthFeed.setActive(active&&period==='month');feed.setActive(active&&(period==='week'||open));onPeriodChange?.(period);render();return;}
+      if(toggle){period=period==='week'?'month':'week';monthFeed.setActive(active&&!!recent&&period==='month');feed.setActive(active);onPeriodChange?.(period);render();return;}
       const b=event.target.closest('[data-watch-select]');if(b){onSelect(b.dataset.watchSelect,{period});setOpen(false,false);}
-    });
+    };
+    recent?.addEventListener('click',handleChipClick);
+    pinnedSlot?.addEventListener('click',handleChipClick);
     root.addEventListener('keydown',event=>{if(event.key==='Escape'&&open&&!event.defaultPrevented&&!document.querySelector('dialog[open], [popover]:popover-open')){event.preventDefault();event.stopImmediatePropagation();if(searching)setSearch(false);else setOpen(false);}});
-    root.addEventListener('pointerdown',event=>{if(panel.contains(event.target)||recent.contains(event.target))pointers.add(event.pointerId);});
+    root.addEventListener('pointerdown',event=>{if(panel.contains(event.target)||recent?.contains(event.target)||pinnedSlot?.contains(event.target))pointers.add(event.pointerId);});
     const release=event=>{if(pointers.delete(event.pointerId))setTimeout(render,0);};
     document.addEventListener('pointerup',release);document.addEventListener('pointercancel',release);
     window.addEventListener('blur',()=>{pointers.clear();resetDrag();render();});
     window.addEventListener('storage',event=>{if(event.key===preferences.key){preferences.read();render();}});
     setOpen(open,false);
-    return {render,refreshPreferences(){preferences.read();render();},setOpen,toggle:()=>setOpen(!open),refresh(){catalogFeed.refresh();return period==='month'?Promise.all([monthFeed.refresh(),...(open?[feed.refresh()]:[])]):feed.refresh();},setActive(value){active=value;catalogFeed.setActive(active&&open);if(value)preferences.read();else{pointers.clear();resetDrag();setOpen(false,false);}feed.setActive(value&&(period==='week'||open));monthFeed.setActive(value&&period==='month');render();}};
+    return {render,refreshPreferences(){preferences.read();render();},setOpen,toggle:()=>setOpen(!open),refresh(){if(open)catalogFeed.refresh();return period==='month'&&recent?Promise.all([monthFeed.refresh(),...(open?[feed.refresh()]:[])]):feed.refresh();},setActive(value){active=value;catalogFeed.setActive(active&&open);if(value)preferences.read();else{pointers.clear();resetDrag();setOpen(false,false);}feed.setActive(value);monthFeed.setActive(value&&!!recent&&period==='month');render();}};
   }
   window.SpikeReclaimWatchlist={...api,create};
 })();

@@ -16,6 +16,7 @@ BOOT_PATH = "/static/workspace-boot.js"
 DEFERRED = re.compile(r'<script defer(?:="")? src="(/(?:static|vision-assets)/[^"?]+)"></script>')
 STYLE_LINK = re.compile(r'<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="(/(?:static|vision-assets)/[^"?]+)(?:\?[^"]*)?")[^>]*>')
 STYLE_GROUPS = ('base', 'shell', 'polish')
+MODULE_BUNDLE_GROUPS = ('signals', 'monday-fib', 'yolo-detect', 'paper-desk')
 
 
 @lru_cache(maxsize=512)
@@ -37,7 +38,7 @@ def coin_root(root: Path) -> Path:
     return root.parent.parent / "discipline_app" / "mobile" / "src" / "assets" / "coins"
 
 
-@lru_cache(maxsize=8)
+@lru_cache(maxsize=32)
 def _bundle(sources: tuple) -> tuple[str, str]:
     # Preserve the original execution order and script boundaries. No minifier
     # or external dependency is needed; gzip compresses the combined response.
@@ -63,7 +64,7 @@ def style_sections(page: str) -> list[str]:
     return re.split(r'(?=<meta id="workspace-(?:page-style|polish)")', page)
 
 
-@lru_cache(maxsize=12)
+@lru_cache(maxsize=32)
 def _styles(sources: tuple, fonts: tuple | None) -> tuple[str, str] | None:
     parts = []
     for path, _, _ in sources:
@@ -99,6 +100,49 @@ def style_bundles(root: Path) -> dict:
             bundle = _styles(tuple(sources), fonts)
             if bundle:
                 result[name] = bundle
+    return result
+
+
+@lru_cache(maxsize=32)
+def _module_group_files(ml_path: str, mtime: int, size: int, group: str) -> tuple[str, ...]:
+    text = Path(ml_path).read_text()
+    match = re.search(rf'(?:\b|[\'"]){re.escape(group)}[\'"]?\s*:\s*\[([^\]]+)\]', text)
+    if not match:
+        return ()
+    return tuple(item.strip().strip('\'"') for item in match.group(1).split(',') if item.strip())
+
+
+def group_bundles(root: Path, group: str) -> dict[str, tuple[str, str]]:
+    """Build immutable CSS/JS bundles for a named module-loader group."""
+    if group not in MODULE_BUNDLE_GROUPS:
+        return {}
+    loader = root / 'module-loader.js'
+    if not loader.is_file():
+        return {}
+    stat = loader.stat()
+    names = _module_group_files(str(loader), stat.st_mtime_ns, stat.st_size, group)
+    if not names:
+        return {}
+    root_resolved = root.resolve()
+    css_sources, js_sources = [], []
+    for rel in names:
+        path = (root / rel).resolve()
+        if not path.is_relative_to(root_resolved) or not path.is_file():
+            return {}
+        fstat = path.stat()
+        entry = (str(path), fstat.st_mtime_ns, fstat.st_size)
+        if path.suffix == '.css':
+            css_sources.append(entry)
+        elif path.suffix == '.js':
+            js_sources.append(entry)
+    result: dict[str, tuple[str, str]] = {}
+    if css_sources:
+        bundled_css = _styles(tuple(css_sources), None)
+        if not bundled_css:
+            return {}
+        result['css'] = bundled_css
+    if js_sources:
+        result['js'] = _bundle(tuple(js_sources))
     return result
 
 
@@ -146,7 +190,18 @@ def render_index(root: Path) -> str:
         key = name if prefix.endswith('/static/') else '/vision-assets/'+name
         return f'{prefix}{name}?v={versions[key]}{end}' if key in versions else match[0]
     page = re.sub(r'((?:src|href)="/(?:static|vision-assets)/)([^"?]+)(?:\?[^"]*)?(")', rewrite, page)
-    manifest = json.dumps(versions, separators=(",", ":")).replace("<", "\\u003c")
+    manifest_data: dict = dict(versions)
+    group_map: dict[str, list[str]] = {}
+    for group in MODULE_BUNDLE_GROUPS:
+        gb = group_bundles(root, group)
+        if 'css' in gb and 'js' in gb:
+            css_name, js_name = f'workspace-{group}.css', f'workspace-{group}.js'
+            manifest_data[css_name] = gb['css'][1]
+            manifest_data[js_name] = gb['js'][1]
+            group_map[group] = [css_name, js_name]
+    if group_map:
+        manifest_data['__bundles__'] = group_map
+    manifest = json.dumps(manifest_data, separators=(",", ":")).replace("<", "\\u003c")
     return page.replace("<!-- asset-versions -->", f'<script type="application/json" id="asset-versions">{manifest}</script>')
 
 
@@ -159,6 +214,15 @@ def cache_policy(path: str, query_version: str | None, root: Path, status: int) 
     for name in STYLE_GROUPS:
         if path == f'/static/workspace-{name}.css':
             bundle = style_bundles(root).get(name)
+            return ("public, max-age=31536000, immutable" if bundle and query_version == bundle[1]
+                    else "private, no-cache")
+    for group in MODULE_BUNDLE_GROUPS:
+        if path == f'/static/workspace-{group}.css':
+            bundle = group_bundles(root, group).get('css')
+            return ("public, max-age=31536000, immutable" if bundle and query_version == bundle[1]
+                    else "private, no-cache")
+        if path == f'/static/workspace-{group}.js':
+            bundle = group_bundles(root, group).get('js')
             return ("public, max-age=31536000, immutable" if bundle and query_version == bundle[1]
                     else "private, no-cache")
     if path.startswith("/static/"):

@@ -33,6 +33,7 @@
     function setHidden(value,restoreDialogs=true){
       if(hidden===value)return;
       hidden=value;root.classList.toggle('is-chart-focused',hidden);
+      if(typeof document!=='undefined')document.body?.classList?.toggle('reclaim-chart-focused',Boolean(hidden&&!root.hidden));
       if(hidden){
         // A hidden modal still makes the canvas inert. Suspend its top-layer
         // presence, retaining its form values and original modal/nonmodal mode.

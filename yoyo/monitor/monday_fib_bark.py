@@ -5,7 +5,7 @@ The owner's 1.618 destination is topic-local: changing it cannot redirect other
 signal notifications. Only explicit rate limits retry; ambiguous sends do not.
 """
 from .bark import SERVER, credentials
-from .monday_fib import claim_scored_notification, notification_text
+from .monday_fib import claim_scored_notification, notification_text, touch_event_url
 
 
 def configuration_directory(book):
@@ -19,12 +19,23 @@ def configured_credentials(book):
 def message(event, score):
     tv = event["symbol"].removesuffix("-SWAP").replace("-", "") + ".P"
     title, body = notification_text(event, score).split("\n", 1)
+    entries = event.get("live_entries") or []
+    opened = any(isinstance(e, dict) and e.get("taken") is True for e in entries)
     # Bark's ttl expires archived history (and matching delivered notifications),
     # not the signal's delivery freshness. Keep history until the owner deletes it.
     # Freshness is enforced by claim_scored_notification before sending.
-    return {"title": title, "body": body,
-            "group": "SPIKE 1.618", "level": "active", "isArchive": "1",
-            "copy": f"OKX:{tv}"}
+    payload = {
+        "title": title,
+        "body": body,
+        "level": "critical" if opened else "active",
+        "sound": "healthnotification",
+        "isArchive": "1",
+        "copy": f"OKX:{tv}",
+        "url": touch_event_url(event),
+    }
+    if opened:
+        payload.update({"volume": 10, "call": "1"})
+    return payload
 
 
 def deliver_once(book, creds, sender, now, *, score_lookup=None, clock=None):

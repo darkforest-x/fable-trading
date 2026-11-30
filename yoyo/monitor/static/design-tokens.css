@@ -44,6 +44,9 @@
   --motion-ease:cubic-bezier(.22,1,.36,1);--motion-standard:cubic-bezier(.2,.7,.3,1);
   /* One clear material. Tint, specular reflection and edge depth are separate;
    * nested controls use a shallow well rather than another white glass plane. */
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;
+  --r-xs:6px;--r-sm:10px;--r-md:16px;--r-lg:22px;--r-pill:999px;
+  --z-sticky:60;--z-nav:100;--z-popover:220;--z-drawer:320;--z-modal:500;--z-alarm:1100;
   --glass-dock:rgba(255,255,255,.10);--glass-panel:rgba(255,255,255,.16);--glass-sheet:rgba(255,255,255,.22);
   --glass-reading:var(--glass-sheet);--glass-reading-blur:var(--glass-blur);--glass-reading-saturation:var(--glass-saturation);
   --glass-blur:10px;--glass-saturation:150%;--glass-filter:blur(var(--glass-blur)) saturate(var(--glass-saturation));
@@ -75,11 +78,12 @@ html[data-theme=dark],:host([data-theme=dark]){
  --brand-bg:#5aa9ff18;--brand-border:#5aa9ff40;--on-accent:#101318;--brand-on:#101318;
  --action-border:#5aa9ff40;--action-filled-text:#101318;--card-fresh-border:#5aa9ff55;
  --notice-border:#e6b56740;--notice-bg:#e6b56712;--notice-text:#e6b567;
- --glass-opaque-dock:var(--surface-base);--glass-opaque-panel:var(--surface-base);--glass-opaque-sheet:var(--surface-base);
- --glass-dock:var(--glass-opaque-dock);--glass-panel:var(--glass-opaque-panel);--glass-sheet:var(--glass-opaque-sheet);
- --glass-well:#0c0c0c;--glass-edge:#222222;--glass-edge-bottom:var(--glass-edge);--glass-highlight:transparent;
- --glass-sheen:none;--glass-ambient:none;--glass-filter:none;--glass-blur:0px;
- --glass-inner-shadow:none;--panel-shadow:none;--elevated-shadow:none;
+ --glass-opaque-dock:#10141c;--glass-opaque-panel:#141923;--glass-opaque-sheet:#1a2130;
+ --glass-dock:rgba(16,20,28,.16);--glass-panel:rgba(20,25,36,.22);--glass-sheet:rgba(18,24,34,.32);
+ --glass-well:rgba(255,255,255,.04);--glass-edge:rgba(255,255,255,.18);--glass-edge-bottom:rgba(0,0,0,.42);--glass-highlight:rgba(255,255,255,.32);
+ --glass-sheen:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.01) 38%,transparent 64%,rgba(255,255,255,.045));--glass-ambient:none;
+ --glass-filter:blur(var(--glass-blur)) saturate(var(--glass-saturation));--glass-blur:12px;--glass-saturation:155%;
+ --glass-inner-shadow:inset 0 1px 1px var(--glass-highlight),inset 1px 0 1px #ffffff12,inset 0 -1px 1px #00000080;--panel-shadow:0 4px 20px -2px #00000045,var(--glass-inner-shadow);--elevated-shadow:0 16px 40px -4px #00000080,var(--glass-inner-shadow);
 }
 
 /* Material fallbacks live with the palette so shadow-root workspaces inherit

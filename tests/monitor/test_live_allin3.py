@@ -90,6 +90,10 @@ class LiveAllinTests(PaperFixture):
             self.assertEqual(page['total'], 1)
             self.assertEqual(page['rows'][0]['score'], .7)
             self.assertEqual(page['rows'][0]['score_basis'], 'pre_touch')
+        compact = e.snapshot(track='live-allin3', compact=True)
+        self.assertEqual(compact['live_signals'][0]['score'], .7)
+        self.assertNotIn('features', compact['live_signals'][0])
+        self.assertNotIn('levels', compact['live_signals'][0])
 
     def test_restart_does_not_fund_old_signals(self):
         e = self.engine(-1., enable_allin3=True)

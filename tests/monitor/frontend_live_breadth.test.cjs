@@ -15,19 +15,27 @@ test('holding stage counts down to the six-day exit and closes as the day-6 exit
  assert.equal(paper.allocation(leg('BTC-USDT-SWAP',0)),'影子 · 对照');
  assert.equal(paper.allocation(leg('SOL-USDT-SWAP',1)),'计入资金');
 });
-test('signal rows render status chips, never a touch score',()=>{
+test('signal rows render compact badges without inline details, and selection detail lists matched coin pills',()=>{
  const st={track:'live-breadth',tab:'events',q:'',scope:'funded',sort:'time_desc',trade:'',symbol:''};
- const html=paper.rowHTML({id:9260000001,breadth:true,symbol:'SOL-USDT-SWAP',candle_ms:now-5*DAY,decision_ms:now-5*DAY+35*60000,n:51,new_n:2,status:'followers'},st,now);
- assert.match(html,/51 个币首次碰周一下轨/);assert.match(html,/观察期有新币 · 取消 <b>\+2<\/b>/);assert.doesNotMatch(html,/评分/);
+ const evt={id:9260000001,breadth:true,symbol:'SOL-USDT-SWAP',candle_ms:now-5*DAY,decision_ms:now-5*DAY+35*60000,n:51,new_n:2,status:'followers',symbols:['BTC','ETH','SOL'],new_symbols:['DOGE']};
+ const html=paper.rowHTML(evt,st,now);
+ assert.match(html,/51 币/);assert.match(html,/\+2 新增/);assert.match(html,/观察期有新币 · 取消/);assert.doesNotMatch(html,/评分|rp-row-detail|rp-record-bottom/);
+ const detail=paper.detailHTML(evt,st,now);
+ assert.match(detail,/51 个币/);assert.match(detail,/\+2 个币/);
+ assert.match(detail,/class="rp-breadth-pill"[^>]*data-rp-symbol="BTC-USDT-SWAP"/);
+ assert.match(detail,/class="rp-breadth-pill is-new"[^>]*data-rp-symbol="DOGE-USDT-SWAP"/);
  const watching=paper.rowHTML({id:9260000002,breadth:true,symbol:'SOL-USDT-SWAP',candle_ms:now-5*60000,decision_ms:now+12*60000,n:33,new_n:null,status:'watching'},st,now);
- assert.match(watching,/观察中 · 剩 12分/);
+ assert.match(watching,/观察中/);assert.match(watching,/剩 12分/);
 });
-test('position rows show funded/comparison tags, a six-day bar and no manual close',()=>{
+test('position rows show funded/comparison tags and move six-day progress into selection detail without manual close',()=>{
  const st={track:'live-breadth',tab:'open',q:'',scope:'all',sort:'time_desc',trade:'',symbol:''};
- const sol=paper.rowHTML(leg('SOL-USDT-SWAP',1),st,now),btc=paper.rowHTML(leg('BTC-USDT-SWAP',0),st,now);
+ const solRow=leg('SOL-USDT-SWAP',1), btcRow=leg('BTC-USDT-SWAP',0);
+ const sol=paper.rowHTML(solRow,st,now),btc=paper.rowHTML(btcRow,st,now);
  assert.match(sol,/rp-breadth-tag is-funded">计入资金/);assert.match(btc,/影子 · 对照/);
- assert.match(sol,/持有 2天0小时 \/ 6天/);assert.match(sol,/--rp-hold:33\.3%/);
- assert.doesNotMatch(sol,/data-rp-close/);
+ assert.doesNotMatch(sol,/data-rp-close|rp-row-detail/);
+ const solDetail=paper.detailHTML(solRow,st,now);
+ assert.match(solDetail,/持有 2天0小时 \/ 6天/);assert.match(solDetail,/--rp-hold:33\.3%/);
+ assert.doesNotMatch(solDetail,/data-rp-close/);
 });
 test('recent breadth signals and closes are not limited to today',()=>{
  const data={now_ms:now,tracks:{'live-breadth':{open:[],closed:[leg('SOL-USDT-SWAP',1,{stage:'closed',exit_ms:now-9*DAY})]}},'live-breadth':{signals:[{id:1,breadth:true,symbol:'SOL-USDT-SWAP',candle_ms:now-9*DAY,status:'taken'}]},signals:[]};

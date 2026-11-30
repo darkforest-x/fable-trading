@@ -1,0 +1,400 @@
+{
+ "id": 1,
+ "jsonrpc": "2.0",
+ "result": {
+  "content": [
+   {
+    "text": "{\"projectId\":\"17346758934484873919\",\"sessionId\":\"11379966434417341891\",\"outputComponents\":[{\"design\":{\"screens\":[{\"screenshot\":{\"name\":\"projects/17346758934484873919/files/5cee3168a12f436293c0dd8d4fd93a27\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/17346758934484873919/files/5cee3168a12f436293c0dd8d4fd93a27:download\"},\"htmlCode\":{\"name\":\"projects/17346758934484873919/files/f76087861eee43278b1463e18dba5b68\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/17346758934484873919/files/f76087861eee43278b1463e18dba5b68:download\",\"mimeType\":\"text/html\"},\"id\":\"0c2b5aaa057c4f6fa6bab140e7567a82\",\"generatedBy\":\"figaro_agent\",\"width\":\"2560\",\"height\":\"5288\",\"title\":\"Spike Journal - 策略 live-wick6x3\",\"prompt\":\"Spike Journal 策略详情页 (Strategy / Account detail page), target desktop 1440px.\\n\\nDesign Style: Warm off-white paper editorial look, elegant serif headings, clean sans-serif body, tabular numbers (font-mono), ink-blue #1f4e8c accents, loss red #c8384b, profit green #16855b, subtle hairline borders.\\n\\nTop Navigation:\\nReuse the Spike Journal TopNavBar component with logo 'Spike Journal', subtext '公开交易日志 · 每一笔都记录', active link on '策略' (or breadcrumb: 首页 \\u003e 策略 \\u003e live-wick6x3).\\n\\nBreadcrumb & Page Header:\\n- Breadcrumb: 首页 / 策略 / live-wick6x3\\n- Strategy Header:\\n  - Title: 'live-wick6x3' in large serif font (font-serif text-3xl font-semibold tracking-tight text-on-surface)\\n  - Badges: '模拟' (grey pill badge), '前向观察' (outline pill badge), 'SOL / BTC' or asset tag\\n  - One-line description: '插针收盘仍在 1.618 外，6 份 3 倍' (subtle muted serif/sans, text-on-surface-variant)\\n  - Quick action / status: '最近同步：10分钟前' with live pulse dot, and an export CSV / RSS icon button.\\n\\nKey Facts Grid / Definition List (精细网格 / 细线框结构，Key Facts Box with thin rules):\\n- 启用日期: 2026-11-01\\n- 起始资金: 1,000.0 U\\n- 当前净值: 915.3 U (-84.7 U / -8.47%, highlighted in loss color #c8384b)\\n- 已平仓: 7 笔\\n- 胜率: 43% (3胜 4负)\\n- 最大回撤: −12.4%\\n- 来源实验: exp-monday-limit-close-survivor-paths-20261101-v10 (mono font, small tag)\\n- 成本模型: maker 2bp · taker 5bp\\n- 是否含前视: 否 (clean badge)\\n- 阈值来源: 部分事后选定 (amber note / badge with warning hint)\\n\\nLayout structure: 2-column or clean stacked editorial layout:\\n\\nSection 1: 策略规则 (Rules)\\n- Title: '01 / 规则' in serif with numbering\\n- Numbered list of 5 short, disciplined systematic rules:\\n  1. 进场条件：4小时周期收盘价突破波动率通道 1.618 扩展线且实体未被吞没。\\n  2. 仓位管理：分为 6 份均等子仓位，单笔风险上限严格限制为账户总净值的 1.5%。\\n  3. 杠杆与风控：固定 3 倍名义杜杆，硬止损置于前高/前低外加 0.5ATR。\\n  4. 移动止损：第一目标位 1.0R 触发后将止损推至保本，锁定前向收益。\\n  5. 强制离场：若持仓超过 48 小时未能触及第一目标且动量反向衰竭，市价清仓退出。\\n\\nSection 2: 前向 vs 回测 (Forward Test vs Backtest)\\n- Two-line comparison visual / chart:\\n  - SVG chart rendering forward actual net worth curve (solid ink-blue #1f4e8c line showing current dip to 915.3 U) compared against backtest expected confidence interval (shaded soft ink-blue band / dotted benchmark curve from 1000 to ~1080).\\n  - Clear legend: '前向净值 (实盘模拟)' vs '回测期望区间 (90% 置信区间)'\\n- Small clean comparison table (指标 | 前向 | 回测):\\n  - 胜率: 43.0% (前向) | 52.4% (回测)\\n  - 平均 R: +0.42R (前向) | +0.78R (回测)\\n  - 盈亏比 (Profit Factor): 1.35 (前向) | 1.82 (回测)\\n  - 单笔最大亏损: -1.05R (前向) | -1.00R (回测)\\n  - 偏差说明备注 callout: 样本量尚小（7笔），滑点及流动性摩擦导致平均R略低于理论回测，持续观察中。\\n\\nSection 3: 全部交易 (All Trades)\\n- Compact sortable data table with clean header and zebra/hover borders:\\n  - Headers: 日期 | 标的 | 方向 | 入场价 | 出场价 | 净盈亏 U | R值 | 退出原因 | 复盘链接\\n  - 8 realistic rows:\\n    1. 2026-11-12 | SOL-USDT | 做多 | 218.4 | 212.1 | -28.5 U | -1.0R | 触碰止损 | 查看复盘 #261112\\n    2. 2026-11-10 | SOL-USDT | 做空 | 214.5 | 206.8 | +38.2 U | +1.9R | 移动止盈 | 查看复盘 #261110\\n    3. 2026-11-09 | BTC-USDT | 做空 | 88,400 | 89,150 | -21.0 U | -1.0R | 插针损 | 查看复盘 #261109\\n    4. 2026-11-07 | SOL-USDT | 做多 | 198.2 | 205.4 | +42.0 U | +2.0R | 目标位平仓 | 查看复盘 #261107\\n    5. 2026-11-05 | SOL-USDT | 做多 | 192.0 | 188.5 | -25.4 U | -1.0R | 破位止损 | 查看复盘 #261105\\n    6. 2026-11-04 | ETH-USDT | 做空 | 3,340 | 3,290 | +22.0 U | +1.1R | 保护性离场 | 查看复盘 #261104\\n    7. 2026-11-02 | SOL-USDT | 做多 | 185.0 | 179.8 | -32.0 U | -1.0R | 假突破损 | 查看复盘 #261102\\n  - Pagination UI: 第 1 页 / 共 1 页 (显示 1-7 条，共 7 条记录)\\n\\nSection 4: 相关文章与复盘 (Related Posts)\\n- 3 cards with post links:\\n  1. 11月12日日报：周一1.618 全线下亏，breadth 无信号\\n  2. 实盘复盘：SOL 空单在周上一轨止盈 +2.1R\\n  3. 关于 live-wick6x3 策略的参数优化与回测边界探讨\\n- Tagged with dates, read times, and tags (#live-wick, #1.618突破, #回测偏差).\\n\\nFooter:\\n- Use Footer component with disclaimer text: '© 2026 Spike Journal (blog.spikeok.com) · 记录与反思每一笔交易 · 非投资建议 · 模拟账户为回测前向复刻，部分含前视，不可直接实盘复制' and links.\",\"name\":\"projects/17346758934484873919/screens/0c2b5aaa057c4f6fa6bab140e7567a82\",\"theme\":{\"colorMode\":\"LIGHT\",\"font\":\"NOTO_SERIF\",\"roundness\":\"ROUND_FOUR\",\"customColor\":\"#1f4e8c\",\"headlineFont\":\"NOTO_SERIF\",\"bodyFont\":\"INTER\",\"labelFont\":\"JETBRAINS_MONO\",\"namedColors\":{\"surface_variant\":\"#e0e2ec\",\"outline\":\"#737781\",\"surface_tint\":\"#335f9d\",\"on_tertiary\":\"#ffffff\",\"surface_dim\":\"#d8d9e3\",\"inverse_primary\":\"#a9c7ff\",\"tertiary_fixed\":\"#ffdada\",\"on_background\":\"#191c22\",\"secondary_fixed_dim\":\"#77daa9\",\"on_secondary_container\":\"#00714b\",\"on_tertiary_container\":\"#ffa9ac\",\"surface_container_lowest\":\"#ffffff\",\"tertiary_container\":\"#9b132e\",\"primary_fixed\":\"#d6e3ff\",\"secondary_fixed\":\"#93f6c4\",\"surface_container\":\"#ecedf7\",\"on_tertiary_fixed_variant\":\"#900727\",\"on_error_container\":\"#93000a\",\"tertiary_fixed_dim\":\"#ffb3b5\",\"background\":\"#f9f9ff\",\"secondary_container\":\"#91f3c1\",\"secondary\":\"#006c48\",\"primary\":\"#00376f\",\"on_secondary_fixed_variant\":\"#005235\",\"outline_variant\":\"#c3c6d2\",\"error_container\":\"#ffdad6\",\"primary_container\":\"#1f4e8c\",\"surface\":\"#f9f9ff\",\"surface_bright\":\"#f9f9ff\",\"on_surface_variant\":\"#434750\",\"on_surface\":\"#191c22\",\"surface_container_highest\":\"#e0e2ec\",\"tertiary\":\"#75001d\",\"on_primary_fixed_variant\":\"#144684\",\"on_primary\":\"#ffffff\",\"on_primary_fixed\":\"#001b3d\",\"on_primary_container\":\"#9ec1ff\",\"error\":\"#ba1a1a\",\"on_error\":\"#ffffff\",\"on_secondary_fixed\":\"#002113\",\"inverse_surface\":\"#2d3038\",\"surface_container_low\":\"#f2f3fd\",\"surface_container_high\":\"#e6e8f1\",\"primary_fixed_dim\":\"#a9c7ff\",\"on_tertiary_fixed\":\"#40000c\",\"on_secondary\":\"#ffffff\",\"inverse_on_surface\":\"#eff0fa\"},\"colorVariant\":\"FIDELITY\",\"overridePrimaryColor\":\"#1f4e8c\",\"overrideSecondaryColor\":\"#16855b\",\"overrideTertiaryColor\":\"#c8384b\",\"overrideNeutralColor\":\"#1c1f26\",\"spacingScale\":2,\"typography\":{\"headline-lg-mobile\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"1.75rem\",\"fontWeight\":\"600\",\"lineHeight\":\"2.25rem\",\"letterSpacing\":\"-0.01em\"},\"metric-display\":{\"fontFamily\":\"JetBrains Mono\",\"fontSize\":\"1.75rem\",\"fontWeight\":\"500\",\"lineHeight\":\"2.25rem\",\"letterSpacing\":\"-0.02em\"},\"metric-regular\":{\"fontFamily\":\"JetBrains Mono\",\"fontSize\":\"0.9375rem\",\"fontWeight\":\"400\",\"lineHeight\":\"1.375rem\",\"letterSpacing\":\"-0.01em\"},\"body-md\":{\"fontFamily\":\"Inter\",\"fontSize\":\"1rem\",\"fontWeight\":\"400\",\"lineHeight\":\"1.6875rem\"},\"headline-lg\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"2.25rem\",\"fontWeight\":\"600\",\"lineHeight\":\"2.875rem\",\"letterSpacing\":\"-0.015em\"},\"headline-md\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"1.5rem\",\"fontWeight\":\"500\",\"lineHeight\":\"2.125rem\",\"letterSpacing\":\"-0.01em\"},\"caption\":{\"fontFamily\":\"Inter\",\"fontSize\":\"0.8125rem\",\"fontWeight\":\"400\",\"lineHeight\":\"1.25rem\"},\"body-lg\":{\"fontFamily\":\"Inter\",\"fontSize\":\"1.125rem\",\"fontWeight\":\"400\",\"lineHeight\":\"1.875rem\",\"letterSpacing\":\"-0.005em\"},\"display-hero\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"3.5rem\",\"fontWeight\":\"600\",\"lineHeight\":\"4.25rem\",\"letterSpacing\":\"-0.02em\"},\"body-sm\":{\"fontFamily\":\"Inter\",\"fontSize\":\"0.875rem\",\"fontWeight\":\"400\",\"lineHeight\":\"1.45rem\"},\"display-hero-mobile\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"2.25rem\",\"fontWeight\":\"600\",\"lineHeight\":\"2.75rem\",\"letterSpacing\":\"-0.01em\"},\"headline-sm\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"1.25rem\",\"fontWeight\":\"500\",\"lineHeight\":\"1.75rem\"},\"label-caps\":{\"fontFamily\":\"Inter\",\"fontSize\":\"0.6875rem\",\"fontWeight\":\"600\",\"lineHeight\":\"1rem\",\"letterSpacing\":\"0.08em\"}},\"spacing\":{\"space-xl\":\"3rem\",\"space-sm\":\"0.5rem\",\"space-xs\":\"0.25rem\",\"space-md\":\"1rem\",\"space-lg\":\"1.75rem\",\"margin\":\"3rem\",\"gutter\":\"2rem\"},\"headlineFontFamily\":\"Noto Serif\",\"bodyFontFamily\":\"Inter\",\"labelFontFamily\":\"JetBrains Mono\"},\"deviceType\":\"DESKTOP\",\"screenType\":\"DESIGN\",\"screenMetadata\":{\"agentType\":\"PRO_AGENT\",\"status\":\"COMPLETE\"},\"designSystem\":{\"name\":\"assets/80f359592a844f6aa63baa5902590d58\",\"designSystem\":{\"displayName\":\"Spike Journal\",\"styleGuidelines\":\"## Brand & Style\\n\\nThis design system establishes an introspective, literary publication environment designed for systematic traders, quantitative thinkers, and disciplined market observers. The platform rejects the anxiety-inducing, high-saturation, neon-lit aesthetics typical of modern retail trading and web3 terminals. In their place, it crafts an atmosphere reminiscent of an exquisite physical gazette, archival economic journal, or collector-grade financial monograph.\\n\\nThe design identity balances classical scholarly rigor with contemporary editorial clarity. The emotional atmosphere is composed, objective, and contemplative—cultivating deliberate patience and structured post-trade analysis. Layouts emphasize broad, quiet margins, deliberate typographic hierarchy, and tactile, paper-like warmth over dense widgets and ephemeral charts. The aesthetic style is **Literary Editorial Minimalist**, characterized by subtle ink-like contrast, restrained ruled divisions, calibrated negative space, and disciplined data presentation.\\n\\n## Layout & Spacing\\n\\nThis design system uses a desktop-first, reading-optimized layout structure:\\n\\n- **Desktop Layout (\\u003e= 1280px)**: A 12-column asymmetric grid. The long-form reading canvas is constrained to an optimal 680px–740px reading width, accompanied by an editorial margin rail (4 columns / ~280px) for trade execution cards, marginalia, chart figures, and structured trade metadata. Outer margin is fixed at `3rem` (`48px`) with `2rem` gutters.\\n- **Tablet Layout (768px - 1279px)**: 8-column layout. Marginalia shifts dynamically beneath relevant analytical paragraphs or compiles into an expandable inspection drawer. Canvas margins adapt to `2rem`.\\n- **Mobile Layout (\\u003c 768px)**: 4-column fluid layout with `1rem` outer gutters. Dense data tables enable horizontal swipe within padded containers.\\n\\nVertical rhythm adheres strictly to an 8px base rhythm. Spacing around article headings prioritizes greater top clearance (`space-xl`) than bottom proximity (`space-sm`), maintaining tight contextual grouping between titles and text.\\n\\n## Elevation & Depth\\n\\nTo preserve an archival paper sensibility, traditional diffuse drop shadows and multi-tiered glassmorphism are completely rejected. Visual depth is established exclusively through:\\n\\n- **Surface Tonal Layering**: The canvas background sits at `#FBFBFA`. Content enclosures, callout blocks, and trade breakdowns sit directly on the ground plane or transition to `#F8F7F4` with a subtle hairline perimeter (`#E8E6DF`).\\n- **Hairline Ruled Dividers**: Clean 1px solid borders using `#E8E6DF` establish hierarchy across header bars, column boundaries, tabular summaries, and footnote sectors.\\n- **Active / Focused Depth**: Floating overlays (e.g., date-range pickers or glossary tooltips) utilize a single, flat architectural outline (`1px solid #1C1F26`) offset by a crisp 2px non-diffuse paper drop: `0px 2px 0px 0px #E8E6DF`.\\n\\n## Components\\n\\n### Buttons & Navigation Links\\n- **Primary Action**: Solid `#1C1F26` fill with `#FBFBFA` text, `0.25rem` border radius, and `0.625rem 1.25rem` padding. Subtle hover shifts color to the primary ink `#1F4E8C`.\\n- **Secondary Action / Journal Filter**: Hairline border (`1px solid #E8E6DF`), `#FBFBFA` background, and `#1C1F26` text. Hover transitions border color to `#1C1F26`.\\n- **Text Links**: Set in `#1F4E8C` with a persistent or hover-triggered `1px solid rgba(31, 78, 140, 0.4)` underline offset by 3px.\\n\\n### Financial Chips & Metadata Badges\\n- **Format**: Minimal, rectangular chips with `0.25rem` radius, light background tint, and explicit `0.75rem` monospaced text.\\n- **Win / Profit (`+R`)**: `#16855B` text on `rgba(22, 133, 91, 0.08)` background. Hairline rule: `rgba(22, 133, 91, 0.2)`.\\n- **Loss / Risk (`-R`)**: `#C8384B` text on `rgba(200, 56, 75, 0.08)` background. Hairline rule: `rgba(200, 56, 75, 0.2)`.\\n- **Category / Ticker Badges**: `#1C1F26` text on `#F8F7F4` background with an `#E8E6DF` hairline border.\\n\\n### Editorial & Trade Journal Cards\\n- **Article Previews**: Borderless on paper canvas or bounded with a top `1px solid #E8E6DF` rule. Displays category label in uppercase monospace, followed by a serif headline, an excerpt in `body-md`, and concluding metadata (reading duration, trade pair, and date).\\n- **Trade Execution Summary Card**: Placed within the analytical text or marginalia rail. Surrounded by `1px solid #E8E6DF`, filled with `#F8F7F4`. Displays structured metrics: Entry, Stop, Target, Actual Exit, and Final R-Multiple in strict tabular numbers.\\n\\n### Tabular Ledger (Journal Index)\\n- **Header**: `label-caps` in `#6B7280` with bottom `1px solid #1C1F26` rule.\\n- **Rows**: Alternating or single-toned `#FBFBFA` background with light `#E8E6DF` bottom border, padded at `0.875rem 0`.\\n- **Alignment**: Left-align string identifiers (Ticker, Setup Type), right-align numeric indicators (Price, Return %, R-Value).\\n\\n### Input Fields & Controls\\n- **Inputs**: Transparent or `#F8F7F4` background with `1px solid #E8E6DF` border. On focus, transitions cleanly to `1px solid #1F4E8C` with no colored outer drop-shadow halos.\\n- **Checkboxes & Radios**: Square or clean round indicators framed in `1px solid #1C1F26`. Checked state fills solid ink with crisp paper-white checkmarks.\\n\\n### Editorial Additions\\n- **Marginalia / Side Annotations**: Positioned alongside the main editorial column. Rendered in `caption` font with a subtle left rule (`2px solid #E8E6DF`) to document trade reflections and market context.\\n- **Pull Quotes**: Sized in `headline-md` serif typography, vertically framed between two horizontal `#E8E6DF` rules with intentional top and bottom padding.\",\"theme\":{\"colorMode\":\"LIGHT\",\"font\":\"NOTO_SERIF\",\"roundness\":\"ROUND_FOUR\",\"customColor\":\"#1f4e8c\",\"headlineFont\":\"NOTO_SERIF\",\"bodyFont\":\"INTER\",\"labelFont\":\"JETBRAINS_MONO\",\"namedColors\":{\"on_surface_variant\":\"#434750\",\"error\":\"#ba1a1a\",\"tertiary\":\"#75001d\",\"on_secondary_fixed\":\"#002113\",\"on_surface\":\"#191c22\",\"inverse_surface\":\"#2d3038\",\"on_secondary_fixed_variant\":\"#005235\",\"surface_container\":\"#ecedf7\",\"surface_container_highest\":\"#e0e2ec\",\"surface_container_high\":\"#e6e8f1\",\"on_error\":\"#ffffff\",\"surface_bright\":\"#f9f9ff\",\"surface_container_low\":\"#f2f3fd\",\"on_secondary\":\"#ffffff\",\"secondary\":\"#006c48\",\"surface\":\"#f9f9ff\",\"inverse_on_surface\":\"#eff0fa\",\"on_primary\":\"#ffffff\",\"on_tertiary\":\"#ffffff\",\"surface_dim\":\"#d8d9e3\",\"on_primary_fixed_variant\":\"#144684\",\"primary\":\"#00376f\",\"inverse_primary\":\"#a9c7ff\",\"primary_container\":\"#1f4e8c\",\"surface_tint\":\"#335f9d\",\"on_primary_container\":\"#9ec1ff\",\"on_tertiary_fixed_variant\":\"#900727\",\"secondary_container\":\"#91f3c1\",\"surface_variant\":\"#e0e2ec\",\"surface_container_lowest\":\"#ffffff\",\"background\":\"#f9f9ff\",\"on_secondary_container\":\"#00714b\",\"primary_fixed\":\"#d6e3ff\",\"secondary_fixed_dim\":\"#77daa9\",\"tertiary_container\":\"#9b132e\",\"on_background\":\"#191c22\",\"on_primary_fixed\":\"#001b3d\",\"secondary_fixed\":\"#93f6c4\",\"error_container\":\"#ffdad6\",\"outline_variant\":\"#c3c6d2\",\"tertiary_fixed\":\"#ffdada\",\"on_error_container\":\"#93000a\",\"tertiary_fixed_dim\":\"#ffb3b5\",\"on_tertiary_container\":\"#ffa9ac\",\"on_tertiary_fixed\":\"#40000c\",\"primary_fixed_dim\":\"#a9c7ff\",\"outline\":\"#737781\"},\"designMd\":\"---\\nname: Spike Journal\\ncolors:\\n  surface: '#f9f9ff'\\n  surface-dim: '#d8d9e3'\\n  surface-bright: '#f9f9ff'\\n  surface-container-lowest: '#ffffff'\\n  surface-container-low: '#f2f3fd'\\n  surface-container: '#ecedf7'\\n  surface-container-high: '#e6e8f1'\\n  surface-container-highest: '#e0e2ec'\\n  on-surface: '#191c22'\\n  on-surface-variant: '#434750'\\n  inverse-surface: '#2d3038'\\n  inverse-on-surface: '#eff0fa'\\n  outline: '#737781'\\n  outline-variant: '#c3c6d2'\\n  surface-tint: '#335f9d'\\n  primary: '#00376f'\\n  on-primary: '#ffffff'\\n  primary-container: '#1f4e8c'\\n  on-primary-container: '#9ec1ff'\\n  inverse-primary: '#a9c7ff'\\n  secondary: '#006c48'\\n  on-secondary: '#ffffff'\\n  secondary-container: '#91f3c1'\\n  on-secondary-container: '#00714b'\\n  tertiary: '#75001d'\\n  on-tertiary: '#ffffff'\\n  tertiary-container: '#9b132e'\\n  on-tertiary-container: '#ffa9ac'\\n  error: '#ba1a1a'\\n  on-error: '#ffffff'\\n  error-container: '#ffdad6'\\n  on-error-container: '#93000a'\\n  primary-fixed: '#d6e3ff'\\n  primary-fixed-dim: '#a9c7ff'\\n  on-primary-fixed: '#001b3d'\\n  on-primary-fixed-variant: '#144684'\\n  secondary-fixed: '#93f6c4'\\n  secondary-fixed-dim: '#77daa9'\\n  on-secondary-fixed: '#002113'\\n  on-secondary-fixed-variant: '#005235'\\n  tertiary-fixed: '#ffdada'\\n  tertiary-fixed-dim: '#ffb3b5'\\n  on-tertiary-fixed: '#40000c'\\n  on-tertiary-fixed-variant: '#900727'\\n  background: '#f9f9ff'\\n  on-background: '#191c22'\\n  surface-variant: '#e0e2ec'\\ntypography:\\n  display-hero:\\n    fontFamily: Noto Serif\\n    fontSize: 3.5rem\\n    fontWeight: '600'\\n    lineHeight: 4.25rem\\n    letterSpacing: -0.02em\\n  display-hero-mobile:\\n    fontFamily: Noto Serif\\n    fontSize: 2.25rem\\n    fontWeight: '600'\\n    lineHeight: 2.75rem\\n    letterSpacing: -0.01em\\n  headline-lg:\\n    fontFamily: Noto Serif\\n    fontSize: 2.25rem\\n    fontWeight: '600'\\n    lineHeight: 2.875rem\\n    letterSpacing: -0.015em\\n  headline-lg-mobile:\\n    fontFamily: Noto Serif\\n    fontSize: 1.75rem\\n    fontWeight: '600'\\n    lineHeight: 2.25rem\\n    letterSpacing: -0.01em\\n  headline-md:\\n    fontFamily: Noto Serif\\n    fontSize: 1.5rem\\n    fontWeight: '500'\\n    lineHeight: 2.125rem\\n    letterSpacing: -0.01em\\n  headline-sm:\\n    fontFamily: Noto Serif\\n    fontSize: 1.25rem\\n    fontWeight: '500'\\n    lineHeight: 1.75rem\\n  body-lg:\\n    fontFamily: Inter\\n    fontSize: 1.125rem\\n    fontWeight: '400'\\n    lineHeight: 1.875rem\\n    letterSpacing: -0.005em\\n  body-md:\\n    fontFamily: Inter\\n    fontSize: 1rem\\n    fontWeight: '400'\\n    lineHeight: 1.6875rem\\n  body-sm:\\n    fontFamily: Inter\\n    fontSize: 0.875rem\\n    fontWeight: '400'\\n    lineHeight: 1.45rem\\n  metric-display:\\n    fontFamily: JetBrains Mono\\n    fontSize: 1.75rem\\n    fontWeight: '500'\\n    lineHeight: 2.25rem\\n    letterSpacing: -0.02em\\n  metric-regular:\\n    fontFamily: JetBrains Mono\\n    fontSize: 0.9375rem\\n    fontWeight: '400'\\n    lineHeight: 1.375rem\\n    letterSpacing: -0.01em\\n  label-caps:\\n    fontFamily: Inter\\n    fontSize: 0.6875rem\\n    fontWeight: '600'\\n    lineHeight: 1rem\\n    letterSpacing: 0.08em\\n  caption:\\n    fontFamily: Inter\\n    fontSize: 0.8125rem\\n    fontWeight: '400'\\n    lineHeight: 1.25rem\\nrounded:\\n  sm: 0.125rem\\n  DEFAULT: 0.25rem\\n  md: 0.375rem\\n  lg: 0.5rem\\n  xl: 0.75rem\\n  full: 9999px\\nspacing:\\n  gutter: 2rem\\n  margin: 3rem\\n  space-xs: 0.25rem\\n  space-sm: 0.5rem\\n  space-md: 1rem\\n  space-lg: 1.75rem\\n  space-xl: 3rem\\n---\\n\\n## Brand & Style\\n\\nThis design system establishes an introspective, literary publication environment designed for systematic traders, quantitative thinkers, and disciplined market observers. The platform rejects the anxiety-inducing, high-saturation, neon-lit aesthetics typical of modern retail trading and web3 terminals. In their place, it crafts an atmosphere reminiscent of an exquisite physical gazette, archival economic journal, or collector-grade financial monograph.\\n\\nThe design identity balances classical scholarly rigor with contemporary editorial clarity. The emotional atmosphere is composed, objective, and contemplative—cultivating deliberate patience and structured post-trade analysis. Layouts emphasize broad, quiet margins, deliberate typographic hierarchy, and tactile, paper-like warmth over dense widgets and ephemeral charts. The aesthetic style is **Literary Editorial Minimalist**, characterized by subtle ink-like contrast, restrained ruled divisions, calibrated negative space, and disciplined data presentation.\\n\\n## Colors\\n\\nThe color palette is grounded in warm, archival paper tones accented by traditional ink hues and restrained financial performance states:\\n\\n- **Surface Base (`#FBFBFA` / `#F8F7F4`)**: Mimics uncoated, high-opacity archival book paper. It softens eye strain across sustained reading periods.\\n- **Charcoal Text (`#1C1F26`)**: A deep, balanced ink-black that provides crisp optical contrast without the harshness of pure `#000000`.\\n- **Primary Ink-Blue (`#1F4E8C`)**: Applied selectively to active interactive states, primary navigational anchors, drop caps, and key metadata indicators.\\n- **Trading Profit Pine (`#16855B`)**: An organic, deep forest green denoting gains, positive expectancy, and winning metrics without jarring luminous saturation.\\n- **Trading Loss Crimson (`#C8384B`)**: A measured, historic carmine red reserved for drawdown figures, loss tags, and risk breaches.\\n- **Cautionary Ochre (`#B45309`)**: A warm antique amber applied to cautionary trade annotations, review flags, and conditional setups.\\n- **Subtle Ruled Dividers (`#E8E6DF`)**: Hairline boundaries and column separators evoking printed broadsheets and bound ledgers.\\n- **Secondary Ink Text (`#6B7280`)**: Reserved for datelines, execution timestamps, footnotes, and publication credits.\\n\\n## Typography\\n\\nThe typographic hierarchy is designed around three distinct pillars:\\n\\n1. **Headlines (`Noto Serif` / Chinese Serif stack: `Songti SC`, `Noto Serif SC`, `Source Han Serif`)**: Delivers an authoritative, literary tempo. Large article titles, section headers, and issue numbers employ serif letterforms with generous leading to emulate printed editorial essays.\\n2. **Reading Body (`Inter` / Chinese Sans stack: `PingFang SC`, `system-ui`)**: Clean, rhythmically balanced, and highly legible for long-form analytical prose, post-mortems, and strategy thesis documentation. Body line heights are deliberately tall (`1.68` to `1.87`) to promote calm, friction-free focus.\\n3. **Data & Metrics (`JetBrains Mono`)**: Strict tabular lining figures for position sizing, timestamps, execution prices, R-multiples, and PnL metrics. This ensures decimal alignment across financial tables and trade summary callouts.\\n\\nEditorial elements such as issue rubrics, category markers, and datelines use `label-caps` set in uppercase with deliberate letter-spacing (`0.08em`) to delineate metadata from running text.\\n\\n## Layout & Spacing\\n\\nThis design system uses a desktop-first, reading-optimized layout structure:\\n\\n- **Desktop Layout (\\u003e= 1280px)**: A 12-column asymmetric grid. The long-form reading canvas is constrained to an optimal 680px–740px reading width, accompanied by an editorial margin rail (4 columns / ~280px) for trade execution cards, marginalia, chart figures, and structured trade metadata. Outer margin is fixed at `3rem` (`48px`) with `2rem` gutters.\\n- **Tablet Layout (768px - 1279px)**: 8-column layout. Marginalia shifts dynamically beneath relevant analytical paragraphs or compiles into an expandable inspection drawer. Canvas margins adapt to `2rem`.\\n- **Mobile Layout (\\u003c 768px)**: 4-column fluid layout with `1rem` outer gutters. Dense data tables enable horizontal swipe within padded containers.\\n\\nVertical rhythm adheres strictly to an 8px base rhythm. Spacing around article headings prioritizes greater top clearance (`space-xl`) than bottom proximity (`space-sm`), maintaining tight contextual grouping between titles and text.\\n\\n## Elevation & Depth\\n\\nTo preserve an archival paper sensibility, traditional diffuse drop shadows and multi-tiered glassmorphism are completely rejected. Visual depth is established exclusively through:\\n\\n- **Surface Tonal Layering**: The canvas background sits at `#FBFBFA`. Content enclosures, callout blocks, and trade breakdowns sit directly on the ground plane or transition to `#F8F7F4` with a subtle hairline perimeter (`#E8E6DF`).\\n- **Hairline Ruled Dividers**: Clean 1px solid borders using `#E8E6DF` establish hierarchy across header bars, column boundaries, tabular summaries, and footnote sectors.\\n- **Active / Focused Depth**: Floating overlays (e.g., date-range pickers or glossary tooltips) utilize a single, flat architectural outline (`1px solid #1C1F26`) offset by a crisp 2px non-diffuse paper drop: `0px 2px 0px 0px #E8E6DF`.\\n\\n## Shapes\\n\\nThe shape system adopts a minimal, architectural corner radius of `0.25rem` (`4px`), providing a delicate, tailored finish while honoring the angular rectilinearity of physical editorial prints. \\n\\n- **Primary Cards & Callouts**: Use the standard `0.25rem` radius or sharp right-angle joints bounded by hair lines.\\n- **Interactive Buttons & Badges**: Retain subtle `0.25rem` softened edges, avoiding pill-shaped bubbles.\\n- **Form Inputs & Search Fields**: Strictly bounded with `0.25rem` corners and hairline rules to sustain bookish consistency.\\n\\n## Components\\n\\n### Buttons & Navigation Links\\n- **Primary Action**: Solid `#1C1F26` fill with `#FBFBFA` text, `0.25rem` border radius, and `0.625rem 1.25rem` padding. Subtle hover shifts color to the primary ink `#1F4E8C`.\\n- **Secondary Action / Journal Filter**: Hairline border (`1px solid #E8E6DF`), `#FBFBFA` background, and `#1C1F26` text. Hover transitions border color to `#1C1F26`.\\n- **Text Links**: Set in `#1F4E8C` with a persistent or hover-triggered `1px solid rgba(31, 78, 140, 0.4)` underline offset by 3px.\\n\\n### Financial Chips & Metadata Badges\\n- **Format**: Minimal, rectangular chips with `0.25rem` radius, light background tint, and explicit `0.75rem` monospaced text.\\n- **Win / Profit (`+R`)**: `#16855B` text on `rgba(22, 133, 91, 0.08)` background. Hairline rule: `rgba(22, 133, 91, 0.2)`.\\n- **Loss / Risk (`-R`)**: `#C8384B` text on `rgba(200, 56, 75, 0.08)` background. Hairline rule: `rgba(200, 56, 75, 0.2)`.\\n- **Category / Ticker Badges**: `#1C1F26` text on `#F8F7F4` background with an `#E8E6DF` hairline border.\\n\\n### Editorial & Trade Journal Cards\\n- **Article Previews**: Borderless on paper canvas or bounded with a top `1px solid #E8E6DF` rule. Displays category label in uppercase monospace, followed by a serif headline, an excerpt in `body-md`, and concluding metadata (reading duration, trade pair, and date).\\n- **Trade Execution Summary Card**: Placed within the analytical text or marginalia rail. Surrounded by `1px solid #E8E6DF`, filled with `#F8F7F4`. Displays structured metrics: Entry, Stop, Target, Actual Exit, and Final R-Multiple in strict tabular numbers.\\n\\n### Tabular Ledger (Journal Index)\\n- **Header**: `label-caps` in `#6B7280` with bottom `1px solid #1C1F26` rule.\\n- **Rows**: Alternating or single-toned `#FBFBFA` background with light `#E8E6DF` bottom border, padded at `0.875rem 0`.\\n- **Alignment**: Left-align string identifiers (Ticker, Setup Type), right-align numeric indicators (Price, Return %, R-Value).\\n\\n### Input Fields & Controls\\n- **Inputs**: Transparent or `#F8F7F4` background with `1px solid #E8E6DF` border. On focus, transitions cleanly to `1px solid #1F4E8C` with no colored outer drop-shadow halos.\\n- **Checkboxes & Radios**: Square or clean round indicators framed in `1px solid #1C1F26`. Checked state fills solid ink with crisp paper-white checkmarks.\\n\\n### Editorial Additions\\n- **Marginalia / Side Annotations**: Positioned alongside the main editorial column. Rendered in `caption` font with a subtle left rule (`2px solid #E8E6DF`) to document trade reflections and market context.\\n- **Pull Quotes**: Sized in `headline-md` serif typography, vertically framed between two horizontal `#E8E6DF` rules with intentional top and bottom padding.\",\"colorVariant\":\"FIDELITY\",\"overridePrimaryColor\":\"#1f4e8c\",\"overrideSecondaryColor\":\"#16855b\",\"overrideTertiaryColor\":\"#c8384b\",\"overrideNeutralColor\":\"#1c1f26\",\"spacingScale\":2,\"typography\":{\"headline-lg\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"2.25rem\",\"fontWeight\":\"600\",\"lineHeight\":\"2.875rem\",\"letterSpacing\":\"-0.015em\"},\"headline-lg-mobile\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"1.75rem\",\"fontWeight\":\"600\",\"lineHeight\":\"2.25rem\",\"letterSpacing\":\"-0.01em\"},\"body-md\":{\"fontFamily\":\"Inter\",\"fontSize\":\"1rem\",\"fontWeight\":\"400\",\"lineHeight\":\"1.6875rem\"},\"metric-display\":{\"fontFamily\":\"JetBrains Mono\",\"fontSize\":\"1.75rem\",\"fontWeight\":\"500\",\"lineHeight\":\"2.25rem\",\"letterSpacing\":\"-0.02em\"},\"metric-regular\":{\"fontFamily\":\"JetBrains Mono\",\"fontSize\":\"0.9375rem\",\"fontWeight\":\"400\",\"lineHeight\":\"1.375rem\",\"letterSpacing\":\"-0.01em\"},\"display-hero\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"3.5rem\",\"fontWeight\":\"600\",\"lineHeight\":\"4.25rem\",\"letterSpacing\":\"-0.02em\"},\"caption\":{\"fontFamily\":\"Inter\",\"fontSize\":\"0.8125rem\",\"fontWeight\":\"400\",\"lineHeight\":\"1.25rem\"},\"body-lg\":{\"fontFamily\":\"Inter\",\"fontSize\":\"1.125rem\",\"fontWeight\":\"400\",\"lineHeight\":\"1.875rem\",\"letterSpacing\":\"-0.005em\"},\"headline-sm\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"1.25rem\",\"fontWeight\":\"500\",\"lineHeight\":\"1.75rem\"},\"body-sm\":{\"fontFamily\":\"Inter\",\"fontSize\":\"0.875rem\",\"fontWeight\":\"400\",\"lineHeight\":\"1.45rem\"},\"headline-md\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"1.5rem\",\"fontWeight\":\"500\",\"lineHeight\":\"2.125rem\",\"letterSpacing\":\"-0.01em\"},\"label-caps\":{\"fontFamily\":\"Inter\",\"fontSize\":\"0.6875rem\",\"fontWeight\":\"600\",\"lineHeight\":\"1rem\",\"letterSpacing\":\"0.08em\"},\"display-hero-mobile\":{\"fontFamily\":\"Noto Serif\",\"fontSize\":\"2.25rem\",\"fontWeight\":\"600\",\"lineHeight\":\"2.75rem\",\"letterSpacing\":\"-0.01em\"}},\"spacing\":{\"space-xs\":\"0.25rem\",\"space-md\":\"1rem\",\"space-sm\":\"0.5rem\",\"space-xl\":\"3rem\",\"gutter\":\"2rem\",\"margin\":\"3rem\",\"space-lg\":\"1.75rem\"},\"headlineFontFamily\":\"Noto Serif\",\"bodyFontFamily\":\"Inter\",\"labelFontFamily\":\"JetBrains Mono\"}},\"version\":\"1\"}}],\"theme\":{}}},{\"text\":\"已为您完成 **Spike Journal** 的策略详情页设计（以 **“live-wick6x3”** 策略为例）：\\n\\n### 核心设计与模块落实\\n1. **统一设计规范**：\\n   - 沿用暖白纸质感底色（`#f9f9ff` / `#ffffff`）、Noto Serif 典雅衬线标题与清晰无衬线等宽数字（Tabular Numbers）。\\n   - 品牌墨水蓝（`#1F4E8C`）主色，配合严谨的盈亏配色系统（盈利 `#16855B`，亏损 `#C8384B`）。\\n2. **策略头部与核心指标速览（Key Facts Box）**：\\n   - 标题大号衬线体，附带灰底“模拟”标签、“前向观察”线框标签及一句话描述：*“插针收盘仍在 1.618 外，6 份 3 倍”*。\\n   - 细线格网形式陈列 10 项严谨的关键参数：启用日期、起始资金、当前净值（以亏损红明确展示当前回撤状态）、已平仓笔数、胜率（3胜 4负）、最大回撤、来源实验哈希、成本模型、前视偏差检验（“否”），以及琥珀色警示注记的“阈值来源：部分事后选定”。\\n3. **策略规则（01 / 规则）**：\\n   - 5 条简练量化进出场与风控守则（进场条件、分仓管理、杠杆与ATR硬止损、移动止损推进、48小时离场机制），搭配底部的执行反思笔记。\\n4. **前向 vs 回测对比（02 / 前向 vs 回测）**：\\n   - 包含前向净值走势（墨水蓝实线）与理论回测期望（虚线/置信区间带）对比折线图。\\n   - 指标对比表格（胜率、平均 R、盈亏比、单笔最大亏损）与严谨的偏差原因说明。\\n5. **全部交易执行明细（03 / 全部交易）**：\\n   - 紧凑的数据表格，支持日期、标的、方向（多/空徽章）、入场/出场价、净盈亏 U、R 值、退出原因以及直接跳转至单笔复盘日志（如 `#261112`），支持分页。\\n6. **归属复盘与反思文章（04 / 策略关联归档）**：\\n   - 关联 3 篇相关的日报与实盘复盘文章卡片，形成策略、交易与反思的闭环。\\n7. **全站页头与页脚免责声明**：\\n   - 顶栏导航联动高亮“策略”项，页脚完整展示非投资建议与回测前向复刻免责声明。\"},{\"suggestion\":\"为交易表格增加按标的（BTC / ETH / SOL）与盈亏状态的筛选器\"},{\"suggestion\":\"设计点击单笔交易复盘（如 #261110）展开交易 K 线与开平仓点位图抽屉\"},{\"suggestion\":\"生成该页面的移动端（Mobile 390px）自适应版本\"}]}",
+    "type": "text"
+   }
+  ],
+  "structuredContent": {
+   "outputComponents": [
+    {
+     "design": {
+      "screens": [
+       {
+        "designSystem": {
+         "designSystem": {
+          "displayName": "Spike Journal",
+          "styleGuidelines": "## Brand & Style\n\nThis design system establishes an introspective, literary publication environment designed for systematic traders, quantitative thinkers, and disciplined market observers. The platform rejects the anxiety-inducing, high-saturation, neon-lit aesthetics typical of modern retail trading and web3 terminals. In their place, it crafts an atmosphere reminiscent of an exquisite physical gazette, archival economic journal, or collector-grade financial monograph.\n\nThe design identity balances classical scholarly rigor with contemporary editorial clarity. The emotional atmosphere is composed, objective, and contemplative—cultivating deliberate patience and structured post-trade analysis. Layouts emphasize broad, quiet margins, deliberate typographic hierarchy, and tactile, paper-like warmth over dense widgets and ephemeral charts. The aesthetic style is **Literary Editorial Minimalist**, characterized by subtle ink-like contrast, restrained ruled divisions, calibrated negative space, and disciplined data presentation.\n\n## Layout & Spacing\n\nThis design system uses a desktop-first, reading-optimized layout structure:\n\n- **Desktop Layout (>= 1280px)**: A 12-column asymmetric grid. The long-form reading canvas is constrained to an optimal 680px–740px reading width, accompanied by an editorial margin rail (4 columns / ~280px) for trade execution cards, marginalia, chart figures, and structured trade metadata. Outer margin is fixed at `3rem` (`48px`) with `2rem` gutters.\n- **Tablet Layout (768px - 1279px)**: 8-column layout. Marginalia shifts dynamically beneath relevant analytical paragraphs or compiles into an expandable inspection drawer. Canvas margins adapt to `2rem`.\n- **Mobile Layout (< 768px)**: 4-column fluid layout with `1rem` outer gutters. Dense data tables enable horizontal swipe within padded containers.\n\nVertical rhythm adheres strictly to an 8px base rhythm. Spacing around article headings prioritizes greater top clearance (`space-xl`) than bottom proximity (`space-sm`), maintaining tight contextual grouping between titles and text.\n\n## Elevation & Depth\n\nTo preserve an archival paper sensibility, traditional diffuse drop shadows and multi-tiered glassmorphism are completely rejected. Visual depth is established exclusively through:\n\n- **Surface Tonal Layering**: The canvas background sits at `#FBFBFA`. Content enclosures, callout blocks, and trade breakdowns sit directly on the ground plane or transition to `#F8F7F4` with a subtle hairline perimeter (`#E8E6DF`).\n- **Hairline Ruled Dividers**: Clean 1px solid borders using `#E8E6DF` establish hierarchy across header bars, column boundaries, tabular summaries, and footnote sectors.\n- **Active / Focused Depth**: Floating overlays (e.g., date-range pickers or glossary tooltips) utilize a single, flat architectural outline (`1px solid #1C1F26`) offset by a crisp 2px non-diffuse paper drop: `0px 2px 0px 0px #E8E6DF`.\n\n## Components\n\n### Buttons & Navigation Links\n- **Primary Action**: Solid `#1C1F26` fill with `#FBFBFA` text, `0.25rem` border radius, and `0.625rem 1.25rem` padding. Subtle hover shifts color to the primary ink `#1F4E8C`.\n- **Secondary Action / Journal Filter**: Hairline border (`1px solid #E8E6DF`), `#FBFBFA` background, and `#1C1F26` text. Hover transitions border color to `#1C1F26`.\n- **Text Links**: Set in `#1F4E8C` with a persistent or hover-triggered `1px solid rgba(31, 78, 140, 0.4)` underline offset by 3px.\n\n### Financial Chips & Metadata Badges\n- **Format**: Minimal, rectangular chips with `0.25rem` radius, light background tint, and explicit `0.75rem` monospaced text.\n- **Win / Profit (`+R`)**: `#16855B` text on `rgba(22, 133, 91, 0.08)` background. Hairline rule: `rgba(22, 133, 91, 0.2)`.\n- **Loss / Risk (`-R`)**: `#C8384B` text on `rgba(200, 56, 75, 0.08)` background. Hairline rule: `rgba(200, 56, 75, 0.2)`.\n- **Category / Ticker Badges**: `#1C1F26` text on `#F8F7F4` background with an `#E8E6DF` hairline border.\n\n### Editorial & Trade Journal Cards\n- **Article Previews**: Borderless on paper canvas or bounded with a top `1px solid #E8E6DF` rule. Displays category label in uppercase monospace, followed by a serif headline, an excerpt in `body-md`, and concluding metadata (reading duration, trade pair, and date).\n- **Trade Execution Summary Card**: Placed within the analytical text or marginalia rail. Surrounded by `1px solid #E8E6DF`, filled with `#F8F7F4`. Displays structured metrics: Entry, Stop, Target, Actual Exit, and Final R-Multiple in strict tabular numbers.\n\n### Tabular Ledger (Journal Index)\n- **Header**: `label-caps` in `#6B7280` with bottom `1px solid #1C1F26` rule.\n- **Rows**: Alternating or single-toned `#FBFBFA` background with light `#E8E6DF` bottom border, padded at `0.875rem 0`.\n- **Alignment**: Left-align string identifiers (Ticker, Setup Type), right-align numeric indicators (Price, Return %, R-Value).\n\n### Input Fields & Controls\n- **Inputs**: Transparent or `#F8F7F4` background with `1px solid #E8E6DF` border. On focus, transitions cleanly to `1px solid #1F4E8C` with no colored outer drop-shadow halos.\n- **Checkboxes & Radios**: Square or clean round indicators framed in `1px solid #1C1F26`. Checked state fills solid ink with crisp paper-white checkmarks.\n\n### Editorial Additions\n- **Marginalia / Side Annotations**: Positioned alongside the main editorial column. Rendered in `caption` font with a subtle left rule (`2px solid #E8E6DF`) to document trade reflections and market context.\n- **Pull Quotes**: Sized in `headline-md` serif typography, vertically framed between two horizontal `#E8E6DF` rules with intentional top and bottom padding.",
+          "theme": {
+           "bodyFont": "INTER",
+           "bodyFontFamily": "Inter",
+           "colorMode": "LIGHT",
+           "colorVariant": "FIDELITY",
+           "customColor": "#1f4e8c",
+           "designMd": "---\nname: Spike Journal\ncolors:\n  surface: '#f9f9ff'\n  surface-dim: '#d8d9e3'\n  surface-bright: '#f9f9ff'\n  surface-container-lowest: '#ffffff'\n  surface-container-low: '#f2f3fd'\n  surface-container: '#ecedf7'\n  surface-container-high: '#e6e8f1'\n  surface-container-highest: '#e0e2ec'\n  on-surface: '#191c22'\n  on-surface-variant: '#434750'\n  inverse-surface: '#2d3038'\n  inverse-on-surface: '#eff0fa'\n  outline: '#737781'\n  outline-variant: '#c3c6d2'\n  surface-tint: '#335f9d'\n  primary: '#00376f'\n  on-primary: '#ffffff'\n  primary-container: '#1f4e8c'\n  on-primary-container: '#9ec1ff'\n  inverse-primary: '#a9c7ff'\n  secondary: '#006c48'\n  on-secondary: '#ffffff'\n  secondary-container: '#91f3c1'\n  on-secondary-container: '#00714b'\n  tertiary: '#75001d'\n  on-tertiary: '#ffffff'\n  tertiary-container: '#9b132e'\n  on-tertiary-container: '#ffa9ac'\n  error: '#ba1a1a'\n  on-error: '#ffffff'\n  error-container: '#ffdad6'\n  on-error-container: '#93000a'\n  primary-fixed: '#d6e3ff'\n  primary-fixed-dim: '#a9c7ff'\n  on-primary-fixed: '#001b3d'\n  on-primary-fixed-variant: '#144684'\n  secondary-fixed: '#93f6c4'\n  secondary-fixed-dim: '#77daa9'\n  on-secondary-fixed: '#002113'\n  on-secondary-fixed-variant: '#005235'\n  tertiary-fixed: '#ffdada'\n  tertiary-fixed-dim: '#ffb3b5'\n  on-tertiary-fixed: '#40000c'\n  on-tertiary-fixed-variant: '#900727'\n  background: '#f9f9ff'\n  on-background: '#191c22'\n  surface-variant: '#e0e2ec'\ntypography:\n  display-hero:\n    fontFamily: Noto Serif\n    fontSize: 3.5rem\n    fontWeight: '600'\n    lineHeight: 4.25rem\n    letterSpacing: -0.02em\n  display-hero-mobile:\n    fontFamily: Noto Serif\n    fontSize: 2.25rem\n    fontWeight: '600'\n    lineHeight: 2.75rem\n    letterSpacing: -0.01em\n  headline-lg:\n    fontFamily: Noto Serif\n    fontSize: 2.25rem\n    fontWeight: '600'\n    lineHeight: 2.875rem\n    letterSpacing: -0.015em\n  headline-lg-mobile:\n    fontFamily: Noto Serif\n    fontSize: 1.75rem\n    fontWeight: '600'\n    lineHeight: 2.25rem\n    letterSpacing: -0.01em\n  headline-md:\n    fontFamily: Noto Serif\n    fontSize: 1.5rem\n    fontWeight: '500'\n    lineHeight: 2.125rem\n    letterSpacing: -0.01em\n  headline-sm:\n    fontFamily: Noto Serif\n    fontSize: 1.25rem\n    fontWeight: '500'\n    lineHeight: 1.75rem\n  body-lg:\n    fontFamily: Inter\n    fontSize: 1.125rem\n    fontWeight: '400'\n    lineHeight: 1.875rem\n    letterSpacing: -0.005em\n  body-md:\n    fontFamily: Inter\n    fontSize: 1rem\n    fontWeight: '400'\n    lineHeight: 1.6875rem\n  body-sm:\n    fontFamily: Inter\n    fontSize: 0.875rem\n    fontWeight: '400'\n    lineHeight: 1.45rem\n  metric-display:\n    fontFamily: JetBrains Mono\n    fontSize: 1.75rem\n    fontWeight: '500'\n    lineHeight: 2.25rem\n    letterSpacing: -0.02em\n  metric-regular:\n    fontFamily: JetBrains Mono\n    fontSize: 0.9375rem\n    fontWeight: '400'\n    lineHeight: 1.375rem\n    letterSpacing: -0.01em\n  label-caps:\n    fontFamily: Inter\n    fontSize: 0.6875rem\n    fontWeight: '600'\n    lineHeight: 1rem\n    letterSpacing: 0.08em\n  caption:\n    fontFamily: Inter\n    fontSize: 0.8125rem\n    fontWeight: '400'\n    lineHeight: 1.25rem\nrounded:\n  sm: 0.125rem\n  DEFAULT: 0.25rem\n  md: 0.375rem\n  lg: 0.5rem\n  xl: 0.75rem\n  full: 9999px\nspacing:\n  gutter: 2rem\n  margin: 3rem\n  space-xs: 0.25rem\n  space-sm: 0.5rem\n  space-md: 1rem\n  space-lg: 1.75rem\n  space-xl: 3rem\n---\n\n## Brand & Style\n\nThis design system establishes an introspective, literary publication environment designed for systematic traders, quantitative thinkers, and disciplined market observers. The platform rejects the anxiety-inducing, high-saturation, neon-lit aesthetics typical of modern retail trading and web3 terminals. In their place, it crafts an atmosphere reminiscent of an exquisite physical gazette, archival economic journal, or collector-grade financial monograph.\n\nThe design identity balances classical scholarly rigor with contemporary editorial clarity. The emotional atmosphere is composed, objective, and contemplative—cultivating deliberate patience and structured post-trade analysis. Layouts emphasize broad, quiet margins, deliberate typographic hierarchy, and tactile, paper-like warmth over dense widgets and ephemeral charts. The aesthetic style is **Literary Editorial Minimalist**, characterized by subtle ink-like contrast, restrained ruled divisions, calibrated negative space, and disciplined data presentation.\n\n## Colors\n\nThe color palette is grounded in warm, archival paper tones accented by traditional ink hues and restrained financial performance states:\n\n- **Surface Base (`#FBFBFA` / `#F8F7F4`)**: Mimics uncoated, high-opacity archival book paper. It softens eye strain across sustained reading periods.\n- **Charcoal Text (`#1C1F26`)**: A deep, balanced ink-black that provides crisp optical contrast without the harshness of pure `#000000`.\n- **Primary Ink-Blue (`#1F4E8C`)**: Applied selectively to active interactive states, primary navigational anchors, drop caps, and key metadata indicators.\n- **Trading Profit Pine (`#16855B`)**: An organic, deep forest green denoting gains, positive expectancy, and winning metrics without jarring luminous saturation.\n- **Trading Loss Crimson (`#C8384B`)**: A measured, historic carmine red reserved for drawdown figures, loss tags, and risk breaches.\n- **Cautionary Ochre (`#B45309`)**: A warm antique amber applied to cautionary trade annotations, review flags, and conditional setups.\n- **Subtle Ruled Dividers (`#E8E6DF`)**: Hairline boundaries and column separators evoking printed broadsheets and bound ledgers.\n- **Secondary Ink Text (`#6B7280`)**: Reserved for datelines, execution timestamps, footnotes, and publication credits.\n\n## Typography\n\nThe typographic hierarchy is designed around three distinct pillars:\n\n1. **Headlines (`Noto Serif` / Chinese Serif stack: `Songti SC`, `Noto Serif SC`, `Source Han Serif`)**: Delivers an authoritative, literary tempo. Large article titles, section headers, and issue numbers employ serif letterforms with generous leading to emulate printed editorial essays.\n2. **Reading Body (`Inter` / Chinese Sans stack: `PingFang SC`, `system-ui`)**: Clean, rhythmically balanced, and highly legible for long-form analytical prose, post-mortems, and strategy thesis documentation. Body line heights are deliberately tall (`1.68` to `1.87`) to promote calm, friction-free focus.\n3. **Data & Metrics (`JetBrains Mono`)**: Strict tabular lining figures for position sizing, timestamps, execution prices, R-multiples, and PnL metrics. This ensures decimal alignment across financial tables and trade summary callouts.\n\nEditorial elements such as issue rubrics, category markers, and datelines use `label-caps` set in uppercase with deliberate letter-spacing (`0.08em`) to delineate metadata from running text.\n\n## Layout & Spacing\n\nThis design system uses a desktop-first, reading-optimized layout structure:\n\n- **Desktop Layout (>= 1280px)**: A 12-column asymmetric grid. The long-form reading canvas is constrained to an optimal 680px–740px reading width, accompanied by an editorial margin rail (4 columns / ~280px) for trade execution cards, marginalia, chart figures, and structured trade metadata. Outer margin is fixed at `3rem` (`48px`) with `2rem` gutters.\n- **Tablet Layout (768px - 1279px)**: 8-column layout. Marginalia shifts dynamically beneath relevant analytical paragraphs or compiles into an expandable inspection drawer. Canvas margins adapt to `2rem`.\n- **Mobile Layout (< 768px)**: 4-column fluid layout with `1rem` outer gutters. Dense data tables enable horizontal swipe within padded containers.\n\nVertical rhythm adheres strictly to an 8px base rhythm. Spacing around article headings prioritizes greater top clearance (`space-xl`) than bottom proximity (`space-sm`), maintaining tight contextual grouping between titles and text.\n\n## Elevation & Depth\n\nTo preserve an archival paper sensibility, traditional diffuse drop shadows and multi-tiered glassmorphism are completely rejected. Visual depth is established exclusively through:\n\n- **Surface Tonal Layering**: The canvas background sits at `#FBFBFA`. Content enclosures, callout blocks, and trade breakdowns sit directly on the ground plane or transition to `#F8F7F4` with a subtle hairline perimeter (`#E8E6DF`).\n- **Hairline Ruled Dividers**: Clean 1px solid borders using `#E8E6DF` establish hierarchy across header bars, column boundaries, tabular summaries, and footnote sectors.\n- **Active / Focused Depth**: Floating overlays (e.g., date-range pickers or glossary tooltips) utilize a single, flat architectural outline (`1px solid #1C1F26`) offset by a crisp 2px non-diffuse paper drop: `0px 2px 0px 0px #E8E6DF`.\n\n## Shapes\n\nThe shape system adopts a minimal, architectural corner radius of `0.25rem` (`4px`), providing a delicate, tailored finish while honoring the angular rectilinearity of physical editorial prints. \n\n- **Primary Cards & Callouts**: Use the standard `0.25rem` radius or sharp right-angle joints bounded by hair lines.\n- **Interactive Buttons & Badges**: Retain subtle `0.25rem` softened edges, avoiding pill-shaped bubbles.\n- **Form Inputs & Search Fields**: Strictly bounded with `0.25rem` corners and hairline rules to sustain bookish consistency.\n\n## Components\n\n### Buttons & Navigation Links\n- **Primary Action**: Solid `#1C1F26` fill with `#FBFBFA` text, `0.25rem` border radius, and `0.625rem 1.25rem` padding. Subtle hover shifts color to the primary ink `#1F4E8C`.\n- **Secondary Action / Journal Filter**: Hairline border (`1px solid #E8E6DF`), `#FBFBFA` background, and `#1C1F26` text. Hover transitions border color to `#1C1F26`.\n- **Text Links**: Set in `#1F4E8C` with a persistent or hover-triggered `1px solid rgba(31, 78, 140, 0.4)` underline offset by 3px.\n\n### Financial Chips & Metadata Badges\n- **Format**: Minimal, rectangular chips with `0.25rem` radius, light background tint, and explicit `0.75rem` monospaced text.\n- **Win / Profit (`+R`)**: `#16855B` text on `rgba(22, 133, 91, 0.08)` background. Hairline rule: `rgba(22, 133, 91, 0.2)`.\n- **Loss / Risk (`-R`)**: `#C8384B` text on `rgba(200, 56, 75, 0.08)` background. Hairline rule: `rgba(200, 56, 75, 0.2)`.\n- **Category / Ticker Badges**: `#1C1F26` text on `#F8F7F4` background with an `#E8E6DF` hairline border.\n\n### Editorial & Trade Journal Cards\n- **Article Previews**: Borderless on paper canvas or bounded with a top `1px solid #E8E6DF` rule. Displays category label in uppercase monospace, followed by a serif headline, an excerpt in `body-md`, and concluding metadata (reading duration, trade pair, and date).\n- **Trade Execution Summary Card**: Placed within the analytical text or marginalia rail. Surrounded by `1px solid #E8E6DF`, filled with `#F8F7F4`. Displays structured metrics: Entry, Stop, Target, Actual Exit, and Final R-Multiple in strict tabular numbers.\n\n### Tabular Ledger (Journal Index)\n- **Header**: `label-caps` in `#6B7280` with bottom `1px solid #1C1F26` rule.\n- **Rows**: Alternating or single-toned `#FBFBFA` background with light `#E8E6DF` bottom border, padded at `0.875rem 0`.\n- **Alignment**: Left-align string identifiers (Ticker, Setup Type), right-align numeric indicators (Price, Return %, R-Value).\n\n### Input Fields & Controls\n- **Inputs**: Transparent or `#F8F7F4` background with `1px solid #E8E6DF` border. On focus, transitions cleanly to `1px solid #1F4E8C` with no colored outer drop-shadow halos.\n- **Checkboxes & Radios**: Square or clean round indicators framed in `1px solid #1C1F26`. Checked state fills solid ink with crisp paper-white checkmarks.\n\n### Editorial Additions\n- **Marginalia / Side Annotations**: Positioned alongside the main editorial column. Rendered in `caption` font with a subtle left rule (`2px solid #E8E6DF`) to document trade reflections and market context.\n- **Pull Quotes**: Sized in `headline-md` serif typography, vertically framed between two horizontal `#E8E6DF` rules with intentional top and bottom padding.",
+           "font": "NOTO_SERIF",
+           "headlineFont": "NOTO_SERIF",
+           "headlineFontFamily": "Noto Serif",
+           "labelFont": "JETBRAINS_MONO",
+           "labelFontFamily": "JetBrains Mono",
+           "namedColors": {
+            "background": "#f9f9ff",
+            "error": "#ba1a1a",
+            "error_container": "#ffdad6",
+            "inverse_on_surface": "#eff0fa",
+            "inverse_primary": "#a9c7ff",
+            "inverse_surface": "#2d3038",
+            "on_background": "#191c22",
+            "on_error": "#ffffff",
+            "on_error_container": "#93000a",
+            "on_primary": "#ffffff",
+            "on_primary_container": "#9ec1ff",
+            "on_primary_fixed": "#001b3d",
+            "on_primary_fixed_variant": "#144684",
+            "on_secondary": "#ffffff",
+            "on_secondary_container": "#00714b",
+            "on_secondary_fixed": "#002113",
+            "on_secondary_fixed_variant": "#005235",
+            "on_surface": "#191c22",
+            "on_surface_variant": "#434750",
+            "on_tertiary": "#ffffff",
+            "on_tertiary_container": "#ffa9ac",
+            "on_tertiary_fixed": "#40000c",
+            "on_tertiary_fixed_variant": "#900727",
+            "outline": "#737781",
+            "outline_variant": "#c3c6d2",
+            "primary": "#00376f",
+            "primary_container": "#1f4e8c",
+            "primary_fixed": "#d6e3ff",
+            "primary_fixed_dim": "#a9c7ff",
+            "secondary": "#006c48",
+            "secondary_container": "#91f3c1",
+            "secondary_fixed": "#93f6c4",
+            "secondary_fixed_dim": "#77daa9",
+            "surface": "#f9f9ff",
+            "surface_bright": "#f9f9ff",
+            "surface_container": "#ecedf7",
+            "surface_container_high": "#e6e8f1",
+            "surface_container_highest": "#e0e2ec",
+            "surface_container_low": "#f2f3fd",
+            "surface_container_lowest": "#ffffff",
+            "surface_dim": "#d8d9e3",
+            "surface_tint": "#335f9d",
+            "surface_variant": "#e0e2ec",
+            "tertiary": "#75001d",
+            "tertiary_container": "#9b132e",
+            "tertiary_fixed": "#ffdada",
+            "tertiary_fixed_dim": "#ffb3b5"
+           },
+           "overrideNeutralColor": "#1c1f26",
+           "overridePrimaryColor": "#1f4e8c",
+           "overrideSecondaryColor": "#16855b",
+           "overrideTertiaryColor": "#c8384b",
+           "roundness": "ROUND_FOUR",
+           "spacing": {
+            "gutter": "2rem",
+            "margin": "3rem",
+            "space-lg": "1.75rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "3rem",
+            "space-xs": "0.25rem"
+           },
+           "spacingScale": 2,
+           "typography": {
+            "body-lg": {
+             "fontFamily": "Inter",
+             "fontSize": "1.125rem",
+             "fontWeight": "400",
+             "letterSpacing": "-0.005em",
+             "lineHeight": "1.875rem"
+            },
+            "body-md": {
+             "fontFamily": "Inter",
+             "fontSize": "1rem",
+             "fontWeight": "400",
+             "lineHeight": "1.6875rem"
+            },
+            "body-sm": {
+             "fontFamily": "Inter",
+             "fontSize": "0.875rem",
+             "fontWeight": "400",
+             "lineHeight": "1.45rem"
+            },
+            "caption": {
+             "fontFamily": "Inter",
+             "fontSize": "0.8125rem",
+             "fontWeight": "400",
+             "lineHeight": "1.25rem"
+            },
+            "display-hero": {
+             "fontFamily": "Noto Serif",
+             "fontSize": "3.5rem",
+             "fontWeight": "600",
+             "letterSpacing": "-0.02em",
+             "lineHeight": "4.25rem"
+            },
+            "display-hero-mobile": {
+             "fontFamily": "Noto Serif",
+             "fontSize": "2.25rem",
+             "fontWeight": "600",
+             "letterSpacing": "-0.01em",
+             "lineHeight": "2.75rem"
+            },
+            "headline-lg": {
+             "fontFamily": "Noto Serif",
+             "fontSize": "2.25rem",
+             "fontWeight": "600",
+             "letterSpacing": "-0.015em",
+             "lineHeight": "2.875rem"
+            },
+            "headline-lg-mobile": {
+             "fontFamily": "Noto Serif",
+             "fontSize": "1.75rem",
+             "fontWeight": "600",
+             "letterSpacing": "-0.01em",
+             "lineHeight": "2.25rem"
+            },
+            "headline-md": {
+             "fontFamily": "Noto Serif",
+             "fontSize": "1.5rem",
+             "fontWeight": "500",
+             "letterSpacing": "-0.01em",
+             "lineHeight": "2.125rem"
+            },
+            "headline-sm": {
+             "fontFamily": "Noto Serif",
+             "fontSize": "1.25rem",
+             "fontWeight": "500",
+             "lineHeight": "1.75rem"
+            },
+            "label-caps": {
+             "fontFamily": "Inter",
+             "fontSize": "0.6875rem",
+             "fontWeight": "600",
+             "letterSpacing": "0.08em",
+             "lineHeight": "1rem"
+            },
+            "metric-display": {
+             "fontFamily": "JetBrains Mono",
+             "fontSize": "1.75rem",
+             "fontWeight": "500",
+             "letterSpacing": "-0.02em",
+             "lineHeight": "2.25rem"
+            },
+            "metric-regular": {
+             "fontFamily": "JetBrains Mono",
+             "fontSize": "0.9375rem",
+             "fontWeight": "400",
+             "letterSpacing": "-0.01em",
+             "lineHeight": "1.375rem"
+            }
+           }
+          }
+         },
+         "name": "assets/80f359592a844f6aa63baa5902590d58",
+         "version": "1"
+        },
+        "deviceType": "DESKTOP",
+        "generatedBy": "figaro_agent",
+        "height": "5288",
+        "htmlCode": {
+         "downloadUrl": "https://stitch.googleapis.com/v1/projects/17346758934484873919/files/f76087861eee43278b1463e18dba5b68:download",
+         "mimeType": "text/html",
+         "name": "projects/17346758934484873919/files/f76087861eee43278b1463e18dba5b68"
+        },
+        "id": "0c2b5aaa057c4f6fa6bab140e7567a82",
+        "name": "projects/17346758934484873919/screens/0c2b5aaa057c4f6fa6bab140e7567a82",
+        "prompt": "Spike Journal 策略详情页 (Strategy / Account detail page), target desktop 1440px.\n\nDesign Style: Warm off-white paper editorial look, elegant serif headings, clean sans-serif body, tabular numbers (font-mono), ink-blue #1f4e8c accents, loss red #c8384b, profit green #16855b, subtle hairline borders.\n\nTop Navigation:\nReuse the Spike Journal TopNavBar component with logo 'Spike Journal', subtext '公开交易日志 · 每一笔都记录', active link on '策略' (or breadcrumb: 首页 > 策略 > live-wick6x3).\n\nBreadcrumb & Page Header:\n- Breadcrumb: 首页 / 策略 / live-wick6x3\n- Strategy Header:\n  - Title: 'live-wick6x3' in large serif font (font-serif text-3xl font-semibold tracking-tight text-on-surface)\n  - Badges: '模拟' (grey pill badge), '前向观察' (outline pill badge), 'SOL / BTC' or asset tag\n  - One-line description: '插针收盘仍在 1.618 外，6 份 3 倍' (subtle muted serif/sans, text-on-surface-variant)\n  - Quick action / status: '最近同步：10分钟前' with live pulse dot, and an export CSV / RSS icon button.\n\nKey Facts Grid / Definition List (精细网格 / 细线框结构，Key Facts Box with thin rules):\n- 启用日期: 2026-11-01\n- 起始资金: 1,000.0 U\n- 当前净值: 915.3 U (-84.7 U / -8.47%, highlighted in loss color #c8384b)\n- 已平仓: 7 笔\n- 胜率: 43% (3胜 4负)\n- 最大回撤: −12.4%\n- 来源实验: exp-monday-limit-close-survivor-paths-20261101-v10 (mono font, small tag)\n- 成本模型: maker 2bp · taker 5bp\n- 是否含前视: 否 (clean badge)\n- 阈值来源: 部分事后选定 (amber note / badge with warning hint)\n\nLayout structure: 2-column or clean stacked editorial layout:\n\nSection 1: 策略规则 (Rules)\n- Title: '01 / 规则' in serif with numbering\n- Numbered list of 5 short, disciplined systematic rules:\n  1. 进场条件：4小时周期收盘价突破波动率通道 1.618 扩展线且实体未被吞没。\n  2. 仓位管理：分为 6 份均等子仓位，单笔风险上限严格限制为账户总净值的 1.5%。\n  3. 杠杆与风控：固定 3 倍名义杜杆，硬止损置于前高/前低外加 0.5ATR。\n  4. 移动止损：第一目标位 1.0R 触发后将止损推至保本，锁定前向收益。\n  5. 强制离场：若持仓超过 48 小时未能触及第一目标且动量反向衰竭，市价清仓退出。\n\nSection 2: 前向 vs 回测 (Forward Test vs Backtest)\n- Two-line comparison visual / chart:\n  - SVG chart rendering forward actual net worth curve (solid ink-blue #1f4e8c line showing current dip to 915.3 U) compared against backtest expected confidence interval (shaded soft ink-blue band / dotted benchmark curve from 1000 to ~1080).\n  - Clear legend: '前向净值 (实盘模拟)' vs '回测期望区间 (90% 置信区间)'\n- Small clean comparison table (指标 | 前向 | 回测):\n  - 胜率: 43.0% (前向) | 52.4% (回测)\n  - 平均 R: +0.42R (前向) | +0.78R (回测)\n  - 盈亏比 (Profit Factor): 1.35 (前向) | 1.82 (回测)\n  - 单笔最大亏损: -1.05R (前向) | -1.00R (回测)\n  - 偏差说明备注 callout: 样本量尚小（7笔），滑点及流动性摩擦导致平均R略低于理论回测，持续观察中。\n\nSection 3: 全部交易 (All Trades)\n- Compact sortable data table with clean header and zebra/hover borders:\n  - Headers: 日期 | 标的 | 方向 | 入场价 | 出场价 | 净盈亏 U | R值 | 退出原因 | 复盘链接\n  - 8 realistic rows:\n    1. 2026-11-12 | SOL-USDT | 做多 | 218.4 | 212.1 | -28.5 U | -1.0R | 触碰止损 | 查看复盘 #261112\n    2. 2026-11-10 | SOL-USDT | 做空 | 214.5 | 206.8 | +38.2 U | +1.9R | 移动止盈 | 查看复盘 #261110\n    3. 2026-11-09 | BTC-USDT | 做空 | 88,400 | 89,150 | -21.0 U | -1.0R | 插针损 | 查看复盘 #261109\n    4. 2026-11-07 | SOL-USDT | 做多 | 198.2 | 205.4 | +42.0 U | +2.0R | 目标位平仓 | 查看复盘 #261107\n    5. 2026-11-05 | SOL-USDT | 做多 | 192.0 | 188.5 | -25.4 U | -1.0R | 破位止损 | 查看复盘 #261105\n    6. 2026-11-04 | ETH-USDT | 做空 | 3,340 | 3,290 | +22.0 U | +1.1R | 保护性离场 | 查看复盘 #261104\n    7. 2026-11-02 | SOL-USDT | 做多 | 185.0 | 179.8 | -32.0 U | -1.0R | 假突破损 | 查看复盘 #261102\n  - Pagination UI: 第 1 页 / 共 1 页 (显示 1-7 条，共 7 条记录)\n\nSection 4: 相关文章与复盘 (Related Posts)\n- 3 cards with post links:\n  1. 11月12日日报：周一1.618 全线下亏，breadth 无信号\n  2. 实盘复盘：SOL 空单在周上一轨止盈 +2.1R\n  3. 关于 live-wick6x3 策略的参数优化与回测边界探讨\n- Tagged with dates, read times, and tags (#live-wick, #1.618突破, #回测偏差).\n\nFooter:\n- Use Footer component with disclaimer text: '© 2026 Spike Journal (blog.spikeok.com) · 记录与反思每一笔交易 · 非投资建议 · 模拟账户为回测前向复刻，部分含前视，不可直接实盘复制' and links.",
+        "screenMetadata": {
+         "agentType": "PRO_AGENT",
+         "status": "COMPLETE"
+        },
+        "screenType": "DESIGN",
+        "screenshot": {
+         "downloadUrl": "https://stitch.googleapis.com/v1/projects/17346758934484873919/files/5cee3168a12f436293c0dd8d4fd93a27:download",
+         "name": "projects/17346758934484873919/files/5cee3168a12f436293c0dd8d4fd93a27"
+        },
+        "theme": {
+         "bodyFont": "INTER",
+         "bodyFontFamily": "Inter",
+         "colorMode": "LIGHT",
+         "colorVariant": "FIDELITY",
+         "customColor": "#1f4e8c",
+         "font": "NOTO_SERIF",
+         "headlineFont": "NOTO_SERIF",
+         "headlineFontFamily": "Noto Serif",
+         "labelFont": "JETBRAINS_MONO",
+         "labelFontFamily": "JetBrains Mono",
+         "namedColors": {
+          "background": "#f9f9ff",
+          "error": "#ba1a1a",
+          "error_container": "#ffdad6",
+          "inverse_on_surface": "#eff0fa",
+          "inverse_primary": "#a9c7ff",
+          "inverse_surface": "#2d3038",
+          "on_background": "#191c22",
+          "on_error": "#ffffff",
+          "on_error_container": "#93000a",
+          "on_primary": "#ffffff",
+          "on_primary_container": "#9ec1ff",
+          "on_primary_fixed": "#001b3d",
+          "on_primary_fixed_variant": "#144684",
+          "on_secondary": "#ffffff",
+          "on_secondary_container": "#00714b",
+          "on_secondary_fixed": "#002113",
+          "on_secondary_fixed_variant": "#005235",
+          "on_surface": "#191c22",
+          "on_surface_variant": "#434750",
+          "on_tertiary": "#ffffff",
+          "on_tertiary_container": "#ffa9ac",
+          "on_tertiary_fixed": "#40000c",
+          "on_tertiary_fixed_variant": "#900727",
+          "outline": "#737781",
+          "outline_variant": "#c3c6d2",
+          "primary": "#00376f",
+          "primary_container": "#1f4e8c",
+          "primary_fixed": "#d6e3ff",
+          "primary_fixed_dim": "#a9c7ff",
+          "secondary": "#006c48",
+          "secondary_container": "#91f3c1",
+          "secondary_fixed": "#93f6c4",
+          "secondary_fixed_dim": "#77daa9",
+          "surface": "#f9f9ff",
+          "surface_bright": "#f9f9ff",
+          "surface_container": "#ecedf7",
+          "surface_container_high": "#e6e8f1",
+          "surface_container_highest": "#e0e2ec",
+          "surface_container_low": "#f2f3fd",
+          "surface_container_lowest": "#ffffff",
+          "surface_dim": "#d8d9e3",
+          "surface_tint": "#335f9d",
+          "surface_variant": "#e0e2ec",
+          "tertiary": "#75001d",
+          "tertiary_container": "#9b132e",
+          "tertiary_fixed": "#ffdada",
+          "tertiary_fixed_dim": "#ffb3b5"
+         },
+         "overrideNeutralColor": "#1c1f26",
+         "overridePrimaryColor": "#1f4e8c",
+         "overrideSecondaryColor": "#16855b",
+         "overrideTertiaryColor": "#c8384b",
+         "roundness": "ROUND_FOUR",
+         "spacing": {
+          "gutter": "2rem",
+          "margin": "3rem",
+          "space-lg": "1.75rem",
+          "space-md": "1rem",
+          "space-sm": "0.5rem",
+          "space-xl": "3rem",
+          "space-xs": "0.25rem"
+         },
+         "spacingScale": 2,
+         "typography": {
+          "body-lg": {
+           "fontFamily": "Inter",
+           "fontSize": "1.125rem",
+           "fontWeight": "400",
+           "letterSpacing": "-0.005em",
+           "lineHeight": "1.875rem"
+          },
+          "body-md": {
+           "fontFamily": "Inter",
+           "fontSize": "1rem",
+           "fontWeight": "400",
+           "lineHeight": "1.6875rem"
+          },
+          "body-sm": {
+           "fontFamily": "Inter",
+           "fontSize": "0.875rem",
+           "fontWeight": "400",
+           "lineHeight": "1.45rem"
+          },
+          "caption": {
+           "fontFamily": "Inter",
+           "fontSize": "0.8125rem",
+           "fontWeight": "400",
+           "lineHeight": "1.25rem"
+          },
+          "display-hero": {
+           "fontFamily": "Noto Serif",
+           "fontSize": "3.5rem",
+           "fontWeight": "600",
+           "letterSpacing": "-0.02em",
+           "lineHeight": "4.25rem"
+          },
+          "display-hero-mobile": {
+           "fontFamily": "Noto Serif",
+           "fontSize": "2.25rem",
+           "fontWeight": "600",
+           "letterSpacing": "-0.01em",
+           "lineHeight": "2.75rem"
+          },
+          "headline-lg": {
+           "fontFamily": "Noto Serif",
+           "fontSize": "2.25rem",
+           "fontWeight": "600",
+           "letterSpacing": "-0.015em",
+           "lineHeight": "2.875rem"
+          },
+          "headline-lg-mobile": {
+           "fontFamily": "Noto Serif",
+           "fontSize": "1.75rem",
+           "fontWeight": "600",
+           "letterSpacing": "-0.01em",
+           "lineHeight": "2.25rem"
+          },
+          "headline-md": {
+           "fontFamily": "Noto Serif",
+           "fontSize": "1.5rem",
+           "fontWeight": "500",
+           "letterSpacing": "-0.01em",
+           "lineHeight": "2.125rem"
+          },
+          "headline-sm": {
+           "fontFamily": "Noto Serif",
+           "fontSize": "1.25rem",
+           "fontWeight": "500",
+           "lineHeight": "1.75rem"
+          },
+          "label-caps": {
+           "fontFamily": "Inter",
+           "fontSize": "0.6875rem",
+           "fontWeight": "600",
+           "letterSpacing": "0.08em",
+           "lineHeight": "1rem"
+          },
+          "metric-display": {
+           "fontFamily": "JetBrains Mono",
+           "fontSize": "1.75rem",
+           "fontWeight": "500",
+           "letterSpacing": "-0.02em",
+           "lineHeight": "2.25rem"
+          },
+          "metric-regular": {
+           "fontFamily": "JetBrains Mono",
+           "fontSize": "0.9375rem",
+           "fontWeight": "400",
+           "letterSpacing": "-0.01em",
+           "lineHeight": "1.375rem"
+          }
+         }
+        },
+        "title": "Spike Journal - 策略 live-wick6x3",
+        "width": "2560"
+       }
+      ],
+      "theme": {}
+     }
+    },
+    {
+     "text": "已为您完成 **Spike Journal** 的策略详情页设计（以 **“live-wick6x3”** 策略为例）：\n\n### 核心设计与模块落实\n1. **统一设计规范**：\n   - 沿用暖白纸质感底色（`#f9f9ff` / `#ffffff`）、Noto Serif 典雅衬线标题与清晰无衬线等宽数字（Tabular Numbers）。\n   - 品牌墨水蓝（`#1F4E8C`）主色，配合严谨的盈亏配色系统（盈利 `#16855B`，亏损 `#C8384B`）。\n2. **策略头部与核心指标速览（Key Facts Box）**：\n   - 标题大号衬线体，附带灰底“模拟”标签、“前向观察”线框标签及一句话描述：*“插针收盘仍在 1.618 外，6 份 3 倍”*。\n   - 细线格网形式陈列 10 项严谨的关键参数：启用日期、起始资金、当前净值（以亏损红明确展示当前回撤状态）、已平仓笔数、胜率（3胜 4负）、最大回撤、来源实验哈希、成本模型、前视偏差检验（“否”），以及琥珀色警示注记的“阈值来源：部分事后选定”。\n3. **策略规则（01 / 规则）**：\n   - 5 条简练量化进出场与风控守则（进场条件、分仓管理、杠杆与ATR硬止损、移动止损推进、48小时离场机制），搭配底部的执行反思笔记。\n4. **前向 vs 回测对比（02 / 前向 vs 回测）**：\n   - 包含前向净值走势（墨水蓝实线）与理论回测期望（虚线/置信区间带）对比折线图。\n   - 指标对比表格（胜率、平均 R、盈亏比、单笔最大亏损）与严谨的偏差原因说明。\n5. **全部交易执行明细（03 / 全部交易）**：\n   - 紧凑的数据表格，支持日期、标的、方向（多/空徽章）、入场/出场价、净盈亏 U、R 值、退出原因以及直接跳转至单笔复盘日志（如 `#261112`），支持分页。\n6. **归属复盘与反思文章（04 / 策略关联归档）**：\n   - 关联 3 篇相关的日报与实盘复盘文章卡片，形成策略、交易与反思的闭环。\n7. **全站页头与页脚免责声明**：\n   - 顶栏导航联动高亮“策略”项，页脚完整展示非投资建议与回测前向复刻免责声明。"
+    },
+    {
+     "suggestion": "为交易表格增加按标的（BTC / ETH / SOL）与盈亏状态的筛选器"
+    },
+    {
+     "suggestion": "设计点击单笔交易复盘（如 #261110）展开交易 K 线与开平仓点位图抽屉"
+    },
+    {
+     "suggestion": "生成该页面的移动端（Mobile 390px）自适应版本"
+    }
+   ],
+   "projectId": "17346758934484873919",
+   "sessionId": "11379966434417341891"
+  }
+ }
+}

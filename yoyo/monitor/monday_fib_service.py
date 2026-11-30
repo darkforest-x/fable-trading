@@ -46,6 +46,10 @@ class MondayFibService:
         # Read-only observers (paper engines); they must only enqueue and never raise.
         self.listeners = []
         self.notification_score_lookup = None  # Shared read-only ledger lookup for both channels.
+        self._notify_wake = threading.Event()
+
+    def _wake_senders(self):
+        self._notify_wake.set()
 
     def start(self):
         if self.threads:
@@ -59,6 +63,7 @@ class MondayFibService:
 
     def close(self):
         self.stop.set()
+        self._wake_senders()
         socket = self.socket
         if socket is not None:
             socket.close()
@@ -132,6 +137,7 @@ class MondayFibService:
             return
         self.book.touch(levels, symbol, side, price, now, candle_ms, source, known_after_ms=known_after_ms)
         self.consumed.add(key)
+        self._wake_senders()
         for listener in self.listeners:
             try:
                 listener.on_touch(levels, symbol, side, price, now, candle_ms, source)
@@ -236,25 +242,37 @@ class MondayFibService:
 
     def _send(self):
         while not self.stop.is_set():
+            self._notify_wake.clear()
+            pending = False
             try:
-                if self.book.subscription()["enabled"]:
+                pending = self.book.has_pending("telegram")
+                if pending and self.book.subscription()["enabled"]:
                     deliver_once(self.book, credentials(), requests.post, self.client.clock(),
                                  score_lookup=self.notification_score_lookup, clock=self.client.clock)
             except Exception:
                 # No exception string can expose the token-bearing request URL.
                 pass
-            self.stop.wait(1)
+            if pending:
+                self.stop.wait(1)
+            else:
+                self._notify_wake.wait(15)
 
     def _send_bark(self):
         while not self.stop.is_set():
+            self._notify_wake.clear()
+            pending = False
             try:
-                if self.book.subscription("bark")["enabled"]:
+                pending = self.book.has_pending("bark")
+                if pending and self.book.subscription("bark")["enabled"]:
                     deliver_bark_once(self.book, configured_credentials(self.book), requests.post, self.client.clock(),
                                       score_lookup=self.notification_score_lookup, clock=self.client.clock)
             except Exception:
                 # Credentials and server responses never enter logs or snapshots.
                 pass
-            self.stop.wait(1)
+            if pending:
+                self.stop.wait(1)
+            else:
+                self._notify_wake.wait(15)
 
     def snapshot(self, compact=False):
         now = self.client.clock()
@@ -323,6 +341,7 @@ def install(app, service):
         if payload.enabled and not credentials():
             raise HTTPException(409, "本机尚未配置 Telegram 通道")
         service.book.set_enabled(payload.enabled, service.client.clock())
+        service._wake_senders()
         return service.snapshot()
 
     @app.put("/api/monday-fib/bark")
@@ -334,4 +353,5 @@ def install(app, service):
         if payload.enabled and not configured_credentials(service.book):
             raise HTTPException(409, "本机尚未配置 1.618 Bark 通道")
         service.book.set_enabled(payload.enabled, service.client.clock(), "bark")
+        service._wake_senders()
         return service.snapshot()

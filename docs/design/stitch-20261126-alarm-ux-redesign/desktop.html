@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"surface":"#f8f9ff","on-secondary":"#ffffff","primary-container":"#2962ff","on-background":"#0b1c30","secondary":"#006c49","on-secondary-fixed-variant":"#005236","surface-dim":"#cbdbf5","surface-container-highest":"#d3e4fe","tertiary-fixed":"#ffdad7","inverse-on-surface":"#eaf1ff","surface-container-high":"#dce9ff","on-surface":"#0b1c30","on-tertiary-fixed":"#410004","on-secondary-container":"#00714d","on-primary":"#ffffff","background":"#f8f9ff","on-primary-fixed-variant":"#003ab3","on-error-container":"#93000a","tertiary-container":"#d43034","on-tertiary":"#ffffff","secondary-fixed-dim":"#4edea3","surface-container-low":"#eff4ff","surface-variant":"#d3e4fe","secondary-fixed":"#6ffbbe","on-surface-variant":"#434656","primary":"#0049db","on-secondary-fixed":"#002113","on-tertiary-container":"#fff4f2","on-tertiary-fixed-variant":"#930013","primary-fixed":"#dce1ff","on-primary-container":"#f7f5ff","surface-container-lowest":"#ffffff","outline":"#737687","on-error":"#ffffff","surface-bright":"#f8f9ff","outline-variant":"#c3c5d8","inverse-surface":"#213145","surface-tint":"#004ee8","primary-fixed-dim":"#b6c4ff","on-primary-fixed":"#001550","error":"#ba1a1a","tertiary":"#b0111e","surface-container":"#e5eeff","secondary-container":"#6cf8bb","inverse-primary":"#b6c4ff","error-container":"#ffdad6","tertiary-fixed-dim":"#ffb3ad"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-sm":"0.375rem","margin-panel":"0.5rem","space-xs":"0.25rem","space-lg":"0.75rem","space-2xs":"0.125rem","space-2xl":"1.5rem","space-xl":"1rem","space-md":"0.5rem","gutter-dense":"0.25rem","gutter":"0.5rem","margin":"0.75rem"},"fontFamily":{"headline-md":["Inter"],"data-mono-lg":["Inter"],"body-sm":["Inter"],"label-xs":["Inter"],"headline-lg":["Inter"],"label-md":["Inter"],"headline-sm":["Inter"],"data-mono-sm":["Inter"],"label-sm":["Inter"],"headline-lg-mobile":["Inter"],"body-lg":["Inter"],"data-mono-md":["Inter"],"body-md":["Inter"]},"fontSize":{"headline-md":["1.25rem",{"lineHeight":"1.625rem","letterSpacing":"-0.015em","fontWeight":"600"}],"data-mono-lg":["1.125rem",{"lineHeight":"1.375rem","letterSpacing":"-0.01em","fontWeight":"600"}],"body-sm":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.005em","fontWeight":"400"}],"label-xs":["0.625rem",{"lineHeight":"0.75rem","letterSpacing":"0.03em","fontWeight":"600"}],"headline-lg":["1.75rem",{"lineHeight":"2.125rem","letterSpacing":"-0.02em","fontWeight":"600"}],"label-md":["0.8125rem",{"lineHeight":"1rem","letterSpacing":"0.01em","fontWeight":"500"}],"headline-sm":["1rem",{"lineHeight":"1.375rem","letterSpacing":"-0.01em","fontWeight":"600"}],"data-mono-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0em","fontWeight":"500"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.02em","fontWeight":"600"}],"headline-lg-mobile":["1.375rem",{"lineHeight":"1.75rem","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["0.9375rem",{"lineHeight":"1.375rem","letterSpacing":"-0.005em","fontWeight":"400"}],"data-mono-md":["0.8125rem",{"lineHeight":"1rem","letterSpacing":"0em","fontWeight":"500"}],"body-md":["0.8125rem",{"lineHeight":"1.125rem","letterSpacing":"0em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-14 bg-surface-container-low z-50 flex flex-col justify-between py-space-sm items-center shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col items-center gap-space-xs w-full"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container mb-space-sm shadow-[0_1px_4px_rgba(0,0,0,0.08)]"><span class="material-symbols-outlined text-[20px]">candlestick_chart</span></div><nav class="flex flex-col gap-space-2xs w-full items-center" data-active-classes="bg-surface-container-highest text-primary font-bold"><a class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="chart-terminal" href="#"><span class="material-symbols-outlined text-[19px]">show_chart</span></a><a class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="depth-matrix" href="#"><span class="material-symbols-outlined text-[19px]">stacked_line_chart</span></a><a class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="order-management" href="#"><span class="material-symbols-outlined text-[19px]">receipt_long</span></a><a class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="strategy-tester" href="#"><span class="material-symbols-outlined text-[19px]">terminal</span></a></nav></div><div class="flex flex-col items-center gap-space-2xs w-full"><button class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" type="button"><span class="material-symbols-outlined text-[19px]">tune</span></button><button class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" type="button"><span class="material-symbols-outlined text-[19px]">help_outline</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center mt-space-2xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></aside><div class="pl-14"><header class="fixed top-0 left-14 right-0 h-12 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-md"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs px-space-sm py-space-2xs rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer"><span class="material-symbols-outlined text-primary text-[18px]">search</span><span class="font-data-mono-md text-data-mono-md text-on-surface uppercase">DEMO-USDT.P</span><span class="font-label-xs text-label-xs px-space-xs py-space-2xs rounded-full bg-surface-container-highest text-on-surface-variant">PERP</span></div><div class="h-4 w-px bg-outline-variant/30"></div><div class="flex items-center bg-surface-container-low p-space-2xs rounded-lg gap-space-2xs"><button class="px-space-sm py-space-2xs rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-data-mono-sm text-data-mono-sm transition-colors" type="button">1s</button><button class="px-space-sm py-space-2xs rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-data-mono-sm text-data-mono-sm transition-colors" type="button">1m</button><button class="px-space-sm py-space-2xs rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-data-mono-sm text-data-mono-sm transition-colors" type="button">5m</button><button class="px-space-sm py-space-2xs rounded bg-surface-container-lowest text-primary shadow-[0_1px_2px_rgba(0,0,0,0.06)] font-data-mono-sm text-data-mono-sm font-semibold transition-colors" type="button">15m</button><button class="px-space-sm py-space-2xs rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-data-mono-sm text-data-mono-sm transition-colors" type="button">1h</button><button class="px-space-sm py-space-2xs rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-data-mono-sm text-data-mono-sm transition-colors" type="button">4h</button><button class="px-space-sm py-space-2xs rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-data-mono-sm text-data-mono-sm transition-colors" type="button">D</button></div><div class="h-4 w-px bg-outline-variant/30"></div><nav class="hidden xl:flex items-center gap-space-2xs" data-active-classes="bg-surface-container-high text-primary font-semibold"><a class="px-space-sm py-space-2xs rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="chart-terminal" href="#">Terminal</a><a class="px-space-sm py-space-2xs rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="indicators-catalog" href="#">Indicators</a><a aria-current="page" class="px-space-sm py-space-2xs rounded-lg transition-colors bg-surface-container-high text-primary font-semibold" data-path="alerts-workspace" href="#">Alerts Comparison</a><a class="px-space-sm py-space-2xs rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="strategy-tester" href="#">Backtest</a></nav></div><div class="flex items-center gap-space-xs"><div class="flex items-center bg-surface-container-low p-space-2xs rounded-lg"><button class="p-space-2xs rounded text-primary bg-surface-container-lowest shadow-[0_1px_2px_rgba(0,0,0,0.06)] flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[18px]">grid_view</span></button><button class="p-space-2xs rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">splitscreen</span></button><button class="p-space-2xs rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center justify-center transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">vertical_split</span></button></div><button class="flex items-center gap-space-xs px-space-sm py-space-2xs rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">add_alert</span><span class="font-label-sm text-label-sm hidden sm:inline">Alert</span></button><button class="flex items-center gap-space-xs px-space-sm py-space-2xs rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">replay</span><span class="font-label-sm text-label-sm hidden sm:inline">Bar Replay</span></button><div class="h-4 w-px bg-outline-variant/30"></div><button class="px-space-md py-space-2xs bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:bg-primary-container transition-colors shadow-[0_1px_4px_rgba(0,0,0,0.08)]" type="button">Publish</button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-12 w-full bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Workspace Context Strip -->
+<div class="w-full bg-surface-container-lowest px-space-xl py-space-sm flex flex-wrap items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-lg">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-headline-sm text-headline-sm text-on-surface">报警中心 · 侧边栏对比规范 (310px Fixed macOS Edition)</span>
+</div>
+<div class="hidden md:flex items-center gap-space-xs px-space-sm py-space-2xs bg-surface-container rounded-full text-on-surface-variant font-label-xs text-label-xs">
+<span>macOS Sequoia 交互范式</span>
+<span>•</span>
+<span>TradingView Pro 密度</span>
+<span>•</span>
+<span>零截断排版</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center bg-surface-container p-space-2xs rounded-lg text-on-surface-variant font-label-xs text-label-xs">
+<span class="px-space-sm py-space-2xs bg-surface-container-lowest text-primary rounded shadow-sm font-semibold">双模式对照</span>
+<span class="px-space-sm py-space-2xs">卡片宽度: 310px</span>
+<span class="px-space-sm py-space-2xs">自适应容器</span>
+</div>
+</div>
+</div>
+<!-- Main Canvas: Side by Side Stage -->
+<div class="w-full px-space-md py-space-lg flex flex-col gap-space-xl">
+<!-- Comparison Banner -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-xl max-w-7xl mx-auto w-full">
+<!-- LEFT: Light Mode Preview Label & Metrics -->
+<div class="flex items-center justify-between px-space-md py-space-xs rounded-xl bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-primary">light_mode</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Light Mode · 明朗极简白</span>
+<span class="px-space-xs py-space-2xs rounded-full bg-primary/10 text-primary font-label-xs text-label-xs">基准规范</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-data-mono-sm text-data-mono-sm">
+<span>Width: 310px</span>
+<span>·</span>
+<span>#FFFFFF / #F8F9FF</span>
+</div>
+</div>
+<!-- RIGHT: Dark Mode Preview Label & Metrics -->
+<div class="flex items-center justify-between px-space-md py-space-xs rounded-xl bg-inverse-surface text-inverse-on-surface shadow-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-secondary-fixed">dark_mode</span>
+<span class="font-headline-sm text-headline-sm text-inverse-on-surface">Dark Mode · 经典深沉灰</span>
+<span class="px-space-xs py-space-2xs rounded-full bg-secondary-fixed/20 text-secondary-fixed font-label-xs text-label-xs">高对比终端</span>
+</div>
+<div class="flex items-center gap-space-xs text-outline-variant font-data-mono-sm text-data-mono-sm">
+<span>Width: 310px</span>
+<span>·</span>
+<span>#1E222D / #131722</span>
+</div>
+</div>
+</div>
+<!-- The 2 Sidebars Container Side-by-Side -->
+<div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-space-xl items-start justify-items-center">
+<!-- ========================================================================= -->
+<!-- COMPONENT 1: LIGHT MODE 310PX ALERT CENTER SIDEBAR                        -->
+<!-- ========================================================================= -->
+<div class="w-[310px] bg-surface-container-lowest rounded-xl shadow-md flex flex-col overflow-hidden select-none">
+<!-- 1. Top Tab Bar (38px) -->
+<div class="h-[38px] px-space-sm bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center h-full gap-space-xs">
+<!-- Tab 1: 策略 5/11 (Active) -->
+<button class="relative h-full flex items-center gap-1 px-1.5 text-primary font-headline-sm text-body-md transition-colors cursor-pointer group" type="button">
+<span class="font-semibold tracking-tight text-[13px]">策略</span>
+<span class="px-1 py-0.2 rounded-full bg-primary/10 text-primary font-data-mono-sm text-[10px] leading-tight">5/11</span>
+<!-- Active Underline indicator -->
+<span class="absolute bottom-0 left-1 right-1 h-[2px] bg-primary rounded-full"></span>
+</button>
+<!-- Tab 2: 单币 2 -->
+<button class="relative h-full flex items-center gap-1 px-1.5 text-on-surface-variant hover:text-on-surface font-body-md text-body-md transition-colors cursor-pointer" type="button">
+<span class="font-medium tracking-tight text-[13px]">单币</span>
+<span class="px-1 py-0.2 rounded-full bg-surface-container text-on-surface-variant font-data-mono-sm text-[10px] leading-tight">2</span>
+</button>
+<!-- Tab 3: 记录 50 -->
+<button class="relative h-full flex items-center gap-1 px-1.5 text-on-surface-variant hover:text-on-surface font-body-md text-body-md transition-colors cursor-pointer" type="button">
+<span class="font-medium tracking-tight text-[13px]">记录</span>
+<span class="px-1 py-0.2 rounded-full bg-surface-container text-on-surface-variant font-data-mono-sm text-[10px] leading-tight">50</span>
+</button>
+</div>
+<!-- Far Right Add Button -->
+<button class="w-6 h-6 rounded flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all cursor-pointer shadow-xs" title="新建策略规则" type="button">
+<span class="material-symbols-outlined text-[17px]">add</span>
+</button>
+</div>
+<!-- 2. Sub-header Status Bar (28px) -->
+<div class="h-[28px] px-space-sm bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
+<span class="text-on-surface-variant font-data-mono-sm text-[11px] leading-none tracking-tight">24h 运行 · TG ✓ · Bark ✓</span>
+</div>
+<button class="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-surface-container-lowest hover:bg-surface-container transition-colors cursor-pointer shadow-xs" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-label-xs text-[10px] text-on-surface-variant font-medium">仅看已开</span>
+</button>
+</div>
+<!-- 3. Strategy List with Progressive Disclosure -->
+<div class="flex flex-col p-space-xs gap-space-xs max-h-[760px] overflow-y-auto">
+<!-- Group Header 1: 技术信号 -->
+<div class="flex items-center justify-between px-space-xs pt-space-xs pb-space-2xs">
+<span class="font-label-xs text-on-surface-variant tracking-wider uppercase text-[11px]">技术信号</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-data-mono-sm text-[10px]">3/5 开</span>
+</div>
+<!-- COLLAPSED ROW 1: 1.618 勾叉信号 (Enabled) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container transition-colors cursor-pointer bg-surface-container-lowest">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+<span class="font-headline-sm text-body-md text-on-surface truncate text-[12.5px]">1.618 勾叉信号</span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant group-hover:text-on-surface-variant transition-colors">chevron_right</span>
+</div>
+<!-- macOS Native Toggle Switch ON -->
+<div class="w-7 h-4 bg-primary rounded-full p-0.5 flex items-center justify-end shrink-0 shadow-xs">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<!-- Sub-line metadata -->
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-on-surface-variant mt-0.5 pl-3">
+<span class="truncate">1H · 4H | 周1.618外 | 全市场≥5M | 双向</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline">15:00 · 38次</span>
+</div>
+</div>
+<!-- COLLAPSED ROW 2: 12H 云带收回 (Disabled) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container transition-colors cursor-pointer bg-surface-container-lowest opacity-75">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant shrink-0"></span>
+<span class="font-headline-sm text-body-md text-on-surface-variant truncate text-[12.5px]">12H 云带收回</span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant">chevron_right</span>
+</div>
+<!-- macOS Native Toggle Switch OFF -->
+<div class="w-7 h-4 bg-surface-container-highest rounded-full p-0.5 flex items-center justify-start shrink-0">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<!-- Sub-line metadata: Calm & zero clutter -->
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-outline mt-0.5 pl-3">
+<span class="truncate">全市场 | 双向</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline-variant">已暂停</span>
+</div>
+</div>
+<!-- COLLAPSED ROW 3: 4H 趋势线上破 (Enabled) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container transition-colors cursor-pointer bg-surface-container-lowest">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+<span class="font-headline-sm text-body-md text-on-surface truncate text-[12.5px]">4H 趋势线上破</span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant group-hover:text-on-surface-variant">chevron_right</span>
+</div>
+<!-- Toggle ON -->
+<div class="w-7 h-4 bg-primary rounded-full p-0.5 flex items-center justify-end shrink-0 shadow-xs">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<!-- Sub-line metadata -->
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-on-surface-variant mt-0.5 pl-3">
+<span class="truncate">1H 收盘上破 | 全市场</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline">11:20 · 4次</span>
+</div>
+</div>
+<!-- EXPANDED ACCORDION CARD: 做单指标 V3.0 (Active & Expanded) -->
+<div class="flex flex-col p-space-sm rounded-lg bg-surface-container-low shadow-sm transition-all">
+<!-- Accordion Header -->
+<div class="flex items-center justify-between mb-space-xs cursor-pointer">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+<span class="font-headline-sm text-body-md text-on-surface font-semibold text-[13px] truncate">做单指标 V3.0</span>
+<span class="px-1 py-0.2 rounded bg-primary text-on-primary font-label-xs text-[9px] tracking-wide font-bold">PRO</span>
+<span class="material-symbols-outlined text-[15px] text-primary">expand_less</span>
+</div>
+<!-- Toggle ON -->
+<div class="w-7 h-4 bg-primary rounded-full p-0.5 flex items-center justify-end shrink-0 shadow-xs">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<!-- 2-Column Aligned Progressive Form -->
+<div class="flex flex-col gap-2 pt-1">
+<!-- Field 1: 周期 -->
+<div class="flex items-center justify-between">
+<span class="w-9 font-label-xs text-on-surface-variant text-[11px] shrink-0">周期</span>
+<div class="flex items-center gap-1.5">
+<button class="px-2 py-0.5 rounded bg-primary text-on-primary font-data-mono-sm text-[10.5px] flex items-center gap-0.5 shadow-xs" type="button">
+<span class="material-symbols-outlined text-[11px]">check</span>
+<span>5m</span>
+</button>
+<button class="px-2 py-0.5 rounded bg-primary text-on-primary font-data-mono-sm text-[10.5px] flex items-center gap-0.5 shadow-xs" type="button">
+<span class="material-symbols-outlined text-[11px]">check</span>
+<span>15m</span>
+</button>
+<button class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-data-mono-sm text-[10.5px] transition-colors" type="button">
+                    1H
+                  </button>
+<button class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-data-mono-sm text-[10.5px] transition-colors" type="button">
+                    4H
+                  </button>
+</div>
+</div>
+<!-- Field 2: 档位 (2x2 Tinted Multi-select Pills) -->
+<div class="flex items-start justify-between">
+<span class="w-9 font-label-xs text-on-surface-variant text-[11px] shrink-0 pt-1">档位</span>
+<div class="grid grid-cols-2 gap-1.5 w-[220px]">
+<!-- Tint 1: Amber RR>=3 Selected -->
+<div class="px-1.5 py-1 rounded bg-surface-container-highest text-tertiary-container flex items-center justify-between text-[10px] font-medium shadow-xs cursor-pointer">
+<span class="truncate">⭐聚 RR≥3</span>
+<span class="material-symbols-outlined text-[12px]">check</span>
+</div>
+<!-- Tint 2: Neutral unselected -->
+<div class="px-1.5 py-1 rounded bg-surface-container text-on-surface-variant hover:bg-surface-container-high flex items-center justify-between text-[10px] font-medium transition-colors cursor-pointer">
+<span class="truncate">🔥聚 全部</span>
+<span class="w-2.5 h-2.5 rounded-full bg-outline-variant/30"></span>
+</div>
+<!-- Tint 3: Emerald Teal Selected -->
+<div class="px-1.5 py-1 rounded bg-secondary-container/30 text-on-secondary-container flex items-center justify-between text-[10px] font-medium shadow-xs cursor-pointer">
+<span class="truncate">SPA完美</span>
+<span class="material-symbols-outlined text-[12px]">check</span>
+</div>
+<!-- Tint 4: Rose Coral Selected -->
+<div class="px-1.5 py-1 rounded bg-tertiary-fixed text-tertiary flex items-center justify-between text-[10px] font-medium shadow-xs cursor-pointer">
+<span class="truncate">Real多/空</span>
+<span class="material-symbols-outlined text-[12px]">check</span>
+</div>
+</div>
+</div>
+<!-- Field 3: 方向 (macOS Segmented 3-Way) -->
+<div class="flex items-center justify-between">
+<span class="w-9 font-label-xs text-on-surface-variant text-[11px] shrink-0">方向</span>
+<div class="flex items-center p-0.5 bg-surface-container rounded-lg w-[220px] justify-between">
+<button class="flex-1 py-0.5 rounded bg-primary text-on-primary font-label-xs text-[10.5px] font-medium shadow-xs text-center" type="button">双向</button>
+<button class="flex-1 py-0.5 rounded text-on-surface-variant hover:text-on-surface font-label-xs text-[10.5px] text-center transition-colors" type="button">仅多</button>
+<button class="flex-1 py-0.5 rounded text-on-surface-variant hover:text-on-surface font-label-xs text-[10.5px] text-center transition-colors" type="button">仅空</button>
+</div>
+</div>
+<!-- Field 4: 范围 (Clean Borderless Card Select) -->
+<div class="flex items-center justify-between">
+<span class="w-9 font-label-xs text-on-surface-variant text-[11px] shrink-0">范围</span>
+<div class="flex items-center justify-between px-2 py-1 rounded bg-surface-container-lowest text-on-surface w-[220px] shadow-xs cursor-pointer hover:bg-surface-container transition-colors">
+<span class="font-body-sm text-[11px] font-medium flex items-center gap-1">
+<span class="text-tertiary">★</span> 自选列表 Top50
+                  </span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant">arrow_drop_down</span>
+</div>
+</div>
+<!-- Bottom Callout Box -->
+<div class="p-2 rounded bg-surface-container text-on-surface-variant text-[10.5px] leading-snug flex items-center gap-1.5 shadow-2xs mt-1">
+<span class="material-symbols-outlined text-[14px] text-primary shrink-0">info</span>
+<span class="truncate">收盘确认 · 13路共振+多周期滤网，开启后仅推送新信号</span>
+</div>
+</div>
+</div>
+<!-- Group Header 2: 关键位与共振 -->
+<div class="flex items-center justify-between px-space-xs pt-space-sm pb-space-2xs">
+<span class="font-label-xs text-on-surface-variant tracking-wider uppercase text-[11px]">关键位与共振</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-data-mono-sm text-[10px]">2/3 开</span>
+</div>
+<!-- Group 2 - Row 1: 周一 1.618 高分 (>0.4) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container transition-colors cursor-pointer bg-surface-container-lowest">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+<span class="font-headline-sm text-body-md text-on-surface truncate text-[12.5px]">周一 1.618 高分 (>0.4)</span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant group-hover:text-on-surface-variant">chevron_right</span>
+</div>
+<div class="w-7 h-4 bg-primary rounded-full p-0.5 flex items-center justify-end shrink-0 shadow-xs">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-on-surface-variant mt-0.5 pl-3">
+<span class="truncate">4H/1D | 周1.618外 | 双向</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline">14:30</span>
+</div>
+</div>
+<!-- Group 2 - Row 2: 月首周 1.618 收回 (Disabled) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container transition-colors cursor-pointer bg-surface-container-lowest opacity-75">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant shrink-0"></span>
+<span class="font-headline-sm text-body-md text-on-surface-variant truncate text-[12.5px]">月首周 1.618 收回</span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant">chevron_right</span>
+</div>
+<div class="w-7 h-4 bg-surface-container-highest rounded-full p-0.5 flex items-center justify-start shrink-0">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-outline mt-0.5 pl-3">
+<span class="truncate">1H收盘 | 双向</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline-variant">已暂停</span>
+</div>
+</div>
+<!-- Group 2 - Row 3: 全市场插针共振 (≥25币) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container transition-colors cursor-pointer bg-surface-container-lowest">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+<span class="font-headline-sm text-body-md text-on-surface truncate text-[12.5px]">全市场插针共振 (≥25币)</span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant group-hover:text-on-surface-variant">chevron_right</span>
+</div>
+<div class="w-7 h-4 bg-primary rounded-full p-0.5 flex items-center justify-end shrink-0 shadow-xs">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-on-surface-variant mt-0.5 pl-3">
+<span class="truncate">5m周期 | 瞬时极值</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline">09:15 · 3次</span>
+</div>
+</div>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- COMPONENT 2: DARK MODE 310PX ALERT CENTER SIDEBAR                         -->
+<!-- ========================================================================= -->
+<div class="w-[310px] bg-inverse-surface rounded-xl shadow-xl flex flex-col overflow-hidden select-none text-inverse-on-surface">
+<!-- 1. Top Tab Bar (38px) -->
+<div class="h-[38px] px-space-sm bg-inverse-surface flex items-center justify-between">
+<div class="flex items-center h-full gap-space-xs">
+<!-- Tab 1: 策略 5/11 (Active) -->
+<button class="relative h-full flex items-center gap-1 px-1.5 text-primary-fixed-dim font-headline-sm text-body-md transition-colors cursor-pointer group" type="button">
+<span class="font-semibold tracking-tight text-[13px] text-inverse-on-surface">策略</span>
+<span class="px-1 py-0.2 rounded-full bg-primary/30 text-primary-fixed-dim font-data-mono-sm text-[10px] leading-tight">5/11</span>
+<!-- Active Underline indicator -->
+<span class="absolute bottom-0 left-1 right-1 h-[2px] bg-primary-fixed-dim rounded-full shadow-sm"></span>
+</button>
+<!-- Tab 2: 单币 2 -->
+<button class="relative h-full flex items-center gap-1 px-1.5 text-outline-variant hover:text-inverse-on-surface font-body-md text-body-md transition-colors cursor-pointer" type="button">
+<span class="font-medium tracking-tight text-[13px]">单币</span>
+<span class="px-1 py-0.2 rounded-full bg-surface-container-highest/20 text-outline-variant font-data-mono-sm text-[10px] leading-tight">2</span>
+</button>
+<!-- Tab 3: 记录 50 -->
+<button class="relative h-full flex items-center gap-1 px-1.5 text-outline-variant hover:text-inverse-on-surface font-body-md text-body-md transition-colors cursor-pointer" type="button">
+<span class="font-medium tracking-tight text-[13px]">记录</span>
+<span class="px-1 py-0.2 rounded-full bg-surface-container-highest/20 text-outline-variant font-data-mono-sm text-[10px] leading-tight">50</span>
+</button>
+</div>
+<!-- Far Right Add Button -->
+<button class="w-6 h-6 rounded flex items-center justify-center text-outline-variant hover:text-primary-fixed-dim hover:bg-surface-container-highest/20 transition-all cursor-pointer" title="新建策略规则" type="button">
+<span class="material-symbols-outlined text-[17px]">add</span>
+</button>
+</div>
+<!-- 2. Sub-header Status Bar (28px) -->
+<div class="h-[28px] px-space-sm bg-surface-container-highest/10 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed animate-ping"></span>
+<span class="text-outline-variant font-data-mono-sm text-[11px] leading-none tracking-tight">24h 运行 · TG ✓ · Bark ✓</span>
+</div>
+<button class="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-surface-container-highest/20 hover:bg-surface-container-highest/30 transition-colors cursor-pointer shadow-xs" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed-dim"></span>
+<span class="font-label-xs text-[10px] text-outline-variant font-medium">仅看已开</span>
+</button>
+</div>
+<!-- 3. Strategy List with Progressive Disclosure -->
+<div class="flex flex-col p-space-xs gap-space-xs max-h-[760px] overflow-y-auto">
+<!-- Group Header 1: 技术信号 -->
+<div class="flex items-center justify-between px-space-xs pt-space-xs pb-space-2xs">
+<span class="font-label-xs text-outline-variant tracking-wider uppercase text-[11px]">技术信号</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-highest/20 text-outline-variant font-data-mono-sm text-[10px]">3/5 开</span>
+</div>
+<!-- COLLAPSED ROW 1: 1.618 勾叉信号 (Enabled) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container-highest/10 transition-colors cursor-pointer bg-inverse-surface">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed shrink-0"></span>
+<span class="font-headline-sm text-body-md text-inverse-on-surface truncate text-[12.5px]">1.618 勾叉信号</span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant group-hover:text-inverse-on-surface transition-colors">chevron_right</span>
+</div>
+<!-- macOS Native Toggle Switch ON (Dark) -->
+<div class="w-7 h-4 bg-primary-container rounded-full p-0.5 flex items-center justify-end shrink-0 shadow-xs">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<!-- Sub-line metadata -->
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-outline-variant mt-0.5 pl-3">
+<span class="truncate">1H · 4H | 周1.618外 | 全市场≥5M | 双向</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline">15:00 · 38次</span>
+</div>
+</div>
+<!-- COLLAPSED ROW 2: 12H 云带收回 (Disabled) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container-highest/10 transition-colors cursor-pointer bg-inverse-surface opacity-60">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+<span class="font-headline-sm text-body-md text-outline-variant truncate text-[12.5px]">12H 云带收回</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+</div>
+<!-- macOS Native Toggle Switch OFF (Dark) -->
+<div class="w-7 h-4 bg-surface-container-highest/30 rounded-full p-0.5 flex items-center justify-start shrink-0">
+<div class="w-3 h-3 bg-outline-variant rounded-full shadow-sm"></div>
+</div>
+</div>
+<!-- Sub-line metadata -->
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-outline mt-0.5 pl-3">
+<span class="truncate">全市场 | 双向</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline">已暂停</span>
+</div>
+</div>
+<!-- COLLAPSED ROW 3: 4H 趋势线上破 (Enabled) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container-highest/10 transition-colors cursor-pointer bg-inverse-surface">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed shrink-0"></span>
+<span class="font-headline-sm text-body-md text-inverse-on-surface truncate text-[12.5px]">4H 趋势线上破</span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant group-hover:text-inverse-on-surface">chevron_right</span>
+</div>
+<!-- Toggle ON -->
+<div class="w-7 h-4 bg-primary-container rounded-full p-0.5 flex items-center justify-end shrink-0 shadow-xs">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<!-- Sub-line metadata -->
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-outline-variant mt-0.5 pl-3">
+<span class="truncate">1H 收盘上破 | 全市场</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline">11:20 · 4次</span>
+</div>
+</div>
+<!-- EXPANDED ACCORDION CARD: 做单指标 V3.0 (Active & Expanded in Dark Mode) -->
+<div class="flex flex-col p-space-sm rounded-lg bg-surface-container-highest/15 shadow-md transition-all">
+<!-- Accordion Header -->
+<div class="flex items-center justify-between mb-space-xs cursor-pointer">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed shrink-0"></span>
+<span class="font-headline-sm text-body-md text-inverse-on-surface font-semibold text-[13px] truncate">做单指标 V3.0</span>
+<span class="px-1 py-0.2 rounded bg-primary-container text-on-primary-container font-label-xs text-[9px] tracking-wide font-bold">PRO</span>
+<span class="material-symbols-outlined text-[15px] text-primary-fixed-dim">expand_less</span>
+</div>
+<!-- Toggle ON -->
+<div class="w-7 h-4 bg-primary-container rounded-full p-0.5 flex items-center justify-end shrink-0 shadow-xs">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<!-- 2-Column Aligned Progressive Form -->
+<div class="flex flex-col gap-2 pt-1">
+<!-- Field 1: 周期 -->
+<div class="flex items-center justify-between">
+<span class="w-9 font-label-xs text-outline-variant text-[11px] shrink-0">周期</span>
+<div class="flex items-center gap-1.5">
+<button class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-data-mono-sm text-[10.5px] flex items-center gap-0.5 shadow-xs" type="button">
+<span class="material-symbols-outlined text-[11px]">check</span>
+<span>5m</span>
+</button>
+<button class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-data-mono-sm text-[10.5px] flex items-center gap-0.5 shadow-xs" type="button">
+<span class="material-symbols-outlined text-[11px]">check</span>
+<span>15m</span>
+</button>
+<button class="px-2 py-0.5 rounded bg-surface-container-highest/20 text-outline-variant hover:bg-surface-container-highest/30 font-data-mono-sm text-[10.5px] transition-colors" type="button">
+                    1H
+                  </button>
+<button class="px-2 py-0.5 rounded bg-surface-container-highest/20 text-outline-variant hover:bg-surface-container-highest/30 font-data-mono-sm text-[10.5px] transition-colors" type="button">
+                    4H
+                  </button>
+</div>
+</div>
+<!-- Field 2: 档位 (2x2 Tinted Multi-select Pills) -->
+<div class="flex items-start justify-between">
+<span class="w-9 font-label-xs text-outline-variant text-[11px] shrink-0 pt-1">档位</span>
+<div class="grid grid-cols-2 gap-1.5 w-[220px]">
+<!-- Tint 1: Amber RR>=3 Selected (Dark theme amber tint) -->
+<div class="px-1.5 py-1 rounded bg-tertiary-fixed-dim/20 text-tertiary-fixed flex items-center justify-between text-[10px] font-medium shadow-xs cursor-pointer">
+<span class="truncate">⭐聚 RR≥3</span>
+<span class="material-symbols-outlined text-[12px]">check</span>
+</div>
+<!-- Tint 2: Neutral unselected -->
+<div class="px-1.5 py-1 rounded bg-surface-container-highest/20 text-outline-variant hover:bg-surface-container-highest/30 flex items-center justify-between text-[10px] font-medium transition-colors cursor-pointer">
+<span class="truncate">🔥聚 全部</span>
+<span class="w-2.5 h-2.5 rounded-full bg-outline/40"></span>
+</div>
+<!-- Tint 3: Emerald Teal Selected -->
+<div class="px-1.5 py-1 rounded bg-secondary-fixed/20 text-secondary-fixed flex items-center justify-between text-[10px] font-medium shadow-xs cursor-pointer">
+<span class="truncate">SPA完美</span>
+<span class="material-symbols-outlined text-[12px]">check</span>
+</div>
+<!-- Tint 4: Rose Coral Selected -->
+<div class="px-1.5 py-1 rounded bg-error-container/30 text-error-container flex items-center justify-between text-[10px] font-medium shadow-xs cursor-pointer">
+<span class="truncate">Real多/空</span>
+<span class="material-symbols-outlined text-[12px]">check</span>
+</div>
+</div>
+</div>
+<!-- Field 3: 方向 (macOS Segmented 3-Way Dark) -->
+<div class="flex items-center justify-between">
+<span class="w-9 font-label-xs text-outline-variant text-[11px] shrink-0">方向</span>
+<div class="flex items-center p-0.5 bg-surface-container-highest/20 rounded-lg w-[220px] justify-between">
+<button class="flex-1 py-0.5 rounded bg-primary-container text-on-primary-container font-label-xs text-[10.5px] font-medium shadow-xs text-center" type="button">双向</button>
+<button class="flex-1 py-0.5 rounded text-outline-variant hover:text-inverse-on-surface font-label-xs text-[10.5px] text-center transition-colors" type="button">仅多</button>
+<button class="flex-1 py-0.5 rounded text-outline-variant hover:text-inverse-on-surface font-label-xs text-[10.5px] text-center transition-colors" type="button">仅空</button>
+</div>
+</div>
+<!-- Field 4: 范围 (Clean Borderless Card Select Dark) -->
+<div class="flex items-center justify-between">
+<span class="w-9 font-label-xs text-outline-variant text-[11px] shrink-0">范围</span>
+<div class="flex items-center justify-between px-2 py-1 rounded bg-surface-container-highest/20 text-inverse-on-surface w-[220px] shadow-xs cursor-pointer hover:bg-surface-container-highest/30 transition-colors">
+<span class="font-body-sm text-[11px] font-medium flex items-center gap-1">
+<span class="text-tertiary-fixed">★</span> 自选列表 Top50
+                  </span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant">arrow_drop_down</span>
+</div>
+</div>
+<!-- Bottom Callout Box -->
+<div class="p-2 rounded bg-surface-container-highest/20 text-outline-variant text-[10.5px] leading-snug flex items-center gap-1.5 shadow-2xs mt-1">
+<span class="material-symbols-outlined text-[14px] text-primary-fixed-dim shrink-0">info</span>
+<span class="truncate">收盘确认 · 13路共振+多周期滤网，开启后仅推送新信号</span>
+</div>
+</div>
+</div>
+<!-- Group Header 2: 关键位与共振 -->
+<div class="flex items-center justify-between px-space-xs pt-space-sm pb-space-2xs">
+<span class="font-label-xs text-outline-variant tracking-wider uppercase text-[11px]">关键位与共振</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-highest/20 text-outline-variant font-data-mono-sm text-[10px]">2/3 开</span>
+</div>
+<!-- Group 2 - Row 1: 周一 1.618 高分 (>0.4) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container-highest/10 transition-colors cursor-pointer bg-inverse-surface">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed shrink-0"></span>
+<span class="font-headline-sm text-body-md text-inverse-on-surface truncate text-[12.5px]">周一 1.618 高分 (>0.4)</span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant group-hover:text-inverse-on-surface">chevron_right</span>
+</div>
+<div class="w-7 h-4 bg-primary-container rounded-full p-0.5 flex items-center justify-end shrink-0 shadow-xs">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-outline-variant mt-0.5 pl-3">
+<span class="truncate">4H/1D | 周1.618外 | 双向</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline">14:30</span>
+</div>
+</div>
+<!-- Group 2 - Row 2: 月首周 1.618 收回 (Disabled) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container-highest/10 transition-colors cursor-pointer bg-inverse-surface opacity-60">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+<span class="font-headline-sm text-body-md text-outline-variant truncate text-[12.5px]">月首周 1.618 收回</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+</div>
+<div class="w-7 h-4 bg-surface-container-highest/30 rounded-full p-0.5 flex items-center justify-start shrink-0">
+<div class="w-3 h-3 bg-outline-variant rounded-full shadow-sm"></div>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-outline mt-0.5 pl-3">
+<span class="truncate">1H收盘 | 双向</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline">已暂停</span>
+</div>
+</div>
+<!-- Group 2 - Row 3: 全市场插针共振 (≥25币) -->
+<div class="group flex flex-col p-space-xs rounded-lg hover:bg-surface-container-highest/10 transition-colors cursor-pointer bg-inverse-surface">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed shrink-0"></span>
+<span class="font-headline-sm text-body-md text-inverse-on-surface truncate text-[12.5px]">全市场插针共振 (≥25币)</span>
+<span class="material-symbols-outlined text-[14px] text-outline-variant group-hover:text-inverse-on-surface">chevron_right</span>
+</div>
+<div class="w-7 h-4 bg-primary-container rounded-full p-0.5 flex items-center justify-end shrink-0 shadow-xs">
+<div class="w-3 h-3 bg-white rounded-full shadow-sm"></div>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10.5px] font-body-sm text-outline-variant mt-0.5 pl-3">
+<span class="truncate">5m周期 | 瞬时极值</span>
+<span class="font-data-mono-sm shrink-0 ml-1 text-outline">09:15 · 3次</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Design Specification Callout Matrix -->
+<div class="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-3 gap-space-md pt-space-lg">
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-primary">
+<span class="material-symbols-outlined text-[18px]">straighten</span>
+<span class="font-headline-sm text-headline-sm">310px 绝对规整尺寸</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          宽度严格锁定 310px，无内边距溢出。Tab 栏字号与间距精准适配中文三栏切换（策略 5/11 · 单币 2 · 记录 50），杜绝省略号截断。
+        </p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-secondary">
+<span class="material-symbols-outlined text-[18px]">view_agenda</span>
+<span class="font-headline-sm text-headline-sm">折叠与展开渐进披露</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          折叠态仅占两行极简高密排版，单屏可轻松容纳 7–8 条规则；展开抽屉提供 36px 左固定标签与 220px 语义着色矩阵（⭐聚 / SPA / Real）。
+        </p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-tertiary">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span class="font-headline-sm text-headline-sm">macOS 原生触感开关</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          28x16px 比例的拟物扁平切换开关，开启态 TradingView 皇家蓝（#2962FF），关闭态柔和灰调。支持一键静音与多渠道（TG/Bark）联动标记。
+        </p>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

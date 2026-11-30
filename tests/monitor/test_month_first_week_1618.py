@@ -280,7 +280,7 @@ class TestMonthFirstWeekService:
         assert len(sent) == 1
         chart, tradingview = sent[0][1]["json"]["reply_markup"]["inline_keyboard"][0]
         assert chart["url"] == ("https://spikeok.com/#signals?pane=reclaim&tab=events&source=month&ledger=1"
-                                "&symbol=BTC-USDT-SWAP&monthEvent=2026-11%7CBTC-USDT-SWAP%7Cupper&period=1H")
+                                "&symbol=BTC-USDT-SWAP&event_id=2026-11%7CBTC-USDT-SWAP%7Cupper&period=1H")
         assert "OKX%3ABTCUSDT.P" in tradingview["url"]
         assert "月首周 1.618" in sent[0][1]["json"]["text"].splitlines()[0]
         assert "BTC 上轨 · 1H 收回" in sent[0][1]["json"]["text"].splitlines()[0]
@@ -583,3 +583,25 @@ class TestMonthFirstWeekService:
         assert all(event["type"] == EVENT_TYPE and valid_month_touch(event) for event in page["events"])
         latest = page["latest_id"]
         assert routes["/api/month-first-week-1618/events"](after_id=latest, limit=500)["events"] == []
+
+    def test_next_pending_due_ms_and_wake_on_new_live_touch(self, tmp_path):
+        now = ms(2026, 11, 11, 12, 34)
+        service, _, _, window = self._service(tmp_path, now=now)
+        assert service.book.next_pending_due_ms("telegram") is None
+        service.book.set_enabled("telegram", True, now - 1000)
+        assert service.book.next_pending_due_ms("telegram") is None
+        service._notice_wake.clear()
+        with service.lock:
+            service._pending_events[f"{window['month']}|BTC-USDT-SWAP|upper"] = {
+                "event_id": f"{window['month']}|BTC-USDT-SWAP|upper",
+                "month": window["month"], "symbol": "BTC-USDT-SWAP", "side": "upper",
+                "level": 100.0, "price": 100.5, "candle_extreme": 101.0,
+                "occurred_ms": now, "candle_ms": now // MINUTE_MS * MINUTE_MS,
+                "created_ms": now, "expires_ms": window["expires_ms"],
+                "source": "live", "touch_confirmed": True, "candle_confirmed": False,
+            }
+        inserted = service._flush_pending(now)
+        assert len(inserted) == 1
+        assert service._notice_wake.is_set()
+        expected_due = now // HOUR_MS * HOUR_MS + HOUR_MS
+        assert service.book.next_pending_due_ms("telegram") == expected_due

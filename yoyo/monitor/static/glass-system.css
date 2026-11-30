@@ -55,7 +55,7 @@ body[data-design=apple-glass] :is(.signal-card,.yd-finding,.dataset-card,.knowle
 body[data-design=apple-glass] :is(.research-metrics,.platform-summary,.dataset-summary,.manual-metrics,.desk-metrics,.copier-metrics,.paper-metrics,.okx-metrics,.ledger-metrics,.history-stat-grid)>div {
   background:var(--glass-sheen),var(--glass-dock)!important;border:1px solid var(--glass-edge)!important;border-bottom-color:var(--glass-edge-bottom)!important;border-radius:16px!important;box-shadow:none!important;padding:14px 16px!important;
 }
-body[data-design=apple-glass] :is(.research-metrics,.platform-summary,.dataset-summary,.manual-metrics,.desk-metrics,.copier-metrics,.paper-metrics,.okx-metrics) strong {font-size:24px!important;letter-spacing:-.7px;font-weight:600;}
+body[data-design=apple-glass] :is(.research-metrics,.platform-summary,.dataset-summary,.manual-metrics,.desk-metrics,.copier-metrics,.paper-metrics,.okx-metrics) strong {font-family:var(--font-ui)!important;font-variant-numeric:tabular-nums;font-size:24px!important;letter-spacing:-.7px;font-weight:600;}
 body[data-design=apple-glass] :is(.research-hero,.datasets-hero,.platform-hero,.knowledge-hero,.manual-hero,.yolo-hero,.bk-hero) {background:transparent!important;border:0!important;box-shadow:none!important;}
 body[data-design=apple-glass] :is(.research-empty,.empty-state,.okx-empty,.knowledge-empty,.dataset-empty,.desk-empty,.research-loading) {background:transparent!important;padding:32px 18px;border-radius:16px;color:var(--muted);}
 
@@ -64,7 +64,49 @@ body[data-design=apple-glass]:not([data-workspace=monday-fib]) :is(button,summar
   transition:background-color var(--motion-fast),color var(--motion-fast),border-color var(--motion-fast),box-shadow var(--motion-fast);
 }
 body[data-design=apple-glass]:not([data-workspace=monday-fib]) :is(.research-button,.load-more,.copier-button,.bk-button,.of-button,.ll-button,.rp-btn,.yd-shell button,.manual-tabs button,.okx-live button,.desk-toolbar button,.btn,.work-inspector-toggle) {border-radius:var(--radius-control)!important;min-height:36px;}
-body[data-design=apple-glass] :is(.research-button.primary,.ml-primary,.yd-primary,.btn-primary) {color:var(--on-accent)!important;background:var(--brand-primary)!important;border-color:var(--brand-primary)!important;}
+body[data-design=apple-glass] :is(.research-button.primary,.ml-primary,.yd-primary,.btn-primary) {color:var(--on-accent)!important;background:var(--brand-primary)!important;border:1px solid color-mix(in srgb,var(--brand-primary) 82%,#fff)!important;box-shadow:0 2px 8px color-mix(in srgb,var(--brand-primary) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.22);}
+body[data-design=apple-glass]:not([data-workspace=monday-fib]):not(.reclaim-paper-active) select:not([multiple]) {
+  appearance:none;-webkit-appearance:none;
+  padding-right:30px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;
+  background-position:right 10px center!important;
+  background-size:12px 12px!important;
+  cursor:pointer;
+}
+html[data-theme=dark] body[data-design=apple-glass]:not([data-workspace=monday-fib]):not(.reclaim-paper-active) select:not([multiple]) {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")!important;
+}
+body[data-design=apple-glass] :is(.panel,.cs-card,.system-card,.research-comparison article,.ledger-breakdown,.ma-desk-positions,.ma-desk-statistics,.ma-desk-recent) :is(.panel,.system-card,.research-callout,.ledger-metrics article,.research-metrics button) {
+  background:var(--glass-well)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  box-shadow:none!important;
+  border-color:var(--line-soft)!important;
+  border-radius:var(--r-sm,10px)!important;
+}
+body[data-design=apple-glass] :is(.empty-state,.research-empty) {
+  padding:28px 20px!important;
+  border-radius:var(--r-md,16px);
+  background:var(--glass-well);
+  border:1px dashed var(--line-soft);
+  color:var(--muted);
+  text-align:center;
+}
+body[data-design=apple-glass] .research-loading {
+  border-left:3px solid var(--brand-primary)!important;
+  background:var(--glass-sheen),var(--glass-panel)!important;
+  backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);
+}
+body[data-design=apple-glass] .research-error {
+  border-radius:12px!important;
+  background:color-mix(in srgb,var(--red) 11%,var(--surface))!important;
+  border:1px solid color-mix(in srgb,var(--red) 30%,transparent)!important;
+  color:var(--red)!important;
+  padding:10px 14px!important;
+  font-size:12px!important;
+  line-height:1.6;
+}
 body[data-design=apple-glass]:not([data-workspace=monday-fib]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea) {
   background-color:var(--control-bg)!important;border:1px solid var(--control-border)!important;border-radius:var(--radius-control)!important;color:var(--text)!important;
   min-height:36px;transition:box-shadow var(--motion-fast),border-color var(--motion-fast);outline:none;
@@ -79,9 +121,9 @@ body[data-design=apple-glass] #main :is(.search-field,.mt-watch-search,.signal-s
 body[data-design=apple-glass] :is(.segmented,.mt-periods,.yd-periods,.desk-segments,.desk-chart-periods,.desk-chart-tabs,.mt-watch-tabs,.manual-tabs,.copier-tabs,.okx-tabs,.dataset-category-filter) {background:var(--segment-bg)!important;border:0!important;border-radius:14px!important;padding:3px;gap:3px;}
 body[data-design=apple-glass] :is(.segmented,.mt-periods,.yd-periods,.desk-segments,.desk-chart-periods,.desk-chart-tabs,.mt-watch-tabs,.manual-tabs,.copier-tabs,.okx-tabs,.dataset-category-filter)>button {border-radius:11px!important;min-height:32px;border:0;background:transparent;color:var(--muted);}
 body[data-design=apple-glass] :is(.segmented,.mt-periods,.yd-periods,.desk-segments,.desk-chart-periods,.desk-chart-tabs,.mt-watch-tabs,.manual-tabs,.copier-tabs,.okx-tabs,.dataset-category-filter)>button:is(.active,.selected,[aria-selected=true],[aria-pressed=true]) {background:var(--segment-active-bg)!important;color:var(--brand-primary)!important;box-shadow:0 2px 6px #3040500a!important;}
-body[data-design=apple-glass] :is(.work-panel-tabs,.linear-section-tabs,.yd-toolbar,.signal-workspace-nav,.ms-terminal-tabs) {background:transparent!important;border:0!important;gap:6px!important;padding:0 0 12px!important;}
-body[data-design=apple-glass] :is(.work-panel-tabs,.linear-section-tabs,.yd-toolbar,.signal-workspace-nav,.ms-terminal-tabs) :is(button,.nav-link) {border-radius:12px!important;border:0!important;min-height:36px;padding:8px 13px!important;}
-body[data-design=apple-glass] :is(.work-panel-tabs,.linear-section-tabs,.yd-toolbar,.signal-workspace-nav,.ms-terminal-tabs) :is(.active,[aria-selected=true],[aria-pressed=true]) {background:var(--brand-bg)!important;color:var(--brand-primary)!important;}
+body[data-design=apple-glass] :is(.yd-toolbar,.signal-workspace-nav,.ms-terminal-tabs) {background:transparent!important;border:0!important;gap:6px!important;padding:0 0 12px!important;}
+body[data-design=apple-glass] :is(.yd-toolbar,.signal-workspace-nav,.ms-terminal-tabs) :is(button,.nav-link) {border-radius:12px!important;border:0!important;min-height:36px;padding:8px 13px!important;}
+body[data-design=apple-glass] :is(.yd-toolbar,.signal-workspace-nav,.ms-terminal-tabs) :is(.active,[aria-selected=true],[aria-pressed=true]) {background:var(--brand-bg)!important;color:var(--brand-primary)!important;}
 body[data-design=apple-glass] :is(.research-table,.okx-live table,.v130-table,.notification-matrix,.ma-table,.mt-record-table) th {background:var(--control-bg)!important;color:var(--muted);font-size:11px;font-weight:500;}
 body[data-design=apple-glass] :is(.research-table,.okx-live table,.v130-table,.notification-matrix,.ma-table,.mt-record-table) td {border-bottom-color:var(--line-soft);}
 body[data-design=apple-glass] :is(.research-badge,.ms-badge,.okx-badge,.bk-tag) {border-radius:6px;}
@@ -185,6 +227,45 @@ body[data-design=apple-glass] #copier-workspace>section {min-width:0;}
 body[data-design=apple-glass] .copier-overview-board {min-width:0;}
 body[data-design=apple-glass] .copier-kpis article {background:var(--glass-sheen),var(--glass-panel);border:1px solid var(--glass-edge);border-bottom-color:var(--glass-edge-bottom);border-radius:16px;padding:14px;}
 
+/* Stage P3: Apple Glass x TradingView polish for #paper-desk, #paper, #manual, #copier */
+body[data-design=apple-glass] [data-market-balances] .desk-metrics {background:var(--control-bg)!important;border:1px solid var(--glass-edge)!important;border-bottom-color:var(--glass-edge-bottom)!important;border-radius:14px!important;overflow:hidden;}
+body[data-design=apple-glass] [data-market-balances] .desk-metrics article {background:transparent!important;border-radius:0!important;box-shadow:none!important;}
+body[data-design=apple-glass] :is(.desk-chart-unavailable,.desk-chart-help) button {border-radius:var(--radius-control)!important;min-height:32px;padding:6px 14px!important;background:var(--control-bg)!important;border:1px solid var(--control-border)!important;color:var(--text)!important;font:inherit!important;font-size:12px!important;font-weight:550;cursor:pointer;backdrop-filter:blur(12px);transition:background .15s,border-color .15s;}
+body[data-design=apple-glass] :is(.desk-chart-unavailable,.desk-chart-help) button:hover {background:var(--control-hover)!important;border-color:color-mix(in srgb,var(--brand-primary) 38%,var(--control-border))!important;}
+body[data-design=apple-glass] #paper-desk-workspace .desk-sizing-control select[name=sizingMode] {height:20px!important;min-height:20px!important;padding:0 18px 0 0!important;border:0!important;border-radius:0!important;background-color:transparent!important;box-shadow:none!important;font-size:11px!important;color:var(--muted)!important;width:auto!important;}
+body[data-design=apple-glass] #paper-desk-workspace .desk-entry-settings {align-items:end;}
+body[data-design=apple-glass] #paper-desk-workspace .desk-entry-settings :is(.desk-leverage select,.desk-sizing-control :is(input,select:not([name=sizingMode])),.desk-direction) {height:42px!important;min-height:42px!important;box-sizing:border-box;}
+body[data-design=apple-glass] .desk-market-overview .desk-market-stats dt {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+body[data-design=apple-glass] .paper-board .paper-setup {display:grid;gap:14px;align-content:start;}
+body[data-design=apple-glass] .paper-board .paper-setup .paper-create-form {grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding:14px!important;border-radius:14px!important;background:var(--control-bg)!important;border:1px solid var(--glass-edge)!important;}
+body[data-design=apple-glass] .paper-board .paper-setup .paper-create-form > .research-caption {grid-column:1!important;}
+body[data-design=apple-glass] .paper-board .paper-setup .paper-create-form > .research-button {width:100%;justify-self:stretch;}
+body[data-design=apple-glass] details[data-work-disclosure] > summary {cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:550;color:var(--muted);}
+body[data-design=apple-glass] details[data-work-disclosure] > summary:hover {color:var(--text);}
+body[data-design=apple-glass] details[data-work-disclosure]:not([open]) > :not(summary) {display:none!important;}
+body[data-design=apple-glass] details.manual-hero:not([open]) {display:block!important;padding:4px 2px 10px!important;margin:0 0 8px!important;}
+body[data-design=apple-glass] details.manual-hero[open] {display:flex!important;flex-wrap:wrap;gap:14px 20px;padding:14px 16px!important;border-radius:16px!important;background:var(--glass-sheen),var(--glass-panel)!important;border:1px solid var(--glass-edge)!important;}
+body[data-design=apple-glass] .manual-tabs {display:inline-flex!important;flex-wrap:nowrap;width:fit-content;max-width:100%;margin:6px 0 16px!important;padding:4px!important;border-radius:14px!important;background:var(--segment-bg)!important;border:1px solid var(--glass-edge)!important;overflow-x:auto;}
+body[data-design=apple-glass] .manual-tabs button {flex:0 0 auto!important;text-align:center!important;padding:0 16px!important;min-height:32px!important;font-size:13px!important;font-weight:500;white-space:nowrap;}
+body[data-design=apple-glass] .manual-principle-card {border-radius:16px!important;background:var(--glass-sheen),var(--glass-panel)!important;border:1px solid var(--glass-edge)!important;border-bottom-color:var(--glass-edge-bottom)!important;box-shadow:var(--glass-shadow)!important;}
+body[data-design=apple-glass] .manual-principle-card.is-active {border:1px solid color-mix(in srgb,var(--brand-primary) 50%,var(--glass-edge))!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--brand-primary) 18%,transparent),var(--glass-shadow)!important;padding-top:22px!important;}
+body[data-design=apple-glass] .copier-focus-hero {display:flex!important;justify-content:space-between!important;align-items:center!important;padding:6px 0 12px!important;margin:0 0 10px!important;gap:12px 16px;flex-wrap:wrap;}
+body[data-design=apple-glass] .copier-tabs {display:inline-flex!important;width:fit-content;max-width:100%;overflow-x:auto;padding:4px!important;margin:0 0 14px!important;border:1px solid var(--glass-edge)!important;}
+body[data-design=apple-glass] .copier-tabs button {flex:0 0 auto!important;padding:0 16px!important;text-align:center!important;}
+body[data-design=apple-glass] .copier-collection-alert {border-left:0!important;border:1px solid color-mix(in srgb,var(--amber,#c79647) 32%,var(--glass-edge))!important;border-radius:14px!important;background:color-mix(in srgb,var(--amber,#c79647) 10%,var(--surface))!important;padding:12px 16px!important;text-wrap:pretty;}
+body[data-design=apple-glass] .copier-collection-alert span {display:inline-block;}
+@media(max-width:700px) {
+  body[data-design=apple-glass] .copier-focus-hero {align-items:flex-start!important;flex-direction:column;}
+  body[data-design=apple-glass] .work-inspector-toggle {background:var(--control-bg)!important;border:1px solid var(--control-border)!important;padding:10px 14px!important;font-weight:600;color:var(--text)!important;}
+  body[data-design=apple-glass] .work-inspector[data-compact-collapsed] .paper-toolbar > div > h2 {display:none;}
+  body[data-design=apple-glass] #paper-desk-workspace .desk-market .desk-toolbar select {max-width:155px!important;font-size:13px!important;padding:4px 26px 4px 10px!important;text-overflow:ellipsis;}
+  body[data-design=apple-glass] #paper-desk-workspace .desk-market-overview .desk-market-stats {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding-top:8px!important;border-top:1px solid var(--line-soft)!important;}
+  body[data-design=apple-glass] #paper-desk-workspace .desk-market-overview .desk-market-stats > div {display:grid!important;gap:2px!important;justify-content:stretch!important;}
+  body[data-design=apple-glass] #paper-desk-workspace .desk-market-overview .desk-market-stats dt {font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  body[data-design=apple-glass] #paper-desk-workspace .desk-market-overview .desk-market-stats dd {font-size:11px!important;}
+  body[data-design=apple-glass] :is(.manual-tabs,.copier-tabs) button {min-height:36px!important;padding:0 12px!important;font-size:12px!important;}
+}
+
 @keyframes glass-sheet-in {from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 @media(max-width:1000px) {
   body[data-design=apple-glass] .topbar .stitch-primary-nav>a {padding-inline:12px;}
@@ -203,7 +284,7 @@ body[data-design=apple-glass] .copier-kpis article {background:var(--glass-sheen
   body[data-design=apple-glass] .workspace>#main {padding-inline:12px;}
   body[data-design=apple-glass] #main>.page-heading {padding-bottom:14px;}
   body[data-design=apple-glass] .workspace .page-heading h1 {font-size:18px;}
-  body[data-design=apple-glass] :is(.research-button,.load-more,.copier-button,.bk-button,.of-button,.ll-button,.rp-btn,.yd-shell button,.manual-tabs button,.okx-live button,.desk-toolbar button,.work-panel-tabs button,.quiet-menu>summary) {min-height:44px!important;}
+  body[data-design=apple-glass] :is(.research-button,.load-more,.copier-button,.bk-button,.of-button,.ll-button,.rp-btn,.yd-shell button,.manual-tabs button,.okx-live button,.desk-toolbar button,.quiet-menu>summary) {min-height:44px!important;}
   body[data-design=apple-glass]:not([data-workspace=monday-fib]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea) {min-height:44px!important;font-size:16px;}
   body[data-design=apple-glass] #main :is(.search-field,.mt-watch-search,.signal-search-wrap) {min-height:44px;height:auto;}
   body[data-design=apple-glass] #market-account-overview .market-account dt {font-size:10px;}
@@ -256,7 +337,6 @@ body[data-design=apple-glass] #yd-preview-ohlc .cv-time{display:none}
  body[data-design=apple-glass] #yolo-detect-workspace :is(.yd-plan-add,.yd-patrol-status button){min-height:44px}
  body[data-design=apple-glass] #yolo-detect-workspace .yd-feed-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
  body[data-design=apple-glass] #yolo-detect-workspace .yd-feed-filters :is(input,select,button){min-height:44px;height:44px;font-size:12px}
- body[data-design=apple-glass] #yolo-detect-workspace .yd-feed-filters>[data-yd-feed-refresh]{top:7px;right:1px;min-width:44px}
  body[data-design=apple-glass] #yd-preview-dialog header{padding:4px 12px}
  body[data-design=apple-glass] #yd-preview-dialog .yd-preview-grip{flex-basis:26px}
  body[data-design=apple-glass] #yd-preview-dialog #yd-preview-confirmation{padding:3px 12px;font-size:10px}
@@ -273,3 +353,34 @@ body[data-design=apple-glass] #yd-preview-ohlc .cv-time{display:none}
 body[data-design=apple-glass] .action-status{background:var(--glass-sheen),var(--glass-sheet);border-color:var(--glass-edge);border-bottom-color:var(--glass-edge-bottom);box-shadow:var(--elevated-shadow);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);}
 body[data-design=apple-glass] .action-status.error{border-color:var(--toast-error-border,var(--trade-short));}
 body[data-design=apple-glass] .action-status.pending{border-color:var(--toast-pending-border,var(--brand-border));}
+
+
+/* Stage P4: Apple Glass polish for #module-load-state, #yolo-detect, #research, #system, #notifications, #trading-books */
+body[data-design=apple-glass] #module-load-state:not([hidden]) {display:inline-flex!important;align-items:center;gap:10px;min-width:140px;margin:8px 0 14px;padding:10px 18px 13px;overflow:hidden;border-radius:14px;background:var(--glass-sheen),var(--glass-panel);border:1px solid var(--glass-edge);border-bottom-color:var(--glass-edge-bottom);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);font-size:12px;font-weight:500;color:var(--text-secondary);}
+body[data-design=apple-glass] :is(.work-panel-tabs,.mt-watch-tabs) > button::after {display:none!important;}
+body[data-design=apple-glass] #trading-books-workspace .bk-tools .bk-button {display:inline-flex!important;align-items:center!important;justify-content:center!important;height:36px!important;min-height:36px!important;box-sizing:border-box!important;margin:0!important;}
+body[data-design=apple-glass] :is(.work-panel-tabs,.linear-section-tabs) {display:inline-flex!important;width:fit-content;max-width:100%;background:var(--segment-bg)!important;border:1px solid var(--glass-edge)!important;border-radius:14px!important;padding:3px!important;gap:3px!important;margin:0 0 14px!important;overflow-x:auto;}
+body[data-design=apple-glass] :is(.work-panel-tabs,.linear-section-tabs) > button {flex:0 0 auto!important;border:0!important;border-bottom:0!important;border-radius:11px!important;min-height:32px!important;padding:6px 14px!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;}
+body[data-design=apple-glass] :is(.work-panel-tabs,.linear-section-tabs) > button:is(.active,.selected,[aria-selected=true],[aria-pressed=true]) {background:var(--segment-active-bg)!important;color:var(--brand-primary)!important;box-shadow:0 2px 6px #3040500a!important;border:0!important;}
+body[data-design=apple-glass] #yolo-detect-workspace .yd-view-tabs {display:inline-flex!important;width:fit-content;max-width:100%;background:var(--segment-bg)!important;border:1px solid var(--glass-edge)!important;border-radius:14px!important;padding:3px!important;gap:3px!important;margin:0!important;}
+body[data-design=apple-glass] #yolo-detect-workspace .yd-view-tabs .nav-link {border:0!important;border-bottom:0!important;border-radius:11px!important;min-height:32px!important;padding:6px 14px!important;background:transparent!important;color:var(--muted)!important;}
+body[data-design=apple-glass] #yolo-detect-workspace .yd-view-tabs .nav-link[aria-selected=true] {background:var(--segment-active-bg)!important;color:var(--brand-primary)!important;box-shadow:0 2px 6px #3040500a!important;}
+body[data-design=apple-glass] :is(.yd-finding,.yd-plan-card,.yd-patrol-status,.bk-card,.research-metrics>button) {border-radius:16px!important;}
+body[data-design=apple-glass] .notification-notice {border-radius:14px!important;background:color-mix(in srgb,var(--amber,#c79647) 10%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--amber,#c79647) 30%,var(--glass-edge))!important;padding:12px 16px!important;}
+body[data-design=apple-glass] .notification-notice.error {background:color-mix(in srgb,var(--red) 11%,var(--surface))!important;border-color:color-mix(in srgb,var(--red) 30%,transparent)!important;}
+body[data-design=apple-glass] :is(.notification-channel-counts dd,.bk-numbers b) {font-family:var(--font-ui)!important;font-variant-numeric:tabular-nums;}
+body[data-design=apple-glass] #trading-books-workspace .bk-toolbar {background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;margin:0 0 14px!important;gap:10px 14px!important;flex-wrap:wrap!important;}
+body[data-design=apple-glass] #trading-books-workspace .bk-toolbar .segmented {border:1px solid var(--glass-edge)!important;}
+body[data-design=apple-glass] #trading-books-workspace .bk-card {background:var(--glass-sheen),var(--glass-panel)!important;border:1px solid var(--glass-edge)!important;border-bottom-color:var(--glass-edge-bottom)!important;box-shadow:var(--glass-shadow)!important;}
+body[data-design=apple-glass] #trading-books-workspace .bk-study-map {border-radius:14px!important;background:var(--control-bg)!important;border:1px solid var(--glass-edge)!important;padding:12px 14px!important;}
+@media(max-width:700px) {
+  body[data-design=apple-glass] #yolo-detect-workspace .yd-feed-filters {position:relative!important;}
+  body[data-design=apple-glass] #yolo-detect-workspace .yd-feed-filters > #yd-feed-search {padding-right:46px!important;background-position:right 42px center!important;}
+  body[data-design=apple-glass] #yolo-detect-workspace .yd-feed-filters > [data-yd-feed-refresh] {position:absolute!important;right:5px!important;top:11px!important;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;border:0!important;border-radius:9px!important;background:var(--control-bg)!important;}
+  body[data-design=apple-glass] #trading-books-workspace .bk-grid {grid-template-columns:minmax(0,1fr)!important;gap:12px!important;}
+  body[data-design=apple-glass] #trading-books-workspace .bk-tools {width:100%;justify-content:flex-start;}
+  body[data-design=apple-glass] #research-view .research-flow {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:12px!important;}
+  body[data-design=apple-glass] #research-view .research-flow > button {border-radius:12px!important;background:var(--control-bg)!important;border:1px solid var(--glass-edge)!important;padding:12px!important;}
+  body[data-design=apple-glass] :is(.work-panel-tabs,.linear-section-tabs) > button {min-height:36px!important;padding:6px 12px!important;font-size:12px!important;}
+  body[data-design=apple-glass] #yolo-detect-workspace .yd-view-tabs .nav-link {min-height:36px!important;padding:6px 12px!important;font-size:12px!important;}
+}

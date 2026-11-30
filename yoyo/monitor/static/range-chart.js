@@ -158,7 +158,7 @@
           const color=l.color||'#528cc1';ctx.strokeStyle=color;ctx.lineWidth=l.lineWidth||1;ctx.setLineDash(l.lineStyle===2?[4,4]:l.lineStyle===1?[1,3]:[]);
           ctx.beginPath();ctx.moveTo(a,y);ctx.lineTo(b,y);ctx.stroke();
           if(l.startMarkerVisible!==false&&start>=0&&start<b){ctx.beginPath();ctx.arc(start,y,2.5,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
-          if((l.inlinePriceVisible||l.inlineNameVisible)&&y>=18&&y<=mediaSize.height-12){
+          if(this.owner.inlineLevelLabels!==false&&(l.inlinePriceVisible||l.inlineNameVisible)&&y>=18&&y<=mediaSize.height-12){
             const number=window.SpikeChartTools?.axisPrice(l.price)??price(l.price),text=l.inlinePriceVisible?(l.inlineNameVisible?`${l.label} (${number})`:number):l.label;
             ctx.font='11px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';ctx.textAlign='right';ctx.textBaseline='bottom';
             const width=ctx.measureText(text).width+12;
@@ -194,6 +194,12 @@
   }
   if(typeof module!=='undefined')Object.assign(module.exports,{logicalAt,WeekLevels});
   // Stable interactive instance: polling updates series without replacing the canvas.
+  function panelEl(owner,sel){
+    if(owner._domPanel!==owner.panel){owner._domPanel=owner.panel;owner._dom=new Map();}
+    let el=owner._dom.get(sel);
+    if(!el){el=owner.panel?.querySelector?.(sel)||null;if(el)owner._dom.set(sel,el);}
+    return el;
+  }
   class Interactive {
     constructor(host){this.host=host;this.rows=[];this.dead=false;this.lines=[];this.key='';this.sync=window.SpikeChartTools.syncer();this.views=new window.SpikeChartTools.Views();}
     async update(data,view,error=''){
@@ -239,22 +245,24 @@
       return this.activeLevels?.filter(l=>!w||!r||r.to>=logicalAt(this.rows,l.start_ms??w.start_ms)&&r.from<logicalAt(this.rows,l.end_ms??w.end_ms)).map(l=>l.price)||[];
     }
     applyTheme(){
+      this.bandHiddenByCss=undefined;
       const style=getComputedStyle(this.panel),dark=document.documentElement.dataset.theme==='dark';
       const value=(key,fallback)=>style.getPropertyValue(key).trim()||fallback;
       this.chart.applyOptions({layout:{background:{type:'solid',color:value('--surface',dark?'#0b0e14':'#fff')},textColor:value('--muted',dark?'#c7c4d7':'#64748b'),fontSize:this.pending.view.wallpaper?10:11},
         ...(this.pending.view.wallpaper?{rightPriceScale:{borderVisible:false,ticksVisible:false,minimumWidth:0},timeScale:{borderVisible:false,ticksVisible:false,minimumHeight:0}}:{}),
-        grid:{vertLines:{color:value('--line-soft',dark?'#20232b':'#eef1f5')},horzLines:{color:value('--line-soft',dark?'#20232b':'#eef1f5')}}});
+        grid:{vertLines:{visible:false},horzLines:{visible:false}}});
     }
     readout(){
+      const setNodeText=(node,value)=>{if(!node)return;const c=node.firstChild;if(c&&c.nodeType===3&&!c.nextSibling){if(c.nodeValue!==value)c.nodeValue=value;}else if(node.textContent!==value)node.textContent=value;};
       const row=this.rowByTime?.get(this.hover)||this.rows.at(-1),T=window.SpikeChartTools;
-      this.panel.querySelector('.cv-readout').hidden=!!this.compactReplay&&!this.hover;
+      const readoutEl=panelEl(this,'.cv-readout');if(readoutEl)readoutEl.hidden=!!this.compactReplay&&!this.hover;
       const fields=row?[row.time,row.open,row.high,row.low,row.close,row.time!==this.hover]:[];
       if(!this.readoutFields||fields.length!==this.readoutFields.length||fields.some((v,i)=>!Object.is(v,this.readoutFields[i]))){
-        const host=this.panel.querySelector('.cv-readout');
+        const host=readoutEl;
         // Retain the five readout spans during panning; only text values change.
         if(row&&this.readoutNodes?.length===5){
           const values=[`${fields[5]?'最新 K 线':'光标'} · ${T.clock(row.time)} 北京开盘`,...fields.slice(1,5).map(T.axisPrice)];
-          values.forEach((value,i)=>{if(this.readoutNodes[i].textContent!==value)this.readoutNodes[i].textContent=value;});
+          values.forEach((value,i)=>setNodeText(this.readoutNodes[i],value));
         }else{
           host.innerHTML=row?T.readout(row,row.time,fields[5]):'';
           this.readoutNodes=host.querySelectorAll?.('.cv-time, b');
@@ -264,11 +272,12 @@
       if(this.maSeries?.length){
         const style=window.SpikeChartStyle,values=style.lines.map(line=>row?.[line.key]);
         if(!this.legendValues||values.some((v,i)=>!Object.is(v,this.legendValues[i]))){
-          const host=this.panel.querySelector('.cv-ma-legend');
+          const host=panelEl(this,'.cv-ma-legend');
           if(this.legendNodes?.length===style.lines.length){
             style.lines.forEach((line,i)=>{const node=this.legendNodes[i],value=values[i],text=style.legendPrice(value);
-              node.title=`${line.label} · ${fin(value)?value:'历史不足'}`;
-              const number=node.querySelector('b');if(number.textContent!==text)number.textContent=text;
+              const nextTitle=`${line.label} · ${fin(value)?value:'历史不足'}`;
+              if(node.title!==nextTitle)node.title=nextTitle;
+              const number=node.querySelector('b');setNodeText(number,text);
             });
           }else{host.innerHTML=style.legend(row);this.legendNodes=host.querySelectorAll?.('.chart-ma-value');}
           this.legendValues=values;
@@ -404,38 +413,53 @@
       const options={priceFormat:this.updatePriceFormat(T,rowChanges.full,rowChanges.rowsFrom),lastValueVisible:!this.compactReplay,priceLineVisible:!this.compactReplay,...(view.candleColors?{upColor:view.candleColors.up,wickUpColor:view.candleColors.up,downColor:view.candleColors.down,wickDownColor:view.candleColors.down}:{})},optionKey=JSON.stringify(options);
       if(optionKey!==this.optionKey){this.series.applyOptions(options);this.optionKey=optionKey;}
       const colors={range:'#3984b3',fib:'#9774c1',profile:'#cc8d35',npoc:'#b9689e',prior:'#8a969e'};
-      const levels=(data?.levels||[]).filter(l=>view[l.kind]&&fin(l.price));this.activeLevels=levels;
+      const nextInline=view.inlineLevelLabels!==false,levelFilterSig=`${!!view.range}|${!!view.fib}|${!!view.profile}|${!!view.npoc}|${!!view.prior}`;
+      const sameLevelInputs=data?.levels===this.lastRawLevels&&this.lastLevelFilter===levelFilterSig&&this.levelWindow===data?.level_window&&this.inlineLevelLabels===nextInline;
       this.referenceScale=view.scaleReferenceLevels!==false;
       const wallpaperKey=view.wallpaper?(view.compactReplay?'replay':'live'):'';
-      if(wallpaperKey&&this.wallpaperOptions!==wallpaperKey){this.wallpaperOptions=wallpaperKey;this.chart.applyOptions({rightPriceScale:{scaleMargins:{top:view.compactReplay ? .12 : .25,bottom:view.compactReplay ? .2 : .18}},grid:{vertLines:{visible:false},horzLines:{visible:false}}});}
+      if(wallpaperKey&&this.wallpaperOptions!==wallpaperKey){this.wallpaperOptions=wallpaperKey;this.chart.applyOptions({rightPriceScale:{scaleMargins:{top:view.compactReplay ? .09 : .08,bottom:view.compactReplay ? .12 : .10}}});}
+      this.inlineLevelLabels=nextInline;
       this.levelWindow=data?.level_window;
       if(this.levelWindow&&!this.weekLevels){this.weekLevels=new WeekLevels(this);this.series.attachPrimitive(this.weekLevels);}
-      this.weekLevels?.requestUpdate?.();
-      const levelKey=JSON.stringify([levels,this.levelWindow]);
-      if(levelKey!==this.levelKey){
-      for(const line of this.lines)this.series.removePriceLine(line);this.lines=[];
-      if(!this.levelWindow)for(const level of levels)this.lines.push(this.series.createPriceLine({price:level.price,color:level.color||colors[level.kind],lineWidth:level.lineWidth||1,lineStyle:level.lineStyle??(level.kind==='range'?0:2),lineVisible:true,axisLabelVisible:level.axisLabelVisible!==false,title:level.label}));
-      this.panel.querySelector('.cv-levels').innerHTML=levels.map(l=>`<span style="color:${l.color||colors[l.kind]}">${esc(l.label)} <b>${T.axisPrice(l.price)}</b></span>`).join('');
-      this.levelKey=levelKey;}
-      this.panel.querySelector('[data-range-heading]').textContent=`${(data?.symbol||'').replace('-USDT-SWAP','')} · ${data?.display_live?'实时':'已收盘'} ${data?.bar||'15m'}`;
-      const status=this.panel.querySelector('.cv-range-status'),warning=error||data?.error||this.rows.length&&data?.stale&&'行情已过期 · 仅供查看历史位置';
-      status.classList.toggle('is-warning',!!warning);status.textContent=warning||(!this.rows.length?'正在加载 K 线与关键价位…':`收盘边界：北京 ${clock(data.last_close_ms,true)} · ${data.monday?.complete?'周一区间已冻结':data.monday?.developing?'周一区间形成中':'周一数据不足，暂不画区间'}`);
+      if(!sameLevelInputs){
+        const levels=(data?.levels||[]).filter(l=>view[l.kind]&&fin(l.price));this.activeLevels=levels;
+        this.lastRawLevels=data?.levels;this.lastLevelFilter=levelFilterSig;
+        this.weekLevels?.requestUpdate?.();
+        const levelKey=JSON.stringify([levels,this.levelWindow,this.inlineLevelLabels]);
+        if(levelKey!==this.levelKey){
+          for(const line of this.lines)this.series.removePriceLine(line);this.lines=[];
+          if(!this.levelWindow)for(const level of levels)this.lines.push(this.series.createPriceLine({price:level.price,color:level.color||colors[level.kind],lineWidth:level.lineWidth||1,lineStyle:level.lineStyle??(level.kind==='range'?0:2),lineVisible:true,axisLabelVisible:level.axisLabelVisible!==false,title:this.inlineLevelLabels?level.label:''}));
+          const levelsEl=panelEl(this,'.cv-levels');if(levelsEl)levelsEl.innerHTML=levels.map(l=>`<span style="color:${l.color||colors[l.kind]}">${esc(l.label)} <b>${T.axisPrice(l.price)}</b></span>`).join('');
+          this.levelKey=levelKey;
+        }
+      }else if(rowChanges.full||rowChanges.rowsFrom<this.rows.length)this.weekLevels?.requestUpdate?.();
+      const headingText=`${(data?.symbol||'').replace('-USDT-SWAP','')} · ${data?.display_live?'实时':'已收盘'} ${data?.bar||'15m'}`;
+      if(this.lastHeadingText!==headingText){const hEl=panelEl(this,'[data-range-heading]');if(hEl)hEl.textContent=headingText;this.lastHeadingText=headingText;}
+      const status=panelEl(this,'.cv-range-status'),warning=error||data?.error||this.rows.length&&data?.stale&&'行情已过期 · 仅供查看历史位置';
+      const statusText=warning||(!this.rows.length?'正在加载 K 线与关键价位…':`收盘边界：北京 ${clock(data.last_close_ms,true)} · ${data.monday?.complete?'周一区间已冻结':data.monday?.developing?'周一区间形成中':'周一数据不足，暂不画区间'}`);
+      if(status){
+        if(this.lastStatusWarning!==!!warning){status.classList.toggle('is-warning',!!warning);this.lastStatusWarning=!!warning;}
+        if(this.lastStatusText!==statusText){status.textContent=statusText;this.lastStatusText=statusText;}
+      }
       const retained=T.restore(saved,newTimes)||this.views.get(key,newTimes);
       if((timeChanged||key!==this.key)&&retained)this.chart.timeScale().setVisibleLogicalRange(retained);else if(!retained&&(key!==this.key||timeChanged||!this.key)){
         if(view.initialBars&&this.rows.length){const span=Math.min(this.rows.length+10,this.canvas.clientWidth<=700?70:view.initialBars),to=this.rows.length-1+10;this.chart.timeScale().setVisibleLogicalRange({from:to-span,to});}
         else if(!view.fitAll&&this.canvas.clientWidth<=700&&this.rows.length>70)this.chart.timeScale().setVisibleLogicalRange({from:this.rows.length-70,to:this.rows.length+3});
         else this.chart.timeScale().fitContent();
       }
+      const keyChanged=key!==this.key;
       this.key=key;this.readout();this.controls.update();
       view.decorate?.(this,data);
-      if(view.showLevels)this.panel.querySelector('.cv-level-details').open=true;
+      if(view.showLevels)panelEl(this,'.cv-level-details').open=true;
       this.mondayWindow=view.mondayBand?data?.monday:null;
-      if(timeChanged||this.mondayBandKey!==JSON.stringify([this.mondayWindow?.start_ms,this.mondayWindow?.end_ms])){
+      const nextBandKey=JSON.stringify([this.mondayWindow?.start_ms,this.mondayWindow?.end_ms]);
+      const bandChanged=timeChanged||this.mondayBandKey!==nextBandKey;
+      if(bandChanged){
         this.bandIndices=this.mondayWindow?this.rows.map((r,i)=>r.time*1000>=this.mondayWindow.start_ms&&r.time*1000<this.mondayWindow.end_ms?i:-1).filter(i=>i>=0):[];
-        this.mondayBandKey=JSON.stringify([this.mondayWindow?.start_ms,this.mondayWindow?.end_ms]);
+        this.mondayBandKey=nextBandKey;
       }
       this.paintMondayBand();
-      this.visibleRange=view.onVisibleRange;this.bandPaint?.();
+      this.visibleRange=view.onVisibleRange;if(keyChanged||timeChanged||bandChanged)this.bandPaint?.();
     }
     syncCandleData(T,colors,custom,full,from){
       if(full||!this.candleData||!this.volumeData||this.candleData.length>this.rows.length||this.volumeData.length>this.rows.length){
@@ -458,7 +482,7 @@
       if(volumeFrom<this.rows.length)this.sync(this.volume,this.volumeData,volumeFrom);
     }
     syncAverages(visible,dirtyFrom=this.rows.length,full=false){
-      const legend=this.panel.querySelector('.cv-ma-legend');if(legend)legend.hidden=!visible;
+      const legend=panelEl(this,'.cv-ma-legend');if(legend)legend.hidden=!visible;
       if(!visible){for(const line of this.maSeries||[])this.chart.removeSeries(line);this.maSeries=[];this.maData=[];return;}
       const style=window.SpikeChartStyle;
       let created=false;if(!this.maSeries?.length){this.maSeries=style.lines.map(m=>this.chart.addLineSeries({color:m.color,lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}));this.maData=style.lines.map(()=>[]);created=true;}
@@ -479,15 +503,24 @@
       });
     }
     paintMondayBand(){
-      if(!this.band)return;const scale=this.chart?.timeScale();
+      if(!this.band)return;
+      if(this.bandHiddenByCss===undefined&&this.band.nodeType===1&&typeof getComputedStyle==='function'){
+        try{this.bandHiddenByCss=getComputedStyle(this.band).display==='none';}catch{this.bandHiddenByCss=false;}
+      }
+      if(this.bandHiddenByCss){if(!this.band.hidden)this.band.hidden=true;return;}
+      const scale=this.chart?.timeScale();
       const indices=this.bandIndices||[];
-      if(!indices.length||!scale){this.band.hidden=true;return;}
+      if(!indices.length||!scale){if(!this.band.hidden)this.band.hidden=true;return;}
       const first=scale.timeToCoordinate(this.rows[indices[0]].time),last=scale.timeToCoordinate(this.rows[indices.at(-1)].time),width=scale.width();
-      if(first==null||last==null){this.band.hidden=true;return;}
+      if(first==null||last==null){if(!this.band.hidden)this.band.hidden=true;return;}
       const half=indices.length>1?Math.abs(last-first)/(indices.length-1)/2:width/Math.max(1,this.rows.length)/2;
       const a=first-half,b=last+half;
-      if(a==null||b==null||b<=0||a>=width){this.band.hidden=true;return;}
-      this.band.hidden=false;this.band.style.left=Math.max(0,a)+'px';this.band.style.width=Math.max(0,Math.min(width,b)-Math.max(0,a))+'px';this.band.textContent='纽约周一定界';
+      if(a==null||b==null||b<=0||a>=width){if(!this.band.hidden)this.band.hidden=true;return;}
+      const leftPx=Math.max(0,a)+'px',widthPx=Math.max(0,Math.min(width,b)-Math.max(0,a))+'px';
+      if(this.band.hidden)this.band.hidden=false;
+      if(this.band.style.left!==leftPx)this.band.style.left=leftPx;
+      if(this.band.style.width!==widthPx)this.band.style.width=widthPx;
+      if(this.band.textContent!=='纽约周一定界')this.band.textContent='纽约周一定界';
     }
     destroy(){this.dead=true;this.drawingLayer?.destroy();this.freePan?.destroy();this.bandPaint?.cancel();this.bandResize?.disconnect();this.controls?.destroy();this.crosshair?.cancel();this.resize?.disconnect();this.theme?.disconnect();this.chart?.remove();this.chart=null;this.host.replaceChildren();}
   }

@@ -74,6 +74,7 @@
     }
   }
   enhance(document);
-  new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1&&(node.matches?.('[data-work-tabs],.work-inspector,[data-work-disclosure]')||node.querySelector?.('[data-work-tabs],.work-inspector,[data-work-disclosure]')))enhance(node);}).observe(document.getElementById('main'),{childList:true,subtree:true});
+  const skipPanels='#monday-reclaim-paper,#cloud-signal-root,.cv-canvas';
+  new MutationObserver(records=>{for(const record of records){if(record.target?.closest?.(skipPanels))continue;for(const node of record.addedNodes)if(node.nodeType===1&&(node.matches?.('[data-work-tabs],.work-inspector,[data-work-disclosure]')||node.querySelector?.('[data-work-tabs],.work-inspector,[data-work-disclosure]')))enhance(node);}}).observe(document.getElementById('main'),{childList:true,subtree:true});
   window.SpikePanels={mount};
 })();

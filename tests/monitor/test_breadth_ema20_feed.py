@@ -241,3 +241,39 @@ def test_event_exposes_funding_both_edges_without_duplicate_time_fields(tmp_path
                                     "due": False, "available": True}]
     assert event["source_coverage_complete"] is True
     assert event["trailing28_any_touch_unique_n"] == 0
+
+
+def test_get_json_reuses_pooled_session_and_handles_http_errors(monkeypatch):
+    class FakeResponse:
+        def __init__(self, status_code, payload=None, text="", reason="OK"):
+            self.status_code = status_code
+            self._payload = payload
+            self.text = text
+            self.reason = reason
+
+        def json(self):
+            return self._payload
+
+    calls = []
+
+    class FakeSession:
+        def get(self, url, timeout=None):
+            calls.append((url, timeout))
+            if len(calls) == 1:
+                return FakeResponse(429, text="slow down", reason="Too Many Requests")
+            return FakeResponse(200, payload=[{"ok": True}])
+
+    real_session = feed_module._http_session()
+    assert real_session.adapters["https://"]._pool_maxsize == feed_module.MAX_WORKERS
+    monkeypatch.setattr(feed_module, "_http_session", lambda: FakeSession())
+    monkeypatch.setattr(feed_module.time, "sleep", lambda _s: None)
+    assert feed_module._get_json("https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT") == [{"ok": True}]
+    assert len(calls) == 2
+
+    class BadSession:
+        def get(self, url, timeout=None):
+            return FakeResponse(400, text="bad symbol", reason="Bad Request")
+
+    monkeypatch.setattr(feed_module, "_http_session", lambda: BadSession())
+    with pytest.raises(RuntimeError, match="Binance HTTP 400"):
+        feed_module._get_json("https://fapi.binance.com/fapi/v1/klines?symbol=BAD")

@@ -108,3 +108,24 @@ test('the live tail reuses its history, and a page prepended after its base surv
  const merged=h.merge({...live,candles:[...live.candles.slice(0,-1),{...tip,close:12}]},live);
  assert.equal(merged.candles[0].time,prior.time);assert.equal(merged.candles.at(-1).close,12);h.pause();
 });
+
+test('observe caches visible day buckets and skips redundant weekly checks during same-day pan frames',async()=>{
+ let weekRequests=0;
+ const h=H.create({symbol:'BTC-USDT-SWAP',period:'5m',request:async url=>{
+  if(url.includes('weekly-levels'))weekRequests++;
+  return reply({symbol:'BTC-USDT-SWAP',timezone:'America/New_York',weeks:[]});
+ }});
+ const snap=snapshot();
+ h.merge(snap);
+ const rows=snap.candles.map(c=>({time:Math.floor(c.time/1000)}));
+ let range={from:100,to:200};
+ const inst={key:'BTC-USDT-SWAP|5m|live',rows,chart:{timeScale:()=>({getVisibleLogicalRange:()=>range})}};
+ h.observe(inst);
+ assert.equal(weekRequests,1,'first observe checks missing weekly range once');
+ for(let i=0;i<30;i++){
+  range={from:100+(i%5),to:200+(i%5)};
+  h.observe(inst);
+ }
+ assert.equal(weekRequests,1,'panning within the same UTC day bucket short-circuits observe');
+ h.pause();
+});

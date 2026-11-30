@@ -259,10 +259,19 @@ class BreadthPaper:
                     "pending" if self.bark_key else "no_channel", now))
 
     def deliver(self):
+        from .alert_rules import is_rule_allowed, record_alert_trigger
         with self.db() as db:
             pending = [dict(r) for r in db.execute("SELECT * FROM notices WHERE telegram='pending' OR bark='pending' ORDER BY id")]
         for n in pending:
+            allowed, _ = is_rule_allowed(self.runtime, "paper_live_breadth", event_ms=n.get("created_ms"))
+            if not allowed:
+                if n["telegram"] == "pending":
+                    self._mark(n["id"], "telegram", "skipped")
+                if n["bark"] == "pending":
+                    self._mark(n["id"], "bark", "skipped")
+                continue
             errors = []
+            delivered = False
             if n["telegram"] == "pending":
                 self._mark(n["id"], "telegram", "attempting")
                 try:
@@ -271,6 +280,7 @@ class BreadthPaper:
                                     timeout=(6, 15), allow_redirects=False)
                     ok = r.status_code == 200 and isinstance(r.json(), dict) and r.json().get("ok") is True
                     self._mark(n["id"], "telegram", "sent" if ok else ("unknown" if r.status_code >= 500 else "failed"))
+                    delivered = delivered or ok
                 except Exception as err:
                     self._mark(n["id"], "telegram", "unknown"); errors.append(f"telegram {type(err).__name__}")
             if n["bark"] == "pending":
@@ -278,14 +288,30 @@ class BreadthPaper:
                 lines = n["text"].split("\n")
                 try:
                     r = self.sender("https://api.day.app/push", json={"title": lines[0], "body": "\n".join(lines[1:]),
-                                    "group": TRACK_KEY, "device_key": self.bark_key}, timeout=(6, 15), allow_redirects=False)
+                                    "level": "critical", "volume": 10, "sound": "healthnotification", "call": "1",
+                                    "isArchive": "1", "device_key": self.bark_key}, timeout=(6, 15), allow_redirects=False)
                     ok = r.status_code == 200 and isinstance(r.json(), dict) and r.json().get("code") == 200
                     self._mark(n["id"], "bark", "sent" if ok else ("unknown" if r.status_code >= 500 else "failed"))
+                    delivered = delivered or ok
                 except Exception as err:
                     self._mark(n["id"], "bark", "unknown"); errors.append(f"bark {type(err).__name__}")
             if errors:
                 with self.db() as db:
                     db.execute("UPDATE notices SET error=? WHERE id=?", ("; ".join(errors), n["id"]))
+            if delivered:
+                first_line = (n["text"] or "").splitlines()[0]
+                record_alert_trigger(
+                    self.runtime,
+                    dedup_key=f"breadth:{n['id']}",
+                    category="paper",
+                    rule_id="paper_live_breadth",
+                    rule_title="全市场宽度模拟盘 (live-breadth)",
+                    symbol="SOL-USDT-SWAP",
+                    timeframe="5m",
+                    direction="long",
+                    summary=first_line,
+                    event_ms=int(n.get("created_ms") or self.clock()),
+                )
 
     def _mark(self, notice_id, channel, status):
         with self.db() as db:
@@ -361,10 +387,18 @@ class BreadthPaper:
                        unrealized_bp=(mark/p["entry"]-1)*1e4 if isinstance(mark, (int, float)) and mark > 0 else None)
         return row
 
+    def _json_list(self, value):
+        if isinstance(value, str):
+            return json.loads(value) if value else []
+        return list(value) if value else []
+
     def paper_signal(self, s):
+        keys = s.keys()
+        symbols = self._json_list(s["symbols"]) if "symbols" in keys else []
+        new_symbols = self._json_list(s["new_symbols"]) if "new_symbols" in keys else []
         return dict(id=ID_OFFSET+s["id"], symbol=FUNDED, side=1, candle_ms=s["bar_ms"], observed_ms=s["evaluated_ms"] or s["created_ms"],
-                    decision_ms=s["decision_ms"], n=s["n"], new_n=s["new_n"], status=s["status"], breadth=True,
-                    score=None, error=s["error"])
+                    decision_ms=s["decision_ms"], n=s["n"], new_n=s["new_n"], symbols=symbols, new_symbols=new_symbols,
+                    status=s["status"], breadth=True, score=None, error=s["error"])
 
     def paper_track(self, quotes=None, detail=True, today=False, day_start_ms=None):
         now = self.clock()

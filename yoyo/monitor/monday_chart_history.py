@@ -44,7 +44,7 @@ class ChartHistory:
         self.pages = OrderedDict()
         self.page_inflight = {}
 
-    def trade_window(self, symbol, period, entry_ms, exit_ms):
+    def trade_window(self, symbol, period, entry_ms, exit_ms, *, require_weekly=True, allow_gaps=False):
         """Read a bounded public OHLC window around a saved paper fill.
 
         Match the backtest chart's 240 pre-entry / 80 post-exit bars, using
@@ -53,13 +53,16 @@ class ChartHistory:
         """
         client = self.candles.client
         now, step, bar = client.clock(), step_ms(period), native_bar(period)
-        if not 0 < entry_ms <= exit_ms <= now:
+        if not 0 < entry_ms <= exit_ms <= now + 5_000:
             raise ValueError('交易时间无效')
+        exit_ms = min(exit_ms, now)
         if (exit_ms - entry_ms) // step > 5000:
             raise ValueError('交易跨度过长，请切换更大周期')
         start = max(0, open_time(entry_ms, period) - 240 * step)
-        end = min(open_time(exit_ms, period) + 81 * step, open_time(now, period))
-        key = (symbol, period, entry_ms, exit_ms, end)
+        now_open = open_time(now, period)
+        exit_open = open_time(exit_ms, period)
+        end = now_open if (now_open - exit_open) // step <= 600 else min(exit_open + 81 * step, now_open)
+        key = (symbol, period, entry_ms, exit_ms, end, bool(require_weekly), bool(allow_gaps))
         with self.lock:
             if key in self.windows:
                 self.windows.move_to_end(key)
@@ -81,19 +84,51 @@ class ChartHistory:
                 cursor = min(page)
                 if cursor <= start:
                     break
-            candles = [b for b in display_candles(rows, period) if start <= b['time'] < end]
+            include_forming = False
+            if end == now_open:
+                live_client = getattr(self.candles, 'live_client', None)
+                active_client = live_client or client
+                if live_client is not None or max(rows, default=0) + STEPS[bar] < end:
+                    try:
+                        live_raw = active_client.get('/api/v5/market/candles',
+                                                     dict(instId=symbol, bar=bar, limit='300'))
+                        for t, r in validate(live_raw, bar, now).items():
+                            if r[8] == '1' and start <= t and t + STEPS[bar] <= end:
+                                rows[t] = r
+                            elif live_client is not None and r[8] == '0' and now_open <= t <= now:
+                                rows[t] = r
+                                include_forming = True
+                    except Exception:
+                        pass
+            upper_bound = end + step if include_forming else end
+            candles = [b for b in display_candles(rows, period, now=now, forming=include_forming)
+                       if start <= b['time'] < upper_bound]
             times = {b['time'] for b in candles}
-            if open_time(entry_ms, period) not in times or open_time(exit_ms, period) not in times:
+            if not allow_gaps:
+                if open_time(entry_ms, period) not in times or open_time(exit_ms, period) not in times:
+                    raise RuntimeError('开平仓时段的已收盘 K 线暂不可用，请稍后重试或切换周期')
+                if any(b['time'] - a['time'] != step for a, b in zip(candles, candles[1:])):
+                    raise RuntimeError('历史 K 线存在缺口，请重新加载')
+            elif not candles:
                 raise RuntimeError('开平仓时段的已收盘 K 线暂不可用，请稍后重试或切换周期')
-            if any(b['time'] - a['time'] != step for a, b in zip(candles, candles[1:])):
-                raise RuntimeError('历史 K 线存在缺口，请重新加载')
-            anchors = self.levels.read_display(symbol, entry_ms)
-            if anchors.get('state') != 'ready':
-                raise RuntimeError('开仓时的周一区间暂不可用，请重新加载')
+            weekly_ranges = []
+            try:
+                anchors = self.levels.read_display(symbol, entry_ms)
+                if anchors.get('state') == 'ready':
+                    weekly_ranges = [anchors]
+                elif require_weekly:
+                    raise RuntimeError('开仓时的周一区间暂不可用，请重新加载')
+            except RuntimeError:
+                if require_weekly:
+                    raise
+            except Exception:
+                if require_weekly:
+                    raise RuntimeError('开仓时的周一区间暂不可用，请重新加载') from None
+            last_close = candles[-1]['time'] + step if candles else end
             value = dict(schema=1, symbol=symbol, source='OKX', bar=period, native_bar=bar,
                          timezone='America/New_York', entry_ms=entry_ms, exit_ms=exit_ms,
-                         candles=candles, weekly_ranges=[anchors], paperHistory=True,
-                         now_ms=end, last_close_ms=end)
+                         candles=candles, weekly_ranges=weekly_ranges, paperHistory=True,
+                         now_ms=max(end, last_close), last_close_ms=max(end, last_close))
             with self.lock:
                 self.windows[key] = value
                 self.windows.move_to_end(key)

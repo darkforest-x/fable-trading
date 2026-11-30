@@ -259,12 +259,46 @@ def _event_id(kind, row):
     return f"{row['month']}|{row['symbol']}|{row['side']}"
 
 
-def install(app, *, monday_book, month_book, history, owner=None):
+def install(app, *, monday_book, month_book, history, owner=None, paper=None):
     """Install the shared touch outcome API for Monday and month-first-week."""
     reader = TouchReclaimReader(history)
     app.state.touch_reclaim_reader = reader
     if owner is not None:
         owner.touch_reclaim_reader = reader
+
+    @app.get("/api/touch-event")
+    def touch_event(source: Literal["week", "month"], event_id: str = Query(..., max_length=96)):
+        parts = event_id.split("|")
+        if len(parts) != 3 or not SYMBOL_RE.fullmatch(parts[1]) or parts[2] not in {"upper", "lower"}:
+            raise HTTPException(422, "触价标识无效")
+        period, symbol, side = parts
+        if source == "week":
+            try:
+                start = date.fromisoformat(period)
+            except ValueError:
+                raise HTTPException(422, "周一触价日期无效") from None
+            if start.isoformat() != period or start.weekday() != 0:
+                raise HTTPException(422, "周一触价需要纽约周一日期")
+            row = monday_book.touch_record(period, symbol, side)
+        else:
+            if not MONTH_RE.fullmatch(period):
+                raise HTTPException(422, "月首周触价需要 YYYY-MM")
+            row = month_book.chart_record(event_id)
+        if not row:
+            raise HTTPException(404, "未找到这次触价")
+        # Do not expose notification delivery/receipt columns from the underlying books.
+        fields = ("symbol", "side", "week", "month", "candle_ms", "observed_ms", "occurred_ms",
+                  "source", "level", "price", "high", "low", "upper", "lower")
+        event = {k: row[k] for k in fields if k in row}
+        event["event_id"] = event_id
+        now = history.candles.client.clock()
+        projected, = reader.project([event], now)
+        if source == "week" and paper is not None:
+            processing = paper.event_processing(event)
+        else:
+            processing = dict(status="not_applicable" if source == "month" else "unavailable",
+                              score=None, score_basis=None, pre_touch_score=None, accounts=[])
+        return dict(source=source, event_id=event_id, event=projected, processing=processing)
 
     @app.get("/api/touch-reclaims")
     def touch_reclaims(kind: Literal["monday", "month_first_week"],
@@ -312,6 +346,11 @@ def install(app, *, monday_book, month_book, history, owner=None):
                 rows.append(row)
         rows.sort(key=lambda row: row["event_id"])
         page = rows[:limit]
+        if kind == "monday" and paper is not None:
+            scores = paper.touch_scores_for_week(period_value)
+            for row in page:
+                key = (row["symbol"], row["side"], row["candle_ms"], row["observed_ms"])
+                row["score"], row["score_basis"] = scores.get(key, (None, None))
         items = reader.project(page, now_ms)
         has_more = len(rows) > len(page)
         return {"schema": "touch_reclaims.v1", "kind": kind, period_key: period_value,

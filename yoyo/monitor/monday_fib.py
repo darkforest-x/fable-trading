@@ -14,6 +14,7 @@ import json
 import math
 from pathlib import Path
 import sqlite3
+from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from yoyo.data.candle_hub import validate
@@ -43,6 +44,17 @@ def week_window(now):
     stamp = lambda d: int(datetime.combine(d, time.min, ZONE).timestamp() * 1000)
     return {"week": monday.isoformat(), "start": stamp(monday),
             "end": stamp(monday + timedelta(days=1)), "expires": stamp(monday + timedelta(days=7))}
+
+
+def touch_event_url(event):
+    """Build the canonical exact-touch link shared by weekly notifications."""
+    week, symbol, side = event.get("week"), event.get("symbol"), event.get("side")
+    if (not isinstance(week, str) or not isinstance(symbol, str) or side not in {"upper", "lower"}
+            or not symbol.endswith("-USDT-SWAP")):
+        return "https://spikeok.com/#signals?pane=reclaim&tab=events&source=week"
+    return "https://spikeok.com/#signals?" + urlencode({
+        "pane": "reclaim", "tab": "events", "ledger": "1", "source": "week",
+        "event_id": f"{week}|{symbol}|{side}", "symbol": symbol, "period": "15m"})
 
 
 def baseline(raw, now):
@@ -175,6 +187,13 @@ class FibBook:
                            (levels["week"], symbol, side, bark["generation"], "pending", observed_ms))
             return inserted
 
+    def touch_record(self, week, symbol, side):
+        """Read the original weekly touch, including after the NY week rolls over."""
+        with self.db() as db:
+            row = db.execute("SELECT * FROM touches WHERE week=? AND symbol=? AND side=?",
+                             (week, symbol, side)).fetchone()
+            return dict(row) if row else None
+
     def records(self, week=None, limit=None):
         with self.db() as db:
             if week and limit is None:
@@ -185,6 +204,17 @@ class FibBook:
             else:
                 rows = db.execute("SELECT * FROM touches ORDER BY observed_ms DESC LIMIT ?", (limit or 1000,))
             return [dict(row) for row in rows]
+
+    def has_pending(self, channel="telegram"):
+        """Lightweight read-only check so idle senders skip periodic write transactions."""
+        table = "bark_outbox" if channel == "bark" else "touches"
+        sub = "bark_subscription" if channel == "bark" else "subscription"
+        with self.db() as db:
+            row = db.execute(
+                f"SELECT EXISTS(SELECT 1 FROM {table} t JOIN {sub} s ON s.id=1 "
+                "WHERE s.enabled=1 AND t.status='pending' AND t.generation=s.generation)"
+            ).fetchone()
+            return bool(row and row[0])
 
     def pending(self, now):
         """Peek without claiming delivery; score readiness is checked outside the DB lock."""
@@ -345,15 +375,20 @@ def claim_scored_notification(book, event, now, *, score_lookup=None, clock=None
     entries = result.get("live_entries") if isinstance(result, dict) else None
     entries_valid = isinstance(entries, list) and all(
         isinstance(e, dict) and isinstance(e.get("name"), str) and type(e.get("taken")) is bool for e in entries)
-    live = entries_valid and bool(entries)
+    from .alert_rules import is_rule_allowed
+    event_gate_ms = score_ready_ms(event)
+    score_rule_on, _ = is_rule_allowed(book.path.parent, "monday_1618_score", event_ms=event_gate_ms)
+    live_rule_on, _ = is_rule_allowed(book.path.parent, "paper_monday_live", event_ms=event_gate_ms)
+    live = entries_valid and bool(entries) and live_rule_on
     if (not isinstance(result, dict) or result.get("status") != "scored"
             or type(score) not in (int, float) or not math.isfinite(score) or not 0 <= score <= 1):
         if not live:
             finish(event, "skipped", "score_unavailable", expected="pending")
             return None
         score = None  # A live account entered on its own rule; show the touch without a score.
-    elif score <= NOTIFICATION_MIN_SCORE and not live:
-        finish(event, "skipped", "score_not_above_0_4", expected="pending")
+    elif (not score_rule_on or score <= NOTIFICATION_MIN_SCORE) and not live:
+        reason = "rule_disabled" if not score_rule_on else "score_not_above_0_4"
+        finish(event, "skipped", reason, expected="pending")
         return None
     # A score read can race a subscription change or another sender. Revalidate
     # and claim this exact event only after eligibility is known.
@@ -364,11 +399,11 @@ def claim_scored_notification(book, event, now, *, score_lookup=None, clock=None
     if not route["enabled"] or route["generation"] != event["generation"]:
         finish(event, "skipped", "subscription_changed")
         return None
-    if "live_allin3_score" in result:
+    if "live_allin3_score" in result and live_rule_on:
         event = dict(event, live_allin3_score=result["live_allin3_score"])
-    if entries_valid:
+    if entries_valid and live_rule_on:
         event = dict(event, live_entries=entries)
-    if isinstance(result.get("live_thresholds"), dict):
+    if isinstance(result.get("live_thresholds"), dict) and live_rule_on:
         event = dict(event, live_thresholds=result["live_thresholds"])
     return event, score, ready_at
 
@@ -389,8 +424,8 @@ def deliver_once(book, creds, sender, now, *, score_lookup=None, clock=None):
     try:
         response = sender("https://api.telegram.org/bot" + creds[0] + "/sendMessage",
                           json={"chat_id": creds[1], "text": text, "disable_web_page_preview": True,
-                                "reply_markup": {"inline_keyboard": [[{"text": "查看图表 ↗", "url":
-                                f"https://www.tradingview.com/chart/?symbol=OKX%3A{tv}&interval=15"}]]}},
+                                "reply_markup": {"inline_keyboard": [[{"text": "查看本次触价 ↗", "url": touch_event_url(event)},
+                                  {"text": "TradingView ↗", "url": f"https://www.tradingview.com/chart/?symbol=OKX%3A{tv}&interval=15"}]]}},
                           timeout=(6, 15), allow_redirects=False)
         payload = response.json()
         if not isinstance(payload, dict) or response.status_code >= 500:
@@ -400,6 +435,31 @@ def deliver_once(book, creds, sender, now, *, score_lookup=None, clock=None):
             if response.status_code != 200 or type(mid) is not int or mid <= 0:
                 raise ValueError("missing_receipt")
             book.finish(event, "sent", message_id=mid)
+            from .alert_rules import record_alert_trigger
+            entries = event.get("live_entries") or []
+            opened_entries = [e for e in entries if isinstance(e, dict) and e.get("taken") is True]
+            has_live_open = bool(opened_entries)
+            side_lbl = "上轨 1.618" if event.get("side") == "upper" else "下轨 1.618"
+            dir_lbl = "做空" if event.get("side") == "upper" else "做多"
+            score_part = f"评分 {score:.2f}" if isinstance(score, (int, float)) else "live- 信号"
+            if has_live_open:
+                summary = f"{dir_lbl} · {len(opened_entries)}轨live开仓 · {score_part}"
+            else:
+                summary = f"{side_lbl} 触价 · {score_part}"
+            record_alert_trigger(
+                book.path.parent,
+                dedup_key=f"monday:{event.get('week')}:{event.get('symbol')}:{event.get('side')}",
+                category="paper" if has_live_open else "level",
+                rule_id="paper_monday_live" if has_live_open else ("monday_1618_score" if (isinstance(score, (int, float)) and score > NOTIFICATION_MIN_SCORE) else "paper_monday_live"),
+                rule_title="LIVE 模拟开仓" if has_live_open else ("周一 1.618 高分信号" if not entries else "周一 1.618 / live未开"),
+                symbol=str(event.get("symbol") or ""),
+                timeframe="5m" if has_live_open else "15m",
+                direction="short" if event.get("side") == "upper" else "long",
+                summary=summary,
+                price=float(event["price"]) if isinstance(event.get("price"), (int, float)) else None,
+                level=float(event["level"]) if isinstance(event.get("level"), (int, float)) else None,
+                event_ms=int(event.get("observed_ms") or ready_at),
+            )
         elif payload.get("error_code") == 429:
             delay = max(5, min(3600, int(payload.get("parameters", {}).get("retry_after", 30))))
             book.finish(event, "pending", "rate_limited", due_ms=ready_at + delay * 1000)

@@ -221,6 +221,18 @@ test('monthly ribbon mode toggles the same live chart without selecting a replay
  api.setMonthly(false);assert.deepEqual(monthly,[true,false]);api.destroy();
 });
 
+test('alarm events delegate to the shared Monday chart, preserve shell-to-ready updates and resume by identity',()=>{
+ const calls=[],pauses=[];const chart={showAlarmEvent:(...args)=>calls.push(args),pause:()=>pauses.push('pause'),hide(){}};
+ const sandbox={window:{SpikeMondayFibChart:{create:()=>chart}},Date,AbortController,setTimeout,clearTimeout,fetch(){assert.fail('alarm events must not load anchors from the reclaim wrapper');}};
+ vm.runInNewContext(fs.readFileSync('yoyo/monitor/static/reclaim-chart.js','utf8'),sandbox);
+ const host={clientWidth:390},api=sandbox.window.SpikeReclaimChart.create(host,()=>{}),shell={event_id:'49',symbol:'BTC-USDT-SWAP',touch_detail_state:'loading'};
+ api.showAlarmEvent(shell.symbol,shell,'15m',true,false);assert.equal(calls.length,1);assert.equal(calls[0][3].period,'15m');
+ const ready={event_id:'49',symbol:shell.symbol,side:'lower',candle_ms:900000,alert_ms:1200000,first_ms:600000,level:null,alerts:[]};
+ api.showAlarmEvent(ready.symbol,ready,'15m',true,false);assert.equal(calls.length,2);assert.equal(calls.at(-1)[2],ready);
+ api.setActive(false);api.setActive(true);assert.equal(calls.length,3);assert.equal(calls.at(-1)[2],ready);assert.equal(pauses.length,2);
+ api.destroy();
+});
+
 test('paper indicator changes reuse the chart and anchors across polling, periods and resume',async()=>{
  const calls=[],requests=[];
  const chart={show:(...args)=>calls.push(args),hide(){},pause(){}};
@@ -279,4 +291,22 @@ test('chart uses recorded parent-based protection and ends the backstop at exact
  assert.ok(strokes.some(path=>path[0][1]===70&&path[1][0]===150));
  assert.ok(strokes.some(path=>path[0][1]===100.17&&path[0][0]===150));
  assert.equal(draw.autoscaleInfo(0,3).priceRange.maxValue,125);
+});
+
+test('inlineLabels=false suppresses trade and replay canvas text while preserving lines',()=>{
+ const sandbox={window:{SpikeChartTools:{axisPrice:String}},module:{exports:{}}};
+ vm.runInNewContext(fs.readFileSync('yoyo/monitor/static/reclaim-chart.js','utf8'),sandbox);
+ const strokes=[],texts=[];let path=[];
+ const ctx={save(){},restore(){},beginPath(){path=[];},rect(){},clip(){},setLineDash(){},moveTo:(...v)=>path.push(v),lineTo:(...v)=>path.push(v),stroke(){strokes.push(path.slice());},closePath(){},fill(){},roundRect(){},fillRect(){},measureText:t=>({width:t.length*4}),fillText:t=>texts.push(t)};
+ const owner={rows,chart:{timeScale:()=>({logicalToCoordinate:i=>i*100,width:()=>600})},series:{priceToCoordinate:p=>p}};
+ const tradeDraw=new sandbox.module.exports.TradeDrawing(owner),p=pos({entry:95,reclaim_ref:100,backstop:70,be_price:100.17,be_from_ms:750000,stage:'breakeven'});
+ tradeDraw.inlineLabels=false;tradeDraw.trade=p;tradeDraw.step=step;tradeDraw.shape=geometry(p,rows,step,950000);
+ tradeDraw.paint({useMediaCoordinateSpace:fn=>fn({context:ctx,mediaSize:{width:600,height:600}})});
+ assert.deepEqual(texts,[],'TradeDrawing inlineLabels=false writes zero canvas text');
+ assert.ok(strokes.length>=3,'TradeDrawing still draws entry, target, and protection lines');
+ let capturedOpts=null;
+ const createSandbox={window:{SpikeMondayFibChart:{create:opts=>{capturedOpts=opts;return {show(){},pause(){},hide(){}};}}},Date,AbortController,setTimeout,clearTimeout,fetch(){return new Promise(()=>{});}};
+ vm.runInNewContext(fs.readFileSync('yoyo/monitor/static/reclaim-chart.js','utf8'),createSandbox);
+ createSandbox.window.SpikeReclaimChart.create({},()=>{},null);
+ assert.equal(capturedOpts.inlineLevelLabels,false,'reclaim chart suppresses inline level text on canvas');
 });

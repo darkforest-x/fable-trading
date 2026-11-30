@@ -707,6 +707,67 @@ class ReclaimPaper:
         if self.allin and score is not None and score >= self.allin["min_score"]:
             self._open_allin(db, sid, levels, symbol, side, level, candle_ms)
 
+    def touch_scores_for_week(self, week):
+        """Index persisted market-event scores by the original FibBook identity."""
+        with self.db() as db:
+            return {(r["symbol"], "lower" if r["side"] == 1 else "upper", r["candle_ms"], r["observed_ms"]):
+                    (r["score"], r["score_basis"] or "pre_touch") for r in db.execute(
+                        "SELECT symbol,side,candle_ms,observed_ms,score,score_basis FROM signals "
+                        "WHERE week=? AND status='scored'", (week,))}
+
+    def event_processing(self, event):
+        """Return saved primary entry decisions for one exact touch, across paper accounts."""
+        side = 1 if event["side"] == "lower" else -1
+        with self.db() as db:
+            db.execute("BEGIN")
+            signal = db.execute(
+                "SELECT s.id,s.status,s.score,s.score_basis,s.observed_ms,s.candle_ms,"
+                "ls.score AS pre_score FROM signals s LEFT JOIN live_scores ls "
+                "ON ls.signal_id=s.id AND ls.status='scored' WHERE s.week=? AND s.symbol=? AND s.side=?",
+                (event["week"], event["symbol"], side)).fetchone()
+            status = signal["status"] if signal else "no_record"
+            if signal and any(signal[k] != event[k] for k in ("candle_ms", "observed_ms")):
+                signal = None
+                status = "identity_mismatch"
+            entries = db.execute(
+                "SELECT t.track,p.id,p.stage,p.taken,p.notional,p.note FROM tracks t "
+                "LEFT JOIN positions p ON p.track=t.track AND p.signal_id=? ORDER BY t.track",
+                (signal["id"] if signal else None,)).fetchall()
+        accounts = []
+        for row in entries:
+            outcome = "no_record"
+            if row["id"] is not None:
+                if row["stage"] == "pending_fill":
+                    outcome = "pending_fill"
+                else:
+                    outcome = "funded" if row["taken"] and (row["notional"] or 0) > 0 else "shadow"
+            accounts.append(dict(track=track_key(row["track"]), status=outcome,
+                                 position_id=row["id"], stage=row["stage"], note=row["note"]))
+        return dict(status="recorded" if status == "scored" else status,
+                    score=signal["score"] if signal else None,
+                    score_basis=(signal["score_basis"] or "pre_touch") if signal else None,
+                    pre_touch_score=signal["pre_score"] if signal else None, accounts=accounts)
+
+    def saved_position(self, track, position_id):
+        """Fetch one exact simulated position, including closes outside the recent page."""
+        if track in self.extra_accounts and hasattr(self.extra_accounts[track], "saved_position"):
+            return self.extra_accounts[track].saved_position(position_id)
+        if track not in {"5", "60", *KEYS.values()}:
+            return None
+        with self.db() as db:
+            db.execute("BEGIN")
+            row = db.execute("SELECT p.*, " + POSITION_SCORES +
+                             ", CASE WHEN p.track=7060 THEN ls.features ELSE s.features END AS _features"
+                             " FROM positions p" + SCORE_JOIN + " WHERE p.id=?", (position_id,)).fetchone()
+            if row is None or track_key(row["track"]) != track:
+                return None
+            position = dict(row)
+            features = position.pop("_features")
+            position["features"] = json.loads(features) if features else None
+            position["exits"] = [dict(leg) for leg in db.execute(
+                "SELECT * FROM exits WHERE position_id=? ORDER BY exit_ms,id", (position_id,))]
+            return position
+
     def notification_score(self, event):
         """Read the persisted score for this exact FibBook touch identity.
 
@@ -1162,6 +1223,10 @@ class ReclaimPaper:
 
     def analytics(self, track=60, days=0):
         from .reclaim_analytics import build_analytics, paired_wick_payoff
+        if track in ("breadth-ema20", "live-cloud-v17"):
+            with self.fib.lock:
+                quotes, connected = dict(self.fib.quotes), self.fib.connected
+            return self._static_forward_analytics(str(track), quotes, self.client.clock(), days, connected)
         if track in self.extra_accounts:
             with self.fib.lock:
                 quotes, connected = dict(self.fib.quotes), self.fib.connected
@@ -1186,15 +1251,103 @@ class ReclaimPaper:
             result["paired_wick"] = paired
         return result
 
-    def snapshot(self, list_period="recent", track=None):
+    def _static_forward_analytics(self, track_name, quotes, now_ms, days, connected):
+        from pathlib import Path
+        from .reclaim_analytics import build_analytics
+        static_dir = Path(__file__).resolve().parent / "static" / "strategy-booklet"
+        if track_name == "breadth-ema20":
+            raw = json.loads((static_dir / "breadth-ema20-forward.json").read_text(encoding="utf-8"))
+            acct_raw = raw.get("account") or {}
+            start_eq = float(acct_raw.get("start_equity") or 1000.0)
+            eq = float(acct_raw.get("equity") or start_eq)
+            started_ms = int(acct_raw.get("started_ms") or raw.get("process_started_ms") or (now_ms - 86_400_000))
+            recent = acct_raw.get("recent_positions") or []
+            closed_raw = [p for p in recent if isinstance(p, dict) and p.get("exit_ms") is not None]
+            open_raw = [p for p in recent if isinstance(p, dict) and p.get("exit_ms") is None]
+            total_pnl = eq - start_eq
+            per_closed_pnl = (total_pnl / len(closed_raw)) if closed_raw else 0.0
+            positions, exits = [], []
+            for idx, item in enumerate(closed_raw, 1):
+                sym = str(item.get("symbol") or "").removesuffix("USDT") + "-USDT-SWAP"
+                notional = 500.0 if str(item.get("branch") or "").startswith("BTC") else 25.0
+                exit_ms = int(item["exit_ms"])
+                pnl_val = float(item["pnl"]) if item.get("pnl") is not None else per_closed_pnl
+                positions.append({
+                    "id": idx, "track": track_name, "symbol": sym, "side": 1, "taken": 1,
+                    "stage": "closed", "notional": notional, "remaining_notional": 0.0,
+                    "entry": float(item.get("entry") or 1.0), "exit_ms": exit_ms,
+                    "pnl": pnl_val, "fee_bp": 10.0, "reason": "time_6h",
+                })
+                exits.append({
+                    "position_id": idx, "exit_ms": exit_ms, "notional": notional,
+                    "pnl": pnl_val, "fee_bp": 10.0, "reason": "time_6h",
+                })
+            for idx, item in enumerate(open_raw, len(positions) + 1):
+                sym = str(item.get("symbol") or "").removesuffix("USDT") + "-USDT-SWAP"
+                notional = 500.0 if str(item.get("branch") or "").startswith("BTC") else 25.0
+                positions.append({
+                    "id": idx, "track": track_name, "symbol": sym, "side": 1, "taken": 1,
+                    "stage": "open", "notional": notional, "remaining_notional": notional,
+                    "entry": float(item.get("entry") or 1.0),
+                })
+            acct = {"track": track_name, "started_ms": started_ms, "start_equity": start_eq, "equity": eq, "refills": []}
+            return build_analytics(positions, exits, acct, quotes, now_ms, days, connected)
+
+        raw = json.loads((static_dir / "live-cloud-v17-forward.json").read_text(encoding="utf-8"))
+        acct_raw = raw.get("account") or {}
+        start_eq = float(acct_raw.get("start_equity") or 1000.0)
+        realized = float(acct_raw.get("realized_pnl") or 0.0)
+        eq = start_eq + realized
+        started_ms = int(raw.get("started_ms") or (now_ms - 86_400_000))
+        positions, exits = [], []
+        seen_closed = set()
+        idx = 0
+        for item in (raw.get("recent_trades") or []):
+            if not isinstance(item, dict) or item.get("status") != "closed":
+                continue
+            key = item.get("event_id") or f"{item.get('symbol')}-{item.get('entry_ms')}-{item.get('exit_ms')}"
+            if key in seen_closed:
+                continue
+            seen_closed.add(key)
+            idx += 1
+            notional = float(item.get("initial_notional_usdt") or 0.0)
+            pnl_val = float(item.get("realized_pnl") or 0.0)
+            exit_ms = int(item.get("exit_ms") or now_ms)
+            reason = str(item.get("exit_reason") or "other")
+            positions.append({
+                "id": idx, "track": track_name, "symbol": str(item.get("symbol") or ""),
+                "side": int(item.get("side") or 1), "taken": 1, "stage": "closed",
+                "notional": notional, "remaining_notional": 0.0,
+                "entry": float(item.get("entry_price") or 1.0), "exit_ms": exit_ms,
+                "pnl": pnl_val, "fee_bp": 10.0, "reason": reason,
+            })
+            exits.append({
+                "position_id": idx, "exit_ms": exit_ms, "notional": notional,
+                "pnl": pnl_val, "fee_bp": 10.0, "reason": reason,
+            })
+        for item in (raw.get("positions") or []):
+            if not isinstance(item, dict) or item.get("status") == "closed":
+                continue
+            idx += 1
+            notional = float(item.get("initial_notional_usdt") or 0.0)
+            positions.append({
+                "id": idx, "track": track_name, "symbol": str(item.get("symbol") or ""),
+                "side": int(item.get("side") or 1), "taken": 1, "stage": "open",
+                "notional": notional, "remaining_notional": notional,
+                "entry": float(item.get("entry_price") or 1.0),
+            })
+        acct = {"track": track_name, "started_ms": started_ms, "start_equity": start_eq, "equity": eq, "refills": []}
+        return build_analytics(positions, exits, acct, quotes, now_ms, days, connected)
+
+    def snapshot(self, list_period="recent", track=None, compact=False):
         """Return every account's summary, open positions and pending adds.
 
         ``track`` (owner 2026-11-06 performance pass) limits the closed-trade
         page and the today record list to the one account the page shows; the
         other accounts report ``closed=[]``/``record_closed=[]`` with
-        ``detail_omitted`` set. Statistics, equity, latest funded fill and open
-        positions are computed exactly as before for every account. Without
-        ``track`` (or with an unknown one) the full snapshot is unchanged.
+        ``detail_omitted`` set. ``compact=True`` drops unused signal ``features``,
+        ``levels`` and unselected-track ``live_*`` duplicates for workspace UI
+        polling. Without those flags the full snapshot is unchanged.
         """
         if list_period not in ("recent", "today"):
             raise ValueError("list_period must be 'recent' or 'today'")
@@ -1220,6 +1373,10 @@ class ReclaimPaper:
                 joined = "SELECT p.*, " + POSITION_SCORES + " FROM positions p" + SCORE_JOIN + "WHERE "
                 closed = [dict(r) for r in db.execute(
                     joined + closed_where + " ORDER BY p.exit_ms DESC, p.id DESC LIMIT 100", tr)] if detail else []
+                # Separate funded closed page for recent snapshots so shadow observations never evict real funded
+                # trades while preserving the exact contract of `closed` and `today` detail-omission snapshots.
+                funded_closed = [dict(r) for r in db.execute(
+                    joined + closed_where + " AND p.taken=1 AND p.notional>0 ORDER BY p.exit_ms DESC, p.id DESC LIMIT 200", tr)] if (detail and not today) else []
                 record_closed = ([dict(r) for r in db.execute(
                     joined + closed_where + " AND p.exit_ms>=? AND p.exit_ms<? ORDER BY p.exit_ms DESC, p.id DESC",
                     (*tr, day_start_ms, day_start_ms+DAY))] if today and detail else [])
@@ -1245,7 +1402,7 @@ class ReclaimPaper:
                                      if r["taken"] == 1 and r["notional"] > 0),
                                     key=lambda r: (r["fill_ms"], r["id"]), default=None)
                 # Fetch legs only for rows returned to the browser, not all history.
-                visible = open_rows + closed + record_closed + ([latest_funded] if latest_funded else [])
+                visible = open_rows + closed + funded_closed + record_closed + ([latest_funded] if latest_funded else [])
                 ids = sorted({r["id"] for r in visible})
                 exits = {}
                 for start in range(0, len(ids), 500):
@@ -1264,6 +1421,8 @@ class ReclaimPaper:
                     open=open_rows, closed=closed, pending_adds=pending_adds,
                     # Latest fill is independent of the exit-ordered history page.
                     latest_funded=latest_funded, stats=stats)
+                if detail and not today:
+                    track_snapshot["funded_closed"] = funded_closed
                 if today:
                     track_snapshot["record_closed"] = record_closed
                 if not detail:
@@ -1276,19 +1435,27 @@ class ReclaimPaper:
                                                                         today=today, day_start_ms=day_start_ms)
                 except Exception as err:  # a separate ledger must never break the reclaim snapshot
                     extra_configs[key] = dict(error=f"{type(err).__name__}: {err}")
+            need_live = (not compact) or track in (None, "live-allin3")
+            signal_cols = ("s.id,s.week,s.symbol,s.side,s.level,s.target,s.high,s.low,"
+                           "s.candle_ms,s.observed_ms,s.status,s.score,s.taken,s.error,"
+                           "s.ema_order,s.score_basis,s.scored_ms" if compact else "s.*")
+            live_cols = ("signal_id,status,score,error,scored_ms" if compact else "*")
             record_signals = []
             if today:
                 record_signals = [dict(r) for r in db.execute(
-                    "SELECT s.* FROM signals s WHERE (s.candle_ms>=? AND s.candle_ms<?) OR "
+                    "SELECT " + signal_cols + " FROM signals s WHERE (s.candle_ms>=? AND s.candle_ms<?) OR "
                     "(s.candle_ms<? AND EXISTS (SELECT 1 FROM positions held WHERE held.signal_id=s.id AND " +
                     FUNDED_OPEN_SIGNAL + ")) ORDER BY s.candle_ms DESC,s.id DESC",
                     (day_start_ms, day_start_ms+DAY, day_start_ms))]
-            signals = [dict(r) for r in db.execute("SELECT * FROM signals ORDER BY candle_ms DESC LIMIT 100")]
-            live_scores = {r["signal_id"]: dict(r) for r in db.execute("SELECT * FROM live_scores")}
-        for s in signals:
-            s["features"] = json.loads(s["features"]) if s["features"] else None
-        for s in record_signals:
-            s["features"] = json.loads(s["features"]) if s["features"] else None
+            signals = [dict(r) for r in db.execute(
+                "SELECT " + signal_cols + " FROM signals s ORDER BY s.candle_ms DESC LIMIT 100")]
+            live_scores = ({r["signal_id"]: dict(r) for r in db.execute(f"SELECT {live_cols} FROM live_scores")}
+                           if need_live else {})
+        if not compact:
+            for s in signals:
+                s["features"] = json.loads(s["features"]) if s["features"] else None
+            for s in record_signals:
+                s["features"] = json.loads(s["features"]) if s["features"] else None
         result = dict(now_ms=now_ms if today else self.client.clock(), strategy="monday_1618_limit_reclaim_v2", paper_only=True,
                     model=dict(threshold=self.model.threshold, trained_before=self.model.trained_before, features=self.model.features),
                     sizing=dict(start_equity=START_EQUITY, fraction=FRACTION, gross=GROSS), v3=self.v3, v3add=self.add, spike=self.spike,
@@ -1303,19 +1470,25 @@ class ReclaimPaper:
         result.update(extra_configs)
         for t, config in self.wick.items():
             result[KEYS[t]] = config
-        result["live_signals"] = [self._live_signal(s, live_scores[s["id"]]) for s in signals if s["id"] in live_scores]
+        if need_live:
+            result["live_signals"] = [self._live_signal(s, live_scores[s["id"]], compact=compact)
+                                      for s in signals if s["id"] in live_scores]
         if today:
             result["record_day_start_ms"] = day_start_ms
             result["record_signals"] = record_signals
-            result["live_record_signals"] = [self._live_signal(s, live_scores[s["id"]]) for s in record_signals if s["id"] in live_scores]
+            if need_live:
+                result["live_record_signals"] = [self._live_signal(s, live_scores[s["id"]], compact=compact)
+                                                 for s in record_signals if s["id"] in live_scores]
         return result
 
     @staticmethod
-    def _live_signal(signal, score):
-        return dict(signal, status=score["status"], score=score["score"], error=score["error"],
-                    features=json.loads(score["features"]) if score["features"] else None,
-                    scored_ms=score["scored_ms"], score_basis="pre_touch",
-                    taken=int(score["score"] is not None and score["score"] >= ALLIN3["min_score"]))
+    def _live_signal(signal, score, compact=False):
+        out = dict(signal, status=score["status"], score=score["score"], error=score["error"],
+                   scored_ms=score["scored_ms"], score_basis="pre_touch",
+                   taken=int(score["score"] is not None and score["score"] >= ALLIN3["min_score"]))
+        if not compact:
+            out["features"] = json.loads(score["features"]) if score.get("features") else None
+        return out
 
     @staticmethod
     def _history_order_by(tab, sort):
@@ -1422,20 +1595,32 @@ def install(app, engine):
     @app.get("/api/monday-reclaim-paper/analytics")
     def analytics(track: Literal["60", "5", "v3", "v3add", "spike", "v3lock", "allin3", "v3add20", "live-allin3",
                                   "live-wick6x3", "live-wick3x3",
-                                  "live-wick6x3hi", "live-wick3x3far", "live-wick6x3mid", "live-breadth"] = "60",
+                                  "live-wick6x3hi", "live-wick3x3far", "live-wick6x3mid", "live-breadth",
+                                  "live-tl4h-combo", "live-tl4h-l3",
+                                  "breadth-ema20", "live-cloud-v17"] = "60",
                   days: Literal["0", "7", "30"] = "0"):
         return engine.analytics(track, int(days))
 
     @app.get("/api/monday-reclaim-paper/history")
     def record_history(track: Literal["60", "5", "v3", "v3add", "spike", "v3lock", "allin3", "v3add20", "live-allin3",
                                   "live-wick6x3", "live-wick3x3",
-                                  "live-wick6x3hi", "live-wick3x3far", "live-wick6x3mid", "live-breadth"] = "60",
+                                  "live-wick6x3hi", "live-wick3x3far", "live-wick6x3mid", "live-breadth",
+                                  "live-tl4h-combo", "live-tl4h-l3"] = "60",
                        tab: Literal["events", "closed"] = "events",
                        scope: Literal["funded", "shadow", "all"] = "funded",
                        q: str = Query("", max_length=100), offset: int = Query(0, ge=0),
                        limit: int = Query(50, ge=1, le=100),
                        sort: Literal["score", "time_desc", "time_asc"] = "score"):
         return JSONResponse(engine.record_history(track, tab, scope, q, offset, limit, sort))
+
+    @app.get("/api/monday-reclaim-paper/positions/{position_id}")
+    def saved_position(position_id: int, track: str = Query(max_length=40)):
+        if not 0 < position_id < 2**63:
+            raise HTTPException(404, "未找到模拟记录")
+        row = engine.saved_position(track, position_id)
+        if row is None:
+            raise HTTPException(404, "未找到该账户的模拟记录")
+        return dict(track=track, position=row, paper_only=True)
 
     @app.post("/api/monday-reclaim-paper/positions/{position_id}/close")
     def close_position(position_id: int, payload: CloseRequest, request: Request):
@@ -1450,7 +1635,8 @@ def install(app, engine):
 
     @app.get("/api/monday-reclaim-paper")
     def snapshot(list_period: Literal["recent", "today"] = "recent",
-                 track: str = Query(None, pattern=r"^[0-9a-z-]{1,32}$")):
+                 track: str = Query(None, pattern=r"^[0-9a-z-]{1,32}$"),
+                 compact: bool = False):
         # SQLite primitives and parsed JSON already satisfy the response contract.
         # Avoid FastAPI walking the complete multi-account ledger a second time.
-        return JSONResponse(engine.snapshot(list_period=list_period, track=track))
+        return JSONResponse(engine.snapshot(list_period=list_period, track=track, compact=compact))

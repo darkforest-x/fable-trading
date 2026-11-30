@@ -10,6 +10,7 @@ cloudflare-1xxx-errors/error-1033/
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import argparse
 import fcntl
 import json
@@ -18,6 +19,7 @@ from pathlib import Path
 import plistlib
 import re
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -27,7 +29,12 @@ from . import public_tunnel as gateway
 LABEL = "com.spike.public-tunnel-health"
 INTERVAL = 60
 COOLDOWN = 600
+# Brief proxy/TUN drops turn public probes into "unreachable" between real 1033s;
+# hold the prior 1033 streak within this span without counting unreachable as a failure.
+UNREACHABLE_GRACE = INTERVAL * 4.5
+PROBE_TIMEOUT = 6
 SERVICE = "spike Impulse Monitor"
+_PRINT_LOCK = threading.Lock()
 
 # Discipline app tunnel (owner 2026-11-08 “app报错了 今天好几次了 能稳定一点吗”): the same
 # cloudflared silent-1033 failure hit discipline.spikeok.com, whose connector is a separate job.
@@ -40,8 +47,16 @@ DISCIPLINE_LOCAL = "http://127.0.0.1:8897/health"
 DISCIPLINE_SERVICE = "spike-discipline"
 DISCIPLINE_ENABLED = DISCIPLINE_RUNTIME / "tunnel-health.enabled"
 
+# Journal blog tunnel (owner 2026-11-17): blog.spikeok.com uses the same proxy path and
+# silently dropped into 1033 without a watchdog. Probe the small dynamic RSS feed.
+JOURNAL_LABEL = "com.spike.journal.cloudflared"
+JOURNAL_RUNTIME = Path.home() / "Library/Application Support/SpikeJournal/public"
+JOURNAL_URL = "https://blog.spikeok.com/index.xml"
+JOURNAL_LOCAL = "http://127.0.0.1:8792/index.xml"
+JOURNAL_MARKER = "Spike Journal"
 
-def probe(url, headers=None, service=SERVICE):
+
+def probe(url, headers=None, service=SERVICE, marker=None):
     """Read a bounded response without system HTTP proxies or redirect following."""
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *args, **kwargs):
@@ -53,7 +68,7 @@ def probe(url, headers=None, service=SERVICE):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     try:
         try:
-            response = opener.open(request, timeout=8)
+            response = opener.open(request, timeout=PROBE_TIMEOUT)
         except urllib.error.HTTPError as error:
             response = error
         with response:
@@ -62,6 +77,8 @@ def probe(url, headers=None, service=SERVICE):
             cloudflare = (response.headers.get("Server", "").lower() == "cloudflare"
                           and bool(response.headers.get("CF-Ray")))
         if code == 200:
+            if marker is not None:
+                return "healthy" if marker in body else "http_200"
             try:
                 payload = json.loads(body)
                 if isinstance(payload, dict) and payload.get("service") == service:
@@ -86,10 +103,27 @@ def decide(previous, now, identity, local, edge, public, installed):
     # must delay another restart, not erase the cooldown/rate limit.
     attempts = [t for t in previous.get("attempts", [])
                 if isinstance(t, (int, float)) and now - t < 3600]
-    consecutive = (same and 0 < now - previous.get("checked_at", 0) <= INTERVAL * 1.5
-                   and previous.get("public") == "cloudflare_1033")
+    elapsed = now - previous.get("checked_at", 0)
+    in_window = same and 0 < elapsed <= INTERVAL * 1.5
+    last_1033_at = previous.get("last_1033_at")
+    if not isinstance(last_1033_at, (int, float)) and previous.get("public") == "cloudflare_1033":
+        last_1033_at = previous.get("checked_at", 0)
+    streak_alive = (in_window and isinstance(last_1033_at, (int, float))
+                    and 0 < now - last_1033_at <= UNREACHABLE_GRACE)
+
     candidate = installed and local == edge == "healthy" and public == "cloudflare_1033"
-    failures = (previous.get("failures", 0) + 1 if consecutive else 1) if candidate else 0
+    transient_unreachable = installed and local == edge == "healthy" and public == "unreachable"
+
+    if candidate:
+        failures = (previous.get("failures", 0) + 1) if streak_alive else 1
+        new_last_1033_at = now
+    elif transient_unreachable and streak_alive and previous.get("failures", 0) > 0:
+        failures = previous.get("failures", 0)
+        new_last_1033_at = last_1033_at
+    else:
+        failures = 0
+        new_last_1033_at = None
+
     action = "healthy" if public == "healthy" else "observe"
     if not installed:
         action = "connector_disabled"
@@ -102,8 +136,12 @@ def decide(previous, now, identity, local, edge, public, installed):
             action = "restart_connector"
             attempts.append(now)
             failures = 0
-    return dict(identity=identity, checked_at=now, local=local, gateway=edge,
-                public=public, failures=failures, attempts=attempts, action=action)
+            new_last_1033_at = None
+    result = dict(identity=identity, checked_at=now, local=local, gateway=edge,
+                  public=public, failures=failures, attempts=attempts, action=action)
+    if new_last_1033_at is not None:
+        result["last_1033_at"] = new_last_1033_at
+    return result
 
 
 def restart_connector(label=None):
@@ -118,6 +156,13 @@ def restart_connector(label=None):
         return "requested" if result.returncode == 0 else "failed"
     except (OSError, subprocess.SubprocessError):
         return "failed"
+
+
+def _emit_state(previous, state, target=None):
+    if state["action"] != previous.get("action") or state["action"] == "restart_connector":
+        payload = dict(state, target=target) if target else state
+        with _PRINT_LOCK:
+            print(json.dumps(payload), flush=True)
 
 
 def check():
@@ -150,16 +195,12 @@ def check():
         if state["action"] == "restart_connector":
             state["restart_result"] = restart_connector()
             gateway.private_write(state_path, json.dumps(state) + "\n")
-        if state["action"] != previous.get("action") or state["action"] == "restart_connector":
-            print(json.dumps(state), flush=True)
+        _emit_state(previous, state)
         return state
 
 
-def check_discipline(runtime=None, enabled=None):
-    """Discipline tunnel check; inert unless the owner-approved enable file exists."""
-    runtime = runtime or DISCIPLINE_RUNTIME
-    if not (enabled or DISCIPLINE_ENABLED).exists():
-        return {"action": "discipline_not_enabled"}
+def _check_direct_tunnel(*, runtime, label, public_url, local_url, service=SERVICE, marker=None, target=None):
+    """Shared health check and bounded connector restart for direct cloudflared tunnels."""
     config_path = runtime / "cloudflared.json"
     if not config_path.exists():
         return {"action": "not_configured"}
@@ -172,20 +213,50 @@ def check_discipline(runtime=None, enabled=None):
         tunnel = str(json.loads(config_path.read_text()).get("tunnel") or "")
         state_path = runtime / "tunnel-health.json"
         previous = json.loads(state_path.read_text()) if state_path.exists() else {}
-        installed = gateway.installed(DISCIPLINE_LABEL)
+        installed = gateway.installed(label)
         local = public = "not_checked"
         if installed:
-            local = probe(DISCIPLINE_LOCAL, service=DISCIPLINE_SERVICE)
-            public = probe(DISCIPLINE_URL, service=DISCIPLINE_SERVICE)
+            if marker is not None:
+                local = probe(local_url, marker=marker)
+                public = probe(public_url, marker=marker)
+            else:
+                local = probe(local_url, service=service)
+                public = probe(public_url, service=service)
         # No separate gateway: cloudflared forwards straight to the service, so the origin stands in.
-        state = decide(previous, time.time(), DISCIPLINE_URL + "/" + tunnel, local, local, public, installed)
+        state = decide(previous, time.time(), public_url + "/" + tunnel, local, local, public, installed)
         gateway.private_write(state_path, json.dumps(state) + "\n")
         if state["action"] == "restart_connector":
-            state["restart_result"] = restart_connector(DISCIPLINE_LABEL)
+            state["restart_result"] = restart_connector(label)
             gateway.private_write(state_path, json.dumps(state) + "\n")
-        if state["action"] != previous.get("action") or state["action"] == "restart_connector":
-            print(json.dumps(dict(state, target="discipline")), flush=True)
+        _emit_state(previous, state, target=target)
         return state
+
+
+def check_discipline(runtime=None, enabled=None):
+    """Discipline tunnel check; inert unless the owner-approved enable file exists."""
+    runtime = runtime or DISCIPLINE_RUNTIME
+    if not (enabled or DISCIPLINE_ENABLED).exists():
+        return {"action": "discipline_not_enabled"}
+    return _check_direct_tunnel(
+        runtime=runtime,
+        label=DISCIPLINE_LABEL,
+        public_url=DISCIPLINE_URL,
+        local_url=DISCIPLINE_LOCAL,
+        service=DISCIPLINE_SERVICE,
+        target="discipline",
+    )
+
+
+def check_journal(runtime=None):
+    """Journal blog tunnel check; active whenever its connector configuration exists."""
+    return _check_direct_tunnel(
+        runtime=runtime or JOURNAL_RUNTIME,
+        label=JOURNAL_LABEL,
+        public_url=JOURNAL_URL,
+        local_url=JOURNAL_LOCAL,
+        marker=JOURNAL_MARKER,
+        target="journal",
+    )
 
 
 def install():
@@ -211,6 +282,10 @@ def install():
     print("Tunnel health check installed: 60s interval, 3 confirmed failures, 10min cooldown")
 
 
+def _read_state(path):
+    return json.loads(path.read_text()) if path.exists() else None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["check", "install", "stop", "status", "enable-discipline", "disable-discipline"])
@@ -220,9 +295,12 @@ def main():
     elif action == "stop":
         gateway.remove_job(LABEL)
     elif action == "status":
-        path = gateway.RUNTIME / "tunnel-health.json"
-        print(json.dumps(dict(installed=gateway.installed(LABEL),
-                              last_check=json.loads(path.read_text()) if path.exists() else None)))
+        print(json.dumps(dict(
+            installed=gateway.installed(LABEL),
+            last_check=_read_state(gateway.RUNTIME / "tunnel-health.json"),
+            discipline=_read_state(DISCIPLINE_RUNTIME / "tunnel-health.json"),
+            journal=_read_state(JOURNAL_RUNTIME / "tunnel-health.json"),
+        )))
     elif action == "enable-discipline":
         gateway.private_write(DISCIPLINE_ENABLED, "owner-approved\n")
         print("Discipline tunnel recovery enabled (same 60s check job)")
@@ -230,12 +308,17 @@ def main():
         DISCIPLINE_ENABLED.unlink(missing_ok=True)
         print("Discipline tunnel recovery disabled")
     else:
-        # Each tunnel is checked independently; one failing check never skips the other.
-        for run in (check, check_discipline):
-            try:
-                run()
-            except Exception as error:  # noqa: BLE001 - report and continue with the next tunnel
-                print(json.dumps({"action": "check_error", "check": run.__name__, "error": type(error).__name__}), flush=True)
+        # Run each tunnel check concurrently so one proxy timeout does not stall the rest
+        # past launchd's ExitTimeOut or delay the next 60s interval.
+        checks = (check, check_discipline, check_journal)
+        with ThreadPoolExecutor(max_workers=len(checks)) as pool:
+            futures = {pool.submit(run): run.__name__ for run in checks}
+            for future, name in futures.items():
+                try:
+                    future.result()
+                except Exception as error:  # noqa: BLE001 - report and continue with the next tunnel
+                    with _PRINT_LOCK:
+                        print(json.dumps({"action": "check_error", "check": name, "error": type(error).__name__}), flush=True)
 
 
 if __name__ == "__main__":

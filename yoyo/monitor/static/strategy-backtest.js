@@ -5,10 +5,12 @@
   'use strict';
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const CLOUD='live-cloud-v17';
-  const tracks=['60','5','v3','v3add','spike','v3lock','allin3','v3add20','live-allin3','live-wick6x3','live-wick6x3mid','live-wick3x3','live-wick6x3hi','live-wick3x3far','live-breadth',CLOUD];
+  const TL4H=['live-tl4h-combo','live-tl4h-l3'];
+  const isTl4hRow=r=>['tl4h_l3','tl4h_s1'].includes(r?.entry_rules?.kind)||['L3','S1'].includes(r?.tag);
+  const tracks=['60','5','v3','v3add','spike','v3lock','allin3','v3add20','live-allin3','live-wick6x3','live-wick6x3mid','live-wick3x3','live-wick6x3hi','live-wick3x3far','live-breadth',...TL4H,CLOUD];
   const BREADTH='breadth-ema20', SEPTEMBER_CASE='BTC|2026-09-15T19:20:00Z';
   tracks.push(BREADTH);
-  const steps={'1m':60000,'2m':120000,'3m':180000,'5m':300000,'15m':900000,'1H':3600000,'4H':14400000,'12H':43200000,'1D':86400000};
+  const steps={'1m':60000,'2m':120000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1H':3600000,'4H':14400000,'12H':43200000,'1D':86400000};
   const symbolOK=v=>typeof v==='string'&&/^[A-Z0-9]{1,32}USDT$/.test(v);
   const valid=r=>r&&Number.isInteger(r.id)&&r.id>0&&(symbolOK(r.symbol)||(r.event_id&&r.asset==='ALT'&&r.member_symbols?.includes(r.symbol)&&/^[\p{L}0-9]{1,32}USDT$/u.test(r.symbol)))&&[1,-1].includes(r.side)&&['entry_ms','exit_ms','pnl','return_pct'].every(k=>Number.isFinite(r[k]))&&r.entry_ms>0&&r.exit_ms>=r.entry_ms;
   const base=s=>s.replace(/USDT$/,''),label=t=>({60:'60m',5:'5m',[BREADTH]:'全市场下轨反弹',[CLOUD]:'云带 v1.7 · 12H 逆向'}[t]||t);
@@ -38,7 +40,7 @@
     const fills=[{time_ms:r.entry_ms,price:r.fills.entry_price,label:'开仓'},...exits];
     const cost=r.scope==='2026_actual_funded'?'含手续费与资金费':'仅手续费';
     const details=alt?` · 成分币净收益 ${Number.isFinite(r.member_return_pct)?money(r.member_return_pct)+'%':'—'}`:` · 每枚 BTC 净收益 ${money(r.entry_price*r.return_pct/100)} 点`;
-    return `<div class="bt-summary-coin"><strong>${heading}<small> / USDT</small></strong><span><em class="rp-positive">做多</em> · Binance · ${esc(r.branch_label)}</span></div>`+
+    return `<div class="bt-summary-coin"><strong>${heading}</strong><span><em class="rp-positive">做多</em> · Binance · ${esc(r.branch_label)}</span></div>`+
       fills.map((f,i)=>`<div class="bt-summary-fill" data-fill="${i?'exit':'entry'}"><span>${esc(f.label||'平仓')}</span><b>${price(f.price)}</b><time>${date(f.time_ms)}</time></div>`).join('')+
       `<div class="bt-summary-pnl"><span>${alt?'篮子净收益':'净收益'} <small>USDT</small></span><strong class="${tone(r.pnl)}">${money(r.pnl)}</strong><small>${money(r.return_pct)}%</small></div><small class="bt-summary-note">北京时间 · ${cost}${details}</small>`;
   }
@@ -64,15 +66,22 @@
     return `<details class="bt-executions"><summary>全部成交 · ${rows.length} 组（退出 ${legs.length} 组）</summary><div class="bt-executions-scroll"><table><thead><tr><th>时段（北京）</th><th>动作</th><th>成交价</th><th>数量</th><th>仓位占比</th></tr></thead><tbody>${rows.map((f,i)=>`<tr><td>${esc(interval(f.start_ms??f.time_ms,f.end_ms??f.time_ms,f.phase))}</td><td>${esc(f.label||(i?'退出':'开仓'))}</td><td>${price(f.price)}</td><td>${Number.isFinite(f.quantity)?esc(f.quantity.toLocaleString('en-US',{maximumFractionDigits:6})):'—'}</td><td>${Number.isFinite(f.share)?esc((f.share*100).toLocaleString('en-US',{maximumFractionDigits:2})+'%'):'—'}</td></tr>`).join('')}</tbody></table></div></details>`;
   }
   function summaryHTML(r,options={}){
-    const source=options.source||r.source||'Binance',mode=options.mode||'历史回测',costNote=options.costNote||'已扣原研究成本',funded=options.funded!==false;
+    const tl4h=isTl4hRow(r),isPaper=r.origin==='paper',isOpen=r.status==='open';
+    const source=options.source||r.source||(isPaper||tl4h?'OKX':'Binance'),mode=options.mode||(isPaper?(isOpen?'前向模拟 · 持仓中':'前向模拟'):'历史回测'),costNote=options.costNote||(isPaper?'OKX 前向模拟实跑（独立于历史回测）':tl4h?'已扣 OKX Lv1 手续费':'已扣原研究成本'),funded=options.funded!==false;
     if(r.event_id&&r.branch_label)return breadthSummary(r);
     const wickTarget=wickTargetText(r);
+    const tl4hMeta=tl4h?`${r.entry_rules?.tag||'4H趋势线'} · 止损 ${price(r.fills?.stop_price)} (-${r.entry_rules?.stop_pct??'—'}%)${Number.isFinite(r.fills?.target_price)?' · 5R目标 '+price(r.fills.target_price):''} · ${r.entry_rules?.exit_label||''} (${Number.isFinite(r.entry_rules?.net_r)?(r.entry_rules.net_r>=0?'+':'')+r.entry_rules.net_r.toFixed(2)+'R':'—'})`:'';
     const interval=['entry','exit'].some(k=>r.fills?.[k+'_end_ms']>r.fills?.[k+'_start_ms']);
-    return `<div class="bt-summary-coin"><strong>${esc(base(r.symbol))}<small> / USDT</small></strong><span><em class="${r.side===1?'rp-positive':'rp-negative'}">${r.side===1?'做多':'做空'}</em> · ${esc(source)} · ${esc(mode)}</span></div>${['entry','exit'].map((key,i)=>`<div class="bt-summary-fill" data-fill="${key}"><span>${i===0?'① 开仓':'② 平仓'}</span><b>${price(r.fills?.[key+'_price'])}</b><time>${fillLabel(r,key)}</time></div>`).join('')}${Number.isFinite(r.entry_rules?.score)?`<div class="bt-summary-fill bt-summary-score" data-fill="score"><span>入场评分</span><b>${r.entry_rules.score.toFixed(4)}</b><time>${r.entry_rules.score_basis==='pre_touch'?'触价前评分':r.entry_rules.kind==='touch_close'?'触价收盘评分':'原回测评分'} · 门槛 ${r.entry_rules.minimum<.3?'前40%':'≥'+r.entry_rules.minimum}</time></div>`:''}<div class="bt-summary-pnl"><span>${funded?'净收益 <small>USDT</small>':'未计入资金'}</span><strong class="${funded?tone(r.pnl):''}">${funded?(Number.isFinite(r.pnl)?money(r.pnl):'—'):'影子记录'}</strong>${funded&&Number.isFinite(r.return_pct)?`<small class="${tone(r.return_pct)}">${money(r.return_pct)}%</small>`:''}</div><small class="bt-summary-note">北京时间 · ${r.kind==='cloud-v17'?'12H 入场收盘点 · 退出按原 1H 开盘或盘中区间':r.point_times?'按实际成交标记':interval?'横线表示原周期成交区间':'按原回测成交记录'} · ${esc(costNote)}${wickTarget?' · '+esc(wickTarget):''}</small>${cloudExecutionsHTML(r)}`;
+    return `<div class="bt-summary-coin"><strong>${esc(base(r.symbol))}</strong><span><em class="${r.side===1?'rp-positive':'rp-negative'}">${r.side===1?'做多':'做空'}</em> · ${esc(source)} · ${esc(mode)}</span></div>${['entry','exit'].map((key,i)=>`<div class="bt-summary-fill" data-fill="${key}"><span>${i===0?'① 开仓':(isOpen?'② 状态':'② 平仓')}</span><b>${i===1&&isOpen?'持仓中':price(r.fills?.[key+'_price'])}</b><time>${i===1&&isOpen?'实时跟踪':fillLabel(r,key)}</time></div>`).join('')}${Number.isFinite(r.entry_rules?.score)?`<div class="bt-summary-fill bt-summary-score" data-fill="score"><span>入场评分</span><b>${r.entry_rules.score.toFixed(4)}</b><time>${r.entry_rules.score_basis==='pre_touch'?'触价前评分':r.entry_rules.kind==='touch_close'?'触价收盘评分':'原回测评分'} · 门槛 ${r.entry_rules.minimum<.3?'前40%':'≥'+r.entry_rules.minimum}</time></div>`:''}<div class="bt-summary-pnl"><span>${funded?(isOpen?'参考浮盈 <small>USDT</small>':'净收益 <small>USDT</small>'):'未计入资金'}</span><strong class="${funded?tone(r.pnl):''}">${funded?(Number.isFinite(r.pnl)?money(r.pnl):'—'):'影子记录'}</strong>${funded&&Number.isFinite(r.return_pct)?`<small class="${tone(r.return_pct)}">${money(r.return_pct)}%</small>`:''}</div><small class="bt-summary-note">北京时间 · ${tl4h?esc(tl4hMeta):r.kind==='cloud-v17'?'12H 入场收盘点 · 退出按原 1H 开盘或盘中区间':r.point_times?'按实际成交标记':interval?'横线表示原周期成交区间':'按原回测成交记录'} · ${esc(costNote)}${wickTarget?' · '+esc(wickTarget):''}</small>${cloudExecutionsHTML(r)}`;
   }
   function rulesHTML(r){
     if(r.event_id&&r.branch_label){const b=r.signal_snapshot;return `<span class="bt-entry">${esc(r.branch_label)}${Number.isInteger(b?.initial_touch_count)?' · 首触 '+b.initial_touch_count+' 币':''}${Number.isInteger(b?.new_coins)?' · 新增 '+b.new_coins+' 币':''}</span>`;}
     const e=r.entry_rules;
+    if(e?.kind==='tl4h_l3'||e?.kind==='tl4h_s1'){
+      const tag=e.kind==='tl4h_l3'?'L3 做多 · 1H突破':'S1 做空 · 4H收回';
+      const rTxt=Number.isFinite(e.net_r)?`${e.net_r>=0?'+':''}${e.net_r.toFixed(2)}R`:'';
+      return `<span class="bt-entry"><span>${tag}</span>${Number.isFinite(e.stop_pct)?`<span>止损 ${e.stop_pct}%</span>`:''}${rTxt?`<span>${rTxt}</span>`:''}${e.exit_label?`<span>${esc(e.exit_label)}</span>`:''}</span>`;
+    }
     if(e?.kind==='cloud-v17'||r.kind==='cloud-v17')return '<span class="bt-entry">云带 v1.7 · 12H 收盘入场 · 原始 1H 分批退出</span>';
     // live-breadth rows carry the saved breadth facts instead of a score (owner 2026-11-08).
     if(e?.status==='saved'&&e.kind==='breadth'&&Number.isFinite(e.initial))return `<span class="bt-entry">宽度信号 · ${esc(e.initial)} 个币 · 30分钟零新增</span>`;
@@ -82,7 +91,9 @@
     return `<span class="bt-entry"><span>${add?'逆向5%加仓':e.kind==='touch_close'?'触价收盘进场':'1.618首触'}</span><span class="bt-score" title="原回测评分 ${e.score}，门槛 ${e.minimum}；不是胜率">${e.score_basis==='pre_touch'?'触价前评分':add?'主单评分':'评分'} ${e.score.toFixed(4)}${gate}</span>${Number.isFinite(e.minimum_order)&&Number.isFinite(e.order)?`<span>排列 ${e.order}≥${e.minimum_order}</span>`:''}${wickTarget?`<span>${esc(wickTarget)}</span>`: ''}</span>`;
   }
   function periodFor(row,period){
+    if(row.origin==='paper')return Object.keys(steps).find(p=>steps[p]>=steps[period]&&(row.exit_ms-row.entry_ms)/steps[p]<=5000)||'1D';
     if(row.kind==='cloud-v17'||row.entry_rules?.kind==='cloud-v17')return '12H';
+    if(isTl4hRow(row))return ['1H','4H','12H','1D'].includes(period)?period:(row.entry_rules?.kind==='tl4h_s1'?'4H':'1H');
     if(row.event_id&&steps[period])return period;
     return Object.keys(steps).find(p=>steps[p]>=steps[period]&&(row.exit_ms-row.entry_ms)/steps[p]<=5000)||'1D';
   }
@@ -122,8 +133,9 @@
   function rowHTML(r,selected){
     const coin=r.asset==='ALT'?'山寨篮子':base(r.symbol);
     const cloud=r.kind==='cloud-v17'||r.entry_rules?.kind==='cloud-v17';
+    const isPaper=r.origin==='paper',isOpen=r.status==='open';
     const reason=({stop:'止损',stop_gap_open:'开盘止损',ema_flip:'云层反转',ema_flip_open:'开盘云层反转',take_profit:'止盈',take_profit_open:'开盘止盈',series_tail_close:'序列尾结算',delisting_settlement:'退市结算',data_gap_markout:'缺口结算'}[r.exit_reason]||r.exit_reason_label||r.exit_reason||'');
-    return `<button type="button" class="bt-row${cloud?' bt-cloud-row':''}" data-bt-trade="${r.id}" aria-pressed="${r.id===selected}" aria-label="查看 ${esc(coin)} ${date(r.entry_ms)} 回测交易"><span class="bt-coin"><b>${esc(coin)}</b><em class="${r.side===1?'rp-positive':'rp-negative'}">${r.side===1?'多':'空'}</em>${cloud?'<small>OKX · 12H</small>':''}${r.id===selected?'<small>图表焦点</small>':''}</span><span class="bt-pnl ${tone(r.pnl)}"><b>${money(r.pnl)} <small>USDT</small></b><small>${money(r.return_pct)}%</small></span>${rulesHTML(r)}<span class="bt-times"><span title="原始开仓成交点">开 ${entryLabel(r)}</span><span title="原退出成交时段">${cloud?'平 ':r.exit_reason===0?'期末结算':'平 '}${cloud?fillLabel(r,'exit'):date(r.exit_ms)}${cloud&&reason?' · '+esc(reason):''}</span></span></button>`;
+    return `<button type="button" class="bt-row${cloud?' bt-cloud-row':''}${isPaper?' bt-paper-row':''}" data-bt-trade="${r.id}" aria-pressed="${r.id===selected}" aria-label="查看 ${esc(coin)} ${date(r.entry_ms)} ${isPaper?'前向模拟':'回测'}交易"><span class="bt-coin"><b>${esc(coin)}</b><em class="${r.side===1?'rp-positive':'rp-negative'}">${r.side===1?'多':'空'}</em>${isPaper?`<small>${isOpen?'前向模拟 · 持仓中':'前向模拟 · OKX'}</small>`:cloud?'<small>OKX · 12H</small>':''}${r.id===selected?'<small>图表焦点</small>':''}</span><span class="bt-pnl ${tone(r.pnl)}"><b>${money(r.pnl)} <small>USDT</small></b><small>${money(r.return_pct)}%</small></span>${rulesHTML(r)}<span class="bt-times"><span title="原始开仓成交点">开 ${entryLabel(r)}</span><span title="原退出成交时段">${isOpen?'持仓中':`${cloud?'平 ':r.exit_reason===0?'期末结算':'平 '}${cloud?fillLabel(r,'exit'):date(r.exit_ms)}${cloud&&reason?' · '+esc(reason):''}`}</span></span></button>`;
   }
   const api={createModel,validate,valid,rowHTML,rulesHTML,entryLabel,fillLabel,summaryHTML,periodFor,base,date,cloudTradeId};
   if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
@@ -147,7 +159,7 @@
           if(context.eventId){const row=context.view.resolve(context.eventId,context.memberSymbol);if(!row)throw Error('未找到这笔回测交易或成分币');return {...page,focus:row};}
           return page;
         }
-        const r=await fetch('/api/strategy-backtest?'+new URLSearchParams(params),{signal:c.signal,cache:'no-store'});const value=await r.json();if(!r.ok)throw Error(value.detail||'回测读取失败');return value;}
+        const r=await fetch('/api/strategy-backtest?'+new URLSearchParams({...params,include_paper:'1'}),{signal:c.signal,cache:'no-store'});const value=await r.json();if(!r.ok)throw Error(value.detail||'回测读取失败');return value;}
       catch(e){if(e.name==='AbortError')throw Error('回测读取超时，请重试');throw e;}
       finally{clearTimeout(timeout);if(request===c)request=null;}}
     function choose(row,track){
@@ -185,7 +197,7 @@
       const s=model.getState();node('[data-bt-title]').textContent=label(s.track)+' · 回测交易';panel.setAttribute('aria-busy',String(s.busy));
       node('[data-bt-status]').textContent=s.error||(s.busy?'正在读取回测成交…':s.total?'':'没有符合条件的回测成交');node('[data-bt-retry]').hidden=!s.error;
       const ranking=s.data?.ranking||[],top=ranking[0];node('[data-bt-top]').textContent=top?`Top 1 · ${base(top.symbol)} ${money(top.pnl)}`:'Top 1 · —';node('[data-bt-top]').disabled=!top;
-      const research=s.track===BREADTH,cloud=s.track===CLOUD;
+      const research=s.track===BREADTH,cloud=s.track===CLOUD,tl4h=TL4H.includes(s.track);
       const select=node('[data-bt-symbol]'),period=node('[data-bt-breadth-period]');
       let options;
       if(research){
@@ -203,13 +215,13 @@
       }
       period.hidden=!research;
       node('[data-bt-cloud-filters]').hidden=!cloud;
-      node('[data-bt-source]').textContent=cloud?'历史回测 · OKX · 12H':'历史回测 · Binance';
+      node('[data-bt-source]').textContent=cloud?'历史回测 · OKX · 12H':tl4h?'历史回测 · OKX · 4H 趋势线':'历史回测 · Binance';
       select.setAttribute('aria-label',research?'下轨入场类型':'回测币种');
       if(select.innerHTML!==options)select.innerHTML=options;select.value=research?(breadth?.kind||''):s.symbol;
       panel.querySelectorAll('[data-bt-cloud]').forEach(input=>{const key=input.dataset.btCloud,value=s[key]||'';if(input.value!==value)input.value=value;});
-      node('[data-bt-hint]').textContent=cloud?'12H OKX · 入场日期按北京时间 · 原始 1H 退出分组':'原回测入场条件 · 评分非胜率 · 北京时间 · 收益已扣原研究成本';
+      node('[data-bt-hint]').textContent=cloud?'12H OKX · 入场日期按北京时间 · 原始 1H 退出分组':tl4h?'OKX 52核币 · V1.9 4H 压力线 · 等风险 1.5% · 已扣 OKX Lv1 实测费率':'原回测入场条件 · 评分非胜率 · 北京时间 · 收益已扣原研究成本';
       if(research)node('[data-bt-hint]').textContent='北京时间 · 一次山寨篮子入场计一笔';
-      panel.querySelectorAll('[data-bt-sort]').forEach(b=>{const key=b.dataset.btSort,active=s.sort===key;b.hidden=research&&key==='score'||cloud&&key==='score';b.setAttribute('aria-pressed',String(active));b.textContent=({time:'开仓时间',pnl:'净收益',score:'评分'}[key])+(active?(s.direction==='desc'?' ↓':' ↑'):'');b.setAttribute('aria-label',b.textContent+(active?'，点击反向排序':'，点击降序排序'));});
+      panel.querySelectorAll('[data-bt-sort]').forEach(b=>{const key=b.dataset.btSort,active=s.sort===key;b.hidden=(research||cloud||tl4h)&&key==='score';b.setAttribute('aria-pressed',String(active));b.textContent=({time:'开仓时间',pnl:'净收益',score:'评分'}[key])+(active?(s.direction==='desc'?' ↓':' ↑'):'');b.setAttribute('aria-label',b.textContent+(active?'，点击反向排序':'，点击降序排序'));});
       const markup=s.rows.map(r=>rowHTML(r,selected)).join('');
       if(renderedRows!==markup){
         const list=node('.bt-rows'),scroller=node('.bt-scroll'),top=scroller.scrollTop;

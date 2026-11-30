@@ -4,7 +4,7 @@
  */
 (() => {
   'use strict';
-  const STEPS={'5m':300000,'15m':900000,'1H':3600000,'4H':14400000,'12H':43200000,'1D':86400000};
+  const STEPS={'1m':60000,'2m':120000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1H':3600000,'4H':14400000,'12H':43200000,'1D':86400000};
   function averages(rows,step,signal,period,history=[]){
     const anchors=new Map(history.filter(s=>!s.context_only).map(s=>[s.signal_open_ms,s]));if(!signal.context_only)anchors.set(signal.signal_open_ms,signal);
     let a,b,last;return rows.map(r=>{
@@ -416,7 +416,7 @@
       const value={...data,levels:lines,level_window:{start_ms:Math.min(...lines.map(l=>l.start_ms)),end_ms:Math.max(...lines.map(l=>l.end_ms))},monday:{...anchor,complete:true}};
       const keyTimes=keyCandleTimes(ref,plans,period);
       instance=window.SpikeRangeChart.mount(host,value,{bars:Infinity,initialBars:100,range:layers.range,fib:layers.fib,ma:false,wallpaper:true,mondayBand:false,showLevels:false,candleColors:palette,candleColor:r=>keyTimes.has(r.time)?'#0A84FF':candleColor(r),onVisibleRange:o=>history?.observe(o),
-        decorate:o=>{instance=o;if(!o.cloudDrawing){o.chart.priceScale('right').applyOptions({scaleMargins:{top:.09,bottom:.13}});o.cloudDrawing=new Drawing(o);o.series.attachPrimitive(o.cloudDrawing);}o.cloudDrawing.update(viewSignal,period,layers,viewPlans,latestId,pathRows,pathClosed,pathFor);if(pendingFocus&&o.rows.length){pendingFocus=false;focus(mode);}}});
+        decorate:o=>{instance=o;if(!o.cloudDrawing){o.chart.priceScale('right').applyOptions({scaleMargins:{top:.09,bottom:.13}});o.cloudDrawing=new Drawing(o);o.series.attachPrimitive(o.cloudDrawing);}o.cloudDrawing.update(viewSignal,period,layers,viewPlans,latestId,pathRows,pathClosed,pathFor);if(pendingFocus&&o.rows.length){pendingFocus=false;focus(mode);}hooks.onChart?.(o,{...value,symbol:value.symbol||signal?.symbol||'',bar:value.bar||period});}});
       refreshStats();
     }
     function focus(which='signal'){

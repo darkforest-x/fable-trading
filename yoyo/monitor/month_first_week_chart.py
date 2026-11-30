@@ -121,7 +121,7 @@ def _window(history, symbol, period, left, right, now):
     return candles, forming
 
 
-def install(app, service):
+def install(app, service, *, paper=None):
     # Both touch ledgers share one read-only outcome projection. Install it
     # here because the selected-symbol ChartHistory/CandleHub is attached to
     # the app by monday_candles.install immediately before this module.
@@ -129,7 +129,7 @@ def install(app, service):
     if monday_book is not None and hasattr(app.state, "monday_chart_history"):
         from .touch_reclaims import install as install_touch_reclaims
         install_touch_reclaims(app, monday_book=monday_book, month_book=service.book,
-                               history=app.state.monday_chart_history, owner=service)
+                               history=app.state.monday_chart_history, owner=service, paper=paper)
 
     @app.get("/api/month-first-week-1618/levels")
     def month_levels(symbol: str = Query(..., pattern=SYMBOL_RE.pattern)):

@@ -22,7 +22,10 @@ import numpy as np
 
 FOUR_HOUR_MS = 4 * 60 * 60 * 1000
 ONE_HOUR_MS = 60 * 60 * 1000
+FIVE_MINUTE_MS = 5 * 60 * 1000
+TIMEFRAME_MS = {"5m": FIVE_MINUTE_MS, "1H": ONE_HOUR_MS}
 WINDOW = 360
+TAIL = 24
 SWING = 3
 MIN_SPAN = 72
 TOUCH_GAP = 24
@@ -70,6 +73,7 @@ class _Line:
     born_ms: int
     known_ms: int
     retired_ms: int | None = None
+    touch_until_ms: int | None = None
 
     def level_at_time(self, timestamp: int) -> float:
         return self.b.price + (self.b.price - self.a.price) * (timestamp - self.b.time) / (self.b.time - self.a.time)
@@ -217,6 +221,8 @@ def _select_lines(bars: Sequence[_Bar], asof_ms: int) -> list[_Line]:
             if broken or aged:
                 if current_line is not None:
                     current_line.retired_ms = bar.time + FOUR_HOUR_MS
+                    if aged and not broken:
+                        current_line.touch_until_ms = bar.time + (1 + TAIL) * FOUR_HOUR_MS
                 ended_at_index = x
                 above_count = 0
                 pending = None
@@ -249,8 +255,11 @@ def _select_lines(bars: Sequence[_Bar], asof_ms: int) -> list[_Line]:
                     closing <= pending.level_at_index(x) and clean(pending, x)):
                 # The replacement is not knowable until this 4H bar closes.
                 known_ms = bar.time + FOUR_HOUR_MS
-                if active and current_line is not None:
-                    current_line.retired_ms = known_ms
+                if current_line is not None:
+                    if active:
+                        current_line.retired_ms = known_ms
+                    if current_line.touch_until_ms is not None and current_line.touch_until_ms > known_ms:
+                        current_line.touch_until_ms = known_ms
                 current = pending
                 current_line = _Line(pending.a, pending.b, bar.time, known_ms)
                 lines.append(current_line)
@@ -293,6 +302,8 @@ def _lines_by_contiguous_4h_segment(bars: Sequence[_Bar], asof_ms: int) -> list[
         for line in segment_lines:
             if line.retired_ms is None or line.retired_ms > valid_until_ms:
                 line.retired_ms = valid_until_ms
+            if line.touch_until_ms is not None and line.touch_until_ms > valid_until_ms:
+                line.touch_until_ms = valid_until_ms
         lines.extend(segment_lines)
     return lines
 
@@ -325,8 +336,118 @@ def current_resistance_line(four_hour: Sequence[Mapping[str, Any]], asof_ms: int
     }
 
 
+def _line_level(a_ms: int, a_price: float, b_ms: int, b_price: float, timestamp: int) -> float:
+    return b_price + (b_price - a_price) * (timestamp - b_ms) / (b_ms - a_ms)
+
+
+def _touch_identity(symbol: str, a_ms: int, b_ms: int, candle_ms: int, timeframe: str) -> str:
+    prefix = "trendline-v1.9-4h-to-5m-touch" if timeframe == "5m" else "trendline-v1.9-4h-to-1h-touch"
+    identity = f"{prefix}|{symbol}|{a_ms}|{b_ms}|{candle_ms}"
+    return hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24]
+
+
+def _prebreak_meta(chart: Sequence[_Bar], current_index: int) -> dict[str, Any]:
+    start_index = max(0, current_index - PREBREAK_LOW_BARS + 1)
+    window = chart[start_index:current_index + 1]
+    complete = len(window) == PREBREAK_LOW_BARS and all(
+        right.time - left.time == ONE_HOUR_MS for left, right in zip(window, window[1:])
+    )
+    return {
+        "prebreak_low": min(bar.low for bar in window) if complete else None,
+        "prebreak_low_start_ms": window[0].time if complete else None,
+        "prebreak_low_end_ms": chart[current_index].time,
+        "prebreak_low_bars": PREBREAK_LOW_BARS if complete else len(window),
+    }
+
+
+def _finite_float(value: Any, field: str) -> float:
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{field} must be finite") from exc
+    if not math.isfinite(parsed):
+        raise ValueError(f"{field} must be finite")
+    return parsed
+
+
+def active_resistance_lines(four_hour: Sequence[Mapping[str, Any]], asof_ms: int) -> list[dict[str, Any]]:
+    """Return all currently active or tail-eligible V1.9 4H resistance lines as of ``asof_ms``."""
+    cutoff = _integer(asof_ms, "asof_ms")
+    source = _closed_bars(four_hour, FOUR_HOUR_MS, cutoff)
+    if not source:
+        return []
+    result: list[dict[str, Any]] = []
+    for line in _lines_by_contiguous_4h_segment(source, cutoff):
+        if line.a.time >= line.b.time or line.known_ms > cutoff:
+            continue
+        touch_limit_ms = line.touch_until_ms if line.touch_until_ms is not None else line.retired_ms
+        if touch_limit_ms is not None and cutoff >= touch_limit_ms:
+            continue
+        result.append({
+            "a_ms": line.a.time,
+            "a_price": line.a.price,
+            "b_ms": line.b.time,
+            "b_price": line.b.price,
+            "born_ms": line.born_ms,
+            "known_ms": line.known_ms,
+            "retired_ms": line.retired_ms,
+            "touch_until_ms": line.touch_until_ms,
+        })
+    result.sort(key=lambda item: (item["known_ms"], item["b_ms"]))
+    return result
+
+
+def detect_touch_on_line(symbol: str, line: Mapping[str, Any], previous: Mapping[str, Any],
+                         current: Mapping[str, Any], *, timeframe: str = "5m") -> dict[str, Any] | None:
+    """Detect whether ``previous`` -> ``current`` wicks up to touch ``line`` without closing above it."""
+    if not isinstance(symbol, str) or not symbol:
+        raise ValueError("symbol must be a non-empty string")
+    if timeframe not in TIMEFRAME_MS:
+        raise ValueError("timeframe must be 5m or 1H")
+    step = TIMEFRAME_MS[timeframe]
+    prev_time = _integer(previous.get("time"), "previous time")
+    cur_time = _integer(current.get("time"), "current time")
+    if cur_time != prev_time + step:
+        return None
+    a_ms = _integer(line.get("a_ms"), "a_ms")
+    b_ms = _integer(line.get("b_ms"), "b_ms")
+    known_ms = _integer(line.get("known_ms"), "known_ms")
+    if a_ms >= b_ms or cur_time < known_ms:
+        return None
+    touch_limit = line.get("touch_until_ms") if line.get("touch_until_ms") is not None else line.get("retired_ms")
+    confirmed_ms = cur_time + step
+    if touch_limit is not None and confirmed_ms > _integer(touch_limit, "touch_limit_ms"):
+        return None
+    a_price = _finite_float(line.get("a_price"), "a_price")
+    b_price = _finite_float(line.get("b_price"), "b_price")
+    prev_high = _finite_float(previous.get("high"), "previous high")
+    prev_close = _finite_float(previous.get("close"), "previous close")
+    cur_high = _finite_float(current.get("high"), "current high")
+    cur_close = _finite_float(current.get("close"), "current close")
+    previous_level = _line_level(a_ms, a_price, b_ms, b_price, prev_time)
+    level = _line_level(a_ms, a_price, b_ms, b_price, cur_time)
+    if not (prev_close <= previous_level and prev_high < previous_level
+            and cur_high > prev_high and cur_high >= level and cur_close <= level):
+        return None
+    return {
+        "event_id": _touch_identity(symbol, a_ms, b_ms, cur_time, timeframe),
+        "symbol": symbol,
+        "kind": "touch",
+        "timeframe": timeframe,
+        "confirmed_ms": confirmed_ms,
+        "candle_ms": cur_time,
+        "level": level,
+        "close": cur_close,
+        "high": cur_high,
+        "a_ms": a_ms,
+        "a_price": a_price,
+        "b_ms": b_ms,
+        "b_price": b_price,
+    }
+
+
 def events(symbol: str, four_hour: Sequence[Mapping[str, Any]], hourly: Sequence[Mapping[str, Any]],
-           asof_ms: int) -> list[dict[str, Any]]:
+           asof_ms: int, *, include_touches: bool = True) -> list[dict[str, Any]]:
     """Return first 1H close-crossing events for known, active 4H resistance lines.
 
     A line becomes knowable at the close of its 4H birth bar. A line stops being
@@ -362,6 +483,8 @@ def events(symbol: str, four_hour: Sequence[Mapping[str, Any]], hourly: Sequence
         if previous_index is None:
             # No known previous close at the instant the line becomes visible.
             continue
+        touch_emitted = False
+        touch_limit_ms = line.touch_until_ms if line.touch_until_ms is not None else line.retired_ms
         for current_index in range(previous_index + 1, len(chart)):
             previous, current = chart[previous_index], chart[current_index]
             if current.time != previous.time + ONE_HOUR_MS:
@@ -372,36 +495,54 @@ def events(symbol: str, four_hour: Sequence[Mapping[str, Any]], hourly: Sequence
             if candle_ms < line.known_ms:
                 previous_index = current_index
                 continue
-            if line.retired_ms is not None and confirmed_ms > line.retired_ms:
+            within_break = line.retired_ms is None or confirmed_ms <= line.retired_ms
+            within_touch = touch_limit_ms is None or confirmed_ms <= touch_limit_ms
+            if not within_break and not within_touch:
                 break
             previous_level = line.level_at_time(previous.time)
             level = line.level_at_time(candle_ms)
-            if previous.close <= previous_level and current.close > level:
+            if within_break and previous.close <= previous_level and current.close > level:
                 identity = f"trendline-v1.9-4h-to-1h|{symbol}|{line.a.time}|{line.b.time}|{candle_ms}"
-                prebreak_start_index = max(0, current_index - PREBREAK_LOW_BARS + 1)
-                prebreak_window = chart[prebreak_start_index:current_index + 1]
-                has_prebreak_window = (len(prebreak_window) == PREBREAK_LOW_BARS and all(
-                    right.time - left.time == ONE_HOUR_MS
-                    for left, right in zip(prebreak_window, prebreak_window[1:])))
                 found.append({
                     "event_id": hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24],
                     "symbol": symbol,
+                    "kind": "break",
+                    "timeframe": "1H",
                     "confirmed_ms": confirmed_ms,
                     "candle_ms": candle_ms,
                     "level": level,
                     "close": current.close,
+                    "high": current.high,
                     "a_ms": line.a.time,
                     "a_price": line.a.price,
                     "b_ms": line.b.time,
                     "b_price": line.b.price,
                     # Freeze the local structural floor at the breakout close.
                     # The feed checks this floor against the first +10% rally after confirmation.
-                    "prebreak_low": (min(bar.low for bar in prebreak_window)
-                                     if has_prebreak_window else None),
-                    "prebreak_low_start_ms": (prebreak_window[0].time if has_prebreak_window else None),
-                    "prebreak_low_end_ms": candle_ms,
-                    "prebreak_low_bars": PREBREAK_LOW_BARS if has_prebreak_window else len(prebreak_window),
+                    **_prebreak_meta(chart, current_index),
                 })
                 break
+            if (include_touches and within_touch and not touch_emitted
+                    and previous.close <= previous_level
+                    and previous.high < previous_level
+                    and current.high > previous.high
+                    and current.high >= level and current.close <= level):
+                found.append({
+                    "event_id": _touch_identity(symbol, line.a.time, line.b.time, candle_ms, "1H"),
+                    "symbol": symbol,
+                    "kind": "touch",
+                    "timeframe": "1H",
+                    "confirmed_ms": confirmed_ms,
+                    "candle_ms": candle_ms,
+                    "level": level,
+                    "close": current.close,
+                    "high": current.high,
+                    "a_ms": line.a.time,
+                    "a_price": line.a.price,
+                    "b_ms": line.b.time,
+                    "b_price": line.b.price,
+                    **_prebreak_meta(chart, current_index),
+                })
+                touch_emitted = True
             previous_index = current_index
     return sorted(found, key=lambda event: (event["confirmed_ms"], event["event_id"]))

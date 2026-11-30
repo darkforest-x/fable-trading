@@ -14,6 +14,44 @@
       feedPeriod:steps[p.timeframe]?p.timeframe:'',feedSide:['long','short'].includes(p.side)?p.side:'',
       feedOrder:['newest','score','symbol'].includes(p.sort)?p.sort:'newest'};
   }
+  function patrolTouchRoute(p){
+    const source=p?.touch_source,eventId=typeof p?.touch_event_id==='string'?p.touch_event_id:'',parts=eventId.split('|');
+    const touchMs=Number(p?.touch_ms),timeframe=steps[p?.timeframe]?p.timeframe:'15m';
+    if(!['week','month'].includes(source)||parts.length!==3||parts[1]!==p?.symbol||!exactSymbol(parts[1])||!['upper','lower'].includes(parts[2])||
+       !Number.isSafeInteger(touchMs)||touchMs<=0)return null;
+    const period=parts[0],month=source==='month'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(period),week=source==='week'&&/^\d{4}-\d{2}-\d{2}$/.test(period);
+    const date=Date.parse(period+(source==='week'?'T00:00:00Z':'-01T00:00:00Z'));
+    if(!Number.isFinite(date)||source==='week'&&(!week||new Date(date).toISOString().slice(0,10)!==period||new Date(date).getUTCDay()!==1)||source==='month'&&!month)return null;
+    let returnUrl='';
+    if(typeof p.touch_return==='string'&&p.touch_return.startsWith('#signals?pane=reclaim')&&p.touch_return.length<=2048){
+      const params=new URLSearchParams(p.touch_return.split('?')[1]||'');
+      if(params.get('pane')==='reclaim'&&params.get('source')===source&&params.get('event_id')===eventId&&
+         (!params.get('symbol')||params.get('symbol')===parts[1]))returnUrl=p.touch_return;
+    }
+    return {source,event_id:eventId,symbol:parts[1],side:parts[2],period,touch_ms:touchMs,timeframe,return_url:returnUrl};
+  }
+  function touchPatrolFrame(value,route){
+    const step=steps[route?.timeframe],apiPeriod=route?.timeframe==='1Dutc'?'1D':route?.timeframe,at=route?.touch_ms;
+    if(!step||!value||value.schema!==1||value.symbol!==route.symbol||value.source!=='OKX'||value.bar!==apiPeriod||
+       value.entry_ms!==at||value.exit_ms!==at||value.paperHistory!==true||!Array.isArray(value.candles)||!value.candles.length||!Array.isArray(value.weekly_ranges))
+      throw Error('历史触价 K 线与所选事件不匹配');
+    const markerMs=Math.floor(at/step)*step,anchor=value.weekly_ranges.find(row=>row?.symbol===route.symbol&&row.state==='ready'&&
+      Number.isFinite(row.start_ms)&&Number.isFinite(row.expires_ms)&&row.start_ms<=at&&at<row.expires_ms);
+    if(!anchor||route.source==='week'&&anchor.week!==route.period||
+       ![anchor.high,anchor.low,anchor.upper,anchor.lower].every(v=>Number.isFinite(v)&&v>0))throw Error('触价对应的周一锚点暂不可用');
+    let previous=-Infinity;
+    const candles=value.candles.map(candle=>{
+      if(!candle||![candle.time,candle.open,candle.high,candle.low,candle.close].every(Number.isFinite)||!Number.isInteger(candle.time)||
+         candle.time<=previous||candle.time%step||candle.high<Math.max(candle.open,candle.close,candle.low)||candle.low>Math.min(candle.open,candle.close)||
+         !Number.isFinite(candle.volume))throw Error('历史触价 K 线数据不完整或顺序错误');
+      previous=candle.time;return {...candle,t:candle.time};
+    });
+    const markerIndex=candles.findIndex(candle=>candle.t===markerMs);
+    if(markerIndex<0)throw Error('触价所在 K 线暂不可用');
+    return {symbol:route.symbol,timeframe:route.timeframe,mode:'touch-preview',preview:true,touchPreview:true,
+      touch_source:route.source,touch_event_id:route.event_id,touch_ms:at,touch_marker_ms:markerMs,touch_side:route.side,
+      touch_marker_index:markerIndex,touch_anchor:anchor,candles,episodes:[],raw_detections:[],cutoff_ms:value.last_close_ms||markerMs+step};
+  }
   function filteredSymbols(rows,query='',filter='detected',favorites=[],order='count') {
     return rows.filter(r=>r.symbol.toLowerCase().includes(query.trim().toLowerCase()) && (filter==='all'||(filter==='favorites'?favorites.includes(r.symbol):filter==='detected'?r.count>0:!!r.error)))
       .sort((a,b)=>{
@@ -71,7 +109,7 @@
   function shapeRange(box,first,step){const to=(box.window_end_ms-first)/step+8,from=(box.window_start_ms-first)/step-14;return {from:Math.max(0,Math.min(from,to-64)),to};}
   function patrolProgress(s){const j=s.last_run;if(!j)return '等待首轮检测';const p=j.progress||{},done=p.completed||0;return `${j.status==='running'||j.status==='queued'?'本轮进行中':'最近一轮'} · 已处理 ${done}/${p.total||'—'} 币${p.unavailable?' · '+p.unavailable+' 币历史不足':''}${p.failed?' · '+p.failed+' 币待重试':''}${p.recovered?' · '+p.recovered+' 币已补齐':''}${p.remaining_endpoints?' · '+p.remaining_endpoints+' 个收盘位置待补扫':''}${p.elapsed_seconds?' · '+(p.elapsed_seconds/60).toFixed(1)+' 分钟':''}${s.enabled&&j.cutoff_ms&&Date.now()-j.cutoff_ms>s.interval_minutes*60000?' · 有新收盘待追赶，自动补扫':''}`;}
   function validView(value){return value&&Number.isFinite(value.from)&&Number.isFinite(value.to)&&value.to>value.from&&value.to-value.from<100000?{from:value.from,to:value.to}:null;}
-  if(typeof module!=='undefined')module.exports={aggregateSymbols,periodResult,filteredSymbols,initialSymbol,draftSpec,sameScan,normalizedSymbol,draftProblem,validView,chartRows,patrolProgress,shapeRange,patrolFilters};
+  if(typeof module!=='undefined')module.exports={aggregateSymbols,periodResult,filteredSymbols,initialSymbol,draftSpec,sameScan,normalizedSymbol,draftProblem,validView,chartRows,patrolProgress,shapeRange,patrolFilters,patrolTouchRoute,touchPatrolFrame};
   const root=typeof document!=='undefined'&&document.getElementById('yolo-detect-workspace');if(!root)return;
   const $=id=>root.querySelector('#'+id), BASE='/api/yolo-detect';
   const terminal=new Set(['completed','partial','failed','cancelled','interrupted']);
@@ -98,10 +136,10 @@
   const state={overview:true,latest:[],latestRevision:"",timeframe:"",active:false,loaded:false,catalog:null,jobs:[],schedules:[],job:null,result:null,symbol:'',selected:null,
     tab:'schedules',boxes:'structure',side:'all',symbolSearch:'',resultFilter:'detected',page:0,jobOffset:0,jobTotal:0,ma:true,volume:true,
     tail:null,viewTouched:false,follow:true,tailLoading:false,tailChecked:0,tailError:'',symbolOrder:'volume',feedOrder:'newest',
-    feed:null,feedQuery:'',feedDays:7,feedPeriod:'',feedSide:'',feedLimit:12,feedPage:0,feedBefore:null,fromPatrol:false,focusBox:null,
+    feed:null,feedQuery:'',feedDays:7,feedPeriod:'',feedSide:'',feedLimit:12,feedPage:0,feedBefore:null,fromPatrol:false,focusBox:null,touchPreview:null,patrolReturnUrl:'',
     pendingRoute:null,attempted:false,loadingJob:false,loadingResult:false,draft:null,scheduleDraft:null,symbols:null};
   let jobsRevision='',jobsOffset=-1,schedulesAt=0,jobsAt=0,activationVersion=0;
-  let timer=null,refreshing=false,requestVersion=0,chart=null,series=null,primitive=null,resize=null,chartPromise=null,maSeries=[],volume=null;
+  let timer=null,refreshing=false,requestVersion=0,chart=null,series=null,primitive=null,resize=null,chartPromise=null,maSeries=[],volume=null,touchPreviewController=null;
   let submitKey=null,submitting=false,scheduleSubmitting=false,chartNeedsTheme=false,symbolsPromise=null;
   let feedVersion=0,feedTimer=null,tailVersion=0,dialogOrigin=null;
   const validating=new Set();
@@ -160,7 +198,7 @@
   window.visualViewport?.addEventListener('scroll',dialogViewport);
   function html(id,markup){const el=$(id);if(el._markup!==markup){el.innerHTML=markup;el._markup=markup;}}
   function error(message,id='yd-error'){const el=$(id);if(el){el.hidden=!message;el.textContent=message||'';}else if(message&&state.active)root.textContent=message;}
-  const requests=window.SpikeRuntime?.createRequests();
+  const requests=window.SpikeRuntime?.createRequests({timeoutMs:30000});
   async function api(path,options={}) {
     if(requests)return requests.json(BASE+path,{...options,headers:{'Content-Type':'application/json',...options.headers}});
     const response=await fetch(BASE+path,{...options,headers:{'Content-Type':'application/json',...options.headers}});
@@ -227,9 +265,13 @@
       <div class="yd-table-wrap"><table><thead><tr><th>研究版本</th><th>最早事件检出 / 155</th><th>负图误触 / 3,600</th><th>结论</th></tr></thead><tbody>${state.catalog.items.map(m=>`<tr><td>${esc(m.name)}</td><td>${(m.earliest_recall*100).toFixed(2)}%</td><td>${m.negative_fires}</td><td>${esc(m.verdict)}</td></tr>`).join('')}</tbody></table></div>
       <p>这些数据来自已有开发集比较，不能作为独立市场精度或收益验收。模型训练周期是 15m；5m、1H、4H、日线均标记为跨周期研究。每次任务固定模型版本、参数和输入来源。</p>
       <p><a href="#yolo">训练与实验记录 ↗</a> · <a href="#models">模型中心 ↗</a> · 后续迭代：逐样本确认与难负例 → 时间分组验证 → 同输入版本对比 → 更新推荐。新训练仍需通过项目准入。</p></details>`;}
-  function syncRoute(){window.SpikeNavigation?.sync('yolo-detect',state.tab==='schedules'
-    ?{tab:state.tab,symbol:exactSymbol(state.feedQuery)?state.feedQuery:null,q:exactSymbol(state.feedQuery)?null:state.feedQuery,days:state.feedDays,timeframe:state.feedPeriod,side:state.feedSide,sort:state.feedOrder}
-    :{tab:state.tab,job:state.overview&&!state.fromPatrol?null:state.job?.id,symbol:state.symbol,timeframe:state.overview?state.timeframe:null,box:state.fromPatrol?(state.selected||state.focusBox):null,from:state.fromPatrol?'patrol':null});}
+  function syncRoute(){
+    const base=state.tab==='schedules'
+      ?{tab:state.tab,symbol:exactSymbol(state.feedQuery)?state.feedQuery:null,q:exactSymbol(state.feedQuery)?null:state.feedQuery,days:state.feedDays,timeframe:state.feedPeriod,side:state.feedSide,sort:state.feedOrder}
+      :{tab:state.tab,job:state.overview&&!state.fromPatrol?null:state.job?.id,symbol:state.symbol,timeframe:state.overview?state.timeframe:null,box:state.fromPatrol?(state.selected||state.focusBox):null,from:state.fromPatrol?'patrol':null};
+    const event=state.touchPreview;
+    window.SpikeNavigation?.sync('yolo-detect',event?{...base,touch_source:event.source,touch_event_id:event.event_id,touch_ms:event.touch_ms,touch_return:event.return_url||null}:base);
+  }
   function restorePatrolFilters(p){
     clearTimeout(feedTimer);feedVersion++;
     Object.assign(state,patrolFilters(p),{feedPage:0,feedBefore:null,feed:null});
@@ -238,7 +280,9 @@
     html('yd-findings','');html('yd-feed-more','');error('','yd-feed-error');
   }
   function setTab(tab,sync=true){
-    if(!['results','account','schedules'].includes(tab))tab='schedules';if(sync&&tab==='results'&&state.tab!=='results'&&state.overview)state.latestRevision='';state.tab=tab;wallpaper();
+    if(!['results','account','schedules'].includes(tab))tab='schedules';
+    if(tab!=='results'&&state.touchPreview){touchPreviewController?.abort();touchPreviewController=null;state.touchPreview=null;state.patrolReturnUrl='';$('yd-patrol-return').hidden=true;$('yd-patrol-return').dataset.touchEvent='false';}
+    if(sync&&tab==='results'&&state.tab!=='results'&&state.overview)state.latestRevision='';state.tab=tab;wallpaper();
     root.querySelectorAll('[data-yd-tab]').forEach(b=>{const yes=b.dataset.ydTab===tab;b.setAttribute('aria-selected',String(yes));b.tabIndex=yes?0:-1;});
     const title=root.querySelector('.yd-workspace-title');if(title)title.textContent=tab==='account'?'实盘与风控':'形态巡检';
     for(const name of ['results','account','history','schedules','model'])$('yd-panel-'+name).hidden=name!==tab;
@@ -317,7 +361,7 @@
     on('yd-preview-dialog','click',e=>{if(e.target!==$('yd-preview-dialog'))return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog('yd-preview-dialog');});
     on('yd-symbol-sort','change',e=>{state.symbolOrder=e.target.value;save('spike.yolo.symbol-sort.v2',state.symbolOrder);drawSymbols();});
     on('yd-follow','change',e=>{state.follow=e.target.checked;tailVersion++;state.tailLoading=false;state.tailError='';if(state.follow)refreshTail(true);else{state.tail=null;updateChartData();if(state.selected)selectBox(state.selected);else recentRange();tailStatus();}});
-    on('yd-tail-refresh','click',()=>{state.follow=true;$('yd-follow').checked=true;refreshTail(true);});
+    on('yd-tail-refresh','click',()=>{if(state.touchPreview){loadTouchPreview(state.touchPreview);return;}state.follow=true;$('yd-follow').checked=true;refreshTail(true);});
     root.querySelector('.yd-view-tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const tabs=['schedules','results'];setTab(tabs[(tabs.indexOf(state.tab)+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length]);$('yd-tab-'+state.tab).focus();});
     for(const prefix of ['yd','ys'])for(const key of ['scope','symbol','timeframe','model'])on(prefix+'-'+key,key==='symbol'?'input':'change',e=>{
       const d=prefix==='yd'?state.draft:state.scheduleDraft;d[key]=e.target.value;draftContext(prefix);e.target.removeAttribute('aria-invalid');error('',prefix==='yd'?'yd-scan-error':'yd-plan-error');if(prefix==='yd')saveDraft();
@@ -361,14 +405,14 @@
       if(d.ydPosition){if(state.tab!=='results')setTab('results');state.overview=true;state.symbol=d.ydPosition;state.resultFilter='all';await switchPeriod(state.timeframe||'15m');if(state.active&&state.tab==='results'&&state.symbol===d.ydPosition){$('yd-chart-title').focus({preventScroll:true});$('yd-chart-stage').scrollIntoView({block:'start',behavior:'smooth'});}return;}
       if(d.ydPairPeriod){await chooseSymbolPeriod(d.ydPairSymbol,d.ydPairPeriod);return;}
       if(d.ydPeriod)await switchPeriod(d.ydPeriod);
-      if('ydLatest'in d){state.timeframe=state.job?.spec.timeframe||state.timeframe;state.fromPatrol=false;$('yd-patrol-return').hidden=true;state.overview=true;state.viewTouched=false;await refreshLatest(true);}
+      if('ydLatest'in d){state.touchPreview=null;state.patrolReturnUrl='';touchPreviewController?.abort();touchPreviewController=null;state.timeframe=state.job?.spec.timeframe||state.timeframe;state.fromPatrol=false;$('yd-patrol-return').hidden=true;$('yd-patrol-return').dataset.touchEvent='false';state.overview=true;state.viewTouched=false;await refreshLatest(true);}
       if('ydFeedRefresh'in d){state.feedPage=0;state.feedBefore=null;await refreshFeed();}
       if('ydFeedPage'in d){state.feedPage=Number(d.ydFeedPage);await refreshFeed();$('yd-findings').scrollIntoView({block:'nearest'});}
       if('ydFeedClear'in d){state.feedQuery='';state.feedDays=0;state.feedPeriod='';state.feedSide='';state.feedPage=0;state.feedBefore=null;$('yd-feed-search').value='';$('yd-feed-days').value='0';$('yd-feed-period').value=$('yd-feed-side').value='';syncRoute();await refreshFeed();}
       if(d.ydFinding){const item=state.feed?.items.find(r=>r.id===d.ydFinding);if(item)await openFindingPreview(item);}
       if('ydPreviewRetry'in d&&findingPreview)await openFindingPreview(findingPreview);
       if('ydPreviewFull'in d&&findingPreview){const item=findingPreview;closeDialog('yd-preview-dialog');await chooseJob(item.job_id,item.symbol,'results',item.detection_id,true);}
-      if('ydPatrolBack'in d){setTab('schedules');root.scrollIntoView({block:'start'});}
+      if('ydPatrolBack'in d){const back=state.touchPreview?.return_url||state.patrolReturnUrl;if(back){state.touchPreview=null;state.patrolReturnUrl='';$('yd-patrol-return').hidden=true;$('yd-patrol-return').dataset.touchEvent='false';location.hash=back;return;}setTab('schedules');root.scrollIntoView({block:'start'});}
       if('ydSymbolsToggle'in d&&!symbolPanelMedia.matches){symbolPanelCollapsed=!symbolPanelCollapsed;save('spike.yolo.symbol-panel.collapsed',symbolPanelCollapsed);syncSymbolPanel();return;}
       if('ydSymbolsToggle'in d){showDialog('yd-symbol-dialog');$('yd-picker-body').append($('yd-symbol-panel'));b.setAttribute('aria-expanded','true');$('yd-symbol-dialog').querySelector('[data-yd-close]').focus({preventScroll:true});}
       if('ydNew'in d)openScan();if('ydPlanNew'in d)openPlan();if(d.ydClose)closeDialog(d.ydClose);
@@ -389,6 +433,10 @@
   function download(content,name,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function scopeName(spec){return spec.scope==='all'?'全市场':spec.symbols.map(short).join(' / ');}
   function summary(){
+    if(state.touchPreview){
+      html('yd-summary',`<div><strong>触价巡检 · ${esc(short(state.touchPreview.symbol))} · ${periods[state.timeframe]}</strong><p>${state.touchPreview.source==='week'?'周一':'月首周'}触价 ${fmt(state.touchPreview.touch_ms,true)} 北京 · 展示原始历史 K 线 · 未运行 YOLO 检测</p></div>`);
+      $('yd-run-progress').hidden=true;return;
+    }
     if(state.overview){
       const rows=allSymbolRows(),hits=rows.filter(r=>r.count>0).length,tfs=[...new Set(state.latest.map(r=>r.timeframe))].sort((a,b)=>steps[a]-steps[b]);
       const newer=periodResult(state.latest,state.symbol,state.timeframe);
@@ -452,7 +500,11 @@
   }
   async function switchPeriod(timeframe){
     const version=++requestVersion,symbol=state.symbol;
-    state.overview=true;state.timeframe=timeframe;state.fromPatrol=false;$('yd-patrol-return').hidden=true;state.viewTouched=false;
+    if(state.touchPreview){
+      state.timeframe=timeframe;state.touchPreview={...state.touchPreview,timeframe};state.follow=false;$('yd-follow').checked=false;
+      drawPeriods();await loadTouchPreview(state.touchPreview);return;
+    }
+    state.overview=true;state.timeframe=timeframe;state.fromPatrol=false;$('yd-patrol-return').hidden=true;$('yd-patrol-return').dataset.touchEvent='false';state.viewTouched=false;
     drawPeriods();
     if(!state.latest.length)await refreshLatest(false);
     // The catalog can resolve after a later period, symbol, tab, or route selection.
@@ -475,12 +527,37 @@
     }catch(e){if(version===requestVersion){state.tailError='行情预览暂不可用：'+e.message;if(!state.result)emptyChart(state.tailError);}}
     finally{if(version===requestVersion){state.tailLoading=false;tailStatus();}}
   }
+  async function loadTouchPreview(route){
+    if(!route)return;
+    touchPreviewController?.abort();const controller=new AbortController(),version=++requestVersion;touchPreviewController=controller;
+    state.touchPreview=route;state.patrolReturnUrl=route.return_url||state.patrolReturnUrl;state.tab='results';state.overview=true;state.fromPatrol=true;
+    state.symbol=route.symbol;state.timeframe=route.timeframe;state.job=null;state.result=null;state.tail=null;state.selected=null;state.focusBox=null;
+    state.tailError='';state.tailLoading=true;state.tailChecked=Date.now();state.follow=false;state.viewTouched=true;state.resultFilter='all';tailVersion++;
+    if($('yd-follow'))$('yd-follow').checked=false;setTab('results',false);$('yd-patrol-return').hidden=false;$('yd-patrol-return').dataset.touchEvent='true';
+    const back=$('yd-patrol-return').querySelector('button');if(back)back.textContent=route.return_url?'← 返回触价记录':'← 返回最新发现';
+    const context=$('yd-patrol-return').querySelector('span');if(context)context.textContent='触价所在 K 线 · 只读历史行情';
+    destroyChart();$('yd-chart-title').textContent=short(route.symbol)+' / USDT';$('yd-chart-sub').textContent='正在读取触价所在的历史 K 线…';emptyChart('正在读取所选触价时段的 OKX K 线…');
+    tailStatus();drawPeriods();drawSymbols();drawBoxes();summary();syncRoute();
+    try{
+      const period=route.timeframe==='1Dutc'?'1D':route.timeframe;
+      const query=new URLSearchParams({symbol:route.symbol,period,entry_ms:String(route.touch_ms),exit_ms:String(route.touch_ms)});
+      const response=await fetch('/api/monday-fib/trade-candles?'+query,{signal:controller.signal,cache:'no-store',credentials:'same-origin'});
+      const value=await response.json();if(!response.ok)throw Error(value.detail||'历史触价 K 线暂不可用');
+      if(version!==requestVersion||state.touchPreview?.event_id!==route.event_id||state.touchPreview?.touch_ms!==route.touch_ms||controller.signal.aborted)return;
+      state.result=touchPatrolFrame(value,route);state.tail=null;state.tailError='';state.tailLoading=false;
+      await renderChart();drawBoxes();tailStatus();syncRoute();
+    }catch(e){
+      if(version===requestVersion&&!controller.signal.aborted){state.tailError='历史触价 K 线暂不可用：'+e.message;$('yd-chart-sub').textContent='触价所在 K 线暂不可用';emptyChart(state.tailError);tailStatus();}
+    }finally{if(touchPreviewController===controller){touchPreviewController=null;state.tailLoading=false;tailStatus();}}
+  }
   async function refreshLatest(select=true){
+    if(state.touchPreview)return;
     const epoch=activationVersion,version=requestVersion,data=await api('/latest?if_revision='+encodeURIComponent(state.latestRevision||''));
     if(!state.active||epoch!==activationVersion)return;
     if(!data.unchanged){const merged=new Map((data.partial?state.latest:[]).map(r=>[r.symbol+':'+r.timeframe,r]));for(const r of data.items)merged.set(r.symbol+':'+r.timeframe,r);state.latest=[...merged.values()];state.latestRevision=data.revision;}
     if(!state.overview||!select||version!==requestVersion||state.tab!=='results')return;
     const rows=allSymbolRows();if(!rows.some(r=>r.count>0))state.resultFilter='all';
+    summary();drawSymbols();loadMarket();
     const symbol=initialSymbol(filteredSymbols(rows,'','all',favorites,state.symbolOrder),state.symbol);
     const row=periodResult(state.latest,symbol,state.timeframe);
     if(symbol&&(!state.timeframe||row)&&(!state.job||state.symbol!==symbol||row&&row.job_id!==state.job.id&&!state.viewTouched)&&!state.loadingResult)await chooseSymbol(symbol);
@@ -525,7 +602,8 @@
     html('yd-schedules',state.schedules.length?state.schedules.map(s=>`<article class="yd-plan-card"><div><span class="yd-status ${s.enabled?'completed':'queued'}">${s.enabled?'已启用':s.validation?'验证中 · 通过后启用':'已暂停'}</span><h3>${scopeName(s.spec)} · ${periods[s.spec.timeframe]}</h3><p>每 ${s.interval_minutes>=1440?s.interval_minutes/1440+' 天':s.interval_minutes>=60?s.interval_minutes/60+' 小时':s.interval_minutes+' 分钟'}扫描${s.enabled?' · 下次 '+fmt(s.next_due_ms):''}</p><p>${esc(patrolProgress(s))}</p><small>${s.incremental?'增量补扫 · 自动续接 · 短周期优先':'常规扫描'} · ${esc(state.catalog.items.find(m=>m.id===s.spec.model_id)?.name)}</small>${s.error?`<p class="yd-error-text">${esc(s.error)}</p>`:''}</div><div>${s.last_job_id?`<button data-yd-job="${s.last_job_id}">查看最近结果</button>`:''}<button data-yd-stop="${s.id}">${s.enabled?'停止巡检':'移除计划'}</button></div></article>`).join(''):'<div class="yd-empty yd-card"><h3>让模型定时查看行情</h3><p>选择币种范围、K 线周期和扫描频率，结果自动保存。</p><button class="yd-primary" data-yd-plan-new>添加第一个巡检</button></div>');
   }
   async function chooseJob(id,preferred='',tab='results',focusBox='',fromPatrol=false){
-    state.overview=false;state.fromPatrol=fromPatrol;state.focusBox=focusBox;$('yd-patrol-return').hidden=!fromPatrol;
+    state.touchPreview=null;state.patrolReturnUrl='';touchPreviewController?.abort();touchPreviewController=null;
+    state.overview=false;state.fromPatrol=fromPatrol;state.focusBox=focusBox;$('yd-patrol-return').hidden=!fromPatrol;$('yd-patrol-return').dataset.touchEvent='false';
     const previousTab=state.tab;const version=++requestVersion;state.attempted=true;state.loadingJob=true;state.loadingResult=false;state.job=null;state.result=null;state.tail=null;tailVersion++;state.tailLoading=false;state.symbol='';state.selected=null;state.symbolSearch='';$('yd-result-search').value='';
     if($('yd-inspection').open)closeDialog('yd-inspection');setTab(tab,false);if(previousTab!==tab)root.scrollIntoView({block:'start'});destroyChart();$('yd-chart-title').textContent='等待检测结果';$('yd-chart-sub').textContent='';emptyChart('正在打开检测记录…');summary();drawSymbols();drawBoxes();error('');
     try{
@@ -538,12 +616,13 @@
     finally{if(version===requestVersion){state.loadingJob=false;drawSymbols();}}
   }
   async function chooseSymbol(symbol,focusBox='',focusLatest=false){
+    state.touchPreview=null;state.patrolReturnUrl='';touchPreviewController?.abort();touchPreviewController=null;
     if(state.overview){
       const available=state.latest.filter(r=>r.symbol===symbol),same=periodResult(available,symbol,state.timeframe);
       const row=same||available.find(r=>r.count>0)||available[0];
       if(!row)return;state.timeframe=row.timeframe;
       state.job={id:row.job_id,status:'completed',created_ms:row.created_ms,progress:{},spec:{mode:'latest',scope:'selected',symbols:[symbol],timeframe:row.timeframe,model_id:row.model_id,end_ms:row.cutoff_ms},results:[]};
-      state.fromPatrol=false;$('yd-patrol-return').hidden=true;
+      state.fromPatrol=false;$('yd-patrol-return').hidden=true;$('yd-patrol-return').dataset.touchEvent='false';
     }
     state.tail=null;state.viewTouched=false;state.tailChecked=0;state.tailError='';state.tailLoading=false;tailVersion++;state.follow=state.job?.spec.mode==='latest';$('yd-follow').checked=state.follow;if($('yd-symbol-dialog').open)closeDialog('yd-symbol-dialog');
     state.focusBox=focusBox;if(focusBox){state.boxes='structure';state.side='all';$('yd-boxes').value='structure';$('yd-side').value='all';}
@@ -614,7 +693,7 @@
       resultCache.set(key,result);if(resultCache.size>32)resultCache.delete(resultCache.keys().next().value);
       await chartLibrary();if(!current())return;
       const rows=result.candles,host=$('yd-preview-chart'),style=getComputedStyle(document.documentElement),step=steps[result.timeframe];
-      const c=previewChartInstance=window.LightweightCharts.createChart(host,{...chartTools.interaction,width:host.clientWidth,height:host.clientHeight,layout:{background:{color:style.getPropertyValue('--chart-bg').trim()},textColor:style.getPropertyValue('--chart-text').trim(),fontSize:10},grid:{vertLines:{visible:false},horzLines:{color:style.getPropertyValue('--chart-grid').trim()}},rightPriceScale:{scaleMargins:{top:.12,bottom:.2}},timeScale:{timeVisible:true,secondsVisible:false},localization:{locale:'zh-CN',priceFormatter:chartTools.axisPrice,timeFormatter:t=>fmt(t*1000,true)}});
+      const c=previewChartInstance=window.LightweightCharts.createChart(host,{...chartTools.interaction,width:host.clientWidth,height:host.clientHeight,layout:{background:{color:style.getPropertyValue('--chart-bg').trim()},textColor:style.getPropertyValue('--chart-text').trim(),fontSize:10},grid:{vertLines:{visible:false},horzLines:{visible:false}},rightPriceScale:{scaleMargins:{top:.12,bottom:.2}},timeScale:{timeVisible:true,secondsVisible:false},localization:{locale:'zh-CN',priceFormatter:chartTools.axisPrice,timeFormatter:t=>fmt(t*1000,true)}});
       const precision=chartTools.priceFormat(rows).precision;
       const candles=c.addCandlestickSeries({upColor:chartTools.colors.up,downColor:chartTools.colors.down,borderVisible:false,wickUpColor:chartTools.colors.up,wickDownColor:chartTools.colors.down,priceFormat:{type:'price',precision,minMove:10**-precision}});
       candles.setData(rows.map(r=>({time:r.t/1000,open:r.open,high:r.high,low:r.low,close:r.close})));
@@ -647,9 +726,10 @@
   function destroyChart(){freePan?.destroy();freePan=null;chartLevels?.destroy();chartLevels=null;rememberChart();chartControls?.destroy();chartControls=null;hoverTime=null;crosshair.cancel();chartLookup.clear();displayRows=[];lastReadout='';lastMarkers='';clearTimeout(viewTimer);resize?.disconnect();resize=null;chart?.remove();chart=null;chartIdentity=null;chartSelection=null;series=null;primitive=null;maSeries=[];volume=null;}
   function tailStatus(){
     const tail=state.tail,original=state.result?.cutoff_ms;
-    $('yd-tail-refresh').disabled=!state.result||state.tailLoading;$('yd-after').disabled=!state.tail?.candles.length;$('yd-follow').disabled=!state.result;
+    $('yd-tail-refresh').disabled=(!state.result&&!state.touchPreview)||state.tailLoading;$('yd-tail-refresh').title=state.touchPreview?'重新读取历史触价 K 线':'更新 K 线';$('yd-tail-refresh').setAttribute('aria-label',state.touchPreview?'重新读取历史触价 K 线':'更新 K 线');
+    $('yd-after').disabled=!state.tail?.candles.length;$('yd-follow').disabled=!state.result||!!state.result.touchPreview;
     $('yd-tail-status').classList.toggle('yd-error-text',!!state.tailError);
-    $('yd-tail-status').textContent=!state.result?'尚无可更新的 K 线':state.tailError|| (state.result.preview?`监控行情至 ${fmt(original)} 收盘 · 尚未检测${state.result.stale?' · 等待更新':''}`:state.tailLoading?'正在更新行情…':tail?`行情至 ${fmt(tail.chart_cutoff_ms)} 收盘 · 增加 ${tail.candles.length} 根 · 识别框来自 ${fmt(original)}`:state.follow?'等待更新行情':'检测时快照 · '+fmt(original));
+    $('yd-tail-status').textContent=state.touchPreview?(state.tailError||`历史触价窗口 · ${fmt(state.touchPreview.touch_ms,true)} 北京 · 不跟随当前行情`):!state.result?'尚无可更新的 K 线':state.tailError|| (state.result.preview?`监控行情至 ${fmt(original)} 收盘 · 尚未检测${state.result.stale?' · 等待更新':''}`:state.tailLoading?'正在更新行情…':tail?`行情至 ${fmt(tail.chart_cutoff_ms)} 收盘 · 增加 ${tail.candles.length} 根 · 识别框来自 ${fmt(original)}`:state.follow?'等待更新行情':'检测时快照 · '+fmt(original));
   }
   function paintChartReadout(row){
     if(!row||!$('yd-six-ma'))return;const key=[hoverTime===row.t,row.t,row.open,row.high,row.low,row.close,state.ma,...Object.keys(colors).map(k=>row[k])].join('|');if(key===lastReadout)return;lastReadout=key;
@@ -664,11 +744,15 @@
     syncSeries(series,rows.map(r=>({time:r.t/1000,open:r.open,high:r.high,low:r.low,close:r.close})));
     Object.keys(colors).forEach((name,i)=>maSeries[i]&&syncSeries(maSeries[i],rows.filter(r=>Number.isFinite(r[name])).map(r=>({time:r.t/1000,value:r[name]}))));
     volume&&syncSeries(volume,rows.map(r=>({time:r.t/1000,value:r.volume,color:r.close>=r.open?chartTools.colors.volumeUp:chartTools.colors.volumeDown})));
-    const markers=state.tail?.candles.length?[{time:state.result.candles.at(-1).t/1000,position:'aboveBar',color:'#a18c57',shape:'circle',text:'原检测截止'}]:[],markerKey=JSON.stringify(markers);if(markerKey!==lastMarkers){series.setMarkers(markers);lastMarkers=markerKey;}
+    const markers=[...(state.tail?.candles.length?[{time:state.result.candles.at(-1).t/1000,position:'aboveBar',color:'#a18c57',shape:'circle',text:'原检测截止'}]:[]),
+      ...(state.result.touchPreview?[{time:state.result.touch_marker_ms/1000,position:state.result.touch_side==='upper'?'aboveBar':'belowBar',
+        color:state.result.touch_side==='upper'?chartTools.colors.down:chartTools.colors.up,shape:state.result.touch_side==='upper'?'arrowDown':'arrowUp',
+        text:state.result.touch_source==='week'?'周触价':'月触价'}]:[])];
+    const markerKey=JSON.stringify(markers);if(markerKey!==lastMarkers){series.setMarkers(markers);lastMarkers=markerKey;}
     paintChartReadout(chartLookup.get(hoverTime)||rows.at(-1));const retained=chartTools.restore(range,chartTools.times(rows));if(retained)chart.timeScale().setVisibleLogicalRange(retained);
   }
   async function refreshTail(force=false){
-    if(!state.active||state.tab!=='results'||!state.result||!state.follow||state.tailLoading||!force&&Date.now()-state.tailChecked<30000)return;
+    if(!state.active||state.tab!=='results'||!state.result||state.result.touchPreview||!state.follow||state.tailLoading||!force&&Date.now()-state.tailChecked<30000)return;
     if(state.result.preview){await previewChart(state.symbol,state.timeframe,true);return;}
     const version=++tailVersion,result=state.result,id=state.job.id;state.tailChecked=Date.now();state.tailLoading=true;state.tailError='';tailStatus();
     try{
@@ -684,9 +768,9 @@
   async function renderChart(savedRange=null){
     const result=state.result;await chartLibrary();if(result!==state.result||!state.active||state.tab!=='results')return;
     const rows=chartRows(result,state.tail);destroyChart();chartLookup=new Map(rows.map(r=>[r.t,r]));chartNeedsTheme=false;$('yd-chart-empty').hidden=true;
-    chartIdentity=(result.preview?'preview:'+result.timeframe:state.job.id)+':'+result.symbol;const saved=chartViews.get(chartIdentity);savedRange=validView(savedRange)||chartTools.restore(saved?.anchor,chartTools.times(rows))||validView(saved?.range);
+    chartIdentity=result.touchPreview?`touch:${result.touch_event_id}:${result.timeframe}`:(result.preview?'preview:'+result.timeframe:state.job.id)+':'+result.symbol;const saved=chartViews.get(chartIdentity);savedRange=result.touchPreview?null:validView(savedRange)||chartTools.restore(saved?.anchor,chartTools.times(rows))||validView(saved?.range);
     const style=getComputedStyle(document.documentElement),bg=style.getPropertyValue('--chart-bg').trim(),text=style.getPropertyValue('--chart-text').trim(),grid=style.getPropertyValue('--chart-grid').trim();
-    const host=$('yd-chart');chart=window.LightweightCharts.createChart(host,{width:host.clientWidth,height:host.clientHeight,layout:{background:{color:bg},textColor:text,fontSize:10,fontFamily:'JetBrains Mono, monospace'},grid:{vertLines:{color:grid,visible:false},horzLines:{color:grid,style:1}},rightPriceScale:{borderColor:grid,scaleMargins:{top:.1,bottom:.2}},timeScale:{borderColor:grid,timeVisible:true,secondsVisible:false,tickMarkFormatter:(t,type)=>tickFormats[type<3?0:1].format(new Date(t*1000))},localization:{locale:'zh-CN',priceFormatter:chartTools.axisPrice,timeFormatter:t=>fmt(t*1000,true)},crosshair:{mode:0},handleScroll:{vertTouchDrag:false,horzTouchDrag:true}});
+    const host=$('yd-chart');chart=window.LightweightCharts.createChart(host,{width:host.clientWidth,height:host.clientHeight,layout:{background:{color:bg},textColor:text,fontSize:10,fontFamily:'JetBrains Mono, monospace'},grid:{vertLines:{color:grid,visible:false},horzLines:{color:grid,visible:false}},rightPriceScale:{borderColor:grid,scaleMargins:{top:.1,bottom:.2}},timeScale:{borderColor:grid,timeVisible:true,secondsVisible:false,tickMarkFormatter:(t,type)=>tickFormats[type<3?0:1].format(new Date(t*1000))},localization:{locale:'zh-CN',priceFormatter:chartTools.axisPrice,timeFormatter:t=>fmt(t*1000,true)},crosshair:{mode:0},handleScroll:{vertTouchDrag:false,horzTouchDrag:true}});
     chart.applyOptions(window.SpikeRangeChart.wallpaperInteraction);host.classList.add('cv-canvas');
     freePan=window.SpikeRangeChart.bindFreePan(chart,host);
     chartControls=chartTools.bind($('yd-chart-stage'),{chart:()=>chart,rows:()=>displayRows,canvas:host});
@@ -696,16 +780,17 @@
     for(const [name,color] of Object.entries(colors)){const line=chart.addLineSeries({color,lineWidth:1,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false,visible:state.ma});syncSeries(line,rows.filter(r=>Number.isFinite(r[name])).map(r=>({time:r.t/1000,value:r[name]})));maSeries.push(line);}
     volume=chart.addHistogramSeries({priceScaleId:'volume',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false,visible:state.volume});volume.priceScale().applyOptions({scaleMargins:{top:.85,bottom:0}});syncSeries(volume,rows.map(r=>({time:r.t/1000,value:r.volume,color:r.close>=r.open?chartTools.colors.volumeUp:chartTools.colors.volumeDown})));
     primitive=new DetectionPrimitive(boxes(),result.candles[0].t,steps[result.timeframe]);series.attachPrimitive(primitive);
-    const target=boxes().find(b=>b.id===state.focusBox);if(target)savedRange=null;
-    const selected=target||boxes().find(b=>b.id===(state.selected||saved?.selected))||boxes()[0];if(selected)selectBox(selected.id,!savedRange);else if(!savedRange)recentRange();
+    const target=result.touchPreview?null:boxes().find(b=>b.id===state.focusBox);if(target)savedRange=null;
+    const selected=target||boxes().find(b=>b.id===(state.selected||saved?.selected))||boxes()[0];if(selected)selectBox(selected.id,!savedRange);else if(!savedRange&&!result.touchPreview)recentRange();
     if(savedRange)chart.timeScale().setVisibleLogicalRange(savedRange);
+    if(result.touchPreview){const center=result.touch_marker_index,span=host.clientWidth<700?36:64;chart.timeScale().setVisibleLogicalRange({from:Math.max(0,center-span/2),to:Math.min(rows.length-1,center+span/2)});}
     chart.timeScale().subscribeVisibleLogicalRangeChange(()=>{clearTimeout(viewTimer);viewTimer=setTimeout(rememberChart,200);});
     chart.subscribeClick(p=>{if(!p.point||!primitive)return;const hit=boxes().find(b=>{const [x,y,x2,y2]=primitive.rect(b);return p.point.x>=x&&p.point.x<=x2&&p.point.y>=y&&p.point.y<=y2;});if(hit)openInspection(hit.id);});
     chart.subscribeCrosshairMove(p=>{hoverTime=p.seriesData.get(series)?p.time*1000:null;crosshair(hoverTime);});
     paintChartReadout(rows.at(-1));
     resize=chartTools.resize(chart,host,{compactAxis:true});chartControls.update();
     $('yd-chart-title').textContent=`${short(result.symbol)} / USDT`;
-    $('yd-chart-sub').textContent=result.preview?`行情预览 · ${fmt(result.cutoff_ms)} 北京收盘 · 尚未检测${result.stale?' · 等待监控更新':''}`:`${result.mode==='history'?'历史识别':'形态识别'} · 原检测截止 ${fmt(result.cutoff_ms)} 北京 · ${savedRange?'已恢复上次视角':boxes().length?'已定位密集区':'未发现符合筛选条件的形态'}${result.timeframe==='15m'?'':' · 跨周期研究'}`;
+    $('yd-chart-sub').textContent=result.touchPreview?`${result.touch_source==='week'?'周一':'月首周'}触价 ${fmt(result.touch_ms,true)} 北京 · 已标记所在 K 线 · 行情预览，未运行 YOLO 检测`:result.preview?`行情预览 · ${fmt(result.cutoff_ms)} 北京收盘 · 尚未检测${result.stale?' · 等待监控更新':''}`:`${result.mode==='history'?'历史识别':'形态识别'} · 原检测截止 ${fmt(result.cutoff_ms)} 北京 · ${savedRange?'已恢复上次视角':boxes().length?'已定位密集区':'未发现符合筛选条件的形态'}${result.timeframe==='15m'?'':' · 跨周期研究'}`;
     updateChartData();tailStatus();
   }
   async function refresh(){
@@ -724,13 +809,19 @@
       if(schedules){schedulesAt=stamp;state.schedules=schedules.items;state.worker=schedules.worker;}
       if(jobs||schedules)jobsView(state.worker,jobs?.now_ms||stamp);if(state.worker?.state==='cooling')$('yd-worker').textContent=state.worker.reason;
       if(state.pendingRoute){
-        const p=state.pendingRoute;state.pendingRoute=null;setTab(p.tab||((p.job||p.symbol)?'results':'schedules'),false);
-        if(state.tab==='schedules')restorePatrolFilters(p);
-        if(!p.job){state.overview=true;state.timeframe=steps[p.timeframe]?p.timeframe:'';state.symbol=p.symbol||'';if(!p.symbol){state.symbolSearch='';$('yd-result-search').value='';state.resultFilter='detected';}state.job=null;state.viewTouched=false;
-          if(state.result&&(state.result.symbol!==state.symbol||(state.timeframe&&state.result.timeframe!==state.timeframe))){state.result=null;state.tail=null;state.selected=null;state.tailChecked=0;state.tailLoading=false;state.tailError='';tailVersion++;destroyChart();emptyChart('正在读取所选币种…');}
+        const p=state.pendingRoute;state.pendingRoute=null;
+        const touch=patrolTouchRoute(p);
+        if(touch){await loadTouchPreview(touch);}
+        else{
+          touchPreviewController?.abort();touchPreviewController=null;state.touchPreview=null;state.patrolReturnUrl='';
+          setTab(p.tab||((p.job||p.symbol)?'results':'schedules'),false);
+          if(state.tab==='schedules')restorePatrolFilters(p);
+          if(!p.job){state.overview=true;state.timeframe=steps[p.timeframe]?p.timeframe:'';state.symbol=p.symbol||'';if(!p.symbol){state.symbolSearch='';$('yd-result-search').value='';state.resultFilter='detected';}state.job=null;state.viewTouched=false;
+            if(state.result&&(state.result.symbol!==state.symbol||(state.timeframe&&state.result.timeframe!==state.timeframe))){state.result=null;state.tail=null;state.selected=null;state.tailChecked=0;state.tailLoading=false;state.tailError='';tailVersion++;destroyChart();emptyChart('正在读取所选币种…');}
+          }
+          if(p.job&&(state.overview||p.job!==state.job?.id||p.box!==state.selected))await chooseJob(p.job,p.symbol||'',state.tab,p.box||'',p.from==='patrol');
+          else if(p.symbol&&p.symbol!==state.symbol&&state.job)await chooseSymbol(p.symbol,p.box||'');
         }
-        if(p.job&&(state.overview||p.job!==state.job?.id||p.box!==state.selected))await chooseJob(p.job,p.symbol||'',state.tab,p.box||'',p.from==='patrol');
-        else if(p.symbol&&p.symbol!==state.symbol&&state.job)await chooseSymbol(p.symbol,p.box||'');
       }
       if(state.tab==='results'&&state.overview)await refreshLatest();
       if(state.tab==='results'&&!state.overview&&state.job&&!terminal.has(state.job.status)){
@@ -744,7 +835,7 @@
   window.SpikeNavigation?.register('yolo-detect',p=>{state.pendingRoute=p;clearTimeout(feedTimer);feedVersion++;if(state.active)refresh();});
   document.addEventListener('visibilitychange',()=>{if(state.active&&!document.hidden)refresh();});
   window.addEventListener('pagehide',rememberChart);
-  new MutationObserver(()=>{chartNeedsTheme=true;const style=getComputedStyle(document.documentElement),options={layout:{background:{color:style.getPropertyValue('--chart-bg').trim()},textColor:style.getPropertyValue('--chart-text').trim()},grid:{vertLines:{color:style.getPropertyValue('--chart-grid').trim()},horzLines:{color:style.getPropertyValue('--chart-grid').trim()}}};if(chart&&state.active){chart.applyOptions(options);chartNeedsTheme=false;}previewChartInstance?.applyOptions(options);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  new MutationObserver(()=>{chartNeedsTheme=true;const style=getComputedStyle(document.documentElement),options={layout:{background:{color:style.getPropertyValue('--chart-bg').trim()},textColor:style.getPropertyValue('--chart-text').trim()},grid:{vertLines:{visible:false},horzLines:{visible:false}}};if(chart&&state.active){chart.applyOptions(options);chartNeedsTheme=false;}previewChartInstance?.applyOptions(options);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   window.SpikeYoloDetect={refresh,setActive(value){
     if(state.active!==value)activationVersion++;state.active=value;wallpaper();window.SpikeManualAccount?.setActive(value,state.tab);clearInterval(timer);
     if(value){refresh();if(state.tab==='results'&&state.result&&!chart)renderChart().then(drawBoxes).catch(e=>error(e.message));timer=setInterval(()=>{if(!document.hidden)refresh();},5000);}

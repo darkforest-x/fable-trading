@@ -56,7 +56,11 @@ test('time sorting uses each tab clock, ignores scores and is stable without mut
   assert.deepEqual(sorted('score'),[1,4,3,2]);
  }
  assert.deepEqual(source.map(r=>r.id),[1,2,3,4]);
- for(const sort of ['__proto__','bad',undefined])assert.equal(ui.route({sort}).sort,'score');
+ for(const sort of ['__proto__','bad',undefined]){
+  assert.equal(ui.route({sort}).sort,'time_desc');
+  assert.equal(ui.route({tab:'closed',sort}).sort,'time_desc');
+  assert.equal(ui.route({tab:'events',sort}).sort,'score');
+ }
 });
 test('time sorting retains cross-day held touches and puts unknown open times last',()=>{
  const d={now_ms:midnight+100,record_signals:[event(1,midnight+1),event(2,midnight-1)],

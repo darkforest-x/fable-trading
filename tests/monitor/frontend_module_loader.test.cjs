@@ -20,6 +20,7 @@ test('signals defer ECharts until analysis and shared dependencies execute once'
  assert.ok(c.calls.includes('/static/langlang.js?v=hash123'));
  assert.ok(c.calls.indexOf('/static/rektproof-core.js')<c.calls.indexOf('/static/rektproof.js'));
  assert.ok(!c.calls.some(x=>x.includes('paper-desk')));
+ assert.ok(!c.calls.some(x=>x.includes('home-ticket')));
 });
 test('cloud stop settings load before chart, settings, and signal consumers',async()=>{
  const c=harness();await c.api.ensure('signals');
@@ -69,4 +70,18 @@ test('alarm animation library loads once on demand outside the startup bundle',a
  assert.equal(c.calls.filter(url=>url.includes('motion-14.6.0')).length,1);
  const shell=fs.readFileSync(require('node:path').join(__dirname,'../../yoyo/monitor/static/index.html'),'utf8');
  assert.ok(!shell.includes('vendor/motion-14.6.0.js'));
+});
+
+test('server-bundled signals group loads only two immutable assets and marks shared members loaded',async()=>{
+ const calls=[],preloads=[];
+ const mount=el=>{if(el.rel==='preload'){preloads.push(el.href);return;}calls.push(el.href||el.src);queueMicrotask(()=>el.onload());};
+ const versions={'workspace-signals.css':'csshash','workspace-signals.js':'jshash','__bundles__':{signals:['workspace-signals.css','workspace-signals.js']}};
+ const window={},document={getElementById:id=>id==='asset-versions'?{textContent:JSON.stringify(versions)}:{},head:{append:mount,insertBefore:mount},createElement:()=>({remove(){}})};
+ vm.runInNewContext(source,{window,document});
+ await window.SpikeModules.ensure('signals');
+ assert.deepEqual(preloads,['/static/workspace-signals.js?v=jshash']);
+ assert.deepEqual(calls,['/static/workspace-signals.css?v=csshash','/static/workspace-signals.js?v=jshash']);
+ await window.SpikeModules.ensure('market');
+ assert.ok(!calls.includes('/static/symbol-list-model.js'));
+ assert.ok(!calls.includes('/static/range-chart.js'));
 });

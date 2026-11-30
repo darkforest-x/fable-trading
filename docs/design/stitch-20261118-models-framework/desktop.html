@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"surface-dim":"#d2d9f4","on-secondary":"#ffffff","outline-variant":"#c1c6d7","surface-tint":"#005bc1","primary-fixed-dim":"#adc6ff","error":"#ba1a1a","on-primary-fixed-variant":"#004493","primary-container":"#0070eb","surface-bright":"#faf8ff","background":"#faf8ff","surface-variant":"#dae2fd","on-secondary-container":"#fffbff","on-secondary-fixed":"#07006c","error-container":"#ffdad6","primary-fixed":"#d8e2ff","on-primary-fixed":"#001a41","secondary":"#4648d4","on-tertiary-fixed":"#001d31","inverse-on-surface":"#eef0ff","on-error":"#ffffff","secondary-fixed-dim":"#c0c1ff","surface-container-highest":"#dae2fd","on-error-container":"#93000a","secondary-container":"#6063ee","tertiary-fixed":"#cce5ff","on-primary":"#ffffff","on-background":"#131b2e","inverse-primary":"#adc6ff","inverse-surface":"#283044","surface-container-low":"#f2f3ff","surface-container-lowest":"#ffffff","tertiary":"#006194","on-surface":"#131b2e","surface-container-high":"#e2e7ff","surface-container":"#eaedff","tertiary-fixed-dim":"#93ccff","on-tertiary-fixed-variant":"#004b73","outline":"#717786","surface":"#faf8ff","on-secondary-fixed-variant":"#2f2ebe","on-surface-variant":"#414755","tertiary-container":"#007bb9","secondary-fixed":"#e1e0ff","on-primary-container":"#fefcff","on-tertiary-container":"#fdfcff","primary":"#0058bc","on-tertiary":"#ffffff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin-tablet":"2rem","gutter-tablet":"1.5rem","space-sm":"0.5rem","gutter-desktop":"2rem","space-lg":"1.5rem","space-md":"1rem","margin":"1rem","space-xl":"2.25rem","gutter":"1rem","space-xs":"0.25rem","margin-desktop":"3rem"},"fontFamily":{"display":["Inter"],"body-md":["Inter"],"label-sm":["Inter"],"headline-lg-mobile":["Inter"],"label-md":["Inter"],"headline-sm":["Inter"],"body-lg":["Inter"],"headline-md":["Inter"],"headline-lg":["Inter"],"caption":["Inter"],"display-mobile":["Inter"],"body-sm":["Inter"]},"fontSize":{"display":["44px",{"lineHeight":"52px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-md":["15px",{"lineHeight":"22px","letterSpacing":"-0.005em","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-lg-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"500"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["17px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"400"}],"headline-md":["22px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"caption":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"400"}],"display-mobile":["34px",{"lineHeight":"40px","letterSpacing":"-0.025em","fontWeight":"700"}],"body-sm":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 h-16 z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-8 flex items-center justify-between"><div class="flex items-center gap-space-md"><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1" data-path="live-journal" href="#"><span class="material-symbols-outlined text-[16px]">arrow_back</span>实盘手记</a><span class="font-label-sm text-label-sm text-outline-variant px-space-xs">/</span><span class="font-label-sm text-label-sm text-primary font-semibold tracking-wider uppercase">Models Framework</span></div><div class="flex items-center gap-space-sm"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold">Spike Journal</span><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm">v3.4</span></div><div class="flex items-center gap-space-md"><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1" data-path="action-timeline" href="#">正确行动手册<span class="material-symbols-outlined text-[16px]">arrow_forward</span></a><button class="w-9 h-9 rounded-xl bg-surface-container-low hover:bg-surface-container-high hover:text-on-surface text-on-surface-variant flex items-center justify-center transition-colors" title="Toggle Dark Mode" type="button"><span class="material-symbols-outlined text-[20px]">dark_mode</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-[280px] z-40 bg-surface-container-low/70 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex flex-col justify-between p-space-md overflow-y-auto"><div class="flex flex-col gap-space-md"><div class="px-space-sm pt-space-xs"><p class="font-label-sm text-label-sm uppercase text-outline tracking-wider">Framework Chapters</p><p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">6阶段决策推演架构</p></div><nav class="flex flex-col gap-1.5" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-sm"><a aria-current="page" class="flex items-center justify-between px-space-md py-2.5 rounded-xl transition-all bg-primary-container text-on-primary-container font-semibold shadow-sm" data-path="decision-tree" href="#"><span class="flex items-center gap-space-sm"><span class="font-label-sm text-label-sm text-outline-variant font-mono">01</span><span>决策总树</span></span><span class="material-symbols-outlined text-[16px] text-outline-variant">account_tree</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="scenario-playbook" href="#"><span class="flex items-center gap-space-sm"><span class="font-label-sm text-label-sm text-outline-variant font-mono">02</span><span>场景应对</span></span><span class="material-symbols-outlined text-[16px] text-outline-variant">tune</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="candidate-models" href="#"><span class="flex items-center gap-space-sm"><span class="font-label-sm text-label-sm text-outline-variant font-mono">03</span><span>候选模型工坊</span></span><span class="material-symbols-outlined text-[16px] text-outline-variant">precision_manufacturing</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="ledger-mirror" href="#"><span class="flex items-center gap-space-sm"><span class="font-label-sm text-label-sm text-outline-variant font-mono">04</span><span>账本镜子</span></span><span class="material-symbols-outlined text-[16px] text-outline-variant">receipt_long</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="position-deadlock" href="#"><span class="flex items-center gap-space-sm"><span class="font-label-sm text-label-sm text-outline-variant font-mono">05</span><span>仓位与死锁</span></span><span class="material-symbols-outlined text-[16px] text-outline-variant">lock_clock</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-xl font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="mindset-closure" href="#"><span class="flex items-center gap-space-sm"><span class="font-label-sm text-label-sm text-outline-variant font-mono">06</span><span>心智闭环</span></span><span class="material-symbols-outlined text-[16px] text-outline-variant">cyclone</span></a></nav></div><div class="p-space-sm rounded-xl bg-surface-container/60 backdrop-blur-md flex flex-col gap-1"><div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant"><span>系统自检状态</span><span class="flex items-center gap-1 text-primary"><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>运转中</span></div><p class="font-caption text-caption text-outline">模型对齐率: 98.4% · 纪律锁定</p></div></aside><div class="pl-[280px]"><main class="relative pt-16 min-h-screen bg-surface"><div class="flex flex-col w-full">
+<!-- Top Ambient Glow Decorator -->
+<div class="relative w-full max-w-[1240px] mx-auto px-4 md:px-8 py-8 md:py-10">
+<div class="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-32 left-10 w-72 h-72 bg-secondary/5 rounded-full blur-2xl pointer-events-none -z-10"></div>
+<!-- Editorial Header Section -->
+<header class="flex flex-col gap-space-md mb-space-xl">
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high/80 text-primary font-label-sm text-label-sm uppercase tracking-wider backdrop-blur-md">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+            Spike Journal · 架构总览与模型工坊 v3.2
+          </span>
+<span class="px-2.5 py-1 rounded-full bg-primary-container/10 text-primary font-mono text-label-sm">SYS-CONTRACT-OK</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-mono text-label-sm">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>盲审验证率: 98.4%</span>
+<span class="text-outline-variant">|</span>
+<span>今日已锁定风险: 1.00% R</span>
+</div>
+</div>
+<div class="max-w-4xl">
+<h1 class="font-display text-display text-on-surface tracking-tight mt-1 mb-3">
+          交易决策系统总框架
+        </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+          先立五层决策树，再逐个打穿模型。拒绝凭感觉下单，一切归于可量化、可证伪的系统契约。
+        </p>
+</div>
+<!-- Quick Chapter Navigation Pills -->
+<nav aria-label="Chapter Jumps" class="flex flex-wrap items-center gap-2 pt-2">
+<a class="px-3.5 py-1.5 rounded-full bg-surface-container-lowest/80 hover:bg-surface-container-high text-on-surface font-label-md text-label-md shadow-sm transition-all flex items-center gap-1.5" href="#ch-01">
+<span class="font-mono text-primary font-semibold">01</span> 决策总树
+        </a>
+<a class="px-3.5 py-1.5 rounded-full bg-surface-container-lowest/80 hover:bg-surface-container-high text-on-surface font-label-md text-label-md shadow-sm transition-all flex items-center gap-1.5" href="#ch-02">
+<span class="font-mono text-primary font-semibold">02</span> 场景应对矩阵
+        </a>
+<a class="px-3.5 py-1.5 rounded-full bg-surface-container-lowest/80 hover:bg-surface-container-high text-on-surface font-label-md text-label-md shadow-sm transition-all flex items-center gap-1.5" href="#ch-03">
+<span class="font-mono text-primary font-semibold">03</span> 候选模型工坊
+        </a>
+<a class="px-3.5 py-1.5 rounded-full bg-surface-container-lowest/80 hover:bg-surface-container-high text-on-surface font-label-md text-label-md shadow-sm transition-all flex items-center gap-1.5" href="#ch-04">
+<span class="font-mono text-primary font-semibold">04</span> 账本镜子与拆解
+        </a>
+<a class="px-3.5 py-1.5 rounded-full bg-surface-container-lowest/80 hover:bg-surface-container-high text-on-surface font-label-md text-label-md shadow-sm transition-all flex items-center gap-1.5" href="#ch-05">
+<span class="font-mono text-primary font-semibold">05</span> 仓位与死锁
+        </a>
+<a class="px-3.5 py-1.5 rounded-full bg-surface-container-lowest/80 hover:bg-surface-container-high text-on-surface font-label-md text-label-md shadow-sm transition-all flex items-center gap-1.5" href="#ch-06">
+<span class="font-mono text-primary font-semibold">06</span> 心智闭环
+        </a>
+</nav>
+</header>
+<!-- CHAPTER 01: 决策总树 -->
+<section class="mb-space-xl scroll-mt-24" id="ch-01">
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center font-mono font-bold text-label-md shadow-sm">01</span>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">五层决策总树 (Sequential Gates)</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">从盘前门禁至收盘盲审，逐级放行。任一环节触发熔断即刻退出流程。</p>
+</div>
+</div>
+<span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface font-mono text-label-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span> GATE PROTOCOL V5.2
+        </span>
+</div>
+<!-- Decision Flow Canvas -->
+<div class="bg-surface-container-lowest/70 backdrop-blur-2xl rounded-2xl p-4 md:p-6 shadow-sm flex flex-col gap-4">
+<!-- Layer 1 -->
+<div class="group bg-surface-container-low/60 hover:bg-surface-container-low/90 transition-all rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">health_and_safety</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-label-sm text-primary font-bold">GATE 01</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">盘前状态与风险预算门禁</h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">强制第一前置</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                心智体温计检验 (睡眠≥6.5h、无情绪报复冲动) ➔ 查验历史：连续2单亏损触发冷静锁定 ➔ 锁定当日总风险额度上限 1.0% R。
+              </p>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0 self-end md:self-center">
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-highest text-on-surface-variant font-mono text-label-sm">预算锁定: 100 U</span>
+<span class="px-3 py-1 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> 放行
+            </span>
+</div>
+</div>
+<div class="flex justify-center -my-2 text-outline-variant">
+<span class="material-symbols-outlined text-[20px]">arrow_downward</span>
+</div>
+<!-- Layer 2 -->
+<div class="group bg-surface-container-low/60 hover:bg-surface-container-low/90 transition-all rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">partly_cloudy_day</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-label-sm text-primary font-bold">GATE 02</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">市场天气判研 (Market Weather Matrix)</h3>
+<span class="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm">动态路由</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                判定当前主导气候：[4H单边趋势] / [恐慌共振假破] / [高位极值震荡] / [死水无量]。天气直接下挂可用模型，禁入非匹配模型。
+              </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+<span class="px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">
+              当前: 震荡收敛·假突破
+            </span>
+</div>
+</div>
+<div class="flex justify-center -my-2 text-outline-variant">
+<span class="material-symbols-outlined text-[20px]">arrow_downward</span>
+</div>
+<!-- Layer 3 -->
+<div class="group bg-surface-container-low/60 hover:bg-surface-container-low/90 transition-all rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">extension</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-label-sm text-primary font-bold">GATE 03</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">模型插槽对齐 (待筛选定稿插槽)</h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">契约严格验证</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                必须命中已注册的 6 个候选插槽之一。不符合任一插槽的“诱人盘口”一律视为噪音，绝不凭借临时主观灵感开仓。
+              </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-highest text-on-surface-variant font-mono text-label-sm">
+              MATCH: Model 02 周一极值
+            </span>
+</div>
+</div>
+<div class="flex justify-center -my-2 text-outline-variant">
+<span class="material-symbols-outlined text-[20px]">arrow_downward</span>
+</div>
+<!-- Layer 4 -->
+<div class="group bg-surface-container-low/60 hover:bg-surface-container-low/90 transition-all rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">architecture</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-label-sm text-primary font-bold">GATE 04</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">仓位契约与订单结构倒算</h3>
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm">数学锁定</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                根据 K 线失效位反推硬止损距离 (S = 0.5~1.0 ATR) ➔ 单笔亏损锁定 1R ($10) ➔ 倒算出头寸张数 ➔ 预埋 1.8R/2.5R 分批平仓单。
+              </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-highest text-on-surface font-mono text-label-sm">
+              R:R ≥ 2.45 | 头寸: $1,200
+            </span>
+</div>
+</div>
+<div class="flex justify-center -my-2 text-outline-variant">
+<span class="material-symbols-outlined text-[20px]">arrow_downward</span>
+</div>
+<!-- Layer 5 -->
+<div class="group bg-surface-container-high/80 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[22px]">visibility_off</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-label-sm text-primary font-bold">GATE 05</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">过程闭环 (收盘盲审与归档)</h3>
+<span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm">终局对齐</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                完全遮盖结算盈亏金额。只问一句：“我是否在第1-4层契约完全具备时才下的单？中间是否触碰撤销止损？”答是则评为 A+ 交易。
+              </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+<span class="px-3 py-1 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-sm">
+              契约闭环考核
+            </span>
+</div>
+</div>
+</div>
+</section>
+<!-- CHAPTER 02: 场景应对矩阵 -->
+<section class="mb-space-xl scroll-mt-24" id="ch-02">
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center font-mono font-bold text-label-md shadow-sm">02</span>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">场景应对矩阵与挂单时钟</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">四类天气判别标准，杜绝非时段乱动的“手痒”综合征。</p>
+</div>
+</div>
+</div>
+<!-- 2x2 Weather Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md mb-space-md">
+<!-- Weather 1 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">【有行情 · 单边趋势】</h3>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-mono text-label-sm">高胜率波段</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+              4H/1D 均线完整发散且顺向。只做顺势回踩均线或关键结构位确认，绝不在高位追高或中途逆势摸顶接飞刀。
+            </p>
+<div class="bg-surface-container-low rounded-xl p-3 flex flex-col gap-1.5 font-caption text-caption text-on-surface-variant">
+<div class="flex justify-between">
+<span class="text-outline">入场形态:</span>
+<span class="font-mono text-on-surface font-medium">15m EMA20 回踩出现长下影 / Pinbar</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">挂单策略:</span>
+<span class="font-mono text-on-surface font-medium">突破右侧跟进，1.8R 先行锁定 50%</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-label-sm font-label-sm text-primary">
+<span>匹配模型: Model 01 / Model 04</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</div>
+<!-- Weather 2 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">【极端行情 · 恐慌共振】</h3>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-mono text-label-sm">右侧防守试探</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+              全市场爆仓放量、CVD Delta 发生严重极值背离。严禁左侧猜底，必须等待 15m 结构首根吞没阳线收盘才许进场。
+            </p>
+<div class="bg-surface-container-low rounded-xl p-3 flex flex-col gap-1.5 font-caption text-caption text-on-surface-variant">
+<div class="flex justify-between">
+<span class="text-outline">风控惩罚:</span>
+<span class="font-mono text-on-surface font-medium">头寸直接减半 (0.5% R 风险上限)</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">硬止损线:</span>
+<span class="font-mono text-on-surface font-medium">前低以下 0.382 缓冲区必须锁死</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-label-sm font-label-sm text-secondary">
+<span>匹配模型: Model 03 宽度背离</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</div>
+<!-- Weather 3 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary-container"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">【震荡收敛 · 假突破】</h3>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-mono text-label-sm">极值扫流动性</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+              周初或月度震荡高低点假刺破后迅速收回，属于经典流动性吸收。挂单于刺破极值收回处，吃回到中轴均值的利润。
+            </p>
+<div class="bg-surface-container-low rounded-xl p-3 flex flex-col gap-1.5 font-caption text-caption text-on-surface-variant">
+<div class="flex justify-between">
+<span class="text-outline">入场判定:</span>
+<span class="font-mono text-on-surface font-medium">1.618 扩展位上影长刺收回区间内</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">止盈锚点:</span>
+<span class="font-mono text-on-surface font-medium">0.5 箱体中轴与对边流动性池</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-label-sm font-label-sm text-primary">
+<span>匹配模型: Model 02 / Model 06</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</div>
+<!-- Weather 4 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-outline"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">【没行情 · 死水空仓】</h3>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-outline font-mono text-label-sm">绝对休息</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+              周末或节假日成交量骤降 60% 以上，ATR 低于日均水平。双手离开键盘，坚决保持空仓等待。不给交易所送磨损手续费。
+            </p>
+<div class="bg-surface-container-low rounded-xl p-3 flex flex-col gap-1.5 font-caption text-caption text-on-surface-variant">
+<div class="flex justify-between">
+<span class="text-outline">强制动作:</span>
+<span class="font-mono text-on-surface font-medium">关闭一切实时 Tick 提醒，关闭交易端</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">违规惩处:</span>
+<span class="font-mono text-on-surface font-medium">开单即扣减下周 0.5% 风险配额</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>匹配模型: 无 (全部禁用)</span>
+<span class="material-symbols-outlined text-[16px]">do_not_disturb_on</span>
+</div>
+</div>
+</div>
+<!-- Time Clock Rules Table -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm overflow-x-auto">
+<div class="flex items-center justify-between mb-3">
+<span class="font-headline-sm text-headline-sm text-on-surface">时段规范与挂单纪律</span>
+<span class="font-caption text-caption text-outline">基于亚洲/伦敦/纽约流动性交叠</span>
+</div>
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="text-outline font-label-sm text-label-sm border-b-0">
+<th class="py-2.5">交易时段</th>
+<th class="py-2.5">特征与适宜行为</th>
+<th class="py-2.5">触发时机与形态要求</th>
+<th class="py-2.5">挂单方式</th>
+<th class="py-2.5 text-right">状态</th>
+</tr>
+</thead>
+<tbody class="text-on-surface">
+<tr class="bg-surface-container-low/40">
+<td class="py-3 px-2 font-mono font-medium text-primary">09:00 - 11:30 (东八区)</td>
+<td class="py-3 px-2">早盘定势，亚洲流动性初探</td>
+<td class="py-3 px-2">15m 收盘确立，观察开盘假跳水</td>
+<td class="py-3 px-2">Maker 限价挂单在关键回踩位</td>
+<td class="py-3 px-2 text-right"><span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-sm">主战窗口</span></td>
+</tr>
+<tr>
+<td class="py-3 px-2 font-mono text-outline">12:00 - 18:00</td>
+<td class="py-3 px-2 text-on-surface-variant">欧盘前垃圾时间，小波段无方向磨损</td>
+<td class="py-3 px-2 text-on-surface-variant">禁止开新单，仅监控在途持仓</td>
+<td class="py-3 px-2 text-on-surface-variant">严禁主动挂单追单</td>
+<td class="py-3 px-2 text-right"><span class="px-2 py-0.5 rounded-full bg-surface-container-low text-outline font-label-sm">静默期</span></td>
+</tr>
+<tr class="bg-surface-container-low/40">
+<td class="py-3 px-2 font-mono font-medium text-primary">20:30 - 23:30</td>
+<td class="py-3 px-2">美盘数据公布与流动性爆发时段</td>
+<td class="py-3 px-2">4H K线确认 + 1H 顺势发散</td>
+<td class="py-3 px-2">突破右侧挂单，设好硬条件止损</td>
+<td class="py-3 px-2 text-right"><span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-label-sm">主战窗口</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- CHAPTER 03: 候选模型工坊与前端监控盘点 -->
+<section class="mb-space-xl scroll-mt-24" id="ch-03">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-space-md">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center font-mono font-bold text-label-md shadow-sm">03</span>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">候选模型工坊 (Candidate Models Workshop)</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">严格标准化插槽：必须有明确的入场触发、失效止损点及 100 笔复盘样本支撑。</p>
+</div>
+</div>
+<!-- Filter Tab Buttons -->
+<div class="flex items-center gap-1.5 p-1 bg-surface-container-low rounded-xl">
+<button class="model-filter-btn px-3 py-1 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm transition-all" data-tab="all" onclick="filterModels('all')" type="button">
+            全部 (6)
+          </button>
+<button class="model-filter-btn px-3 py-1 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" data-tab="core" onclick="filterModels('core')" type="button">
+            主战候选 (2)
+          </button>
+<button class="model-filter-btn px-3 py-1 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" data-tab="watch" onclick="filterModels('watch')" type="button">
+            监控观察 (3)
+          </button>
+<button class="model-filter-btn px-3 py-1 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" data-tab="archived" onclick="filterModels('archived')" type="button">
+            已证伪 (1)
+          </button>
+</div>
+</div>
+<!-- 6 Modular Model Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md mb-space-md">
+<!-- Model 01 -->
+<div class="model-card group bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all" data-status="core">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-label-sm text-primary font-bold">MODEL-01</span>
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-semibold">主战候选 · 待筛选定稿</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">均线密集顺势突破</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+              5m/15m EMA20与EMA60收窄缠绕超过4小时，放量第一根大K线突破并回踩确认。
+            </p>
+<div class="space-y-2 text-caption font-caption text-on-surface-variant bg-surface-container-low/70 rounded-xl p-3">
+<div class="flex justify-between">
+<span class="text-outline">适用天气:</span>
+<span class="font-medium text-on-surface">单边趋势初发</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">多周期配合:</span>
+<span class="font-medium text-on-surface">4H 顺向，15m 收盘触发</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">盈亏期望比:</span>
+<span class="font-mono text-primary font-bold">≥ 2.20 R</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between">
+<span class="font-caption text-caption text-outline">样本量: 142 笔</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline flex items-center gap-1" href="#">
+              查看 100+ 历史样本图鉴 <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Model 02 -->
+<div class="model-card group bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all" data-status="core">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-label-sm text-primary font-bold">MODEL-02</span>
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-semibold">主战候选 · 待筛选定稿</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">周一高低点极值收回</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+              刺穿周一设定的 high/low 极值流动性区，触碰 1.618 扩展线后在 15m 形成假突破背离收回。
+            </p>
+<div class="space-y-2 text-caption font-caption text-on-surface-variant bg-surface-container-low/70 rounded-xl p-3">
+<div class="flex justify-between">
+<span class="text-outline">适用天气:</span>
+<span class="font-medium text-on-surface">震荡收敛与扫损假破</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">多周期配合:</span>
+<span class="font-medium text-on-surface">周线区间 + 15m 吸收结构</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">盈亏期望比:</span>
+<span class="font-mono text-primary font-bold">≥ 2.65 R</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between">
+<span class="font-caption text-caption text-outline">样本量: 89 笔</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline flex items-center gap-1" href="#">
+              查看 100+ 历史样本图鉴 <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Model 03 -->
+<div class="model-card group bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all" data-status="watch">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-label-sm text-secondary font-bold">MODEL-03</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-sm text-label-sm font-semibold">监控观察中</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">全市场宽度动量背离</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+              Top 50 代币广度指标进入 95% 极端分位，价格创新高但广度动能骤降，捕获流动性衰竭拐点。
+            </p>
+<div class="space-y-2 text-caption font-caption text-on-surface-variant bg-surface-container-low/70 rounded-xl p-3">
+<div class="flex justify-between">
+<span class="text-outline">适用天气:</span>
+<span class="font-medium text-on-surface">极端共振行情的转折区</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">多周期配合:</span>
+<span class="font-medium text-on-surface">日线背离 + 1H 跌破上升通道</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">盈亏期望比:</span>
+<span class="font-mono text-secondary font-bold">≥ 2.80 R</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between">
+<span class="font-caption text-caption text-outline">样本量: 56 笔</span>
+<a class="font-label-sm text-label-sm text-secondary hover:underline flex items-center gap-1" href="#">
+              查看 100+ 历史样本图鉴 <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Model 04 -->
+<div class="model-card group bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all" data-status="watch">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-label-sm text-outline font-bold">MODEL-04</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">监控观察中</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">12H EMA 云带回踩防守</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+              大周期云带支撑测试，低杠杆(2x~3x)底仓布局，以大结构低点为止损线，追求周度波段。
+            </p>
+<div class="space-y-2 text-caption font-caption text-on-surface-variant bg-surface-container-low/70 rounded-xl p-3">
+<div class="flex justify-between">
+<span class="text-outline">适用天气:</span>
+<span class="font-medium text-on-surface">大周期强趋势</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">多周期配合:</span>
+<span class="font-medium text-on-surface">12H EMA + 4H 企稳收星</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">盈亏期望比:</span>
+<span class="font-mono text-on-surface font-bold">≥ 3.20 R</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between">
+<span class="font-caption text-caption text-outline">样本量: 34 笔</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline flex items-center gap-1" href="#">
+              查看 100+ 历史样本图鉴 <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Model 05 -->
+<div class="model-card group bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all" data-status="watch">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-label-sm text-outline font-bold">MODEL-05</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">监控观察中</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">1H 突破 4H 顺向趋势线</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+              次级周期修正完成，1H 级别实体重回主流趋势方向，结合成交量放大 1.5 倍确认动能。
+            </p>
+<div class="space-y-2 text-caption font-caption text-on-surface-variant bg-surface-container-low/70 rounded-xl p-3">
+<div class="flex justify-between">
+<span class="text-outline">适用天气:</span>
+<span class="font-medium text-on-surface">中级趋势中继</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">多周期配合:</span>
+<span class="font-medium text-on-surface">4H 趋势 + 1H 突破确认</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">盈亏期望比:</span>
+<span class="font-mono text-on-surface font-bold">≥ 2.00 R</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between">
+<span class="font-caption text-caption text-outline">样本量: 45 笔</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline flex items-center gap-1" href="#">
+              查看 100+ 历史样本图鉴 <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Model 06 -->
+<div class="model-card group bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all opacity-70" data-status="archived">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-label-sm text-outline-variant font-bold">MODEL-06</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm">已证伪归档</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2 line-through">月首周波动率扩张模型</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+              试图在每个月前3个交易日机械押注方向扩张。实盘测试摩擦成本极高，胜率不足31%，已被系统移出作战插槽。
+            </p>
+<div class="space-y-2 text-caption font-caption text-on-surface-variant bg-surface-container-low/70 rounded-xl p-3">
+<div class="flex justify-between">
+<span class="text-outline">证伪原因:</span>
+<span class="font-medium text-error">假突破频次过密导致持续磨损</span>
+</div>
+<div class="flex justify-between">
+<span class="text-outline">最终期望值:</span>
+<span class="font-mono text-error font-bold">-0.42 R / 笔</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between">
+<span class="font-caption text-caption text-outline">已冻结 · 2024-Q3 封存</span>
+<span class="material-symbols-outlined text-outline text-[16px]">archive</span>
+</div>
+</div>
+</div>
+<!-- Frontend Simulated Monitor Audit Table -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">实盘前端监控盘点 (Live Monitor Audit)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">针对当前在线策略进行的客观期望及滑点耐受度推演</p>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-primary font-mono text-label-sm">
+            TICK FEED: OK (0.24s)
+          </span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="text-outline font-label-sm text-label-sm border-b-0">
+<th class="py-2.5">策略代码</th>
+<th class="py-2.5">核心逻辑</th>
+<th class="py-2.5">历史样本量</th>
+<th class="py-2.5">理论期望 R</th>
+<th class="py-2.5">实盘滑点容差</th>
+<th class="py-2.5 text-right">执行评级</th>
+</tr>
+</thead>
+<tbody class="text-on-surface font-mono">
+<tr class="bg-surface-container-low/40">
+<td class="py-3 px-2 font-bold text-primary">live-wick6x3</td>
+<td class="py-3 px-2 font-sans font-normal text-on-surface">15m长引线假破流动性回抽</td>
+<td class="py-3 px-2">184 笔</td>
+<td class="py-3 px-2 text-primary font-bold">+0.48 R</td>
+<td class="py-3 px-2">≤ 0.04% 深度</td>
+<td class="py-3 px-2 text-right"><span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-sans font-label-sm">稳健 A</span></td>
+</tr>
+<tr>
+<td class="py-3 px-2 font-bold text-secondary">live-breadth</td>
+<td class="py-3 px-2 font-sans font-normal text-on-surface">Top 50 市场宽度超买超卖翻转</td>
+<td class="py-3 px-2">92 笔</td>
+<td class="py-3 px-2 text-primary font-bold">+0.62 R</td>
+<td class="py-3 px-2">≤ 0.08% 深度</td>
+<td class="py-3 px-2 text-right"><span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-secondary font-sans font-label-sm">观察 B+</span></td>
+</tr>
+<tr class="bg-surface-container-low/40">
+<td class="py-3 px-2 font-bold text-error">live-allin3 (受控)</td>
+<td class="py-3 px-2 font-sans font-normal text-on-surface">重仓摸顶摸底突破（已限制配额）</td>
+<td class="py-3 px-2">48 笔</td>
+<td class="py-3 px-2 text-error font-bold">-0.15 R</td>
+<td class="py-3 px-2 text-error">无容错（极高风险）</td>
+<td class="py-3 px-2 text-right"><span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-sans font-label-sm">锁定警示</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- CHAPTER 04: 账本镜子与赚亏单拆解 -->
+<section class="mb-space-xl scroll-mt-24" id="ch-04">
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center font-mono font-bold text-label-md shadow-sm">04</span>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">账本镜子与实盘数据穿透</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">不看主观借口，看统计规律：什么是真正滋养账户的单子，什么是持续失血的毒药。</p>
+</div>
+</div>
+</div>
+<!-- Quantitative KPI Strip -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-md">
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<span class="font-caption text-caption text-outline uppercase tracking-wider">历史样本总数</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-display text-on-surface font-mono">248</span>
+<span class="font-body-sm text-body-sm text-primary font-medium">笔纯样本</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant mt-2 block">100% 具备进场结构截图</span>
+</div>
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<span class="font-caption text-caption text-outline uppercase tracking-wider">综合胜率</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-display text-primary font-mono">44.8%</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">高盈亏比型</span>
+</div>
+<span class="font-caption text-caption text-primary mt-2 block">盈亏完全由 R 值锁定</span>
+</div>
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<span class="font-caption text-caption text-outline uppercase tracking-wider">平均盈亏比 (R:R)</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-display text-on-surface font-mono">2.45</span>
+<span class="font-body-sm text-body-sm text-primary font-medium">R</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant mt-2 block">1.8R 首选止盈分批打底</span>
+</div>
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<span class="font-caption text-caption text-outline uppercase tracking-wider">历史最大回撤控制</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-display text-error font-mono">6.2</span>
+<span class="font-body-sm text-body-sm text-error font-medium">R</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant mt-2 block">冷静期机制有效阻断深渊</span>
+</div>
+</div>
+<!-- Duration & Frequency Traps -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-md mb-space-md">
+<!-- Hold Duration Table -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">持仓时长分层镜子</h3>
+<span class="font-mono text-label-sm text-primary">最佳窗口: 1h-4h</span>
+</div>
+<div class="space-y-3 font-body-sm text-body-sm">
+<div class="p-3 bg-surface-container-low/50 rounded-xl flex items-center justify-between">
+<div>
+<p class="font-medium text-on-surface">超短线 (< 15分钟)</p>
+<p class="font-caption text-caption text-outline">高噪音、易受盘口插针骚扰</p>
+</div>
+<div class="text-right">
+<span class="font-mono text-error font-bold">胜率 31.2%</span>
+<p class="font-caption text-caption text-outline">-0.35 R / 笔</p>
+</div>
+</div>
+<div class="p-3 bg-surface-container-highest/60 rounded-xl flex items-center justify-between">
+<div>
+<p class="font-medium text-primary font-bold">黄金波段 (1小时 - 4小时)</p>
+<p class="font-caption text-caption text-on-surface-variant">给足价格发酵空间，结构完成度最高</p>
+</div>
+<div class="text-right">
+<span class="font-mono text-primary font-bold">胜率 62.4%</span>
+<p class="font-caption text-caption text-primary font-bold">+1.84 R / 笔</p>
+</div>
+</div>
+<div class="p-3 bg-surface-container-low/50 rounded-xl flex items-center justify-between">
+<div>
+<p class="font-medium text-on-surface">跨日长波段 (> 24小时)</p>
+<p class="font-caption text-caption text-outline">易受隔夜黑天鹅与资金费率侵蚀</p>
+</div>
+<div class="text-right">
+<span class="font-mono text-on-surface font-bold">胜率 46.0%</span>
+<p class="font-caption text-caption text-outline">+0.42 R / 笔</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Frequency Trap -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">日内频次陷阱 (Frequency Trap)</h3>
+<span class="font-mono text-label-sm text-error">频次暴增 = 亏损雪崩</span>
+</div>
+<div class="space-y-3 font-body-sm text-body-sm">
+<div class="p-3 bg-surface-container-highest/60 rounded-xl flex items-center justify-between">
+<div>
+<p class="font-medium text-primary font-bold">1 - 3 笔 / 日 (严格守纪)</p>
+<p class="font-caption text-caption text-on-surface-variant">情绪平稳，只打确定性机会</p>
+</div>
+<div class="text-right">
+<span class="font-mono text-primary font-bold">累计盈利贡献: 94%</span>
+<p class="font-caption text-caption text-outline">最健康状态</p>
+</div>
+</div>
+<div class="p-3 bg-surface-container-low/50 rounded-xl flex items-center justify-between">
+<div>
+<p class="font-medium text-on-surface">4 - 6 笔 / 日 (警戒区间)</p>
+<p class="font-caption text-caption text-outline">开始出现主观微调止损现象</p>
+</div>
+<div class="text-right">
+<span class="font-mono text-outline font-bold">累计贡献: -12%</span>
+<p class="font-caption text-caption text-outline">盈亏持平但消耗心力</p>
+</div>
+</div>
+<div class="p-3 bg-error-container/30 rounded-xl flex items-center justify-between">
+<div>
+<p class="font-medium text-error font-bold">> 10 笔 / 日 (报复性上头)</p>
+<p class="font-caption text-caption text-error">完全丧失原则，赌徒式加仓反手</p>
+</div>
+<div class="text-right">
+<span class="font-mono text-error font-bold">贡献: 85% 历史净亏损</span>
+<p class="font-caption text-caption text-error font-medium">必须强制死锁阻断</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 2-Column Anatomy: What Wins vs What Loses -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md mb-space-md">
+<!-- Wins -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-primary text-[22px]">thumb_up</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">什么单子在系统里稳稳赚钱？</h3>
+</div>
+<ul class="space-y-3 font-body-sm text-body-sm text-on-surface">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">check</span>
+<span><strong>顺大周期主势：</strong>4H 在 EMA60 上方，只等 15m 回踩右侧企稳，从不逆向博超跌。</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">check</span>
+<span><strong>死等 K 线实盘收盘：</strong>坚决不抢跑未成形的假突破，让影线去洗掉急躁的对手盘。</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">check</span>
+<span><strong>机械化分批兑现：</strong>到达 1.8R 时必平 50% 并将止损拉至保本位，从此立于不败之地。</span>
+</li>
+</ul>
+</div>
+<!-- Loses -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-error text-[22px]">warning</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">什么单子在无休止吞噬本金？</h3>
+</div>
+<ul class="space-y-3 font-body-sm text-body-sm text-on-surface">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-error text-[18px] shrink-0 mt-0.5">close</span>
+<span><strong>追涨杀跌：</strong>看到大阳线直接市价推仓，买在短期获利盘回吐的高位刺刀尖。</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-error text-[18px] shrink-0 mt-0.5">close</span>
+<span><strong>止损后立即反手：</strong>刚被扫损，出于不服气的心态立即反向开仓，惨遭双边反复抽耳光。</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-error text-[18px] shrink-0 mt-0.5">close</span>
+<span><strong>手动下移止损线：</strong>单子即将打到失效位时，自我安慰“再抗一下”，将 1R 亏损放大至不可挽回。</span>
+</li>
+</ul>
+</div>
+</div>
+<!-- Typical Cases Pill Navigation -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<span class="font-headline-sm text-headline-sm text-on-surface block mb-3">百单案例库穿透抽检</span>
+<div class="flex flex-wrap gap-2">
+<a class="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-primary font-mono text-label-md flex items-center gap-1.5 transition-all" href="#">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+            #TRD-904 [Model 01 · 2.85R 完整收割]
+          </a>
+<a class="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-primary font-mono text-label-md flex items-center gap-1.5 transition-all" href="#">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+            #TRD-882 [Model 02 · 周一极值精准收回 3.10R]
+          </a>
+<a class="px-3 py-1.5 rounded-xl bg-error-container/40 hover:bg-error-container/70 text-on-error-container font-mono text-label-md flex items-center gap-1.5 transition-all" href="#">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+            #TRD-902 [反思样本 · 违规追阳线 -1.0R]
+          </a>
+<a class="px-3 py-1.5 rounded-xl bg-error-container/40 hover:bg-error-container/70 text-on-error-container font-mono text-label-md flex items-center gap-1.5 transition-all" href="#">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+            #TRD-855 [反思样本 · 凌晨死水震荡手痒 -0.85R]
+          </a>
+</div>
+</div>
+</section>
+<!-- CHAPTER 05: 仓位管理、高低杠杆矩阵与防亏死锁 -->
+<section class="mb-space-xl scroll-mt-24" id="ch-05">
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center font-mono font-bold text-label-md shadow-sm">05</span>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">仓位管理、杠杆矩阵与物理死锁</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">头寸由止损倒算，决不倒因为果。四道物理级锁扣切断一切人性弱点。</p>
+</div>
+</div>
+</div>
+<!-- Interactive Position Size Calculator -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 md:p-6 shadow-sm mb-space-md">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">calculate</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">以风险为核心的名义头寸计算器 (Risk-First)</h3>
+</div>
+<span class="font-mono text-label-sm text-outline">动态数学联动</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">总账户资产 ($)</label>
+<div class="flex gap-1.5">
+<button class="cap-btn px-2.5 py-1 rounded-lg bg-surface-container-high font-mono text-label-sm" onclick="setCapital(500)" type="button">500</button>
+<button class="cap-btn px-2.5 py-1 rounded-lg bg-primary text-on-primary font-mono text-label-sm" onclick="setCapital(1000)" type="button">1,000</button>
+<button class="cap-btn px-2.5 py-1 rounded-lg bg-surface-container-high font-mono text-label-sm" onclick="setCapital(5000)" type="button">5,000</button>
+</div>
+<input class="mt-1 w-full px-3 py-2 rounded-xl bg-surface-container-low font-mono text-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" id="calc-capital" oninput="calculatePosition()" type="number" value="1000"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">单笔风险配额 (R%)</label>
+<div class="flex items-center justify-between font-mono text-label-sm text-primary">
+<span id="risk-percent-label">1.0% R</span>
+<span id="risk-amount-label">($10.00)</span>
+</div>
+<input class="w-full accent-primary mt-3" id="calc-risk-range" max="2.0" min="0.5" oninput="updateRisk(this.value)" step="0.1" type="range" value="1.0"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">计划入场价 (Entry)</label>
+<input class="w-full px-3 py-2 rounded-xl bg-surface-container-low font-mono text-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" id="calc-entry" oninput="calculatePosition()" type="number" value="64000"/>
+<span class="font-caption text-caption text-outline">K 线右侧收盘位</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">硬止损失效价 (Stop-Loss)</label>
+<input class="w-full px-3 py-2 rounded-xl bg-surface-container-low font-mono text-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" id="calc-stop" oninput="calculatePosition()" type="number" value="63360"/>
+<span class="font-caption text-caption text-error">距离: -1.0% (0.65 ATR)</span>
+</div>
+</div>
+<!-- Calculated Output Results Bar -->
+<div class="p-4 rounded-xl bg-surface-container-high/60 flex flex-wrap items-center justify-between gap-4 font-mono">
+<div class="flex items-center gap-6">
+<div>
+<span class="font-caption text-caption text-outline font-sans block">安全名义头寸 (Notional)</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold" id="res-notional">$1,000.00</span>
+</div>
+<div>
+<span class="font-caption text-caption text-outline font-sans block">推荐安全杠杆 (逐仓)</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold" id="res-leverage">1.0x ~ 5.0x</span>
+</div>
+<div>
+<span class="font-caption text-caption text-outline font-sans block">打损扣减资产</span>
+<span class="font-headline-sm text-headline-sm text-error font-bold" id="res-loss">-$10.00 (1.0%)</span>
+</div>
+</div>
+<button class="px-4 py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 shadow-sm active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+            以该参数锁定订单契约
+          </button>
+</div>
+</div>
+<!-- High vs Low Leverage Matrix -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md mb-space-md">
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">高盈亏比长线 (低倍宽损 2x - 5x)</h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-mono text-label-sm">波动容忍型</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+            面向 4H/日线级别底仓，止损空间给到 2.0~3.5 ATR。防止日内插针扫损，追求 3.0R 以上长波段。
+          </p>
+<div class="space-y-2 font-body-sm text-body-sm">
+<div class="flex justify-between py-1.5 border-b-0">
+<span class="text-outline">适用标的:</span>
+<span class="text-on-surface font-medium">BTC / ETH 大市值主流</span>
+</div>
+<div class="flex justify-between py-1.5 border-b-0">
+<span class="text-outline">平仓方式:</span>
+<span class="text-on-surface font-medium">阶梯式移动止盈，底仓打满趋势</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">高胜率短中线 (严格隔离 10x 逐仓)</h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-mono text-label-sm">手术刀狙击</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+            面向 15m 均线收敛发散。进场即设 0.5 ATR 硬止损，只要跌破即刻认错离场，绝不死扛，单日快进快出。
+          </p>
+<div class="space-y-2 font-body-sm text-body-sm">
+<div class="flex justify-between py-1.5 border-b-0">
+<span class="text-outline">账户隔离:</span>
+<span class="text-on-surface font-medium">绝不用全仓，逐仓单笔隔离死锁</span>
+</div>
+<div class="flex justify-between py-1.5 border-b-0">
+<span class="text-outline">平仓方式:</span>
+<span class="text-on-surface font-medium">1.8R 锁定首胜，剩余推保本</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 4 Physical Red-Line Lock Cards -->
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-3">四道物理级红线死锁 (Red-Line Locks)</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Lock 1 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-8 h-8 rounded-lg bg-error-container text-on-error-container flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-[18px]">lock_clock</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-1">大单亏损冷静锁</h4>
+<p class="font-caption text-caption text-on-surface-variant">
+                单笔亏损达到 1R 时，交易客户端强制进入 60 分钟休眠锁定。物理切断报复反手欲望。
+              </p>
+</div>
+<span class="mt-4 font-mono text-label-sm text-error font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span> 强制冷冻 60m
+            </span>
+</div>
+<!-- Lock 2 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-8 h-8 rounded-lg bg-error-container text-on-error-container flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-[18px]">rule</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-1">日内开单数死锁</h4>
+<p class="font-caption text-caption text-on-surface-variant">
+                单日累计无论输赢上限 3 笔。达标后即刻切断 API 连接，禁止任何盘中手痒交易。
+              </p>
+</div>
+<span class="mt-4 font-mono text-label-sm text-error font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span> 单日上限 3 笔
+            </span>
+</div>
+<!-- Lock 3 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-8 h-8 rounded-lg bg-error-container text-on-error-container flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-[18px]">back_hand</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-1">严禁小周期飞刀</h4>
+<p class="font-caption text-caption text-on-surface-variant">
+                暴跌行情中，若无 4H 级别企稳大阳线收盘，绝对禁止在 5m/15m 级别尝试左侧猜底摸飞刀。
+              </p>
+</div>
+<span class="mt-4 font-mono text-label-sm text-error font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span> 4H 无阳不开仓
+            </span>
+</div>
+<!-- Lock 4 -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-8 h-8 rounded-lg bg-error-container text-on-error-container flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-[18px]">shield</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-1">逐仓硬止损死锁</h4>
+<p class="font-caption text-caption text-on-surface-variant">
+                下单接口强制与 Stop-Market 条件单原子捆绑发送。系统检测到手动撤销止损将触发声光告警。
+              </p>
+</div>
+<span class="mt-4 font-mono text-label-sm text-error font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span> 原子撤销禁止
+            </span>
+</div>
+</div>
+</div>
+</section>
+<!-- CHAPTER 06: 思维模式转变闭环 -->
+<section class="mb-space-xl scroll-mt-24" id="ch-06">
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center font-mono font-bold text-label-md shadow-sm">06</span>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">思维模式转变闭环 (Mindset Closure)</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">从以“赚钱”为核心，彻底转向以“执行正确动作”为唯一信仰。</p>
+</div>
+</div>
+</div>
+<!-- Core Transformation Banner -->
+<div class="bg-primary text-on-primary rounded-2xl p-6 md:p-8 shadow-md mb-space-md relative overflow-hidden">
+<div class="absolute -right-10 -bottom-10 w-64 h-64 bg-on-primary/10 rounded-full blur-2xl pointer-events-none"></div>
+<div class="max-w-2xl relative z-10">
+<span class="font-mono text-label-sm uppercase tracking-widest text-on-primary/80">CORE MANTRA</span>
+<h3 class="font-display text-headline-lg text-on-primary mt-1 mb-3">
+            “从以赚钱为目标，彻底转向以做正确的事为目标。”
+          </h3>
+<p class="font-body-md text-body-md text-on-primary/90 leading-relaxed">
+            赚钱只是做正确决策的副产物，亏损也是合规系统的正常经营成本。只要流程执行毫无瑕疵，打损也是一笔完美的交易；只要违背了纪律抢跑，即便爆赚也是毒丸。
+          </p>
+</div>
+</div>
+<!-- 3-Step Execution Closure Checklist -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-2xl p-5 md:p-6 shadow-sm mb-space-md">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-4">日常三步循环检查单 (Daily 3-Step Execution)</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-mono text-label-sm font-bold">1</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">盘前对齐原则</h4>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              核对当日天气、关闭所有嘈杂聊天社群，将今日允许开单上限和风险额度用笔写在纸面上。
+            </p>
+</div>
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-mono text-label-sm font-bold">2</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">盘中机械化执行</h4>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              只在设定好的闹钟与关键收盘点查看盘面。挂上订单后立刻远离屏幕，杜绝盯着 1m K 线反复自我折磨。
+            </p>
+</div>
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-mono text-label-sm font-bold">3</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">盘后遮住盈亏审动作</h4>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              复盘时不看 PnL，仅根据入场、止损、持仓纪律对照标准逐项打分，形成每日客观迭代手记。
+            </p>
+</div>
+</div>
+</div>
+<!-- Cross-Reference Banner to Action Timeline -->
+<div class="bg-surface-container-high/70 backdrop-blur-xl rounded-2xl p-5 md:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">flag</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">准备好将系统转化为每日肌肉记忆了吗？</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              前往「正确行动手册」，查看 7 个刻意练习目标与实时打卡时间轴。
+            </p>
+</div>
+</div>
+<a class="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-95 transition-all shrink-0" data-path="action-timeline" href="#">
+<span>进入正确行动手册</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</section>
+<!-- Bottom Metadata Ribbon -->
+<footer class="pt-6 border-t-0 flex flex-wrap items-center justify-between gap-4 font-caption text-caption text-outline">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>Spike Journal 核心决策引擎 · 契约持续生效中</span>
+</div>
+<div class="flex items-center gap-4">
+<span>Git SHA: 7f4a0c8</span>
+<span>本地安全时间: UTC+8</span>
+</div>
+</footer>
+</div>
+</div>
+<script>
+  // Filter tabs logic for Chapter 03
+  function filterModels(status) {
+    const cards = document.querySelectorAll('.model-card');
+    const buttons = document.querySelectorAll('.model-filter-btn');
+
+    buttons.forEach(btn => {
+      if (btn.getAttribute('data-tab') === status) {
+        btn.classList.remove('text-on-surface-variant');
+        btn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+      } else {
+        btn.classList.add('text-on-surface-variant');
+        btn.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+      }
+    });
+
+    cards.forEach(card => {
+      const cardStatus = card.getAttribute('data-status');
+      if (status === 'all') {
+        card.style.display = 'flex';
+      } else if (cardStatus === status) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  // Interactive Position Size Calculator logic
+  function setCapital(amount) {
+    document.getElementById('calc-capital').value = amount;
+    const btns = document.querySelectorAll('.cap-btn');
+    btns.forEach(b => {
+      if (b.innerText === String(amount)) {
+        b.className = 'cap-btn px-2.5 py-1 rounded-lg bg-primary text-on-primary font-mono text-label-sm';
+      } else {
+        b.className = 'cap-btn px-2.5 py-1 rounded-lg bg-surface-container-high font-mono text-label-sm';
+      }
+    });
+    calculatePosition();
+  }
+
+  function updateRisk(val) {
+    document.getElementById('risk-percent-label').innerText = parseFloat(val).toFixed(1) + '% R';
+    calculatePosition();
+  }
+
+  function calculatePosition() {
+    const capital = parseFloat(document.getElementById('calc-capital').value) || 1000;
+    const riskPercent = parseFloat(document.getElementById('calc-risk-range').value) || 1.0;
+    const entry = parseFloat(document.getElementById('calc-entry').value) || 64000;
+    const stop = parseFloat(document.getElementById('calc-stop').value) || 63360;
+
+    const riskAmount = capital * (riskPercent / 100);
+    document.getElementById('risk-amount-label').innerText = '($' + riskAmount.toFixed(2) + ')';
+
+    const stopDistancePercent = Math.abs(entry - stop) / entry;
+    if (stopDistancePercent <= 0) return;
+
+    const notional = riskAmount / stopDistancePercent;
+    const leverage = notional / capital;
+
+    document.getElementById('res-notional').innerText = '$' + notional.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('res-leverage').innerText = leverage.toFixed(1) + 'x 逐仓安全头寸';
+    document.getElementById('res-loss').innerText = '-$' + riskAmount.toFixed(2) + ' (' + riskPercent.toFixed(1) + '%)';
+  }
+
+  // Initialize calculation on load
+  calculatePosition();
+</script></main></div></body></html>

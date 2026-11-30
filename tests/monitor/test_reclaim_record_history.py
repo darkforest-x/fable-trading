@@ -242,6 +242,15 @@ class TestReclaimRecordHistory(HistoryFixture):
         snapshot_route = routes["/api/monday-reclaim-paper"]
         today = json.loads(snapshot_route.endpoint(list_period="today").body)
         self.assertEqual(today["record_day_start_ms"], DAY_START)
+        compact_60 = json.loads(snapshot_route.endpoint(list_period="today", track="60", compact=True).body)
+        self.assertNotIn("live_signals", compact_60)
+        self.assertNotIn("live_record_signals", compact_60)
+        for row in compact_60["signals"] + compact_60["record_signals"]:
+            self.assertNotIn("features", row)
+            self.assertNotIn("levels", row)
+        compact_full = json.loads(snapshot_route.endpoint(list_period="today", compact=True).body)
+        self.assertIn("live_signals", compact_full)
+        self.assertIn("live_record_signals", compact_full)
 
         schema = app.openapi()
         history_parameters = {p["name"]: p["schema"] for p in

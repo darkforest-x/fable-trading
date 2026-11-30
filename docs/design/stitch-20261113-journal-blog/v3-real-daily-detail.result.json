@@ -1,0 +1,398 @@
+{
+ "id": 1,
+ "jsonrpc": "2.0",
+ "result": {
+  "content": [
+   {
+    "text": "{\"projectId\":\"17346758934484873919\",\"sessionId\":\"7157886133879383898\",\"outputComponents\":[{\"design\":{\"screens\":[{\"screenshot\":{\"name\":\"projects/17346758934484873919/files/7c809cea96274549b217082b60d39f2f\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/17346758934484873919/files/7c809cea96274549b217082b60d39f2f:download\"},\"htmlCode\":{\"name\":\"projects/17346758934484873919/files/c25c7d8120474b9287feee8e31b5aee0\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/17346758934484873919/files/c25c7d8120474b9287feee8e31b5aee0:download\",\"mimeType\":\"text/html\"},\"id\":\"8a2214205a73407387b90e0cebd8501f\",\"generatedBy\":\"figaro_agent\",\"width\":\"2560\",\"height\":\"4928\",\"title\":\"Spike Journal - 2026-11-13 实盘交割复盘\",\"prompt\":\"Create an ultra-minimalist, high-craft real-trading daily review article page (\\\"Spike Journal · 实盘交易手记\\\") inspired by Linear and Vercel in clean Light Mode.\\nConstraints & Layout:\\n- Device: Desktop, single column container strictly max-width 820px centered (`max-w-[820px] mx-auto px-6 py-10`).\\n- Typography: Inter for clean sans headings/body, and crisp JetBrains Mono / tabular-nums monospace for all tickers, prices, timestamps, and percentages.\\n- Palette: Pure light aesthetic (clean white / zinc-50 surface, border zinc-200/80, text zinc-900, muted text zinc-500, positive emerald-600/emerald-700, negative rose-600/rose-700, subtle muted badges).\\n\\nPage Sections:\\n1. Navigation & Article Header:\\n   - Breadcrumb: \\\"← 返回时间流\\\" (interactive link back to timeline) and right status pill \\\"OKX 实盘 API 已核对 · 零人工篡改\\\".\\n   - Meta row: Tag badge \\\"#实盘复盘\\\" (subtle zinc-100 border zinc-200 text-zinc-700 text-xs font-mono) · \\\"2026-11-13\\\" · \\\"阅读时间 4 分钟\\\" · \\\"作者: Spike\\\".\\n   - Article Title: \\\"2026-11-13 · 实盘交割复盘\\\" with subtitle: \\\"全天触发 3 笔挂单成交，两笔假突破反抽离场，BTC 探底 87k 动能衰竭试探，严格执行 0.5ATR 止损原则。\\\".\\n   - 4-Item Objective Summary Bar (clean 4-column metric grid in light container with subtle borders):\\n     * 当日交割笔数: 3 笔 (平仓已确认)\\n     * 胜 / 负: 2 胜 1 负 (胜率 66.7%)\\n     * 手续费与资金费: -4.82 USDT (Maker 占 85%)\\n     * 当日已实现净盈亏: +314.50 USDT (+3.14%) in bold emerald-600.\\n\\n2. Personal Reflections Callout (\\\"交易员复盘手记\\\"):\\n   - Border-l-2 border-zinc-900 bg-zinc-50/80 p-5 rounded-r-lg.\\n   - Title: \\\"交易员复盘手记 · Spike 的执行反思\\\"\\n   - Body: \\\"今日盘面最关键的决策在于 BTC 触及 87,400 假跌破后的放量收敛。按照周一设立的 live-wick 规则，当 15m 级别出现极端下影线且 Delta 倒挂时，允许以 0.5ATR 挂单做多，并在第一阻力位分批止盈锁定 +2.1R。盘中曾有两次想要因微小波动提前手动平仓的冲动，但最终严格交给止盈条件单，杜绝情绪干预。纪律大于预测。\\\"\\n\\n3. Section: \\\"重点交割单 · 真实 K 线复盘\\\" (Header: 01 / 重点交割单 · 真实 K 线复盘):\\n   - Two comprehensive review cards featuring custom SVG/HTML candlestick charts with accurate OHLC rendering:\\n     * Card 1: \\\"SOL-USDT 永续 · 4h 周期假突破摸顶空单\\\"\\n       - Header badges: \\\"做空 (SHORT)\\\" (rose badge), \\\"3x 杠杆\\\", \\\"净收益 +38.20 U (+2.10R)\\\".\\n       - Candlestick Chart (inline SVG): 12-15 clean red/green candles showing an upward trend, a prominent wick retesting 214.50, horizontal dashed emerald entry line marked \\\"Entry: 212.40 (11-12 09:35)\\\", horizontal dashed green exit line marked \\\"Exit / TP: 205.10 (11-12 14:10)\\\", and red stop line \\\"SL: 216.80 (-0.5ATR)\\\".\\n       - Key Fill Facts Grid (6 data tiles in tabular-mono):\\n         · 开仓均价 (EntryAvgPx): 212.40 U\\n         · 平仓均价 (CloseAvgPx): 205.10 U\\n         · 实际杠杆 (Leverage): 3.0x (逐仓)\\n         · 持仓时长 (Duration): 4h 35m\\n         · 已实现净盈亏 (Net PnL): +38.20 USDT\\n         · 净回报率 (Return): +17.98%\\n       - Execution Commentary: \\\"4h 阻力位出现流动性池假突破收阴，挂单于第一梯队成交，14:10 触及周一近侧边界支撑带 205.10 全部止盈，滑点仅 0.04%。\\\"\\n\\n     * Card 2: \\\"BTC-USDT 永续 · 15m 极端插针右侧顺势多单\\\"\\n       - Header badges: \\\"做多 (LONG)\\\" (emerald badge), \\\"5x 杠杆\\\", \\\"净收益 +314.50 U (+3.20R)\\\".\\n       - Candlestick Chart (inline SVG): Sharp downward dump candles hitting 87,400 with a long lower shadow (wick), green entry dashed line at 88,100 (\\\"Entry: 88,100\\\"), dashed exit line at 89,950 (\\\"Exit: 89,950\\\"), stop loss dashed line at 87,200.\\n       - Key Fill Facts Grid (6 data tiles):\\n         · 开仓均价 (EntryAvgPx): 88,100.0 U\\n         · 平仓均价 (CloseAvgPx): 89,950.0 U\\n         · 实际杠杆 (Leverage): 5.0x (逐仓)\\n         · 持仓时长 (Duration): 2h 15m\\n         · 已实现净盈亏 (Net PnL): +314.50 USDT\\n         · 净回报率 (Return): +10.49%\\n       - Execution Commentary: \\\"早盘 87k 假跌破引发多头踩踏后急速收敛，在 Delta 拐头右侧第一根阳线收盘挂单打入，严格按规则在 90k 心理关口前阶梯落袋。\\\"\\n\\n4. Section: \\\"当日 OKX 实盘交割明细\\\" (Header: 02 / 当日 OKX 实盘交割明细):\\n   - Clean tabular-nums table with subtle light borders and hover states:\\n     - Columns:\\n       1) 合约 / 方向 × 杠杆\\n       2) 开平仓时间 (时长)\\n       3) 开仓均价 → 平仓均价\\n       4) 手续费 / 资金费\\n       5) 净盈亏 (USDT) / 收益率 (%)\\n     - Rows:\\n       - Row 1: BTC-USDT 永续 · 做多 5x | 11-13 10:20 → 12:35 (2h 15m) | 88,100.0 → 89,950.0 | -2.40 U / -0.15 U | +314.50 U (+10.49%) [Positive green text]\\n       - Row 2: SOL-USDT 永续 · 做空 3x | 11-12 09:35 → 14:10 (4h 35m) | 212.40 → 205.10 | -0.42 U / +0.10 U | +38.20 U (+17.98%) [Positive green text]\\n       - Row 3: ETH-USDT 永续 · 做多 3x | 11-13 14:00 → 14:48 (48m) | 3,240.0 → 3,215.0 | -1.85 U / 0.00 U | -38.20 U (-2.31%) [Negative rose text, 触及移动保本被扫出]\\n   - Table footnote: \\\"数据来源: OKX Read-only API 直连归档 · 采用全时戳成交单 (Fill History) 逐笔核算 · 费率均计入净值。已通过 SHA-256 签名存证。\\\"\\n\\n5. Article Footer / Bottom Navigation:\\n   - Previous / Next article pagination buttons: \\\"← 上一篇: 11月12日报：周一 1.618 假突破全线小亏\\\" and \\\"下一篇: 11月14日预告：关注晚盘 CPI 波动率释放 →\\\".\\n   - Export & Share utility bar: \\\"复制 Markdown\\\", \\\"导出当日交割 CSV\\\", \\\"RSS 订阅此日志\\\".\\n   - Standard Spike Journal minimalist footer.\",\"name\":\"projects/17346758934484873919/screens/8a2214205a73407387b90e0cebd8501f\",\"theme\":{\"colorMode\":\"LIGHT\",\"font\":\"INTER\",\"roundness\":\"ROUND_FOUR\",\"customColor\":\"#09090b\",\"headlineFont\":\"INTER\",\"bodyFont\":\"INTER\",\"labelFont\":\"JETBRAINS_MONO\",\"namedColors\":{\"error_container\":\"#ffdad6\",\"secondary_fixed\":\"#85f8c4\",\"secondary\":\"#006c4a\",\"tertiary_fixed_dim\":\"#ffb3b6\",\"surface_container\":\"#eeedf7\",\"surface\":\"#fbf8ff\",\"surface_tint\":\"#5f5e60\",\"outline_variant\":\"#c8c5ca\",\"primary_fixed_dim\":\"#c8c6c8\",\"primary\":\"#000000\",\"on_primary_container\":\"#858386\",\"on_secondary_container\":\"#00714e\",\"on_tertiary_fixed\":\"#40000c\",\"on_tertiary\":\"#ffffff\",\"inverse_on_surface\":\"#f1effa\",\"tertiary_fixed\":\"#ffdada\",\"on_secondary_fixed\":\"#002114\",\"on_error\":\"#ffffff\",\"on_primary_fixed\":\"#1c1b1d\",\"on_error_container\":\"#93000a\",\"surface_bright\":\"#fbf8ff\",\"on_secondary\":\"#ffffff\",\"on_primary\":\"#ffffff\",\"on_primary_fixed_variant\":\"#474649\",\"inverse_surface\":\"#2f3038\",\"inverse_primary\":\"#c8c6c8\",\"on_surface\":\"#1a1b22\",\"surface_container_high\":\"#e8e7f1\",\"primary_container\":\"#1c1b1d\",\"error\":\"#ba1a1a\",\"outline\":\"#78767b\",\"on_secondary_fixed_variant\":\"#005137\",\"background\":\"#fbf8ff\",\"on_background\":\"#1a1b22\",\"surface_container_lowest\":\"#ffffff\",\"secondary_fixed_dim\":\"#68dba9\",\"primary_fixed\":\"#e5e1e4\",\"on_surface_variant\":\"#47464a\",\"surface_container_highest\":\"#e3e1ec\",\"surface_container_low\":\"#f4f2fd\",\"tertiary_container\":\"#40000c\",\"surface_variant\":\"#e3e1ec\",\"surface_dim\":\"#dad9e3\",\"on_tertiary_fixed_variant\":\"#920028\",\"secondary_container\":\"#82f5c1\",\"on_tertiary_container\":\"#f83256\",\"tertiary\":\"#000000\"},\"colorVariant\":\"FIDELITY\",\"overridePrimaryColor\":\"#09090b\",\"overrideSecondaryColor\":\"#059669\",\"overrideTertiaryColor\":\"#e11d48\",\"overrideNeutralColor\":\"#71717a\",\"spacingScale\":2,\"typography\":{\"body-md\":{\"fontFamily\":\"Inter\",\"fontSize\":\"14px\",\"fontWeight\":\"400\",\"lineHeight\":\"22px\",\"letterSpacing\":\"0em\"},\"label-md\":{\"fontFamily\":\"JetBrains Mono\",\"fontSize\":\"12px\",\"fontWeight\":\"500\",\"lineHeight\":\"16px\",\"letterSpacing\":\"0em\"},\"headline-xl-mobile\":{\"fontFamily\":\"Inter\",\"fontSize\":\"30px\",\"fontWeight\":\"600\",\"lineHeight\":\"38px\",\"letterSpacing\":\"-0.025em\"},\"headline-xl\":{\"fontFamily\":\"Inter\",\"fontSize\":\"40px\",\"fontWeight\":\"600\",\"lineHeight\":\"48px\",\"letterSpacing\":\"-0.03em\"},\"headline-lg-mobile\":{\"fontFamily\":\"Inter\",\"fontSize\":\"24px\",\"fontWeight\":\"600\",\"lineHeight\":\"32px\",\"letterSpacing\":\"-0.02em\"},\"label-lg\":{\"fontFamily\":\"JetBrains Mono\",\"fontSize\":\"14px\",\"fontWeight\":\"500\",\"lineHeight\":\"20px\",\"letterSpacing\":\"-0.01em\"},\"headline-sm\":{\"fontFamily\":\"Inter\",\"fontSize\":\"18px\",\"fontWeight\":\"500\",\"lineHeight\":\"26px\",\"letterSpacing\":\"-0.01em\"},\"headline-lg\":{\"fontFamily\":\"Inter\",\"fontSize\":\"30px\",\"fontWeight\":\"600\",\"lineHeight\":\"38px\",\"letterSpacing\":\"-0.025em\"},\"label-sm\":{\"fontFamily\":\"JetBrains Mono\",\"fontSize\":\"10px\",\"fontWeight\":\"500\",\"lineHeight\":\"14px\",\"letterSpacing\":\"0.02em\"},\"body-sm\":{\"fontFamily\":\"Inter\",\"fontSize\":\"12px\",\"fontWeight\":\"400\",\"lineHeight\":\"18px\",\"letterSpacing\":\"0em\"},\"headline-md\":{\"fontFamily\":\"Inter\",\"fontSize\":\"22px\",\"fontWeight\":\"500\",\"lineHeight\":\"30px\",\"letterSpacing\":\"-0.015em\"},\"body-lg\":{\"fontFamily\":\"Inter\",\"fontSize\":\"16px\",\"fontWeight\":\"400\",\"lineHeight\":\"26px\",\"letterSpacing\":\"-0.005em\"}},\"spacing\":{\"space-xs\":\"0.25rem\",\"gutter-desktop\":\"1.5rem\",\"space-lg\":\"1.5rem\",\"space-sm\":\"0.5rem\",\"gutter\":\"1rem\",\"space-md\":\"1rem\",\"space-xl\":\"2.5rem\",\"margin\":\"1rem\",\"margin-desktop\":\"2.5rem\"},\"headlineFontFamily\":\"Inter\",\"bodyFontFamily\":\"Inter\",\"labelFontFamily\":\"JetBrains Mono\"},\"deviceType\":\"DESKTOP\",\"screenType\":\"DESIGN\",\"screenMetadata\":{\"agentType\":\"PRO_AGENT\",\"status\":\"COMPLETE\"},\"designSystem\":{\"name\":\"assets/9f7719255b58476284663aad388822c3\",\"designSystem\":{\"displayName\":\"Spike Journal\",\"styleGuidelines\":\"## Brand & Style\\n\\nThe design system establishes an ultra-refined, engineering-grade quantitative workspace and long-form technical publication. The brand voice is dispassionate, precise, and authoritative—prioritizing data density, analytical clarity, and reading cadence above decorative flair.\\n\\nDrawing from the visual heritage of Linear, Vercel, and Stripe Press, the aesthetic pairs hyper-disciplined modern minimalism with technical rigor. Interfaces favor pristine light-mode surfaces, whisper-quiet structural lines, mathematical whitespace ratios, and zero visual noise. Glassmorphic treatment is restricted strictly to persistent utility bars (such as pinned navigation headers) to maintain environmental depth while raw execution data and deep research remain completely flat, clear, and razor-sharp.\\n\\n## Layout & Spacing\\n\\nThe layout model implements a flexible, proportional column grid with strict max-width constraints:\\n- **Global Structure**: Desktop surfaces conform to a 12-column grid capped at an analytical container width of `1280px` for data dashboards and a focused `720px` single-column measure for long-form engineering essays.\\n- **Responsive Adaptations**:\\n  - *Mobile (\\u003c 768px)*: 4-column layout, `margin`: `1rem`, `gutter`: `1rem`. Quantitative data tables collapse horizontal metrics into swipeable horizontal cards or side-scrolling monospace panes.\\n  - *Tablet (768px - 1024px)*: 8-column layout, `margin`: `1.5rem`, `gutter`: `1rem`. Sidebar panels collapse to toggle sheets.\\n  - *Desktop (\\u003e 1024px)*: 12-column layout, `margin-desktop`: `2.5rem`, `gutter-desktop`: `1.5rem`. Enables persistent split-view mechanics: algorithmic backtest visualization alongside live telemetry logs.\\n\\n## Elevation & Depth\\n\\nVisual hierarchy rejects conventional drop shadows in favor of tonal separation, delicate hairline borders, and glassmorphic filtering:\\n- **Hairline Framing**: Structural depth is achieved using crisp `1px solid rgba(0, 0, 0, 0.06)` (or `#E5E5E5`). Surfaces sit precisely separated without visual mass.\\n- **Atmospheric Frosting**: Top navigation ribbons, floating command bars, and sticky telemetry monitors apply a translucent surface (`rgba(250, 250, 250, 0.8)` or `rgba(255, 255, 255, 0.85)`) coupled with a `backdrop-filter: blur(12px) saturate(180%)`.\\n- **Card & Tiered Elevation**: Card surfaces rely on solid `#FFFFFF` laid over the `#FAFAFA` canvas. Hover states avoid deep blur expansions; instead, apply an immediate micro-shift of border contrast to `rgba(0, 0, 0, 0.14)` and a virtually imperceptible ambient tint: `0 1px 2px rgba(0, 0, 0, 0.04)`.\\n\\n## Components\\n\\n### Buttons\\n- **Primary**: Solid `#09090B` background, `#FFFFFF` text, `4px` border radius, `h-8` or `h-9`, font size `13px` medium. Hover state shifts to `#27272A`.\\n- **Secondary / Ghost**: `#FFFFFF` background, `1px solid #E5E5E5`, `#09090B` text. Hover state darkens border to `rgba(0, 0, 0, 0.15)` with canvas tint `#F4F4F5`.\\n- **Monochrome Action**: For numeric execution triggers, labels use `JetBrains Mono` at `12px`.\\n\\n### Chips & Metric Badges\\n- Strict rectangular forms (`4px` radius).\\n- Positive Yield Chip: `rgba(5, 150, 105, 0.08)` background, `#059669` text, `1px solid rgba(5, 150, 105, 0.2)`. Numerical text set in `JetBrains Mono`.\\n- Negative Yield Chip: `rgba(225, 29, 72, 0.08)` background, `#E11D48` text, `1px solid rgba(225, 29, 72, 0.2)`.\\n\\n### Lists & Data Grids\\n- Rows divided exclusively by `1px solid rgba(0, 0, 0, 0.05)`.\\n- Alternating zebra fills are prohibited. Table headers use `JetBrains Mono`, `11px`, uppercase, tracking `0.05em`, color `#71717A`.\\n- Numeric row values strictly right-aligned, text metadata left-aligned. Hovering a row yields subtle background tint `#F4F4F5`.\\n\\n### Input Fields & Controls\\n- Form controls feature `#FFFFFF` canvas, `1px solid #E5E5E5`, `4px` border radius. Focus states ditch standard halos for an unambiguous `1px solid #09090B` with zero shadow offset.\\n- Checkboxes and radio toggles are sharp, minimalistic boxes (`3px` or circle) with pure `#09090B` fills when active.\\n\\n### Cards & Analytical Panels\\n- White `#FFFFFF` base, bounded by `1px solid rgba(0, 0, 0, 0.06)`. Internal padding scales strictly on the `space-md` (`1rem`) to `space-lg` (`1.5rem`) axis. Header sections feature subtle bottom hairpins isolating controls from content.\\n\\n### Specialized Quantitative Components\\n- **Code & Syntax Blocks**: Flush `#F4F4F5` container, `1px solid #E5E5E5`, `JetBrains Mono` font at `13px`, with integrated single-click copy buttons resting top-right.\\n- **P&L Sparkline Card**: Monochromatic axes with green/red trace lines according to overall epoch delta; telemetry legend anchored at top with mono basis point readouts.\",\"theme\":{\"colorMode\":\"LIGHT\",\"font\":\"INTER\",\"roundness\":\"ROUND_FOUR\",\"customColor\":\"#09090b\",\"headlineFont\":\"INTER\",\"bodyFont\":\"INTER\",\"labelFont\":\"JETBRAINS_MONO\",\"namedColors\":{\"outline_variant\":\"#c8c5ca\",\"tertiary\":\"#000000\",\"surface_tint\":\"#5f5e60\",\"on_primary\":\"#ffffff\",\"on_secondary_fixed\":\"#002114\",\"primary\":\"#000000\",\"on_error_container\":\"#93000a\",\"surface_container\":\"#eeedf7\",\"secondary_fixed_dim\":\"#68dba9\",\"inverse_on_surface\":\"#f1effa\",\"secondary_fixed\":\"#85f8c4\",\"error_container\":\"#ffdad6\",\"surface\":\"#fbf8ff\",\"surface_container_high\":\"#e8e7f1\",\"surface_container_highest\":\"#e3e1ec\",\"tertiary_fixed_dim\":\"#ffb3b6\",\"on_secondary\":\"#ffffff\",\"error\":\"#ba1a1a\",\"surface_dim\":\"#dad9e3\",\"secondary_container\":\"#82f5c1\",\"on_tertiary_fixed\":\"#40000c\",\"on_tertiary_fixed_variant\":\"#920028\",\"primary_fixed_dim\":\"#c8c6c8\",\"on_error\":\"#ffffff\",\"on_primary_fixed_variant\":\"#474649\",\"surface_container_low\":\"#f4f2fd\",\"on_secondary_container\":\"#00714e\",\"on_surface_variant\":\"#47464a\",\"primary_container\":\"#1c1b1d\",\"tertiary_container\":\"#40000c\",\"on_primary_fixed\":\"#1c1b1d\",\"secondary\":\"#006c4a\",\"inverse_surface\":\"#2f3038\",\"inverse_primary\":\"#c8c6c8\",\"primary_fixed\":\"#e5e1e4\",\"surface_container_lowest\":\"#ffffff\",\"on_tertiary_container\":\"#f83256\",\"outline\":\"#78767b\",\"on_background\":\"#1a1b22\",\"background\":\"#fbf8ff\",\"on_primary_container\":\"#858386\",\"surface_bright\":\"#fbf8ff\",\"on_tertiary\":\"#ffffff\",\"tertiary_fixed\":\"#ffdada\",\"on_surface\":\"#1a1b22\",\"surface_variant\":\"#e3e1ec\",\"on_secondary_fixed_variant\":\"#005137\"},\"designMd\":\"---\\nname: Spike Journal\\ncolors:\\n  surface: '#fbf8ff'\\n  surface-dim: '#dad9e3'\\n  surface-bright: '#fbf8ff'\\n  surface-container-lowest: '#ffffff'\\n  surface-container-low: '#f4f2fd'\\n  surface-container: '#eeedf7'\\n  surface-container-high: '#e8e7f1'\\n  surface-container-highest: '#e3e1ec'\\n  on-surface: '#1a1b22'\\n  on-surface-variant: '#47464a'\\n  inverse-surface: '#2f3038'\\n  inverse-on-surface: '#f1effa'\\n  outline: '#78767b'\\n  outline-variant: '#c8c5ca'\\n  surface-tint: '#5f5e60'\\n  primary: '#000000'\\n  on-primary: '#ffffff'\\n  primary-container: '#1c1b1d'\\n  on-primary-container: '#858386'\\n  inverse-primary: '#c8c6c8'\\n  secondary: '#006c4a'\\n  on-secondary: '#ffffff'\\n  secondary-container: '#82f5c1'\\n  on-secondary-container: '#00714e'\\n  tertiary: '#000000'\\n  on-tertiary: '#ffffff'\\n  tertiary-container: '#40000c'\\n  on-tertiary-container: '#f83256'\\n  error: '#ba1a1a'\\n  on-error: '#ffffff'\\n  error-container: '#ffdad6'\\n  on-error-container: '#93000a'\\n  primary-fixed: '#e5e1e4'\\n  primary-fixed-dim: '#c8c6c8'\\n  on-primary-fixed: '#1c1b1d'\\n  on-primary-fixed-variant: '#474649'\\n  secondary-fixed: '#85f8c4'\\n  secondary-fixed-dim: '#68dba9'\\n  on-secondary-fixed: '#002114'\\n  on-secondary-fixed-variant: '#005137'\\n  tertiary-fixed: '#ffdada'\\n  tertiary-fixed-dim: '#ffb3b6'\\n  on-tertiary-fixed: '#40000c'\\n  on-tertiary-fixed-variant: '#920028'\\n  background: '#fbf8ff'\\n  on-background: '#1a1b22'\\n  surface-variant: '#e3e1ec'\\ntypography:\\n  headline-xl:\\n    fontFamily: Inter\\n    fontSize: 40px\\n    fontWeight: '600'\\n    lineHeight: 48px\\n    letterSpacing: -0.03em\\n  headline-xl-mobile:\\n    fontFamily: Inter\\n    fontSize: 30px\\n    fontWeight: '600'\\n    lineHeight: 38px\\n    letterSpacing: -0.025em\\n  headline-lg:\\n    fontFamily: Inter\\n    fontSize: 30px\\n    fontWeight: '600'\\n    lineHeight: 38px\\n    letterSpacing: -0.025em\\n  headline-lg-mobile:\\n    fontFamily: Inter\\n    fontSize: 24px\\n    fontWeight: '600'\\n    lineHeight: 32px\\n    letterSpacing: -0.02em\\n  headline-md:\\n    fontFamily: Inter\\n    fontSize: 22px\\n    fontWeight: '500'\\n    lineHeight: 30px\\n    letterSpacing: -0.015em\\n  headline-sm:\\n    fontFamily: Inter\\n    fontSize: 18px\\n    fontWeight: '500'\\n    lineHeight: 26px\\n    letterSpacing: -0.01em\\n  body-lg:\\n    fontFamily: Inter\\n    fontSize: 16px\\n    fontWeight: '400'\\n    lineHeight: 26px\\n    letterSpacing: -0.005em\\n  body-md:\\n    fontFamily: Inter\\n    fontSize: 14px\\n    fontWeight: '400'\\n    lineHeight: 22px\\n    letterSpacing: 0em\\n  body-sm:\\n    fontFamily: Inter\\n    fontSize: 12px\\n    fontWeight: '400'\\n    lineHeight: 18px\\n    letterSpacing: 0em\\n  label-lg:\\n    fontFamily: JetBrains Mono\\n    fontSize: 14px\\n    fontWeight: '500'\\n    lineHeight: 20px\\n    letterSpacing: -0.01em\\n  label-md:\\n    fontFamily: JetBrains Mono\\n    fontSize: 12px\\n    fontWeight: '500'\\n    lineHeight: 16px\\n    letterSpacing: 0em\\n  label-sm:\\n    fontFamily: JetBrains Mono\\n    fontSize: 10px\\n    fontWeight: '500'\\n    lineHeight: 14px\\n    letterSpacing: 0.02em\\nrounded:\\n  sm: 0.125rem\\n  DEFAULT: 0.25rem\\n  md: 0.375rem\\n  lg: 0.5rem\\n  xl: 0.75rem\\n  full: 9999px\\nspacing:\\n  gutter: 1rem\\n  gutter-desktop: 1.5rem\\n  margin: 1rem\\n  margin-desktop: 2.5rem\\n  space-xs: 0.25rem\\n  space-sm: 0.5rem\\n  space-md: 1rem\\n  space-lg: 1.5rem\\n  space-xl: 2.5rem\\n---\\n\\n## Brand & Style\\n\\nThe design system establishes an ultra-refined, engineering-grade quantitative workspace and long-form technical publication. The brand voice is dispassionate, precise, and authoritative—prioritizing data density, analytical clarity, and reading cadence above decorative flair.\\n\\nDrawing from the visual heritage of Linear, Vercel, and Stripe Press, the aesthetic pairs hyper-disciplined modern minimalism with technical rigor. Interfaces favor pristine light-mode surfaces, whisper-quiet structural lines, mathematical whitespace ratios, and zero visual noise. Glassmorphic treatment is restricted strictly to persistent utility bars (such as pinned navigation headers) to maintain environmental depth while raw execution data and deep research remain completely flat, clear, and razor-sharp.\\n\\n## Colors\\n\\nThe palette operates under absolute chromatic restraint:\\n- **Canvas & Surface System**: The viewport foundation is anchored by `#FAFAFA`, with interactive cards, side panels, and elevated reading segments set to pure `#FFFFFF`.\\n- **Primary Ink (`#09090B`)**: Used for root display titles, key mathematical symbols, active telemetry labels, and solid interactive actions.\\n- **Secondary / Metric Positive (`#059669`)**: A controlled, high-legibility emerald reserved exclusively for positive yield, alpha returns, active execution states, and validated pipeline runs. Never used as generic decorative accent.\\n- **Tertiary / Metric Negative (`#E11D48`)**: A muted, non-fatiguing rose dedicated solely to drawdowns, stop-losses, and pipeline errors.\\n- **Neutral Palette (`#71717A` with zinc hierarchy)**: Body narrative spans `#27272A` (primary text), `#71717A` (secondary captions and axis labels), and `#A1A1AA` (subtle timestamps and unit markers).\\n- **Structural Dividers**: Clean 1px border lines rendered in `#E5E5E5` or `rgba(0, 0, 0, 0.06)` delineate regions without optical weight.\\n\\n## Typography\\n\\nTypography enforces strict operational separation between editorial discourse and quantitative computation:\\n- **Prose & Layout (`Inter`, fallback `PingFang SC`)**: Used for editorial narratives, strategy notes, navigational structures, and primary headlines. Headings utilize tight negative tracking (`-0.025em` to `-0.01em`) to create a crisp, engineered posture.\\n- **Financial & Data Engine (`JetBrains Mono`)**: Strict tabular lining. Every monetary figure, basis point delta, percentage yield, algorithm run ID, and raw execution timestamp must strictly render in `JetBrains Mono`. This ensures column-wise vertical alignment and fast scanning across analytical matrices.\\n\\n## Layout & Spacing\\n\\nThe layout model implements a flexible, proportional column grid with strict max-width constraints:\\n- **Global Structure**: Desktop surfaces conform to a 12-column grid capped at an analytical container width of `1280px` for data dashboards and a focused `720px` single-column measure for long-form engineering essays.\\n- **Responsive Adaptations**:\\n  - *Mobile (\\u003c 768px)*: 4-column layout, `margin`: `1rem`, `gutter`: `1rem`. Quantitative data tables collapse horizontal metrics into swipeable horizontal cards or side-scrolling monospace panes.\\n  - *Tablet (768px - 1024px)*: 8-column layout, `margin`: `1.5rem`, `gutter`: `1rem`. Sidebar panels collapse to toggle sheets.\\n  - *Desktop (\\u003e 1024px)*: 12-column layout, `margin-desktop`: `2.5rem`, `gutter-desktop`: `1.5rem`. Enables persistent split-view mechanics: algorithmic backtest visualization alongside live telemetry logs.\\n\\n## Elevation & Depth\\n\\nVisual hierarchy rejects conventional drop shadows in favor of tonal separation, delicate hairline borders, and glassmorphic filtering:\\n- **Hairline Framing**: Structural depth is achieved using crisp `1px solid rgba(0, 0, 0, 0.06)` (or `#E5E5E5`). Surfaces sit precisely separated without visual mass.\\n- **Atmospheric Frosting**: Top navigation ribbons, floating command bars, and sticky telemetry monitors apply a translucent surface (`rgba(250, 250, 250, 0.8)` or `rgba(255, 255, 255, 0.85)`) coupled with a `backdrop-filter: blur(12px) saturate(180%)`.\\n- **Card & Tiered Elevation**: Card surfaces rely on solid `#FFFFFF` laid over the `#FAFAFA` canvas. Hover states avoid deep blur expansions; instead, apply an immediate micro-shift of border contrast to `rgba(0, 0, 0, 0.14)` and a virtually imperceptible ambient tint: `0 1px 2px rgba(0, 0, 0, 0.04)`.\\n\\n## Shapes\\n\\nThe design system enforces Level 1 (Soft) geometry across all components:\\n- Standard interactive elements (buttons, inputs, metric chips, code blocks) leverage a precise `0.25rem` (4px) corner radius.\\n- Cards, modal containers, and chart panels use `0.5rem` (8px / `rounded-lg`).\\n- Major full-viewport modal dialogs scale to `0.75rem` (12px / `rounded-xl`).\\n- High-curvature or pill geometries are explicitly disallowed to maintain architectural discipline and geometric tension.\\n\\n## Components\\n\\n### Buttons\\n- **Primary**: Solid `#09090B` background, `#FFFFFF` text, `4px` border radius, `h-8` or `h-9`, font size `13px` medium. Hover state shifts to `#27272A`.\\n- **Secondary / Ghost**: `#FFFFFF` background, `1px solid #E5E5E5`, `#09090B` text. Hover state darkens border to `rgba(0, 0, 0, 0.15)` with canvas tint `#F4F4F5`.\\n- **Monochrome Action**: For numeric execution triggers, labels use `JetBrains Mono` at `12px`.\\n\\n### Chips & Metric Badges\\n- Strict rectangular forms (`4px` radius).\\n- Positive Yield Chip: `rgba(5, 150, 105, 0.08)` background, `#059669` text, `1px solid rgba(5, 150, 105, 0.2)`. Numerical text set in `JetBrains Mono`.\\n- Negative Yield Chip: `rgba(225, 29, 72, 0.08)` background, `#E11D48` text, `1px solid rgba(225, 29, 72, 0.2)`.\\n\\n### Lists & Data Grids\\n- Rows divided exclusively by `1px solid rgba(0, 0, 0, 0.05)`.\\n- Alternating zebra fills are prohibited. Table headers use `JetBrains Mono`, `11px`, uppercase, tracking `0.05em`, color `#71717A`.\\n- Numeric row values strictly right-aligned, text metadata left-aligned. Hovering a row yields subtle background tint `#F4F4F5`.\\n\\n### Input Fields & Controls\\n- Form controls feature `#FFFFFF` canvas, `1px solid #E5E5E5`, `4px` border radius. Focus states ditch standard halos for an unambiguous `1px solid #09090B` with zero shadow offset.\\n- Checkboxes and radio toggles are sharp, minimalistic boxes (`3px` or circle) with pure `#09090B` fills when active.\\n\\n### Cards & Analytical Panels\\n- White `#FFFFFF` base, bounded by `1px solid rgba(0, 0, 0, 0.06)`. Internal padding scales strictly on the `space-md` (`1rem`) to `space-lg` (`1.5rem`) axis. Header sections feature subtle bottom hairpins isolating controls from content.\\n\\n### Specialized Quantitative Components\\n- **Code & Syntax Blocks**: Flush `#F4F4F5` container, `1px solid #E5E5E5`, `JetBrains Mono` font at `13px`, with integrated single-click copy buttons resting top-right.\\n- **P&L Sparkline Card**: Monochromatic axes with green/red trace lines according to overall epoch delta; telemetry legend anchored at top with mono basis point readouts.\",\"colorVariant\":\"FIDELITY\",\"overridePrimaryColor\":\"#09090b\",\"overrideSecondaryColor\":\"#059669\",\"overrideTertiaryColor\":\"#e11d48\",\"overrideNeutralColor\":\"#71717a\",\"spacingScale\":2,\"typography\":{\"headline-xl\":{\"fontFamily\":\"Inter\",\"fontSize\":\"40px\",\"fontWeight\":\"600\",\"lineHeight\":\"48px\",\"letterSpacing\":\"-0.03em\"},\"headline-lg-mobile\":{\"fontFamily\":\"Inter\",\"fontSize\":\"24px\",\"fontWeight\":\"600\",\"lineHeight\":\"32px\",\"letterSpacing\":\"-0.02em\"},\"label-lg\":{\"fontFamily\":\"JetBrains Mono\",\"fontSize\":\"14px\",\"fontWeight\":\"500\",\"lineHeight\":\"20px\",\"letterSpacing\":\"-0.01em\"},\"body-md\":{\"fontFamily\":\"Inter\",\"fontSize\":\"14px\",\"fontWeight\":\"400\",\"lineHeight\":\"22px\",\"letterSpacing\":\"0em\"},\"label-sm\":{\"fontFamily\":\"JetBrains Mono\",\"fontSize\":\"10px\",\"fontWeight\":\"500\",\"lineHeight\":\"14px\",\"letterSpacing\":\"0.02em\"},\"headline-xl-mobile\":{\"fontFamily\":\"Inter\",\"fontSize\":\"30px\",\"fontWeight\":\"600\",\"lineHeight\":\"38px\",\"letterSpacing\":\"-0.025em\"},\"body-lg\":{\"fontFamily\":\"Inter\",\"fontSize\":\"16px\",\"fontWeight\":\"400\",\"lineHeight\":\"26px\",\"letterSpacing\":\"-0.005em\"},\"headline-md\":{\"fontFamily\":\"Inter\",\"fontSize\":\"22px\",\"fontWeight\":\"500\",\"lineHeight\":\"30px\",\"letterSpacing\":\"-0.015em\"},\"label-md\":{\"fontFamily\":\"JetBrains Mono\",\"fontSize\":\"12px\",\"fontWeight\":\"500\",\"lineHeight\":\"16px\",\"letterSpacing\":\"0em\"},\"headline-sm\":{\"fontFamily\":\"Inter\",\"fontSize\":\"18px\",\"fontWeight\":\"500\",\"lineHeight\":\"26px\",\"letterSpacing\":\"-0.01em\"},\"headline-lg\":{\"fontFamily\":\"Inter\",\"fontSize\":\"30px\",\"fontWeight\":\"600\",\"lineHeight\":\"38px\",\"letterSpacing\":\"-0.025em\"},\"body-sm\":{\"fontFamily\":\"Inter\",\"fontSize\":\"12px\",\"fontWeight\":\"400\",\"lineHeight\":\"18px\",\"letterSpacing\":\"0em\"}},\"spacing\":{\"gutter\":\"1rem\",\"space-lg\":\"1.5rem\",\"space-sm\":\"0.5rem\",\"margin\":\"1rem\",\"space-md\":\"1rem\",\"gutter-desktop\":\"1.5rem\",\"space-xl\":\"2.5rem\",\"space-xs\":\"0.25rem\",\"margin-desktop\":\"2.5rem\"},\"headlineFontFamily\":\"Inter\",\"bodyFontFamily\":\"Inter\",\"labelFontFamily\":\"JetBrains Mono\"}},\"version\":\"1\"}}],\"theme\":{}}},{\"text\":\"已为您完成 **Spike Journal** 极简浅色风格（Linear / Vercel 质感）的「实盘交割复盘」每日手记详情页设计（Spike Journal - 2026-11-13 实盘交割复盘）。\\n\\n### 设计亮点与结构实现：\\n1. **版心与排版系统**：\\n   - 严格遵循 `max-width: 820px` 单栏居中阅读动线，打造如 Substack / Linear 博客般沉浸舒适的阅读质感。\\n   - 字体采用 **Inter**（正文与标题）搭配高辨识度的 **JetBrains Mono**（代码、价位、时间戳及百分比），全站开启 `tabular-nums`，确保财务与交割数据上下严格对齐。\\n\\n2. **顶部文章头部与 4 项客观交割指标条**：\\n   - 面包屑 `← 返回时间流` 搭配右侧 API 验证指示标（`OKX 实盘 API 已核对 · 零人工篡改`）。\\n   - 4 项关键数据汇总栏：**当日交割笔数**（3 笔）、**胜/负**（2 胜 1 负，胜率 66.7%）、**手续费与资金费**（-4.82 USDT，标注 Maker 占比）以及突出的**当日已实现净盈亏**（`+314.50 USDT / +3.14%`）。\\n\\n3. **交易员复盘手记（Callout）**：\\n   - 采用精致的左侧黑色厚边框与微灰浅色底衬，突出交易员在执行假突破、避免主观冲动与纪律遵守上的内心博弈。\\n\\n4. **重点交割单 · 真实 K 线复盘卡片（2 笔）**：\\n   - **SOL-USDT 4h 假突破空单** & **BTC-USDT 15m 极端插针多单**。\\n   - 内嵌真实微型 OHLC 蜡烛图，清晰标出开仓入场线（Entry 虚线及时间点）、止盈平仓线（Exit/TP 虚线）及止损线（SL），杜绝后视镜偏见。\\n   - 配套 6 宫格成交要素（开平仓均价、实际杠杆、持仓时长、净收益及回报率）与简短有力的执行复盘备忘。\\n\\n5. **当日 OKX 实盘交割清单表格**：\\n   - 清晰展现当日所有平仓订单：包含合约与方向、开平仓时间跨度、开平仓价位流转、费用核算及正负净盈亏，附带官方 API 验签说明与底部 Markdown/CSV 导出入口。\"},{\"suggestion\":\"查看深色模式（Dark Mode）下的交割复盘页面效果\"},{\"suggestion\":\"为 K 线复盘卡片增加买卖点逐笔成交深度（Order Book / Delta）分布图\"},{\"suggestion\":\"增加单笔复盘弹窗查看完整 tick 级滑点归因\"}]}",
+    "type": "text"
+   }
+  ],
+  "structuredContent": {
+   "outputComponents": [
+    {
+     "design": {
+      "screens": [
+       {
+        "designSystem": {
+         "designSystem": {
+          "displayName": "Spike Journal",
+          "styleGuidelines": "## Brand & Style\n\nThe design system establishes an ultra-refined, engineering-grade quantitative workspace and long-form technical publication. The brand voice is dispassionate, precise, and authoritative—prioritizing data density, analytical clarity, and reading cadence above decorative flair.\n\nDrawing from the visual heritage of Linear, Vercel, and Stripe Press, the aesthetic pairs hyper-disciplined modern minimalism with technical rigor. Interfaces favor pristine light-mode surfaces, whisper-quiet structural lines, mathematical whitespace ratios, and zero visual noise. Glassmorphic treatment is restricted strictly to persistent utility bars (such as pinned navigation headers) to maintain environmental depth while raw execution data and deep research remain completely flat, clear, and razor-sharp.\n\n## Layout & Spacing\n\nThe layout model implements a flexible, proportional column grid with strict max-width constraints:\n- **Global Structure**: Desktop surfaces conform to a 12-column grid capped at an analytical container width of `1280px` for data dashboards and a focused `720px` single-column measure for long-form engineering essays.\n- **Responsive Adaptations**:\n  - *Mobile (< 768px)*: 4-column layout, `margin`: `1rem`, `gutter`: `1rem`. Quantitative data tables collapse horizontal metrics into swipeable horizontal cards or side-scrolling monospace panes.\n  - *Tablet (768px - 1024px)*: 8-column layout, `margin`: `1.5rem`, `gutter`: `1rem`. Sidebar panels collapse to toggle sheets.\n  - *Desktop (> 1024px)*: 12-column layout, `margin-desktop`: `2.5rem`, `gutter-desktop`: `1.5rem`. Enables persistent split-view mechanics: algorithmic backtest visualization alongside live telemetry logs.\n\n## Elevation & Depth\n\nVisual hierarchy rejects conventional drop shadows in favor of tonal separation, delicate hairline borders, and glassmorphic filtering:\n- **Hairline Framing**: Structural depth is achieved using crisp `1px solid rgba(0, 0, 0, 0.06)` (or `#E5E5E5`). Surfaces sit precisely separated without visual mass.\n- **Atmospheric Frosting**: Top navigation ribbons, floating command bars, and sticky telemetry monitors apply a translucent surface (`rgba(250, 250, 250, 0.8)` or `rgba(255, 255, 255, 0.85)`) coupled with a `backdrop-filter: blur(12px) saturate(180%)`.\n- **Card & Tiered Elevation**: Card surfaces rely on solid `#FFFFFF` laid over the `#FAFAFA` canvas. Hover states avoid deep blur expansions; instead, apply an immediate micro-shift of border contrast to `rgba(0, 0, 0, 0.14)` and a virtually imperceptible ambient tint: `0 1px 2px rgba(0, 0, 0, 0.04)`.\n\n## Components\n\n### Buttons\n- **Primary**: Solid `#09090B` background, `#FFFFFF` text, `4px` border radius, `h-8` or `h-9`, font size `13px` medium. Hover state shifts to `#27272A`.\n- **Secondary / Ghost**: `#FFFFFF` background, `1px solid #E5E5E5`, `#09090B` text. Hover state darkens border to `rgba(0, 0, 0, 0.15)` with canvas tint `#F4F4F5`.\n- **Monochrome Action**: For numeric execution triggers, labels use `JetBrains Mono` at `12px`.\n\n### Chips & Metric Badges\n- Strict rectangular forms (`4px` radius).\n- Positive Yield Chip: `rgba(5, 150, 105, 0.08)` background, `#059669` text, `1px solid rgba(5, 150, 105, 0.2)`. Numerical text set in `JetBrains Mono`.\n- Negative Yield Chip: `rgba(225, 29, 72, 0.08)` background, `#E11D48` text, `1px solid rgba(225, 29, 72, 0.2)`.\n\n### Lists & Data Grids\n- Rows divided exclusively by `1px solid rgba(0, 0, 0, 0.05)`.\n- Alternating zebra fills are prohibited. Table headers use `JetBrains Mono`, `11px`, uppercase, tracking `0.05em`, color `#71717A`.\n- Numeric row values strictly right-aligned, text metadata left-aligned. Hovering a row yields subtle background tint `#F4F4F5`.\n\n### Input Fields & Controls\n- Form controls feature `#FFFFFF` canvas, `1px solid #E5E5E5`, `4px` border radius. Focus states ditch standard halos for an unambiguous `1px solid #09090B` with zero shadow offset.\n- Checkboxes and radio toggles are sharp, minimalistic boxes (`3px` or circle) with pure `#09090B` fills when active.\n\n### Cards & Analytical Panels\n- White `#FFFFFF` base, bounded by `1px solid rgba(0, 0, 0, 0.06)`. Internal padding scales strictly on the `space-md` (`1rem`) to `space-lg` (`1.5rem`) axis. Header sections feature subtle bottom hairpins isolating controls from content.\n\n### Specialized Quantitative Components\n- **Code & Syntax Blocks**: Flush `#F4F4F5` container, `1px solid #E5E5E5`, `JetBrains Mono` font at `13px`, with integrated single-click copy buttons resting top-right.\n- **P&L Sparkline Card**: Monochromatic axes with green/red trace lines according to overall epoch delta; telemetry legend anchored at top with mono basis point readouts.",
+          "theme": {
+           "bodyFont": "INTER",
+           "bodyFontFamily": "Inter",
+           "colorMode": "LIGHT",
+           "colorVariant": "FIDELITY",
+           "customColor": "#09090b",
+           "designMd": "---\nname: Spike Journal\ncolors:\n  surface: '#fbf8ff'\n  surface-dim: '#dad9e3'\n  surface-bright: '#fbf8ff'\n  surface-container-lowest: '#ffffff'\n  surface-container-low: '#f4f2fd'\n  surface-container: '#eeedf7'\n  surface-container-high: '#e8e7f1'\n  surface-container-highest: '#e3e1ec'\n  on-surface: '#1a1b22'\n  on-surface-variant: '#47464a'\n  inverse-surface: '#2f3038'\n  inverse-on-surface: '#f1effa'\n  outline: '#78767b'\n  outline-variant: '#c8c5ca'\n  surface-tint: '#5f5e60'\n  primary: '#000000'\n  on-primary: '#ffffff'\n  primary-container: '#1c1b1d'\n  on-primary-container: '#858386'\n  inverse-primary: '#c8c6c8'\n  secondary: '#006c4a'\n  on-secondary: '#ffffff'\n  secondary-container: '#82f5c1'\n  on-secondary-container: '#00714e'\n  tertiary: '#000000'\n  on-tertiary: '#ffffff'\n  tertiary-container: '#40000c'\n  on-tertiary-container: '#f83256'\n  error: '#ba1a1a'\n  on-error: '#ffffff'\n  error-container: '#ffdad6'\n  on-error-container: '#93000a'\n  primary-fixed: '#e5e1e4'\n  primary-fixed-dim: '#c8c6c8'\n  on-primary-fixed: '#1c1b1d'\n  on-primary-fixed-variant: '#474649'\n  secondary-fixed: '#85f8c4'\n  secondary-fixed-dim: '#68dba9'\n  on-secondary-fixed: '#002114'\n  on-secondary-fixed-variant: '#005137'\n  tertiary-fixed: '#ffdada'\n  tertiary-fixed-dim: '#ffb3b6'\n  on-tertiary-fixed: '#40000c'\n  on-tertiary-fixed-variant: '#920028'\n  background: '#fbf8ff'\n  on-background: '#1a1b22'\n  surface-variant: '#e3e1ec'\ntypography:\n  headline-xl:\n    fontFamily: Inter\n    fontSize: 40px\n    fontWeight: '600'\n    lineHeight: 48px\n    letterSpacing: -0.03em\n  headline-xl-mobile:\n    fontFamily: Inter\n    fontSize: 30px\n    fontWeight: '600'\n    lineHeight: 38px\n    letterSpacing: -0.025em\n  headline-lg:\n    fontFamily: Inter\n    fontSize: 30px\n    fontWeight: '600'\n    lineHeight: 38px\n    letterSpacing: -0.025em\n  headline-lg-mobile:\n    fontFamily: Inter\n    fontSize: 24px\n    fontWeight: '600'\n    lineHeight: 32px\n    letterSpacing: -0.02em\n  headline-md:\n    fontFamily: Inter\n    fontSize: 22px\n    fontWeight: '500'\n    lineHeight: 30px\n    letterSpacing: -0.015em\n  headline-sm:\n    fontFamily: Inter\n    fontSize: 18px\n    fontWeight: '500'\n    lineHeight: 26px\n    letterSpacing: -0.01em\n  body-lg:\n    fontFamily: Inter\n    fontSize: 16px\n    fontWeight: '400'\n    lineHeight: 26px\n    letterSpacing: -0.005em\n  body-md:\n    fontFamily: Inter\n    fontSize: 14px\n    fontWeight: '400'\n    lineHeight: 22px\n    letterSpacing: 0em\n  body-sm:\n    fontFamily: Inter\n    fontSize: 12px\n    fontWeight: '400'\n    lineHeight: 18px\n    letterSpacing: 0em\n  label-lg:\n    fontFamily: JetBrains Mono\n    fontSize: 14px\n    fontWeight: '500'\n    lineHeight: 20px\n    letterSpacing: -0.01em\n  label-md:\n    fontFamily: JetBrains Mono\n    fontSize: 12px\n    fontWeight: '500'\n    lineHeight: 16px\n    letterSpacing: 0em\n  label-sm:\n    fontFamily: JetBrains Mono\n    fontSize: 10px\n    fontWeight: '500'\n    lineHeight: 14px\n    letterSpacing: 0.02em\nrounded:\n  sm: 0.125rem\n  DEFAULT: 0.25rem\n  md: 0.375rem\n  lg: 0.5rem\n  xl: 0.75rem\n  full: 9999px\nspacing:\n  gutter: 1rem\n  gutter-desktop: 1.5rem\n  margin: 1rem\n  margin-desktop: 2.5rem\n  space-xs: 0.25rem\n  space-sm: 0.5rem\n  space-md: 1rem\n  space-lg: 1.5rem\n  space-xl: 2.5rem\n---\n\n## Brand & Style\n\nThe design system establishes an ultra-refined, engineering-grade quantitative workspace and long-form technical publication. The brand voice is dispassionate, precise, and authoritative—prioritizing data density, analytical clarity, and reading cadence above decorative flair.\n\nDrawing from the visual heritage of Linear, Vercel, and Stripe Press, the aesthetic pairs hyper-disciplined modern minimalism with technical rigor. Interfaces favor pristine light-mode surfaces, whisper-quiet structural lines, mathematical whitespace ratios, and zero visual noise. Glassmorphic treatment is restricted strictly to persistent utility bars (such as pinned navigation headers) to maintain environmental depth while raw execution data and deep research remain completely flat, clear, and razor-sharp.\n\n## Colors\n\nThe palette operates under absolute chromatic restraint:\n- **Canvas & Surface System**: The viewport foundation is anchored by `#FAFAFA`, with interactive cards, side panels, and elevated reading segments set to pure `#FFFFFF`.\n- **Primary Ink (`#09090B`)**: Used for root display titles, key mathematical symbols, active telemetry labels, and solid interactive actions.\n- **Secondary / Metric Positive (`#059669`)**: A controlled, high-legibility emerald reserved exclusively for positive yield, alpha returns, active execution states, and validated pipeline runs. Never used as generic decorative accent.\n- **Tertiary / Metric Negative (`#E11D48`)**: A muted, non-fatiguing rose dedicated solely to drawdowns, stop-losses, and pipeline errors.\n- **Neutral Palette (`#71717A` with zinc hierarchy)**: Body narrative spans `#27272A` (primary text), `#71717A` (secondary captions and axis labels), and `#A1A1AA` (subtle timestamps and unit markers).\n- **Structural Dividers**: Clean 1px border lines rendered in `#E5E5E5` or `rgba(0, 0, 0, 0.06)` delineate regions without optical weight.\n\n## Typography\n\nTypography enforces strict operational separation between editorial discourse and quantitative computation:\n- **Prose & Layout (`Inter`, fallback `PingFang SC`)**: Used for editorial narratives, strategy notes, navigational structures, and primary headlines. Headings utilize tight negative tracking (`-0.025em` to `-0.01em`) to create a crisp, engineered posture.\n- **Financial & Data Engine (`JetBrains Mono`)**: Strict tabular lining. Every monetary figure, basis point delta, percentage yield, algorithm run ID, and raw execution timestamp must strictly render in `JetBrains Mono`. This ensures column-wise vertical alignment and fast scanning across analytical matrices.\n\n## Layout & Spacing\n\nThe layout model implements a flexible, proportional column grid with strict max-width constraints:\n- **Global Structure**: Desktop surfaces conform to a 12-column grid capped at an analytical container width of `1280px` for data dashboards and a focused `720px` single-column measure for long-form engineering essays.\n- **Responsive Adaptations**:\n  - *Mobile (< 768px)*: 4-column layout, `margin`: `1rem`, `gutter`: `1rem`. Quantitative data tables collapse horizontal metrics into swipeable horizontal cards or side-scrolling monospace panes.\n  - *Tablet (768px - 1024px)*: 8-column layout, `margin`: `1.5rem`, `gutter`: `1rem`. Sidebar panels collapse to toggle sheets.\n  - *Desktop (> 1024px)*: 12-column layout, `margin-desktop`: `2.5rem`, `gutter-desktop`: `1.5rem`. Enables persistent split-view mechanics: algorithmic backtest visualization alongside live telemetry logs.\n\n## Elevation & Depth\n\nVisual hierarchy rejects conventional drop shadows in favor of tonal separation, delicate hairline borders, and glassmorphic filtering:\n- **Hairline Framing**: Structural depth is achieved using crisp `1px solid rgba(0, 0, 0, 0.06)` (or `#E5E5E5`). Surfaces sit precisely separated without visual mass.\n- **Atmospheric Frosting**: Top navigation ribbons, floating command bars, and sticky telemetry monitors apply a translucent surface (`rgba(250, 250, 250, 0.8)` or `rgba(255, 255, 255, 0.85)`) coupled with a `backdrop-filter: blur(12px) saturate(180%)`.\n- **Card & Tiered Elevation**: Card surfaces rely on solid `#FFFFFF` laid over the `#FAFAFA` canvas. Hover states avoid deep blur expansions; instead, apply an immediate micro-shift of border contrast to `rgba(0, 0, 0, 0.14)` and a virtually imperceptible ambient tint: `0 1px 2px rgba(0, 0, 0, 0.04)`.\n\n## Shapes\n\nThe design system enforces Level 1 (Soft) geometry across all components:\n- Standard interactive elements (buttons, inputs, metric chips, code blocks) leverage a precise `0.25rem` (4px) corner radius.\n- Cards, modal containers, and chart panels use `0.5rem` (8px / `rounded-lg`).\n- Major full-viewport modal dialogs scale to `0.75rem` (12px / `rounded-xl`).\n- High-curvature or pill geometries are explicitly disallowed to maintain architectural discipline and geometric tension.\n\n## Components\n\n### Buttons\n- **Primary**: Solid `#09090B` background, `#FFFFFF` text, `4px` border radius, `h-8` or `h-9`, font size `13px` medium. Hover state shifts to `#27272A`.\n- **Secondary / Ghost**: `#FFFFFF` background, `1px solid #E5E5E5`, `#09090B` text. Hover state darkens border to `rgba(0, 0, 0, 0.15)` with canvas tint `#F4F4F5`.\n- **Monochrome Action**: For numeric execution triggers, labels use `JetBrains Mono` at `12px`.\n\n### Chips & Metric Badges\n- Strict rectangular forms (`4px` radius).\n- Positive Yield Chip: `rgba(5, 150, 105, 0.08)` background, `#059669` text, `1px solid rgba(5, 150, 105, 0.2)`. Numerical text set in `JetBrains Mono`.\n- Negative Yield Chip: `rgba(225, 29, 72, 0.08)` background, `#E11D48` text, `1px solid rgba(225, 29, 72, 0.2)`.\n\n### Lists & Data Grids\n- Rows divided exclusively by `1px solid rgba(0, 0, 0, 0.05)`.\n- Alternating zebra fills are prohibited. Table headers use `JetBrains Mono`, `11px`, uppercase, tracking `0.05em`, color `#71717A`.\n- Numeric row values strictly right-aligned, text metadata left-aligned. Hovering a row yields subtle background tint `#F4F4F5`.\n\n### Input Fields & Controls\n- Form controls feature `#FFFFFF` canvas, `1px solid #E5E5E5`, `4px` border radius. Focus states ditch standard halos for an unambiguous `1px solid #09090B` with zero shadow offset.\n- Checkboxes and radio toggles are sharp, minimalistic boxes (`3px` or circle) with pure `#09090B` fills when active.\n\n### Cards & Analytical Panels\n- White `#FFFFFF` base, bounded by `1px solid rgba(0, 0, 0, 0.06)`. Internal padding scales strictly on the `space-md` (`1rem`) to `space-lg` (`1.5rem`) axis. Header sections feature subtle bottom hairpins isolating controls from content.\n\n### Specialized Quantitative Components\n- **Code & Syntax Blocks**: Flush `#F4F4F5` container, `1px solid #E5E5E5`, `JetBrains Mono` font at `13px`, with integrated single-click copy buttons resting top-right.\n- **P&L Sparkline Card**: Monochromatic axes with green/red trace lines according to overall epoch delta; telemetry legend anchored at top with mono basis point readouts.",
+           "font": "INTER",
+           "headlineFont": "INTER",
+           "headlineFontFamily": "Inter",
+           "labelFont": "JETBRAINS_MONO",
+           "labelFontFamily": "JetBrains Mono",
+           "namedColors": {
+            "background": "#fbf8ff",
+            "error": "#ba1a1a",
+            "error_container": "#ffdad6",
+            "inverse_on_surface": "#f1effa",
+            "inverse_primary": "#c8c6c8",
+            "inverse_surface": "#2f3038",
+            "on_background": "#1a1b22",
+            "on_error": "#ffffff",
+            "on_error_container": "#93000a",
+            "on_primary": "#ffffff",
+            "on_primary_container": "#858386",
+            "on_primary_fixed": "#1c1b1d",
+            "on_primary_fixed_variant": "#474649",
+            "on_secondary": "#ffffff",
+            "on_secondary_container": "#00714e",
+            "on_secondary_fixed": "#002114",
+            "on_secondary_fixed_variant": "#005137",
+            "on_surface": "#1a1b22",
+            "on_surface_variant": "#47464a",
+            "on_tertiary": "#ffffff",
+            "on_tertiary_container": "#f83256",
+            "on_tertiary_fixed": "#40000c",
+            "on_tertiary_fixed_variant": "#920028",
+            "outline": "#78767b",
+            "outline_variant": "#c8c5ca",
+            "primary": "#000000",
+            "primary_container": "#1c1b1d",
+            "primary_fixed": "#e5e1e4",
+            "primary_fixed_dim": "#c8c6c8",
+            "secondary": "#006c4a",
+            "secondary_container": "#82f5c1",
+            "secondary_fixed": "#85f8c4",
+            "secondary_fixed_dim": "#68dba9",
+            "surface": "#fbf8ff",
+            "surface_bright": "#fbf8ff",
+            "surface_container": "#eeedf7",
+            "surface_container_high": "#e8e7f1",
+            "surface_container_highest": "#e3e1ec",
+            "surface_container_low": "#f4f2fd",
+            "surface_container_lowest": "#ffffff",
+            "surface_dim": "#dad9e3",
+            "surface_tint": "#5f5e60",
+            "surface_variant": "#e3e1ec",
+            "tertiary": "#000000",
+            "tertiary_container": "#40000c",
+            "tertiary_fixed": "#ffdada",
+            "tertiary_fixed_dim": "#ffb3b6"
+           },
+           "overrideNeutralColor": "#71717a",
+           "overridePrimaryColor": "#09090b",
+           "overrideSecondaryColor": "#059669",
+           "overrideTertiaryColor": "#e11d48",
+           "roundness": "ROUND_FOUR",
+           "spacing": {
+            "gutter": "1rem",
+            "gutter-desktop": "1.5rem",
+            "margin": "1rem",
+            "margin-desktop": "2.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2.5rem",
+            "space-xs": "0.25rem"
+           },
+           "spacingScale": 2,
+           "typography": {
+            "body-lg": {
+             "fontFamily": "Inter",
+             "fontSize": "16px",
+             "fontWeight": "400",
+             "letterSpacing": "-0.005em",
+             "lineHeight": "26px"
+            },
+            "body-md": {
+             "fontFamily": "Inter",
+             "fontSize": "14px",
+             "fontWeight": "400",
+             "letterSpacing": "0em",
+             "lineHeight": "22px"
+            },
+            "body-sm": {
+             "fontFamily": "Inter",
+             "fontSize": "12px",
+             "fontWeight": "400",
+             "letterSpacing": "0em",
+             "lineHeight": "18px"
+            },
+            "headline-lg": {
+             "fontFamily": "Inter",
+             "fontSize": "30px",
+             "fontWeight": "600",
+             "letterSpacing": "-0.025em",
+             "lineHeight": "38px"
+            },
+            "headline-lg-mobile": {
+             "fontFamily": "Inter",
+             "fontSize": "24px",
+             "fontWeight": "600",
+             "letterSpacing": "-0.02em",
+             "lineHeight": "32px"
+            },
+            "headline-md": {
+             "fontFamily": "Inter",
+             "fontSize": "22px",
+             "fontWeight": "500",
+             "letterSpacing": "-0.015em",
+             "lineHeight": "30px"
+            },
+            "headline-sm": {
+             "fontFamily": "Inter",
+             "fontSize": "18px",
+             "fontWeight": "500",
+             "letterSpacing": "-0.01em",
+             "lineHeight": "26px"
+            },
+            "headline-xl": {
+             "fontFamily": "Inter",
+             "fontSize": "40px",
+             "fontWeight": "600",
+             "letterSpacing": "-0.03em",
+             "lineHeight": "48px"
+            },
+            "headline-xl-mobile": {
+             "fontFamily": "Inter",
+             "fontSize": "30px",
+             "fontWeight": "600",
+             "letterSpacing": "-0.025em",
+             "lineHeight": "38px"
+            },
+            "label-lg": {
+             "fontFamily": "JetBrains Mono",
+             "fontSize": "14px",
+             "fontWeight": "500",
+             "letterSpacing": "-0.01em",
+             "lineHeight": "20px"
+            },
+            "label-md": {
+             "fontFamily": "JetBrains Mono",
+             "fontSize": "12px",
+             "fontWeight": "500",
+             "letterSpacing": "0em",
+             "lineHeight": "16px"
+            },
+            "label-sm": {
+             "fontFamily": "JetBrains Mono",
+             "fontSize": "10px",
+             "fontWeight": "500",
+             "letterSpacing": "0.02em",
+             "lineHeight": "14px"
+            }
+           }
+          }
+         },
+         "name": "assets/9f7719255b58476284663aad388822c3",
+         "version": "1"
+        },
+        "deviceType": "DESKTOP",
+        "generatedBy": "figaro_agent",
+        "height": "4928",
+        "htmlCode": {
+         "downloadUrl": "https://stitch.googleapis.com/v1/projects/17346758934484873919/files/c25c7d8120474b9287feee8e31b5aee0:download",
+         "mimeType": "text/html",
+         "name": "projects/17346758934484873919/files/c25c7d8120474b9287feee8e31b5aee0"
+        },
+        "id": "8a2214205a73407387b90e0cebd8501f",
+        "name": "projects/17346758934484873919/screens/8a2214205a73407387b90e0cebd8501f",
+        "prompt": "Create an ultra-minimalist, high-craft real-trading daily review article page (\"Spike Journal · 实盘交易手记\") inspired by Linear and Vercel in clean Light Mode.\nConstraints & Layout:\n- Device: Desktop, single column container strictly max-width 820px centered (`max-w-[820px] mx-auto px-6 py-10`).\n- Typography: Inter for clean sans headings/body, and crisp JetBrains Mono / tabular-nums monospace for all tickers, prices, timestamps, and percentages.\n- Palette: Pure light aesthetic (clean white / zinc-50 surface, border zinc-200/80, text zinc-900, muted text zinc-500, positive emerald-600/emerald-700, negative rose-600/rose-700, subtle muted badges).\n\nPage Sections:\n1. Navigation & Article Header:\n   - Breadcrumb: \"← 返回时间流\" (interactive link back to timeline) and right status pill \"OKX 实盘 API 已核对 · 零人工篡改\".\n   - Meta row: Tag badge \"#实盘复盘\" (subtle zinc-100 border zinc-200 text-zinc-700 text-xs font-mono) · \"2026-11-13\" · \"阅读时间 4 分钟\" · \"作者: Spike\".\n   - Article Title: \"2026-11-13 · 实盘交割复盘\" with subtitle: \"全天触发 3 笔挂单成交，两笔假突破反抽离场，BTC 探底 87k 动能衰竭试探，严格执行 0.5ATR 止损原则。\".\n   - 4-Item Objective Summary Bar (clean 4-column metric grid in light container with subtle borders):\n     * 当日交割笔数: 3 笔 (平仓已确认)\n     * 胜 / 负: 2 胜 1 负 (胜率 66.7%)\n     * 手续费与资金费: -4.82 USDT (Maker 占 85%)\n     * 当日已实现净盈亏: +314.50 USDT (+3.14%) in bold emerald-600.\n\n2. Personal Reflections Callout (\"交易员复盘手记\"):\n   - Border-l-2 border-zinc-900 bg-zinc-50/80 p-5 rounded-r-lg.\n   - Title: \"交易员复盘手记 · Spike 的执行反思\"\n   - Body: \"今日盘面最关键的决策在于 BTC 触及 87,400 假跌破后的放量收敛。按照周一设立的 live-wick 规则，当 15m 级别出现极端下影线且 Delta 倒挂时，允许以 0.5ATR 挂单做多，并在第一阻力位分批止盈锁定 +2.1R。盘中曾有两次想要因微小波动提前手动平仓的冲动，但最终严格交给止盈条件单，杜绝情绪干预。纪律大于预测。\"\n\n3. Section: \"重点交割单 · 真实 K 线复盘\" (Header: 01 / 重点交割单 · 真实 K 线复盘):\n   - Two comprehensive review cards featuring custom SVG/HTML candlestick charts with accurate OHLC rendering:\n     * Card 1: \"SOL-USDT 永续 · 4h 周期假突破摸顶空单\"\n       - Header badges: \"做空 (SHORT)\" (rose badge), \"3x 杠杆\", \"净收益 +38.20 U (+2.10R)\".\n       - Candlestick Chart (inline SVG): 12-15 clean red/green candles showing an upward trend, a prominent wick retesting 214.50, horizontal dashed emerald entry line marked \"Entry: 212.40 (11-12 09:35)\", horizontal dashed green exit line marked \"Exit / TP: 205.10 (11-12 14:10)\", and red stop line \"SL: 216.80 (-0.5ATR)\".\n       - Key Fill Facts Grid (6 data tiles in tabular-mono):\n         · 开仓均价 (EntryAvgPx): 212.40 U\n         · 平仓均价 (CloseAvgPx): 205.10 U\n         · 实际杠杆 (Leverage): 3.0x (逐仓)\n         · 持仓时长 (Duration): 4h 35m\n         · 已实现净盈亏 (Net PnL): +38.20 USDT\n         · 净回报率 (Return): +17.98%\n       - Execution Commentary: \"4h 阻力位出现流动性池假突破收阴，挂单于第一梯队成交，14:10 触及周一近侧边界支撑带 205.10 全部止盈，滑点仅 0.04%。\"\n\n     * Card 2: \"BTC-USDT 永续 · 15m 极端插针右侧顺势多单\"\n       - Header badges: \"做多 (LONG)\" (emerald badge), \"5x 杠杆\", \"净收益 +314.50 U (+3.20R)\".\n       - Candlestick Chart (inline SVG): Sharp downward dump candles hitting 87,400 with a long lower shadow (wick), green entry dashed line at 88,100 (\"Entry: 88,100\"), dashed exit line at 89,950 (\"Exit: 89,950\"), stop loss dashed line at 87,200.\n       - Key Fill Facts Grid (6 data tiles):\n         · 开仓均价 (EntryAvgPx): 88,100.0 U\n         · 平仓均价 (CloseAvgPx): 89,950.0 U\n         · 实际杠杆 (Leverage): 5.0x (逐仓)\n         · 持仓时长 (Duration): 2h 15m\n         · 已实现净盈亏 (Net PnL): +314.50 USDT\n         · 净回报率 (Return): +10.49%\n       - Execution Commentary: \"早盘 87k 假跌破引发多头踩踏后急速收敛，在 Delta 拐头右侧第一根阳线收盘挂单打入，严格按规则在 90k 心理关口前阶梯落袋。\"\n\n4. Section: \"当日 OKX 实盘交割明细\" (Header: 02 / 当日 OKX 实盘交割明细):\n   - Clean tabular-nums table with subtle light borders and hover states:\n     - Columns:\n       1) 合约 / 方向 × 杠杆\n       2) 开平仓时间 (时长)\n       3) 开仓均价 → 平仓均价\n       4) 手续费 / 资金费\n       5) 净盈亏 (USDT) / 收益率 (%)\n     - Rows:\n       - Row 1: BTC-USDT 永续 · 做多 5x | 11-13 10:20 → 12:35 (2h 15m) | 88,100.0 → 89,950.0 | -2.40 U / -0.15 U | +314.50 U (+10.49%) [Positive green text]\n       - Row 2: SOL-USDT 永续 · 做空 3x | 11-12 09:35 → 14:10 (4h 35m) | 212.40 → 205.10 | -0.42 U / +0.10 U | +38.20 U (+17.98%) [Positive green text]\n       - Row 3: ETH-USDT 永续 · 做多 3x | 11-13 14:00 → 14:48 (48m) | 3,240.0 → 3,215.0 | -1.85 U / 0.00 U | -38.20 U (-2.31%) [Negative rose text, 触及移动保本被扫出]\n   - Table footnote: \"数据来源: OKX Read-only API 直连归档 · 采用全时戳成交单 (Fill History) 逐笔核算 · 费率均计入净值。已通过 SHA-256 签名存证。\"\n\n5. Article Footer / Bottom Navigation:\n   - Previous / Next article pagination buttons: \"← 上一篇: 11月12日报：周一 1.618 假突破全线小亏\" and \"下一篇: 11月14日预告：关注晚盘 CPI 波动率释放 →\".\n   - Export & Share utility bar: \"复制 Markdown\", \"导出当日交割 CSV\", \"RSS 订阅此日志\".\n   - Standard Spike Journal minimalist footer.",
+        "screenMetadata": {
+         "agentType": "PRO_AGENT",
+         "status": "COMPLETE"
+        },
+        "screenType": "DESIGN",
+        "screenshot": {
+         "downloadUrl": "https://stitch.googleapis.com/v1/projects/17346758934484873919/files/7c809cea96274549b217082b60d39f2f:download",
+         "name": "projects/17346758934484873919/files/7c809cea96274549b217082b60d39f2f"
+        },
+        "theme": {
+         "bodyFont": "INTER",
+         "bodyFontFamily": "Inter",
+         "colorMode": "LIGHT",
+         "colorVariant": "FIDELITY",
+         "customColor": "#09090b",
+         "font": "INTER",
+         "headlineFont": "INTER",
+         "headlineFontFamily": "Inter",
+         "labelFont": "JETBRAINS_MONO",
+         "labelFontFamily": "JetBrains Mono",
+         "namedColors": {
+          "background": "#fbf8ff",
+          "error": "#ba1a1a",
+          "error_container": "#ffdad6",
+          "inverse_on_surface": "#f1effa",
+          "inverse_primary": "#c8c6c8",
+          "inverse_surface": "#2f3038",
+          "on_background": "#1a1b22",
+          "on_error": "#ffffff",
+          "on_error_container": "#93000a",
+          "on_primary": "#ffffff",
+          "on_primary_container": "#858386",
+          "on_primary_fixed": "#1c1b1d",
+          "on_primary_fixed_variant": "#474649",
+          "on_secondary": "#ffffff",
+          "on_secondary_container": "#00714e",
+          "on_secondary_fixed": "#002114",
+          "on_secondary_fixed_variant": "#005137",
+          "on_surface": "#1a1b22",
+          "on_surface_variant": "#47464a",
+          "on_tertiary": "#ffffff",
+          "on_tertiary_container": "#f83256",
+          "on_tertiary_fixed": "#40000c",
+          "on_tertiary_fixed_variant": "#920028",
+          "outline": "#78767b",
+          "outline_variant": "#c8c5ca",
+          "primary": "#000000",
+          "primary_container": "#1c1b1d",
+          "primary_fixed": "#e5e1e4",
+          "primary_fixed_dim": "#c8c6c8",
+          "secondary": "#006c4a",
+          "secondary_container": "#82f5c1",
+          "secondary_fixed": "#85f8c4",
+          "secondary_fixed_dim": "#68dba9",
+          "surface": "#fbf8ff",
+          "surface_bright": "#fbf8ff",
+          "surface_container": "#eeedf7",
+          "surface_container_high": "#e8e7f1",
+          "surface_container_highest": "#e3e1ec",
+          "surface_container_low": "#f4f2fd",
+          "surface_container_lowest": "#ffffff",
+          "surface_dim": "#dad9e3",
+          "surface_tint": "#5f5e60",
+          "surface_variant": "#e3e1ec",
+          "tertiary": "#000000",
+          "tertiary_container": "#40000c",
+          "tertiary_fixed": "#ffdada",
+          "tertiary_fixed_dim": "#ffb3b6"
+         },
+         "overrideNeutralColor": "#71717a",
+         "overridePrimaryColor": "#09090b",
+         "overrideSecondaryColor": "#059669",
+         "overrideTertiaryColor": "#e11d48",
+         "roundness": "ROUND_FOUR",
+         "spacing": {
+          "gutter": "1rem",
+          "gutter-desktop": "1.5rem",
+          "margin": "1rem",
+          "margin-desktop": "2.5rem",
+          "space-lg": "1.5rem",
+          "space-md": "1rem",
+          "space-sm": "0.5rem",
+          "space-xl": "2.5rem",
+          "space-xs": "0.25rem"
+         },
+         "spacingScale": 2,
+         "typography": {
+          "body-lg": {
+           "fontFamily": "Inter",
+           "fontSize": "16px",
+           "fontWeight": "400",
+           "letterSpacing": "-0.005em",
+           "lineHeight": "26px"
+          },
+          "body-md": {
+           "fontFamily": "Inter",
+           "fontSize": "14px",
+           "fontWeight": "400",
+           "letterSpacing": "0em",
+           "lineHeight": "22px"
+          },
+          "body-sm": {
+           "fontFamily": "Inter",
+           "fontSize": "12px",
+           "fontWeight": "400",
+           "letterSpacing": "0em",
+           "lineHeight": "18px"
+          },
+          "headline-lg": {
+           "fontFamily": "Inter",
+           "fontSize": "30px",
+           "fontWeight": "600",
+           "letterSpacing": "-0.025em",
+           "lineHeight": "38px"
+          },
+          "headline-lg-mobile": {
+           "fontFamily": "Inter",
+           "fontSize": "24px",
+           "fontWeight": "600",
+           "letterSpacing": "-0.02em",
+           "lineHeight": "32px"
+          },
+          "headline-md": {
+           "fontFamily": "Inter",
+           "fontSize": "22px",
+           "fontWeight": "500",
+           "letterSpacing": "-0.015em",
+           "lineHeight": "30px"
+          },
+          "headline-sm": {
+           "fontFamily": "Inter",
+           "fontSize": "18px",
+           "fontWeight": "500",
+           "letterSpacing": "-0.01em",
+           "lineHeight": "26px"
+          },
+          "headline-xl": {
+           "fontFamily": "Inter",
+           "fontSize": "40px",
+           "fontWeight": "600",
+           "letterSpacing": "-0.03em",
+           "lineHeight": "48px"
+          },
+          "headline-xl-mobile": {
+           "fontFamily": "Inter",
+           "fontSize": "30px",
+           "fontWeight": "600",
+           "letterSpacing": "-0.025em",
+           "lineHeight": "38px"
+          },
+          "label-lg": {
+           "fontFamily": "JetBrains Mono",
+           "fontSize": "14px",
+           "fontWeight": "500",
+           "letterSpacing": "-0.01em",
+           "lineHeight": "20px"
+          },
+          "label-md": {
+           "fontFamily": "JetBrains Mono",
+           "fontSize": "12px",
+           "fontWeight": "500",
+           "letterSpacing": "0em",
+           "lineHeight": "16px"
+          },
+          "label-sm": {
+           "fontFamily": "JetBrains Mono",
+           "fontSize": "10px",
+           "fontWeight": "500",
+           "letterSpacing": "0.02em",
+           "lineHeight": "14px"
+          }
+         }
+        },
+        "title": "Spike Journal - 2026-11-13 实盘交割复盘",
+        "width": "2560"
+       }
+      ],
+      "theme": {}
+     }
+    },
+    {
+     "text": "已为您完成 **Spike Journal** 极简浅色风格（Linear / Vercel 质感）的「实盘交割复盘」每日手记详情页设计（Spike Journal - 2026-11-13 实盘交割复盘）。\n\n### 设计亮点与结构实现：\n1. **版心与排版系统**：\n   - 严格遵循 `max-width: 820px` 单栏居中阅读动线，打造如 Substack / Linear 博客般沉浸舒适的阅读质感。\n   - 字体采用 **Inter**（正文与标题）搭配高辨识度的 **JetBrains Mono**（代码、价位、时间戳及百分比），全站开启 `tabular-nums`，确保财务与交割数据上下严格对齐。\n\n2. **顶部文章头部与 4 项客观交割指标条**：\n   - 面包屑 `← 返回时间流` 搭配右侧 API 验证指示标（`OKX 实盘 API 已核对 · 零人工篡改`）。\n   - 4 项关键数据汇总栏：**当日交割笔数**（3 笔）、**胜/负**（2 胜 1 负，胜率 66.7%）、**手续费与资金费**（-4.82 USDT，标注 Maker 占比）以及突出的**当日已实现净盈亏**（`+314.50 USDT / +3.14%`）。\n\n3. **交易员复盘手记（Callout）**：\n   - 采用精致的左侧黑色厚边框与微灰浅色底衬，突出交易员在执行假突破、避免主观冲动与纪律遵守上的内心博弈。\n\n4. **重点交割单 · 真实 K 线复盘卡片（2 笔）**：\n   - **SOL-USDT 4h 假突破空单** & **BTC-USDT 15m 极端插针多单**。\n   - 内嵌真实微型 OHLC 蜡烛图，清晰标出开仓入场线（Entry 虚线及时间点）、止盈平仓线（Exit/TP 虚线）及止损线（SL），杜绝后视镜偏见。\n   - 配套 6 宫格成交要素（开平仓均价、实际杠杆、持仓时长、净收益及回报率）与简短有力的执行复盘备忘。\n\n5. **当日 OKX 实盘交割清单表格**：\n   - 清晰展现当日所有平仓订单：包含合约与方向、开平仓时间跨度、开平仓价位流转、费用核算及正负净盈亏，附带官方 API 验签说明与底部 Markdown/CSV 导出入口。"
+    },
+    {
+     "suggestion": "查看深色模式（Dark Mode）下的交割复盘页面效果"
+    },
+    {
+     "suggestion": "为 K 线复盘卡片增加买卖点逐笔成交深度（Order Book / Delta）分布图"
+    },
+    {
+     "suggestion": "增加单笔复盘弹窗查看完整 tick 级滑点归因"
+    }
+   ],
+   "projectId": "17346758934484873919",
+   "sessionId": "7157886133879383898"
+  }
+ }
+}

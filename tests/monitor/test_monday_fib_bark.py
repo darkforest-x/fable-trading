@@ -141,13 +141,15 @@ def test_bark_receipts_and_private_post(tmp_path, code, payload, expected):
         assert url == "https://api.day.app/push"
         assert kwargs["allow_redirects"] is False
         assert kwargs["json"]["device_key"] == "test-device-key"
-        assert kwargs["json"]["group"] == "SPIKE 1.618"
+        assert "group" not in kwargs["json"]
+        assert kwargs["json"]["sound"] == "healthnotification"
         # Archive lifetime is independent of the 90-second send eligibility.
         assert kwargs["json"]["isArchive"] == "1"
         assert "ttl" not in kwargs["json"]
         assert kwargs["json"]["title"] == "🔔 BTC · 触价提醒"
         assert kwargs["json"]["body"].splitlines() == ["上沿 1.618 · 点位 116.18", "10-22 00:30 北京触价", "", "5m 收盘分 0.6000"]
-        assert "url" not in kwargs["json"]
+        assert kwargs["json"]["url"].startswith("https://spikeok.com/#signals?")
+        assert "source=week&event_id=2026-10-19%7CBTC-USDT-SWAP%7Cupper" in kwargs["json"]["url"]
         return Response(code, payload)
     assert deliver_once(book, "test-device-key", sender, NOW + 1, score_lookup=scored)
     assert book.bark_status()["counts"] == {expected: 1}
@@ -264,7 +266,7 @@ def test_bark_and_telegram_share_strict_raw_score_and_three_lines(tmp_path, scor
         assert "5m 收盘分 0.4000" != text.splitlines()[-1]
         assert all(label not in text for label in ["-USDT-SWAP", "纽约时间", "最新价", "网页备用", "https://"])
         assert calls["bark"]["copy"] == "OKX:BTCUSDT.P"
-        assert "url" not in calls["bark"]
+        assert calls["bark"]["url"] == calls["telegram"]["reply_markup"]["inline_keyboard"][0][0]["url"]
 
 
 @pytest.mark.parametrize("result", [
@@ -377,5 +379,26 @@ def test_bark_names_live_entries_like_telegram(tmp_path):
     assert deliver_telegram_once(book, ("fake", "fake"), sender, NOW+1, score_lookup=lookup)
     text = calls["bark"]["title"] + "\n" + calls["bark"]["body"]
     assert text == calls["telegram"]["text"] and text.splitlines()[-1] == "✓ live-allin3 · 已模拟开仓"
+    assert "group" not in calls["bark"]
+    assert calls["bark"]["level"] == "critical"
+    assert calls["bark"]["volume"] == 10
+    assert calls["bark"]["sound"] == "healthnotification"
+    assert calls["bark"]["call"] == "1"
     assert book.bark_status()["counts"] == {"sent": 1}
+
+
+def test_bark_keeps_normal_level_when_live_entries_are_all_skipped(tmp_path):
+    book, _ = armed(tmp_path)
+    calls = []
+    def sender(url, **kwargs):
+        calls.append(kwargs["json"])
+        return Response()
+    lookup = lambda event: {"status": "scored", "score": .7,
+                            "live_entries": [{"name": "live-allin3", "taken": False, "note": "no_slot"}]}
+    assert deliver_once(book, "key", sender, NOW+1, score_lookup=lookup)
+    assert len(calls) == 1
+    assert "group" not in calls[0]
+    assert calls[0]["level"] == "active"
+    assert calls[0]["sound"] == "healthnotification"
+    assert "call" not in calls[0]
 

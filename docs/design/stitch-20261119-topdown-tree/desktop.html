@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Spike Journal · 交易决策系统总图与模型工坊 (/models/)</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            brand: {
+              ink: '#101e34',
+              muted: '#5a6e85',
+              subtle: '#8aa0b8',
+              blue: '#075fb8',
+              'blue-light': '#e0eeff',
+              emerald: '#087b60',
+              'emerald-light': '#e3f7f0',
+              rose: '#c13b51',
+              'rose-light': '#fdeef1',
+              amber: '#b46e00',
+              'amber-light': '#fef7e6',
+            }
+          },
+          boxShadow: {
+            'glass': '0 8px 32px 0 rgba(16, 30, 52, 0.06), 0 2px 8px 0 rgba(16, 30, 52, 0.03)',
+            'glass-lg': '0 16px 48px -8px rgba(16, 30, 52, 0.1), 0 4px 16px 0 rgba(16, 30, 52, 0.04)',
+            'glow-blue': '0 0 24px 2px rgba(7, 95, 184, 0.28)',
+            'glow-emerald': '0 0 24px 2px rgba(8, 123, 96, 0.28)',
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Translucent Liquid Glass System */
+    body {
+      background-color: #eef3fa;
+      background-image: 
+        radial-gradient(at 10% 10%, rgba(224, 238, 255, 0.7) 0px, transparent 50%),
+        radial-gradient(at 90% 15%, rgba(227, 247, 240, 0.6) 0px, transparent 45%),
+        radial-gradient(at 50% 85%, rgba(224, 238, 255, 0.8) 0px, transparent 60%),
+        radial-gradient(at 80% 80%, rgba(253, 238, 241, 0.4) 0px, transparent 40%);
+      background-attachment: fixed;
+      color: #101e34;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.64);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 32px 0 rgba(16, 30, 52, 0.05), inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .glass-card-interactive {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 36px 0 rgba(16, 30, 52, 0.06), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card-interactive:hover {
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: 0 14px 44px 0 rgba(16, 30, 52, 0.09), inset 0 1px 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    /* Node hover and active states */
+    .tree-node-card {
+      transition: all 0.2s ease-in-out;
+    }
+    .tree-node-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px -4px rgba(16, 30, 52, 0.12);
+    }
+
+    /* Custom Scrollbars */
+    .custom-scroll::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(16, 30, 52, 0.04);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(16, 30, 52, 0.2);
+      border-radius: 9999px;
+      border: 1.5px solid transparent;
+      background-clip: content-box;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(7, 95, 184, 0.5);
+    }
+
+    /* SVG Connecting Curves */
+    .vertical-branch {
+      fill: none;
+      stroke: #cbd5e1;
+      stroke-width: 2;
+      stroke-linecap: round;
+      transition: all 0.3s ease;
+    }
+    .vertical-branch.active {
+      stroke: #075fb8;
+      stroke-width: 2.8;
+      stroke-dasharray: 6 4;
+      animation: dashflow-vert 16s linear infinite;
+    }
+    .vertical-branch.target-leaf {
+      stroke: #087b60;
+      stroke-width: 3;
+      stroke-dasharray: 6 3;
+      animation: dashflow-vert 12s linear infinite;
+      filter: drop-shadow(0 0 5px rgba(8, 123, 96, 0.35));
+    }
+
+    @keyframes dashflow-vert {
+      to {
+        stroke-dashoffset: -100;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-[14px] leading-relaxed antialiased font-sans flex flex-col justify-between">
+<!-- ================= TOP NAV BAR ================= -->
+<header class="sticky top-0 z-50 w-full backdrop-blur-xl bg-white/75 border-b border-white/80 shadow-[0_2px_16px_rgba(16,30,52,0.04)]">
+<div class="w-full px-4 md:px-7 h-14 flex items-center justify-between">
+<!-- Left: Sidebar Toggle Button + Logo + Breadcrumbs -->
+<div class="flex items-center gap-3">
+<!-- Interactive Sidebar Toggle Button -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-brand-ink hover:text-brand-blue border border-white/90 shadow-sm transition-all text-xs font-semibold" id="sidebar-toggle-btn" title="点击展开/收起左侧目录导航">
+<span class="material-symbols-outlined text-[18px]">dock_to_right</span>
+<span class="hidden sm:inline" id="sidebar-toggle-text">☰ 展开/收起侧栏</span>
+</button>
+<div class="h-4 w-px bg-brand-ink/15 hidden sm:block"></div>
+<a class="flex items-center gap-2 group" href="#">
+<div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-blue to-cyan-500 flex items-center justify-center text-white shadow-md shadow-brand-blue/20">
+<span class="material-symbols-outlined text-[18px]">account_tree</span>
+</div>
+<span class="font-bold tracking-tight text-[16px] text-brand-ink group-hover:text-brand-blue transition-colors">Spike Journal</span>
+</a>
+<span class="text-brand-subtle font-mono text-xs hidden md:inline">/</span>
+<span class="px-2 py-0.5 rounded-md bg-brand-blue/10 text-brand-blue text-xs font-mono font-semibold hidden md:inline">models</span>
+<span class="hidden xl:inline-flex items-center gap-1 ml-1 text-xs text-brand-muted bg-white/80 px-2.5 py-0.5 rounded-full border border-white">
+<span class="w-1.5 h-1.5 rounded-full bg-brand-emerald animate-pulse"></span>
+          Gate Protocol v5.3 运行时
+        </span>
+</div>
+<!-- Center: Main Navigation -->
+<nav class="hidden lg:flex items-center gap-1 bg-brand-ink/5 p-1 rounded-full border border-white/80">
+<a class="px-3.5 py-1 text-xs font-medium text-brand-muted hover:text-brand-ink transition-colors rounded-full" href="#">手记归档</a>
+<a class="px-3.5 py-1 text-xs font-semibold text-brand-blue bg-white shadow-sm rounded-full" href="#">决策导图 &amp; 模型工坊</a>
+<a class="px-3.5 py-1 text-xs font-medium text-brand-muted hover:text-brand-ink transition-colors rounded-full" href="#decision-wizard">开单向导</a>
+<a class="px-3.5 py-1 text-xs font-medium text-brand-muted hover:text-brand-ink transition-colors rounded-full" href="#models-catalog">模型库</a>
+<a class="px-3.5 py-1 text-xs font-medium text-brand-muted hover:text-brand-ink transition-colors rounded-full" href="#">盲测回放台</a>
+</nav>
+<!-- Right Actions: System KPIs & Theme Switcher -->
+<div class="flex items-center gap-2.5">
+<div class="hidden 2xl:flex items-center gap-3.5 text-xs font-mono bg-white/70 px-3 py-1.5 rounded-xl border border-white/90">
+<div><span class="text-brand-muted">全网审计:</span> <span class="font-bold text-brand-emerald">98.4% 纪律遵从</span></div>
+<div class="w-px h-3 bg-brand-ink/10"></div>
+<div><span class="text-brand-muted">有效模型:</span> <span class="font-bold text-brand-ink">6 组入库</span></div>
+</div>
+<button class="w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-brand-muted hover:text-brand-ink border border-white shadow-sm transition-all" title="深色/浅色外观切换">
+<span class="material-symbols-outlined text-[17px]">light_mode</span>
+</button>
+<button class="px-3 py-1.5 rounded-xl bg-brand-blue hover:bg-blue-600 text-white font-medium text-xs shadow-md shadow-brand-blue/20 transition-all flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px]">play_arrow</span>
+<span>盲测推演</span>
+</button>
+</div>
+</div>
+</header>
+<!-- ================= WORKSPACE BODY WITH COLLAPSIBLE SIDEBAR ================= -->
+<div class="flex-1 flex w-full relative overflow-hidden">
+<!-- ================= 1. COLLAPSIBLE LEFT SIDEBAR ================= -->
+<aside class="transition-all duration-300 ease-in-out w-72 shrink-0 border-r border-white/80 backdrop-blur-xl bg-white/60 flex flex-col justify-between overflow-y-auto custom-scroll z-40 max-h-[calc(100vh-56px)] sticky top-14" id="app-sidebar">
+<div class="p-4 space-y-4">
+<!-- Sidebar Header with Close Trigger -->
+<div class="flex items-center justify-between pb-3 border-b border-brand-ink/5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-brand-blue text-[18px]">account_tree</span>
+<span class="font-bold text-xs text-brand-ink tracking-tight uppercase">系统目录 &amp; 索引</span>
+</div>
+<button class="text-xs px-2 py-1 rounded-lg bg-brand-ink/5 hover:bg-brand-ink/10 text-brand-muted hover:text-brand-ink transition-colors flex items-center gap-0.5" id="sidebar-close-btn" title="收起左侧目录">
+<span>« 收起目录</span>
+</button>
+</div>
+<!-- Sidebar Runtime Badges -->
+<div class="p-3 rounded-xl bg-white/70 border border-white/90 shadow-sm space-y-2">
+<div class="flex items-center justify-between text-xs">
+<span class="text-brand-muted font-medium">协议版本</span>
+<span class="font-mono font-bold text-brand-blue text-[11px] bg-brand-blue/10 px-2 py-0.5 rounded">GATE 5.3</span>
+</div>
+<div class="flex items-center justify-between text-xs">
+<span class="text-brand-muted font-medium">实盘纪律合规</span>
+<span class="font-mono font-bold text-brand-emerald text-[11px]">98.4% 稳健</span>
+</div>
+<div class="flex items-center justify-between text-xs">
+<span class="text-brand-muted font-medium">历史归档样本</span>
+<span class="font-mono font-bold text-brand-ink text-[11px]">248 笔实盘</span>
+</div>
+<div class="pt-1.5 border-t border-brand-ink/5 flex items-center justify-between text-[11px]">
+<span class="text-brand-muted">当前聚焦模型</span>
+<span class="text-brand-emerald font-bold font-mono">Model-02</span>
+</div>
+</div>
+<!-- Directory Navigation Tabs -->
+<div class="space-y-1">
+<div class="text-[11px] font-mono font-semibold text-brand-subtle px-2 pt-1 uppercase">导航锚点</div>
+<a class="flex items-center justify-between px-3 py-2 rounded-xl bg-brand-blue/10 text-brand-blue font-semibold text-xs transition-all border border-brand-blue/20" href="#mindmap-section">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">account_tree</span>
+<span>01 决策树总图 (纵向)</span>
+</span>
+<span class="w-1.5 h-1.5 rounded-full bg-brand-blue animate-pulse"></span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-xl text-brand-muted hover:text-brand-ink hover:bg-white/80 text-xs transition-all" href="#decision-wizard">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">pin_invoke</span>
+<span>02 开单走树向导</span>
+</span>
+<span class="text-[10px] font-mono text-brand-subtle">5 Steps</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-xl text-brand-muted hover:text-brand-ink hover:bg-white/80 text-xs transition-all" href="#models-catalog">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">widgets</span>
+<span>03 候选模型工坊</span>
+</span>
+<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white text-brand-muted">6 组</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-xl text-brand-muted hover:text-brand-ink hover:bg-white/80 text-xs transition-all" href="#ledger-kpis">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">auto_stories</span>
+<span>04 账本镜子与KPIS</span>
+</span>
+<span class="text-[10px] font-mono text-brand-emerald font-bold">2.45R</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-xl text-brand-muted hover:text-brand-ink hover:bg-white/80 text-xs transition-all" href="#red-line-locks">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>05 四条物理死锁</span>
+</span>
+<span class="text-[10px] font-mono text-brand-rose font-bold">硬风控</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-xl text-brand-muted hover:text-brand-ink hover:bg-white/80 text-xs transition-all" href="#monitor-audit">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">speed</span>
+<span>06 实盘监控审计表</span>
+</span>
+<span class="text-[10px] font-mono text-brand-emerald">Live</span>
+</a>
+</div>
+<!-- Quick Branch Status Filter -->
+<div class="pt-2 border-t border-brand-ink/5 space-y-2">
+<div class="text-[11px] font-mono font-semibold text-brand-subtle px-2 uppercase">快速条件过滤</div>
+<div class="space-y-1 text-xs">
+<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white/60 cursor-pointer text-brand-ink">
+<input checked="" class="rounded text-brand-blue focus:ring-0" type="checkbox"/>
+<span>仅高亮主攻模型 (Model 02)</span>
+</label>
+<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white/60 cursor-pointer text-brand-ink">
+<input checked="" class="rounded text-brand-emerald focus:ring-0" type="checkbox"/>
+<span>显示纵向分支连线动画</span>
+</label>
+<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white/60 cursor-pointer text-brand-ink">
+<input checked="" class="rounded text-brand-rose focus:ring-0" type="checkbox"/>
+<span>物理熔断防灾预警</span>
+</label>
+</div>
+</div>
+<!-- Sidebar Mini Mental Box -->
+<div class="p-3 rounded-xl bg-gradient-to-br from-brand-blue/10 to-brand-emerald/10 border border-white text-xs space-y-1">
+<div class="font-bold text-brand-ink flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-brand-blue">lightbulb</span>
+<span>操作座右铭</span>
+</div>
+<p class="text-[11px] text-brand-muted leading-tight">
+            “不以单笔赚亏论成败，只核对系统规则知行合一。先立五层门禁，再选打空穿模型。”
+          </p>
+</div>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-brand-ink/5 bg-white/40 text-[11px] font-mono text-brand-muted flex items-center justify-between">
+<span>Spike System v5.3</span>
+<span class="text-brand-emerald font-bold">● CONNECTED</span>
+</div>
+</aside>
+<!-- ================= 2. MAIN DECISION WORKSPACE ================= -->
+<main class="flex-1 w-full min-w-0 px-4 md:px-7 py-5 space-y-6 overflow-x-hidden transition-all duration-300" id="main-content">
+<!-- PAGE TITLE BAR -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+<div>
+<div class="flex items-center gap-2 mb-1.5 flex-wrap">
+<span class="px-2.5 py-0.5 rounded-full bg-brand-blue/10 text-brand-blue text-[11px] font-mono font-semibold tracking-wide uppercase">Top-to-Bottom Vertical Framework</span>
+<span class="text-brand-muted text-xs">· 无前视偏差 · 纵向层级决策树</span>
+<span class="hidden sm:inline px-2 py-0.5 rounded-full bg-brand-emerald/10 text-brand-emerald text-[11px] font-mono font-medium">树结构已就绪 (Vertical Branching Active)</span>
+</div>
+<h1 class="text-2xl md:text-3xl font-bold tracking-tight text-brand-ink">
+            交易决策系统总图与模型工坊
+          </h1>
+<p class="text-brand-muted text-xs md:text-sm mt-1 max-w-4xl">
+            “从上到下逐层递进：先立 ROOT 终极目标，再过五层决策门，展开子分支与场景，最终落入具体执行叶子模型闭环。”
+          </p>
+</div>
+<!-- Top Global Statistics Badge -->
+<div class="flex items-center gap-2 flex-wrap">
+<div class="glass-pill px-3 py-1.5 rounded-xl text-xs flex items-center gap-2 shadow-sm">
+<span class="text-brand-muted">历史样本归档:</span>
+<span class="font-mono font-bold text-brand-ink">248 笔</span>
+<span class="text-brand-emerald font-mono text-[11px] font-semibold">(44.8% 高盈亏比胜率)</span>
+</div>
+<div class="glass-pill px-3 py-1.5 rounded-xl text-xs flex items-center gap-2 shadow-sm">
+<span class="text-brand-muted">当前激活模型:</span>
+<span class="px-2 py-0.5 rounded bg-brand-emerald/15 text-brand-emerald font-bold font-mono text-[11px]">Model-02 周一1.618收回</span>
+</div>
+</div>
+</div>
+<!-- ================= MAIN SECTION: TOP-TO-BOTTOM VERTICAL BRANCHING TREE ================= -->
+<section class="glass-card-interactive rounded-2xl p-4 md:p-6 overflow-hidden relative border-white/95 shadow-glass-lg" id="mindmap-section">
+<!-- TOP TOOLBAR: View & Orientation Switchers -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-brand-ink/5">
+<!-- Orientation Switcher Pill Buttons (As Requested) -->
+<div class="flex items-center gap-2 flex-wrap">
+<span class="text-xs text-brand-muted font-medium mr-1">树形流向:</span>
+<div class="flex items-center p-1 rounded-xl bg-brand-ink/5 border border-white/80">
+<!-- Active Top-to-Bottom Button -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white shadow-sm text-xs font-bold text-brand-blue transition-all" id="btn-orient-vert">
+<span>⬇️ 从上到下 (纵向树)</span>
+<span class="w-1.5 h-1.5 rounded-full bg-brand-blue"></span>
+</button>
+<!-- Alternative Left-to-Right Button -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-brand-muted hover:text-brand-ink transition-colors" id="btn-orient-horiz">
+<span>➡️ 从左到右 (横向树)</span>
+</button>
+</div>
+<!-- View Mode Switch -->
+<div class="flex items-center p-1 rounded-xl bg-brand-ink/5 border border-white/80 ml-1">
+<button class="px-2.5 py-1 text-xs font-semibold text-brand-blue bg-white rounded-lg shadow-xs flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">account_tree</span>
+<span>全景图模式</span>
+</button>
+<a class="px-2.5 py-1 text-xs font-medium text-brand-muted hover:text-brand-ink rounded-lg transition-colors flex items-center gap-1" href="#decision-wizard">
+<span class="material-symbols-outlined text-[15px]">explore</span>
+<span>开单向导</span>
+</a>
+</div>
+</div>
+<!-- Controls: Depth Controls & Quick Highlights -->
+<div class="flex items-center gap-2 flex-wrap justify-between lg:justify-end">
+<div class="flex items-center gap-1">
+<span class="text-xs text-brand-muted font-medium mr-1 hidden sm:inline">层级展开:</span>
+<button class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white/80 hover:bg-white text-brand-ink border border-white shadow-xs">2层</button>
+<button class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white/80 hover:bg-white text-brand-ink border border-white shadow-xs">3层</button>
+<button class="px-2.5 py-1 rounded-lg text-xs font-mono bg-brand-blue/15 text-brand-blue font-bold border border-brand-blue/30 shadow-xs">全部展开 (4层)</button>
+<button class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white/80 hover:bg-white text-brand-rose border border-white shadow-xs flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">refresh</span>
+<span>重置</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5 pl-2 border-l border-brand-ink/10">
+<button class="px-2.5 py-1 rounded-full text-xs font-medium bg-brand-blue text-white shadow-sm">有/无行情分流</button>
+<button class="px-2.5 py-1 rounded-full text-xs font-medium bg-white/80 hover:bg-white text-brand-ink border border-white shadow-xs">候选模型插槽</button>
+</div>
+</div>
+</div>
+<!-- ================= AUTHENTIC VERTICAL (TOP-TO-BOTTOM) TREE CANVAS ================= -->
+<div class="relative w-full overflow-x-auto custom-scroll pt-6 pb-6" id="tree-canvas-container" style="min-height: 860px;">
+<div class="relative w-[1280px] mx-auto min-w-[1280px]" style="height: 840px;">
+<!-- UNDERLYING SVG BRANCH CONNECTOR CURVES (TOP-TO-BOTTOM) -->
+<svg class="absolute inset-0 pointer-events-none w-full h-full z-0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter height="140%" id="glow-emerald-filter" width="140%" x="-20%" y="-20%">
+<fegaussianblur result="blur" stddeviation="3.5"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+<filter height="140%" id="glow-blue-filter" width="140%" x="-20%" y="-20%">
+<fegaussianblur result="blur" stddeviation="3"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+</defs>
+<!-- ROOT (X: 640, Y: 72) BRANCHING DOWNWARDS TO 5 GATE HEADERS (Y: 130) -->
+<!-- To Gate 01: Center X=120 -->
+<path class="vertical-branch" d="M 640 72 C 640 100, 120 100, 120 130"></path>
+<!-- To Gate 02: Center X=380 (ACTIVE PATH HIGHLIGHT) -->
+<path class="vertical-branch active" d="M 640 72 C 640 100, 380 100, 380 130" filter="url(#glow-blue-filter)"></path>
+<!-- To Gate 03: Center X=640 -->
+<path class="vertical-branch" d="M 640 72 L 640 130"></path>
+<!-- To Gate 04: Center X=900 -->
+<path class="vertical-branch" d="M 640 100 C 640 100, 900 100, 900 130"></path>
+<!-- To Gate 05: Center X=1160 -->
+<path class="vertical-branch" d="M 640 100 C 640 100, 1160 100, 1160 130"></path>
+<!-- CONNECTOR LINES FROM LEVEL 1 TO LEVEL 2 SUB-BRANCHES IN EACH COLUMN -->
+<!-- Column 1 vertical stem -->
+<line stroke="#cbd5e1" stroke-width="2" x1="120" x2="120" y1="202" y2="225"></line>
+<line stroke="#cbd5e1" stroke-width="2" x1="120" x2="120" y1="305" y2="325"></line>
+<!-- Column 2 vertical stem (Active Route through condition 3) -->
+<line stroke="#cbd5e1" stroke-width="2" x1="380" x2="380" y1="202" y2="225"></line>
+<line stroke="#cbd5e1" stroke-width="2" x1="380" x2="380" y1="288" y2="305"></line>
+<line stroke="#087b60" stroke-width="2.5" x1="380" x2="380" y1="370" y2="390"></line>
+<line stroke="#cbd5e1" stroke-width="2" x1="380" x2="380" y1="462" y2="480"></line>
+<!-- Column 3 vertical stem -->
+<line stroke="#cbd5e1" stroke-width="2" x1="640" x2="640" y1="202" y2="225"></line>
+<line stroke="#cbd5e1" stroke-width="2" x1="640" x2="640" y1="300" y2="318"></line>
+<line stroke="#cbd5e1" stroke-width="2" x1="640" x2="640" y1="392" y2="410"></line>
+<!-- Column 4 vertical stem -->
+<line stroke="#cbd5e1" stroke-width="2" x1="900" x2="900" y1="202" y2="225"></line>
+<line stroke="#cbd5e1" stroke-width="2" x1="900" x2="900" y1="308" y2="330"></line>
+<!-- Column 5 vertical stem -->
+<line stroke="#cbd5e1" stroke-width="2" x1="1160" x2="1160" y1="202" y2="225"></line>
+<line stroke="#cbd5e1" stroke-width="2" x1="1160" x2="1160" y1="310" y2="330"></line>
+<line stroke="#cbd5e1" stroke-width="2" x1="1160" x2="1160" y1="416" y2="435"></line>
+<!-- CONNECTOR FROM LEVEL 2 (Condition 3 in Col 2: X=380, Y=460) TO LEVEL 3 EXECUTION LEAF CARD (Center X=640, Y=570) -->
+<path class="vertical-branch target-leaf" d="M 380 460 C 380 520, 640 520, 640 565" filter="url(#glow-emerald-filter)"></path>
+</svg>
+<!-- ================= LEVEL 0: TOP CENTER ROOT NODE ================= -->
+<div class="absolute left-1/2 -translate-x-1/2 top-0 w-[460px] z-20">
+<div class="tree-node-card glass-card p-3.5 rounded-2xl border-2 border-brand-blue shadow-glow-blue flex flex-col items-center text-center">
+<div class="flex items-center gap-2 mb-1">
+<span class="px-2 py-0.5 rounded-md bg-brand-blue text-white text-[10px] font-mono font-bold tracking-wider">ROOT · 终极枢纽</span>
+<span class="w-2 h-2 rounded-full bg-brand-emerald animate-ping"></span>
+<span class="text-[11px] font-mono text-brand-blue font-bold">Spike System Core</span>
+</div>
+<h2 class="font-bold text-[15px] text-brand-ink leading-tight">🎯 我们的交易决策系统</h2>
+<div class="text-[11px] font-semibold text-brand-blue bg-brand-blue/10 px-3 py-1 rounded-lg mt-1 w-full text-center">
+                  终极目标：做正确的事，不以单笔盈亏论成败，只对系统规则知行合一
+                </div>
+<div class="text-[10px] text-brand-muted mt-1">
+                  拒绝凭感觉下单 · 向下穿透 5 大决策门禁 · 触发明确模型后精准执行
+                </div>
+</div>
+</div>
+<!-- ================= LEVEL 1: SECOND ROW (5 HORIZONTAL COLUMNS BELOW ROOT) ================= -->
+<div class="absolute left-0 top-[130px] w-full grid grid-cols-5 gap-4 z-10">
+<!-- COL 1: GATE 01 -->
+<div class="w-full">
+<div class="tree-node-card glass-card p-3 rounded-xl border border-white hover:border-brand-blue transition-all text-center">
+<div class="flex items-center justify-between mb-0.5">
+<span class="text-[10px] font-mono font-bold text-brand-muted">GATE 01</span>
+<span class="text-[10px] text-brand-subtle">▼</span>
+</div>
+<div class="font-bold text-xs text-brand-ink">01 盘前门禁</div>
+<div class="text-[10px] text-brand-muted mt-0.5">身体心智与风险防火墙</div>
+</div>
+</div>
+<!-- COL 2: GATE 02 [ACTIVE / HIGHLIGHTED] -->
+<div class="w-full">
+<div class="tree-node-card glass-card p-3 rounded-xl border-2 border-brand-blue shadow-glow-blue bg-white/95 text-center">
+<div class="flex items-center justify-between mb-0.5">
+<span class="text-[10px] font-mono font-bold text-brand-blue">GATE 02 · 核心分流</span>
+<span class="text-[10px] text-brand-blue font-bold">▼</span>
+</div>
+<div class="font-bold text-xs text-brand-blue flex items-center justify-center gap-1">
+<span>02 市场天气分流</span>
+<span class="material-symbols-outlined text-[14px]">thunderstorm</span>
+</div>
+<div class="text-[10px] text-brand-muted mt-0.5">有行情 vs 没行情 (死水/假突破)</div>
+</div>
+</div>
+<!-- COL 3: GATE 03 -->
+<div class="w-full">
+<div class="tree-node-card glass-card p-3 rounded-xl border border-white hover:border-brand-blue transition-all text-center">
+<div class="flex items-center justify-between mb-0.5">
+<span class="text-[10px] font-mono font-bold text-brand-muted">GATE 03</span>
+<span class="text-[10px] text-brand-subtle">▼</span>
+</div>
+<div class="font-bold text-xs text-brand-ink">03 候选模型与时段</div>
+<div class="text-[10px] text-brand-muted mt-0.5">第3层待筛选匹配插槽</div>
+</div>
+</div>
+<!-- COL 4: GATE 04 -->
+<div class="w-full">
+<div class="tree-node-card glass-card p-3 rounded-xl border border-white hover:border-brand-blue transition-all text-center">
+<div class="flex items-center justify-between mb-0.5">
+<span class="text-[10px] font-mono font-bold text-brand-muted">GATE 04</span>
+<span class="text-[10px] text-brand-subtle">▼</span>
+</div>
+<div class="font-bold text-xs text-brand-ink">04 挂单、仓位与杠杆</div>
+<div class="text-[10px] text-brand-muted mt-0.5">按失效倒算·严控硬止损</div>
+</div>
+</div>
+<!-- COL 5: GATE 05 -->
+<div class="w-full">
+<div class="tree-node-card glass-card p-3 rounded-xl border border-white hover:border-brand-blue transition-all text-center">
+<div class="flex items-center justify-between mb-0.5">
+<span class="text-[10px] font-mono font-bold text-brand-muted">GATE 05</span>
+<span class="text-[10px] text-brand-subtle">▼</span>
+</div>
+<div class="font-bold text-xs text-brand-ink">05 账本镜子与闭环</div>
+<div class="text-[10px] text-brand-muted mt-0.5">盲审复盘与四条物理死锁</div>
+</div>
+</div>
+</div>
+<!-- ================= LEVEL 2: THIRD ROW (SUB-BRANCH DECISION NODES UNDER EACH COLUMN) ================= -->
+<div class="absolute left-0 top-[225px] w-full grid grid-cols-5 gap-4 z-10 text-xs">
+<!-- SUB-NODES UNDER COL 1 (盘前门禁) -->
+<div class="space-y-2.5">
+<div class="tree-node-card glass-card p-2.5 rounded-xl border-emerald-300/70 bg-emerald-50/50">
+<div class="flex items-center justify-between">
+<span class="text-brand-emerald font-bold text-[11px]">✅ 状态与预算合格</span>
+<span class="text-[9px] font-mono px-1 py-0.2 bg-white text-brand-emerald rounded font-bold">放行</span>
+</div>
+<div class="text-[10px] text-brand-muted mt-1 leading-tight">睡眠 &gt; 6.5h / 单笔风险 ≤ 1% R 预算确认。</div>
+</div>
+<div class="tree-node-card glass-card p-2.5 rounded-xl border-rose-300/70 bg-rose-50/50">
+<div class="flex items-center justify-between">
+<span class="text-brand-rose font-bold text-[11px]">❌ 触发情绪/频次熔断</span>
+<span class="text-[9px] font-mono px-1 py-0.2 bg-brand-rose text-white rounded font-bold">强制0仓</span>
+</div>
+<div class="text-[10px] text-brand-muted mt-1 leading-tight">刚大盈大亏后 ≤ 30m / 连续两笔止损即刻拔键。</div>
+</div>
+</div>
+<!-- SUB-NODES UNDER COL 2 (市场天气分流 - 4 CONDITIONS) [EXPANDED & HIGHLIGHTED] -->
+<div class="space-y-2">
+<!-- Condition 1 -->
+<div class="tree-node-card glass-card p-2 rounded-xl flex items-center justify-between">
+<div class="pr-1">
+<div class="font-semibold text-brand-ink text-[11px]">🛑 没行情·低波死水</div>
+<div class="text-[10px] text-brand-muted leading-tight">ATR极低 / 日内杂波</div>
+</div>
+<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-brand-ink/10 text-brand-ink font-semibold shrink-0">100%空仓</span>
+</div>
+<!-- Condition 2 -->
+<div class="tree-node-card glass-card p-2 rounded-xl flex items-center justify-between">
+<div class="pr-1">
+<div class="font-semibold text-brand-amber text-[11px]">⚡ 极端恐慌共振</div>
+<div class="text-[10px] text-brand-muted leading-tight">CVD背离 / 急跌放量吸收</div>
+</div>
+<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-brand-amber/15 text-brand-amber font-bold shrink-0">路由05/02</span>
+</div>
+<!-- Condition 3: ACTIVE & HIGHLIGHTED -->
+<div class="tree-node-card active-target glass-card p-2.5 rounded-xl border-2 border-brand-emerald shadow-glow-emerald bg-white/95 ring-2 ring-brand-emerald/20">
+<div class="flex items-center justify-between">
+<span class="font-bold text-brand-emerald text-[11px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+                      🔄 周一区间假突破
+                    </span>
+<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-brand-emerald text-white font-bold shrink-0">当前激活</span>
+</div>
+<div class="text-[10px] text-brand-muted mt-1 leading-tight">
+                    1.618 假刺穿快速收回，吃近侧边界或中点回抽。
+                  </div>
+<div class="mt-1 pt-1 border-t border-brand-emerald/20 flex items-center justify-between text-[9px] font-mono text-brand-emerald">
+<span>路由模型 ➔ MODEL-02</span>
+<span class="font-bold">胜率 54%</span>
+</div>
+</div>
+<!-- Condition 4 -->
+<div class="tree-node-card glass-card p-2 rounded-xl flex items-center justify-between">
+<div class="pr-1">
+<div class="font-semibold text-brand-blue text-[11px]">🚀 单边趋势扩散</div>
+<div class="text-[10px] text-brand-muted leading-tight">4H/12H云带顺势回踩</div>
+</div>
+<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-brand-blue/15 text-brand-blue font-bold shrink-0">路由01/03/04</span>
+</div>
+</div>
+<!-- SUB-NODES UNDER COL 3 (候选模型与时段) -->
+<div class="space-y-2.5">
+<div class="tree-node-card glass-card p-2.5 rounded-xl">
+<div class="font-semibold text-brand-ink text-[11px]">🔗 大小周期与勾叉</div>
+<div class="text-[10px] text-brand-muted mt-0.5 leading-tight">4H/12H定向，15m收盘Stoch绿勾红叉确认。</div>
+</div>
+<div class="tree-node-card glass-card p-2.5 rounded-xl">
+<div class="font-semibold text-brand-ink text-[11px]">🕒 交易时段过滤器</div>
+<div class="text-[10px] text-brand-muted mt-0.5 leading-tight">美盘开盘流动性 vs 亚盘垃圾时间，拒绝半夜盲赌。</div>
+</div>
+<div class="tree-node-card glass-card p-2.5 rounded-xl bg-blue-50/50 border border-blue-200">
+<div class="flex items-center justify-between">
+<span class="font-bold text-brand-blue text-[11px]">🧩 6大候选模型插槽</span>
+<span class="text-[9px] font-mono px-1 py-0.2 rounded bg-white text-brand-blue font-bold">100+实盘</span>
+</div>
+<div class="text-[10px] text-brand-muted mt-0.5">Model 01~06 统一标准化参数标准。</div>
+</div>
+</div>
+<!-- SUB-NODES UNDER COL 4 (挂单、仓位与杠杆) -->
+<div class="space-y-2.5">
+<div class="tree-node-card glass-card p-2.5 rounded-xl">
+<div class="flex items-center justify-between">
+<span class="font-semibold text-brand-ink text-[11px]">📍 挂单挂在哪</span>
+<span class="text-[9px] font-mono text-brand-emerald font-semibold">Maker 2bp</span>
+</div>
+<div class="text-[10px] text-brand-muted mt-0.5 leading-tight">入场严格等待收盘确认，限价挂单拒盲抢市价。</div>
+</div>
+<div class="tree-node-card glass-card p-2.5 rounded-xl">
+<div class="flex items-center justify-between">
+<span class="font-semibold text-brand-ink text-[11px]">⚖️ 杠杆仓位配比</span>
+<span class="text-[9px] font-mono text-brand-rose font-bold">逆风降配</span>
+</div>
+<div class="text-[10px] text-brand-muted mt-0.5 leading-tight">高盈亏比 1~1.5x / 高胜率收回 3x，单笔绝不超1%R。</div>
+</div>
+</div>
+<!-- SUB-NODES UNDER COL 5 (账本镜子与心智闭环) -->
+<div class="space-y-2">
+<div class="tree-node-card glass-card p-2 rounded-xl">
+<div class="flex items-center justify-between">
+<span class="font-semibold text-brand-emerald text-[11px]">💎 账本什么单真赚钱</span>
+<span class="text-[9px] font-mono text-brand-emerald font-bold">62.4%</span>
+</div>
+<div class="text-[10px] text-brand-muted mt-0.5 leading-tight">≥ 1h 波段持仓，日内 1~3 笔严控。</div>
+</div>
+<div class="tree-node-card glass-card p-2 rounded-xl">
+<div class="flex items-center justify-between">
+<span class="font-semibold text-brand-rose text-[11px]">🩸 账本什么单必亏钱</span>
+<span class="text-[9px] font-mono text-brand-rose font-bold">占比85%</span>
+</div>
+<div class="text-[10px] text-brand-muted mt-0.5 leading-tight">追涨杀跌、亏后30m急开、&lt;15m碎单吞手续费。</div>
+</div>
+<div class="tree-node-card glass-card p-2 rounded-xl bg-white/90">
+<div class="font-semibold text-brand-ink text-[11px]">🧭 四条物理死锁 &amp; 三步盲审</div>
+<div class="text-[10px] text-brand-muted mt-0.5 leading-tight">遮住盈亏先判动作合规，0 容忍执行偏差。</div>
+</div>
+</div>
+</div>
+<!-- ================= LEVEL 3: FOURTH ROW (DEEP EXECUTION LEAF CARD CENTERED AT BOTTOM) ================= -->
+<div class="absolute left-1/2 -translate-x-1/2 top-[565px] w-[980px] z-20">
+<div class="glass-card active-target p-4 rounded-2xl border-2 border-brand-emerald shadow-glass-lg bg-white/95">
+<!-- Leaf Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-brand-ink/5">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded bg-brand-emerald text-white text-xs font-mono font-bold tracking-wide">MODEL-02</span>
+<span class="font-bold text-sm text-brand-ink">
+                      🔄 周一区间假突破 ➔ 周一高低点假突破收回 (Wick Absorb at 1.618 Extension)
+                    </span>
+</div>
+<div class="flex items-center gap-3 font-mono text-xs">
+<span class="text-brand-emerald font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">verified</span> 历史胜率: 54.0%
+                    </span>
+<span class="text-brand-ink font-bold">期望盈亏比: 2.65 R</span>
+<span class="text-brand-muted">实盘审计: 89 笔</span>
+</div>
+</div>
+<!-- 4 Action Execution Steps Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3 text-xs">
+<!-- Step 1 -->
+<div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+<div class="font-bold text-brand-emerald flex items-center gap-1">
+<span class="w-4 h-4 rounded-full bg-brand-emerald text-white flex items-center justify-center text-[10px]">1</span>
+<span>入场触发</span>
+</div>
+<div class="text-brand-ink text-[11px] mt-1 leading-snug">
+                      15m 触及 1.618 扩展位出现明显长引线，且 K 线实体收回周一初始 Range 边界内。
+                    </div>
+</div>
+<!-- Step 2 -->
+<div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200">
+<div class="font-bold text-brand-rose flex items-center gap-1">
+<span class="w-4 h-4 rounded-full bg-brand-rose text-white flex items-center justify-center text-[10px]">2</span>
+<span>硬性止损</span>
+</div>
+<div class="text-brand-ink text-[11px] mt-1 leading-snug">
+                      假突破刺穿极值点外加 0.15% 缓冲区挂 Stop-Market，绝不手动移损，错了就认。
+                    </div>
+</div>
+<!-- Step 3 -->
+<div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200">
+<div class="font-bold text-brand-blue flex items-center gap-1">
+<span class="w-4 h-4 rounded-full bg-brand-blue text-white flex items-center justify-center text-[10px]">3</span>
+<span>止盈离场</span>
+</div>
+<div class="text-brand-ink text-[11px] mt-1 leading-snug">
+                      到达 1.5R 锁 50% 仓位并推保本损；终极目标对价通道均线中轨 (期望 2.65R)。
+                    </div>
+</div>
+<!-- Step 4 -->
+<div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
+<div class="font-bold text-brand-amber flex items-center gap-1">
+<span class="w-4 h-4 rounded-full bg-brand-amber text-white flex items-center justify-center text-[10px]">4</span>
+<span>绝对死线</span>
+</div>
+<div class="text-brand-ink text-[11px] mt-1 leading-snug">
+                      严禁在 1m 噪音中提前接飞刀；K 线未正式完成收盘前，严格禁止盲挂赌摸狗。
+                    </div>
+</div>
+</div>
+<!-- Footer Quick Slot Switcher -->
+<div class="mt-3 pt-2.5 border-t border-brand-ink/5 flex flex-col md:flex-row md:items-center justify-between gap-2">
+<div class="flex items-center gap-2 overflow-x-auto text-[11px] font-mono">
+<span class="text-brand-muted shrink-0">在库模型快速切换:</span>
+<button class="px-2 py-0.5 rounded bg-brand-ink/5 text-brand-muted hover:bg-brand-ink/10">01 均线密集 (142笔)</button>
+<button class="px-2 py-0.5 rounded bg-brand-emerald text-white font-bold">02 周一假突破 (89笔★)</button>
+<button class="px-2 py-0.5 rounded bg-brand-ink/5 text-brand-muted hover:bg-brand-ink/10">03 趋势线破位 (56笔)</button>
+<button class="px-2 py-0.5 rounded bg-brand-ink/5 text-brand-muted hover:bg-brand-ink/10">04 12H云带 (34笔)</button>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3 py-1 rounded-lg bg-brand-emerald text-white text-xs font-semibold hover:bg-emerald-700 transition-colors flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">tune</span>
+<span>载入模型参数</span>
+</button>
+<a class="px-3 py-1 rounded-lg bg-brand-blue text-white text-xs font-medium hover:bg-blue-600 transition-colors flex items-center gap-1 shadow-sm" href="#decision-wizard">
+<span>走开单向导</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- CANVAS INSPECTOR FOOTER -->
+<div class="mt-2 p-3 rounded-xl bg-gradient-to-r from-brand-blue/10 via-brand-emerald/10 to-transparent border border-white/80 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-lg bg-brand-emerald text-white flex items-center justify-center font-mono font-bold text-xs shrink-0 shadow-sm">
+              02
+            </div>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-bold text-brand-ink">当前纵向激活链路 (Active Path Inspector):</span>
+<span class="px-2 py-0.5 rounded bg-brand-emerald/20 text-brand-emerald font-mono font-bold">
+                  ROOT ↓ GATE 02 市场天气 ↓ 🔄 区间假突破 ↓ Model-02 周一1.618收回
+                </span>
+</div>
+<div class="text-[11px] text-brand-muted mt-0.5">
+<strong>证伪红线条件:</strong> 15m 收盘实体穿透 1.618 扩展线外超过 0.15% 缓冲区或无长影线放巨量单边扩散，模型即刻被系统证伪废置。
+              </div>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3 py-1.5 rounded-lg bg-white hover:bg-brand-emerald/10 text-brand-emerald border border-brand-emerald/30 text-xs font-semibold flex items-center gap-1 transition-all">
+<span class="material-symbols-outlined text-[15px]">play_circle</span>
+<span>载入 K 线回放推演</span>
+</button>
+</div>
+</div>
+</section>
+<!-- ================= 3. LOWER SECTIONS (PRESERVED & INTEGRATED) ================= -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- LEFT 7 COLS: DECISION WIZARD & CANDIDATE MODELS WORKSHOP -->
+<div class="lg:col-span-7 space-y-6">
+<!-- SECTION: STEP-BY-STEP DECISION WIZARD PREVIEW -->
+<div class="glass-card-interactive rounded-2xl p-5 border-white/90" id="decision-wizard">
+<div class="flex items-center justify-between pb-3 border-b border-brand-ink/5 mb-4">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-md bg-brand-blue/15 text-brand-blue flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">pin_invoke</span>
+</div>
+<h2 class="font-bold text-[15px] text-brand-ink">开单前点选走树向导 (Step-by-Step Decision Wizard)</h2>
+</div>
+<span class="text-xs font-mono text-brand-muted">顺序通过 5 层 Gate</span>
+</div>
+<!-- 5 Steps Flow Horizontal Bar -->
+<div class="grid grid-cols-5 gap-2 mb-4">
+<div class="p-2 rounded-lg bg-brand-emerald/15 border border-brand-emerald/40 text-center">
+<div class="text-[10px] font-mono text-brand-emerald font-bold">GATE 01</div>
+<div class="text-xs font-semibold text-brand-emerald mt-0.5">状态预算</div>
+<div class="text-[9px] text-brand-emerald font-mono">合格 ✓</div>
+</div>
+<div class="p-2 rounded-lg bg-brand-blue/15 border border-brand-blue/40 text-center ring-2 ring-brand-blue/20">
+<div class="text-[10px] font-mono text-brand-blue font-bold">GATE 02</div>
+<div class="text-xs font-semibold text-brand-blue mt-0.5">市场天气</div>
+<div class="text-[9px] text-brand-blue font-mono">假突破 •</div>
+</div>
+<div class="p-2 rounded-lg bg-white/60 border border-white text-center opacity-80">
+<div class="text-[10px] font-mono text-brand-muted font-bold">GATE 03</div>
+<div class="text-xs font-medium text-brand-ink mt-0.5">模型插槽</div>
+<div class="text-[9px] text-brand-muted font-mono">待确认</div>
+</div>
+<div class="p-2 rounded-lg bg-white/60 border border-white text-center opacity-70">
+<div class="text-[10px] font-mono text-brand-muted font-bold">GATE 04</div>
+<div class="text-xs font-medium text-brand-ink mt-0.5">仓位杠杆</div>
+<div class="text-[9px] text-brand-muted font-mono">待算限额</div>
+</div>
+<div class="p-2 rounded-lg bg-white/60 border border-white text-center opacity-60">
+<div class="text-[10px] font-mono text-brand-muted font-bold">GATE 05</div>
+<div class="text-xs font-medium text-brand-ink mt-0.5">心智闭环</div>
+<div class="text-[9px] text-brand-muted font-mono">死锁挂单</div>
+</div>
+</div>
+<!-- Wizard Interactive Question Card for Current Gate (Gate 02) -->
+<div class="p-4 rounded-xl bg-white/80 border border-brand-blue/30 shadow-sm space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold text-brand-blue font-mono">当前正在核验: 02 市场天气判定</span>
+<span class="text-[11px] text-brand-muted">已过滤死水震荡</span>
+</div>
+<p class="text-xs text-brand-ink font-medium">
+                当下盘面是否出现周一 1.618 假刺穿后的急速量能衰竭，并且 15m K 线收盘拉回日内边界通道之内？
+              </p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+<button class="p-2.5 rounded-lg border-2 border-brand-emerald bg-brand-emerald/10 text-brand-emerald font-bold text-left flex items-start gap-2 shadow-sm">
+<span class="material-symbols-outlined text-[18px] shrink-0 text-brand-emerald">radio_button_checked</span>
+<div>
+<div>是，满足长引线且收回通道</div>
+<div class="text-[10px] text-brand-emerald/80 font-normal mt-0.5">路由至 Model-02 计算 1%R 仓位</div>
+</div>
+</button>
+<button class="p-2.5 rounded-lg border border-brand-ink/10 bg-white/80 hover:bg-white text-brand-muted font-medium text-left flex items-start gap-2 transition-colors">
+<span class="material-symbols-outlined text-[18px] shrink-0 text-brand-muted">radio_button_unchecked</span>
+<div>
+<div>否，仍在剧烈放量扩散中</div>
+<div class="text-[10px] text-brand-muted font-normal mt-0.5">禁止接飞刀，强制等待 4H 收盘</div>
+</div>
+</button>
+</div>
+</div>
+</div>
+<!-- SECTION: CANDIDATE MODELS WORKSHOP -->
+<div class="glass-card-interactive rounded-2xl p-5 border-white/90" id="models-catalog">
+<div class="flex items-center justify-between pb-3 border-b border-brand-ink/5 mb-4">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-md bg-brand-emerald/15 text-brand-emerald flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">widgets</span>
+</div>
+<h2 class="font-bold text-[15px] text-brand-ink">候选模型工坊 (Candidate Models Workshop)</h2>
+</div>
+<span class="text-xs font-mono text-brand-muted">6 大模型入库 · 严格逐笔验证</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<!-- Model 01 -->
+<div class="p-3 rounded-xl bg-white/70 border border-white hover:border-brand-blue transition-all">
+<div class="flex items-center justify-between text-xs">
+<span class="font-mono font-bold text-brand-blue">MODEL-01</span>
+<span class="text-brand-muted text-[11px]">142 笔</span>
+</div>
+<div class="font-bold text-xs text-brand-ink mt-1">均线密集顺势突破</div>
+<div class="text-[11px] text-brand-muted mt-0.5">5m/15m EMA20/EMA60收缩凝结后，顺大周期放量大K线突破。</div>
+<div class="mt-2 pt-2 border-t border-brand-ink/5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-brand-muted">盈亏比: 2.20 R</span>
+<span class="text-brand-emerald font-semibold">胜率 42.6%</span>
+</div>
+</div>
+<!-- Model 02 (Active) -->
+<div class="p-3 rounded-xl bg-brand-emerald/5 border-2 border-brand-emerald/60 shadow-sm">
+<div class="flex items-center justify-between text-xs">
+<span class="font-mono font-bold text-brand-emerald flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-brand-emerald"></span>
+                    MODEL-02 (主攻)
+                  </span>
+<span class="text-brand-emerald font-mono font-bold text-[11px]">89 笔</span>
+</div>
+<div class="font-bold text-xs text-brand-ink mt-1">周一高低点假突破收回</div>
+<div class="text-[11px] text-brand-muted mt-0.5">周一初刺穿1.618收回，以假刺极大值止损博通道中点。</div>
+<div class="mt-2 pt-2 border-t border-brand-ink/5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-brand-muted">盈亏比: 2.65 R</span>
+<span class="text-brand-emerald font-bold">胜率 54.0%</span>
+</div>
+</div>
+<!-- Model 03 -->
+<div class="p-3 rounded-xl bg-white/70 border border-white hover:border-brand-blue transition-all">
+<div class="flex items-center justify-between text-xs">
+<span class="font-mono font-bold text-brand-muted">MODEL-03</span>
+<span class="text-brand-muted text-[11px]">56 笔</span>
+</div>
+<div class="font-bold text-xs text-brand-ink mt-1">趋势线破位动量背离</div>
+<div class="text-[11px] text-brand-muted mt-0.5">Top 50 代币广度指标进入极度超买，破位次级别回抽确认。</div>
+<div class="mt-2 pt-2 border-t border-brand-ink/5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-brand-muted">盈亏比: 2.10 R</span>
+<span class="text-brand-emerald font-semibold">胜率 46.2%</span>
+</div>
+</div>
+<!-- Model 04 -->
+<div class="p-3 rounded-xl bg-white/70 border border-white hover:border-brand-blue transition-all">
+<div class="flex items-center justify-between text-xs">
+<span class="font-mono font-bold text-brand-muted">MODEL-04</span>
+<span class="text-brand-muted text-[11px]">34 笔</span>
+</div>
+<div class="font-bold text-xs text-brand-ink mt-1">12H EMA 云带回踩防守</div>
+<div class="text-[11px] text-brand-muted mt-0.5">大周期多头排列支撑测试，低杠杆(2x)宽损追击主升浪。</div>
+<div class="mt-2 pt-2 border-t border-brand-ink/5 flex items-center justify-between text-[10px] font-mono">
+<span class="text-brand-muted">盈亏比: 3.20 R</span>
+<span class="text-brand-emerald font-semibold">胜率 38.0%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION: LIVE MONITOR AUDIT TABLE -->
+<div class="glass-card-interactive rounded-2xl p-5 border-white/90" id="monitor-audit">
+<div class="flex items-center justify-between pb-3 border-b border-brand-ink/5 mb-3">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-md bg-brand-blue/15 text-brand-blue flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">speed</span>
+</div>
+<h2 class="font-bold text-[15px] text-brand-ink">实盘前哨监控盘点 (Live Monitor Audit)</h2>
+</div>
+<span class="text-[11px] font-mono text-brand-emerald font-semibold">• TICK FEED: OK (0.24s)</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left text-xs font-sans">
+<thead>
+<tr class="text-[11px] font-mono text-brand-muted border-b border-brand-ink/5">
+<th class="pb-2 font-medium">策略代码</th>
+<th class="pb-2 font-medium">核心逻辑</th>
+<th class="pb-2 font-medium">样本量</th>
+<th class="pb-2 font-medium">理论期望 R</th>
+<th class="pb-2 font-medium">实盘滑点</th>
+<th class="pb-2 font-medium text-right">执行评级</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-brand-ink/5 font-mono">
+<tr>
+<td class="py-2.5 font-bold text-brand-blue">live-wick6x3</td>
+<td class="py-2.5 font-sans text-brand-ink">15m极端流动性衰竭假刺</td>
+<td class="py-2.5 text-brand-muted">184 笔</td>
+<td class="py-2.5 text-brand-emerald font-bold">+0.48 R</td>
+<td class="py-2.5 text-brand-muted">≤ 0.04% 深度</td>
+<td class="py-2.5 text-right"><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-brand-emerald font-bold text-[10px]">稳健 A</span></td>
+</tr>
+<tr>
+<td class="py-2.5 font-bold text-brand-ink">live-breadth</td>
+<td class="py-2.5 font-sans text-brand-ink">Top 50 币宽突破真实度</td>
+<td class="py-2.5 text-brand-muted">92 笔</td>
+<td class="py-2.5 text-brand-emerald font-bold">+0.62 R</td>
+<td class="py-2.5 text-brand-muted">≤ 0.08% 深度</td>
+<td class="py-2.5 text-right"><span class="px-1.5 py-0.5 rounded bg-blue-100 text-brand-blue font-bold text-[10px]">展期 B+</span></td>
+</tr>
+<tr>
+<td class="py-2.5 font-bold text-brand-rose">live-allin3 (废置)</td>
+<td class="py-2.5 font-sans text-brand-muted">复合拔河震荡突破 (已强制锁屏)</td>
+<td class="py-2.5 text-brand-muted">48 笔</td>
+<td class="py-2.5 text-brand-rose font-bold">-0.15 R</td>
+<td class="py-2.5 text-brand-rose">无容错 (极高风险)</td>
+<td class="py-2.5 text-right"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-brand-rose font-bold text-[10px]">锁定禁训</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- RIGHT 5 COLS: LEDGER MIRROR & PHYSICAL RED-LINE LOCKS -->
+<div class="lg:col-span-5 space-y-6">
+<!-- SECTION: LEDGER MIRROR -->
+<div class="glass-card-interactive rounded-2xl p-5 border-white/90" id="ledger-kpis">
+<div class="flex items-center justify-between pb-3 border-b border-brand-ink/5 mb-4">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-md bg-brand-blue/15 text-brand-blue flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">auto_stories</span>
+</div>
+<h2 class="font-bold text-[15px] text-brand-ink">账本镜子与数据归因 (Ledger KPIs)</h2>
+</div>
+<span class="text-xs font-mono text-brand-muted">248 笔样本</span>
+</div>
+<!-- 4 Core Metric Tiles -->
+<div class="grid grid-cols-2 gap-3 mb-4">
+<div class="p-3 rounded-xl bg-white/70 border border-white">
+<div class="text-[11px] text-brand-muted">综合执行胜率</div>
+<div class="text-xl font-bold font-mono text-brand-ink mt-0.5">44.8%</div>
+<div class="text-[10px] text-brand-emerald font-semibold mt-0.5">高盈亏比防御型</div>
+</div>
+<div class="p-3 rounded-xl bg-white/70 border border-white">
+<div class="text-[11px] text-brand-muted">平均盈亏比 (兑现)</div>
+<div class="text-xl font-bold font-mono text-brand-emerald mt-0.5">2.45 <span class="text-xs">R</span></div>
+<div class="text-[10px] text-brand-muted mt-0.5">1.8R 首选止盈分批打底</div>
+</div>
+<div class="p-3 rounded-xl bg-white/70 border border-white">
+<div class="text-[11px] text-brand-muted">持仓时长 &gt; 1h 胜率</div>
+<div class="text-xl font-bold font-mono text-brand-emerald mt-0.5">62.4%</div>
+<div class="text-[10px] text-brand-emerald font-semibold mt-0.5">+1.84 R /笔 (黄金波段)</div>
+</div>
+<div class="p-3 rounded-xl bg-white/70 border border-white">
+<div class="text-[11px] text-brand-muted">碎单时长 ≤ 15m 胜率</div>
+<div class="text-xl font-bold font-mono text-brand-rose mt-0.5">31.2%</div>
+<div class="text-[10px] text-brand-rose font-semibold mt-0.5">-0.35 R /笔 (手续费重灾)</div>
+</div>
+</div>
+<!-- Behavior Mirror Box -->
+<div class="p-3.5 rounded-xl bg-white/80 border border-white space-y-2 text-xs">
+<div class="font-bold text-brand-ink flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-brand-emerald">check_circle</span>
+<span>系统真正稳健赚钱的动作：</span>
+</div>
+<p class="text-[11px] text-brand-muted pl-5 leading-normal">
+                顺大周期主趋势，4H在EMA60上方只等15m回踩右侧念头；若等待K线收盘确认，坚决不给未成型的假突破让位；触及1.6R时必平50%并锁定保本位。
+              </p>
+<div class="font-bold text-brand-rose flex items-center gap-1.5 pt-1">
+<span class="material-symbols-outlined text-[16px] text-brand-rose">cancel</span>
+<span>无数次吞噬本金的毒瘤死穴：</span>
+</div>
+<p class="text-[11px] text-brand-muted pl-5 leading-normal">
+                连亏后加倍反扑（亏后30m重开）；把市场当赌场频繁交易（&gt;3笔/天）；手动下移硬止损位（心存侥幸）。
+              </p>
+</div>
+</div>
+<!-- SECTION: 4 PHYSICAL RED-LINE LOCKS -->
+<div class="glass-card-interactive rounded-2xl p-5 border-white/90" id="red-line-locks">
+<div class="flex items-center justify-between pb-3 border-b border-brand-ink/5 mb-4">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-md bg-brand-rose/15 text-brand-rose flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</div>
+<h2 class="font-bold text-[15px] text-brand-ink">四条物理死锁与硬风控 (Physical Red-Lines)</h2>
+</div>
+<span class="text-xs font-mono text-brand-rose font-bold">0 TOLERANCE</span>
+</div>
+<div class="space-y-2.5">
+<!-- Lock 01 -->
+<div class="p-3 rounded-xl bg-white/70 border border-rose-200/80 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-brand-rose text-[18px] mt-0.5 shrink-0">timer</span>
+<div>
+<div class="text-xs font-bold text-brand-ink">1. 大单亏损后冷却锁</div>
+<div class="text-[11px] text-brand-muted mt-0.5">单笔亏损达顶格1R，交易客户端强行进入 60 分钟锁屏，物理拔掉键盘，禁止即刻找单报复。</div>
+</div>
+</div>
+<!-- Lock 02 -->
+<div class="p-3 rounded-xl bg-white/70 border border-rose-200/80 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-brand-rose text-[18px] mt-0.5 shrink-0">block</span>
+<div>
+<div class="text-xs font-bold text-brand-ink">2. 日内开单数死频 (上限3笔)</div>
+<div class="text-[11px] text-brand-muted mt-0.5">每日实盘上限3笔，达成后无论胜亏关闭 API 登录，防止心态膨胀过度磨损。</div>
+</div>
+</div>
+<!-- Lock 03 -->
+<div class="p-3 rounded-xl bg-white/70 border border-rose-200/80 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-brand-rose text-[18px] mt-0.5 shrink-0">flight_takeoff</span>
+<div>
+<div class="text-xs font-bold text-brand-ink">3. 严禁小周期飞刀抄底</div>
+<div class="text-[11px] text-brand-muted mt-0.5">大级别(1H/4H)未形成假刺探收回前，严禁在 1m/5m 杂波中左侧盲摸反弹。历史胜率仅24%。</div>
+</div>
+</div>
+<!-- Lock 04 -->
+<div class="p-3 rounded-xl bg-white/70 border border-rose-200/80 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-brand-rose text-[18px] mt-0.5 shrink-0">security</span>
+<div>
+<div class="text-xs font-bold text-brand-ink">4. 绝念硬止损死锁</div>
+<div class="text-[11px] text-brand-muted mt-0.5">挂单对价必须同时预埋Stop-Market硬损单，绝不在行情不利时手动下移止损。</div>
+</div>
+</div>
+</div>
+<!-- Bottom Mindset Mantra -->
+<div class="mt-4 p-3.5 rounded-xl bg-brand-ink text-white shadow-md">
+<div class="text-[10px] font-mono text-brand-subtle tracking-wider uppercase">CORE MANTRA · 心智准则</div>
+<div class="text-xs font-bold mt-1 text-white leading-snug">
+                “从以赚钱为目标，彻底转向以做正确的事为目标。”
+              </div>
+<div class="text-[10px] text-white/70 mt-1">
+                单笔亏损只要严格执行了系统依据，便是100分的合格操作；违背纪律侥幸盈利亦是毒药。
+              </div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- ================= FOOTER ================= -->
+<footer class="w-full mt-10 backdrop-blur-md bg-white/50 border-t border-white/80 py-5 text-xs text-brand-muted">
+<div class="w-full max-w-[1560px] mx-auto px-4 md:px-7 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono">
+<div>
+<span>Spike Journal · 交易决策系统总图与模型工坊</span>
+<span class="mx-2 text-brand-subtle">|</span>
+<span>Vertical Architecture v5.3</span>
+</div>
+<div class="flex items-center gap-4 text-brand-muted">
+<a class="hover:text-brand-ink transition-colors" href="#">纪律准则</a>
+<a class="hover:text-brand-ink transition-colors" href="#">归档手记</a>
+<a class="hover:text-brand-ink transition-colors" href="#">盲测回放模式</a>
+<a class="hover:text-brand-ink transition-colors" href="#">免责声明</a>
+</div>
+</div>
+</footer>
+<!-- ================= INTERACTIVE SCRIPT (Sidebar Toggle & Tree Orientation) ================= -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const sidebar = document.getElementById('app-sidebar');
+      const toggleBtn = document.getElementById('sidebar-toggle-btn');
+      const closeBtn = document.getElementById('sidebar-close-btn');
+      const toggleText = document.getElementById('sidebar-toggle-text');
+
+      let isSidebarOpen = true;
+
+      function updateSidebarState(open) {
+        isSidebarOpen = open;
+        if (open) {
+          sidebar.classList.remove('w-0', 'p-0', 'border-none', 'overflow-hidden');
+          sidebar.classList.add('w-72');
+          sidebar.style.display = 'flex';
+          if (toggleText) toggleText.textContent = '☰ 收起侧栏';
+        } else {
+          sidebar.classList.remove('w-72');
+          sidebar.classList.add('w-0', 'border-none', 'overflow-hidden');
+          sidebar.style.display = 'none';
+          if (toggleText) toggleText.textContent = '☰ 展开侧栏';
+        }
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          updateSidebarState(!isSidebarOpen);
+        });
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          updateSidebarState(false);
+        });
+      }
+
+      // Orientation button states
+      const btnVert = document.getElementById('btn-orient-vert');
+      const btnHoriz = document.getElementById('btn-orient-horiz');
+
+      if (btnVert && btnHoriz) {
+        btnVert.addEventListener('click', () => {
+          btnVert.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white shadow-sm text-xs font-bold text-brand-blue transition-all";
+          btnHoriz.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-brand-muted hover:text-brand-ink transition-colors";
+        });
+
+        btnHoriz.addEventListener('click', () => {
+          btnHoriz.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white shadow-sm text-xs font-bold text-brand-blue transition-all";
+          btnVert.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-brand-muted hover:text-brand-ink transition-colors";
+        });
+      }
+    });
+  </script>
+</body></html>

@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 import gzip
+from http.cookiejar import DefaultCookiePolicy
 import json
 import math
 import os
@@ -25,12 +26,12 @@ import tempfile
 import threading
 import time
 from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
-import urllib.error
 import urllib.parse
-import urllib.request
 
 import numpy as np
 import pandas as pd
+import requests
+from requests.adapters import HTTPAdapter
 from yoyo.monitor.breadth_ema20_funding import funding_at
 from yoyo.monitor.breadth_ema20_cache import ensure_closed_window
 
@@ -67,6 +68,26 @@ OHLC = ("open", "high", "low", "close")
 OCTOBER_TOUCHES = ROOT / "experiments/active/exp-monday-limit-live-october-20261101-v1/events.csv.gz"
 FUNDING_TIME_TOLERANCE_MS = 60_000
 _HTTP_SEMAPHORE = threading.BoundedSemaphore(MAX_WORKERS)
+_HTTP_SESSION_LOCK = threading.Lock()
+_HTTP_SESSION: requests.Session | None = None
+
+
+def _http_session() -> requests.Session:
+    """Thread-safe pooled HTTP session with gzip and no cookie contention."""
+    global _HTTP_SESSION
+    with _HTTP_SESSION_LOCK:
+        if _HTTP_SESSION is None:
+            session = requests.Session()
+            session.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
+            adapter = HTTPAdapter(pool_connections=MAX_WORKERS, pool_maxsize=MAX_WORKERS)
+            session.mount("https://", adapter)
+            session.mount("http://", adapter)
+            session.headers.update({
+                "User-Agent": "fable-trading-breadth-ema20/1.0",
+                "Accept": "application/json",
+            })
+            _HTTP_SESSION = session
+        return _HTTP_SESSION
 
 
 def _now_ms() -> int:
@@ -83,23 +104,21 @@ def _utc_ms(value: Any) -> int:
 
 
 def _get_json(url: str, *, timeout: float = REQUEST_TIMEOUT_S) -> Any:
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "fable-trading-breadth-ema20/1.0", "Accept": "application/json"},
-    )
+    session = _http_session()
     last_error: Exception | None = None
     for attempt in range(MAX_RETRIES):
         try:
             with _HTTP_SEMAPHORE:
-                with urllib.request.urlopen(request, timeout=timeout) as response:
-                    return json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            body = exc.read().decode("utf-8", errors="replace")[:300]
-            last_error = RuntimeError(f"Binance HTTP {exc.code}: {body or exc.reason}")
-            if exc.code not in (418, 429, 500, 502, 503, 504) or attempt == MAX_RETRIES - 1:
-                break
-            time.sleep(0.4 * (attempt + 1))
-        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+                response = session.get(url, timeout=timeout)
+            if response.status_code >= 400:
+                body = response.text[:300]
+                last_error = RuntimeError(f"Binance HTTP {response.status_code}: {body or response.reason}")
+                if response.status_code not in (418, 429, 500, 502, 503, 504) or attempt == MAX_RETRIES - 1:
+                    break
+                time.sleep(0.4 * (attempt + 1))
+                continue
+            return response.json()
+        except (requests.RequestException, ValueError) as exc:
             last_error = exc
             if attempt == MAX_RETRIES - 1:
                 break

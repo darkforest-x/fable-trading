@@ -257,7 +257,10 @@ def test_telegram_requires_strict_raw_score_and_compact_text(tmp_path, score, al
         assert '上沿 1.618 · 点位 116.18' in text and '北京触价' in text
         assert '5m 收盘分 0.4000' != text.splitlines()[-1]
         assert all(label not in text for label in ['-USDT-SWAP', '纽约时间', '本周首次', '最新价'])
-        assert calls[0]['reply_markup']['inline_keyboard'][0][0]['url'].endswith('OKX%3ABTCUSDT.P&interval=15')
+        chart, tradingview = calls[0]['reply_markup']['inline_keyboard'][0]
+        assert chart['url'].startswith('https://spikeok.com/#signals?')
+        assert 'source=week&event_id=2026-10-19%7CBTC-USDT-SWAP%7Cupper' in chart['url']
+        assert tradingview['url'].endswith('OKX%3ABTCUSDT.P&interval=15')
 
 
 @pytest.mark.parametrize('status', ['feature_error', 'excluded', 'identity_mismatch'])
@@ -378,3 +381,16 @@ def test_service_passes_score_reader_to_telegram_worker(tmp_path, monkeypatch):
     service._send()
     assert len(calls) == len(lookups) == 1
     assert service.snapshot()['telegram']['min_score_exclusive'] == .4
+
+
+def test_fib_book_has_pending_tracks_enabled_generation_and_touch_wakes_senders(tmp_path):
+    service, levels = ready_service(tmp_path)
+    assert not service.book.has_pending('telegram')
+    assert not service.book.has_pending('bark')
+    service.book.set_enabled(True, NOW - MINUTE)
+    service._notify_wake.clear()
+    service._touch(levels, SYMBOL, 'upper', 120, NOW, NOW, 'live')
+    assert service._notify_wake.is_set()
+    assert service.book.has_pending('telegram')
+    service.book.set_enabled(False, NOW + 1)
+    assert not service.book.has_pending('telegram')

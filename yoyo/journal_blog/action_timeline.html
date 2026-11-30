@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>正确行动手册 · Spike Journal</title>
+  <meta name="description" content="把做正确的事情拆成七个小目标，每次用一个实际选择练习。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4' y='4' width='8' height='8' rx='3' fill='%230071e3'/%3E%3C/svg%3E">
+  <script>try { document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('spike-theme') || 'light'; } catch {}</script>
+  <style><!--STYLE--></style>
+</head>
+<body>
+  <a class="skip" href="#guide">直接看正确行动</a>
+  <div class="atmosphere" aria-hidden="true"></div>
+  <header class="masthead"><div class="wrap mast-row">
+    <a class="back-link" href="/"><span class="back-chevron" aria-hidden="true"></span>返回手记</a>
+    <a class="brand" href="/" lang="en"><i aria-hidden="true"></i>Spike Journal</a>
+    <div class="mast-end">
+      <a class="mast-link" href="/models/">模型与内观</a>
+      <button id="theme" aria-label="深色外观" aria-pressed="false" type="button" hidden><span aria-hidden="true"></span></button>
+    </div>
+  </div></header>
+  <main class="wrap guide" id="guide">
+    <div class="book-side">
+      <header class="intro glass">
+        <div class="cover-art" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1>我的目标不应该是赚钱，<span>而是应该做正确的事</span></h1>
+      </header>
+      <aside class="index glass"><nav aria-label="按交易阶段查找">
+        <p class="index-label">七个阶段的小目标</p>
+        <ol id="stage-nav"><!--INDEX--></ol>
+      </nav></aside>
+      <nav class="quick-practice" aria-label="按练习内容跳转">
+        <a href="#case-choose-flat-day">主动空仓</a><a href="#case-avoid-catching-bottom">等转强</a><a href="#case-pause-after-stop-streak">连亏复查</a><a href="#case-protect-liquidation-buffer">防强平</a>
+      </nav>
+    </div>
+    <div class="timeline"><!--CHAPTERS--></div>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="/" lang="en">Spike Journal</a><a href="#guide">回到目录 ↑</a></footer>
+  <dialog id="practice-sheet" aria-labelledby="practice-title">
+    <div class="sheet-content">
+      <div class="sheet-bar"><p id="sheet-label">记一次练习</p><button id="sheet-close" type="button" aria-label="关闭">×</button></div>
+      <h2 id="practice-title"></h2>
+      <div id="sheet-compose">
+        <p class="sheet-question">这一次，我做到了吗？</p>
+        <div class="result-buttons">
+          <button type="button" data-outcome="met"><span aria-hidden="true">✓</span>做到了</button>
+          <button type="button" data-outcome="miss"><span aria-hidden="true">↗</span>有偏离</button>
+          <button type="button" data-outcome="unclear"><span aria-hidden="true">···</span>暂不判断</button>
+        </div>
+        <div class="sheet-extras"><button type="button" data-outcome="absent">这次没遇到</button><button type="button" id="add-note" aria-expanded="false" aria-controls="draft-note">补一句想法</button></div>
+        <label class="sheet-note" id="draft-note" hidden>当时我是怎么做的？<textarea id="practice-note" maxlength="400" rows="2"></textarea></label>
+      </div>
+      <div id="sheet-history" hidden></div>
+      <p id="sheet-status" role="status"></p>
+      <footer class="sheet-footer"><span id="sheet-hint">点选即保存 · 仅存此浏览器</span><button type="button" id="sheet-switch" hidden>练习记录</button></footer>
+    </div>
+  </dialog>
+  <script><!--SCRIPT--></script>
+</body>
+</html>

@@ -80,6 +80,32 @@ class PaperFixture(unittest.TestCase):
 
 
 class PaperTests(PaperFixture):
+    def test_event_processing_requires_exact_identity_and_keeps_each_account_decision(self):
+        engine = self.engine(-1., enable_spike=True)
+        symbol = "ABC-USDT-SWAP"
+        engine.handle_touch(self.levels, symbol, "lower", 93.8, self.touch+500, self.touch)
+        touch = dict(week=self.levels["week"], symbol=symbol, side="lower",
+                     observed_ms=self.touch+500, candle_ms=self.touch)
+        with engine.db() as db:
+            db.execute("UPDATE positions SET taken=0,notional=0,note='no_slot' WHERE track=5")
+            db.execute("DELETE FROM positions WHERE track=?", (SPIKE_TRACK,))
+            db.execute("UPDATE signals SET score_basis=NULL")
+            db.execute("INSERT INTO live_scores(signal_id,status,score) SELECT id,'scored',0.12 FROM signals")
+        result = engine.event_processing(touch)
+        self.assertEqual((result["status"], result["score_basis"], result["pre_touch_score"]),
+                         ("recorded", "pre_touch", 0.12))
+        accounts = {row["track"]: row for row in result["accounts"]}
+        self.assertEqual(accounts["60"]["status"], "funded")
+        self.assertEqual((accounts["5"]["status"], accounts["5"]["note"]), ("shadow", "no_slot"))
+        self.assertEqual(accounts["spike"]["status"], "no_record")
+        position_id = accounts["60"]["position_id"]
+        self.assertEqual(engine.saved_position("60", position_id)["symbol"], symbol)
+        self.assertIsNone(engine.saved_position("5", position_id))
+        mismatch = engine.event_processing(dict(touch, observed_ms=self.touch+501))
+        self.assertEqual(mismatch["status"], "identity_mismatch")
+        self.assertIsNone(mismatch["score"])
+        self.assertTrue(all(row["position_id"] is None for row in mismatch["accounts"]))
+
     def test_reclaim_then_target(self):
         e = self.engine(-1.)
         e.handle_touch(self.levels, "ABC-USDT-SWAP", "lower", 93.8, self.touch+500, self.touch)

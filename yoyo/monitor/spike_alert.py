@@ -46,7 +46,7 @@ import threading
 import time
 from zoneinfo import ZoneInfo
 
-from fastapi import HTTPException, Request
+from fastapi import HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 import requests
 
@@ -71,6 +71,11 @@ def alert_text(alert):
     names = "、".join(s.split("-")[0] for s in alert["symbols"])
     return (f"全市场插针报警\n5 分钟内 {alert['n']} 个币同时触及{SIDE_TEXT[alert['side']]}\n"
             f"时间 {at}（北京时间）\n{names}\n只通知，不动仓位；模拟盘照常按规则处理")
+
+
+def alert_url(alert_id):
+    """Same-origin web ledger destination included in real alert notifications."""
+    return f"https://spikeok.com/#signals?pane=reclaim&tab=events&source=alarm&ledger=1&alert_id={int(alert_id)}"
 
 
 class SpikeAlert:
@@ -238,11 +243,26 @@ class SpikeAlert:
                 pass
 
     def deliver(self, alert):
+        from .alert_rules import is_rule_allowed, record_alert_trigger
+        allowed, _ = is_rule_allowed(self.runtime, "market_spike_25", event_ms=alert.get("last_ms"))
+        if not allowed and not alert.get("test"):
+            status = {
+                "telegram": "skipped" if self.telegram_creds else "no_channel",
+                "bark": "skipped" if self.bark_key else "no_channel",
+            }
+            with self.db() as db:
+                for ch, st in status.items():
+                    db.execute(f"UPDATE alerts SET {ch}=? WHERE id=?", (st, alert["id"]))
+            return status
         text, status, errors = alert_text(alert), {}, []
+        url = alert_url(alert["id"]) if alert.get("id") is not None and not alert.get("test") else None
         if self.telegram_creds:
             try:
+                payload = {"chat_id": self.telegram_creds[1], "text": text, "disable_web_page_preview": True}
+                if url:
+                    payload["reply_markup"] = {"inline_keyboard": [[{"text": "查看本次报警", "url": url}]]}
                 r = self.sender("https://api.telegram.org/bot"+self.telegram_creds[0]+"/sendMessage",
-                                json={"chat_id": self.telegram_creds[1], "text": text, "disable_web_page_preview": True},
+                                json=payload,
                                 timeout=(6, 15), allow_redirects=False)
                 ok = r.status_code == 200 and isinstance(r.json(), dict) and r.json().get("ok") is True
                 status["telegram"] = "sent" if ok else ("unknown" if r.status_code >= 500 else "failed")
@@ -251,8 +271,12 @@ class SpikeAlert:
         if self.bark_key:
             lines = text.split("\n")
             try:
-                r = self.sender("https://api.day.app/push", json={"title": lines[0], "body": "\n".join(lines[1:]),
-                                "group": "spike-alert", "device_key": self.bark_key}, timeout=(6, 15), allow_redirects=False)
+                payload = {"title": lines[0], "body": "\n".join(lines[1:]),
+                           "level": "critical", "volume": 10, "sound": "healthnotification", "call": "1",
+                           "isArchive": "1", "device_key": self.bark_key}
+                if url:
+                    payload["url"] = url
+                r = self.sender("https://api.day.app/push", json=payload, timeout=(6, 15), allow_redirects=False)
                 ok = r.status_code == 200 and isinstance(r.json(), dict) and r.json().get("code") == 200
                 status["bark"] = "sent" if ok else ("unknown" if r.status_code >= 500 else "failed")
             except Exception as err:
@@ -262,6 +286,21 @@ class SpikeAlert:
                 db.execute(f"UPDATE alerts SET {ch}=? WHERE id=?", (st, alert["id"]))
             if errors:
                 db.execute("UPDATE alerts SET error=? WHERE id=?", ("; ".join(errors), alert["id"]))
+        if not alert.get("test") and any(v == "sent" for v in status.values()):
+            first_sym = (alert.get("symbols") or ["BTC-USDT-SWAP"])[0]
+            side_txt = "上轨插针共振" if alert.get("side") == "upper" else "下轨插针共振"
+            record_alert_trigger(
+                self.runtime,
+                dedup_key=f"spike:{alert.get('id')}",
+                category="spike",
+                rule_id="market_spike_25",
+                rule_title="全市场 1.618 插针共振",
+                symbol=first_sym,
+                timeframe="5m",
+                direction="short" if alert.get("side") == "upper" else "long",
+                summary=f"{side_txt} · {int(alert.get('n', 0))} 个币同步触及",
+                event_ms=int(alert.get("last_ms") or self.clock()),
+            )
         return status
 
     def _members(self, row, now):
@@ -291,10 +330,124 @@ class SpikeAlert:
         members.update(dict.fromkeys(trigger))
         return list(members), now >= end + SETTLE_MS
 
-    def snapshot(self, limit=50):
+    def _touch_ro(self):
+        db = None
+        try:
+            db = sqlite3.connect(f"{self.touch_book.resolve().as_uri()}?mode=ro", uri=True, timeout=2)
+            db.execute("SELECT 1 FROM touches LIMIT 1").fetchone()
+        except sqlite3.Error:
+            if db is not None:
+                db.close()
+            db = sqlite3.connect(str(self.touch_book), timeout=2)
+            db.execute("PRAGMA query_only = ON")
+        db.row_factory = sqlite3.Row
+        return db
+
+    def _paper_ro(self):
+        db = sqlite3.connect(f"file:{self.paper_book}?mode=ro", uri=True, timeout=2)
+        if not self.paper_book.is_symlink():
+            db.execute("PRAGMA query_only = ON")
+        db.row_factory = sqlite3.Row
+        return db
+
+    def _member_scores(self, touches):
+        """Read-only lookup of reclaim model scores from monday-reclaim-paper.sqlite3."""
+        if not touches or not self.paper_book.is_file():
+            return {}, {}
+        weeks = sorted({t["week"] for t in touches if t.get("week")})
+        candle_times = [t["candle_ms"] for t in touches if t.get("candle_ms") is not None]
+        lo = min(candle_times) if candle_times else None
+        hi = max(candle_times) if candle_times else None
+        by_week, by_candle = {}, {}
+        try:
+            db = self._paper_ro()
+            try:
+                clauses, params = [], []
+                if weeks:
+                    marks = ",".join("?" for _ in weeks)
+                    clauses.append(f"week IN ({marks})")
+                    params.extend(weeks)
+                if lo is not None and hi is not None:
+                    clauses.append("(candle_ms>=? AND candle_ms<=?)")
+                    params.extend((lo, hi))
+                if not clauses:
+                    return {}, {}
+                sql = (
+                    "SELECT week,symbol,side,candle_ms,score,score_basis FROM signals "
+                    f"WHERE ({' OR '.join(clauses)}) AND score IS NOT NULL"
+                )
+                rows = db.execute(sql, params).fetchall()
+            finally:
+                db.close()
+        except sqlite3.Error:
+            return {}, {}
+        for r in rows:
+            score = r["score"]
+            if score is None or r["side"] not in (1, -1):
+                continue
+            side_name = "lower" if r["side"] == 1 else "upper"
+            info = (float(score), r["score_basis"] or "pre_touch")
+            by_week[(r["week"], r["symbol"], side_name)] = info
+            by_candle[(r["symbol"], side_name, r["candle_ms"])] = info
+        return by_week, by_candle
+
+    def _member_details(self, rows):
+        """Read-only batch lookup of each member's 1.618 level, touch timestamp, and optional model score."""
+        real = [r for r in rows if not r["test"] and r["symbols"]]
+        if not real or not self.touch_book.is_file():
+            return {}
+        lo = min(r["first_ms"] for r in real)
+        hi = max(r["last_ms"] + self.cooldown_ms for r in real)
+        try:
+            db = self._touch_ro()
+            try:
+                touches = db.execute(
+                    "SELECT week,symbol,side,level,price,observed_ms,candle_ms FROM touches "
+                    "WHERE source='live' AND candle_ms>=? AND candle_ms<? ORDER BY candle_ms,observed_ms",
+                    (lo, hi),
+                ).fetchall()
+            finally:
+                db.close()
+        except sqlite3.Error:
+            return {}
+        touch_dicts = [dict(t) for t in touches if t["side"] in ("lower", "upper")]
+        by_week, by_candle = self._member_scores(touch_dicts)
+        by_side = {"lower": [], "upper": []}
+        for t in touch_dicts:
+            by_side[t["side"]].append(t)
+        out = {}
+        for r in real:
+            end = r["last_ms"] + self.cooldown_ms
+            wanted = set(r["symbols"])
+            found = {}
+            for t in by_side.get(r["side"], ()):
+                sym = t["symbol"]
+                if sym in wanted and sym not in found and r["first_ms"] <= t["candle_ms"] < end:
+                    entry = dict(level=t["level"], price=t["price"],
+                                 observed_ms=t["observed_ms"], candle_ms=t["candle_ms"])
+                    scored = by_week.get((t.get("week"), sym, r["side"])) or by_candle.get((sym, r["side"], t["candle_ms"]))
+                    if scored is not None:
+                        entry["score"], entry["score_basis"] = scored
+                    found[sym] = entry
+            if found:
+                out[r["id"]] = found
+        return out
+
+    def snapshot(self, limit=50, alert_id=None):
         now = self.clock()
         with self.db() as db:
-            rows = [dict(r, symbols=json.loads(r["symbols"]), text=None) for r in db.execute("SELECT * FROM alerts ORDER BY id DESC LIMIT ?", (limit,))]
+            latest_raw = [dict(r) for r in db.execute("SELECT * FROM alerts ORDER BY id DESC LIMIT ?", (limit,))]
+            selected_raw = None
+            if alert_id is not None:
+                found = db.execute("SELECT * FROM alerts WHERE id=?", (alert_id,)).fetchone()
+                selected_raw = dict(found) if found is not None else None
+
+            # Prepare the optional historical row through the same member/follow-up path as the latest snapshot.
+            # Keep it out of `alerts` unless it is already one of the latest rows.
+            raw_by_id = {r["id"]: r for r in latest_raw}
+            if selected_raw is not None:
+                raw_by_id[selected_raw["id"]] = selected_raw
+            rows = [dict(r, symbols=json.loads(r["symbols"]), text=None) for r in raw_by_id.values()]
             for r in rows:
                 members, final = self._members(r, now)
                 if final and not r["test"] and not r["all_symbols"]:
@@ -304,15 +457,24 @@ class SpikeAlert:
                 r["n"], r["symbols"] = len(members), members
                 r["follow_end_ms"], r["complete"] = r["last_ms"] + self.cooldown_ms, final
                 r.pop("all_symbols", None)
+        details = self._member_details(rows)
         for r in rows:
+            if r["id"] in details:
+                r["member_details"] = details[r["id"]]
             r["active"] = r["ack_ms"] is None and now-r["created_ms"] <= ACTIVE_MS
             if r["active"]:
                 r["live"] = self._live(r, now)
             r.pop("ref_prices", None)
-        return dict(now_ms=now, threshold=self.threshold, window_minutes=self.window_ms//MINUTE, cooldown_minutes=self.cooldown_ms//MINUTE,
-                    active_hours=ACTIVE_MS//(60*MINUTE), channels=dict(telegram=bool(self.telegram_creds), bark=bool(self.bark_key)),
-                    notify_only=True, worker_alive=bool(self.thread and self.thread.is_alive()),
-                    active=[r for r in rows if r["active"]], alerts=rows)
+        latest_ids = {r["id"] for r in latest_raw}
+        result = dict(now_ms=now, threshold=self.threshold, window_minutes=self.window_ms//MINUTE, cooldown_minutes=self.cooldown_ms//MINUTE,
+                      active_hours=ACTIVE_MS//(60*MINUTE), channels=dict(telegram=bool(self.telegram_creds), bark=bool(self.bark_key)),
+                      notify_only=True, worker_alive=bool(self.thread and self.thread.is_alive()),
+                      active=[r for r in rows if r["id"] in latest_ids and r["active"]],
+                      alerts=[r for r in rows if r["id"] in latest_ids])
+        if alert_id is not None:
+            selected = next((r for r in rows if r["id"] == alert_id), None)
+            result["selected"] = selected if selected is not None and not selected["test"] else None
+        return result
 
     def acknowledge(self, alert_id):
         with self.db() as db:
@@ -387,8 +549,8 @@ def install(app, engine):
             raise HTTPException(403, "请从监控页面操作")
 
     @app.get("/api/spike-alerts")
-    def snapshot():
-        return engine.snapshot()
+    def snapshot(alert_id: int | None = Query(default=None, gt=0, le=2**63-1)):
+        return engine.snapshot(alert_id=alert_id)
 
     @app.get("/api/spike-alerts/stream")
     async def stream(request: Request):

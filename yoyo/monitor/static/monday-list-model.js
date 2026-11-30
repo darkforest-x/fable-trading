@@ -3,10 +3,18 @@
   'use strict';
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const finite=v=>typeof v==='number'&&Number.isFinite(v);
-  function inspectionURL(symbol,period){
+  function inspectionURL(symbol,period,eventContext={}){
     if(!/^[A-Z0-9]{1,32}-USDT-SWAP$/.test(symbol||''))return '#yolo-detect?tab=results';
     const timeframe=period==='1D'?'1Dutc':['5m','15m','30m','1H','4H','1Dutc'].includes(period)?period:'5m';
-    return '#yolo-detect?'+new URLSearchParams({tab:'results',symbol,timeframe});
+    const params=new URLSearchParams({tab:'results',symbol,timeframe});
+    const source=eventContext?.source,eventId=eventContext?.event_id,at=Number(eventContext?.candle_ms??eventContext?.observed_ms);
+    const parts=typeof eventId==='string'?eventId.split('|'):[];
+    if(['week','month'].includes(source)&&parts.length===3&&parts[1]===symbol&&['upper','lower'].includes(parts[2])&&Number.isSafeInteger(at)&&at>0){
+      params.set('touch_source',source);params.set('touch_event_id',eventId);params.set('touch_ms',String(at));
+      const returnUrl=eventContext?.return_url;
+      if(typeof returnUrl==='string'&&returnUrl.startsWith('#signals?pane=reclaim')&&returnUrl.length<=2048)params.set('touch_return',returnUrl);
+    }
+    return '#yolo-detect?'+params;
   }
   const priceFormats=new Map();
   const price=v=>{if(!finite(v))return '—';const digits=Math.min(12,Math.max(2,6-Math.floor(Math.log10(Math.abs(v)||1))));if(!priceFormats.has(digits))priceFormats.set(digits,new Intl.NumberFormat('en-US',{maximumFractionDigits:digits}));return priceFormats.get(digits).format(v);};

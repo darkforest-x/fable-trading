@@ -1,0 +1,44 @@
+/* Material and motion adapted from the Spike strategy booklet and its iPhone field-guide screen. */
+:root {
+  color-scheme: light;
+  --base: #eef3fa;
+  --ink: #101e34;
+  --soft: #344760;
+  --muted: #536781;
+  --blue: #075fb8;
+  --bright: #1686fb;
+  --line: rgb(77 110 153 / .16);
+  --sheet: rgb(255 255 255 / .51);
+  --opened: rgb(255 255 255 / .65);
+  --bar: rgb(239 246 255 / .58);
+  --well: rgb(220 235 253 / .60);
+  --thumb: rgb(255 255 255 / .76);
+  --edge: rgb(255 255 255 / .82);
+  --bottom: rgb(119 149 187 / .19);
+  --sheen: linear-gradient(132deg, rgb(255 255 255 / .43), transparent 46%, rgb(181 211 250 / .10));
+  --depth: inset 0 1px 1px rgb(255 255 255 / .44), 0 6px 20px -12px rgb(48 77 117 / .27);
+  --filter: blur(19px) saturate(158%);
+  --solid: #f6f9fe;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft Yahei", sans-serif;
+}
+:root[data-theme="dark"], :root.dark {
+  color-scheme: dark;
+  --base: #0c1422;
+  --ink: #f1f6ff;
+  --soft: #d0dbee;
+  --muted: #b1c1d9;
+  --blue: #9accff;
+  --bright: #69b3ff;
+  --line: rgb(153 183 223 / .20);
+  --sheet: rgb(25 42 65 / .58);
+  --opened: rgb(27 48 75 / .70);
+  --bar: rgb(17 33 55 / .66);
+  --well: rgb(26 65 108 / .54);
+  --thumb: rgb(60 94 137 / .74);
+  --edge: rgb(188 218 255 / .20);
+  --bottom: rgb(5 12 24 / .62);
+  --sheen: linear-gradient(133deg, rgb(196 218 255 / .09), transparent 47%, rgb(103 150 220 / .04));
+  --depth: inset 0 1px 1px rgb(196 225 255 / .09), 0 7px 21px -8px rgb(0 5 14 / .40);
+  --solid: #19283e;
+}

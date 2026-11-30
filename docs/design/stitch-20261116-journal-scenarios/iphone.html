@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>实际情境 · iPhone 玻璃小册</title>
+  <!-- Tailwind Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts Inter & Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"PingFang SC"', '"Hiragino Sans GB"', '"Noto Sans SC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            ios: {
+              blue: '#007AFF',
+              azure: '#0284c7',
+              periwinkle: '#6366f1',
+              navy: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* iOS Materials & Glass Enhancements */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Noto Sans SC", Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.65);
+    }
+    .dark .glass-bar {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 0.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 24px -2px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+    .dark .glass-surface {
+      background: rgba(26, 35, 54, 0.55);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-inset {
+      background: rgba(240, 244, 252, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 0.5px solid rgba(255, 255, 255, 0.9);
+    }
+    .dark .glass-inset {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 0.5px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-pill-active {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border: 0.5px solid rgba(255, 255, 255, 1);
+      box-shadow: 0 2px 10px rgba(0, 122, 255, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .dark .glass-pill-active {
+      background: rgba(0, 122, 255, 0.22);
+      border: 0.5px solid rgba(99, 102, 241, 0.4);
+      box-shadow: 0 2px 14px rgba(0, 122, 255, 0.25);
+    }
+
+    /* Refractive sculptural 3D glass ribbon background layers */
+    .ribbon-gradient-1 {
+      background: radial-gradient(circle at 30% 20%, rgba(147, 197, 253, 0.55) 0%, rgba(199, 210, 254, 0.35) 45%, rgba(224, 231, 255, 0) 75%);
+    }
+    .ribbon-gradient-2 {
+      background: conic-gradient(from 140deg at 70% 30%, rgba(99, 102, 241, 0.28) 0deg, rgba(14, 165, 233, 0.25) 120deg, rgba(165, 180, 252, 0.08) 220deg, rgba(99, 102, 241, 0.28) 360deg);
+    }
+    .ribbon-sculpture {
+      background: linear-gradient(135deg, rgba(255,255,255,0.75) 0%, rgba(224,242,254,0.4) 50%, rgba(199,210,254,0.2) 100%);
+      box-shadow: inset 1px 1px 2px rgba(255,255,255,0.9), inset -1px -1px 2px rgba(99,102,241,0.2);
+    }
+    .dark .ribbon-sculpture {
+      background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(14,165,233,0.15) 50%, rgba(99,102,241,0.1) 100%);
+      box-shadow: inset 1px 1px 2px rgba(255,255,255,0.2), inset -1px -1px 2px rgba(0,0,0,0.4);
+    }
+
+    /* Spring-like native accordion transitions */
+    .scenario-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
+      opacity: 0;
+    }
+    .scenario-item[data-open="true"] .scenario-content {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .scenario-chevron {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .scenario-item[data-open="true"] .scenario-chevron {
+      transform: rotate(90deg);
+    }
+
+    /* Refined iOS scrollbar hiding */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* iOS Tap Highlight Removal */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-[#f2f5f9] dark:bg-[#0b101b] text-slate-800 dark:text-slate-100 min-h-screen relative overflow-x-hidden selection:bg-blue-500/20">
+
+  <!-- Ambient Refractive 3D Glass Ribbons Layer (Behind content, full bleed) -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <!-- Top-right azure/periwinkle folded ribbon refraction -->
+    <div class="absolute -top-16 -right-20 w-[420px] md:w-[680px] h-[380px] md:h-[540px] ribbon-gradient-1 blur-3xl opacity-75 dark:opacity-40"></div>
+    <div class="absolute top-20 -right-12 w-[340px] md:w-[520px] h-[340px] md:h-[500px] ribbon-gradient-2 blur-2xl opacity-60 dark:opacity-30 mix-blend-multiply dark:mix-blend-screen"></div>
+    
+    <!-- Central soft periwinkle fold glow -->
+    <div class="absolute top-[38%] -left-28 w-[380px] md:w-[600px] h-[400px] md:h-[600px] bg-gradient-to-tr from-indigo-200/40 via-sky-200/30 to-transparent dark:from-indigo-900/20 dark:via-sky-950/20 blur-3xl opacity-70"></div>
+    
+    <!-- Lower spine glass stream -->
+    <div class="absolute bottom-10 right-0 w-[400px] h-[350px] bg-gradient-to-bl from-blue-200/30 via-slate-200/20 to-transparent dark:from-blue-900/15 dark:via-transparent blur-3xl opacity-50"></div>
+  </div>
+
+  <!-- Primary Outer Shell: Mobile App Container (390px native iOS feel on mobile, max 1150px 2-column on desktop) -->
+  <div class="relative z-10 w-full min-h-screen flex flex-col items-center">
+
+    <!-- Sticky iOS Album Glass Masthead -->
+    <header class="sticky top-0 z-50 w-full glass-bar transition-colors duration-200">
+      <div class="w-full max-w-[1150px] mx-auto px-4 md:px-8 h-12 md:h-14 flex items-center justify-between">
+        <!-- Return / Left navigation -->
+        <a href="javascript:void(0)" class="flex items-center gap-1.5 text-[15px] font-normal text-[#007AFF] hover:opacity-75 transition-opacity active:scale-[0.98]">
+          <svg class="w-4 h-4 stroke-[2.4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span class="tracking-tight">返回手记</span>
+        </a>
+
+        <!-- Center booklet identity -->
+        <div class="flex items-center gap-1.5 opacity-90">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#007AFF] shadow-[0_0_6px_#007AFF]"></span>
+          <span class="text-[14px] md:text-[15px] font-medium tracking-tight text-slate-800 dark:text-slate-200">Spike Journal</span>
+        </div>
+
+        <!-- Right actions: Light/Dark toggle + Native iOS icon -->
+        <div class="flex items-center gap-3">
+          <button id="themeToggle" class="w-7 h-7 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all" aria-label="切换明暗色彩">
+            <!-- Sun / Moon icons -->
+            <svg id="moonIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="sunIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container: Mobile 390px layout centered, expands to 1150px 2-column on desktop -->
+    <main class="w-full max-w-[1150px] mx-auto px-4 md:px-8 pt-4 pb-20 flex flex-col md:flex-row md:items-start md:gap-10">
+
+      <!-- ============================================================== -->
+      <!-- DESKTOP LEFT COLUMN / MOBILE HERO: Booklet Cover & Chapters     -->
+      <!-- ============================================================== -->
+      <section class="w-full md:w-[380px] lg:w-[410px] md:shrink-0 md:sticky md:top-20 flex flex-col">
+        
+        <!-- Premium iOS Booklet Hero Cover Card -->
+        <div class="relative w-full rounded-[26px] glass-surface p-6 md:p-7 overflow-hidden transition-all">
+          
+          <!-- Abstract Glass Folded Ribbon Graphic (Sculptural 3D CSS refraction) -->
+          <div class="absolute -right-4 -top-4 w-36 h-36 md:w-44 md:h-44 pointer-events-none opacity-85 dark:opacity-55">
+            <!-- Outer folded facet -->
+            <div class="absolute inset-0 rounded-[38%] ribbon-sculpture transform rotate-45 scale-90 backdrop-blur-md"></div>
+            <!-- Inner azure specular accent -->
+            <div class="absolute inset-3 rounded-[34%] bg-gradient-to-br from-white/90 via-[#38bdf8]/40 to-[#6366f1]/30 transform -rotate-12 backdrop-blur-xl border border-white/70 dark:border-white/20"></div>
+            <!-- Specular light glint -->
+            <div class="absolute top-6 right-8 w-12 h-6 bg-white/80 rounded-full blur-[2px] transform rotate-[32deg]"></div>
+          </div>
+
+          <!-- Title & Core Author Inviolable Sentence -->
+          <div class="relative z-10 pr-12">
+            <!-- Native iOS Chinese Large Title -->
+            <h1 class="text-[28px] md:text-[32px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+              实际情境
+            </h1>
+
+            <!-- Author's primary line in exact two lines -->
+            <div class="mt-3.5 space-y-0.5">
+              <p class="text-[17px] md:text-[18px] font-medium tracking-tight text-slate-800 dark:text-slate-100">
+                我的目标不应该是赚钱，
+              </p>
+              <p class="text-[17px] md:text-[18px] font-semibold tracking-tight text-[#007AFF] dark:text-[#38bdf8]">
+                而是应该做正确的事。
+              </p>
+            </div>
+          </div>
+
+          <!-- Subtle booklet footnote -->
+          <div class="relative z-10 mt-6 pt-4 border-t border-slate-900/5 dark:border-white/10 flex items-center justify-between text-[12px] text-slate-500 dark:text-slate-400 font-medium">
+            <span>现场心智真实切片</span>
+            <span class="text-[#007AFF] dark:text-sky-400">7 个核心阶段</span>
+          </div>
+        </div>
+
+        <!-- Floating Frosted Glass Chapter Selector (Horizontally scrollable on mobile, structured list on desktop) -->
+        <div class="mt-4 md:mt-6 w-full">
+          <!-- Mobile Horizontal Carousel / Desktop Vertical Stage Navigator -->
+          <div class="md:hidden w-full overflow-x-auto no-scrollbar py-1 -mx-4 px-4 flex items-center gap-2" id="mobileChapterBar">
+            <!-- Stage pills -->
+            <button class="stage-pill active shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 glass-pill-active text-[#007AFF] dark:text-white" data-stage="0">
+              01 盘前准备
+            </button>
+            <button class="stage-pill shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/10" data-stage="1">
+              02 观察市场
+            </button>
+            <button class="stage-pill shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/10" data-stage="2">
+              03 等待与错过
+            </button>
+            <button class="stage-pill shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/10" data-stage="3">
+              04 决定进场
+            </button>
+            <button class="stage-pill shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/10" data-stage="4">
+              05 持仓管理
+            </button>
+            <button class="stage-pill shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/10" data-stage="5">
+              06 退出与重开
+            </button>
+            <button class="stage-pill shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/10" data-stage="6">
+              07 收盘复盘
+            </button>
+          </div>
+
+          <!-- Desktop Stage Navigator (Curated left rail) -->
+          <div class="hidden md:flex flex-col gap-1.5 w-full rounded-2xl glass-surface p-3">
+            <div class="px-3 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              阶段导航
+            </div>
+            <button class="desktop-stage-btn active flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium transition-all glass-pill-active text-[#007AFF] dark:text-white" data-stage="0">
+              <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#007AFF]"></span>
+                01 盘前准备
+              </span>
+              <span class="text-[12px] opacity-70">3 条心智</span>
+            </button>
+            <button class="desktop-stage-btn flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-white/5" data-stage="1">
+              <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+                02 观察市场
+              </span>
+              <span class="text-[12px] opacity-40">2 条心智</span>
+            </button>
+            <button class="desktop-stage-btn flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-white/5" data-stage="2">
+              <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+                03 等待与错过
+              </span>
+              <span class="text-[12px] opacity-40">3 条心智</span>
+            </button>
+            <button class="desktop-stage-btn flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-white/5" data-stage="3">
+              <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+                04 决定进场
+              </span>
+              <span class="text-[12px] opacity-40">4 条心智</span>
+            </button>
+            <button class="desktop-stage-btn flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-white/5" data-stage="4">
+              <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+                05 持仓管理
+              </span>
+              <span class="text-[12px] opacity-40">3 条心智</span>
+            </button>
+            <button class="desktop-stage-btn flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-white/5" data-stage="5">
+              <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+                06 退出与重开
+              </span>
+              <span class="text-[12px] opacity-40">2 条心智</span>
+            </button>
+            <button class="desktop-stage-btn flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-white/5" data-stage="6">
+              <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+                07 收盘复盘
+              </span>
+              <span class="text-[12px] opacity-40">2 条心智</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- RIGHT COLUMN / VERTICAL READER: Timeline Spine & Thought Cards -->
+      <!-- ============================================================== -->
+      <section class="w-full flex-1 mt-6 md:mt-0 flex flex-col">
+        
+        <!-- Timeline Spine & Content Group -->
+        <div class="relative pl-6 md:pl-8">
+          
+          <!-- Thin vertical blue-grey timeline spine -->
+          <div class="absolute left-2 md:left-3 top-3 bottom-4 w-[1.5px] bg-gradient-to-b from-[#007AFF] via-slate-300/80 to-slate-200/40 dark:from-[#007AFF] dark:via-slate-700/60 dark:to-slate-800/20"></div>
+
+          <!-- Section Heading: Stage 01 -->
+          <div class="relative flex items-center gap-3 mb-4">
+            <!-- Timeline node point -->
+            <div class="absolute -left-[23px] md:-left-[27px] w-3 h-3 rounded-full bg-white dark:bg-slate-900 border-[2.5px] border-[#007AFF] shadow-[0_0_8px_rgba(0,122,255,0.4)]"></div>
+            <div>
+              <span class="text-[12px] font-semibold tracking-wider text-[#007AFF] uppercase">阶段 01</span>
+              <h2 class="text-[20px] md:text-[22px] font-bold text-slate-900 dark:text-white tracking-tight">
+                盘前准备
+              </h2>
+            </div>
+          </div>
+
+          <!-- Grouped Translucent Material List of First-Person Actual Thoughts -->
+          <div class="space-y-3.5">
+
+            <!-- Card 1: ACTIVE EXPANDED ITEM AT TOP -->
+            <div class="scenario-item rounded-[22px] glass-surface overflow-hidden transition-all duration-300" data-open="true">
+              <!-- Item Header / Tap trigger -->
+              <button class="scenario-trigger w-full p-4 md:p-5 flex items-start justify-between gap-3 text-left active:bg-black/5 dark:active:bg-white/5 transition-colors" onclick="toggleScenario(this)">
+                <div class="flex-1">
+                  <!-- First-person actual thought -->
+                  <h3 class="text-[16px] md:text-[17px] font-semibold text-slate-900 dark:text-white leading-snug tracking-tight">
+                    “盘还没看，我已经在算今天要赚多少。”
+                  </h3>
+                  <!-- Brief explanation why -->
+                  <p class="mt-1 text-[13px] text-slate-500 dark:text-slate-400 leading-normal">
+                    动机已经偏离盘面事实。急于用预期收益满足掌控欲，将市场当成了提款确定性。
+                  </p>
+                </div>
+                <!-- Native iOS Chevron -->
+                <div class="scenario-chevron shrink-0 mt-1 w-6 h-6 rounded-full flex items-center justify-center text-slate-400 dark:text-slate-500">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </button>
+
+              <!-- Collapsible Content Body -->
+              <div class="scenario-content">
+                <div class="overflow-hidden px-4 md:px-5 pb-5 pt-1 space-y-3.5">
+                  
+                  <!-- Inset: 换个问题 (Distinct very legible glass inset) -->
+                  <div class="rounded-xl glass-inset p-3.5 border-l-[3px] border-l-[#007AFF]">
+                    <div class="text-[11px] font-semibold text-[#007AFF] uppercase tracking-wide">
+                      换个问题
+                    </div>
+                    <p class="mt-1 text-[14px] md:text-[15px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+                      “收盘时，哪一个决定能让我说，今天这件事做对了？”
+                    </p>
+                  </div>
+
+                  <!-- Two concise actionable lines -->
+                  <div class="grid grid-cols-1 gap-2 text-[13px] text-slate-600 dark:text-slate-300">
+                    <div class="flex items-start gap-2.5 py-1">
+                      <span class="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-500/10 text-[#007AFF] dark:text-sky-300">这次可以练</span>
+                      <span class="leading-relaxed">离开屏幕 10 分钟。在便签纸上手写今日唯一的入场证伪条件，而非预期盈利点。</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 py-1">
+                      <span class="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-500/10 text-slate-600 dark:text-slate-400">事后核对</span>
+                      <span class="leading-relaxed">核对第一笔委托是否严格等待了证伪点触发，还是凭盘感冲动抢跑。</span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Collapsed First-person thought -->
+            <div class="scenario-item rounded-[22px] glass-surface overflow-hidden transition-all duration-300" data-open="false">
+              <button class="scenario-trigger w-full p-4 md:p-5 flex items-start justify-between gap-3 text-left active:bg-black/5 dark:active:bg-white/5 transition-colors" onclick="toggleScenario(this)">
+                <div class="flex-1">
+                  <h3 class="text-[16px] md:text-[17px] font-semibold text-slate-800 dark:text-slate-100 leading-snug tracking-tight">
+                    “新币机会这么好，旧仓先别看了。”
+                  </h3>
+                  <p class="mt-1 text-[13px] text-slate-500 dark:text-slate-400 leading-normal">
+                    用新的兴奋感掩盖旧仓管理的不适，本质是逃避对既定规则的执行纪律。
+                  </p>
+                </div>
+                <div class="scenario-chevron shrink-0 mt-1 w-6 h-6 rounded-full flex items-center justify-center text-slate-400 dark:text-slate-500">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </button>
+
+              <div class="scenario-content">
+                <div class="overflow-hidden px-4 md:px-5 pb-5 pt-1 space-y-3.5">
+                  <div class="rounded-xl glass-inset p-3.5 border-l-[3px] border-l-[#007AFF]">
+                    <div class="text-[11px] font-semibold text-[#007AFF] uppercase tracking-wide">
+                      换个问题
+                    </div>
+                    <p class="mt-1 text-[14px] md:text-[15px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+                      “若旧仓此刻被对手盘接管，他们会继续无视还是按规则平仓？”
+                    </p>
+                  </div>
+                  <div class="grid grid-cols-1 gap-2 text-[13px] text-slate-600 dark:text-slate-300">
+                    <div class="flex items-start gap-2.5 py-1">
+                      <span class="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-500/10 text-[#007AFF] dark:text-sky-300">这次可以练</span>
+                      <span class="leading-relaxed">在看任何新行情前，必须先完成既有仓位的失效防守检查并打勾。</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 py-1">
+                      <span class="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-500/10 text-slate-600 dark:text-slate-400">事后核对</span>
+                      <span class="leading-relaxed">查看交割记录：新币开仓时间是否早于旧仓平仓/防守设置时间。</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Collapsed First-person thought -->
+            <div class="scenario-item rounded-[22px] glass-surface overflow-hidden transition-all duration-300" data-open="false">
+              <button class="scenario-trigger w-full p-4 md:p-5 flex items-start justify-between gap-3 text-left active:bg-black/5 dark:active:bg-white/5 transition-colors" onclick="toggleScenario(this)">
+                <div class="flex-1">
+                  <h3 class="text-[16px] md:text-[17px] font-semibold text-slate-800 dark:text-slate-100 leading-snug tracking-tight">
+                    “昨夜连止损两笔，今天开盘急着要把亏损打回来。”
+                  </h3>
+                  <p class="mt-1 text-[13px] text-slate-500 dark:text-slate-400 leading-normal">
+                    连续挫折激活了身体防御，把市场误判为必须立刻还击的敌手。
+                  </p>
+                </div>
+                <div class="scenario-chevron shrink-0 mt-1 w-6 h-6 rounded-full flex items-center justify-center text-slate-400 dark:text-slate-500">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </button>
+
+              <div class="scenario-content">
+                <div class="overflow-hidden px-4 md:px-5 pb-5 pt-1 space-y-3.5">
+                  <div class="rounded-xl glass-inset p-3.5 border-l-[3px] border-l-[#007AFF]">
+                    <div class="text-[11px] font-semibold text-[#007AFF] uppercase tracking-wide">
+                      换个问题
+                    </div>
+                    <p class="mt-1 text-[14px] md:text-[15px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+                      “若这笔交易无论盈亏都不计入账户，纯粹作为一万次动作中的一个样本，我还会在这里动手吗？”
+                    </p>
+                  </div>
+                  <div class="grid grid-cols-1 gap-2 text-[13px] text-slate-600 dark:text-slate-300">
+                    <div class="flex items-start gap-2.5 py-1">
+                      <span class="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-500/10 text-[#007AFF] dark:text-sky-300">这次可以练</span>
+                      <span class="leading-relaxed">强制启动物理熔断：关闭交易界面 45 分钟，只在纸上核实两笔止损是否属于既定成本。</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 py-1">
+                      <span class="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-500/10 text-slate-600 dark:text-slate-400">事后核对</span>
+                      <span class="leading-relaxed">今日首单入场前，心率是否恢复平稳，止损点是否提前设定到位。</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Section 02 & Later stages teaser node -->
+          <div class="relative flex items-center gap-3 mt-8 pt-4">
+            <div class="absolute -left-[23px] md:-left-[27px] w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+            <div>
+              <span class="text-[12px] font-semibold tracking-wider text-slate-400 uppercase">阶段 02</span>
+              <h2 class="text-[18px] font-semibold text-slate-700 dark:text-slate-300 tracking-tight">
+                观察市场
+              </h2>
+            </div>
+          </div>
+
+          <!-- Collapsed stage 2 card sample -->
+          <div class="mt-3 scenario-item rounded-[22px] glass-surface overflow-hidden transition-all duration-300" data-open="false">
+            <button class="scenario-trigger w-full p-4 md:p-5 flex items-start justify-between gap-3 text-left active:bg-black/5 dark:active:bg-white/5 transition-colors" onclick="toggleScenario(this)">
+              <div class="flex-1">
+                <h3 class="text-[16px] md:text-[17px] font-semibold text-slate-800 dark:text-slate-100 leading-snug tracking-tight">
+                  “挂单差两个点没成交就暴力反抽，心里焦躁想反手追单。”
+                </h3>
+                <p class="mt-1 text-[13px] text-slate-500 dark:text-slate-400 leading-normal">
+                  错失行情的挫败感诱发情绪报复，迫使自己放弃有利点位在半空中接盘。
+                </p>
+              </div>
+              <div class="scenario-chevron shrink-0 mt-1 w-6 h-6 rounded-full flex items-center justify-center text-slate-400 dark:text-slate-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+            </button>
+            <div class="scenario-content">
+              <div class="overflow-hidden px-4 md:px-5 pb-5 pt-1 space-y-3.5">
+                <div class="rounded-xl glass-inset p-3.5 border-l-[3px] border-l-[#007AFF]">
+                  <div class="text-[11px] font-semibold text-[#007AFF] uppercase tracking-wide">
+                    换个问题
+                  </div>
+                  <p class="mt-1 text-[14px] md:text-[15px] font-medium text-slate-800 dark:text-slate-100 leading-relaxed">
+                    “踏空的代价是零，乱买的代价是什么？”
+                  </p>
+                </div>
+                <div class="grid grid-cols-1 gap-2 text-[13px] text-slate-600 dark:text-slate-300">
+                  <div class="flex items-start gap-2.5 py-1">
+                    <span class="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-500/10 text-[#007AFF] dark:text-sky-300">这次可以练</span>
+                    <span class="leading-relaxed">双手离开键盘鼠标 3 分钟，注视 K 线飞走，在心中将『目送』确认为一次合格的纪律防守。</span>
+                  </div>
+                  <div class="flex items-start gap-2.5 py-1">
+                    <span class="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-500/10 text-slate-600 dark:text-slate-400">事后核对</span>
+                    <span class="leading-relaxed">核查本阶段是否有任意市价追单记录；无记录即为满分执行。</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- iOS Bottom Safe Area Filler -->
+    <div class="w-full h-6 pointer-events-none"></div>
+
+  </div>
+
+  <!-- Smooth Native Spring Interactions & Pill Selection Script -->
+  <script>
+    // Theme toggle
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // Accordion toggle with smooth grid animation
+    function toggleScenario(button) {
+      const card = button.closest('.scenario-item');
+      const isOpen = card.getAttribute('data-open') === 'true';
+      card.setAttribute('data-open', !isOpen);
+    }
+
+    // Stage pills selection logic (Mobile & Desktop)
+    const mobilePills = document.querySelectorAll('.stage-pill');
+    const desktopBtns = document.querySelectorAll('.desktop-stage-btn');
+
+    function selectStage(index) {
+      mobilePills.forEach((p, idx) => {
+        if (idx == index) {
+          p.className = 'stage-pill active shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 glass-pill-active text-[#007AFF] dark:text-white';
+        } else {
+          p.className = 'stage-pill shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white/40 dark:bg-white/5 border border-white/60 dark:border-white/10';
+        }
+      });
+
+      desktopBtns.forEach((b, idx) => {
+        const dot = b.querySelector('.rounded-full');
+        if (idx == index) {
+          b.className = 'desktop-stage-btn active flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium transition-all glass-pill-active text-[#007AFF] dark:text-white';
+          if(dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-[#007AFF]';
+        } else {
+          b.className = 'desktop-stage-btn flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-left text-[14px] font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-white/5';
+          if(dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700';
+        }
+      });
+    }
+
+    mobilePills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        selectStage(pill.getAttribute('data-stage'));
+      });
+    });
+
+    desktopBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectStage(btn.getAttribute('data-stage'));
+      });
+    });
+  </script>
+</body>
+</html>

@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.middleware.gzip import GZipMiddleware
-from yoyo.monitor.asset_delivery import cache_policy, render_index, boot_bundle, BOOT_PATH, style_bundles, coin_root
+from yoyo.monitor.asset_delivery import cache_policy, render_index, boot_bundle, BOOT_PATH, style_bundles, group_bundles, coin_root
 
 from yoyo.monitor import FRESH_MS, MODEL_KIND, MODEL_PROTOCOL, MONITORED_TIMEFRAMES, SIGNAL_KIND, SIGNAL_PROTOCOL, SHORT_SIGNAL_PROTOCOL
 from yoyo.monitor import market_sync as market_sync_research
@@ -83,9 +83,16 @@ def create_app(runtime=None, start_monitor=True):
     vidya_retest = VidyaRetestService(runtime)
     from yoyo.monitor.monday_fib_service import MondayFibService, install as install_monday_fib
     monday_fib = MondayFibService(runtime)
+
+    def fib_quotes():
+        with monday_fib.lock:
+            return dict(monday_fib.quotes)
+
     from yoyo.monitor.trendline_break_feed import TrendlineBreakFeed, install as install_trendline_breaks
-    # Share the active market catalogue and CandleHub's background request budget.
-    trendline_breaks = TrendlineBreakFeed(runtime, symbols_source=lambda: monday_fib.symbols)
+    # Share the active market catalogue, live in-memory quotes and CandleHub's background request budget.
+    trendline_breaks = TrendlineBreakFeed(runtime, symbols_source=lambda: monday_fib.symbols,
+                                          quotes_source=fib_quotes)
+    monday_fib.listeners.append(trendline_breaks)
     from yoyo.monitor.month_first_week_1618_service import (MonthFirstWeek1618Service,
         install as install_month_first_week_1618)
     # Share MondayFib's confirmed OKX universe, open candle client, public
@@ -100,14 +107,51 @@ def create_app(runtime=None, start_monitor=True):
     spike_alert = SpikeAlert(runtime)  # owner 2026-10-27: notify only, never touches positions
     monday_fib.listeners.append(spike_alert)
     from yoyo.monitor.breadth_paper import BreadthPaper, install as install_breadth_paper
-
-    def fib_quotes():
-        with monday_fib.lock:
-            return dict(monday_fib.quotes)
     # Owner 2026-11-08: forward paper account for the lower-rail breadth signal (SOL funded, BTC/ETH shadow).
     # It reads the monday-fib touch book and OKX 1m candles; it never writes another account's ledger.
     breadth_paper = BreadthPaper(runtime, monday_fib.client, quotes=fib_quotes)
     reclaim_paper.extra_accounts["live-breadth"] = breadth_paper  # shown on the paper page, booked separately
+    from yoyo.monitor.trendline_l3s1_paper import (
+        COMBO_TRACK as TL4H_COMBO_TRACK,
+        L3_TRACK as TL4H_L3_TRACK,
+        TrendlineL3S1Paper,
+        install as install_trendline_l3s1_paper,
+    )
+    # Owner 2026-11-23: two independent 4H trendline forward paper accounts (live-tl4h-combo & live-tl4h-l3),
+    # equal-risk 1.5%/trade, 6 slots, 24h turnover >= 5M USDT, starting from 1,000 USDT each.
+    trendline_l3s1_paper = TrendlineL3S1Paper(runtime, monday_fib.client, trendline_breaks, quotes=fib_quotes)
+    reclaim_paper.extra_accounts[TL4H_COMBO_TRACK] = trendline_l3s1_paper.view(TL4H_COMBO_TRACK)
+    reclaim_paper.extra_accounts[TL4H_L3_TRACK] = trendline_l3s1_paper.view(TL4H_L3_TRACK)
+    from yoyo.monitor.price_alerts import PriceAlertService, install as install_price_alerts
+    price_alerts = PriceAlertService(runtime, quotes_fn=fib_quotes)
+    from yoyo.monitor.fanshen_alerts import FanshenAlertService, install as install_fanshen_alerts
+    fanshen_alerts = FanshenAlertService(runtime, monday_fib=monday_fib, month_fib=month_first_week_1618,
+                                         client=monday_fib.client)
+    from yoyo.monitor.full_history_store import FullHistoryStore, install as install_full_history
+    full_history = FullHistoryStore(runtime, clock=monday_fib.client.clock)
+    from yoyo.monitor.order_signal_v3_alerts import (
+        OrderSignalV3AlertService,
+        install as install_order_v3_alerts,
+    )
+    order_v3_alerts = OrderSignalV3AlertService(
+        runtime,
+        full_history=full_history,
+        client=monday_fib.client,
+        clock=monday_fib.client.clock,
+    )
+    from yoyo.monitor.alert_rules import AlertRulesService, install as install_alert_rules
+    alert_rules = AlertRulesService(
+        runtime,
+        clock=monday_fib.client.clock,
+        monday_fib=monday_fib,
+        month_fib=month_first_week_1618,
+        trendline_breaks=trendline_breaks,
+        on_change=lambda: (
+            fanshen_alerts.notify_config_changed(),
+            order_v3_alerts.notify_config_changed(),
+            full_history.wake.set(),
+        ),
+    )
 
     @asynccontextmanager
     async def lifespan(app):
@@ -126,8 +170,13 @@ def create_app(runtime=None, start_monitor=True):
                 reclaim_paper.start()
                 spike_alert.start()
                 breadth_paper.start()
+                price_alerts.start()
+                fanshen_alerts.start()
+                order_v3_alerts.start()
+                full_history.start()
                 app.state.cloud_signals.start()
                 trendline_breaks.start()
+                trendline_l3s1_paper.start()
             if start_monitor:
                 app.state.start_yolo_workbench()
             # Owner 2026-11-06 retired the paper desk's background feed: no
@@ -136,6 +185,7 @@ def create_app(runtime=None, start_monitor=True):
             # the paper ledger is kept unchanged.
             yield
         finally:
+            trendline_l3s1_paper.close()
             trendline_breaks.close()
             app.state.cloud_signals.close()
             app.state.monday_candles.close()
@@ -149,6 +199,10 @@ def create_app(runtime=None, start_monitor=True):
             reclaim_paper.close()
             spike_alert.close()
             breadth_paper.close()
+            fanshen_alerts.close()
+            order_v3_alerts.close()
+            full_history.close()
+            price_alerts.close()
             month_first_week_1618.close()
             monday_fib.close()
             market_context.close()
@@ -181,15 +235,21 @@ def create_app(runtime=None, start_monitor=True):
     install_reclaim_paper(app, reclaim_paper)
     install_spike_alert(app, spike_alert)
     install_breadth_paper(app, breadth_paper)
+    install_trendline_l3s1_paper(app, trendline_l3s1_paper)
+    install_price_alerts(app, price_alerts)
+    install_fanshen_alerts(app, fanshen_alerts)
+    install_order_v3_alerts(app, order_v3_alerts)
+    install_full_history(app, full_history)
+    install_alert_rules(app, alert_rules)
     from yoyo.monitor.monday_candles import install as install_monday_candles
     install_monday_candles(app, runtime)
     from yoyo.monitor.month_first_week_chart import install as install_month_chart
-    install_month_chart(app, month_first_week_1618)
+    install_month_chart(app, month_first_week_1618, paper=reclaim_paper)
     from yoyo.monitor.cloud_signals import install as install_cloud_signals
     install_cloud_signals(app, runtime)
     install_trendline_breaks(app, trendline_breaks)
     from yoyo.monitor.strategy_backtest import install as install_strategy_backtest
-    install_strategy_backtest(app)
+    install_strategy_backtest(app, runtime=runtime)
     from yoyo.monitor.breadth_replay import install as install_breadth_replay
     install_breadth_replay(app)
 
@@ -213,9 +273,16 @@ def create_app(runtime=None, start_monitor=True):
     def workspace_boot():
         return Response(boot_bundle(STATIC)[0], media_type='text/javascript')
 
+    @app.get('/static/workspace-signals.js')
+    def workspace_signals_script():
+        bundle = group_bundles(STATIC, 'signals').get('js')
+        if bundle is None:
+            raise HTTPException(404, 'script_not_found')
+        return Response(bundle[0], media_type='text/javascript')
+
     @app.get('/static/workspace-{name}.css')
     def workspace_styles(name: str):
-        bundle = style_bundles(STATIC).get(name)
+        bundle = style_bundles(STATIC).get(name) or group_bundles(STATIC, name).get('css')
         if bundle is None:
             # Only the three generated names belong to this route. Preserve
             # existing workspace-*.css URLs used by standalone study pages.

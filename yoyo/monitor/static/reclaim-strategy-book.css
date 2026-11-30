@@ -2,9 +2,12 @@
 #monday-reclaim-paper .rp-account-trigger{display:flex;align-items:center;gap:22px;border:1px solid var(--rp-edge,#71849425);border-radius:12px;padding:8px 12px;min-width:112px;color:var(--rp-ink,#182b39);}
 #monday-reclaim-paper .rp-account-trigger b{font-weight:500;flex:1;text-align:left;}
 #monday-reclaim-paper .rs-account-picker{--rs-picker-height:calc(100dvh - 16px);inset:auto;margin:0;padding:6px;width:360px;max-width:calc(100vw - 16px);max-height:var(--rs-picker-height);overflow:hidden;border:1px solid var(--glass-edge);border-bottom-color:var(--glass-edge-bottom);border-radius:18px;background:var(--glass-sheen),var(--glass-reading);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);color:var(--rp-ink,#182b39);box-shadow:var(--elevated-shadow);font-variant-numeric:tabular-nums;}
+#monday-reclaim-paper .rs-account-picker.is-embedded{position:static;inset:auto;width:100%;max-width:none;height:100%;max-height:none;display:flex;flex-direction:column;padding:0;border:0;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
+#monday-reclaim-paper .rs-account-picker.is-embedded>header{padding:10px 12px 8px;border-bottom:1px solid var(--tv-border,var(--glass-edge));}
+#monday-reclaim-paper .rs-account-picker.is-embedded .rs-account-list{flex:1 1 auto;min-height:0;max-height:none;padding:6px 8px;}
 #monday-reclaim-paper .rs-account-picker>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 10px 10px;font-size:11px;}
 #monday-reclaim-paper .rs-account-picker>header small{font-size:10px;color:var(--rp-muted,#718494);font-weight:400;}
-#monday-reclaim-paper .rs-account-list{position:relative;max-height:calc(var(--rs-picker-height) - 76px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 0;overflow-anchor:none;}
+#monday-reclaim-paper .rs-account-list{position:relative;max-height:calc(var(--rs-picker-height) - 102px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 0;overflow-anchor:none;}
 /* Stitch 31e8546ebdde4a7f978815d39f0d6d9e: shared, inline secondary group. */
 #monday-reclaim-paper .rs-group-title{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--rp-muted,#718494);padding:5px 10px;}
 #monday-reclaim-paper .rs-group-title>span,#monday-reclaim-paper .rs-group-count{font-size:10px;border-radius:6px;padding:1px 5px;background:var(--rp-selected,#0071e312);font-variant-numeric:tabular-nums;}
@@ -22,9 +25,9 @@
 #monday-reclaim-paper .rs-account-row[data-selected=true]{background:var(--rp-selected,#0071e312);}
 #monday-reclaim-paper .rs-account-row [data-strategy-select]{display:flex;align-items:center;gap:7px;text-align:left;flex:1;min-width:0;padding:8px 2px;background:transparent;line-height:1.4;}
 #monday-reclaim-paper .rs-account-row [data-strategy-select]>span{font-size:12px;flex:1;}
-#monday-reclaim-paper .rs-account-row [data-account-pnl]{font-size:11px;font-weight:500;white-space:nowrap;color:var(--rp-muted,#718494);}
-#monday-reclaim-paper .rs-account-row [data-account-pnl].rp-positive{color:var(--rp-green,#009e7b);}
-#monday-reclaim-paper .rs-account-row [data-account-pnl].rp-negative{color:var(--rp-red,#df3657);}
+#monday-reclaim-paper .rs-account-row :is([data-account-pnl],[data-cloud-pnl],[data-breadth-pnl]){font-size:11px;font-weight:500;white-space:nowrap;color:var(--rp-muted,#718494);}
+#monday-reclaim-paper .rs-account-row :is([data-account-pnl],[data-cloud-pnl],[data-breadth-pnl]).rp-positive{color:var(--rp-green,#009e7b);}
+#monday-reclaim-paper .rs-account-row :is([data-account-pnl],[data-cloud-pnl],[data-breadth-pnl]).rp-negative{color:var(--rp-red,#df3657);}
 #monday-reclaim-paper .rs-account-row i{width:10px;visibility:hidden;font-style:normal;font-size:10px;}
 #monday-reclaim-paper .rs-account-row [aria-pressed=true] i{visibility:visible;}
 #monday-reclaim-paper .rs-account-row :is([data-strategy-book],[data-account-drag]){display:grid;place-items:center;flex:none;min-width:40px;width:40px;min-height:44px;padding:0;color:var(--rp-muted,#718494);}
@@ -152,17 +155,19 @@ body.rs-book-open.rs-book-webkit :is(#monday-reclaim-paper,#spike-alarm-dock){fi
 .rs-backtest-metrics strong{white-space:normal;overflow-wrap:anywhere;}
 .rs-period-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:10px;margin-bottom:10px;}
 .rs-period-grid>figure{min-width:0;margin:0;padding:12px;border:1px solid var(--book-line);border-radius:12px;background:var(--book-soft);}
-.rs-heatmap{margin:10px 0 2px;}
-.rs-heatmap table{font-size:9px;}
-.rs-heatmap :is(th,td){padding:7px 3px;text-align:center;border:2px solid transparent;font-variant-numeric:tabular-nums;}
-.rs-heatmap td.is-gain{background:rgb(21 164 117 / var(--cell-alpha));color:var(--book-ink);}
-.rs-heatmap td.is-loss{background:rgb(227 60 94 / var(--cell-alpha));color:var(--book-ink);}
+.rs-heatmap{margin:10px 0 2px;--hm-gain-rgb:21 164 117;--hm-loss-rgb:227 60 94;--hm-gain-ink:#0b7a5c;--hm-loss-ink:#c8284a;}
+html[data-theme=dark] .rs-heatmap{--hm-gain-rgb:34 197 148;--hm-loss-rgb:244 79 110;--hm-gain-ink:#4adeb5;--hm-loss-ink:#fb8197;}
+.rs-heatmap table{font-size:10px;border-collapse:separate;border-spacing:2px;}
+.rs-heatmap :is(th,td){padding:6px 3px;text-align:center;border:1px solid transparent;border-radius:4px;font-variant-numeric:tabular-nums;}
+.rs-heatmap th{font-weight:500;color:var(--book-muted);}
+.rs-heatmap td.is-gain{background:rgb(var(--hm-gain-rgb) / var(--cell-alpha,.16));border-color:rgb(var(--hm-gain-rgb) / calc(var(--cell-alpha,.16) * .55));color:var(--hm-gain-ink);font-weight:600;}
+.rs-heatmap td.is-loss{background:rgb(var(--hm-loss-rgb) / var(--cell-alpha,.16));border-color:rgb(var(--hm-loss-rgb) / calc(var(--cell-alpha,.16) * .55));color:var(--hm-loss-ink);font-weight:600;}
 .rs-heatmap td.is-flat{background:var(--book-soft);color:var(--book-muted);}
-.rs-month-missing{color:var(--book-muted);opacity:.5;}
+.rs-month-missing{color:var(--book-muted);opacity:.45;}
 /* Stitch 744049734c8745ec9111be91a2fca95c: anchored monthly P&L calendar.
  * Native top layer escapes both the heatmap scroller and the booklet sheet. */
 .rs-book .rs-heatmap td.rs-month-cell{padding:0;}
-.rs-book .rs-month-cell button{display:block;width:100%;min-width:0;min-height:30px;padding:7px 3px;border-radius:3px;font-size:inherit;line-height:inherit;}
+.rs-book .rs-month-cell button{display:block;width:100%;min-width:0;min-height:30px;padding:6px 3px;border:0;border-radius:3px;background:transparent;color:inherit;font:inherit;font-weight:inherit;line-height:inherit;cursor:pointer;}
 .rs-book .rs-month-cell button:hover,.rs-book .rs-month-cell button[aria-expanded=true]{background:var(--control-selected-bg,#0071e312);box-shadow:inset 0 0 0 1.5px var(--book-accent);color:var(--book-accent);}
 .rs-calendar{position:fixed;inset:auto;margin:0;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--glass-edge);border-bottom-color:var(--glass-edge-bottom);border-radius:18px;background:var(--glass-sheen),var(--glass-reading);color:var(--book-ink);box-shadow:var(--elevated-shadow);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);}
 .rs-calendar-header{display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -227,5 +232,299 @@ html[data-theme=dark] .rs-calendar :is(.rp-negative,.rs-calendar-day.is-loss){co
 .rs-book .rs-breadth-tools .rs-text-button{min-height:34px}
 #rs-breadth-stats{scroll-margin-top:12px}
 
-/* live-breadth picker row (Stitch 2762455ffefe4f5a9784c2e2e0fd4db5): tag and the two empty action slots. */
-#monday-reclaim-paper .rs-account-row .rs-account-tag {margin-left:6px;padding:1px 5px;border-radius:5px;font-style:normal;font-size:9px;font-weight:600;color:#fff;background:var(--rp-blue,#2f6bff);}
+/* Unified Apple Liquid Glass Strategy List (matches Touch & Alarm Lists) */
+#monday-reclaim-paper .rs-account-picker > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--glass-border, var(--tv-edge));
+  background: transparent;
+}
+#monday-reclaim-paper .rs-account-picker > header b {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--tv-ink);
+}
+#monday-reclaim-paper .rs-account-picker > header small {
+  font-size: 10.5px;
+  color: var(--tv-muted);
+  font-weight: 450;
+}
+#monday-reclaim-paper .rs-columns {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 44px;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 10px 0 16px;
+  background: color-mix(in srgb, var(--tv-bg, #ffffff) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid color-mix(in srgb, var(--glass-border, var(--tv-edge)) 55%, transparent);
+  color: var(--tv-muted);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 22px;
+}
+#monday-reclaim-paper .rs-columns > span:nth-child(2),
+#monday-reclaim-paper .rs-columns > span:nth-child(3) {
+  text-align: right;
+}
+#monday-reclaim-paper .rs-account-picker.is-embedded .rs-account-list,
+#monday-reclaim-paper .rs-account-picker .rs-account-list {
+  padding: 4px 6px 10px;
+}
+#monday-reclaim-paper .rs-account-picker .rs-group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 3px;
+  height: 24px;
+  font-size: 10.5px;
+  font-weight: 550;
+  color: var(--tv-muted);
+}
+#monday-reclaim-paper .rs-account-picker .rs-group-title > span,
+#monday-reclaim-paper .rs-account-picker .rs-group-count {
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 10px;
+  color: var(--tv-muted);
+  background: var(--control-bg, var(--tv-soft));
+  border: 1px solid color-mix(in srgb, var(--glass-border, var(--tv-edge)) 70%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+#monday-reclaim-paper .rs-account-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px 22px;
+  align-items: center;
+  column-gap: 2px;
+  margin: 2px 0;
+  min-height: 44px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+#monday-reclaim-paper .rs-account-row:not([data-selected=true]):hover {
+  background: var(--control-hover-bg, rgba(15, 23, 42, .045));
+  border-color: var(--glass-border, var(--tv-edge));
+}
+#monday-reclaim-paper .rs-account-row[data-selected=true] {
+  background: var(--control-selected-bg, var(--tv-blue-soft));
+  border-color: color-mix(in srgb, var(--tv-blue, #0071e3) 28%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24);
+}
+#monday-reclaim-paper .rs-account-row [data-account-drag] {
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 11px;
+  min-width: 11px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 5px;
+  color: var(--tv-muted);
+  background: transparent;
+  opacity: .34;
+  transition: opacity 140ms ease, color 140ms ease;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 701px) {
+  #monday-reclaim-paper .rs-account-row [data-account-drag] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #monday-reclaim-paper .rs-account-row:is(:hover, :focus-within, .is-dragging) [data-account-drag],
+  #monday-reclaim-paper .rs-account-picker.is-sorting [data-account-drag] {
+    opacity: .68;
+    pointer-events: auto;
+  }
+  #monday-reclaim-paper .rs-account-row [data-account-drag]:hover {
+    opacity: 1;
+    color: var(--tv-ink);
+  }
+}
+#monday-reclaim-paper .rs-account-row [data-strategy-select] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 3px 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  line-height: 1.25;
+}
+#monday-reclaim-paper .rs-account-row [data-strategy-select][aria-pressed=true] {
+  background: transparent;
+  color: inherit;
+}
+#monday-reclaim-paper .rs-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+#monday-reclaim-paper .rs-row-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--tv-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#monday-reclaim-paper .rs-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+#monday-reclaim-paper .rs-row-sub small {
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--tv-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#monday-reclaim-paper .rs-account-row .rs-account-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 15px;
+  margin: 0;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  background: var(--tv-blue-soft, rgba(41, 98, 255, .11));
+  color: var(--tv-blue, #2962ff);
+}
+#monday-reclaim-paper .rs-account-row :is([data-account-pnl], [data-cloud-pnl], [data-breadth-pnl]) {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--tv-muted);
+}
+#monday-reclaim-paper .rs-account-row :is([data-account-pnl], [data-cloud-pnl], [data-breadth-pnl]).rp-positive {
+  color: var(--rp-positive, var(--tv-long, #089981));
+}
+#monday-reclaim-paper .rs-account-row :is([data-account-pnl], [data-cloud-pnl], [data-breadth-pnl]).rp-negative {
+  color: var(--rp-negative, var(--tv-short, #f23645));
+}
+#monday-reclaim-paper .rs-account-row [data-strategy-select] i {
+  display: none;
+}
+#monday-reclaim-paper .rs-account-row :is([data-strategy-book], [data-strategy-backtest]) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  min-width: 22px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: 7px;
+  color: var(--tv-muted);
+  background: transparent;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+#monday-reclaim-paper .rs-account-row :is([data-strategy-book], [data-strategy-backtest]):hover {
+  color: var(--tv-blue, #0071e3);
+  background: var(--control-hover-bg, rgba(41, 98, 255, .08));
+}
+#monday-reclaim-paper .rs-account-row :is([data-strategy-book], [data-strategy-backtest]) svg {
+  width: 14px;
+  height: 14px;
+}
+#monday-reclaim-paper .rs-more-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 32px;
+  margin: 6px 0 2px;
+  padding: 4px 10px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--glass-border, var(--tv-edge)) 65%, transparent);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--tv-muted);
+  font-size: 11px;
+  font-weight: 550;
+  text-align: left;
+}
+#monday-reclaim-paper .rs-more-toggle:hover {
+  background: var(--control-hover-bg, rgba(15, 23, 42, .04));
+  color: var(--tv-ink);
+}
+#monday-reclaim-paper .rs-more-accounts {
+  margin-top: 2px;
+  background: transparent;
+}
+#monday-reclaim-paper .rs-order-status {
+  padding: 6px 12px 8px;
+  margin: 0;
+  font-size: 10px;
+  color: var(--tv-muted);
+  border-top: 1px solid color-mix(in srgb, var(--glass-border, var(--tv-edge)) 50%, transparent);
+  opacity: .78;
+}
+@media (max-width: 700px) {
+  #monday-reclaim-paper .rs-columns {
+    grid-template-columns: minmax(0, 1fr) 72px 70px;
+    padding: 0 14px 0 30px;
+  }
+  #monday-reclaim-paper .rs-account-row {
+    grid-template-columns: minmax(0, 1fr) 32px 32px;
+    min-height: 48px;
+    padding: 4px 6px 4px 22px;
+  }
+  #monday-reclaim-paper .rs-account-row [data-account-drag] {
+    left: 1px;
+    width: 20px;
+    min-width: 20px;
+    height: 34px;
+    min-height: 34px;
+    opacity: .34;
+    pointer-events: auto;
+  }
+  #monday-reclaim-paper .rs-account-row [data-strategy-select] {
+    grid-template-columns: minmax(0, 1fr) 72px;
+  }
+  #monday-reclaim-paper .rs-row-title {
+    font-size: 13px;
+  }
+  #monday-reclaim-paper .rs-row-sub small {
+    font-size: 10.5px;
+  }
+  #monday-reclaim-paper .rs-account-row :is([data-strategy-book], [data-strategy-backtest]) {
+    width: 32px;
+    min-width: 32px;
+    height: 34px;
+    min-height: 34px;
+  }
+}

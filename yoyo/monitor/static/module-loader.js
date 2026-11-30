@@ -3,7 +3,7 @@
   'use strict';
   const groups = {
     'alarm-motion': ['vendor/motion-14.6.0.js'],
-    signals: ['signal-history.css','signal-components.css','okx-execution.css','signal-workspace.css','monday-reclaim-paper.css','monday-chart-settings.css','okx-execution.js','public-chart-cache.js','chart-history.js','range-chart.js','monday-candle-feed.js','monday-chart-appearance.js','monday-fib-chart.js','yolo-preview-sheet.js','chart-drawings.css','chart-drawings.js','reclaim-chart.js','chart-focus.js','monday-list-model.js','symbol-list-model.js','reclaim-watchlist.js','reclaim-analytics.js','reclaim-close.js','monday-quick.js','home-ticket.css','home-ticket.js','reclaim-strategy-book.css','reclaim-strategy-book.js','strategy-backtest.css','strategy-backtest.js','cloud-candle-colors.js','monday-chart-settings.js','touch-ledger.css','touch-ledger.js','monday-reclaim-paper.js','cloud-signals.css','cloud-stop-settings.js','cloud-history-stats.js','cloud-history-loader.js','cloud-history-panel.css','cloud-history-panel.js','cloud-signal-chart.js','cloud-chart-settings.js','cloud-signals.js','signal-workspace.js'],
+    signals: ['signal-history.css','signal-components.css','okx-execution.css','signal-workspace.css','monday-reclaim-paper.css','monday-chart-settings.css','okx-execution.js','public-chart-cache.js','chart-history.js','range-chart.js','monday-candle-feed.js','monday-chart-appearance.js','monday-fib-chart.js','yolo-preview-sheet.js','chart-drawings.css','chart-drawings.js','reclaim-chart.js','chart-focus.js','monday-list-model.js','symbol-list-model.js','reclaim-watchlist.js','reclaim-analytics.js','reclaim-close.js','monday-quick.js','reclaim-strategy-book.css','reclaim-strategy-book.js','strategy-backtest.css','strategy-backtest.js','cloud-candle-colors.js','monday-chart-settings.js','touch-ledger.css','touch-ledger.js','monday-reclaim-paper.js','cloud-signals.css','cloud-stop-settings.js','cloud-history-stats.js','cloud-history-loader.js','cloud-history-panel.css','cloud-history-panel.js','cloud-signal-chart.js','cloud-chart-settings.js','cloud-signals.js','signal-workspace.js'],
     'cloud-booklet': ['strategy-booklet/cloud-v17/book.css'],
     'breadth-booklet': ['breadth-booklet.css', 'breadth-book-history.js', 'breadth-booklet.js', 'breadth-replay-data.js'],
     'signal-charts': ['echarts-6.1.0.min.js'],
@@ -33,7 +33,8 @@
   const assets = new Map(), views = new Map(), preloads = new Map();
   let versions = {};
   try { versions = JSON.parse(document.getElementById('asset-versions')?.textContent || '{}'); } catch { /* Unversioned preview still works. */ }
-  const url = name => `/static/${name}${versions[name] ? '?v='+versions[name] : ''}`;
+  const bundles = versions && typeof versions.__bundles__ === 'object' && versions.__bundles__ ? versions.__bundles__ : {};
+  const url = name => `/static/${name}${typeof versions[name] === 'string' ? '?v='+versions[name] : ''}`;
   function preload(name){
     if(assets.has(name)||preloads.has(name))return;
     const link=document.createElement('link');link.rel='preload';link.as='script';link.href=url(name);
@@ -55,10 +56,13 @@
     const key = aliases[view] || view;
     if (!views.has(key)) views.set(key,(async()=>{
       const names=groups[key] || [];
+      const bundled=Array.isArray(bundles[key])&&bundles[key].length&&bundles[key].every(n=>typeof versions[n]==='string')?bundles[key]:null;
+      const list=bundled||names;
       // Fetch all scripts immediately; execution still waits for CSS and dependencies.
-      names.filter(n=>n.endsWith('.js')).forEach(preload);
-      await Promise.all(names.filter(n=>n.endsWith('.css')).map(asset));
-      for(const name of names.filter(n=>n.endsWith('.js'))) await asset(name);
+      list.filter(n=>n.endsWith('.js')).forEach(preload);
+      await Promise.all(list.filter(n=>n.endsWith('.css')).map(asset));
+      for(const name of list.filter(n=>n.endsWith('.js'))) await asset(name);
+      if(bundled)for(const name of names)if(!assets.has(name))assets.set(name,Promise.resolve());
     })().catch(error=>{views.delete(key);throw error;}));
     return views.get(key);
   }

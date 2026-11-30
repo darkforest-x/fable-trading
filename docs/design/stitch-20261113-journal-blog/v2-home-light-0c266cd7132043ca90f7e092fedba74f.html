@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Spike Journal - 公开量化交易复盘</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with configuration -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-container": "#82f5c1",
+            "on-error": "#ffffff",
+            "secondary-fixed": "#85f8c4",
+            "primary": "#000000",
+            "surface-container-lowest": "#ffffff",
+            "surface-container": "#eeedf7",
+            "tertiary-fixed": "#ffdada",
+            "on-tertiary-container": "#f83256",
+            "surface-container-highest": "#e3e1ec",
+            "surface-container-low": "#f4f2fd",
+            "tertiary-fixed-dim": "#ffb3b6",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed-variant": "#005137",
+            "surface-variant": "#e3e1ec",
+            "outline-variant": "#c8c5ca",
+            "on-secondary": "#ffffff",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#c8c6c8",
+            "on-primary-fixed": "#1c1b1d",
+            "on-surface": "#1a1b22",
+            "surface-tint": "#5f5e60",
+            "error-container": "#ffdad6",
+            "background": "#fbf8ff",
+            "on-tertiary-fixed": "#40000c",
+            "inverse-on-surface": "#f1effa",
+            "secondary": "#006c4a",
+            "on-primary-container": "#858386",
+            "outline": "#78767b",
+            "inverse-surface": "#2f3038",
+            "primary-fixed": "#e5e1e4",
+            "inverse-primary": "#c8c6c8",
+            "tertiary-container": "#40000c",
+            "secondary-fixed-dim": "#68dba9",
+            "on-secondary-container": "#00714e",
+            "on-primary": "#ffffff",
+            "surface-bright": "#fbf8ff",
+            "primary-container": "#1c1b1d",
+            "on-surface-variant": "#47464a",
+            "on-background": "#1a1b22",
+            "surface-container-high": "#e8e7f1",
+            "on-primary-fixed-variant": "#474649",
+            "surface": "#fbf8ff",
+            "surface-dim": "#dad9e3",
+            "on-secondary-fixed": "#002114",
+            "tertiary": "#000000",
+            "on-tertiary-fixed-variant": "#920028",
+            "on-tertiary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "2.5rem",
+            "gutter-desktop": "1.5rem",
+            "margin-desktop": "2.5rem",
+            "margin": "1rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter", "PingFang SC", "sans-serif"],
+            "headline-lg-mobile": ["Inter", "PingFang SC", "sans-serif"],
+            "label-md": ["JetBrains Mono", "monospace"],
+            "headline-xl": ["Inter", "PingFang SC", "sans-serif"],
+            "label-lg": ["JetBrains Mono", "monospace"],
+            "headline-sm": ["Inter", "PingFang SC", "sans-serif"],
+            "headline-md": ["Inter", "PingFang SC", "sans-serif"],
+            "headline-xl-mobile": ["Inter", "PingFang SC", "sans-serif"],
+            "body-sm": ["Inter", "PingFang SC", "sans-serif"],
+            "headline-lg": ["Inter", "PingFang SC", "sans-serif"],
+            "body-md": ["Inter", "PingFang SC", "sans-serif"],
+            "label-sm": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "26px", "letterSpacing": "-0.005em", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "headline-xl-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-lg": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      background-color: #FAFAFA;
+      color: #1A1B22;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .hairline-border {
+      border: 1px solid rgba(0, 0, 0, 0.07);
+    }
+    .hairline-b {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    }
+    .hairline-t {
+      border-top: 1px solid rgba(0, 0, 0, 0.07);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-body-md text-body-md selection:bg-surface-container-high selection:text-primary">
+<!-- 1. Floating Frosted Glass Top Header (TopNavBar Shared Component) -->
+<header class="docked full-width top-0 sticky z-50 h-14 bg-surface-bright/80 backdrop-blur-md border-b border-outline-variant/30 shadow-sm">
+<div class="flex justify-between items-center max-w-[1280px] mx-auto px-space-md h-full">
+<!-- Left: Brand Logo & Tagline -->
+<div class="flex items-center gap-3">
+<a class="font-label-lg text-label-lg font-semibold tracking-tight text-on-surface flex items-center gap-2 group" href="#">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span class="tracking-tight text-primary">Spike Journal</span>
+</a>
+<span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-DEFAULT text-label-sm font-label-sm bg-surface-container text-on-surface-variant border border-outline-variant/30">
+          公开量化交易复盘
+        </span>
+</div>
+<!-- Center: Navigation Links -->
+<nav class="hidden md:flex items-center gap-1">
+<!-- Active: 全部 -->
+<a class="text-on-surface bg-surface-container-high px-3 py-1 rounded-DEFAULT font-label-md text-label-md font-medium transition-colors" href="#">全部</a>
+<!-- Inactive -->
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-3 py-1 rounded-DEFAULT font-label-md text-label-md font-normal transition-colors" href="#">日报</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-3 py-1 rounded-DEFAULT font-label-md text-label-md font-normal transition-colors" href="#">单笔复盘</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-3 py-1 rounded-DEFAULT font-label-md text-label-md font-normal transition-colors" href="#">周报</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-3 py-1 rounded-DEFAULT font-label-md text-label-md font-normal transition-colors" href="#">策略</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-3 py-1 rounded-DEFAULT font-label-md text-label-md font-normal transition-colors" href="#">关于</a>
+</nav>
+<!-- Right: Search Command & Dark Mode Icon Action -->
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1.5 px-2.5 py-1 text-label-md font-label-md bg-surface-container-lowest hairline-border rounded-DEFAULT text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150">
+<span class="font-body-sm text-body-sm text-outline">搜索</span>
+<kbd class="font-label-sm text-label-sm bg-surface-container px-1 py-0.5 rounded border border-outline-variant/30 text-on-surface">⌘K</kbd>
+</button>
+<button aria-label="Toggle theme" class="p-1.5 rounded-DEFAULT text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors duration-150 flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Stage -->
+<main class="flex-1 w-full max-w-[880px] mx-auto px-4 sm:px-6">
+<!-- 2. Bento Metric Strip (4 Equal Cards) -->
+<section class="mt-8 mb-10">
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+<!-- Metric Card 1 -->
+<div class="bg-surface-container-lowest p-4 rounded-DEFAULT hairline-border shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:border-outline transition-colors flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant mb-1.5">
+<span class="font-body-sm text-body-sm text-outline">实盘 OKX 净值</span>
+<span class="inline-flex items-center px-1 rounded text-label-sm font-label-sm bg-secondary-fixed-dim/20 text-secondary border border-secondary/20">
+                +12.4%
+              </span>
+</div>
+<div class="font-label-lg text-2xl font-semibold tracking-tight text-primary">
+              576.2 <span class="text-sm font-normal text-on-surface-variant">U</span>
+</div>
+</div>
+<div class="mt-3 pt-2 hairline-t text-label-sm font-label-sm text-outline">
+            45 笔已平仓 · 胜率 51%
+          </div>
+</div>
+<!-- Metric Card 2 -->
+<div class="bg-surface-container-lowest p-4 rounded-DEFAULT hairline-border shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:border-outline transition-colors flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant mb-1.5">
+<span class="font-body-sm text-body-sm text-outline truncate" title="无前视模拟代表 (live-wick6x3)">无前视模拟 (wick)</span>
+<span class="inline-flex items-center px-1 rounded text-label-sm font-label-sm bg-error-container/40 text-error border border-error/20">
+                -8.5%
+              </span>
+</div>
+<div class="font-label-lg text-2xl font-semibold tracking-tight text-primary">
+              915.3 <span class="text-sm font-normal text-on-surface-variant">U</span>
+</div>
+</div>
+<div class="mt-3 pt-2 hairline-t text-label-sm font-label-sm text-error">
+            -84.7 U · 7 笔已结算
+          </div>
+</div>
+<!-- Metric Card 3 -->
+<div class="bg-surface-container-lowest p-4 rounded-DEFAULT hairline-border shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:border-outline transition-colors flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant mb-1.5">
+<span class="font-body-sm text-body-sm text-outline">全账本归档</span>
+<span class="material-symbols-outlined text-outline" data-icon="sync">sync</span>
+</div>
+<div class="font-label-lg text-2xl font-semibold tracking-tight text-primary">
+              1,252 <span class="text-sm font-normal text-on-surface-variant">笔</span>
+</div>
+</div>
+<div class="mt-3 pt-2 hairline-t text-label-sm font-label-sm text-outline truncate">
+            覆盖 18 个独立账户
+          </div>
+</div>
+<!-- Metric Card 4 -->
+<div class="bg-surface-container-lowest p-4 rounded-DEFAULT hairline-border shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:border-outline transition-colors flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant mb-1.5">
+<span class="font-body-sm text-body-sm text-outline">最新同步</span>
+<span class="relative flex h-1.5 w-1.5">
+<span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-secondary"></span>
+</span>
+</div>
+<div class="font-label-lg text-xl font-semibold tracking-tight text-primary py-0.5">
+              2026-11-13
+            </div>
+</div>
+<div class="mt-3 pt-2 hairline-t text-label-sm font-label-sm text-outline truncate">
+            只读构建 · 零人工篡改
+          </div>
+</div>
+</div>
+</section>
+<!-- 3. Main Single-Column Clean Reading Stream -->
+<section class="mb-14">
+<!-- Filter Segmented Bar -->
+<div class="flex items-center justify-between pb-3 hairline-b mb-4">
+<div class="flex items-center gap-1.5">
+<button class="px-2.5 py-1 rounded-DEFAULT text-label-sm font-label-sm bg-surface-container-highest text-primary font-medium">全部 121</button>
+<button class="px-2.5 py-1 rounded-DEFAULT text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">日报 26</button>
+<button class="px-2.5 py-1 rounded-DEFAULT text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">单笔复盘 91</button>
+<button class="px-2.5 py-1 rounded-DEFAULT text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">周报 4</button>
+</div>
+<a class="inline-flex items-center gap-1 text-label-sm font-label-sm text-outline hover:text-primary transition-colors" href="#rss">
+<span class="material-symbols-outlined" data-icon="rss_feed">rss_feed</span>
+<span>RSS 订阅</span>
+</a>
+</div>
+<!-- Linear-Style Stream Rows -->
+<div class="divide-y divide-black/[0.06]">
+<!-- Row 1 -->
+<article class="group py-4 px-3 -mx-3 rounded-lg hover:bg-surface-container-low transition-colors duration-150 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-4 cursor-pointer">
+<div class="flex items-baseline gap-2.5 flex-1 min-w-0">
+<span class="font-label-sm text-label-sm text-outline shrink-0 w-11">11-13</span>
+<span class="shrink-0 px-1.5 py-0.5 rounded-DEFAULT text-label-sm font-label-sm bg-surface-container text-on-surface-variant border border-outline-variant/30">日报</span>
+<div class="min-w-0 flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors truncate">
+                11月13日日报：BTC 探底 87k 假突破，breadth 动量衰竭
+              </h3>
+<p class="font-body-sm text-body-sm text-outline truncate mt-0.5">
+                全天 12 笔挂单成交 3 笔，严格执行 0.5ATR 止损原则，晚盘期权隐含波动率骤降
+              </p>
+</div>
+</div>
+<div class="sm:text-right shrink-0 pl-14 sm:pl-0">
+<span class="font-label-md text-label-md font-semibold text-secondary">+31.40 U</span>
+</div>
+</article>
+<!-- Row 2 -->
+<article class="group py-4 px-3 -mx-3 rounded-lg hover:bg-surface-container-low transition-colors duration-150 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-4 cursor-pointer">
+<div class="flex items-baseline gap-2.5 flex-1 min-w-0">
+<span class="font-label-sm text-label-sm text-outline shrink-0 w-11">11-12</span>
+<span class="shrink-0 px-1.5 py-0.5 rounded-DEFAULT text-label-sm font-label-sm bg-secondary-fixed-dim/20 text-secondary border border-secondary/20">单笔复盘</span>
+<div class="min-w-0 flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors truncate">
+                实盘复盘：SOL 空单在周一上轨止盈 +2.1R
+              </h3>
+<p class="font-body-sm text-body-sm text-outline truncate mt-0.5">
+                4h 周期阻力位衰竭入场，分批止盈 214.5 -&gt; 205.1，避免主观扛单
+              </p>
+</div>
+</div>
+<div class="sm:text-right shrink-0 pl-14 sm:pl-0">
+<span class="font-label-md text-label-md font-semibold text-secondary">+38.20 U · +2.1R</span>
+</div>
+</article>
+<!-- Row 3 -->
+<article class="group py-4 px-3 -mx-3 rounded-lg hover:bg-surface-container-low transition-colors duration-150 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-4 cursor-pointer">
+<div class="flex items-baseline gap-2.5 flex-1 min-w-0">
+<span class="font-label-sm text-label-sm text-outline shrink-0 w-11">11-12</span>
+<span class="shrink-0 px-1.5 py-0.5 rounded-DEFAULT text-label-sm font-label-sm bg-surface-container text-on-surface-variant border border-outline-variant/30">live-wick6x3</span>
+<div class="min-w-0 flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors truncate">
+                11月12日日报：周一 1.618 扩展线全线小亏，breadth 无信号
+              </h3>
+<p class="font-body-sm text-body-sm text-outline truncate mt-0.5">
+                早盘波动率收敛后触发假破，滑点偏离与摩擦成本详析
+              </p>
+</div>
+</div>
+<div class="sm:text-right shrink-0 pl-14 sm:pl-0">
+<span class="font-label-md text-label-md font-semibold text-error">-21.00 U · -1.0R</span>
+</div>
+</article>
+<!-- Row 4 -->
+<article class="group py-4 px-3 -mx-3 rounded-lg hover:bg-surface-container-low transition-colors duration-150 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-4 cursor-pointer">
+<div class="flex items-baseline gap-2.5 flex-1 min-w-0">
+<span class="font-label-sm text-label-sm text-outline shrink-0 w-11">11-10</span>
+<span class="shrink-0 px-1.5 py-0.5 rounded-DEFAULT text-label-sm font-label-sm bg-error-container/40 text-error border border-error/20">单笔复盘</span>
+<div class="min-w-0 flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors truncate">
+                ETH 假突破反手做多：一次过早移损的执行惩罚
+              </h3>
+<p class="font-body-sm text-body-sm text-outline truncate mt-0.5">
+                心理层面对微小回撤的恐慌导致提前离场，反思与情绪归因记录
+              </p>
+</div>
+</div>
+<div class="sm:text-right shrink-0 pl-14 sm:pl-0">
+<span class="font-label-md text-label-md font-semibold text-error">-18.50 U · -0.9R</span>
+</div>
+</article>
+<!-- Row 5 -->
+<article class="group py-4 px-3 -mx-3 rounded-lg hover:bg-surface-container-low transition-colors duration-150 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-4 cursor-pointer">
+<div class="flex items-baseline gap-2.5 flex-1 min-w-0">
+<span class="font-label-sm text-label-sm text-outline shrink-0 w-11">11-08</span>
+<span class="shrink-0 px-1.5 py-0.5 rounded-DEFAULT text-label-sm font-label-sm bg-surface-container-highest text-on-surface border border-outline-variant/30">周报</span>
+<div class="min-w-0 flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors truncate">
+                第45周周报：前向 vs 回测，live-wick 偏差扩大至 0.28R
+              </h3>
+<p class="font-body-sm text-body-sm text-outline truncate mt-0.5">
+                实盘滑点与高频插针行情中的排队偏差归因，提供逐笔真实交易撮合延迟对照表
+              </p>
+</div>
+</div>
+<div class="sm:text-right shrink-0 pl-14 sm:pl-0">
+<span class="font-label-md text-label-md font-semibold text-secondary">+14.60 U · +0.6R</span>
+</div>
+</article>
+<!-- Row 6 -->
+<article class="group py-4 px-3 -mx-3 rounded-lg hover:bg-surface-container-low transition-colors duration-150 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-4 cursor-pointer">
+<div class="flex items-baseline gap-2.5 flex-1 min-w-0">
+<span class="font-label-sm text-label-sm text-outline shrink-0 w-11">11-04</span>
+<span class="shrink-0 px-1.5 py-0.5 rounded-DEFAULT text-label-sm font-label-sm bg-surface-container-high text-on-surface-variant border border-outline-variant/30">策略</span>
+<div class="min-w-0 flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors truncate">
+                关于 live-breadth 策略的进出场规则与资金分配说明
+              </h3>
+<p class="font-body-sm text-body-sm text-outline truncate mt-0.5">
+                全市场排名前 50 代币动量分位数过滤机制，严格限制单笔持仓在总净值 1.5% 内
+              </p>
+</div>
+</div>
+<div class="sm:text-right shrink-0 pl-14 sm:pl-0">
+<span class="font-label-md text-label-md text-outline">0.00 U · 策略文档</span>
+</div>
+</article>
+</div>
+<!-- Load More Button -->
+<div class="mt-8 flex justify-center">
+<button class="px-4 py-2 bg-surface-container-lowest hairline-border rounded-DEFAULT font-label-sm text-label-sm text-on-surface-variant hover:text-primary hover:bg-surface-container-low hover:border-outline transition-all duration-150">
+          加载更多日志 (Archive)
+        </button>
+</div>
+</section>
+<!-- 4. Collapsible / Compact Horizontal Account Grid -->
+<section class="mt-16 mb-20">
+<div class="flex items-baseline justify-between pb-3 hairline-b mb-4">
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-primary">已接入账户状态</h2>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 bg-surface-container text-on-surface-variant rounded-DEFAULT">18</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline hidden sm:inline">
+          API 只读授权 · 每日 00:00 自动同步
+        </span>
+</div>
+<!-- Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+<!-- Account Card 1 -->
+<div class="bg-surface-container-lowest p-3.5 rounded-DEFAULT hairline-border shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-body-md font-medium text-on-surface">实盘 OKX</span>
+<span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-secondary-fixed-dim/20 text-secondary border border-secondary/20">实盘 (Live)</span>
+</div>
+<div class="space-y-1 my-2">
+<div class="flex justify-between text-body-sm">
+<span class="text-outline">当前净值</span>
+<span class="font-label-md text-label-md text-primary font-medium">2,340.5 U</span>
+</div>
+<div class="flex justify-between text-body-sm">
+<span class="text-outline">累计 PnL</span>
+<span class="font-label-md text-label-md text-secondary font-medium">+38.2 U</span>
+</div>
+</div>
+</div>
+<div class="pt-2 hairline-t flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>正常同步中</span>
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>
+</div>
+</div>
+<!-- Account Card 2 -->
+<div class="bg-surface-container-lowest p-3.5 rounded-DEFAULT hairline-border shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-body-md font-medium text-on-surface truncate">live-wick6x3</span>
+<span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface-variant border border-outline-variant/30">无前视 (Forward)</span>
+</div>
+<div class="space-y-1 my-2">
+<div class="flex justify-between text-body-sm">
+<span class="text-outline">当前净值</span>
+<span class="font-label-md text-label-md text-primary font-medium">915.3 U</span>
+</div>
+<div class="flex justify-between text-body-sm">
+<span class="text-outline">累计 PnL</span>
+<span class="font-label-md text-label-md text-error font-medium">-84.7 U</span>
+</div>
+</div>
+</div>
+<div class="pt-2 hairline-t flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span class="truncate">高频插针回测映射</span>
+<span class="h-1.5 w-1.5 rounded-full bg-outline"></span>
+</div>
+</div>
+<!-- Account Card 3 -->
+<div class="bg-surface-container-lowest p-3.5 rounded-DEFAULT hairline-border shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-body-md font-medium text-on-surface truncate">live-allin3</span>
+<span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-surface-container-highest text-on-surface border border-outline-variant/30">含前视复刻</span>
+</div>
+<div class="space-y-1 my-2">
+<div class="flex justify-between text-body-sm">
+<span class="text-outline">当前净值</span>
+<span class="font-label-md text-label-md text-primary font-medium">1,000.0 U</span>
+</div>
+<div class="flex justify-between text-body-sm">
+<span class="text-outline">累计 PnL</span>
+<span class="font-label-md text-label-md text-error font-medium">-4.8 U</span>
+</div>
+</div>
+</div>
+<div class="pt-2 hairline-t flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>回测对照组</span>
+<span class="h-1.5 w-1.5 rounded-full bg-outline"></span>
+</div>
+</div>
+<!-- Account Card 4 -->
+<div class="bg-surface-container-lowest p-3.5 rounded-DEFAULT hairline-border shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-body-md font-medium text-on-surface truncate">live-breadth</span>
+<span class="px-1.5 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface-variant border border-outline-variant/30">无前视 (Forward)</span>
+</div>
+<div class="space-y-1 my-2">
+<div class="flex justify-between text-body-sm">
+<span class="text-outline">当前净值</span>
+<span class="font-label-md text-label-md text-primary font-medium">1,000.0 U</span>
+</div>
+<div class="flex justify-between text-body-sm">
+<span class="text-outline">累计 PnL</span>
+<span class="font-label-md text-label-md text-error font-medium">-25.0 U</span>
+</div>
+</div>
+</div>
+<div class="pt-2 hairline-t flex items-center justify-between text-label-sm font-label-sm text-outline">
+<span>动量全向对冲</span>
+<span class="h-1.5 w-1.5 rounded-full bg-outline"></span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- 5. Footer (Footer Shared Component) -->
+<footer class="full-width bottom bg-surface border-t border-outline-variant/30">
+<div class="flex flex-col md:flex-row justify-between items-center max-w-[1280px] mx-auto px-space-md py-space-xl gap-space-md">
+<!-- Left: Copyright and disclaimers -->
+<div class="font-label-sm text-label-sm text-on-surface-variant flex flex-col sm:flex-row items-center gap-2">
+<span>© 2025 Spike Journal. All rights reserved.</span>
+<span class="hidden sm:inline text-outline">·</span>
+<span class="text-outline">记录与反思每一笔量化交易 · 非投资建议</span>
+</div>
+<!-- Right: Links exactly matching Shared Components and specs -->
+<div class="flex items-center gap-4">
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150 font-label-sm text-label-sm" href="#">免责声明</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150 font-label-sm text-label-sm" href="#">RSS 订阅</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150 font-label-sm text-label-sm" href="#">系统状态</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150 font-label-sm text-label-sm" href="#">数据源说明</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150 font-label-sm text-label-sm flex items-center gap-1" href="https://github.com" rel="noreferrer" target="_blank">
+          GitHub
+        </a>
+</div>
+</div>
+</footer>
+</body></html>

@@ -55,7 +55,14 @@ class SpikeAlertTests(unittest.TestCase):
         self.assertEqual((alert["n"], alert["side"]), (8, "lower"))
         self.assertEqual(a.deliver(alert), {"telegram": "sent", "bark": "sent"})
         self.assertEqual([r["telegram"] for r in a.snapshot()["alerts"]], ["sent"])
-        self.assertIn("8 个币同时触及下方 1.618", self.sent[0][1]["text"])
+        url = f"https://spikeok.com/#signals?pane=reclaim&tab=events&source=alarm&ledger=1&alert_id={alert['id']}"
+        telegram, bark = self.sent[0][1], self.sent[1][1]
+        self.assertEqual(telegram["text"], alert_text(alert))
+        self.assertEqual(telegram["reply_markup"], {
+            "inline_keyboard": [[{"text": "查看本次报警", "url": url}]],
+        })
+        self.assertEqual(bark["body"], "\n".join(alert_text(alert).split("\n")[1:]))
+        self.assertEqual(bark["url"], url)
 
     def test_touches_older_than_five_minutes_drop_out(self):
         a = self.alert()
@@ -110,6 +117,51 @@ class SpikeAlertTests(unittest.TestCase):
         r = TestClient(app).get("/api/spike-alerts")
         self.assertEqual((r.status_code, r.json()["threshold"], len(r.json()["alerts"])), (200, 8, 1))
         self.assertTrue(r.json()["notify_only"])
+        self.assertNotIn("selected", r.json(), "without alert_id, preserve the original snapshot contract")
+
+    def test_api_selected_reads_historical_real_alert_with_full_shape(self):
+        import sqlite3
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+
+        a = self.alert(threshold=1)
+        # A real persisted row older than the newest 50, with one trigger member and one follow-up member.
+        with a.db() as db:
+            db.execute("INSERT INTO alerts (id,side,first_ms,last_ms,n,symbols,created_ms,telegram,bark,ref_prices) "
+                       "VALUES (1,'lower',?,?,1,?,?, 'sent','no_channel',?)",
+                       (T0, T0, json.dumps(["A-USDT-SWAP"]), T0, json.dumps({"BTC-USDT-SWAP": 70000.0})))
+        touch_book = sqlite3.connect(a.touch_book)
+        touch_book.execute("CREATE TABLE touches (week TEXT, symbol TEXT, side TEXT, level REAL, price REAL, observed_ms INTEGER, "
+                            "candle_ms INTEGER, source TEXT)")
+        touch_book.executemany("INSERT INTO touches VALUES ('w',?,'lower',?,?,?,?, 'live')", [
+            ("A-USDT-SWAP", 1.0, 0.99, T0 + 1000, T0),
+            ("B-USDT-SWAP", 2.0, 1.99, T0 + MIN + 1000, T0 + MIN),
+        ])
+        touch_book.commit(); touch_book.close()
+        for _ in range(50):
+            a.test_alert()
+
+        app = FastAPI(); install(app, a); client = TestClient(app)
+        response = client.get("/api/spike-alerts", params={"alert_id": 1})
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        selected = body["selected"]
+        self.assertEqual(len(body["alerts"]), 50)
+        self.assertNotIn(1, [row["id"] for row in body["alerts"]])
+        self.assertEqual((selected["id"], selected["trigger_n"], selected["trigger_symbols"]),
+                         (1, 1, ["A-USDT-SWAP"]))
+        self.assertEqual((selected["n"], selected["symbols"], selected["complete"]),
+                         (2, ["A-USDT-SWAP", "B-USDT-SWAP"], False))
+        self.assertEqual(selected["follow_end_ms"], T0 + a.cooldown_ms)
+        self.assertEqual(selected["member_details"]["A-USDT-SWAP"], {
+            "level": 1.0, "price": 0.99, "observed_ms": T0 + 1000, "candle_ms": T0,
+        })
+        self.assertNotIn("ref_prices", selected)
+        self.assertNotIn("token", json.dumps(selected))
+        self.assertIsNone(client.get("/api/spike-alerts", params={"alert_id": 9999}).json()["selected"])
+        self.assertIsNone(client.get("/api/spike-alerts", params={"alert_id": 51}).json()["selected"])
+        self.assertEqual(client.get("/api/spike-alerts", params={"alert_id": 0}).status_code, 422)
+        self.assertEqual(client.get("/api/spike-alerts", params={"alert_id": 2**63}).status_code, 422)
 
 
     def test_active_until_acknowledged_by_any_page(self):
@@ -295,3 +347,89 @@ class SpikeAlertLiveWindowTests(unittest.TestCase):
         self.now[0] = T0 + 2*3600_000
         self.a.on_touch({}, "Z-USDT-SWAP", "upper", 1., T0, self.now[0], "live")
         self.assertFalse(self.a.tick(), "a touch with no hot alert does not start pushes")
+
+
+class SpikeAlertMemberDetailsTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.now = [T0]
+        self.a = SpikeAlert(self.tmp.name, threshold=3, telegram_creds=(), bark_key="", clock=lambda: self.now[0])
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_snapshot_attaches_member_details_from_touch_book_without_leaking_other_windows_or_tests(self):
+        import sqlite3
+        # Without monday-fib.sqlite3, snapshot degrades gracefully without member_details.
+        for sym, m in [("A-USDT-SWAP", 0), ("B-USDT-SWAP", 1), ("C-USDT-SWAP", 2)]:
+            self.a.on_touch({}, sym, "lower", 1.0, T0 + m*MIN, T0 + m*MIN, "live")
+        self.a.on_touch({}, "D-USDT-SWAP", "lower", 1.0, T0 + 5*MIN, T0 + 5*MIN, "live")
+        self.a.test_alert()
+        bare = self.a.snapshot()["alerts"]
+        self.assertEqual(len(bare), 2)
+        self.assertNotIn("member_details", bare[0])
+        self.assertNotIn("member_details", bare[1])
+
+        db = sqlite3.connect(self.a.touch_book)
+        try:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("CREATE TABLE touches (week TEXT, symbol TEXT, side TEXT, level REAL, price REAL, observed_ms INTEGER, candle_ms INTEGER, source TEXT)")
+            rows = [
+                # Inside [T0, T0 + 2*MIN + 30*MIN) for lower alert
+                ("2026-10-26", "A-USDT-SWAP", "lower", 0.412, 0.410, T0 + 12_000, T0, "live"),
+                ("2026-10-26", "B-USDT-SWAP", "lower", 1.250, 1.245, T0 + MIN + 5_000, T0 + MIN, "live"),
+                ("2026-10-26", "C-USDT-SWAP", "lower", 3.880, 3.870, T0 + 2*MIN + 8_000, T0 + 2*MIN, "live"),
+                ("2026-10-26", "D-USDT-SWAP", "lower", 9.100, 9.050, T0 + 5*MIN + 3_000, T0 + 5*MIN, "live"),
+                # History row or opposite side or older week outside the alert window must be ignored
+                ("2026-10-19", "A-USDT-SWAP", "lower", 0.999, 0.999, T0 - 7*86400_000, T0 - 7*86400_000, "live"),
+                ("2026-10-26", "A-USDT-SWAP", "upper", 0.777, 0.777, T0 + MIN, T0 + MIN, "live"),
+                ("2026-10-26", "C-USDT-SWAP", "lower", 8.888, 8.888, T0 + MIN, T0 + MIN, "history"),
+            ]
+            db.executemany("INSERT INTO touches VALUES (?,?,?,?,?,?,?,?)", rows)
+            db.commit()
+        finally:
+            db.close()
+
+        snap = self.a.snapshot()["alerts"]
+        test_row, real_row = snap[0], snap[1]
+        self.assertEqual(test_row["test"], 1)
+        self.assertNotIn("member_details", test_row)
+        self.assertEqual(real_row["trigger_symbols"], ["A-USDT-SWAP", "B-USDT-SWAP", "C-USDT-SWAP"])
+        self.assertEqual(set(real_row["symbols"]), {"A-USDT-SWAP", "B-USDT-SWAP", "C-USDT-SWAP", "D-USDT-SWAP"})
+        self.assertEqual(real_row["member_details"]["A-USDT-SWAP"], {
+            "level": 0.412, "price": 0.410, "observed_ms": T0 + 12_000, "candle_ms": T0,
+        })
+        self.assertEqual(real_row["member_details"]["D-USDT-SWAP"]["level"], 9.100)
+        self.assertNotEqual(real_row["member_details"]["C-USDT-SWAP"]["level"], 8.888)
+
+    def test_snapshot_attaches_member_scores_from_paper_book(self):
+        import sqlite3
+        for sym, m in [("A-USDT-SWAP", 0), ("B-USDT-SWAP", 1), ("C-USDT-SWAP", 2)]:
+            self.a.on_touch({}, sym, "lower", 1.0, T0 + m*MIN, T0 + m*MIN, "live")
+        tdb = sqlite3.connect(self.a.touch_book)
+        pdb = sqlite3.connect(self.a.paper_book)
+        try:
+            tdb.execute("CREATE TABLE touches (week TEXT, symbol TEXT, side TEXT, level REAL, price REAL, observed_ms INTEGER, candle_ms INTEGER, source TEXT)")
+            tdb.executemany("INSERT INTO touches VALUES (?,?,?,?,?,?,?,?)", [
+                ("2026-11-09", "A-USDT-SWAP", "lower", 1.2, 1.19, T0 + 5_000, T0, "live"),
+                ("2026-11-09", "B-USDT-SWAP", "lower", 2.4, 2.38, T0 + MIN + 5_000, T0 + MIN, "live"),
+                ("2026-11-09", "C-USDT-SWAP", "lower", 3.6, 3.58, T0 + 2*MIN + 5_000, T0 + 2*MIN, "live"),
+            ])
+            tdb.commit()
+            pdb.execute("CREATE TABLE signals (week TEXT, symbol TEXT, side INTEGER, candle_ms INTEGER, score REAL, score_basis TEXT)")
+            pdb.executemany("INSERT INTO signals VALUES (?,?,?,?,?,?)", [
+                ("2026-11-09", "A-USDT-SWAP", 1, T0, 0.7421, "touch_close"),
+                ("2026-11-09", "B-USDT-SWAP", 1, T0 + MIN, None, "pending_score"),
+                # Different week/side must not cross-contaminate
+                ("2026-11-02", "C-USDT-SWAP", 1, T0 - 7*86400_000, 0.99, "touch_close"),
+                ("2026-11-09", "C-USDT-SWAP", -1, T0 + 2*MIN, 0.88, "touch_close"),
+            ])
+            pdb.commit()
+        finally:
+            tdb.close()
+            pdb.close()
+        real_row = self.a.snapshot()["alerts"][0]
+        self.assertEqual(real_row["member_details"]["A-USDT-SWAP"]["score"], 0.7421)
+        self.assertEqual(real_row["member_details"]["A-USDT-SWAP"]["score_basis"], "touch_close")
+        self.assertNotIn("score", real_row["member_details"]["B-USDT-SWAP"])
+        self.assertNotIn("score", real_row["member_details"]["C-USDT-SWAP"])

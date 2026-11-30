@@ -182,3 +182,83 @@ def test_default_engine_builds_v19_descending_resistance_line() -> None:
     assert (active["b_ms"], active["b_price"]) == (lines[0].b.time, lines[0].b.price)
     assert active["known_ms"] == lines[0].known_ms
 
+
+def test_touch_event_emitted_when_wick_reaches_line_without_close_break(monkeypatch) -> None:
+    known = 100 * rules.FOUR_HOUR_MS
+    line = _line(known_ms=known)
+    _mock_line(monkeypatch, line)
+    times = [known - rules.ONE_HOUR_MS, known, known + rules.ONE_HOUR_MS]
+    hourly = _h1(times, [98.0, 99.2, 97.5])
+    # At known, line level is 100.0; wick reaches 100.3 while close stays at 99.2 <= 100.0
+    hourly[1]["high"] = 100.3
+
+    found = rules.events("SOPH-USDT-SWAP", _h4([known - rules.FOUR_HOUR_MS]), hourly,
+                         asof_ms=known + 2 * rules.ONE_HOUR_MS)
+
+    assert len(found) == 1
+    event = found[0]
+    assert event["symbol"] == "SOPH-USDT-SWAP"
+    assert event["kind"] == "touch"
+    assert event["high"] == 100.3
+    assert event["close"] == 99.2
+    assert event["level"] == 100.0
+
+
+def test_active_resistance_lines_and_detect_touch_on_line_5m(monkeypatch) -> None:
+    known = 100 * rules.FOUR_HOUR_MS
+    line = _line(known_ms=known, retired_ms=known + 4 * rules.ONE_HOUR_MS)
+    _mock_line(monkeypatch, line)
+    active = rules.active_resistance_lines(_h4([known - rules.FOUR_HOUR_MS]), asof_ms=known + rules.FIVE_MINUTE_MS)
+    assert len(active) == 1
+    assert active[0]["known_ms"] == known
+    assert not rules.active_resistance_lines(_h4([known - rules.FOUR_HOUR_MS]), asof_ms=known + 4 * rules.ONE_HOUR_MS)
+
+    # Line drops 10 over 50 4H bars, passing through 100.0 at `known`.
+    line_dict = {
+        "a_ms": known - 100 * rules.FOUR_HOUR_MS,
+        "a_price": 120.0,
+        "b_ms": known - 50 * rules.FOUR_HOUR_MS,
+        "b_price": 110.0,
+        "known_ms": known,
+        "retired_ms": known + 4 * rules.ONE_HOUR_MS,
+        "touch_until_ms": known + 4 * rules.ONE_HOUR_MS,
+    }
+    t0 = known + 10 * rules.FIVE_MINUTE_MS
+    t1 = t0 + rules.FIVE_MINUTE_MS
+    prev5 = {"time": t0, "open": 98.0, "high": 98.5, "low": 97.5, "close": 98.0}
+    cur5 = {"time": t1, "open": 98.1, "high": 100.4, "low": 98.0, "close": 99.6}
+    touch = rules.detect_touch_on_line("SOPH-USDT-SWAP", line_dict, prev5, cur5, timeframe="5m")
+    assert touch is not None
+    assert touch["kind"] == "touch"
+    assert touch["timeframe"] == "5m"
+    assert touch["candle_ms"] == t1
+    assert touch["confirmed_ms"] == t1 + rules.FIVE_MINUTE_MS
+    assert touch["high"] == 100.4 and touch["close"] == 99.6 and touch["level"] < 100.0
+
+    # Gap, close above line (break), and expired line must not emit a 5m touch.
+    assert rules.detect_touch_on_line("SOPH-USDT-SWAP", line_dict, prev5, {**cur5, "time": t1 + rules.FIVE_MINUTE_MS}) is None
+    assert rules.detect_touch_on_line("SOPH-USDT-SWAP", line_dict, prev5, {**cur5, "close": 100.2}) is None
+    expired = {**line_dict, "retired_ms": t1, "touch_until_ms": t1}
+    assert rules.detect_touch_on_line("SOPH-USDT-SWAP", expired, prev5, cur5) is None
+
+
+def test_events_can_exclude_1h_touches_while_keeping_1h_breaks(monkeypatch) -> None:
+    known = 100 * rules.FOUR_HOUR_MS
+    line = _line(known_ms=known)
+    _mock_line(monkeypatch, line)
+    times = [known - rules.ONE_HOUR_MS, known, known + rules.ONE_HOUR_MS, known + 2 * rules.ONE_HOUR_MS]
+    hourly = _h1(times, [98.0, 99.2, 101.2, 102.0])
+    hourly[1]["high"] = 100.3  # 1H touch before 1H break
+
+    with_touches = rules.events("SOPH-USDT-SWAP", _h4([known - rules.FOUR_HOUR_MS]), hourly,
+                                asof_ms=known + 3 * rules.ONE_HOUR_MS, include_touches=True)
+    breaks_only = rules.events("SOPH-USDT-SWAP", _h4([known - rules.FOUR_HOUR_MS]), hourly,
+                               asof_ms=known + 3 * rules.ONE_HOUR_MS, include_touches=False)
+
+    assert [ev["kind"] for ev in with_touches] == ["touch", "break"]
+    assert [(ev["kind"], ev["timeframe"], ev["candle_ms"]) for ev in breaks_only] == [
+        ("break", "1H", known + rules.ONE_HOUR_MS)
+    ]
+
+
+

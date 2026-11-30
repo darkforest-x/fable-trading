@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>交易行动时间轴 — Spike Journal</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Editorial Typography: Noto Serif SC + Inter + JetBrains Mono -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Serif+SC:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-tertiary-fixed": "#40000c",
+            "surface-container-high": "#e6e8f1",
+            "surface": "#f9f9ff",
+            "tertiary-fixed": "#ffdada",
+            "on-secondary-fixed-variant": "#005235",
+            "secondary-fixed-dim": "#77daa9",
+            "on-tertiary-fixed-variant": "#900727",
+            "surface-container": "#ecedf7",
+            "secondary-fixed": "#93f6c4",
+            "surface-container-low": "#f2f3fd",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#00714b",
+            "tertiary": "#75001d",
+            "surface-container-highest": "#e0e2ec",
+            "surface-tint": "#335f9d",
+            "secondary": "#006c48",
+            "on-primary-container": "#9ec1ff",
+            "inverse-primary": "#a9c7ff",
+            "on-secondary-fixed": "#002113",
+            "on-primary-fixed-variant": "#144684",
+            "on-error-container": "#93000a",
+            "on-error": "#ffffff",
+            "secondary-container": "#91f3c1",
+            "outline-variant": "#c3c6d2",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#ffb3b5",
+            "error": "#ba1a1a",
+            "on-tertiary-container": "#ffa9ac",
+            "primary-fixed": "#d6e3ff",
+            "tertiary-container": "#9b132e",
+            "primary-container": "#1f4e8c",
+            "surface-variant": "#e0e2ec",
+            "on-background": "#191c22",
+            "on-primary": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-primary-fixed": "#001b3d",
+            "outline": "#737781",
+            "on-surface-variant": "#434750",
+            "on-surface": "#191c22",
+            "inverse-surface": "#2d3038",
+            "on-tertiary": "#ffffff",
+            "surface-dim": "#d8d9e3",
+            "primary": "#00376f",
+            "primary-fixed-dim": "#a9c7ff",
+            "inverse-on-surface": "#eff0fa",
+            "background": "#f9f9ff",
+            "surface-bright": "#f9f9ff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          spacing: {
+            "space-xl": "3rem",
+            "gutter": "2rem",
+            "space-xs": "0.25rem",
+            "margin": "3rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.75rem"
+          },
+          fontFamily: {
+            "headline-lg-mobile": ["Noto Serif SC", "serif"],
+            "caption": ["Inter", "sans-serif"],
+            "headline-lg": ["Noto Serif SC", "serif"],
+            "headline-sm": ["Noto Serif SC", "serif"],
+            "label-caps": ["Inter", "sans-serif"],
+            "headline-md": ["Noto Serif SC", "serif"],
+            "metric-display": ["JetBrains Mono", "monospace"],
+            "body-lg": ["Inter", "sans-serif"],
+            "metric-regular": ["JetBrains Mono", "monospace"],
+            "display-hero-mobile": ["Noto Serif SC", "serif"],
+            "body-sm": ["Inter", "sans-serif"],
+            "body-md": ["Inter", "sans-serif"],
+            "display-hero": ["Noto Serif SC", "serif"]
+          },
+          fontSize: {
+            "headline-lg-mobile": ["1.75rem", { lineHeight: "2.25rem", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "caption": ["0.8125rem", { lineHeight: "1.25rem", fontWeight: "400" }],
+            "headline-lg": ["2.25rem", { lineHeight: "2.875rem", letterSpacing: "-0.015em", fontWeight: "600" }],
+            "headline-sm": ["1.25rem", { lineHeight: "1.75rem", fontWeight: "500" }],
+            "label-caps": ["0.6875rem", { lineHeight: "1rem", letterSpacing: "0.08em", fontWeight: "600" }],
+            "headline-md": ["1.5rem", { lineHeight: "2.125rem", letterSpacing: "-0.01em", fontWeight: "500" }],
+            "metric-display": ["1.75rem", { lineHeight: "2.25rem", letterSpacing: "-0.02em", fontWeight: "500" }],
+            "body-lg": ["1.125rem", { lineHeight: "1.875rem", letterSpacing: "-0.005em", fontWeight: "400" }],
+            "metric-regular": ["0.9375rem", { lineHeight: "1.375rem", letterSpacing: "-0.01em", fontWeight: "400" }],
+            "display-hero-mobile": ["2.25rem", { lineHeight: "2.75rem", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "body-sm": ["0.875rem", { lineHeight: "1.45rem", fontWeight: "400" }],
+            "body-md": ["1rem", { lineHeight: "1.6875rem", fontWeight: "400" }],
+            "display-hero": ["3.5rem", { lineHeight: "4.25rem", letterSpacing: "-0.02em", fontWeight: "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Paper tactile subtle grain and smooth ink transitions */
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .timeline-track::before {
+      content: "";
+      position: absolute;
+      top: 1.25rem;
+      bottom: 1.25rem;
+      left: 0.8125rem;
+      width: 1px;
+      background-color: #c3c6d2;
+      z-index: 0;
+      transition: background-color 0.2s ease;
+    }
+    .dark .timeline-track::before {
+      background-color: #737781;
+    }
+    .stamp-badge {
+      opacity: 0;
+      transform: scale(0.96) translateY(4px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .stamp-badge.show {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col justify-between selection:bg-primary-container selection:text-on-primary">
+<!-- Main Editorial Canvas Frame (Optimized for 390px mobile view, centered on wider viewports) -->
+<div class="w-full max-w-md mx-auto min-h-screen flex flex-col bg-surface border-x border-outline-variant/30">
+<!-- Top Minimalist App Bar (Task-Focused / Linear: Suppresses top-level bottom nav to focus on execution exercise) -->
+<header class="w-full px-5 py-3.5 flex items-center justify-between border-b border-outline-variant/60 bg-surface/95 backdrop-blur-sm sticky top-0 z-20">
+<a aria-label="返回手记" class="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors font-body-sm text-body-sm group" href="#">
+<span class="material-symbols-outlined text-[1.125rem] transition-transform group-hover:-translate-x-0.5">west</span>
+<span class="font-medium tracking-tight">返回手记</span>
+</a>
+<div class="flex items-center gap-3">
+<span class="font-label-caps text-label-caps uppercase tracking-widest text-outline">ACTION TIMELINE</span>
+<button aria-label="切换浅色与深色模式" class="w-7 h-7 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors rounded border border-outline-variant/50 hover:border-outline" id="themeToggleBtn" type="button">
+<span class="material-symbols-outlined text-[1.125rem]" id="themeIcon">dark_mode</span>
+</button>
+</div>
+</header>
+<!-- Main Content Container -->
+<main class="flex-1 px-5 pt-7 pb-10 flex flex-col">
+<!-- Title & Guiding Monograph -->
+<section class="mb-7">
+<div class="flex items-baseline justify-between gap-2 mb-2">
+<span class="font-label-caps text-label-caps text-outline uppercase tracking-wider">Spike Journal · 纪律切片</span>
+<!-- Dynamic Counter Widget -->
+<div class="flex items-center gap-2">
+<div class="w-12 h-1 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container transition-all duration-300 ease-out" id="progressGauge" style="width: 0%;"></div>
+</div>
+<span class="font-metric-regular text-caption font-medium text-primary tracking-tight" id="counterDisplay">本次 0/5</span>
+</div>
+</div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-semibold tracking-tight">
+          交易行动时间轴
+        </h1>
+<p class="mt-2 font-body-sm text-body-sm text-on-surface-variant font-normal leading-relaxed">
+          今天的目标，是把每一步做对。
+        </p>
+<!-- Subtle Hairline Rule -->
+<div class="mt-4 pt-3 border-t border-outline-variant/60 flex items-center justify-between text-caption font-caption text-outline">
+<span>单向校验 · 不计盈亏</span>
+<span class="font-metric-regular text-[0.75rem]">EXECUTION PROTOCOL</span>
+</div>
+</section>
+<!-- Vertical Timeline Core System -->
+<section aria-label="交易行动节点序列" class="relative timeline-track flex-1 mb-8">
+<!-- Step 1 -->
+<div class="timeline-step relative z-10 flex items-start gap-3.5 pb-6 group" data-step-id="1">
+<!-- Step Indicator Node -->
+<button aria-label="标记步骤 1 为完成" aria-pressed="false" class="node-trigger mt-1 w-[1.625rem] h-[1.625rem] rounded-full flex items-center justify-center bg-surface border border-outline text-transparent transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-primary flex-shrink-0" type="button">
+<span class="material-symbols-outlined text-[1rem] leading-none node-check">check</span>
+</button>
+<!-- Content Body -->
+<div class="flex-1 cursor-pointer select-none" onclick="toggleStep(1)">
+<div class="flex items-baseline justify-between">
+<h2 class="font-headline-sm text-body-lg text-on-surface font-semibold group-hover:text-primary transition-colors">
+                看盘时<span class="font-headline-md text-[1.0625rem] ml-1 text-primary">「写下判断」</span>
+</h2>
+<span class="font-metric-regular text-caption text-outline">01</span>
+</div>
+<p class="mt-1 font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              “我看到了什么？到什么时候、出现什么算我看错？”
+            </p>
+<!-- Light draft memo field (Accordion / expandable notebook slot) -->
+<div class="mt-2.5 pt-2" onclick="event.stopPropagation()">
+<div class="border border-outline-variant/70 rounded bg-surface-container-low/60 p-2.5 transition-colors focus-within:border-primary-container focus-within:bg-surface">
+<label class="sr-only" for="memo-1">写下当前判断备忘</label>
+<input class="w-full bg-transparent border-0 p-0 font-body-sm text-caption text-on-surface placeholder:text-outline focus:ring-0" id="memo-1" placeholder="可选：在此草拟两句观察与证伪条件..." type="text"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="timeline-step relative z-10 flex items-start gap-3.5 pb-6 group" data-step-id="2">
+<!-- Step Indicator Node -->
+<button aria-label="标记步骤 2 为完成" aria-pressed="false" class="node-trigger mt-1 w-[1.625rem] h-[1.625rem] rounded-full flex items-center justify-center bg-surface border border-outline text-transparent transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-primary flex-shrink-0" type="button">
+<span class="material-symbols-outlined text-[1rem] leading-none node-check">check</span>
+</button>
+<div class="flex-1 cursor-pointer select-none" onclick="toggleStep(2)">
+<div class="flex items-baseline justify-between">
+<h2 class="font-headline-sm text-body-lg text-on-surface font-semibold group-hover:text-primary transition-colors">
+                准备参与<span class="font-headline-md text-[1.0625rem] ml-1 text-primary">「算清代价」</span>
+</h2>
+<span class="font-metric-regular text-caption text-outline">02</span>
+</div>
+<p class="mt-1 font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              “算上开平费用，也算上已有同向仓位，判断错了会亏多少？”
+            </p>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="timeline-step relative z-10 flex items-start gap-3.5 pb-6 group" data-step-id="3">
+<!-- Step Indicator Node -->
+<button aria-label="标记步骤 3 为完成" aria-pressed="false" class="node-trigger mt-1 w-[1.625rem] h-[1.625rem] rounded-full flex items-center justify-center bg-surface border border-outline text-transparent transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-primary flex-shrink-0" type="button">
+<span class="material-symbols-outlined text-[1rem] leading-none node-check">check</span>
+</button>
+<div class="flex-1 cursor-pointer select-none" onclick="toggleStep(3)">
+<div class="flex items-baseline justify-between">
+<h2 class="font-headline-sm text-body-lg text-on-surface font-semibold group-hover:text-primary transition-colors">
+                作决定<span class="font-headline-md text-[1.0625rem] ml-1 text-primary">「执行、等待或放弃」</span>
+</h2>
+<span class="font-metric-regular text-caption text-outline">03</span>
+</div>
+<p class="mt-1 font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              “条件齐就执行，差一步就等，失效就放弃。”
+            </p>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="timeline-step relative z-10 flex items-start gap-3.5 pb-6 group" data-step-id="4">
+<!-- Step Indicator Node -->
+<button aria-label="标记步骤 4 为完成" aria-pressed="false" class="node-trigger mt-1 w-[1.625rem] h-[1.625rem] rounded-full flex items-center justify-center bg-surface border border-outline text-transparent transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-primary flex-shrink-0" type="button">
+<span class="material-symbols-outlined text-[1rem] leading-none node-check">check</span>
+</button>
+<div class="flex-1 cursor-pointer select-none" onclick="toggleStep(4)">
+<div class="flex items-baseline justify-between">
+<h2 class="font-headline-sm text-body-lg text-on-surface font-semibold group-hover:text-primary transition-colors">
+                想改主意<span class="font-headline-md text-[1.0625rem] ml-1 text-primary">「核对新依据」</span>
+</h2>
+<span class="font-metric-regular text-caption text-outline">04</span>
+</div>
+<p class="mt-1 font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              “重开、加仓或改退出前，先说清多了哪条新信息；维持原计划也算完成。”
+            </p>
+</div>
+</div>
+<!-- Step 5 -->
+<div class="timeline-step relative z-10 flex items-start gap-3.5 pb-2 group" data-step-id="5">
+<!-- Step Indicator Node -->
+<button aria-label="标记步骤 5 为完成" aria-pressed="false" class="node-trigger mt-1 w-[1.625rem] h-[1.625rem] rounded-full flex items-center justify-center bg-surface border border-outline text-transparent transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-primary flex-shrink-0" type="button">
+<span class="material-symbols-outlined text-[1rem] leading-none node-check">check</span>
+</button>
+<div class="flex-1 cursor-pointer select-none" onclick="toggleStep(5)">
+<div class="flex items-baseline justify-between">
+<h2 class="font-headline-sm text-body-lg text-on-surface font-semibold group-hover:text-primary transition-colors">
+                复盘时<span class="font-headline-md text-[1.0625rem] ml-1 text-primary">「先评决定」</span>
+</h2>
+<span class="font-metric-regular text-caption text-outline">05</span>
+</div>
+<p class="mt-1 font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              “遮住盈亏，先判断行动有无依据，再看结果。”
+            </p>
+</div>
+</div>
+</section>
+<!-- Completion Seal & Bottom Actions -->
+<section class="mt-auto pt-4 border-t border-outline-variant/60 flex flex-col gap-4">
+<!-- Stamp Feedback (Subtle Archival Ink Seal) -->
+<div class="stamp-badge py-2.5 px-3 rounded bg-secondary-container/20 border border-secondary/30 flex items-center justify-between text-secondary" id="completionNotice">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[1.125rem]">verified</span>
+<span class="font-headline-sm text-body-sm font-semibold">已完成本次执行闭环</span>
+</div>
+<span class="font-label-caps text-[0.625rem] tracking-widest uppercase opacity-80">DISCIPLINE VERIFIED</span>
+</div>
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-1.5 text-outline">
+<span class="material-symbols-outlined text-[1rem]">info</span>
+<span class="font-caption text-caption text-on-surface-variant">空仓也能完成这次练习</span>
+</div>
+<!-- Reset / Next Exercise Action -->
+<button class="px-3 py-1.5 rounded border border-outline-variant hover:border-on-surface text-on-surface font-body-sm text-caption hover:bg-surface-container transition-colors inline-flex items-center gap-1" id="resetActionBtn" onclick="resetTimeline()" type="button">
+<span class="material-symbols-outlined text-[0.9375rem]">restart_alt</span>
+<span>开始下一次</span>
+</button>
+</div>
+</section>
+</main>
+<!-- Shared Footer Component: Immutable Text & Brand Anchors -->
+<footer class="w-full border-t border-outline-variant/60 bg-surface-container-low py-6 px-5">
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-caption font-semibold tracking-tight text-on-surface">Spike Journal</span>
+<div class="flex items-center gap-3 text-caption font-caption text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">免责声明</a>
+<span class="text-outline-variant">·</span>
+<a class="hover:text-primary transition-colors" href="#">关于作者</a>
+<span class="text-outline-variant">·</span>
+<a class="hover:text-primary transition-colors" href="#">RSS 订阅</a>
+</div>
+</div>
+<p class="font-caption text-[0.6875rem] leading-relaxed text-outline">
+          © 2026 Spike Journal (blog.spikeok.com) · 记录与反思每一笔交易 · 非投资建议 · 模拟账户为回测前向复刻，部分含前视，不可直接实盘复制
+        </p>
+</div>
+</footer>
+</div>
+<!-- Interactive Logic -->
+<script>
+    const STORAGE_KEY = "spike_action_timeline_state_v1";
+    let state = {
+      completedSteps: [false, false, false, false, false],
+      memo: ""
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.completedSteps) && parsed.completedSteps.length === 5) {
+            state.completedSteps = parsed.completedSteps;
+          }
+          if (typeof parsed.memo === "string") {
+            state.memo = parsed.memo;
+            const memoInput = document.getElementById("memo-1");
+            if (memoInput) memoInput.value = state.memo;
+          }
+        }
+      } catch (e) {
+        // Fallback silently on storage exception
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function renderUI() {
+      let completedCount = 0;
+
+      state.completedSteps.forEach((isDone, idx) => {
+        const stepNum = idx + 1;
+        const container = document.querySelector(`.timeline-step[data-step-id="${stepNum}"]`);
+        if (!container) return;
+
+        const btn = container.querySelector(".node-trigger");
+        const checkIcon = container.querySelector(".node-check");
+        const titleSpan = container.querySelector("h2");
+
+        if (isDone) {
+          completedCount++;
+          btn.classList.remove("bg-surface", "border-outline", "text-transparent");
+          btn.classList.add("bg-primary-container", "border-primary-container", "text-on-primary");
+          btn.setAttribute("aria-pressed", "true");
+          btn.setAttribute("aria-label", `取消勾选步骤 ${stepNum}`);
+          titleSpan.classList.add("line-through", "opacity-60");
+        } else {
+          btn.classList.add("bg-surface", "border-outline", "text-transparent");
+          btn.classList.remove("bg-primary-container", "border-primary-container", "text-on-primary");
+          btn.setAttribute("aria-pressed", "false");
+          btn.setAttribute("aria-label", `标记步骤 ${stepNum} 为完成`);
+          titleSpan.classList.remove("line-through", "opacity-60");
+        }
+      });
+
+      // Update counter and gauge bar
+      const counterEl = document.getElementById("counterDisplay");
+      const gaugeEl = document.getElementById("progressGauge");
+      if (counterEl) counterEl.textContent = `本次 ${completedCount}/5`;
+      if (gaugeEl) gaugeEl.style.width = `${(completedCount / 5) * 100}%`;
+
+      // Update completion stamp
+      const stampEl = document.getElementById("completionNotice");
+      if (stampEl) {
+        if (completedCount === 5) {
+          stampEl.classList.add("show");
+        } else {
+          stampEl.classList.remove("show");
+        }
+      }
+    }
+
+    function toggleStep(stepNum) {
+      const idx = stepNum - 1;
+      if (idx >= 0 && idx < 5) {
+        state.completedSteps[idx] = !state.completedSteps[idx];
+        saveState();
+        renderUI();
+      }
+    }
+
+    function resetTimeline() {
+      state.completedSteps = [false, false, false, false, false];
+      state.memo = "";
+      const memoInput = document.getElementById("memo-1");
+      if (memoInput) memoInput.value = "";
+      saveState();
+      renderUI();
+    }
+
+    // Keyboard support for timeline buttons
+    document.querySelectorAll(".node-trigger").forEach((btn, index) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleStep(index + 1);
+      });
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleStep(index + 1);
+        }
+      });
+    });
+
+    // Memo autosave
+    const memoEl = document.getElementById("memo-1");
+    if (memoEl) {
+      memoEl.addEventListener("input", (e) => {
+        state.memo = e.target.value;
+        saveState();
+      });
+    }
+
+    // Theme Toggle Handler
+    const themeBtn = document.getElementById("themeToggleBtn");
+    const themeIcon = document.getElementById("themeIcon");
+    
+    function initTheme() {
+      const isDark = localStorage.getItem("spike_theme") === "dark";
+      if (isDark) {
+        document.documentElement.classList.add("dark");
+        if (themeIcon) themeIcon.textContent = "light_mode";
+      } else {
+        document.documentElement.classList.remove("dark");
+        if (themeIcon) themeIcon.textContent = "dark_mode";
+      }
+    }
+
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        localStorage.setItem("spike_theme", isDark ? "dark" : "light");
+        if (themeIcon) themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+      });
+    }
+
+    // Initialize on DOM load
+    document.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      loadState();
+      renderUI();
+    });
+  </script>
+</body></html>

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>交易手记 · 玻璃档案 - Spike Journal</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#07006c",
+            "on-tertiary-fixed-variant": "#004c69",
+            "surface-tint": "#0053db",
+            "on-tertiary-container": "#e1f2ff",
+            "on-error-container": "#93000a",
+            "secondary": "#4648d4",
+            "on-primary-fixed": "#00174b",
+            "surface-dim": "#d2d9f4",
+            "secondary-fixed": "#e1e0ff",
+            "on-tertiary-fixed": "#001e2c",
+            "on-primary-container": "#eeefff",
+            "inverse-primary": "#b4c5ff",
+            "primary-fixed-dim": "#b4c5ff",
+            "on-secondary": "#ffffff",
+            "surface-bright": "#faf8ff",
+            "secondary-fixed-dim": "#c0c1ff",
+            "surface": "#faf8ff",
+            "on-tertiary": "#ffffff",
+            "on-primary": "#ffffff",
+            "primary": "#004ac6",
+            "tertiary-fixed": "#c4e7ff",
+            "surface-container": "#eaedff",
+            "on-error": "#ffffff",
+            "tertiary": "#005b7c",
+            "on-primary-fixed-variant": "#003ea8",
+            "on-surface": "#131b2e",
+            "on-secondary-fixed-variant": "#2f2ebe",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#7bd0ff",
+            "outline-variant": "#c3c6d7",
+            "on-background": "#131b2e",
+            "primary-fixed": "#dbe1ff",
+            "on-secondary-container": "#fffbff",
+            "surface-variant": "#dae2fd",
+            "error-container": "#ffdad6",
+            "surface-container-highest": "#dae2fd",
+            "primary-container": "#2563eb",
+            "inverse-surface": "#283044",
+            "background": "#faf8ff",
+            "surface-container-high": "#e2e7ff",
+            "on-surface-variant": "#434655",
+            "tertiary-container": "#00759f",
+            "outline": "#737686",
+            "surface-container-low": "#f2f3ff",
+            "inverse-on-surface": "#eef0ff",
+            "error": "#ba1a1a",
+            "secondary-container": "#6063ee"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2.5rem",
+            "margin-mobile": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "gutter": "1.25rem",
+            "gutter-mobile": "0.75rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter", "PingFang SC", "system-ui", "sans-serif"],
+            "headline-lg": ["Inter", "PingFang SC", "system-ui", "sans-serif"],
+            "display-lg": ["Inter", "PingFang SC", "system-ui", "sans-serif"],
+            "display-lg-mobile": ["Inter", "PingFang SC", "system-ui", "sans-serif"],
+            "body-md": ["Inter", "PingFang SC", "system-ui", "sans-serif"],
+            "headline-md": ["Inter", "PingFang SC", "system-ui", "sans-serif"],
+            "body-sm": ["Inter", "PingFang SC", "system-ui", "sans-serif"],
+            "label-lg": ["Inter", "PingFang SC", "system-ui", "sans-serif"],
+            "label-md": ["Inter", "PingFang SC", "system-ui", "sans-serif"],
+            "headline-sm": ["Inter", "PingFang SC", "system-ui", "sans-serif"],
+            "label-sm": ["Inter", "PingFang SC", "system-ui", "sans-serif"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "display-lg-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0.005em", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "-0.005em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Material Symbols base styling */
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: 'liga';
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Tactile Glass & Specular Edge Rules */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.9), 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+    }
+    
+    .dark .glass-panel {
+      background: rgba(30, 41, 59, 0.78);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15), 0 4px 24px -2px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-row {
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .glass-row:hover {
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .dark .glass-row:hover {
+      background: rgba(51, 65, 85, 0.4);
+    }
+
+    /* Segment Pill Slider Mechanics */
+    .segment-tray {
+      background: rgba(15, 23, 42, 0.05);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    .dark .segment-tray {
+      background: rgba(15, 23, 42, 0.5);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Tabular figures for exact numeric registry */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background dark:bg-[#0b101b] text-on-surface dark:text-inverse-on-surface min-h-screen selection:bg-primary-fixed selection:text-on-primary-fixed font-body-md text-body-md transition-colors duration-200 antialiased flex flex-col relative overflow-x-hidden">
+<!-- Ambient Light Reflection Canvas Layer (Level 0) -->
+<div aria-hidden="true" class="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+<div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-primary-fixed/40 via-surface-container/30 to-transparent dark:from-primary/15 dark:via-transparent blur-3xl opacity-70"></div>
+<div class="absolute top-[35%] -right-40 w-[600px] h-[400px] bg-gradient-to-l from-secondary-fixed/30 to-transparent dark:from-secondary/10 blur-3xl opacity-50"></div>
+<div class="absolute bottom-10 -left-40 w-[600px] h-[400px] bg-gradient-to-r from-tertiary-fixed/30 to-transparent dark:from-tertiary/10 blur-3xl opacity-50"></div>
+</div>
+<!-- Shared TopNavBar Component (Semantic Shell) -->
+<header class="bg-surface-container-lowest/80 dark:bg-inverse-surface/80 backdrop-blur-md docked full-width top-0 sticky z-40 border-b border-outline-variant/30 dark:border-outline-variant/20 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.04)]">
+<div class="flex justify-between items-center w-full px-4 md:px-8 max-w-7xl mx-auto h-16">
+<!-- Brand & Companion Origin -->
+<div class="flex items-center gap-4">
+<a class="flex items-center gap-2.5 text-headline-md font-headline-md font-semibold tracking-tight text-on-surface dark:text-inverse-on-surface hover:opacity-90 active:scale-[0.98] transition-transform duration-150" href="#">
+<div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary to-primary-container flex items-center justify-center text-white shadow-sm ring-1 ring-white/30">
+<span class="material-symbols-outlined text-[18px]">candlestick_chart</span>
+</div>
+<span>Spike Journal</span>
+</a>
+<!-- Companion Link Badge to Decision Field Guide -->
+<a class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-surface-container-high/60 dark:bg-surface-container/20 text-primary dark:text-inverse-primary border border-outline-variant/40 hover:bg-surface-container-high transition-colors min-h-[28px] focus:outline-none focus:ring-2 focus:ring-primary/20" href="#handbook">
+<span class="material-symbols-outlined text-[14px]">menu_book</span>
+<span>正确行动手册</span>
+<span class="material-symbols-outlined text-[12px] opacity-70">arrow_outward</span>
+</a>
+</div>
+<!-- Desktop Navigation Links (From JSON Contract) -->
+<nav aria-label="主要导航" class="hidden md:flex items-center gap-6">
+<a class="text-primary dark:text-primary-fixed border-b-2 border-primary dark:border-primary-fixed font-semibold pb-1 text-label-lg font-label-lg transition-colors" href="#all">全部</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors pb-1 text-label-lg font-label-lg" href="#review">实盘复盘</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors pb-1 text-label-lg font-label-lg" href="#dives">单笔深潜</a>
+<a class="text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors pb-1 text-label-lg font-label-lg" href="#reflections">交易思考</a>
+</nav>
+<!-- Trailing Quick Actions (JSON Icons: tune, history; + Search, Refresh, Theme Toggle) -->
+<div class="flex items-center gap-1.5 sm:gap-2">
+<!-- Re-audit / Refresh Trigger -->
+<button aria-label="重新核对档案数据" class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high/60 dark:hover:bg-surface-container/20 active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary/30" id="refresh-btn" type="button">
+<span class="material-symbols-outlined" data-icon="sync">sync</span>
+</button>
+<!-- Search Drawer Trigger -->
+<button aria-label="触发快捷搜索抽屉" class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high/60 dark:hover:bg-surface-container/20 active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary/30" id="open-search-btn" type="button">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+<!-- Dark/Light Theme Toggle -->
+<button aria-label="切换昼夜模式" class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high/60 dark:hover:bg-surface-container/20 active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary/30" id="theme-toggle-btn" type="button">
+<span class="material-symbols-outlined dark:hidden" data-icon="dark_mode">dark_mode</span>
+<span class="material-symbols-outlined hidden dark:inline-block" data-icon="light_mode">light_mode</span>
+</button>
+<!-- Primary Action Button (From JSON: 新建记录) -->
+<button class="ml-1 hidden sm:inline-flex items-center gap-1.5 h-11 px-4 rounded-lg bg-gradient-to-b from-[#3b82f6] to-[#2563eb] text-white text-label-md font-label-md font-semibold border border-white/30 shadow-[0_2px_8px_rgba(37,99,235,0.25)] hover:brightness-105 active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary/40" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>新建记录</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Canvas Container (Max clamped at ~1290px Desktop, scaling to 390px Mobile) -->
+<main class="flex-1 w-full max-w-[1290px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+<!-- Page Title & Ledger Header Cluster -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-outline-variant/30 dark:border-outline-variant/20">
+<div>
+<div class="flex items-center gap-2 mb-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-primary dark:bg-surface-container-highest/30 dark:text-primary-fixed border border-primary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span>冷启动只读编年库</span>
+</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant/80 dark:text-outline-variant tabular-nums">归档版本 v2.6.4</span>
+</div>
+<h1 class="text-headline-lg font-headline-lg text-on-surface dark:text-inverse-on-surface tracking-tight font-bold">
+          交易手记 · 玻璃档案
+        </h1>
+<p class="text-body-md font-body-md text-on-surface-variant dark:text-outline-variant mt-1 max-w-2xl">
+          真实决策纪律切片 · 编年档案。基于右侧盘口结构衰竭与既定执行准则的原生留痕，规避结果偏见，忠实记录每一笔执行合规度。
+        </p>
+</div>
+<!-- Quick Metadata Counter Pill -->
+<div class="flex items-center gap-3 shrink-0 self-start md:self-end">
+<div class="glass-panel px-3.5 py-2 rounded-xl flex items-center gap-3">
+<div class="text-right">
+<div class="text-label-sm font-label-sm text-on-surface-variant dark:text-outline-variant">已归档样本</div>
+<div class="text-headline-sm font-headline-sm font-bold text-on-surface dark:text-inverse-on-surface tabular-nums">1,024 <span class="text-label-sm font-normal opacity-70">笔</span></div>
+</div>
+<div class="w-px h-7 bg-outline-variant/40 dark:bg-outline-variant/20"></div>
+<div class="text-right">
+<div class="text-label-sm font-label-sm text-on-surface-variant dark:text-outline-variant">盲审合规率</div>
+<div class="text-headline-sm font-headline-sm font-bold text-primary dark:text-primary-fixed tabular-nums">92.4%</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Filters & Navigation Bar + Segment Slider Control -->
+<section class="space-y-4">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<!-- Segment Slider Pill (System Signature from Style Guidance) -->
+<div aria-label="档案分类切换" class="segment-tray p-1 rounded-full flex items-center overflow-x-auto no-scrollbar w-full sm:w-auto h-[48px] self-start" role="tablist">
+<button aria-selected="true" class="tab-pill shrink-0 flex items-center justify-center px-5 h-[40px] rounded-full text-label-lg font-label-lg font-medium transition-all duration-200 bg-white dark:bg-slate-800 text-on-surface dark:text-inverse-on-surface shadow-[0_2px_8px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,1)]" role="tab" type="button">
+            全部
+          </button>
+<button aria-selected="false" class="tab-pill shrink-0 flex items-center justify-center px-5 h-[40px] rounded-full text-label-lg font-label-lg font-medium transition-all duration-200 text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface" role="tab" type="button">
+            实盘复盘
+          </button>
+<button aria-selected="false" class="tab-pill shrink-0 flex items-center justify-center px-5 h-[40px] rounded-full text-label-lg font-label-lg font-medium transition-all duration-200 text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface" role="tab" type="button">
+            单笔深潜
+          </button>
+<button aria-selected="false" class="tab-pill shrink-0 flex items-center justify-center px-5 h-[40px] rounded-full text-label-lg font-label-lg font-medium transition-all duration-200 text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface" role="tab" type="button">
+            交易思考
+          </button>
+</div>
+<!-- Controls Bar: Account Filter, Time Range & Disclosure Button -->
+<div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+<!-- Anonymous Account Dropdown -->
+<div class="relative">
+<select aria-label="选择核算分组" class="h-11 pl-3.5 pr-8 rounded-lg text-body-md font-body-md glass-panel text-on-surface dark:text-inverse-on-surface focus:ring-2 focus:ring-primary/20 cursor-pointer appearance-none">
+<option value="group-a">全量模拟/盲测分组 (匿名组 A)</option>
+<option value="group-b">测试序列 B (盘口离散实验)</option>
+<option value="group-c">长周期结构观察 (对照组 C)</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2.5 top-3 text-[18px] text-on-surface-variant">arrow_drop_down</span>
+</div>
+<!-- Time Range Selector -->
+<div class="relative">
+<select aria-label="选择时间跨度" class="h-11 pl-3.5 pr-8 rounded-lg text-body-md font-body-md glass-panel text-on-surface dark:text-inverse-on-surface focus:ring-2 focus:ring-primary/20 cursor-pointer appearance-none">
+<option value="30d">近30日</option>
+<option value="2026-q4">2026 Q4</option>
+<option value="2026-q3">2026 Q3</option>
+<option value="all-time">全部历史样本</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2.5 top-3 text-[18px] text-on-surface-variant">calendar_today</span>
+</div>
+<!-- Expanding Optional Disclosure Button -->
+<button aria-expanded="false" class="h-11 px-3.5 rounded-lg glass-panel flex items-center gap-1.5 text-label-md font-label-md text-on-surface dark:text-inverse-on-surface hover:bg-white/80 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20 active:scale-[0.98]" id="toggle-stats-btn" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="tune">tune</span>
+<span id="stats-toggle-label">展开统计透视</span>
+<span class="material-symbols-outlined text-[18px] transition-transform duration-200" id="stats-toggle-icon">expand_more</span>
+</button>
+</div>
+</div>
+<!-- Collapsible Dashboard Disclosure Drawer (Translucent metrics panel) -->
+<div class="hidden transition-all duration-300 ease-out" id="stats-drawer">
+<div class="glass-panel p-5 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-4 border border-white/60 dark:border-white/10">
+<div class="p-3.5 rounded-xl bg-surface-container-lowest/60 dark:bg-slate-800/40 border border-outline-variant/30 dark:border-outline-variant/10">
+<div class="flex items-center justify-between text-on-surface-variant dark:text-outline-variant mb-1">
+<span class="text-label-sm font-label-sm">纪律完全吻合率</span>
+<span class="material-symbols-outlined text-[16px] text-primary">verified</span>
+</div>
+<div class="text-headline-md font-headline-md font-bold text-on-surface dark:text-inverse-on-surface tabular-nums">92.4%</div>
+<div class="text-body-sm font-body-sm text-outline dark:text-outline-variant mt-0.5">连续 14 笔无冲动违规</div>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container-lowest/60 dark:bg-slate-800/40 border border-outline-variant/30 dark:border-outline-variant/10">
+<div class="flex items-center justify-between text-on-surface-variant dark:text-outline-variant mb-1">
+<span class="text-label-sm font-label-sm">盲审合规笔数</span>
+<span class="material-symbols-outlined text-[16px] text-primary">fact_check</span>
+</div>
+<div class="text-headline-md font-headline-md font-bold text-on-surface dark:text-inverse-on-surface tabular-nums">28<span class="text-label-md font-normal text-on-surface-variant"> / 30 笔</span></div>
+<div class="text-body-sm font-body-sm text-outline dark:text-outline-variant mt-0.5">置信区间检验达标</div>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container-lowest/60 dark:bg-slate-800/40 border border-outline-variant/30 dark:border-outline-variant/10">
+<div class="flex items-center justify-between text-on-surface-variant dark:text-outline-variant mb-1">
+<span class="text-label-sm font-label-sm">规避冲动入场</span>
+<span class="material-symbols-outlined text-[16px] text-primary">shield</span>
+</div>
+<div class="text-headline-md font-headline-md font-bold text-on-surface dark:text-inverse-on-surface tabular-nums">14 <span class="text-label-md font-normal text-on-surface-variant">次</span></div>
+<div class="text-body-sm font-body-sm text-outline dark:text-outline-variant mt-0.5">按既定规则保护盈亏比</div>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container-lowest/60 dark:bg-slate-800/40 border border-outline-variant/30 dark:border-outline-variant/10">
+<div class="flex items-center justify-between text-on-surface-variant dark:text-outline-variant mb-1">
+<span class="text-label-sm font-label-sm">平均单笔执行时延</span>
+<span class="material-symbols-outlined text-[16px] text-primary">timer</span>
+</div>
+<div class="text-headline-md font-headline-md font-bold text-on-surface dark:text-inverse-on-surface tabular-nums">1.2 <span class="text-label-md font-normal text-on-surface-variant">秒</span></div>
+<div class="text-body-sm font-body-sm text-outline dark:text-outline-variant mt-0.5">右侧触发后无迟疑挂单</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Dominant Content: Compact Chronological Journal Archive List -->
+<section aria-label="编年交易手记列表" class="glass-panel rounded-2xl overflow-hidden shadow-sm">
+<!-- Ledger Header Line -->
+<div class="hidden md:grid grid-cols-12 gap-4 px-6 py-3.5 bg-surface-container-high/30 dark:bg-slate-800/60 border-b border-outline-variant/30 dark:border-outline-variant/20 text-label-sm font-label-sm text-on-surface-variant dark:text-outline-variant uppercase tracking-wider">
+<div class="col-span-2">归档日期 / 编码</div>
+<div class="col-span-2">分类标签</div>
+<div class="col-span-5">交易复盘主题与执行论证</div>
+<div class="col-span-3 text-right">执行评价 / R 纪律结果</div>
+</div>
+<!-- Journal Rows (Compact Archival Registry) -->
+<div class="divide-y divide-outline-variant/20 dark:divide-outline-variant/10">
+<!-- Entry 1 -->
+<article class="glass-row p-4 sm:px-6 sm:py-4 flex flex-col md:grid md:grid-cols-12 gap-3 md:gap-4 md:items-center cursor-pointer group" tabindex="0">
+<div class="col-span-2 flex items-center justify-between md:block">
+<time class="text-label-md font-label-md font-semibold text-on-surface dark:text-inverse-on-surface tabular-nums" datetime="2026-11-13">2026-11-13</time>
+<span class="text-label-sm font-label-sm text-outline dark:text-outline-variant block md:inline md:ml-1.5">#TRD-904</span>
+</div>
+<div class="col-span-2 flex items-center gap-1.5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-fixed border border-primary/20">
+              实盘复盘
+            </span>
+<span class="md:hidden text-label-sm font-label-sm text-outline">· 15m 结构</span>
+</div>
+<div class="col-span-5 space-y-1">
+<h2 class="text-body-lg font-body-lg font-semibold text-on-surface dark:text-inverse-on-surface group-hover:text-primary dark:group-hover:text-inverse-primary transition-colors flex items-center gap-1.5">
+              周一 1.618 扩展线结构衰竭空单归因
+              <span class="material-symbols-outlined text-[16px] opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-outline-variant line-clamp-2 md:line-clamp-1">
+              美盘开盘前右侧流动性衰竭信号确认，依据手册第 4 条执行左侧第一批防守单，严守 15 点硬止损界线，无临时改单行为。
+            </p>
+</div>
+<div class="col-span-3 flex md:flex-col items-center md:items-end justify-between md:justify-center pt-2 md:pt-0 border-t md:border-t-0 border-dashed border-outline-variant/30">
+<span class="inline-flex items-center gap-1 text-label-md font-label-md font-semibold text-primary dark:text-primary-fixed tabular-nums bg-primary-fixed/40 dark:bg-primary/20 px-2 py-0.5 rounded">
+              +2.1R 纪律兑现
+            </span>
+<span class="text-label-sm font-label-sm text-outline dark:text-outline-variant mt-0.5">完全符合剧本</span>
+</div>
+</article>
+<!-- Entry 2 -->
+<article class="glass-row p-4 sm:px-6 sm:py-4 flex flex-col md:grid md:grid-cols-12 gap-3 md:gap-4 md:items-center cursor-pointer group" tabindex="0">
+<div class="col-span-2 flex items-center justify-between md:block">
+<time class="text-label-md font-label-md font-semibold text-on-surface dark:text-inverse-on-surface tabular-nums" datetime="2026-11-12">2026-11-12</time>
+<span class="text-label-sm font-label-sm text-outline dark:text-outline-variant block md:inline md:ml-1.5">#TRD-903</span>
+</div>
+<div class="col-span-2 flex items-center gap-1.5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-tertiary/10 text-tertiary dark:bg-tertiary/20 dark:text-tertiary-fixed border border-tertiary/20">
+              单笔深潜
+            </span>
+<span class="md:hidden text-label-sm font-label-sm text-outline">· 滑点测算</span>
+</div>
+<div class="col-span-5 space-y-1">
+<h2 class="text-body-lg font-body-lg font-semibold text-on-surface dark:text-inverse-on-surface group-hover:text-primary dark:group-hover:text-inverse-primary transition-colors flex items-center gap-1.5">
+              15m 极端插针右侧挂单成交与滑点测算
+              <span class="material-symbols-outlined text-[16px] opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-outline-variant line-clamp-2 md:line-clamp-1">
+              测试极速流动性吸收情况，实盘出现 0.8 跳滑点，依规平移保护止损至保本线，执行机制在剧烈波动中无变形。
+            </p>
+</div>
+<div class="col-span-3 flex md:flex-col items-center md:items-end justify-between md:justify-center pt-2 md:pt-0 border-t md:border-t-0 border-dashed border-outline-variant/30">
+<span class="inline-flex items-center gap-1 text-label-md font-label-md font-semibold text-on-surface-variant dark:text-outline-variant tabular-nums bg-surface-container px-2 py-0.5 rounded">
+              0.0R 保护离场
+            </span>
+<span class="text-label-sm font-label-sm text-outline dark:text-outline-variant mt-0.5">零情绪干预</span>
+</div>
+</article>
+<!-- Entry 3 -->
+<article class="glass-row p-4 sm:px-6 sm:py-4 flex flex-col md:grid md:grid-cols-12 gap-3 md:gap-4 md:items-center cursor-pointer group" tabindex="0">
+<div class="col-span-2 flex items-center justify-between md:block">
+<time class="text-label-md font-label-md font-semibold text-on-surface dark:text-inverse-on-surface tabular-nums" datetime="2026-11-10">2026-11-10</time>
+<span class="text-label-sm font-label-sm text-outline dark:text-outline-variant block md:inline md:ml-1.5">#TRD-902</span>
+</div>
+<div class="col-span-2 flex items-center gap-1.5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary/10 text-secondary dark:bg-secondary/20 dark:text-secondary-fixed border border-secondary/20">
+              交易思考
+            </span>
+<span class="md:hidden text-label-sm font-label-sm text-outline">· 心理反思</span>
+</div>
+<div class="col-span-5 space-y-1">
+<h2 class="text-body-lg font-body-lg font-semibold text-on-surface dark:text-inverse-on-surface group-hover:text-primary dark:group-hover:text-inverse-primary transition-colors flex items-center gap-1.5">
+              关于知行合一：一次过早移动止损带来的反思
+              <span class="material-symbols-outlined text-[16px] opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-outline-variant line-clamp-2 md:line-clamp-1">
+              在尚未触及第 1 目标位前，因微观结构出现伪吞没形态而产生焦虑，过早移动保本点导致被噪点扫出，事后检视属于情绪越权。
+            </p>
+</div>
+<div class="col-span-3 flex md:flex-col items-center md:items-end justify-between md:justify-center pt-2 md:pt-0 border-t md:border-t-0 border-dashed border-outline-variant/30">
+<span class="inline-flex items-center gap-1 text-label-md font-label-md font-semibold text-on-surface-variant dark:text-outline-variant tabular-nums bg-surface-container px-2 py-0.5 rounded">
+              -0.5R 规范止损
+            </span>
+<span class="text-label-sm font-label-sm text-error mt-0.5">微小纪律偏离</span>
+</div>
+</article>
+<!-- Entry 4 -->
+<article class="glass-row p-4 sm:px-6 sm:py-4 flex flex-col md:grid md:grid-cols-12 gap-3 md:gap-4 md:items-center cursor-pointer group" tabindex="0">
+<div class="col-span-2 flex items-center justify-between md:block">
+<time class="text-label-md font-label-md font-semibold text-on-surface dark:text-inverse-on-surface tabular-nums" datetime="2026-11-08">2026-11-08</time>
+<span class="text-label-sm font-label-sm text-outline dark:text-outline-variant block md:inline md:ml-1.5">#TRD-901</span>
+</div>
+<div class="col-span-2 flex items-center gap-1.5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-fixed border border-primary/20">
+              实盘复盘
+            </span>
+<span class="md:hidden text-label-sm font-label-sm text-outline">· 既定平仓</span>
+</div>
+<div class="col-span-5 space-y-1">
+<h2 class="text-body-lg font-body-lg font-semibold text-on-surface dark:text-inverse-on-surface group-hover:text-primary dark:group-hover:text-inverse-primary transition-colors flex items-center gap-1.5">
+              条件未足时耐心空仓等待的样本观察
+              <span class="material-symbols-outlined text-[16px] opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-outline-variant line-clamp-2 md:line-clamp-1">
+              午盘窄幅盘整 3.5 小时，无任何边界突破确认。坚决保持双手离开键盘，成功过滤 3 次低信噪比假突破陷阱。
+            </p>
+</div>
+<div class="col-span-3 flex md:flex-col items-center md:items-end justify-between md:justify-center pt-2 md:pt-0 border-t md:border-t-0 border-dashed border-outline-variant/30">
+<span class="inline-flex items-center gap-1 text-label-md font-label-md font-semibold text-primary dark:text-primary-fixed tabular-nums bg-primary-fixed/40 dark:bg-primary/20 px-2 py-0.5 rounded">
+              100% 依规执行
+            </span>
+<span class="text-label-sm font-label-sm text-outline dark:text-outline-variant mt-0.5">空仓即决策</span>
+</div>
+</article>
+<!-- Entry 5 -->
+<article class="glass-row p-4 sm:px-6 sm:py-4 flex flex-col md:grid md:grid-cols-12 gap-3 md:gap-4 md:items-center cursor-pointer group" tabindex="0">
+<div class="col-span-2 flex items-center justify-between md:block">
+<time class="text-label-md font-label-md font-semibold text-on-surface dark:text-inverse-on-surface tabular-nums" datetime="2026-11-04">2026-11-04</time>
+<span class="text-label-sm font-label-sm text-outline dark:text-outline-variant block md:inline md:ml-1.5">#TRD-900</span>
+</div>
+<div class="col-span-2 flex items-center gap-1.5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary-fixed border border-primary/20">
+              实盘复盘
+            </span>
+<span class="md:hidden text-label-sm font-label-sm text-outline">· 趋势延续</span>
+</div>
+<div class="col-span-5 space-y-1">
+<h2 class="text-body-lg font-body-lg font-semibold text-on-surface dark:text-inverse-on-surface group-hover:text-primary dark:group-hover:text-inverse-primary transition-colors flex items-center gap-1.5">
+              欧盘趋势延续点位阶梯式止盈拆解
+              <span class="material-symbols-outlined text-[16px] opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-outline-variant line-clamp-2 md:line-clamp-1">
+              到达 1:1 盈亏比自动减仓 50%，剩余仓位依据 1H 均线跟踪止损，最终在下行支撑区自动触发限价结清。
+            </p>
+</div>
+<div class="col-span-3 flex md:flex-col items-center md:items-end justify-between md:justify-center pt-2 md:pt-0 border-t md:border-t-0 border-dashed border-outline-variant/30">
+<span class="inline-flex items-center gap-1 text-label-md font-label-md font-semibold text-primary dark:text-primary-fixed tabular-nums bg-primary-fixed/40 dark:bg-primary/20 px-2 py-0.5 rounded">
+              +1.4R 按既定平仓
+            </span>
+<span class="text-label-sm font-label-sm text-outline dark:text-outline-variant mt-0.5">机械化执行</span>
+</div>
+</article>
+</div>
+<!-- Ledger Footnotes & Archival Pagination -->
+<footer class="p-4 sm:px-6 bg-surface-container-low/40 dark:bg-slate-900/40 border-t border-outline-variant/30 dark:border-outline-variant/20 flex flex-col sm:flex-row items-center justify-between gap-3">
+<div class="text-body-sm font-body-sm text-outline dark:text-outline-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>纯匿名化纪律样本集 · 绝不暴露法币资金与私密流水</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg glass-panel text-label-sm font-label-sm text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface disabled:opacity-40 transition-colors" type="button">
+            上一页
+          </button>
+<span class="text-label-sm font-label-sm text-on-surface-variant dark:text-outline-variant tabular-nums px-2">第 1 / 42 页</span>
+<button class="px-3 py-1.5 rounded-lg glass-panel text-label-sm font-label-sm text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors" type="button">
+            下一页
+          </button>
+</div>
+</footer>
+</section>
+</main>
+<!-- Interactive Search Sheet Modal Overlay (Level 3 Elevation) -->
+<dialog aria-labelledby="modal-title" class="fixed inset-0 z-50 p-4 sm:p-6 bg-black/40 backdrop-blur-md backdrop-filter w-full h-full max-w-none max-h-none m-0 items-start justify-center hidden" id="search-modal">
+<div class="w-full max-w-2xl mt-12 sm:mt-20 glass-panel rounded-2xl p-6 shadow-2xl border border-white/80 dark:border-white/20 transition-all transform duration-200">
+<!-- Modal Header -->
+<div class="flex items-center justify-between pb-4 border-b border-outline-variant/30 dark:border-outline-variant/20">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="search">search</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface dark:text-inverse-on-surface" id="modal-title">快捷搜索档案</h2>
+</div>
+<button aria-label="关闭搜索抽屉 (ESC)" class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" id="close-search-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Search Input Container -->
+<div class="mt-4 relative">
+<input class="w-full h-12 pl-11 pr-4 rounded-xl bg-surface-container-lowest/80 dark:bg-slate-900/80 border border-outline-variant/50 focus:border-primary focus:ring-2 focus:ring-primary/20 text-on-surface dark:text-inverse-on-surface placeholder:text-outline text-body-md transition-all" id="search-input" placeholder="输入纪律关键词、归因编号或行情特征 (例如: 1.618, 滑点, 止盈)..." type="text"/>
+<span class="material-symbols-outlined absolute left-3.5 top-3.5 text-outline text-[20px]">manage_search</span>
+</div>
+<!-- Quick Filter Tags -->
+<div class="mt-4">
+<div class="text-label-sm font-label-sm text-outline dark:text-outline-variant mb-2">常用检索标签:</div>
+<div class="flex flex-wrap gap-2">
+<button class="px-3 py-1 rounded-full text-label-sm font-label-sm bg-surface-container hover:bg-surface-container-high text-on-surface dark:text-inverse-on-surface border border-outline-variant/30 transition-colors" type="button">
+            #右侧衰竭
+          </button>
+<button class="px-3 py-1 rounded-full text-label-sm font-label-sm bg-surface-container hover:bg-surface-container-high text-on-surface dark:text-inverse-on-surface border border-outline-variant/30 transition-colors" type="button">
+            #无滑点成交
+          </button>
+<button class="px-3 py-1 rounded-full text-label-sm font-label-sm bg-surface-container hover:bg-surface-container-high text-on-surface dark:text-inverse-on-surface border border-outline-variant/30 transition-colors" type="button">
+            #空仓保护
+          </button>
+<button class="px-3 py-1 rounded-full text-label-sm font-label-sm bg-surface-container hover:bg-surface-container-high text-on-surface dark:text-inverse-on-surface border border-outline-variant/30 transition-colors" type="button">
+            #过早移动止损
+          </button>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="mt-6 pt-3 border-t border-outline-variant/20 flex items-center justify-between text-body-sm font-body-sm text-outline">
+<span>按 <kbd class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm">ESC</kbd> 退出抽屉</span>
+<span>按 <kbd class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-label-sm">Enter</kbd> 开启深度检索</span>
+</div>
+</div>
+</dialog>
+<!-- Lightweight Inline Micro-Interactions Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Dark/Light Mode Toggle
+      const themeToggleBtn = document.getElementById('theme-toggle-btn');
+      const htmlElement = document.documentElement;
+
+      themeToggleBtn.addEventListener('click', () => {
+        htmlElement.classList.toggle('dark');
+      });
+
+      // 2. Statistics Drawer Disclosure Toggle
+      const toggleStatsBtn = document.getElementById('toggle-stats-btn');
+      const statsDrawer = document.getElementById('stats-drawer');
+      const statsToggleLabel = document.getElementById('stats-toggle-label');
+      const statsToggleIcon = document.getElementById('stats-toggle-icon');
+
+      toggleStatsBtn.addEventListener('click', () => {
+        const isHidden = statsDrawer.classList.contains('hidden');
+        if (isHidden) {
+          statsDrawer.classList.remove('hidden');
+          toggleStatsBtn.setAttribute('aria-expanded', 'true');
+          statsToggleLabel.textContent = '折叠统计透视';
+          statsToggleIcon.style.transform = 'rotate(180deg)';
+        } else {
+          statsDrawer.classList.add('hidden');
+          toggleStatsBtn.setAttribute('aria-expanded', 'false');
+          statsToggleLabel.textContent = '展开统计透视';
+          statsToggleIcon.style.transform = 'rotate(0deg)';
+        }
+      });
+
+      // 3. Segment Tab Slider Micro-Interaction
+      const tabPills = document.querySelectorAll('.tab-pill');
+      tabPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          tabPills.forEach(p => {
+            p.setAttribute('aria-selected', 'false');
+            p.className = 'tab-pill shrink-0 flex items-center justify-center px-5 h-[40px] rounded-full text-label-lg font-label-lg font-medium transition-all duration-200 text-on-surface-variant dark:text-outline-variant hover:text-on-surface dark:hover:text-inverse-on-surface';
+          });
+          pill.setAttribute('aria-selected', 'true');
+          pill.className = 'tab-pill shrink-0 flex items-center justify-center px-5 h-[40px] rounded-full text-label-lg font-label-lg font-medium transition-all duration-200 bg-white dark:bg-slate-800 text-on-surface dark:text-inverse-on-surface shadow-[0_2px_8px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,1)]';
+        });
+      });
+
+      // 4. Search Modal Accessibility & Toggle
+      const openSearchBtn = document.getElementById('open-search-btn');
+      const closeSearchBtn = document.getElementById('close-search-btn');
+      const searchModal = document.getElementById('search-modal');
+      const searchInput = document.getElementById('search-input');
+
+      function openModal() {
+        searchModal.classList.remove('hidden');
+        searchModal.classList.add('flex');
+        setTimeout(() => searchInput.focus(), 50);
+      }
+
+      function closeModal() {
+        searchModal.classList.add('hidden');
+        searchModal.classList.remove('flex');
+      }
+
+      openSearchBtn.addEventListener('click', openModal);
+      closeSearchBtn.addEventListener('click', closeModal);
+
+      // Close on backdrop click
+      searchModal.addEventListener('click', (e) => {
+        if (e.target === searchModal) closeModal();
+      });
+
+      // Close on ESC key press
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !searchModal.classList.contains('hidden')) {
+          closeModal();
+        }
+        // Quick trigger "/" or "cmd+k" to search
+        if ((e.key === '/' || (e.metaKey && e.key === 'k')) && searchModal.classList.contains('hidden')) {
+          e.preventDefault();
+          openModal();
+        }
+      });
+
+      // 5. Refresh Audit Animation
+      const refreshBtn = document.getElementById('refresh-btn');
+      refreshBtn.addEventListener('click', () => {
+        const icon = refreshBtn.querySelector('.material-symbols-outlined');
+        icon.classList.add('animate-spin');
+        setTimeout(() => {
+          icon.classList.remove('animate-spin');
+        }, 750);
+      });
+    });
+  </script>
+</body></html>

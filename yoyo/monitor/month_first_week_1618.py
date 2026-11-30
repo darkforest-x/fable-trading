@@ -616,6 +616,19 @@ class MonthFirstWeekBook:
             result["configured"] = bool(configured)
         return result
 
+    def next_pending_due_ms(self, channel: str):
+        """Lightweight read-only peek so idle delivery loops skip write locks."""
+        with self.db() as db:
+            sub = db.execute("SELECT enabled, generation FROM subscriptions WHERE channel=?", (channel,)).fetchone()
+            if not sub or not sub["enabled"]:
+                return None
+            row = db.execute(
+                "SELECT due_ms FROM notices WHERE channel=? AND status='pending' AND generation=? "
+                "ORDER BY due_ms, id LIMIT 1",
+                (channel, sub["generation"]),
+            ).fetchone()
+            return int(row["due_ms"]) if row else None
+
     def pending_notice(self, channel: str, now_ms: int):
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")

@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>交易复盘示例 - Spike Journal · 玻璃档案</title>
+<!-- Google Fonts: Inter & JetBrains Mono -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed-variant": "#910030",
+            "outline-variant": "#c0c7ce",
+            "secondary-fixed-dim": "#59d9d9",
+            "inverse-on-surface": "#e5f2ff",
+            "on-tertiary-container": "#ffa5af",
+            "surface": "#f6faff",
+            "surface-bright": "#f6faff",
+            "surface-variant": "#d0e5f7",
+            "surface-container-highest": "#d0e5f7",
+            "outline": "#71787e",
+            "secondary": "#006a6a",
+            "inverse-primary": "#96cdf4",
+            "on-secondary-fixed-variant": "#004f4f",
+            "inverse-surface": "#1f3340",
+            "primary-fixed-dim": "#96cdf4",
+            "surface-container": "#dff0ff",
+            "on-secondary-container": "#007070",
+            "on-primary-fixed-variant": "#004c6c",
+            "primary-container": "#0d5273",
+            "on-tertiary": "#ffffff",
+            "on-primary-container": "#8dc4ea",
+            "tertiary-fixed-dim": "#ffb2ba",
+            "on-tertiary-fixed": "#400011",
+            "on-background": "#081e2a",
+            "surface-tint": "#286486",
+            "error": "#ba1a1a",
+            "tertiary-fixed": "#ffd9dc",
+            "on-surface": "#081e2a",
+            "on-surface-variant": "#41484d",
+            "on-error": "#ffffff",
+            "surface-container-high": "#d6ebfd",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-container": "#9c0135",
+            "on-primary-fixed": "#001e2e",
+            "secondary-container": "#79f6f5",
+            "background": "#f6faff",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#eaf5ff",
+            "tertiary": "#720024",
+            "on-secondary-fixed": "#002020",
+            "on-primary": "#ffffff",
+            "secondary-fixed": "#79f6f5",
+            "surface-dim": "#c8ddee",
+            "primary": "#003a54",
+            "on-error-container": "#93000a",
+            "error-container": "#ffdad6",
+            "primary-fixed": "#c7e7ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "gutter": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "gutter-mobile": "0.75rem",
+            "margin-mobile": "1rem",
+            "margin": "2.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "code-sm": ["JetBrains Mono"],
+            "headline-lg": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "label-md": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["JetBrains Mono"],
+            "display-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "code-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "code-md": ["13px", { "lineHeight": "20px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    
+    /* Frosted glass backdrop styling */
+    .glass-tier-1 {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 32px -4px rgba(13, 82, 115, 0.05);
+    }
+    .dark .glass-tier-1 {
+      background: rgba(15, 27, 36, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-tier-2 {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-top: 1px solid rgba(255, 255, 255, 0.95);
+      border-bottom: 1px solid rgba(13, 82, 115, 0.08);
+      box-shadow: 0 12px 40px -6px rgba(13, 82, 115, 0.08);
+    }
+    .dark .glass-tier-2 {
+      background: rgba(23, 38, 48, 0.85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.4);
+      box-shadow: 0 12px 40px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Ambient Icy Gradient Canvas */
+    .canvas-bg {
+      background: radial-gradient(circle at 18% 12%, #eaf3ff 0%, #f2f7ff 45%, #fafcff 100%);
+    }
+    .dark .canvas-bg {
+      background: radial-gradient(circle at 18% 12%, #0e1a22 0%, #12212b 45%, #081219 100%);
+    }
+
+    /* Smooth transitions */
+    @media (prefers-reduced-motion: no-preference) {
+      * {
+        transition-property: background-color, border-color, color, fill, stroke;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        transition-duration: 150ms;
+      }
+    }
+  </style>
+</head>
+<body class="canvas-bg text-on-surface dark:text-inverse-on-surface min-h-screen antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<!-- TOP APP BAR (Direct execution of Shared Components JSON: TopNavBar) -->
+<header class="docked full-width top-0 sticky z-50 bg-surface-container-lowest/70 dark:bg-inverse-surface/70 backdrop-blur-md shadow-[0_8px_32px_-4px_rgba(13,82,115,0.04)]">
+<div class="max-w-[1360px] mx-auto px-margin-mobile md:px-margin flex items-center justify-between h-14 w-full">
+<!-- Brand & Return Pill -->
+<div class="flex items-center space-x-3">
+<!-- Logo & Product Name -->
+<a class="flex items-center space-x-2 group" href="#home">
+<div class="w-8 h-8 rounded-lg bg-primary-container dark:bg-primary flex items-center justify-center text-primary-fixed shadow-sm">
+<span class="material-symbols-outlined text-[20px]" data-icon="insights">insights</span>
+</div>
+<span class="text-headline-sm font-headline-sm font-semibold tracking-tight text-primary dark:text-primary-fixed">Spike Journal</span>
+</a>
+<div class="hidden sm:block h-4 w-[1px] bg-outline-variant/40 dark:bg-outline/20"></div>
+<!-- Left Back Action Pill -->
+<a class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-label-md font-label-md text-on-surface-variant dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-variant/40 dark:hover:bg-surface-container-highest/20 transition-all duration-150 active:scale-[0.98]" href="#archive">
+<span class="material-symbols-outlined text-[16px]" data-icon="arrow_back">arrow_back</span>
+<span>返回手记</span>
+</a>
+</div>
+<!-- Navigation Links: Centered on Web ('单笔深潜' semantic active indicator) -->
+<nav class="hidden md:flex items-center space-x-6">
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-dim hover:text-on-surface transition-colors pb-1" href="#all">全部</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-dim hover:text-on-surface transition-colors pb-1" href="#replay">实盘复盘</a>
+<!-- Active Tab: 单笔深潜 -->
+<a class="text-label-md font-label-md text-primary dark:text-secondary-fixed border-b-2 border-secondary font-semibold pb-1" href="#deep-dive">单笔深潜</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-dim hover:text-on-surface transition-colors pb-1" href="#thinking">交易思考</a>
+</nav>
+<!-- Right Utility Actions -->
+<div class="flex items-center space-x-1.5 md:space-x-2">
+<!-- Search icon button -->
+<button aria-label="搜索" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-variant/40 dark:hover:bg-surface-container-highest/20 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+<!-- Refresh action -->
+<button aria-label="刷新" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-variant/40 dark:hover:bg-surface-container-highest/20 active:scale-95 transition-all" id="refreshBtn" type="button">
+<span class="material-symbols-outlined" data-icon="refresh">refresh</span>
+</button>
+<!-- Dark Mode Toggle Button (Light by default) -->
+<button aria-label="切换明暗模式" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-variant/40 dark:hover:bg-surface-container-highest/20 active:scale-95 transition-all" id="themeToggle" type="button">
+<span class="material-symbols-outlined dark:hidden" data-icon="dark_mode">dark_mode</span>
+<span class="material-symbols-outlined hidden dark:inline" data-icon="light_mode">light_mode</span>
+</button>
+<div class="h-4 w-[1px] bg-outline-variant/40 dark:bg-outline/20 mx-0.5"></div>
+<!-- Primary CTA: + 新建记录 -->
+<button class="inline-flex items-center space-x-1 bg-primary text-on-primary dark:bg-secondary dark:text-on-secondary px-3 py-1.5 rounded-full text-label-md font-label-md shadow-sm hover:brightness-110 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="add">add</span>
+<span class="hidden sm:inline">新建记录</span>
+</button>
+</div>
+</div>
+</header>
+<!-- MAIN CANVAS -->
+<main class="max-w-[1360px] mx-auto px-margin-mobile md:px-margin pt-6 pb-24 md:pb-16">
+<!-- ARTICLE HEADER AREA -->
+<section class="mb-6">
+<!-- Breadcrumb & Metadata Line -->
+<div class="flex flex-wrap items-center justify-between gap-2 pb-2 text-label-sm font-label-sm text-outline dark:text-outline-variant">
+<div class="flex items-center space-x-2">
+<span class="text-primary dark:text-primary-fixed font-semibold">手记归档</span>
+<span>/</span>
+<span>2026-11-14 · 阅读时长 4 分钟</span>
+<span>·</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-secondary-container/40 dark:bg-secondary/20 text-secondary dark:text-secondary-fixed">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary mr-1 animate-pulse"></span>审核状态：已归档
+          </span>
+</div>
+<!-- Top Document Utilities -->
+<div class="flex items-center space-x-1">
+<button class="p-1.5 rounded hover:bg-surface-variant/40 dark:hover:bg-surface-container-highest/20 text-on-surface-variant dark:text-outline-variant transition-colors" title="复制复盘链接">
+<span class="material-symbols-outlined text-[16px]" data-icon="link">link</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-variant/40 dark:hover:bg-surface-container-highest/20 text-on-surface-variant dark:text-outline-variant transition-colors" title="导出 Markdown / CSV">
+<span class="material-symbols-outlined text-[16px]" data-icon="download">download</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-variant/40 dark:hover:bg-surface-container-highest/20 text-on-surface-variant dark:text-outline-variant transition-colors" title="分享">
+<span class="material-symbols-outlined text-[16px]" data-icon="share">share</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-variant/40 dark:hover:bg-surface-container-highest/20 text-on-surface-variant dark:text-outline-variant transition-colors" title="打印">
+<span class="material-symbols-outlined text-[16px]" data-icon="print">print</span>
+</button>
+</div>
+</div>
+<!-- Title & Subtitle -->
+<div class="mt-1">
+<h1 class="text-display-lg font-display-lg text-on-surface dark:text-inverse-on-surface tracking-tight">
+          交易复盘示例
+        </h1>
+<p class="mt-2 text-body-md font-body-md text-on-surface-variant dark:text-outline-variant max-w-4xl">
+          假突破右侧放量衰竭与右侧离场规则核对 · 规避结果偏见，以客观订单流与流动性抓取为准绳
+        </p>
+</div>
+<!-- Synthetic Tag Pills -->
+<div class="flex flex-wrap gap-2 mt-4">
+<span class="px-2.5 py-0.5 rounded-full text-code-sm font-code-sm bg-surface-container-lowest/80 dark:bg-slate-800/80 border border-outline-variant/30 text-primary dark:text-primary-fixed">#实盘复盘</span>
+<span class="px-2.5 py-0.5 rounded-full text-code-sm font-code-sm bg-surface-container-lowest/80 dark:bg-slate-800/80 border border-outline-variant/30 text-primary dark:text-primary-fixed">#假突破衰竭</span>
+<span class="px-2.5 py-0.5 rounded-full text-code-sm font-code-sm bg-surface-container-lowest/80 dark:bg-slate-800/80 border border-outline-variant/30 text-primary dark:text-primary-fixed">#流动性吸收</span>
+<span class="px-2.5 py-0.5 rounded-full text-code-sm font-code-sm bg-surface-container-lowest/80 dark:bg-slate-800/80 border border-outline-variant/30 text-primary dark:text-primary-fixed">#无前视盲测</span>
+</div>
+</section>
+<!-- COMPACT DATA OVERVIEW: 4 GLASS METRIC TILES (Bento Grid) -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<!-- Metric 1: Entry / Exit -->
+<div class="glass-tier-1 p-4 rounded-xl relative overflow-hidden">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline dark:text-outline-variant mb-1">
+<span>开仓 / 平仓价格</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] bg-tertiary/10 dark:bg-tertiary-fixed-dim/20 text-tertiary dark:text-tertiary-fixed-dim font-bold">空单 Short</span>
+</div>
+<div class="text-headline-md font-headline-md text-on-surface dark:text-inverse-on-surface font-code-md">
+          212.40 <span class="text-xs text-outline font-normal">→</span> 205.10 <span class="text-xs text-outline font-normal">U</span>
+</div>
+<div class="mt-2 text-code-sm font-code-sm text-secondary dark:text-secondary-fixed flex items-center">
+<span class="material-symbols-outlined text-[14px] mr-1" data-icon="trending_down">trending_down</span>
+<span>价差空间: -7.30 U (-3.44%)</span>
+</div>
+</div>
+<!-- Metric 2: R-Multiple -->
+<div class="glass-tier-1 p-4 rounded-xl relative overflow-hidden">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline dark:text-outline-variant mb-1">
+<span>执行盈亏比 / R值</span>
+<span class="material-symbols-outlined text-outline text-[16px]" data-icon="balance">balance</span>
+</div>
+<div class="text-headline-md font-headline-md text-secondary dark:text-secondary-fixed font-code-md">
+          +2.10 R
+        </div>
+<div class="mt-2 text-code-sm font-code-sm text-outline dark:text-outline-variant">
+          理论最大潜在 2.45 R · 达标即走
+        </div>
+</div>
+<!-- Metric 3: Slippage & Queue -->
+<div class="glass-tier-1 p-4 rounded-xl relative overflow-hidden">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline dark:text-outline-variant mb-1">
+<span>滑点与排队成本</span>
+<span class="material-symbols-outlined text-outline text-[16px]" data-icon="speed">speed</span>
+</div>
+<div class="text-headline-md font-headline-md text-on-surface dark:text-inverse-on-surface font-code-md">
+          0.04% <span class="text-xs text-outline font-normal">/ 0.08 U</span>
+</div>
+<div class="mt-2 text-code-sm font-code-sm text-secondary dark:text-secondary-fixed flex items-center">
+<span class="material-symbols-outlined text-[14px] mr-1" data-icon="check_circle">check_circle</span>
+<span>挂单成交 优于市价</span>
+</div>
+</div>
+<!-- Metric 4: Discipline Compliance -->
+<div class="glass-tier-1 p-4 rounded-xl relative overflow-hidden">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline dark:text-outline-variant mb-1">
+<span>手笔记律合规度</span>
+<span class="material-symbols-outlined text-outline text-[16px]" data-icon="verified_user">verified_user</span>
+</div>
+<div class="text-headline-md font-headline-md text-primary dark:text-primary-fixed font-code-md">
+          100%
+        </div>
+<div class="mt-2 text-code-sm font-code-sm text-outline dark:text-outline-variant">
+          零主观情绪违规 · 严格依据手册
+        </div>
+</div>
+</section>
+<!-- 12-COLUMN MAIN CONTENT WORKSPACE -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- LEFT 8-COLUMN: CANDLESTICK & TECHNICAL CHART + TABULAR EXECUTION -->
+<div class="lg:col-span-8 space-y-6">
+<!-- CANDLESTICK PRICE CHART SURFACE -->
+<div class="glass-tier-1 rounded-2xl p-4 md:p-5 relative border border-white/80 dark:border-white/10 shadow-[0_8px_32px_-4px_rgba(13,82,115,0.06)]">
+<!-- Chart Header Toolbar -->
+<div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-outline-variant/20 dark:border-outline/20">
+<!-- Timeframe Switcher Tray -->
+<div class="flex items-center space-x-1 bg-surface-container-high/40 dark:bg-surface-container-highest/20 p-1 rounded-lg">
+<span class="text-label-sm font-label-sm text-outline px-1.5">周期:</span>
+<button class="timeframe-btn px-2 py-0.5 rounded text-code-sm font-code-sm text-outline dark:text-outline-variant hover:text-primary transition-all" data-tf="1m">1m</button>
+<button class="timeframe-btn px-2 py-0.5 rounded text-code-sm font-code-sm bg-white dark:bg-slate-800 text-primary dark:text-secondary-fixed shadow-sm font-semibold" data-tf="5m">5m (当前)</button>
+<button class="timeframe-btn px-2 py-0.5 rounded text-code-sm font-code-sm text-outline dark:text-outline-variant hover:text-primary transition-all" data-tf="15m">15m</button>
+<button class="timeframe-btn px-2 py-0.5 rounded text-code-sm font-code-sm text-outline dark:text-outline-variant hover:text-primary transition-all" data-tf="1H">1H</button>
+<button class="timeframe-btn px-2 py-0.5 rounded text-code-sm font-code-sm text-outline dark:text-outline-variant hover:text-primary transition-all" data-tf="4H">4H</button>
+</div>
+<!-- Indicators & Reset View -->
+<div class="flex items-center space-x-3 text-label-sm font-label-sm">
+<div class="hidden sm:flex items-center space-x-2 text-outline">
+<span class="text-secondary font-medium">EMA20</span>
+<span class="text-primary-container dark:text-primary-fixed font-medium">EMA60</span>
+<span class="text-tertiary-container dark:text-tertiary-fixed font-medium">VWAP</span>
+<span class="text-outline-variant">VOL</span>
+</div>
+<button class="inline-flex items-center space-x-1 text-code-sm font-code-sm text-primary dark:text-primary-fixed hover:underline" id="resetChartBtn">
+<span class="material-symbols-outlined text-[14px]" data-icon="fit_screen">fit_screen</span>
+<span>视窗复位</span>
+</button>
+</div>
+</div>
+<!-- Candlestick SVG Technical Surface -->
+<div class="relative w-full mt-3 overflow-hidden rounded-lg bg-surface-container-lowest/40 dark:bg-slate-950/40 border border-outline-variant/20 dark:border-outline/10 p-2">
+<!-- Price Overlay Annotations -->
+<div class="absolute top-3 left-4 z-10 flex flex-col space-y-1 text-label-sm font-label-sm pointer-events-none">
+<span class="text-primary dark:text-primary-fixed font-semibold tracking-wider">INSTRUMENT: ETH/USDT PERP (INDEXED)</span>
+<span class="text-outline text-code-sm">O: 212.10 H: 214.35 L: 204.80 C: 205.10</span>
+</div>
+<!-- SVG Candlestick & Level Rendering -->
+<svg class="w-full h-auto select-none font-code-sm text-[10px]" id="chartSvg" viewbox="0 0 760 380">
+<defs>
+<lineargradient id="volGradBull" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#00A8A8" stop-opacity="0.6"></stop>
+<stop offset="100%" stop-color="#00A8A8" stop-opacity="0.1"></stop>
+</lineargradient>
+<lineargradient id="volGradBear" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#D6395B" stop-opacity="0.6"></stop>
+<stop offset="100%" stop-color="#D6395B" stop-opacity="0.1"></stop>
+</lineargradient>
+</defs>
+<!-- Coordinate Grid Lines -->
+<g class="text-outline-variant/20 dark:text-outline/15" stroke="currentColor" stroke-dasharray="2,3">
+<line x1="30" x2="720" y1="40" y2="40"></line>
+<line x1="30" x2="720" y1="110" y2="110"></line>
+<line x1="30" x2="720" y1="180" y2="180"></line>
+<line x1="30" x2="720" y1="260" y2="260"></line>
+<line x1="30" x2="720" y1="310" y2="310"></line>
+<line x1="120" x2="120" y1="20" y2="360"></line>
+<line x1="260" x2="260" y1="20" y2="360"></line>
+<line x1="420" x2="420" y1="20" y2="360"></line>
+<line x1="580" x2="580" y1="20" y2="360"></line>
+</g>
+<!-- Y-Axis Price Labels -->
+<g class="text-outline text-[10px] text-right font-code-sm" fill="currentColor">
+<text text-anchor="end" x="755" y="44">214.20</text>
+<text text-anchor="end" x="755" y="114">212.40</text>
+<text text-anchor="end" x="755" y="184">208.50</text>
+<text text-anchor="end" x="755" y="264">205.10</text>
+<text text-anchor="end" x="755" y="314">VOL</text>
+</g>
+<!-- SL 失效止损线: 214.20 -->
+<g>
+<line stroke="#D6395B" stroke-dasharray="4,4" stroke-width="1.2" x1="30" x2="720" y1="40" y2="40"></line>
+<rect fill="#D6395B" fill-opacity="0.15" height="20" rx="3" stroke="#D6395B" stroke-width="0.8" width="130" x="580" y="28"></rect>
+<text fill="#D6395B" font-weight="600" text-anchor="middle" x="645" y="42">SL 失效止损 214.20</text>
+</g>
+<!-- 开仓位 Entry: 212.40 -->
+<g>
+<line class="dark:stroke-inverse-primary" stroke="#003a54" stroke-dasharray="3,3" stroke-width="1.2" x1="160" x2="720" y1="110" y2="110"></line>
+<rect class="dark:fill-slate-800" fill="#003a54" fill-opacity="0.2" height="20" rx="3" stroke="#003a54" stroke-width="0.8" width="110" x="220" y="98"></rect>
+<text class="dark:fill-inverse-primary" fill="#003a54" font-weight="600" text-anchor="middle" x="275" y="112">▲ 开仓空单 212.40</text>
+</g>
+<!-- 结构保护线: 208.50 -->
+<g>
+<line stroke="#71787e" stroke-dasharray="2,2" stroke-width="0.8" x1="30" x2="720" y1="180" y2="180"></line>
+<text fill="#71787e" font-size="9" x="50" y="174">结构保护 / 保本移动线 208.50</text>
+</g>
+<!-- TP 目标兑现位: 205.10 -->
+<g>
+<line stroke="#00A8A8" stroke-dasharray="4,4" stroke-width="1.2" x1="280" x2="720" y1="260" y2="260"></line>
+<rect fill="#00A8A8" fill-opacity="0.2" height="20" rx="3" stroke="#00A8A8" stroke-width="0.8" width="160" x="520" y="248"></rect>
+<text fill="#00A8A8" font-weight="600" text-anchor="middle" x="600" y="262">✕ 止盈兑现 205.10 (+2.1R)</text>
+</g>
+<!-- CANDLESTICKS (Chronological Flow: 14 Candles) -->
+<!-- 1. Bullish run up -->
+<line stroke="#00A8A8" stroke-width="1" x1="60" x2="60" y1="140" y2="200"></line>
+<rect fill="#00A8A8" height="35" rx="1" width="12" x="54" y="155"></rect>
+<!-- 2. Strong bull push -->
+<line stroke="#00A8A8" stroke-width="1" x1="90" x2="90" y1="110" y2="170"></line>
+<rect fill="#00A8A8" height="40" rx="1" width="12" x="84" y="125"></rect>
+<!-- 3. Bull squeeze into liquidity -->
+<line stroke="#00A8A8" stroke-width="1" x1="120" x2="120" y1="65" y2="135"></line>
+<rect fill="#00A8A8" height="45" rx="1" width="12" x="114" y="80"></rect>
+<!-- 4. Fakeout Spike Up (Long Upper Wick into 214.30) -->
+<line stroke="#D6395B" stroke-width="1.2" x1="150" x2="150" y1="38" y2="115"></line>
+<rect fill="#D6395B" height="20" rx="1" width="12" x="144" y="88"></rect>
+<!-- Liquidity Sweep Marker -->
+<circle cx="150" cy="38" fill="#D6395B" r="3"></circle>
+<text fill="#D6395B" font-size="9" text-anchor="middle" x="150" y="28">假突破顶峰</text>
+<!-- 5. Bearish Rejection Confirmation (Entry Trigger) -->
+<line stroke="#D6395B" stroke-width="1" x1="180" x2="180" y1="95" y2="145"></line>
+<rect fill="#D6395B" height="30" rx="1" width="12" x="174" y="105"></rect>
+<!-- 6. Heavy Red Bar (Liquidity absorbed) -->
+<line stroke="#D6395B" stroke-width="1" x1="210" x2="210" y1="125" y2="175"></line>
+<rect fill="#D6395B" height="38" rx="1" width="12" x="204" y="132"></rect>
+<!-- 7. Small consolidation pause -->
+<line stroke="#00A8A8" stroke-width="1" x1="240" x2="240" y1="150" y2="185"></line>
+<rect fill="#00A8A8" height="15" rx="1" width="12" x="234" y="160"></rect>
+<!-- 8. Breakdown continuation through protection -->
+<line stroke="#D6395B" stroke-width="1" x1="270" x2="270" y1="165" y2="210"></line>
+<rect fill="#D6395B" height="30" rx="1" width="12" x="264" y="175"></rect>
+<!-- 9. Expansion candle -->
+<line stroke="#D6395B" stroke-width="1" x1="300" x2="300" y1="195" y2="240"></line>
+<rect fill="#D6395B" height="30" rx="1" width="12" x="294" y="205"></rect>
+<!-- 10. Pause Doji -->
+<line stroke="#71787e" stroke-width="1" x1="330" x2="330" y1="220" y2="250"></line>
+<rect fill="#71787e" height="4" rx="1" width="12" x="324" y="232"></rect>
+<!-- 11. Final cascade into target -->
+<line stroke="#D6395B" stroke-width="1" x1="360" x2="360" y1="230" y2="275"></line>
+<rect fill="#D6395B" height="28" rx="1" width="12" x="354" y="235"></rect>
+<!-- 12. Exhaustion wick & TP fill -->
+<line stroke="#00A8A8" stroke-width="1" x1="390" x2="390" y1="245" y2="285"></line>
+<rect fill="#00A8A8" height="15" rx="1" width="12" x="384" y="255"></rect>
+<circle cx="390" cy="260" fill="#00A8A8" r="3.5"></circle>
+<!-- 13. Rebound attempt -->
+<line stroke="#00A8A8" stroke-width="1" x1="420" x2="420" y1="240" y2="280"></line>
+<rect fill="#00A8A8" height="20" rx="1" width="12" x="414" y="248"></rect>
+<!-- 14. Mean reversion drift -->
+<line stroke="#71787e" stroke-width="1" x1="450" x2="450" y1="245" y2="275"></line>
+<rect fill="#71787e" height="12" rx="1" width="12" x="444" y="252"></rect>
+<!-- Volume Bars Underneath (Baseline 370) -->
+<rect fill="url(#volGradBull)" height="25" width="12" x="54" y="335"></rect>
+<rect fill="url(#volGradBull)" height="35" width="12" x="84" y="325"></rect>
+<rect fill="url(#volGradBull)" height="50" width="12" x="114" y="310"></rect>
+<!-- Peak Exhaustion Volume at fakeout -->
+<rect fill="url(#volGradBear)" height="65" width="12" x="144" y="295"></rect>
+<rect fill="url(#volGradBear)" height="45" width="12" x="174" y="315"></rect>
+<rect fill="url(#volGradBear)" height="40" width="12" x="204" y="320"></rect>
+<rect fill="url(#volGradBull)" height="10" width="12" x="234" y="350"></rect>
+<rect fill="url(#volGradBear)" height="30" width="12" x="264" y="330"></rect>
+<rect fill="url(#volGradBear)" height="35" width="12" x="294" y="325"></rect>
+<rect fill="url(#volGradBear)" height="8" width="12" x="324" y="352"></rect>
+<rect fill="url(#volGradBear)" height="45" width="12" x="354" y="315"></rect>
+<rect fill="url(#volGradBull)" height="50" width="12" x="384" y="310"></rect>
+<rect fill="url(#volGradBull)" height="20" width="12" x="414" y="340"></rect>
+<rect fill="url(#volGradBull)" height="12" width="12" x="444" y="348"></rect>
+<!-- VWAP Smooth Curve Trend -->
+<path d="M 50 140 Q 150 110, 250 160 T 460 250" fill="none" stroke="#9c0135" stroke-opacity="0.75" stroke-width="1.2"></path>
+</svg>
+</div>
+<!-- Bottom Micro Legend -->
+<div class="flex flex-wrap items-center justify-between text-code-sm font-code-sm text-outline dark:text-outline-variant pt-3">
+<div class="flex items-center space-x-3">
+<span class="flex items-center"><span class="w-2.5 h-2.5 rounded-sm bg-secondary mr-1"></span>多头/吸收量</span>
+<span class="flex items-center"><span class="w-2.5 h-2.5 rounded-sm bg-tertiary-container mr-1"></span>空头/抛压量</span>
+<span class="text-xs text-outline">假突破尖峰放量 2.8x 均量</span>
+</div>
+<span class="text-xs">UTC+8 时间基准</span>
+</div>
+</div>
+<!-- TABULAR EXECUTION BREAKDOWN -->
+<div class="glass-tier-1 rounded-2xl p-4 md:p-5 border border-white/80 dark:border-white/10 shadow-[0_8px_32px_-4px_rgba(13,82,115,0.06)] overflow-hidden">
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant/20 dark:border-outline/20">
+<h2 class="text-headline-sm font-headline-sm text-on-surface dark:text-inverse-on-surface flex items-center space-x-2">
+<span class="material-symbols-outlined text-secondary" data-icon="receipt_long">receipt_long</span>
+<span>当日实盘分步挂单与成交明细</span>
+</h2>
+<span class="text-code-sm font-code-sm text-outline">严格脱敏 · 仅显比率</span>
+</div>
+<!-- Responsive Glass Table Pane -->
+<div class="overflow-x-auto mt-2">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="text-label-sm font-label-sm text-outline dark:text-outline-variant border-b border-outline-variant/30 dark:border-outline/20">
+<th class="py-2.5 px-3">时间 (UTC+8)</th>
+<th class="py-2.5 px-3">动作/方向</th>
+<th class="py-2.5 px-3">委托价格</th>
+<th class="py-2.5 px-3">成交价格</th>
+<th class="py-2.5 px-3">滑点偏差</th>
+<th class="py-2.5 px-3">委托类型</th>
+<th class="py-2.5 px-3">执行评价</th>
+</tr>
+</thead>
+<tbody class="text-code-sm font-code-sm divide-y divide-outline-variant/15 dark:divide-outline/10">
+<!-- Row 1: Entry -->
+<tr class="hover:bg-white/40 dark:hover:bg-slate-800/40 transition-colors">
+<td class="py-2.5 px-3 text-on-surface-variant dark:text-outline-variant">14:12:04.120</td>
+<td class="py-2.5 px-3 font-semibold text-tertiary dark:text-tertiary-fixed-dim">开仓 / 卖出开空</td>
+<td class="py-2.5 px-3 text-on-surface dark:text-inverse-on-surface">212.40</td>
+<td class="py-2.5 px-3 text-on-surface dark:text-inverse-on-surface font-semibold">212.40</td>
+<td class="py-2.5 px-3 text-secondary dark:text-secondary-fixed">0.00 bps</td>
+<td class="py-2.5 px-3 text-outline">Post-Only 限价</td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] bg-secondary-container/50 text-secondary font-bold">完美排队</span></td>
+</tr>
+<!-- Row 2: Breakeven Stop Adjustment -->
+<tr class="hover:bg-white/40 dark:hover:bg-slate-800/40 transition-colors">
+<td class="py-2.5 px-3 text-on-surface-variant dark:text-outline-variant">14:38:22.840</td>
+<td class="py-2.5 px-3 text-primary dark:text-primary-fixed">移动止损保护</td>
+<td class="py-2.5 px-3 text-on-surface dark:text-inverse-on-surface">208.50</td>
+<td class="py-2.5 px-3 text-outline">--</td>
+<td class="py-2.5 px-3 text-outline">--</td>
+<td class="py-2.5 px-3 text-outline">条件止损单</td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] bg-surface-variant/70 text-on-surface-variant">防守下移</span></td>
+</tr>
+<!-- Row 3: Take-Profit Trigger -->
+<tr class="hover:bg-white/40 dark:hover:bg-slate-800/40 transition-colors">
+<td class="py-2.5 px-3 text-on-surface-variant dark:text-outline-variant">15:04:11.602</td>
+<td class="py-2.5 px-3 font-semibold text-secondary dark:text-secondary-fixed">平仓 / 买入平空</td>
+<td class="py-2.5 px-3 text-on-surface dark:text-inverse-on-surface">205.10</td>
+<td class="py-2.5 px-3 text-on-surface dark:text-inverse-on-surface font-semibold">205.10</td>
+<td class="py-2.5 px-3 text-secondary dark:text-secondary-fixed">+0.04% 盈余</td>
+<td class="py-2.5 px-3 text-outline">计划限价单</td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] bg-secondary-container/50 text-secondary font-bold">完全止盈</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- RIGHT 4-COLUMN: EXECUTION TIMELINE & COGNITIVE REVIEW RAIL -->
+<div class="lg:col-span-4 space-y-6">
+<!-- DISCIPLINED EXECUTION TIMELINE -->
+<div class="glass-tier-1 rounded-2xl p-4 md:p-5 border border-white/80 dark:border-white/10 shadow-[0_8px_32px_-4px_rgba(13,82,115,0.06)]">
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant/20 dark:border-outline/20 mb-4">
+<h2 class="text-headline-sm font-headline-sm text-on-surface dark:text-inverse-on-surface flex items-center space-x-2">
+<span class="material-symbols-outlined text-secondary" data-icon="timeline">timeline</span>
+<span>执行追踪时钟</span>
+</h2>
+<span class="text-label-sm font-label-sm text-secondary font-semibold">4/4 完成</span>
+</div>
+<!-- Timeline Track -->
+<div class="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-[1px] before:bg-outline-variant/30 dark:before:bg-outline/20">
+<!-- Step 1 -->
+<div class="relative">
+<div class="absolute -left-6 top-1 w-2 h-2 rounded-full bg-secondary ring-4 ring-white dark:ring-slate-900"></div>
+<div class="flex items-center justify-between">
+<span class="text-label-md font-label-md font-semibold text-on-surface dark:text-inverse-on-surface">SIGNAL IDENTIFIED</span>
+<span class="text-code-sm font-code-sm text-outline">14:08:10.02</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-outline-variant mt-0.5">
+                高位假突破 214.30 产生长上影，放量背离确立。
+              </p>
+</div>
+<!-- Step 2 -->
+<div class="relative">
+<div class="absolute -left-6 top-1 w-2 h-2 rounded-full bg-secondary ring-4 ring-white dark:ring-slate-900"></div>
+<div class="flex items-center justify-between">
+<span class="text-label-md font-label-md font-semibold text-on-surface dark:text-inverse-on-surface">ORDER SUBMITTED</span>
+<span class="text-code-sm font-code-sm text-outline">14:11:45.30</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-outline-variant mt-0.5">
+                挂单空单 212.40 (Post-Only)，失效止损 214.20。
+              </p>
+</div>
+<!-- Step 3 -->
+<div class="relative">
+<div class="absolute -left-6 top-1 w-2 h-2 rounded-full bg-secondary ring-4 ring-white dark:ring-slate-900"></div>
+<div class="flex items-center justify-between">
+<span class="text-label-md font-label-md font-semibold text-on-surface dark:text-inverse-on-surface">TRAIL ADJUSTED</span>
+<span class="text-code-sm font-code-sm text-outline">14:38:22.84</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-outline-variant mt-0.5">
+                跌破 208.50 支撑，止损下调至开仓线，锁定无风险。
+              </p>
+</div>
+<!-- Step 4 -->
+<div class="relative">
+<div class="absolute -left-6 top-1 w-2 h-2 rounded-full bg-secondary ring-4 ring-white dark:ring-slate-900"></div>
+<div class="flex items-center justify-between">
+<span class="text-label-md font-label-md font-semibold text-secondary dark:text-secondary-fixed">POSITION CLOSED</span>
+<span class="text-code-sm font-code-sm text-outline">15:04:11.60</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-outline-variant mt-0.5">
+                触及 205.10 目标位，全额自动止盈，获利 +2.10 R。
+              </p>
+</div>
+</div>
+</div>
+<!-- RISK & COGNITIVE MEMO (现场心智与归因备忘) -->
+<div class="glass-tier-1 rounded-2xl p-4 md:p-5 border border-white/80 dark:border-white/10 shadow-[0_8px_32px_-4px_rgba(13,82,115,0.06)] space-y-4">
+<div class="flex items-center space-x-2 pb-2 border-b border-outline-variant/20 dark:border-outline/20">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed" data-icon="psychology">psychology</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface dark:text-inverse-on-surface">现场心智与归因备忘</h2>
+</div>
+<!-- Blind State Entry Reason -->
+<div class="p-3 rounded-xl bg-surface-container-high/30 dark:bg-slate-800/30 border border-outline-variant/20">
+<div class="text-label-sm font-label-sm font-semibold text-primary dark:text-primary-fixed mb-1 flex items-center space-x-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="visibility_off">visibility_off</span>
+<span>入场客观依据 (T_ENTRY 盲态)</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-outline-variant">
+              1. 阻力位假突破诱多后快速缩量收回通道内；<br/>
+              2. 订单流 Footprint 显示高位多头被动套牢吸收量显著；<br/>
+              3. 盈亏比严格满足预设 ≥ 1.8 R 门槛（实际规划 2.1 R）。
+            </p>
+</div>
+<!-- Discipline Execution Evaluation -->
+<div class="p-3 rounded-xl bg-surface-container-high/30 dark:bg-slate-800/30 border border-outline-variant/20">
+<div class="text-label-sm font-label-sm font-semibold text-secondary dark:text-secondary-fixed mb-1 flex items-center space-x-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="verified">verified</span>
+<span>纪律执行自评与认知纠偏</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant dark:text-outline-variant">
+              1. 拒绝结果偏见：虽然行情随后惯性下探至 203.20 U，但 205.10 的挂单平仓完全符合系统边界，不做事后遗憾；<br/>
+              2. 情绪监控得分 10/10，无提前手动干预或因浮盈激动提早落袋。
+            </p>
+</div>
+</div>
+</div>
+</div>
+<!-- BOTTOM ARTICLE NAVIGATION -->
+<nav class="mt-8 pt-6 border-t border-outline-variant/20 dark:border-outline/20 grid grid-cols-1 md:grid-cols-2 gap-4">
+<a class="glass-tier-1 p-4 rounded-xl flex items-center space-x-3 group hover:border-secondary/50 transition-all" href="#prev">
+<span class="material-symbols-outlined text-outline group-hover:-translate-x-1 transition-transform" data-icon="arrow_back">arrow_back</span>
+<div class="overflow-hidden">
+<div class="text-label-sm font-label-sm text-outline">上一篇手记</div>
+<div class="text-body-md font-body-md font-semibold text-on-surface dark:text-inverse-on-surface truncate">
+            11月13日实盘手记：BTC 假突破 88k 诱多
+          </div>
+</div>
+</a>
+<a class="glass-tier-1 p-4 rounded-xl flex items-center justify-between group hover:border-secondary/50 transition-all text-right" href="#next">
+<div class="overflow-hidden w-full">
+<div class="text-label-sm font-label-sm text-outline">下一篇手记</div>
+<div class="text-body-md font-body-md font-semibold text-on-surface dark:text-inverse-on-surface truncate">
+            关于知行合一：一次过早移动止损的反思
+          </div>
+</div>
+<span class="material-symbols-outlined text-outline ml-3 group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</nav>
+</main>
+<!-- BOTTOM NAVIGATION BAR (Direct Execution of Shared Components JSON: BottomNavBar on Mobile) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter-mobile py-1 pb-safe md:hidden bg-surface-container-lowest/80 dark:bg-inverse-surface/85 backdrop-blur-lg shadow-[0_-8px_24px_-4px_rgba(13,82,115,0.06)]">
+<!-- Tab 1: 手记 -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant py-1 active:scale-95 transition-transform duration-150" href="#notes">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="text-label-sm font-label-sm mt-0.5">手记</span>
+</a>
+<!-- Tab 2: 复盘 -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant py-1 active:scale-95 transition-transform duration-150" href="#replay">
+<span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
+<span class="text-label-sm font-label-sm mt-0.5">复盘</span>
+</a>
+<!-- Tab 3: 深潜 (ACTIVE for detail page) -->
+<a class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed font-semibold py-1 active:scale-95 transition-transform duration-150" href="#deep-dive">
+<span class="material-symbols-outlined" data-icon="troubleshoot">troubleshoot</span>
+<span class="text-label-sm font-label-sm mt-0.5">深潜</span>
+</a>
+<!-- Tab 4: 思考 -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant py-1 active:scale-95 transition-transform duration-150" href="#thinking">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+<span class="text-label-sm font-label-sm mt-0.5">思考</span>
+</a>
+</nav>
+<!-- COLOPHON / FOOTER -->
+<footer class="border-t border-outline-variant/20 dark:border-outline/20 py-8 text-center text-code-sm font-code-sm text-outline dark:text-outline-variant mb-12 md:mb-0">
+<div class="max-w-[1360px] mx-auto px-margin-mobile md:px-margin space-y-2">
+<p>© 2026 Spike Journal · 记录与反思每一笔交易 · 绝不暴露实盘资金与私密流水 · 严守纪律</p>
+<div class="flex items-center justify-center space-x-4 text-xs">
+<a class="hover:underline" href="#principles">纪律原则</a>
+<span>·</span>
+<a class="hover:underline" href="#disclaimer">免责声明</a>
+<span>·</span>
+<a class="hover:underline" href="#rss">RSS订阅</a>
+<span>·</span>
+<a class="hover:underline" href="#github">GitHub</a>
+</div>
+</div>
+</footer>
+<!-- LIGHTWEIGHT VANILLA JS FOR DARK MODE & TIMEFRAME MICRO-INTERACTIONS -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Dark Mode Toggle
+      const themeToggle = document.getElementById('themeToggle');
+      themeToggle.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      // 2. Refresh Button subtle spin
+      const refreshBtn = document.getElementById('refreshBtn');
+      refreshBtn.addEventListener('click', () => {
+        const icon = refreshBtn.querySelector('.material-symbols-outlined');
+        icon.classList.add('animate-spin');
+        setTimeout(() => {
+          icon.classList.remove('animate-spin');
+        }, 700);
+      });
+
+      // 3. Timeframe Tab Interactive State
+      const timeframeButtons = document.querySelectorAll('.timeframe-btn');
+      timeframeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          timeframeButtons.forEach(b => {
+            b.className = 'timeframe-btn px-2 py-0.5 rounded text-code-sm font-code-sm text-outline dark:text-outline-variant hover:text-primary transition-all';
+          });
+          btn.className = 'timeframe-btn px-2 py-0.5 rounded text-code-sm font-code-sm bg-white dark:bg-slate-800 text-primary dark:text-secondary-fixed shadow-sm font-semibold';
+        });
+      });
+
+      // 4. Reset Chart View Animation
+      const resetChartBtn = document.getElementById('resetChartBtn');
+      const chartSvg = document.getElementById('chartSvg');
+      resetChartBtn.addEventListener('click', () => {
+        chartSvg.style.transform = 'scale(0.98)';
+        setTimeout(() => {
+          chartSvg.style.transform = 'scale(1)';
+        }, 150);
+      });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>SPIKE Mobile · TradingView iOS 极客信号终端 (390x844)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Material Symbols Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=SF+Pro+Text:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            tv: {
+              bg: '#0C0E12',
+              surface: '#151922',
+              card: '#161A22',
+              border: '#1E222D',
+              borderLight: '#2A2E39',
+              primary: '#2962FF',
+              primarySoft: '#1E3A5F',
+              green: '#089981',
+              greenBg: 'rgba(8, 153, 129, 0.16)',
+              red: '#F23645',
+              redBg: 'rgba(242, 54, 69, 0.16)',
+              amber: '#F59E0B',
+              amberBg: 'rgba(245, 158, 11, 0.16)',
+              textPrimary: '#F3F4F6',
+              textSecondary: '#9CA3AF',
+              textMuted: '#6B7280',
+              textDim: '#4B5563'
+            }
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'SF Mono', 'Menlo', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Prevent rubber banding and text selection */
+    body {
+      background-color: #050608;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    .tabular-nums {
+      font-feature-settings: "tnum" 1, "zero" 1;
+    }
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .no-scrollbar {
+      -ms-overflow-style: none;  /* IE and Edge */
+      scrollbar-width: none;  /* Firefox */
+    }
+    /* Material symbols sizing */
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20;
+    }
+    .material-symbols-outlined.filled {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-0 sm:p-4 text-tv-textPrimary">
+
+  <!-- iPhone Frame Mockup (390px x 844px) -->
+  <main class="relative w-[390px] h-[844px] bg-tv-bg overflow-hidden flex flex-col shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] sm:rounded-[50px] border sm:border-[#262B36]">
+    
+    <!-- iOS Dynamic Island & Status Bar (44px) -->
+    <header class="relative w-full h-[44px] flex items-center justify-between px-7 shrink-0 select-none z-30">
+      <!-- Time -->
+      <span class="text-[14px] font-semibold tracking-tight text-white tabular-nums">09:41</span>
+      
+      <!-- Dynamic Island Pill -->
+      <div class="absolute left-1/2 -translate-x-1/2 top-2.5 w-[114px] h-[28px] bg-black rounded-full flex items-center justify-between px-2.5 shadow-inner">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#182030] flex items-center justify-center">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#2962FF] animate-pulse"></span>
+          </span>
+          <span class="text-[10px] font-mono text-zinc-400 font-medium">1H 突破</span>
+        </div>
+        <div class="w-2.5 h-2.5 rounded-full bg-[#141b24] border border-[#232d3d] flex items-center justify-center">
+          <span class="w-1 h-1 rounded-full bg-emerald-400"></span>
+        </div>
+      </div>
+
+      <!-- Cellular / WiFi / Battery Icons -->
+      <div class="flex items-center space-x-1.5 text-white">
+        <svg class="w-4 h-3.5 fill-current" viewBox="0 0 18 14">
+          <path d="M1 11h2v3H1v-3zm4-3h2v6H5V8zm4-3h2v9H9V5zm4-3h2v12h-2V2z"/>
+        </svg>
+        <svg class="w-4 h-3.5 fill-current" viewBox="0 0 16 12">
+          <path d="M8 2.5c2.6 0 5 1.1 6.7 2.8l-1.4 1.4C11.9 5.3 10 4.5 8 4.5s-3.9.8-5.3 2.2L1.3 5.3C3 3.6 5.4 2.5 8 2.5zm0 4c1.5 0 2.9.6 3.9 1.6L8 12 4.1 8.1C5.1 7.1 6.5 6.5 8 6.5z"/>
+        </svg>
+        <div class="w-5 h-2.5 rounded-[4px] border border-white/80 p-0.5 flex items-center">
+          <div class="h-full w-full bg-white rounded-[2px]"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Header Row 1: Watchlist Title + Action Icons (48px) -->
+    <section class="w-full h-[48px] px-4 flex items-center justify-between shrink-0 z-20">
+      <!-- Left: Dropdown Title & Counter -->
+      <button class="flex items-center gap-1.5 active:opacity-75 transition-opacity group" aria-label="切换策略列表">
+        <h1 class="text-[18px] font-bold text-tv-textPrimary tracking-tight flex items-center gap-1">
+          1H 突破 4H 趋势线
+          <span class="material-symbols-outlined text-[19px] text-zinc-400 transition-transform group-active:translate-y-0.5">expand_more</span>
+        </h1>
+        <span class="text-[12px] font-mono font-medium text-tv-textMuted bg-tv-card border border-tv-border px-1.5 py-0.5 rounded-[5px] tabular-nums">219</span>
+      </button>
+
+      <!-- Right: TradingView Monochrome Action Icons -->
+      <div class="flex items-center space-x-1">
+        <!-- Search -->
+        <button class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white active:bg-tv-card transition-colors" title="搜索标的">
+          <span class="material-symbols-outlined text-[19px]">search</span>
+        </button>
+        <!-- Filter -->
+        <button class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white active:bg-tv-card transition-colors" title="筛选标的">
+          <span class="material-symbols-outlined text-[19px]">filter_list</span>
+        </button>
+        <!-- Sort (Active Sort state) -->
+        <button class="w-8 h-8 rounded-full flex items-center justify-center text-[#2962FF] active:bg-tv-card transition-colors relative" title="按涨跌幅降序">
+          <span class="material-symbols-outlined text-[19px]">swap_vert</span>
+          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#2962FF]"></span>
+        </button>
+        <!-- Sun/Theme toggle -->
+        <button class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white active:bg-tv-card transition-colors" title="深浅色切换">
+          <span class="material-symbols-outlined text-[19px]">light_mode</span>
+        </button>
+        <!-- Alarm / Notifications -->
+        <button class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white active:bg-tv-card transition-colors relative" title="价格警报">
+          <span class="material-symbols-outlined text-[19px]">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Header Row 2: Filter Pills Bar (36px) -->
+    <nav class="w-full px-4 py-1 flex items-center space-x-2 shrink-0 overflow-x-auto no-scrollbar z-20">
+      <!-- Pill 1: 全部 (Active) -->
+      <button class="h-[28px] px-3 rounded-full bg-[#F3F4F6] text-[#0C0E12] text-[12px] font-semibold flex items-center gap-1.5 shrink-0 shadow-sm active:scale-95 transition-transform">
+        <span>全部</span>
+        <span class="font-mono text-[11px] font-bold text-[#0C0E12]/80">219</span>
+      </button>
+
+      <!-- Pill 2: 上破 (Emerald Dot) -->
+      <button class="h-[28px] px-3 rounded-full bg-tv-card border border-tv-border text-tv-textSecondary text-[12px] font-medium flex items-center gap-1.5 shrink-0 hover:border-tv-borderLight active:scale-95 transition-all">
+        <span class="w-1.5 h-1.5 rounded-full bg-tv-green shadow-[0_0_6px_rgba(8,153,129,0.8)]"></span>
+        <span>上破</span>
+        <span class="font-mono text-[11px] text-zinc-400 font-normal">90</span>
+      </button>
+
+      <!-- Pill 3: 触达 (Amber Dot) -->
+      <button class="h-[28px] px-3 rounded-full bg-tv-card border border-tv-border text-tv-textSecondary text-[12px] font-medium flex items-center gap-1.5 shrink-0 hover:border-tv-borderLight active:scale-95 transition-all">
+        <span class="w-1.5 h-1.5 rounded-full bg-tv-amber shadow-[0_0_6px_rgba(245,158,11,0.8)]"></span>
+        <span>触达</span>
+        <span class="font-mono text-[11px] text-zinc-400 font-normal">181</span>
+      </button>
+
+      <!-- Pill 4: 1H 收盘已确认 -->
+      <button class="h-[28px] px-2.5 rounded-full bg-tv-card/60 border border-tv-border/80 text-tv-textMuted text-[12px] font-normal flex items-center gap-1 shrink-0 hover:text-zinc-300">
+        <span>已收线确认</span>
+      </button>
+    </nav>
+
+    <!-- Column Headers Row (28px) -->
+    <div class="w-full h-[28px] px-4 flex items-center justify-between border-b border-tv-border bg-tv-bg/95 text-[11px] font-normal text-tv-textMuted tracking-wider select-none shrink-0 z-10">
+      <span class="w-[140px] text-left">合约 / 北京时间</span>
+      <span class="w-[110px] text-right pr-2">现价 / 线价</span>
+      <span class="w-[80px] text-right">涨跌%</span>
+    </div>
+
+    <!-- Scrollable High-Density Watchlist Container -->
+    <div class="flex-1 w-full overflow-y-auto no-scrollbar divide-y divide-tv-border/60 pb-36">
+      
+      <!-- Row 1: AAA (上破, Green) -->
+      <article class="h-[58px] px-4 flex items-center justify-between hover:bg-tv-card/50 active:bg-tv-card transition-colors cursor-pointer group">
+        <!-- Left: Coin Avatar + Ticker + Badge + Time -->
+        <div class="flex items-center space-x-2.5 w-[140px] shrink-0">
+          <div class="w-[30px] h-[30px] rounded-full bg-gradient-to-tr from-[#0F3460] to-[#1E3A8A] border border-blue-400/30 flex items-center justify-center shrink-0 shadow-sm">
+            <span class="font-bold text-[11px] text-blue-200">A</span>
+          </div>
+          <div class="flex flex-col justify-center min-w-0">
+            <div class="flex items-center space-x-1.5">
+              <span class="font-bold text-[14px] text-tv-textPrimary tracking-tight">AAA</span>
+              <span class="px-1 py-[1px] rounded text-[9.5px] font-semibold bg-tv-greenBg text-tv-green border border-tv-green/30 leading-none">上破</span>
+            </div>
+            <span class="text-[11px] font-mono text-tv-textMuted leading-tight mt-0.5 tabular-nums">11/24 15:00</span>
+          </div>
+        </div>
+
+        <!-- Middle: Live Price / 4H Line Price -->
+        <div class="flex flex-col items-end justify-center w-[110px] pr-2 shrink-0">
+          <span class="font-mono text-[13.5px] font-semibold text-tv-textPrimary tracking-tight tabular-nums">0.0370</span>
+          <span class="font-mono text-[10.5px] text-tv-textMuted tracking-tight tabular-nums mt-0.5">线 0.0376</span>
+        </div>
+
+        <!-- Right: Percent Change (Red) -->
+        <div class="w-[80px] flex items-center justify-end shrink-0">
+          <div class="w-[66px] h-[28px] rounded-[6px] bg-tv-redBg border border-tv-red/30 flex items-center justify-end px-2">
+            <span class="font-mono text-[12.5px] font-semibold text-tv-red tabular-nums">-1.83%</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Row 2: BBB (触达, Amber) -->
+      <article class="h-[58px] px-4 flex items-center justify-between hover:bg-tv-card/50 active:bg-tv-card transition-colors cursor-pointer group">
+        <div class="flex items-center space-x-2.5 w-[140px] shrink-0">
+          <div class="w-[30px] h-[30px] rounded-full bg-gradient-to-tr from-[#4B1E78] to-[#6D28D9] border border-purple-400/30 flex items-center justify-center shrink-0 shadow-sm">
+            <span class="font-bold text-[11px] text-purple-200">B</span>
+          </div>
+          <div class="flex flex-col justify-center min-w-0">
+            <div class="flex items-center space-x-1.5">
+              <span class="font-bold text-[14px] text-tv-textPrimary tracking-tight">BBB</span>
+              <span class="px-1 py-[1px] rounded text-[9.5px] font-semibold bg-tv-amberBg text-tv-amber border border-tv-amber/30 leading-none">触达</span>
+            </div>
+            <span class="text-[11px] font-mono text-tv-textMuted leading-tight mt-0.5 tabular-nums">11/24 14:45</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end justify-center w-[110px] pr-2 shrink-0">
+          <span class="font-mono text-[13.5px] font-semibold text-tv-textPrimary tracking-tight tabular-nums">1.8450</span>
+          <span class="font-mono text-[10.5px] text-tv-textMuted tracking-tight tabular-nums mt-0.5">线 1.8320</span>
+        </div>
+
+        <div class="w-[80px] flex items-center justify-end shrink-0">
+          <div class="w-[66px] h-[28px] rounded-[6px] bg-tv-greenBg border border-tv-green/30 flex items-center justify-end px-2">
+            <span class="font-mono text-[12.5px] font-semibold text-tv-green tabular-nums">+4.25%</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Row 3: CCC (上破, Green) -->
+      <article class="h-[58px] px-4 flex items-center justify-between hover:bg-tv-card/50 active:bg-tv-card transition-colors cursor-pointer group bg-tv-card/25 border-l-2 border-l-[#2962FF]">
+        <div class="flex items-center space-x-2.5 w-[140px] shrink-0">
+          <div class="w-[30px] h-[30px] rounded-full bg-gradient-to-tr from-[#0F4C3A] to-[#047857] border border-emerald-400/30 flex items-center justify-center shrink-0 shadow-sm">
+            <span class="font-bold text-[11px] text-emerald-200">C</span>
+          </div>
+          <div class="flex flex-col justify-center min-w-0">
+            <div class="flex items-center space-x-1.5">
+              <span class="font-bold text-[14px] text-tv-textPrimary tracking-tight">CCC</span>
+              <span class="px-1 py-[1px] rounded text-[9.5px] font-semibold bg-tv-greenBg text-tv-green border border-tv-green/30 leading-none">上破</span>
+            </div>
+            <span class="text-[11px] font-mono text-tv-textMuted leading-tight mt-0.5 tabular-nums">11/24 14:15</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end justify-center w-[110px] pr-2 shrink-0">
+          <span class="font-mono text-[13.5px] font-semibold text-tv-textPrimary tracking-tight tabular-nums">94.820</span>
+          <span class="font-mono text-[10.5px] text-tv-textMuted tracking-tight tabular-nums mt-0.5">线 94.650</span>
+        </div>
+
+        <div class="w-[80px] flex items-center justify-end shrink-0">
+          <div class="w-[66px] h-[28px] rounded-[6px] bg-tv-greenBg border border-tv-green/30 flex items-center justify-end px-2">
+            <span class="font-mono text-[12.5px] font-semibold text-tv-green tabular-nums">+2.18%</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Row 4: DDD (触达, Amber) -->
+      <article class="h-[58px] px-4 flex items-center justify-between hover:bg-tv-card/50 active:bg-tv-card transition-colors cursor-pointer group">
+        <div class="flex items-center space-x-2.5 w-[140px] shrink-0">
+          <div class="w-[30px] h-[30px] rounded-full bg-gradient-to-tr from-[#6B2816] to-[#C2410C] border border-orange-400/30 flex items-center justify-center shrink-0 shadow-sm">
+            <span class="font-bold text-[11px] text-orange-200">D</span>
+          </div>
+          <div class="flex flex-col justify-center min-w-0">
+            <div class="flex items-center space-x-1.5">
+              <span class="font-bold text-[14px] text-tv-textPrimary tracking-tight">DDD</span>
+              <span class="px-1 py-[1px] rounded text-[9.5px] font-semibold bg-tv-amberBg text-tv-amber border border-tv-amber/30 leading-none">触达</span>
+            </div>
+            <span class="text-[11px] font-mono text-tv-textMuted leading-tight mt-0.5 tabular-nums">11/24 13:30</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end justify-center w-[110px] pr-2 shrink-0">
+          <span class="font-mono text-[13.5px] font-semibold text-tv-textPrimary tracking-tight tabular-nums">3.4120</span>
+          <span class="font-mono text-[10.5px] text-tv-textMuted tracking-tight tabular-nums mt-0.5">线 3.4280</span>
+        </div>
+
+        <div class="w-[80px] flex items-center justify-end shrink-0">
+          <div class="w-[66px] h-[28px] rounded-[6px] bg-tv-redBg border border-tv-red/30 flex items-center justify-end px-2">
+            <span class="font-mono text-[12.5px] font-semibold text-tv-red tabular-nums">-0.65%</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Row 5: EEE (上破, Green) -->
+      <article class="h-[58px] px-4 flex items-center justify-between hover:bg-tv-card/50 active:bg-tv-card transition-colors cursor-pointer group">
+        <div class="flex items-center space-x-2.5 w-[140px] shrink-0">
+          <div class="w-[30px] h-[30px] rounded-full bg-gradient-to-tr from-[#164E63] to-[#0891B2] border border-cyan-400/30 flex items-center justify-center shrink-0 shadow-sm">
+            <span class="font-bold text-[11px] text-cyan-200">E</span>
+          </div>
+          <div class="flex flex-col justify-center min-w-0">
+            <div class="flex items-center space-x-1.5">
+              <span class="font-bold text-[14px] text-tv-textPrimary tracking-tight">EEE</span>
+              <span class="px-1 py-[1px] rounded text-[9.5px] font-semibold bg-tv-greenBg text-tv-green border border-tv-green/30 leading-none">上破</span>
+            </div>
+            <span class="text-[11px] font-mono text-tv-textMuted leading-tight mt-0.5 tabular-nums">11/24 12:00</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end justify-center w-[110px] pr-2 shrink-0">
+          <span class="font-mono text-[13.5px] font-semibold text-tv-textPrimary tracking-tight tabular-nums">214.35</span>
+          <span class="font-mono text-[10.5px] text-tv-textMuted tracking-tight tabular-nums mt-0.5">线 208.50</span>
+        </div>
+
+        <div class="w-[80px] flex items-center justify-end shrink-0">
+          <div class="w-[66px] h-[28px] rounded-[6px] bg-tv-greenBg border border-tv-green/30 flex items-center justify-end px-2">
+            <span class="font-mono text-[12.5px] font-semibold text-tv-green tabular-nums">+7.39%</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Row 6: FFF (触达, Amber) -->
+      <article class="h-[58px] px-4 flex items-center justify-between hover:bg-tv-card/50 active:bg-tv-card transition-colors cursor-pointer group">
+        <div class="flex items-center space-x-2.5 w-[140px] shrink-0">
+          <div class="w-[30px] h-[30px] rounded-full bg-gradient-to-tr from-[#312E81] to-[#4338CA] border border-indigo-400/30 flex items-center justify-center shrink-0 shadow-sm">
+            <span class="font-bold text-[11px] text-indigo-200">F</span>
+          </div>
+          <div class="flex flex-col justify-center min-w-0">
+            <div class="flex items-center space-x-1.5">
+              <span class="font-bold text-[14px] text-tv-textPrimary tracking-tight">FFF</span>
+              <span class="px-1 py-[1px] rounded text-[9.5px] font-semibold bg-tv-amberBg text-tv-amber border border-tv-amber/30 leading-none">触达</span>
+            </div>
+            <span class="text-[11px] font-mono text-tv-textMuted leading-tight mt-0.5 tabular-nums">11/24 11:20</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end justify-center w-[110px] pr-2 shrink-0">
+          <span class="font-mono text-[13.5px] font-semibold text-tv-textPrimary tracking-tight tabular-nums">0.3842</span>
+          <span class="font-mono text-[10.5px] text-tv-textMuted tracking-tight tabular-nums mt-0.5">线 0.3890</span>
+        </div>
+
+        <div class="w-[80px] flex items-center justify-end shrink-0">
+          <div class="w-[66px] h-[28px] rounded-[6px] bg-tv-redBg border border-tv-red/30 flex items-center justify-end px-2">
+            <span class="font-mono text-[12.5px] font-semibold text-tv-red tabular-nums">-2.14%</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Row 7: GGG (上破, Green) -->
+      <article class="h-[58px] px-4 flex items-center justify-between hover:bg-tv-card/50 active:bg-tv-card transition-colors cursor-pointer group">
+        <div class="flex items-center space-x-2.5 w-[140px] shrink-0">
+          <div class="w-[30px] h-[30px] rounded-full bg-gradient-to-tr from-[#701A75] to-[#A21CAF] border border-fuchsia-400/30 flex items-center justify-center shrink-0 shadow-sm">
+            <span class="font-bold text-[11px] text-fuchsia-200">G</span>
+          </div>
+          <div class="flex flex-col justify-center min-w-0">
+            <div class="flex items-center space-x-1.5">
+              <span class="font-bold text-[14px] text-tv-textPrimary tracking-tight">GGG</span>
+              <span class="px-1 py-[1px] rounded text-[9.5px] font-semibold bg-tv-greenBg text-tv-green border border-tv-green/30 leading-none">上破</span>
+            </div>
+            <span class="text-[11px] font-mono text-tv-textMuted leading-tight mt-0.5 tabular-nums">11/24 10:45</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end justify-center w-[110px] pr-2 shrink-0">
+          <span class="font-mono text-[13.5px] font-semibold text-tv-textPrimary tracking-tight tabular-nums">14.780</span>
+          <span class="font-mono text-[10.5px] text-tv-textMuted tracking-tight tabular-nums mt-0.5">线 14.620</span>
+        </div>
+
+        <div class="w-[80px] flex items-center justify-end shrink-0">
+          <div class="w-[66px] h-[28px] rounded-[6px] bg-tv-greenBg border border-tv-green/30 flex items-center justify-end px-2">
+            <span class="font-mono text-[12.5px] font-semibold text-tv-green tabular-nums">+3.12%</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Row 8: HHH (触达, Amber) -->
+      <article class="h-[58px] px-4 flex items-center justify-between hover:bg-tv-card/50 active:bg-tv-card transition-colors cursor-pointer group">
+        <div class="flex items-center space-x-2.5 w-[140px] shrink-0">
+          <div class="w-[30px] h-[30px] rounded-full bg-gradient-to-tr from-[#1E293B] to-[#334155] border border-slate-400/30 flex items-center justify-center shrink-0 shadow-sm">
+            <span class="font-bold text-[11px] text-slate-200">H</span>
+          </div>
+          <div class="flex flex-col justify-center min-w-0">
+            <div class="flex items-center space-x-1.5">
+              <span class="font-bold text-[14px] text-tv-textPrimary tracking-tight">HHH</span>
+              <span class="px-1 py-[1px] rounded text-[9.5px] font-semibold bg-tv-amberBg text-tv-amber border border-tv-amber/30 leading-none">触达</span>
+            </div>
+            <span class="text-[11px] font-mono text-tv-textMuted leading-tight mt-0.5 tabular-nums">11/24 09:30</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end justify-center w-[110px] pr-2 shrink-0">
+          <span class="font-mono text-[13.5px] font-semibold text-tv-textPrimary tracking-tight tabular-nums">5.6120</span>
+          <span class="font-mono text-[10.5px] text-tv-textMuted tracking-tight tabular-nums mt-0.5">线 5.6800</span>
+        </div>
+
+        <div class="w-[80px] flex items-center justify-end shrink-0">
+          <div class="w-[66px] h-[28px] rounded-[6px] bg-tv-redBg border border-tv-red/30 flex items-center justify-end px-2">
+            <span class="font-mono text-[12.5px] font-semibold text-tv-red tabular-nums">-1.12%</span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Floating Dock Container (Fixed to Bottom of Phone) -->
+    <div class="absolute bottom-0 inset-x-0 flex flex-col z-30 pointer-events-none">
+      
+      <!-- Gradient Fade Background to prevent text clashes -->
+      <div class="w-full h-16 bg-gradient-to-t from-tv-bg via-tv-bg/90 to-transparent"></div>
+
+      <div class="px-3 pb-3 -mt-6 flex flex-col gap-2 pointer-events-auto">
+        
+        <!-- Floating Mini-Chart Return Pill (height 44px, radius 22px) -->
+        <button class="w-full h-[44px] px-3.5 bg-[#171B24]/95 backdrop-blur-md border border-[#2A2E39] rounded-[22px] shadow-[0_8px_20px_rgba(0,0,0,0.6)] flex items-center justify-between active:scale-[0.98] transition-transform group text-left">
+          <!-- Left: BTC Avatar + Text -->
+          <div class="flex items-center space-x-2.5 overflow-hidden">
+            <div class="w-6 h-6 rounded-full bg-[#F7931A] flex items-center justify-center shrink-0 shadow-sm text-white font-bold text-[12px] leading-none">
+              ₿
+            </div>
+            <div class="flex items-center space-x-1.5 truncate">
+              <span class="font-bold text-[13px] text-white tracking-tight">BTCUSDT</span>
+              <span class="text-[11.5px] text-zinc-400 font-normal truncate">· 1H 突破 4H 趋势线 · 1小时</span>
+            </div>
+          </div>
+
+          <!-- Right: Expand Up Chevron Indicator -->
+          <div class="w-7 h-7 rounded-full bg-tv-bg/80 flex items-center justify-center shrink-0 border border-tv-borderLight/60 text-zinc-300 group-hover:text-white transition-colors">
+            <span class="material-symbols-outlined text-[17px] font-bold">keyboard_arrow_up</span>
+          </div>
+        </button>
+
+        <!-- Bottom Floating 5-Tab Capsule Navigation Bar (height 54px, radius 27px) -->
+        <nav class="w-full h-[54px] px-2 bg-[#151922]/95 backdrop-blur-xl border border-[#2A2E39] rounded-[27px] shadow-[0_12px_32px_rgba(0,0,0,0.75)] flex items-center justify-between">
+          
+          <!-- Tab 1: 图表 -->
+          <button class="flex-1 flex flex-col items-center justify-center py-1 text-zinc-400 hover:text-zinc-200 active:scale-95 transition-all group">
+            <span class="material-symbols-outlined text-[20px] mb-0.5 group-hover:text-white">candlestick_chart</span>
+            <span class="text-[10px] font-medium tracking-tight">图表</span>
+          </button>
+
+          <!-- Tab 2: 信号 (ACTIVE Pill) -->
+          <button class="flex-1 flex flex-col items-center justify-center py-1 text-[#2962FF] relative active:scale-95 transition-all">
+            <!-- Active pill background badge -->
+            <div class="absolute inset-x-1.5 inset-y-1 bg-[#1E3A5F]/70 border border-[#2962FF]/40 rounded-full z-0"></div>
+            <span class="material-symbols-outlined text-[20px] mb-0.5 relative z-10 text-[#2962FF] font-semibold">sensors</span>
+            <span class="text-[10px] font-semibold tracking-tight relative z-10 text-white">信号</span>
+          </button>
+
+          <!-- Tab 3: 账户 -->
+          <button class="flex-1 flex flex-col items-center justify-center py-1 text-zinc-400 hover:text-zinc-200 active:scale-95 transition-all group">
+            <span class="material-symbols-outlined text-[20px] mb-0.5 group-hover:text-white">account_balance_wallet</span>
+            <span class="text-[10px] font-medium tracking-tight">账户</span>
+          </button>
+
+          <!-- Tab 4: 策略 -->
+          <button class="flex-1 flex flex-col items-center justify-center py-1 text-zinc-400 hover:text-zinc-200 active:scale-95 transition-all group">
+            <span class="material-symbols-outlined text-[20px] mb-0.5 group-hover:text-white">menu_book</span>
+            <span class="text-[10px] font-medium tracking-tight">策略</span>
+          </button>
+
+          <!-- Tab 5: 更多 -->
+          <button class="flex-1 flex flex-col items-center justify-center py-1 text-zinc-400 hover:text-zinc-200 active:scale-95 transition-all group">
+            <span class="material-symbols-outlined text-[20px] mb-0.5 group-hover:text-white">more_horiz</span>
+            <span class="text-[10px] font-medium tracking-tight">更多</span>
+          </button>
+
+        </nav>
+
+        <!-- Home Indicator Bar -->
+        <div class="w-full flex items-center justify-center pt-1 pb-0.5">
+          <div class="w-[134px] h-[4.5px] bg-white/35 rounded-full"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+</body>
+</html>

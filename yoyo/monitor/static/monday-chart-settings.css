@@ -1,6 +1,6 @@
 /* Monday 1.618 chart appearance controls; scoped to the reclaim page. */
 #monday-reclaim-paper .rp-indicator-panel.mcs-panel{--rp-material:var(--glass-opaque-panel);background:var(--glass-opaque-panel);backdrop-filter:none;-webkit-backdrop-filter:none;}
-#monday-reclaim-paper .rp-indicator-panel.mcs-panel{z-index:20;--rp-panel-bottom:96px;bottom:var(--rp-panel-bottom);min-height:280px;max-height:min(320px,calc(100dvh - var(--rp-panel-bottom) - 16px));}
+#monday-reclaim-paper .rp-indicator-panel.mcs-panel{z-index:26;top:6px;bottom:auto;left:50%;transform:translateX(-50%);min-height:240px;max-height:min(360px,calc(100% - 14px));box-shadow:0 12px 32px rgba(0,0,0,.22);}
 #monday-reclaim-paper .mcs-panel{width:min(320px,calc(100vw - 20px));height:auto;overflow:auto;overscroll-behavior:contain;padding:8px;scrollbar-width:thin;}
 #monday-reclaim-paper .mcs-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;margin-bottom:8px;border:1px solid var(--rp-edge,#8da2b42b);border-radius:13px;background:var(--glass-well);}
 #monday-reclaim-paper .mcs-tabs button{display:block!important;width:auto!important;min-width:0;min-height:32px!important;height:32px;padding:4px!important;border-radius:10px!important;text-align:center!important;font-size:11px!important;line-height:1.15;color:var(--rp-muted,#738796);}
@@ -9,6 +9,12 @@
 #monday-reclaim-paper .mcs-content>header small{font-size:9px;color:var(--rp-muted,#738796);font-weight:400;}
 #monday-reclaim-paper .mcs-content[hidden]{display:none;}
 #monday-reclaim-paper .mcs-content>button[data-rp-action]{margin:2px 0;}
+#monday-reclaim-paper .mcs-mode-group{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 8px;margin-bottom:4px;border-bottom:1px solid var(--rp-edge,#8da2b42b);}
+#monday-reclaim-paper .mcs-mode-label{font-size:11px;font-weight:550;color:var(--rp-ink,#203745);}
+#monday-reclaim-paper .mcs-mode-switch{display:grid;grid-template-columns:repeat(2,minmax(52px,1fr));gap:2px;padding:2px;border:1px solid var(--rp-edge,#8da2b42b);border-radius:10px;background:var(--glass-well);}
+#monday-reclaim-paper .mcs-mode-switch button{display:flex;align-items:center;justify-content:center;width:auto;min-width:0;min-height:26px!important;height:26px;padding:0 10px;border-radius:8px;font-size:11px;font-weight:500;color:var(--rp-muted,#738796);}
+#monday-reclaim-paper .mcs-mode-switch button[aria-pressed=true]{background:var(--glass-sheen),var(--glass-panel);color:var(--rp-blue,#0878d1);font-weight:650;box-shadow:var(--panel-shadow);}
+#monday-reclaim-paper .rp-bar-tools .rp-indicators>button.is-cloud{background:var(--tv-blue-soft,rgba(10,132,255,.12));color:var(--tv-blue,#0A84FF);border-color:color-mix(in srgb,var(--tv-blue,#0A84FF) 28%,transparent);}
 #monday-reclaim-paper .mcs-content .cd-tools{margin-top:5px;padding:5px 0 0;border-top:1px solid var(--rp-edge,#8da2b42b);}
 #monday-reclaim-paper .mcs-content .cd-tools>strong,#monday-reclaim-paper .mcs-content .cd-tools>small{display:none;}
 #monday-reclaim-paper .mcs-content .cd-tool-grid{display:flex;align-items:stretch;gap:3px;}
@@ -60,24 +66,33 @@
 #monday-reclaim-paper .mcs-windows-link{display:inline-flex;align-items:center;min-height:38px;margin:7px 2px 0;padding:6px 9px;border:1px solid var(--rp-edge,#8da2b44d);border-radius:10px;background:var(--glass-well);font-size:10px;font-weight:600;}
 #monday-reclaim-paper .mcs-windows-link:hover{background:var(--rp-selected);}
 
-/* Stitch 87374a9982aa46289b725bfc0ea943c9: keep chart controls in one compact rail. */
-#monday-reclaim-paper .rp-dock{gap:2px;padding:4px 7px;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;}
-#monday-reclaim-paper .rp-dock::-webkit-scrollbar{display:none;}
-#monday-reclaim-paper .rp-dock .rp-indicator-quick{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:32px;height:32px;padding:0 8px;border:1px solid transparent;border-radius:12px;background:transparent;font-size:10px;}
-#monday-reclaim-paper .rp-dock .rp-indicator-quick[data-rp-action="monthly"]{color:var(--brand-purple);}
-#monday-reclaim-paper .rp-dock .rp-indicator-quick[data-rp-action="monthly"][aria-checked=true]{border-color:color-mix(in srgb,var(--brand-purple) 28%,transparent);background:color-mix(in srgb,var(--brand-purple) 10%,var(--glass-dock));}
-#monday-reclaim-paper .rp-dock .rp-indicator-quick[data-rp-action="ma"]{color:var(--positive-text);}
-#monday-reclaim-paper .rp-dock .rp-indicator-quick[data-rp-action="ma"][aria-checked=true]{border-color:color-mix(in srgb,var(--positive-text) 28%,transparent);background:color-mix(in srgb,var(--positive-text) 10%,var(--glass-dock));}
-#monday-reclaim-paper .rp-dock .rp-indicators>button{gap:4px;width:auto;padding-inline:8px;}
-#monday-reclaim-paper .rp-dock .rp-indicator-label{font-size:10px;}
+/* TradingView topbar chart controls (desktop 42px bar-tools & mobile bottom bar-tools). */
+#monday-reclaim-paper .rp-bar-tools{gap:4px;scrollbar-width:none;}
+#monday-reclaim-paper .rp-bar-tools::-webkit-scrollbar{display:none;}
+#monday-reclaim-paper .rp-bar-tools .rp-indicators>button{gap:4px;width:auto;min-height:28px;height:28px;padding:0 8px;border-radius:6px;font-size:11px;}
+#monday-reclaim-paper .rp-bar-tools .rp-indicator-label{font-size:11px;}
 @media(max-width:700px){
- #monday-reclaim-paper .rp-dock{gap:1px;padding:3px;}
- #monday-reclaim-paper .rp-dock .rp-indicator-quick{padding:0 6px;font-size:9px;}
- #monday-reclaim-paper .rp-dock .rp-indicator-label{display:none;}
- #monday-reclaim-paper .rp-indicator-panel.mcs-panel{--rp-panel-bottom:calc(92px + env(safe-area-inset-bottom));min-height:0;max-height:calc(100dvh - var(--rp-panel-bottom) - 16px);}
+ #monday-reclaim-paper .rp-bar-tools{gap:2px;padding:3px 6px;}
+ #monday-reclaim-paper .rp-bar-tools .rp-indicators>button{min-height:26px;height:26px;padding:0 6px;}
+ #monday-reclaim-paper .rp-bar-tools .rp-indicator-label{font-size:10.5px;}
+ #monday-reclaim-paper .rp-indicator-panel.mcs-panel{
+  position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;
+  transform:none!important;width:100%!important;max-width:none!important;
+  min-height:0;max-height:min(76dvh,600px);
+  padding:0 16px max(16px,env(safe-area-inset-bottom))!important;
+  border:0!important;border-radius:24px 24px 0 0!important;
+  background:#ffffff!important;color:#131722!important;
+  box-shadow:0 -12px 40px rgba(15,23,42,.18)!important;
+  z-index:70!important;
+ }
+ html[data-theme=dark] #monday-reclaim-paper .rp-indicator-panel.mcs-panel{
+  background:#131722!important;color:#f3f4f6!important;
+  border-top:1px solid #2a2e39!important;
+  box-shadow:0 -16px 48px rgba(0,0,0,.64)!important;
+ }
  #monday-reclaim-paper .mcs-tabs button{min-height:36px!important;height:36px;}
  #monday-reclaim-paper .mcs-content .cd-actions button{min-height:38px!important;height:38px;}
 }
 @media(max-width:600px){
- #monday-reclaim-paper .rp-indicator-panel.mcs-panel{--rp-panel-bottom:calc(var(--chart-dock-bottom,64px) + 64px);}
+ #monday-reclaim-paper .rp-indicator-panel.mcs-panel{--rp-panel-bottom:0px;}
 }

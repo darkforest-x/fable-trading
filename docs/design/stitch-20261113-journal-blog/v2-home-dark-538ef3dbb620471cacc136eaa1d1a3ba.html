@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SOL-USDT 空单 · 周一近侧边界止盈 +38.2 U (+2.10R) | Spike Journal</title>
+<!-- Material Symbols & Typography Preconnect -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS with Containers & Form Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed-dim": "#c0c1ff",
+            "tertiary-fixed": "#e1e0ff",
+            "surface-container-highest": "#353437",
+            "surface-container-high": "#2a2a2c",
+            "on-surface": "#e5e1e4",
+            "surface-dim": "#131315",
+            "surface-container-lowest": "#0e0e10",
+            "inverse-on-surface": "#313032",
+            "on-tertiary-container": "#1d17b2",
+            "on-surface-variant": "#bbcabf",
+            "on-error-container": "#ffdad6",
+            "error": "#ffb4ab",
+            "on-background": "#e5e1e4",
+            "surface": "#131315",
+            "on-tertiary-fixed-variant": "#2f2ebe",
+            "secondary-fixed-dim": "#ffb3ad",
+            "tertiary": "#c0c1ff",
+            "surface-tint": "#4edea3",
+            "inverse-primary": "#006c49",
+            "tertiary-container": "#9699ff",
+            "inverse-surface": "#e5e1e4",
+            "primary-fixed": "#6ffbbe",
+            "on-primary-fixed-variant": "#005236",
+            "background": "#131315",
+            "on-primary-container": "#00422b",
+            "primary": "#4edea3",
+            "on-primary-fixed": "#002113",
+            "surface-bright": "#39393b",
+            "on-error": "#690005",
+            "secondary-fixed": "#ffdad7",
+            "on-tertiary": "#1000a9",
+            "on-tertiary-fixed": "#07006c",
+            "surface-variant": "#353437",
+            "primary-fixed-dim": "#4edea3",
+            "secondary-container": "#a40217",
+            "surface-container-low": "#1c1b1d",
+            "on-secondary": "#68000a",
+            "error-container": "#93000a",
+            "surface-container": "#201f22",
+            "on-secondary-fixed": "#410004",
+            "secondary": "#ffb3ad",
+            "outline": "#86948a",
+            "on-secondary-container": "#ffaea8",
+            "on-secondary-fixed-variant": "#930013",
+            "primary-container": "#10b981",
+            "on-primary": "#003824",
+            "outline-variant": "#3c4a42"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "gutter-desktop": "1.5rem",
+            "space-lg": "1.25rem",
+            "space-md": "0.75rem",
+            "gutter": "1rem",
+            "margin-desktop": "2.5rem",
+            "margin-tablet": "1.5rem",
+            "space-xl": "2rem",
+            "space-2xl": "3rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter", "PingFang SC", "sans-serif"],
+            "headline-lg-mobile": ["Inter", "PingFang SC", "sans-serif"],
+            "body-sm": ["Inter", "PingFang SC", "sans-serif"],
+            "headline-xl": ["Inter", "PingFang SC", "sans-serif"],
+            "label-sm": ["Inter", "PingFang SC", "sans-serif"],
+            "headline-md": ["Inter", "PingFang SC", "sans-serif"],
+            "headline-xl-mobile": ["Inter", "PingFang SC", "sans-serif"],
+            "label-md": ["Inter", "PingFang SC", "sans-serif"],
+            "headline-lg": ["Inter", "PingFang SC", "sans-serif"],
+            "mono-md": ["JetBrains Mono", "monospace"],
+            "mono-lg": ["JetBrains Mono", "monospace"],
+            "headline-sm": ["Inter", "PingFang SC", "sans-serif"],
+            "body-md": ["Inter", "PingFang SC", "sans-serif"],
+            "mono-sm": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "26px", "letterSpacing": "-0.005em", "fontWeight": "400" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "500" }],
+            "headline-xl-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "mono-md": ["13px", { "lineHeight": "18px", "letterSpacing": "-0.01em", "fontWeight": "400" }],
+            "mono-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.02em", "fontWeight": "500" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "400" }],
+            "mono-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 16px;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    ::selection {
+      background: rgba(78, 222, 163, 0.25);
+      color: #fafafa;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col selection:bg-primary-container/30">
+<!-- TopNavBar (Shared Component Execution) -->
+<header class="sticky top-0 z-50 w-full h-14 border-b border-outline-variant/30 bg-surface-container-lowest/80 backdrop-blur-md">
+<div class="flex justify-between items-center max-w-[1400px] mx-auto px-4 md:px-6 w-full h-full">
+<!-- Left: Logo & Navigation cluster -->
+<div class="flex items-center gap-6">
+<a class="font-mono-lg text-mono-lg font-bold text-on-surface tracking-tight flex items-center gap-2 hover:opacity-90 transition-opacity" href="#">
+<span class="w-2 h-2 rounded-full bg-primary inline-block animate-pulse"></span>
+<span>Spike Journal</span>
+</a>
+<!-- Navigation Links (Exact items from Shared Components JSON) -->
+<nav class="hidden md:flex items-center space-x-1 font-label-md text-label-md">
+<a class="text-on-surface-variant hover:text-on-surface px-3 py-1 rounded transition-colors" href="#">全部</a>
+<a class="text-on-surface-variant hover:text-on-surface px-3 py-1 rounded transition-colors" href="#">日报</a>
+<!-- Active Pill mapped directly to current page context -->
+<a class="text-primary bg-surface-container-high px-3 py-1 rounded font-medium border border-outline-variant/40" href="#">单笔复盘</a>
+<a class="text-on-surface-variant hover:text-on-surface px-3 py-1 rounded transition-colors" href="#">周报</a>
+<a class="text-on-surface-variant hover:text-on-surface px-3 py-1 rounded transition-colors" href="#">策略</a>
+<a class="text-on-surface-variant hover:text-on-surface px-3 py-1 rounded transition-colors" href="#">关于</a>
+</nav>
+</div>
+<!-- Right: Trailing Actions -->
+<div class="flex items-center gap-2.5">
+<!-- ⌘K Search action -->
+<button class="flex items-center gap-2 px-2.5 py-1 text-on-surface-variant hover:text-on-surface bg-surface-container-low border border-outline-variant/40 rounded text-label-sm font-label-sm transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+<span class="hidden sm:inline font-mono-sm text-mono-sm">⌘K Search</span>
+</button>
+<!-- Trailing icons from JSON -->
+<button aria-label="Dark Mode Toggle" class="w-8 h-8 flex items-center justify-center text-primary bg-surface-container-high/50 border border-outline-variant/30 rounded hover:bg-surface-container-highest/50 transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="dark_mode" data-weight="fill" style="font-variation-settings: 'FILL' 1;">dark_mode</span>
+</button>
+<button aria-label="Notifications" class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface bg-surface-container-low border border-outline-variant/30 rounded hover:bg-surface-container-highest/50 transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<!-- Profile Avatar -->
+<div class="w-7 h-7 rounded border border-outline-variant/50 overflow-hidden ml-1 bg-surface-container-high flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Close up photographic portrait of a serious young quantitative researcher against a dark obsidian tech trading terminal environment, soft rim lighting, subtle green screen reflection." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDc3OTHWWV9nyDKVvI3iJVlqq42fPb2ZxxMVn1YhcaAK1pGWCKfFClKVh8srZ3DbIhmNjHvDU9O8icuzi6HG4f2VsMo9XgO8AXOScnsZ8i8GCET2N5aT166L6x6bq7eW2L3ffFflFzeSgSkg8zQFuOgHXwezm6h5nd5M4Onv-25kk6_KL51tPIfED4RwNOyFB8iqjWGcaBWeJihNcmtq2MqSwhx5p7713vYi1j_5O2uh95NyLPnXDwgEfD12vJi-ZkKK0iXr7rSD-XX"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Trade Review Content (Standardized 760px Editorial Container) -->
+<main class="flex-1 w-full max-w-[760px] mx-auto px-4 py-8">
+<!-- Breadcrumb & Archival Status Strip -->
+<div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-outline-variant/20 font-mono-sm text-mono-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span>单笔复盘</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface">实盘 OKX</span>
+<span class="text-outline">·</span>
+<span>2026-11-12 16:20 UTC+8</span>
+</div>
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant/40 text-on-surface-variant text-label-sm font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span>审核状态: 已归档</span>
+</div>
+</div>
+<!-- Trade Headline & Tags -->
+<article class="space-y-6">
+<div class="space-y-3">
+<h1 class="font-headline-lg text-headline-lg md:font-headline-lg md:text-headline-lg font-semibold text-on-surface tracking-tight">
+          SOL-USDT 空单 · 周一近侧边界止盈 +38.2 U (+2.10R)
+        </h1>
+<!-- Metadata Tag Cloud -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant/30 text-on-surface-variant font-mono-sm text-mono-sm">#实盘</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant/30 text-on-surface-variant font-mono-sm text-mono-sm">#周一1.618</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant/30 text-on-surface-variant font-mono-sm text-mono-sm">#live-wick6x3</span>
+<span class="px-2 py-0.5 rounded bg-secondary-container/20 border border-secondary-container/50 text-secondary font-mono-sm text-mono-sm">#做空</span>
+</div>
+</div>
+<!-- Minimalist 5-Column High-Density Stat Strip -->
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3.5 rounded bg-surface-container-low border border-outline-variant/30 font-mono-sm text-mono-sm">
+<div class="space-y-1">
+<div class="text-on-surface-variant/70 font-label-sm text-label-sm">开仓</div>
+<div class="text-on-surface font-medium">11-12 09:35</div>
+<div class="text-on-surface-variant">@ 212.40</div>
+</div>
+<div class="space-y-1 border-l border-outline-variant/20 pl-3">
+<div class="text-on-surface-variant/70 font-label-sm text-label-sm">平仓</div>
+<div class="text-on-surface font-medium">11-12 14:10</div>
+<div class="text-on-surface-variant">@ 205.10</div>
+</div>
+<div class="space-y-1 border-l border-outline-variant/20 pl-3">
+<div class="text-on-surface-variant/70 font-label-sm text-label-sm">止损</div>
+<div class="text-error font-medium">216.80</div>
+<div class="text-on-surface-variant/60">-0.5ATR</div>
+</div>
+<div class="space-y-1 border-l border-outline-variant/20 pl-3">
+<div class="text-on-surface-variant/70 font-label-sm text-label-sm">规模</div>
+<div class="text-on-surface font-medium">600 U</div>
+<div class="text-on-surface-variant">3x 杠杆</div>
+</div>
+<div class="col-span-2 sm:col-span-1 space-y-1 border-t sm:border-t-0 sm:border-l border-outline-variant/20 pt-2 sm:pt-0 sm:pl-3">
+<div class="text-on-surface-variant/70 font-label-sm text-label-sm">净收益</div>
+<div class="text-primary font-semibold font-mono-md text-mono-md">+38.20 U</div>
+<div class="text-primary font-medium">+2.10R</div>
+</div>
+</div>
+<!-- Section I: Candlestick Chart Card (T_ENTRY 盲态) -->
+<section class="space-y-3 pt-2">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm font-medium text-on-surface flex items-center gap-2">
+<span>一、决策时看到的图 (T_ENTRY 盲态)</span>
+</h2>
+<span class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/40 text-on-surface-variant font-mono-sm text-mono-sm">
+            严格截断入场时刻 (NO HINDSIGHT)
+          </span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant/30 rounded overflow-hidden">
+<!-- Sleek Dark Candlestick Chart SVG Canvas -->
+<div class="relative w-full aspect-[16/9] bg-[#0c0c0e]">
+<svg class="w-full h-full select-none" fill="none" viewbox="0 0 760 380" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<!-- Diagonal Striped Blind Hatch Pattern -->
+<pattern height="12" id="blindPattern" patterntransform="rotate(45 0 0)" patternunits="userSpaceOnUse" width="12">
+<line stroke="rgba(255, 255, 255, 0.05)" stroke-width="1.5" x1="0" x2="0" y1="0" y2="12"></line>
+</pattern>
+<lineargradient id="entryGlow" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0%" stop-color="#4edea3" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#4edea3" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Grid Horizontal Lines -->
+<g stroke="rgba(255, 255, 255, 0.04)" stroke-dasharray="3 3">
+<line x1="40" x2="720" y1="60" y2="60"></line>
+<line x1="40" x2="720" y1="120" y2="120"></line>
+<line x1="40" x2="720" y1="180" y2="180"></line>
+<line x1="40" x2="720" y1="240" y2="240"></line>
+<line x1="40" x2="720" y1="300" y2="300"></line>
+</g>
+<!-- Price Scale Labels on Left -->
+<g fill="#71717a" font-family="JetBrains Mono" font-size="10">
+<text x="44" y="64">216.80 SL</text>
+<text x="44" y="124">214.00</text>
+<text x="44" y="164">212.40 1.618</text>
+<text x="44" y="244">208.00</text>
+<text x="44" y="304">205.10 TP</text>
+</g>
+<!-- Stop Loss Line (216.80) -->
+<line opacity="0.8" stroke="#ef4444" stroke-dasharray="4 4" stroke-width="1" x1="60" x2="480" y1="60" y2="60"></line>
+<text fill="#ef4444" font-family="JetBrains Mono" font-size="10" x="410" y="54">止损线 216.80 (-0.5ATR)</text>
+<!-- 1.618 Extension Level (212.40) -->
+<line opacity="0.4" stroke="#bbcabf" stroke-dasharray="2 2" stroke-width="0.8" x1="60" x2="480" y1="158" y2="158"></line>
+<text fill="#bbcabf" font-family="JetBrains Mono" font-size="9" opacity="0.7" x="70" y="152">周波动率 1.618 扩展位</text>
+<!-- Candlesticks (15m Timeframe before cutoff at X=480) -->
+<!-- Bar 1: Green Up -->
+<line stroke="#10b981" stroke-width="1.2" x1="100" x2="100" y1="260" y2="210"></line>
+<rect fill="#10b981" height="30" rx="0.5" width="12" x="94" y="220"></rect>
+<!-- Bar 2: Green Consolidation -->
+<line stroke="#10b981" stroke-width="1.2" x1="135" x2="135" y1="235" y2="200"></line>
+<rect fill="#10b981" height="20" rx="0.5" width="12" x="129" y="210"></rect>
+<!-- Bar 3: Red Pullback -->
+<line stroke="#ef4444" stroke-width="1.2" x1="170" x2="170" y1="240" y2="215"></line>
+<rect fill="#ef4444" height="15" rx="0.5" width="12" x="164" y="222"></rect>
+<!-- Bar 4: Strong Green Extension -->
+<line stroke="#10b981" stroke-width="1.2" x1="205" x2="205" y1="230" y2="175"></line>
+<rect fill="#10b981" height="38" rx="0.5" width="12" x="199" y="185"></rect>
+<!-- Bar 5: Green Push Higher -->
+<line stroke="#10b981" stroke-width="1.2" x1="240" x2="240" y1="195" y2="155"></line>
+<rect fill="#10b981" height="26" rx="0.5" width="12" x="234" y="165"></rect>
+<!-- Bar 6: Indecision Doji -->
+<line stroke="#bbcabf" stroke-width="1.2" x1="275" x2="275" y1="180" y2="150"></line>
+<rect fill="#bbcabf" height="6" rx="0.5" width="12" x="269" y="162"></rect>
+<!-- Bar 7: Red pause -->
+<line stroke="#ef4444" stroke-width="1.2" x1="310" x2="310" y1="185" y2="160"></line>
+<rect fill="#ef4444" height="14" rx="0.5" width="12" x="304" y="166"></rect>
+<!-- Bar 8: Green Momentum attempt -->
+<line stroke="#10b981" stroke-width="1.2" x1="345" x2="345" y1="182" y2="140"></line>
+<rect fill="#10b981" height="24" rx="0.5" width="12" x="339" y="148"></rect>
+<!-- Bar 9: Wick spike test -->
+<line stroke="#ef4444" stroke-width="1.2" x1="380" x2="380" y1="165" y2="120"></line>
+<rect fill="#ef4444" height="15" rx="0.5" width="12" x="374" y="145"></rect>
+<!-- Bar 10: Momentum thrust into 212.40 -->
+<line stroke="#10b981" stroke-width="1.2" x1="415" x2="415" y1="155" y2="110"></line>
+<rect fill="#10b981" height="28" rx="0.5" width="12" x="409" y="122"></rect>
+<!-- Bar 11: KEY SETUP CANDLE (Long upper shadow rejection at 212.40) -->
+<line stroke="#ef4444" stroke-width="1.6" x1="450" x2="450" y1="195" y2="85"></line>
+<rect fill="#ef4444" height="22" rx="0.5" width="12" x="444" y="150"></rect>
+<!-- Entry Marker at 212.40 on Bar 11 close -->
+<circle cx="450" cy="158" fill="#4edea3" r="4"></circle>
+<line stroke="#4edea3" stroke-width="1" x1="450" x2="380" y1="158" y2="200"></line>
+<rect fill="#18181b" height="20" rx="3" stroke="#4edea3" stroke-width="0.8" width="90" x="300" y="194"></rect>
+<text fill="#4edea3" font-family="JetBrains Mono" font-size="10" font-weight="600" x="312" y="208">开空 @ 212.40</text>
+<!-- T_ENTRY Cutoff Line -->
+<line opacity="0.6" stroke="#fafafa" stroke-dasharray="2 2" stroke-width="1" x1="480" x2="480" y1="20" y2="350"></line>
+<!-- Right Blind Region (Eliminating hindsight bias) -->
+<rect fill="url(#blindPattern)" height="330" width="260" x="480" y="20"></rect>
+<rect fill="#09090b" fill-opacity="0.6" height="330" width="260" x="480" y="20"></rect>
+<!-- Blind Banner text -->
+<g fill="#a1a1aa" font-family="JetBrains Mono" font-size="11">
+<text x="500" y="170">// 此后未显示</text>
+<text x="500" y="190">(T_ENTRY 盲态 · 消除后视偏差)</text>
+</g>
+<g fill="#71717a" font-family="JetBrains Mono" font-size="9">
+<text x="440" y="365">09:35 (入场)</text>
+<text x="600" y="365">未知未来时区</text>
+</g>
+</svg>
+</div>
+<!-- Bottom Caption -->
+<div class="px-3.5 py-2.5 bg-surface-container/30 border-t border-outline-variant/20 font-body-sm text-body-sm text-on-surface-variant flex items-start gap-2">
+<span class="material-symbols-outlined text-outline mt-0.5" data-icon="info">info</span>
+<span>只显示到进场当根 K 线收盘，系统评估当前满足入场准则，上影线确认 1.618 扩展线假突破。</span>
+</div>
+</div>
+</section>
+<!-- Section II: Entry Rationale ("二、当时的理由") -->
+<section class="space-y-3 pt-2">
+<h2 class="font-headline-sm text-headline-sm font-medium text-on-surface">二、当时的理由</h2>
+<div class="bg-surface-container-low border border-outline-variant/30 rounded p-4 space-y-4">
+<!-- Logic Breakdown Bullets -->
+<ul class="space-y-2.5 font-body-sm text-body-sm text-on-surface">
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0"></span>
+<span><strong>周波动率通道 1.618 扩展位冲高回落：</strong> 价格于早盘急拉触及 212.40 扩展目标位，该位置与前期日线级流动性池重合，触发大级别限价卖单挂单墙。</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0"></span>
+<span><strong>假突破收盘确认 (Wick Rejection)：</strong> 15m 级别出现极端长上影线（实体部分仅占全 K 线幅度的 22%），收盘价被完全压制在 1.618 轨线下方。</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0"></span>
+<span><strong>盘口买单厚度衰竭：</strong> 触及 212.50 上方后 CVD 动量背离，主动买量迅速枯竭，Delta 翻转为负，符合 <code class="font-mono-sm text-mono-sm text-primary px-1 py-0.5 bg-surface-container rounded">live-wick6x3</code> 开仓条件。</span>
+</li>
+</ul>
+<!-- 3-Column Micro Metrics -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-outline-variant/20 font-mono-sm text-mono-sm">
+<div class="p-2.5 rounded bg-surface-container border border-outline-variant/20">
+<div class="text-on-surface-variant font-label-sm text-label-sm">策略综合评分</div>
+<div class="text-on-surface font-semibold text-mono-md mt-0.5">0.71 <span class="text-on-surface-variant/60 font-normal">/ 1.0</span></div>
+</div>
+<div class="p-2.5 rounded bg-surface-container border border-outline-variant/20">
+<div class="text-on-surface-variant font-label-sm text-label-sm">1.618 偏差</div>
+<div class="text-on-surface font-semibold text-mono-md mt-0.5">0.8%</div>
+</div>
+<div class="p-2.5 rounded bg-surface-container border border-outline-variant/20">
+<div class="text-on-surface-variant font-label-sm text-label-sm">上影收回幅度</div>
+<div class="text-on-surface font-semibold text-mono-md mt-0.5">22%</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section III: Trade Result & Execution Comparison ("三、执行结果与回测对照") -->
+<section class="space-y-3 pt-2">
+<h2 class="font-headline-sm text-headline-sm font-medium text-on-surface">三、执行结果与回测对照</h2>
+<div class="bg-surface-container-low border border-outline-variant/30 rounded p-4 space-y-3.5">
+<!-- Journey Narrative -->
+<p class="font-body-sm text-body-sm text-on-surface leading-relaxed">
+            入场点 212.40 触发后，行情在 15 分钟内顺利跌破 210.00。中间在 208.50 附近出现轻度反抽（最大浮亏仅回撤 0.18R），随后受主导趋势推动出现平稳单边下挫。最终于 14:10 在周一近侧边界支撑带 205.10 触发止盈单，达成完整净胜率。
+          </p>
+<!-- Backtest Percentile Strip -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded bg-surface-container/60 border border-outline-variant/20">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="analytics">analytics</span>
+<span class="font-label-md text-label-md text-on-surface">历史收益分布位点</span>
+</div>
+<div class="flex items-center gap-2 font-mono-sm text-mono-sm">
+<span class="px-2 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-medium">
+                位于回测第 82 百分位 (n=400 样本)
+              </span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section IV: Author Reflection & Post-Mortem ("四、交易者手记与复盘反思") -->
+<section class="space-y-3 pt-2">
+<h2 class="font-headline-sm text-headline-sm font-medium text-on-surface">四、交易者手记与复盘反思</h2>
+<div class="bg-surface-container-low border border-outline-variant/30 rounded p-4 border-l-2 border-l-[#6366f1] space-y-3">
+<!-- Quote -->
+<blockquote class="font-body-sm text-body-sm text-on-surface italic leading-relaxed">
+            “执行无犹豫，符合规则手册。在第二段急跌时未因恐慌过早分批止盈，耐心等待至周一近侧边界支撑带。实盘滑损仅 0.12%，无执行偏离。”
+          </blockquote>
+<!-- Review Verdict Pill -->
+<div class="flex items-center gap-2 pt-2 border-t border-outline-variant/20 font-mono-sm text-mono-sm">
+<span class="text-primary-container material-symbols-outlined text-[16px]" data-icon="check_circle">check_circle</span>
+<span class="text-on-surface font-medium">复盘归因: 规则完全执行，属于正期望样本。</span>
+</div>
+</div>
+</section>
+<!-- Post Metadata & Next Nav -->
+<div class="pt-6 border-t border-outline-variant/20 flex flex-wrap items-center justify-between gap-4 font-mono-sm text-mono-sm text-on-surface-variant">
+<div class="flex items-center gap-4">
+<button class="hover:text-primary transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]" data-icon="share">share</span>
+<span>分享报告</span>
+</button>
+<button class="hover:text-primary transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]" data-icon="content_copy">content_copy</span>
+<span>复制交易参数</span>
+</button>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span>上一篇: BTC 假突破止损 (-1.0R)</span>
+<span class="text-outline">·</span>
+<span class="text-primary hover:underline cursor-pointer">下一篇: ETH 均线回归 (+1.4R) →</span>
+</div>
+</div>
+</article>
+</main>
+<!-- Footer (Shared Component Execution) -->
+<footer class="docked full-width bottom border-t border-outline-variant/20 bg-surface-container-lowest mt-16">
+<div class="flex flex-col md:flex-row justify-between items-center max-w-[1400px] mx-auto px-4 md:px-6 py-4 w-full gap-4">
+<div class="flex items-center gap-3">
+<span class="font-mono-md text-mono-md font-semibold text-on-surface-variant">Spike Journal</span>
+<span class="text-outline-variant/40 hidden md:inline">|</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">© 2025 Spike Journal. Systematic Execution &amp; Variance Protocol.</span>
+</div>
+<!-- Links from JSON -->
+<nav class="flex items-center gap-4 font-mono-sm text-mono-sm flex-wrap justify-center">
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Telemetry</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Risk Model</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">API Docs</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Changelog</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy</a>
+</nav>
+</div>
+</footer>
+</body></html>

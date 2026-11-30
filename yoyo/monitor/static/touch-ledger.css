@@ -1,119 +1,2571 @@
-/* Stitch f6059725f7404f5890c4e8a1a78f1cd4 · Compact Tape */
+/* V2 TradingView 5-in-1 Docked Right Sidebar, Selection Detail Pane & iOS Watchlist Cards */
+
 #monday-reclaim-paper #rp-record-panel {
-  --tl-edge:color-mix(in srgb,var(--rp-ink,#192c39) 12%,transparent);
-  --tl-soft:color-mix(in srgb,var(--rp-ink,#192c39) 4%,transparent);
-  --tl-muted:var(--rp-muted,#657788);
-  --tl-tv:28px;
-  --tl-marks:81px;
-  --tl-data:minmax(0,1fr) minmax(72px,.85fr) var(--tl-marks);
-  width:min(360px,calc(100% - 28px));border:1px solid var(--tl-edge);border-radius:9px;
-  background:var(--glass-opaque-panel,#fcfdfc);box-shadow:0 2px 9px #10212e10,0 1px 2px #10212e0a;
-  backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--rp-ink);
+  --tl-edge: var(--tv-edge, #e0e3eb);
+  --tl-soft: var(--tv-soft, #f8fafd);
+  --tl-muted: var(--tv-muted, #787b86);
+  --tl-tv: 26px;
+  --tl-marks: 80px;
+  background: var(--tv-bg);
+  color: var(--tv-ink);
 }
-@media(min-width:701px) {
-  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel {
-    --tl-top:calc(96px + var(--rp-context-height,36px));top:var(--tl-top);bottom:auto;height:auto;
-    max-height:min(421px,calc(100% - var(--tl-top) - 84px));
+
+/* Hidden by default in replay/history modes */
+.rp-tv-track,
+.rp-tv-rail,
+.rp-tv-footer,
+.rp-sidebar-resizer,
+.rp-sidebar-ear,
+.rp-columns,
+#monday-reclaim-paper #rp-record-panel [data-rp-action=filter],
+#monday-reclaim-paper #rp-record-panel [data-rp-action=tv-book],
+.rp-col-price,
+.rp-col-val,
+.rp-col-status {
+  display: none;
+}
+
+/* ==========================================================================
+   1. Desktop Flex Docked Resizable Sidebar (min-width: 701px)
+   ========================================================================== */
+@media (min-width: 701px) {
+  #monday-reclaim-paper:not(.is-paper-history):not(.is-backtest) #rp-record-panel {
+    position: relative;
+    flex: 0 0 auto;
+    width: var(--rp-sidebar-width, 308px);
+    height: 100%;
+    max-height: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: visible;
+    border: 0;
+    border-left: 1px solid var(--tv-edge);
+    border-radius: 0;
+    background: var(--tv-bg);
+    color: var(--tv-ink);
+    box-shadow: none;
+    z-index: 20;
+  }
+  #monday-reclaim-paper:not(.is-paper-history):not(.is-backtest) #rp-record-panel:not(.is-open) {
+    display: none;
+  }
+  #monday-reclaim-paper.is-resizing #rp-record-panel {
+    transition: none !important;
+    user-select: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-main {
+    grid-column: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--tv-bg);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-view[hidden] {
+    display: none !important;
+  }
+
+  /* Resize Handle & Collapse Ear */
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-sidebar-resizer {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -3px;
+    width: 6px;
+    z-index: 5;
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-sidebar-resizer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 2px;
+    width: 2px;
+    background: transparent;
+    transition: background .15s;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-sidebar-resizer:hover::after,
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-sidebar-resizer:focus-visible::after,
+  #monday-reclaim-paper.is-resizing #rp-record-panel .rp-sidebar-resizer::after {
+    background: var(--tv-blue);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-sidebar-ear {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    left: -16px;
+    bottom: 112px;
+    z-index: 4;
+    width: 16px;
+    min-width: 16px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border: 1px solid var(--tv-edge);
+    border-right: 0;
+    border-radius: 7px 0 0 7px;
+    background: var(--tv-bg);
+    color: var(--tv-muted);
+    font-size: 14px;
+    line-height: 1;
+    box-shadow: -2px 1px 6px rgba(0, 0, 0, .08);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-sidebar-ear:hover {
+    color: var(--tv-ink);
+    border-color: var(--tv-blue);
+  }
+
+  /* Right 36px Vertical Icon Rail */
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 0 10px;
+    border-left: 1px solid var(--tv-edge);
+    background: var(--tv-bg);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--tv-muted);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail button svg {
+    width: 15px;
+    height: 15px;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail button:hover {
+    background: var(--tv-hover);
+    color: var(--tv-ink);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail button[aria-pressed=true],
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail button.is-tool-active {
+    background: var(--tv-blue-soft);
+    color: var(--tv-blue);
+    box-shadow: inset 2px 0 0 var(--tv-blue);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail-sep {
+    flex: 1;
+    width: 16px;
+    min-height: 8px;
+    position: relative;
+    pointer-events: none;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail-sep::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--tv-edge);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail-fold {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* V2 Header inside Ledger View */
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-heading {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--tv-edge);
+    background: var(--tv-bg);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-track {
+    order: 1;
+    margin: 5px auto 5px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 118px);
+    height: 26px;
+    min-height: 26px;
+    padding: 0 7px;
+    border-radius: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--tv-ink);
+    font-size: 12px;
+    font-weight: 650;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-track:hover {
+    background: var(--tv-hover);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-track b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-track span {
+    font-size: 10px;
+    color: var(--tv-muted);
+    flex: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-top > button:not(.rp-tv-track):not(.rp-ledger-close-btn),
+  #monday-reclaim-paper #rp-record-panel .rp-record-sort {
+    order: 2;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    min-width: 24px;
+    height: 26px;
+    min-height: 26px;
+    margin: 5px 2px 5px 0;
+    padding: 0;
+    border-radius: 5px;
+    color: var(--tv-muted);
+  }
+  #monday-reclaim-paper #rp-record-panel [data-rp-action=history] {
+    margin-right: 6px;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-ledger-top > button.rp-ledger-close-btn {
+    display: none;
+  }
+  #monday-reclaim-paper #rp-record-panel [data-rp-action=filter] {
+    display: grid;
+  }
+  #monday-reclaim-paper #rp-record-panel [data-rp-action=filter].is-active {
+    color: var(--tv-blue);
+  }
+  #monday-reclaim-paper #rp-record-panel [data-rp-action=filter].is-active::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--tv-blue);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-top > button svg,
+  #monday-reclaim-paper #rp-record-panel .rp-record-sort svg {
+    width: 14px;
+    height: 14px;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-record-sort select {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    cursor: pointer;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-top > button:not(.rp-tv-track):hover,
+  #monday-reclaim-paper #rp-record-panel .rp-record-sort:hover {
+    background: var(--tv-hover);
+    color: var(--tv-ink);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-search {
+    order: 10;
+    flex: 1 0 100%;
+    padding: 4px 8px;
+    border-top: 1px solid var(--tv-edge);
+    background: var(--tv-soft);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-search input {
+    height: 26px;
+    min-height: 26px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--tv-edge);
+    background: var(--tv-bg);
+    color: var(--tv-ink);
+    font-size: 11.5px;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs {
+    order: 99;
+    flex: 1 0 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 4px 8px;
+    border-top: 1px solid var(--tv-edge);
+    background: var(--tv-bg);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs button {
+    height: 24px;
+    min-height: 24px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--tv-muted);
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs button:hover {
+    color: var(--tv-ink);
+    background: var(--tv-soft);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs [aria-pressed=true] {
+    background: var(--tv-hover);
+    color: var(--tv-ink);
+    font-weight: 650;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs button span {
+    font-size: 10px;
+    opacity: .75;
+    margin: 0;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-options {
+    display: none;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    padding: 5px 8px;
+    border-top: 1px solid var(--tv-edge);
+    background: var(--tv-soft);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-heading.is-filters-open .rp-ledger-options {
+    display: flex;
+  }
+
+  /* 3-Column Sticky Header */
+  #monday-reclaim-paper #rp-record-panel .rp-columns,
+  #monday-reclaim-paper #rp-record-panel .tl-columns {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 72px 54px;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    min-height: 24px;
+    padding: 0 10px 0 8px;
+    border-bottom: 1px solid var(--tv-edge);
+    background: var(--tv-soft);
+    color: var(--tv-muted);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 22px;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-columns .tl-period-head {
+    display: inline;
+    font-style: normal;
+    opacity: .85;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-columns .tl-tv-head {
+    display: none;
+  }
+  #monday-reclaim-paper #rp-record-panel :is(.rp-columns, .tl-columns) > span:nth-child(2),
+  #monday-reclaim-paper #rp-record-panel :is(.rp-columns, .tl-columns) > span:nth-child(3) {
+    text-align: right;
+  }
+
+  /* Touch Ledger V2 Compact Rows */
+  #monday-reclaim-paper #rp-record-panel .tl-row {
+    position: relative;
+    display: block;
+    padding: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--tv-edge) 55%, transparent);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 72px 54px;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    height: 34px;
+    min-height: 34px;
+    padding: 0 10px 0 8px;
+    border-radius: 0;
+    text-align: left;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-body.is-cloud .tl-pick {
+    grid-template-columns: minmax(0, 1fr) 68px;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-row[data-selected=true] {
+    background: var(--tv-selected);
+    box-shadow: inset 2px 0 0 var(--tv-blue);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-row:not([data-selected=true]):hover {
+    background: var(--tv-hover);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-pair {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-avatar.rp-avatar {
+    width: 18px;
+    height: 18px;
+    font-size: 8.5px;
+    flex: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-pair-body {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-name {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-side {
+    flex: none;
+    white-space: nowrap;
+    padding: 0 3px;
+    height: 14px;
+    line-height: 14px;
+    border-radius: 3px;
+    font-size: 8.5px;
+    font-weight: 650;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-side[data-side=upper] {
+    background: rgba(242, 54, 69, .12);
+    color: var(--tv-short);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-side[data-side=lower] {
+    background: rgba(8, 153, 129, .12);
+    color: var(--tv-long);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-name strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--tv-ink);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-marks {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-marks [data-mark] {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
+    display: inline-block;
+    overflow: hidden;
+    flex: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-marks [data-mark=reclaimed] {
+    background: var(--tv-long);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-marks [data-mark=not_reclaimed] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--tv-muted) 88%, transparent);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-marks [data-mark=pending] {
+    background: #f59e0b;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-marks [data-mark=checking] {
+    background: var(--tv-blue);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-marks [data-mark=unavailable] {
+    background: color-mix(in srgb, var(--tv-muted) 35%, transparent);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-time {
+    display: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-price {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-price b,
+  #monday-reclaim-paper #rp-record-panel .rp-col-price {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--tv-ink);
+    text-align: right;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-price small {
+    display: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-score {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 11px;
+    color: var(--tv-muted);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-score b {
+    font-weight: 500;
+    color: var(--tv-ink);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-score.is-high b {
+    color: var(--tv-blue);
+    font-weight: 700;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-score em {
+    font-style: normal;
+    opacity: .6;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-tv {
+    display: none;
+  }
+
+  /* Paper / Cloud / Breadth Compact Rows (NO inline accordion expansion) */
+  #monday-reclaim-paper #rp-record-panel .rp-record-scroll {
+    flex: 1 1 auto;
+    min-height: 110px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 0 8px;
+    scrollbar-width: thin;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-record {
+    position: relative;
+    display: block;
+    padding: 0;
+    border-top: 0;
+    border-radius: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--tv-edge) 55%, transparent);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-record[data-selected=true] {
+    background: var(--tv-selected);
+    box-shadow: inset 2px 0 0 var(--tv-blue);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-record:not([data-selected=true]):hover {
+    background: var(--tv-hover);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-record-main {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 68px 54px;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    height: auto;
+    padding: 4px 10px 4px 8px;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-breadth-signal .rp-record-main {
+    grid-template-columns: minmax(76px, 1fr) 50px minmax(92px, auto);
+    gap: 6px;
+    min-height: 44px;
+    padding: 5px 10px 5px 8px;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-row-select {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-coin {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-avatar {
+    width: 18px;
+    height: 18px;
+    font-size: 8.5px;
+    flex: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-coin > span:last-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-coin a {
+    pointer-events: none;
+    cursor: inherit;
+    text-decoration: none;
+    display: inline-block;
+    min-height: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--tv-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-coin a span {
+    display: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-coin small {
+    display: block;
+    font-size: 9.5px;
+    line-height: 1.2;
+    color: var(--tv-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-col-price,
+  #monday-reclaim-paper #rp-record-panel .rp-col-val,
+  #monday-reclaim-paper #rp-record-panel .rp-col-status,
+  #monday-reclaim-paper #rp-record-panel .rp-score {
+    position: relative;
+    z-index: 1;
+    display: block;
+    font-size: 11px;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-col-price {
+    color: var(--tv-ink);
+    font-weight: 500;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-col-status {
+    font-size: 10px;
+    color: var(--tv-muted);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-score small {
+    display: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-score strong {
+    font-size: 11px;
+    color: var(--tv-ink);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-score.is-high strong {
+    color: var(--tv-blue);
+    font-weight: 700;
+  }
+
+  /* Bottom Collapsible Selection Detail Pane */
+  #monday-reclaim-paper #rp-record-panel .rp-tv-selection-detail {
+    flex: 0 0 auto;
+    max-height: min(35%, 248px);
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--tv-edge);
+    background: color-mix(in srgb, var(--tv-soft) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-sel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--tv-edge) 70%, transparent);
+    flex: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-selection-detail.is-collapsed .rp-sel-head {
+    border-bottom-color: transparent;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-sel-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-sel-heading strong {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--tv-ink);
+    white-space: nowrap;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-sel-heading small {
+    font-size: 10px;
+    color: var(--tv-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-sel-body {
+    padding: 6px 10px 8px;
+    font-size: 11px;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-detail-favorite,
+  #monday-reclaim-paper #rp-record-panel .rp-chart-link {
+    min-height: 24px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 5px;
+    font-size: 11px;
+  }
+
+  /* V2 36px Bottom Bar & Info Popover */
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-footer {
+    flex: none;
+    margin-top: auto;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 0 8px;
+    border-top: 1px solid var(--tv-edge);
+    background: var(--tv-bg);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-foot-left {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-foot-left b {
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--tv-ink);
+    flex: none;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-foot-left small {
+    font-size: 10px;
+    color: var(--tv-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-foot-left em {
+    font-style: normal;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-foot-actions {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-foot-btn {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: 1px solid var(--tv-edge);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--tv-muted);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-foot-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-foot-btn:hover {
+    background: var(--tv-hover);
+    color: var(--tv-ink);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-foot-btn[aria-expanded=true] {
+    background: var(--tv-blue-soft);
+    color: var(--tv-blue);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-info-pop {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 42px;
+    z-index: 8;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--tv-bg);
+    border: 1px solid var(--tv-edge);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .2);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-info-pop :is(.rp-record-caption, .rp-footnote) {
+    margin: 0 0 6px;
+    padding: 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--tv-muted);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-info-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--tv-edge);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-info-foot button {
+    min-height: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 5px;
+    font-size: 11px;
+    color: var(--tv-blue);
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-info-foot button:last-child {
+    color: var(--tv-muted);
+  }
+
+  /* Absolute Overlay Clearance When Desktop Sidebar Open (Cloud Chart / Drawings) */
+  body.reclaim-ledger-open #monday-reclaim-paper.has-ledger.is-cloud-layout #cloud-signal-wallpaper {
+    right: var(--rp-sidebar-width, 308px);
+    width: auto;
+  }
+  body.reclaim-ledger-open #monday-reclaim-paper:not(.is-paper-history):not(.is-backtest) .cd-status {
+    left: calc((100% + var(--cd-rail-width, 46px) - var(--rp-sidebar-width, 308px)) / 2);
   }
 }
-@media(min-width:701px) and (max-width:1420px) {
-  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel {--tl-top:calc(154px + var(--rp-context-height,36px));}
+
+/* ==========================================================================
+   2. Shared Selection Detail & Touch Ledger Controls
+   ========================================================================== */
+#monday-reclaim-paper #rp-record-panel .rp-tv-selection-detail[hidden],
+#monday-reclaim-paper #rp-record-panel .rp-sel-body[hidden] {
+  display: none !important;
 }
+#monday-reclaim-paper #rp-record-panel .rp-sel-toggle {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: 5px;
+  color: var(--tv-muted);
+  transition: transform .16s;
+}
+#monday-reclaim-paper #rp-record-panel .rp-sel-toggle[aria-expanded=false] {
+  transform: rotate(-90deg);
+}
+#monday-reclaim-paper #rp-record-panel .rp-sel-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 5px;
+  scrollbar-width: thin;
+}
+#monday-reclaim-paper #rp-record-panel .rp-sel-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#monday-reclaim-paper #rp-record-panel .rp-detail-favorite {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--tv-edge);
+  background: var(--tv-bg);
+  color: var(--tv-muted);
+}
+#monday-reclaim-paper #rp-record-panel .rp-detail-favorite[aria-pressed=true] {
+  color: var(--tv-blue);
+  border-color: color-mix(in srgb, var(--tv-blue) 40%, transparent);
+  background: var(--tv-blue-soft);
+}
+#monday-reclaim-paper #rp-record-panel .rp-sel-patrol {
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--tv-blue);
+}
+#monday-reclaim-paper #rp-record-panel .rp-detail-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#monday-reclaim-paper #rp-record-panel .rp-detail-dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--tv-bg);
+  border: 1px solid color-mix(in srgb, var(--tv-edge) 75%, transparent);
+  font-size: 10.5px;
+}
+#monday-reclaim-paper #rp-record-panel .rp-touch-reclaims {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+#monday-reclaim-paper #rp-record-panel .rp-reclaim-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 3px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--tv-edge);
+  background: var(--tv-bg);
+  color: var(--tv-muted);
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+#monday-reclaim-paper #rp-record-panel .rp-reclaim-pill b {
+  color: var(--tv-ink);
+  font-weight: 700;
+}
+#monday-reclaim-paper #rp-record-panel .rp-reclaim-pill[data-mark=reclaimed] {
+  color: var(--tv-long);
+  border-color: color-mix(in srgb, var(--tv-long) 35%, transparent);
+  background: color-mix(in srgb, var(--tv-long) 10%, var(--tv-bg));
+}
+#monday-reclaim-paper #rp-record-panel .rp-reclaim-pill[data-mark=not_reclaimed] {
+  color: var(--tv-short);
+  border-color: color-mix(in srgb, var(--tv-short) 30%, transparent);
+  background: color-mix(in srgb, var(--tv-short) 8%, var(--tv-bg));
+}
+#monday-reclaim-paper #rp-record-panel .rp-reclaim-pill[data-mark=checking] {
+  color: var(--tv-blue);
+  border-color: color-mix(in srgb, var(--tv-blue) 35%, transparent);
+  background: var(--tv-blue-soft);
+}
+#monday-reclaim-paper #rp-record-panel .rp-sel-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#monday-reclaim-paper #rp-record-panel .rp-chart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--tv-edge);
+  background: var(--tv-bg);
+  color: var(--tv-blue);
+  font-weight: 500;
+}
+#monday-reclaim-paper #rp-record-panel .rp-chart-link:hover {
+  background: var(--tv-blue-soft);
+  border-color: color-mix(in srgb, var(--tv-blue) 45%, transparent);
+}
+#rp-record-panel .rp-ledger-options {
+  gap: 6px;
+  min-height: 30px;
+}
+#rp-record-panel .tl-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+#rp-record-panel .tl-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+#rp-record-panel .tl-select[hidden] {
+  display: none !important;
+}
+#rp-record-panel .tl-select::after {
+  content: '';
+  position: absolute;
+  right: 7px;
+  width: 4px;
+  height: 4px;
+  border: solid var(--tl-muted);
+  border-width: 0 1px 1px 0;
+  transform: translateY(-1px) rotate(45deg);
+  pointer-events: none;
+}
+#monday-reclaim-paper #rp-record-panel .tl-select select {
+  appearance: none;
+  height: 24px;
+  min-height: 24px !important;
+  width: auto;
+  min-width: 0;
+  padding: 0 17px 0 6px;
+  border: 1px solid var(--tl-edge) !important;
+  border-radius: 4px !important;
+  box-shadow: none;
+  background: transparent !important;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+#rp-record-panel select option {
+  background: var(--tv-bg);
+  color: var(--tv-ink);
+}
+#monday-reclaim-paper #rp-record-panel [data-tl-key] {
+  display: grid;
+  place-items: center;
+  min-height: 24px;
+  min-width: 24px;
+  padding: 3px;
+  border-radius: 4px;
+  color: var(--tl-muted);
+  background: none;
+}
+#rp-record-panel [data-tl-key] svg {
+  width: 13px;
+  height: 13px;
+}
+#monday-reclaim-paper #rp-record-panel .rp-ledger-period {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 1;
+  width: auto;
+  min-height: 24px;
+  padding: 0;
+  color: var(--tl-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+#monday-reclaim-paper #rp-record-panel .rp-ledger-period button {
+  padding: 0 4px;
+  min-width: 0;
+  min-height: 24px;
+  font-size: 11px;
+  color: var(--tv-blue);
+}
+#monday-reclaim-paper #rp-record-panel .rp-scope {
+  display: block;
+  width: auto;
+  height: 24px;
+}
+#rp-record-panel .rp-scope svg {
+  display: none;
+}
+#monday-reclaim-paper #rp-record-panel .rp-scope select {
+  position: static;
+  width: auto;
+  height: 24px;
+  opacity: 1;
+  min-height: 24px !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: var(--tl-muted);
+  font-size: 11px;
+}
+#rp-record-panel .tl-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+#rp-record-panel .tl-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  padding: 5px 10px;
+  color: var(--tl-muted);
+  font-size: 10px;
+  border-bottom: 1px solid var(--tl-edge);
+}
+#rp-record-panel .tl-key span {
+  white-space: nowrap;
+}
+#rp-record-panel .tl-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#rp-record-panel .tl-scroll > p {
+  color: var(--tl-muted);
+  font-size: 11px;
+  padding: 6px 10px;
+}
+
+/* ==========================================================================
+   3. Paper History Left Sidebar Replay Mode
+   ========================================================================== */
+#monday-reclaim-paper.is-paper-history #rp-record-panel :is(.rp-tv-rail, .rp-sidebar-resizer, .rp-sidebar-ear, .rp-tv-footer, .rp-tv-info-pop) {
+  display: none !important;
+}
+#monday-reclaim-paper.is-paper-history #rp-record-panel:not(.is-open) {
+  display: none !important;
+}
+#monday-reclaim-paper.is-paper-history #rp-record-panel .rp-tv-main {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#monday-reclaim-paper.is-paper-history #rp-record-panel .rp-tv-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#monday-reclaim-paper.is-paper-history #rp-record-panel .rp-tv-view[hidden] {
+  display: none !important;
+}
+#monday-reclaim-paper.is-paper-history #rp-record-panel .rp-ledger-top > button.rp-ledger-close-btn {
+  order: 3;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  min-height: 26px;
+  margin: 4px 0 4px 2px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--tv-muted);
+  font-size: 16px;
+  line-height: 1;
+}
+#monday-reclaim-paper.is-paper-history #rp-record-panel .rp-ledger-top > button.rp-ledger-close-btn:hover {
+  background: var(--tv-hover);
+  color: var(--tv-ink);
+}
+#monday-reclaim-paper.is-paper-history #rp-record-panel .rp-event-source {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+  max-width: calc(100% - 156px);
+}
+#monday-reclaim-paper.is-paper-history #rp-record-panel .rp-event-source select {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+#monday-reclaim-paper.is-paper-history #rp-record-panel .rp-tv-track {
+  margin-left: 4px;
+  max-width: calc(100% - 156px);
+}
+
+/* ==========================================================================
+   4. TradingView iOS Mobile Fullscreen Panel & Large Avatar Cards (<= 700px)
+   ========================================================================== */
+@media (max-width: 700px) {
+  #monday-reclaim-paper:not(.is-paper-history):not(.is-backtest)[data-mobile-tab="chart"] #rp-record-panel {
+    display: none !important;
+  }
+  #monday-reclaim-paper:not(.is-paper-history):not(.is-backtest):not([data-mobile-tab="chart"]) #rp-record-panel {
+    position: static;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    border-radius: 0;
+    background: var(--tv-bg);
+    box-shadow: none;
+    overflow: hidden;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-view[hidden] {
+    display: none !important;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel :is(.rp-tv-rail, .rp-sidebar-resizer, .rp-sidebar-ear, .rp-tv-footer, .rp-ledger-close-btn) {
+    display: none !important;
+  }
+
+  /* Mobile Ledger Header & Search */
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-heading {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--tv-edge);
+    background: var(--tv-bg);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-top {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 10px 4px;
+    min-width: 0;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    background: transparent;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs button {
+    flex: 0 1 auto;
+    height: 30px;
+    min-height: 30px;
+    min-width: 0;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--tv-soft);
+    color: var(--tv-muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs [aria-pressed=true] {
+    background: var(--tv-ink);
+    color: var(--tv-bg);
+    font-weight: 650;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs button span {
+    font-size: 10px;
+    margin-left: 3px;
+    opacity: .78;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-top > button:not(.rp-tv-track),
+  #monday-reclaim-paper #rp-record-panel .rp-record-sort {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0;
+    border-radius: 6px;
+    color: var(--tv-muted);
+    position: relative;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-record-sort select {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  #monday-reclaim-paper #rp-record-panel [data-rp-action=filter] {
+    display: grid;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-heading.is-searching .rp-ledger-tabs {
+    display: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-search {
+    flex: 1;
+    min-width: 0;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-search input {
+    width: 100%;
+    height: 32px;
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 16px;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-options {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-top: 1px solid var(--tv-edge);
+    background: var(--tv-soft);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-heading.is-filters-open .rp-ledger-options {
+    display: flex;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-select select {
+    height: 28px;
+    min-height: 28px !important;
+  }
+
+  /* Mobile Column Headers */
+  #monday-reclaim-paper #rp-record-panel .rp-columns,
+  #monday-reclaim-paper #rp-record-panel .tl-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 82px 68px;
+    align-items: center;
+    padding: 4px 12px;
+    min-height: 24px;
+    border-bottom: 1px solid var(--tv-edge);
+    background: var(--tv-soft);
+    color: var(--tv-muted);
+    font-size: 10px;
+    font-weight: 500;
+  }
+  #monday-reclaim-paper #rp-record-panel :is(.rp-columns, .tl-columns) > span:nth-child(2),
+  #monday-reclaim-paper #rp-record-panel :is(.rp-columns, .tl-columns) > span:nth-child(3) {
+    text-align: right;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-tv-head {
+    display: none;
+  }
+
+  /* Mobile Watchlist-Style Cards with 36px Circular Coin Logos */
+  #monday-reclaim-paper #rp-record-panel .rp-record-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 0 64px;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-row,
+  #monday-reclaim-paper #rp-record-panel .rp-record {
+    display: block;
+    padding: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--tv-edge) 55%, transparent);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-row[data-selected=true],
+  #monday-reclaim-paper #rp-record-panel .rp-record[data-selected=true] {
+    background: var(--tv-selected);
+    box-shadow: inset 3px 0 0 var(--tv-blue);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-pick,
+  #monday-reclaim-paper #rp-record-panel .rp-record-main {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 82px 68px;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 58px;
+    height: auto;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-breadth-signal .rp-record-main {
+    grid-template-columns: minmax(90px, 1fr) 58px minmax(96px, auto);
+    gap: 8px;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-row-select {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-pair,
+  #monday-reclaim-paper #rp-record-panel .rp-coin {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    pointer-events: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-avatar.rp-avatar,
+  #monday-reclaim-paper #rp-record-panel .rp-record .rp-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+    flex: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-pair-body,
+  #monday-reclaim-paper #rp-record-panel .rp-coin > span:last-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-name {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-name strong,
+  #monday-reclaim-paper #rp-record-panel .rp-coin a {
+    pointer-events: none;
+    cursor: inherit;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--tv-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-coin a span {
+    display: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-side {
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 650;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-side[data-side=upper] {
+    background: rgba(242, 54, 69, .14);
+    color: var(--tv-short);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-side[data-side=lower] {
+    background: rgba(8, 153, 129, .14);
+    color: var(--tv-long);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-marks {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-marks [data-mark] {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    font-size: 0;
+    color: transparent;
+    display: inline-block;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-marks [data-mark=reclaimed] { background: var(--tv-long); }
+  #monday-reclaim-paper #rp-record-panel .tl-marks [data-mark=not_reclaimed] { box-shadow: inset 0 0 0 1.25px var(--tv-muted); }
+  #monday-reclaim-paper #rp-record-panel .tl-marks [data-mark=pending] { background: #f59e0b; }
+  #monday-reclaim-paper #rp-record-panel .tl-marks [data-mark=checking] { background: var(--tv-blue); }
+  #monday-reclaim-paper #rp-record-panel .tl-time,
+  #monday-reclaim-paper #rp-record-panel .rp-coin small {
+    display: block;
+    font-size: 11px;
+    color: var(--tv-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-price,
+  #monday-reclaim-paper #rp-record-panel .rp-col-price,
+  #monday-reclaim-paper #rp-record-panel .tl-score,
+  #monday-reclaim-paper #rp-record-panel .rp-score,
+  #monday-reclaim-paper #rp-record-panel .rp-col-val,
+  #monday-reclaim-paper #rp-record-panel .rp-col-status {
+    position: relative;
+    z-index: 1;
+    display: block;
+    text-align: right;
+    pointer-events: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-price b,
+  #monday-reclaim-paper #rp-record-panel .rp-col-price,
+  #monday-reclaim-paper #rp-record-panel .tl-score b,
+  #monday-reclaim-paper #rp-record-panel .rp-score strong,
+  #monday-reclaim-paper #rp-record-panel .rp-col-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tv-ink);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-score.is-high b,
+  #monday-reclaim-paper #rp-record-panel .rp-score.is-high strong {
+    color: var(--tv-blue);
+    font-weight: 700;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-price small,
+  #monday-reclaim-paper #rp-record-panel .rp-score small,
+  #monday-reclaim-paper #rp-record-panel .tl-tv {
+    display: none;
+  }
+
+  /* Mobile Bottom Selection Detail Pane inside Ledger */
+  #monday-reclaim-paper #rp-record-panel .rp-tv-selection-detail {
+    flex: 0 0 auto;
+    max-height: min(36dvh, 268px);
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--tv-edge);
+    background: color-mix(in srgb, var(--tv-soft) 90%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding-bottom: 58px;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-sel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--tv-edge);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-selection-detail.is-collapsed .rp-sel-head {
+    border-bottom-color: transparent;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-sel-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-sel-heading strong {
+    font-size: 13px;
+    font-weight: 650;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-sel-heading small {
+    font-size: 10.5px;
+    color: var(--tv-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-sel-body {
+    padding: 6px 12px 10px;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-sel-links,
+  #monday-reclaim-paper #rp-record-panel .rp-sel-toolbar {
+    justify-content: space-between;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-chart-link,
+  #monday-reclaim-paper #rp-record-panel .rp-detail-favorite {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+  }
+}
+
+/* Event Desk, Stitch 06401d3cc9804a67ab3caa20d075b63f and 3177d13e6c934718be6c920dd68d4a6c. */
+#monday-reclaim-paper #rp-record-panel .rp-event-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  order: 1;
+  min-width: 0;
+  margin: 4px auto 4px 8px;
+  color: var(--tv-ink);
+}
+#monday-reclaim-paper #rp-record-panel .rp-event-source select {
+  appearance: none; -webkit-appearance: none;
+  width: auto; max-width: 100%; min-width: 0; min-height: 28px; height: 28px; border: 0; border-radius: 6px;
+  padding: 0 20px 0 4px; color: inherit;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238691a2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 5px center / 10px 6px;
+  font: inherit; font-weight: 650; text-overflow: ellipsis; cursor: pointer;
+}
+#monday-reclaim-paper #rp-record-panel .rp-event-source small { font-size: 10px; color: var(--tv-muted); }
+#monday-reclaim-paper #rp-record-panel :is(.rp-event-source,.rp-tv-track)[hidden],
+#monday-reclaim-paper #rp-record-panel .tl-controls label:has([data-tl-source]) { display: none; }
+
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body :is(.tl-pick,.tl-columns) {
+  grid-template-columns: minmax(0,1fr) 64px 52px;
+  column-gap: 6px;
+}
+#monday-reclaim-paper[data-event-source=month] #rp-record-panel .tl-body :is(.tl-pick,.tl-columns),
+#monday-reclaim-paper[data-event-source=cloud] #rp-record-panel .tl-body :is(.tl-pick,.tl-columns) { grid-template-columns:minmax(0,1fr) 76px; }
+#monday-reclaim-paper[data-event-source=month] #rp-record-panel .tl-score-head { display:none; }
+#monday-reclaim-paper[data-event-source=cloud] #rp-record-panel .tl-score-head {font-size:10px;}
+#monday-reclaim-paper[data-event-source=cloud] #rp-record-panel .tl-period-head { display:none; }
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-pick {
+  height:auto; min-height:39px; padding-block:3px; font-variant-numeric:tabular-nums;
+}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-pair-body {display:flex; flex-direction:column; align-items:flex-start; gap:1px;}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-name {max-width:100%;}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-name strong {white-space:normal; overflow-wrap:anywhere; line-height:1.15;}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-time {display:block; font-size:10px; line-height:1.25; color:var(--tv-muted);}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-marks {display:grid; grid-template-columns:repeat(3,1fr); gap:2px; text-align:center;}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-marks [data-mark] {
+  width:auto; height:auto; line-height:1.3; font-size:13px; color:var(--tv-muted);
+  border:0; background:transparent; box-shadow:none; border-radius:0;
+}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-marks [data-mark=reclaimed] {color:var(--tv-long);font-weight:700;}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-marks [data-mark=checking] {color:var(--tv-blue);}
+#monday-reclaim-paper #rp-record-panel .rp-event-facts,
+#monday-reclaim-paper #rp-record-panel .rp-event-scores,
+#monday-reclaim-paper #rp-record-panel .rp-event-actions {
+  display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:3px 8px;
+  font-variant-numeric:tabular-nums; color:var(--tv-muted); font-size:11px;
+}
+#monday-reclaim-paper #rp-record-panel .rp-event-facts b,
+#monday-reclaim-paper #rp-record-panel .rp-event-scores b {color:var(--tv-ink);}
+#monday-reclaim-paper #rp-record-panel .rp-event-processing {border-top:1px solid var(--tv-edge);padding-top:4px;}
+#monday-reclaim-paper #rp-record-panel .rp-event-processing h4 {display:flex;align-items:center;justify-content:space-between;font-size:11px;margin:0 0 3px;color:var(--tv-ink);}
+#monday-reclaim-paper #rp-record-panel .rp-event-processing :is(small,summary,p) {font-size:10px;color:var(--tv-muted);font-weight:500;}
+#monday-reclaim-paper #rp-record-panel .rp-event-processing summary {cursor:pointer;padding:3px 0;}
+#monday-reclaim-paper #rp-record-panel .rp-event-outcomes {display:flex;flex-direction:column;gap:3px;margin-bottom:2px;}
+#monday-reclaim-paper #rp-record-panel .rp-event-outcome {display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;padding:2px 6px;border-radius:5px;border:1px solid color-mix(in srgb,var(--tv-edge) 70%,transparent);background:var(--tv-bg);line-height:1.35;font-size:10.5px;color:var(--tv-ink);}
+#monday-reclaim-paper #rp-record-panel .rp-event-outcome > :is(a,span) {flex:none;font-weight:550;}
+#monday-reclaim-paper #rp-record-panel .rp-event-outcome b {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--tv-muted);}
+#monday-reclaim-paper #rp-record-panel .rp-event-outcome[data-outcome=funded] b {color:var(--tv-long);}
+#monday-reclaim-paper #rp-record-panel .rp-event-actions a {color:var(--tv-blue);padding:4px 0;}
+#monday-reclaim-paper #rp-record-panel .rp-event-status {margin:2px 0;font-size:11px;color:var(--tv-muted);}
+#monday-reclaim-paper #rp-record-panel .rp-event-source select:focus {box-shadow:none;outline:none;}
+#monday-reclaim-paper #rp-record-panel .rp-event-source select:focus-visible {outline:2px solid var(--tv-blue);}
+@media(max-width:700px) {
+  #monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-pick {min-height:44px;}
+}
+
+#monday-reclaim-paper #rp-record-panel .rp-event-source small:is([hidden], :empty) {display:none;}
+
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-columns {
+  position:sticky; top:0; z-index:2;
+}
+#monday-reclaim-paper:is([data-event-source=week],[data-event-source=month]) #rp-record-panel .tl-body .tl-period-head {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:2px; white-space:nowrap; text-align:center; font-size:9px;
+}
+#monday-reclaim-paper #rp-record-panel .rp-event-source small {white-space:nowrap;flex:none;}
+@media(min-width:701px) {
+  #monday-reclaim-paper #rp-record-panel .rp-event-source {max-width:calc(100% - 76px);gap:4px;margin-left:2px;}
+  #monday-reclaim-paper #rp-record-panel .rp-event-source select {width:auto;max-width:100%;min-width:0;}
+}
+@media(max-width:700px) {
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-ledger-top {
+    display:grid; grid-template-columns:minmax(0,1fr) repeat(3,36px); gap:2px; align-items:center;
+  }
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-event-source {grid-area:1 / 1; max-width:none; margin:0 2px; gap:4px;}
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-event-source select {height:32px;min-height:32px;max-width:100%;padding:0 18px 0 8px;font-size:12px;}
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-ledger-top > [data-rp-action=search] {grid-area:1 / 2;}
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-ledger-top > [data-rp-action=filter] {grid-area:1 / 3;}
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-record-sort {grid-area:1 / 4;}
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-ledger-top .rp-search {grid-area:2 / 1 / 3 / -1;}
+}
+#monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-body :is(.tl-pick,.tl-columns) {grid-template-columns:minmax(0,1fr) clamp(44px,16%,54px) clamp(70px,31%,100px);column-gap:6px;}
+#monday-reclaim-paper #rp-record-panel .tl-select:has([data-tl-alarm-select]) {max-width:100%;min-width:0;}
+#monday-reclaim-paper #rp-record-panel [data-tl-alarm-select] {max-width:100%;width:100%;text-overflow:ellipsis;}
+
+#monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-alarm-batches {align-self:flex-start;flex:none;margin:4px 10px;max-width:calc(100% - 20px);}
+#monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-phase,
+#monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-phase-head {text-align:center;color:var(--tv-muted);font-size:11px;}
+#monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-score-head {text-align:right;}
+#monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-body .tl-alarm-val {display:flex;flex-direction:column;align-items:flex-end;min-width:0;font-variant-numeric:tabular-nums;line-height:1.25;}
+#monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-body .tl-alarm-level {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--tv-muted);}
+#monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-body .tl-price {min-width:0;text-align:right;font-variant-numeric:tabular-nums;}
+#monday-reclaim-paper #rp-record-panel [data-tl-alarm-field][hidden] {display:none;}
+
+/* Shared ledger controls, Stitch screen 214497fbb13a4e50adf77dba89db6402. */
+#monday-reclaim-paper #rp-record-panel .rp-ledger-top [hidden] {display:none !important;}
+#monday-reclaim-paper #rp-record-panel .rp-search:not([hidden]) {
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+#monday-reclaim-paper #rp-record-panel .rp-search input {
+  width:100%;
+  padding-inline-end:44px;
+}
+#monday-reclaim-paper #rp-record-panel .rp-search input::-webkit-search-cancel-button {display:none;}
+#monday-reclaim-paper #rp-record-panel .rp-search [data-rp-action=clear-search] {
+  position:absolute;
+  inset-inline-end:6px;
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:100%;
+  min-height:0;
+  padding:0;
+  color:var(--tv-muted);
+  background:transparent;
+}
+#monday-reclaim-paper #rp-record-panel .rp-search svg {width:14px;height:14px;}
+#monday-reclaim-paper #rp-record-panel .tl-pick:focus-visible,
+#monday-reclaim-paper #rp-record-panel .rp-record-sort:has(select:focus-visible) {
+  outline:2px solid var(--tv-blue);
+  outline-offset:-2px;
+}
+#monday-reclaim-paper #rp-record-panel .tl-scroll {
+  container-type:inline-size;
+  scroll-padding-block-start:24px;
+}
+#monday-reclaim-paper #rp-record-panel .tl-rows {
+  padding-top:1px;
+}
+#monday-reclaim-paper #rp-record-panel .tl-row[data-selected=true] .tl-pick {
+  background:transparent;
+  color:var(--tv-ink);
+}
+@container (max-width:235px) {
+  #monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-avatar {display:none;}
+  #monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-body .tl-name {flex-wrap:wrap;}
+}
+#monday-reclaim-paper #rp-record-panel .tl-row:active {background:var(--tv-selected);}
+#monday-reclaim-paper #rp-record-panel :is(.tl-pick,.rp-row-select):active {transform:none;}
+#monday-reclaim-paper #rp-record-panel .rp-ledger-top [data-rp-action=search][aria-expanded=true] {
+  color:var(--tv-blue);
+  background:var(--tv-blue-soft);
+}
+@media (max-width:700px) {
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-ledger-top > :is([data-rp-action=search],[data-rp-action=filter],.rp-record-sort),
+  #monday-reclaim-paper #rp-record-panel .rp-search [data-rp-action=clear-search] {
+    width:36px;
+    height:36px;
+    min-width:36px;
+    min-height:36px;
+  }
+  #monday-reclaim-paper:is([data-event-source=alarm],[data-event-source=cloud]) #rp-record-panel .rp-ledger-top {
+    grid-template-columns:minmax(0,1fr) repeat(2,36px);
+  }
+  #monday-reclaim-paper:is([data-event-source=alarm],[data-event-source=cloud]) #rp-record-panel .rp-record-sort {grid-column:3;}
+  #monday-reclaim-paper #rp-record-panel .rp-search input,
+  #monday-reclaim-paper #rp-record-panel .tl-select select {
+    height:44px;
+    min-height:44px !important;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-search [data-rp-action=clear-search] {inset-inline-end:0;}
+  #monday-reclaim-paper #rp-record-panel .tl-alarm-batches select {font-size:12px;font-variant-numeric:tabular-nums;}
+  #monday-reclaim-paper #rp-record-panel .rp-sel-toggle,
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs button {
+    min-width:44px;
+    min-height:44px;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-event-actions :is(a,button) {
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+  }
+  #monday-reclaim-paper.is-paper-history #rp-record-panel .rp-tv-main {
+    border-radius:18px;
+    background:var(--glass-sheet,var(--tv-bg));
+    backdrop-filter:var(--glass-filter,blur(18px) saturate(165%));
+    -webkit-backdrop-filter:var(--glass-filter,blur(18px) saturate(165%));
+    border:1px solid var(--glass-border,var(--tv-edge));
+  }
+  #monday-reclaim-paper.is-paper-history #rp-record-panel .rp-ledger-top {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:2px;
+    padding:6px 8px 4px;
+  }
+  #monday-reclaim-paper.is-paper-history #rp-record-panel :is(.rp-event-source,.rp-tv-track) {
+    max-width:none;
+    flex:1 1 0%;
+    min-width:0;
+    margin:2px auto 2px 2px;
+  }
+  #monday-reclaim-paper.is-paper-history #rp-record-panel .rp-ledger-top > button:not(.rp-tv-track),
+  #monday-reclaim-paper.is-paper-history #rp-record-panel .rp-record-sort {
+    width:34px;
+    min-width:34px;
+    height:34px;
+    min-height:34px;
+    margin:0;
+    border-radius:8px;
+  }
+  #monday-reclaim-paper.is-paper-history #rp-record-panel .rp-ledger-tabs {
+    order:99;
+    flex:1 0 100%;
+  }
+  #monday-reclaim-paper.is-paper-history #rp-record-panel .rp-search {
+    order:10;
+    flex:1 0 100%;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-heading.is-searching .rp-search,
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-heading.is-filters-open .rp-ledger-options {
+    animation:rp-ledger-reveal 130ms ease-out;
+  }
+  #monday-reclaim-paper .rp-mobile-nav button,
+  #monday-reclaim-paper #rp-record-panel .tl-row,
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-top > button {
+    transition:background-color 120ms ease-out,color 120ms ease-out;
+  }
+}
+@keyframes rp-ledger-reveal {
+  from {opacity:.6;transform:translateY(-2px);}
+  to {opacity:1;transform:translateY(0);}
+}
+
+/* Trendline event ledger & TradingView Watchlist High-Density 3-Column Spec (Stitch b309f2c8eddb40aebda2bbb89dfe9636). */
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body :is(.tl-pick,.tl-columns) {
+  grid-template-columns:minmax(0,1fr) 58px 48px;
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-trend-price {
+  display:grid;justify-items:end;align-content:center;font-variant-numeric:tabular-nums;line-height:1.15;
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-trend-price b {
+  font-size:11.5px;font-weight:600;color:var(--tv-ink);
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-trend-price small {
+  display:block;color:var(--tv-muted);font-size:9.5px;
+}
+#monday-reclaim-paper #rp-record-panel .tl-columns .tl-change-head {
+  justify-self:end;width:auto;min-width:0;height:auto;min-height:0;padding:0;border:0;border-radius:0;
+  background:transparent;color:var(--tv-muted);font:inherit;text-align:right;white-space:nowrap;cursor:pointer;
+}
+#monday-reclaim-paper #rp-record-panel .tl-columns .tl-change-head:hover {
+  color:var(--tv-ink);
+}
+#monday-reclaim-paper #rp-record-panel .tl-columns .tl-change-head.is-sorted {
+  color:var(--tv-blue);font-weight:650;
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-trend-pct {
+  display:block;text-align:right;font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--tv-muted);
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-trend-pct[data-tone=up] {
+  color:var(--tv-long, #089981);
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-trend-pct[data-tone=down] {
+  color:var(--tv-short, #f23645);
+}
+#monday-reclaim-paper #rp-record-panel .rp-event-facts em.is-pos {
+  color:var(--tv-long, #089981);font-style:normal;font-weight:650;
+}
+#monday-reclaim-paper #rp-record-panel .rp-event-facts em.is-neg {
+  color:var(--tv-short, #f23645);font-style:normal;font-weight:650;
+}
+#monday-reclaim-paper #rp-record-panel .tl-trend-pills {
+  display:flex;align-items:center;gap:5px;padding:4px 8px;border-bottom:1px solid var(--tv-edge);background:var(--tv-bg);
+}
+#monday-reclaim-paper #rp-record-panel .tl-trend-pills[hidden] {
+  display:none !important;
+}
+#monday-reclaim-paper #rp-record-panel .tl-trend-pill {
+  display:inline-flex;align-items:center;gap:4px;height:22px;min-height:22px;min-width:0;padding:0 8px;
+  border-radius:999px;border:1px solid color-mix(in srgb,var(--tv-edge) 80%,transparent);
+  background:var(--tv-soft);color:var(--tv-muted);font-size:11px;font-weight:500;cursor:pointer;
+  font-variant-numeric:tabular-nums;
+}
+#monday-reclaim-paper #rp-record-panel .tl-trend-pill:hover {
+  color:var(--tv-ink);background:var(--tv-hover);
+}
+#monday-reclaim-paper #rp-record-panel .tl-trend-pill.is-active {
+  color:var(--tv-ink);font-weight:650;
+  background:color-mix(in srgb,var(--tv-ink) 10%,var(--tv-soft));
+  border-color:color-mix(in srgb,var(--tv-ink) 45%,var(--tv-edge));
+}
+#monday-reclaim-paper #rp-record-panel .tl-trend-pill small {
+  font-size:10px;opacity:.78;
+}
+#monday-reclaim-paper #rp-record-panel .tl-trend-pill small:empty {
+  display:none;
+}
+#monday-reclaim-paper #rp-record-panel .tl-dot {
+  width:6px;height:6px;border-radius:50%;display:inline-block;flex:none;
+}
+#monday-reclaim-paper #rp-record-panel .tl-dot.is-break {
+  background:var(--tv-long, #089981);
+}
+#monday-reclaim-paper #rp-record-panel .tl-dot.is-touch {
+  background:#f59e0b;
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .rp-event-source select {
+  width:auto;max-width:100%;text-overflow:ellipsis;
+}
+/* Stitch c5965f6f744241e88ab92a99e99f5619: coin link over the row's in-app chart button. */
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-row {position:relative;}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body .tl-row > button.tl-pick {
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-trend-content {
+  position:relative;pointer-events:none;display:grid;align-items:center;gap:4px;
+  grid-template-columns:minmax(0,1fr) 58px 48px;min-height:33px;padding:2px 6px;
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-avatar.rp-avatar {
+  width:20px;height:20px;font-size:9.5px;
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-pair {
+  gap:6px;
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-name .tl-coin-link {
+  display:inline-flex;align-items:baseline;gap:2px;min-width:0;width:auto;height:auto;padding:0;
+  pointer-events:none;cursor:inherit;color:var(--tv-ink);text-decoration:none;
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-coin-link span {display:none;}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-coin-link:is(:hover,:focus-visible) strong {color:var(--tv-ink);text-decoration:none;}
+#monday-reclaim-paper #rp-record-panel .tl-side[data-side=touch] {
+  background: color-mix(in srgb, #f59e0b 16%, transparent);
+  color: #d97706;
+  border-color: color-mix(in srgb, #f59e0b 32%, transparent);
+}
+html[data-theme=dark] #monday-reclaim-paper #rp-record-panel .tl-side[data-side=touch] {
+  background: color-mix(in srgb, #f59e0b 20%, transparent);
+  color: #fbbf24;
+}
+
+/* ==========================================================================
+   3. TradingView Native Flush Watchlist Sidebar, Icon Rail & High-Density Rows
+   ========================================================================== */
+@media (min-width: 701px) {
+  #monday-reclaim-paper:not(.is-paper-history):not(.is-backtest) #rp-record-panel {
+    padding: 0;
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr) 38px;
+    border-left: 1px solid var(--tv-edge);
+    background: var(--tv-bg);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-tv-main {
+    border-radius: 0;
+    background: var(--tv-bg);
+    border: 0;
+    box-shadow: none;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail {
+    position: relative;
+    z-index: 30;
+    border-radius: 0;
+    padding: 6px 0;
+    gap: 4px;
+    border: 0;
+    border-left: 1px solid var(--tv-edge);
+    background: var(--tv-bg);
+    box-shadow: none;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail button {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    border-radius: 6px;
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail button[aria-pressed=true],
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail button.is-tool-active {
+    background: var(--control-selected-bg, var(--tv-blue-soft));
+    color: var(--tv-blue);
+    box-shadow: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail button[data-rp-tip]::after {
+      content: attr(data-rp-tip);
+      position: absolute;
+      right: calc(100% + 8px);
+      top: 50%;
+      transform: translateY(-50%) translateX(4px);
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 35;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--tv-ink);
+      background: var(--tv-bg);
+      border: 1px solid var(--tv-edge);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, .22);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .12s ease, transform .12s ease, visibility 0s linear .12s;
+    }
+    #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail button[data-rp-tip]:not([aria-expanded=true]):hover::after,
+    #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-rail button[data-rp-tip]:not([aria-expanded=true]):focus-visible::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(-50%) translateX(0);
+      transition-delay: 0s;
+    }
+  }
+  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-sidebar-ear {
+    left: -15px;
+    border-radius: 6px 0 0 6px;
+    background: var(--tv-bg);
+    border: 1px solid var(--tv-edge);
+    border-right: 0;
+  }
+}
+
+/* TradingView Watchlist Clean Borderless Header & Switchers */
 #monday-reclaim-paper #rp-record-panel .rp-ledger-heading {
-  display:block;min-height:0;padding:0;border-bottom:1px solid var(--tl-edge);background:transparent;
+  background: var(--tv-bg);
+  border-bottom: 1px solid var(--tv-edge);
+  padding-bottom: 0;
 }
-#rp-record-panel .rp-ledger-top,#rp-record-panel .rp-ledger-options {
-  display:flex;align-items:center;gap:2px;padding:0 8px;min-width:0;
+#monday-reclaim-paper #rp-record-panel .rp-ledger-top {
+  padding: 3px 6px;
+  column-gap: 2px;
+}
+#monday-reclaim-paper #rp-record-panel .rp-tv-track {
+  border-radius: 4px;
+  padding: 0 6px;
+  height: 26px;
+  min-height: 26px;
+  margin: 2px auto 2px 2px;
+  max-width: calc(100% - 104px);
+  background: transparent;
+  border: 0;
+}
+#monday-reclaim-paper #rp-record-panel .rp-tv-track:hover {
+  background: var(--tv-hover);
+}
+#monday-reclaim-paper #rp-record-panel .rp-event-source {
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: calc(100% - 76px);
+  margin: 2px auto 2px 2px;
+  gap: 4px;
+}
+#monday-reclaim-paper #rp-record-panel .rp-event-source select {
+  flex: 0 1 auto;
+  height: 26px;
+  min-height: 26px;
+  max-width: 100%;
+  padding: 0 16px 0 4px;
+  border-radius: 4px;
+  border: 0;
+  background-color: transparent;
+  background-position: right 3px center;
+  background-size: 9px 5px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+#monday-reclaim-paper #rp-record-panel .rp-event-source select:hover {
+  background-color: var(--tv-hover);
+}
+#monday-reclaim-paper #rp-record-panel .rp-ledger-top > button:not(.rp-tv-track):not(.rp-ledger-close-btn),
+#monday-reclaim-paper #rp-record-panel .rp-record-sort {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 2px 0;
+  border-radius: 4px;
+}
+#monday-reclaim-paper #rp-record-panel .rp-record-sort:is([data-sort=change_desc],[data-sort=change_asc]) {
+  color: var(--tv-blue);
+  background: var(--tv-blue-soft);
+}
+@media (max-width: 700px) {
+  #monday-reclaim-paper:not(.is-paper-history)[data-sidebar-view=ledger] #rp-record-panel .rp-ledger-top {
+    flex-wrap: wrap;
+    padding: 4px 6px 2px;
+  }
+  #monday-reclaim-paper[data-sidebar-view=ledger] #rp-record-panel .rp-tv-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 32px;
+    min-height: 32px;
+    max-width: calc(100% - 184px);
+    margin: 2px auto 2px 2px;
+    padding: 0 8px;
+    color: var(--tv-ink);
+    font-size: 13px;
+    font-weight: 650;
+  }
+  #monday-reclaim-paper[data-sidebar-view=ledger] #rp-record-panel .rp-tv-track b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #monday-reclaim-paper[data-sidebar-view=ledger] #rp-record-panel .rp-tv-track span {
+    font-size: 10px;
+    color: var(--tv-muted);
+    flex: none;
+  }
+  #monday-reclaim-paper:not(.is-paper-history)[data-sidebar-view=ledger] #rp-record-panel .rp-ledger-top > button:not(.rp-tv-track):not(.rp-ledger-close-btn),
+  #monday-reclaim-paper:not(.is-paper-history)[data-sidebar-view=ledger] #rp-record-panel .rp-record-sort {
+    order: 2;
+    flex: none;
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+    margin: 2px 0;
+  }
+  #monday-reclaim-paper[data-sidebar-view=ledger] #rp-record-panel .rp-ledger-top .rp-search {
+    order: 10;
+    flex: 1 0 100%;
+    padding: 4px 0 2px;
+  }
+}
+#monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel :is(.rp-ledger-tabs, .rp-tv-track) {
+  display: none !important;
+}
+#monday-reclaim-paper[data-sidebar-view=ledger] #rp-record-panel :is(.rp-event-source, .tl-controls, .tl-body) {
+  display: none !important;
 }
 #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs {
-  flex:1;display:flex;align-items:stretch;gap:9px;padding:0;background:transparent;border:0;border-radius:0;
+  order: 99;
+  margin: 0;
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px 6px;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--tv-edge);
+  background: var(--tv-bg);
 }
 #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs button {
-  flex:0 1 auto;width:auto;height:35px;min-height:35px;min-width:0;
-  padding:0 1px;border:0;border-radius:0;background:transparent;color:var(--tl-muted);font-size:12px;
+  height: 24px;
+  min-height: 24px;
+  border-radius: 4px;
 }
 #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs [aria-pressed=true] {
-  color:var(--rp-ink);box-shadow:inset 0 -2px var(--rp-blue);font-weight:650;
+  background: var(--tv-hover);
+  box-shadow: none;
+  color: var(--tv-ink);
+  font-weight: 650;
 }
-#rp-record-panel .rp-ledger-tabs button span {font-size:10px;font-weight:450;color:var(--tl-muted);}
-#monday-reclaim-paper #rp-record-panel .rp-ledger-top>button,
-#monday-reclaim-paper #rp-record-panel .rp-record-sort,
-#monday-reclaim-paper #rp-record-panel .rp-record-sort select {
-  display:grid;place-items:center;flex:none;width:26px;min-width:26px;height:30px;min-height:30px;
-  padding:0;border-radius:4px;color:var(--tl-muted);
+#monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-alarm-batches {
+  margin: 4px 8px;
+  width: calc(100% - 16px);
+  max-width: calc(100% - 16px);
 }
-#rp-record-panel .rp-ledger-top>button svg,#rp-record-panel .rp-record-sort svg {width:14px;height:14px;}
-#rp-record-panel [data-rp-action=close-records] {font-size:19px;line-height:1;}
-#monday-reclaim-paper #rp-record-panel .rp-ledger-heading.is-searching .rp-ledger-tabs {display:none;}
-#monday-reclaim-paper #rp-record-panel .rp-search input {width:100%;height:30px;min-height:0;padding:2px 6px;font-size:12px;}
-#rp-record-panel .rp-ledger-options {gap:6px;min-height:31px;border-top:1px solid var(--tl-edge);}
-#rp-record-panel .tl-controls {display:flex;align-items:center;gap:5px;min-width:0;}
-#rp-record-panel .tl-select {position:relative;display:inline-flex;align-items:center;min-width:0;}
-#rp-record-panel .tl-select::after {content:'';position:absolute;right:7px;width:4px;height:4px;border:solid var(--tl-muted);border-width:0 1px 1px 0;transform:translateY(-1px) rotate(45deg);pointer-events:none;}
-#monday-reclaim-paper #rp-record-panel .tl-select select {
-  appearance:none;height:24px;min-height:24px!important;width:auto;min-width:0;padding:0 17px 0 6px;border:1px solid var(--tl-edge)!important;
-  border-radius:4px!important;box-shadow:none;background:transparent!important;color:var(--rp-ink);font:inherit;font-size:11px;cursor:pointer;
+#monday-reclaim-paper #rp-record-panel [data-tl-alarm-select] {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 24px 0 8px;
+  border-radius: 4px;
+  border: 1px solid var(--tv-edge);
+  background-color: var(--tv-soft);
+  font-size: 11.5px;
+  font-weight: 550;
 }
-#rp-record-panel select option {background:var(--glass-opaque-panel);color:var(--rp-ink);}
-#monday-reclaim-paper #rp-record-panel [data-tl-key] {
-  display:grid;place-items:center;min-height:26px;min-width:24px;padding:3px;border-radius:4px;color:var(--tl-muted);background:none;
+#monday-reclaim-paper #rp-record-panel :is(.rp-columns, .tl-columns) {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--tv-bg);
+  border-bottom: 1px solid var(--tv-edge);
+  padding: 0 8px;
+  height: 22px;
+  min-height: 22px;
+  font-size: 10.5px;
 }
-#rp-record-panel [data-tl-key] svg {width:13px;height:13px;}
-#monday-reclaim-paper #rp-record-panel .rp-ledger-period {
-  display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:1;width:auto;min-height:24px;padding:0;
-  color:var(--tl-muted);font-size:10px;white-space:nowrap;
+#monday-reclaim-paper #rp-record-panel .tl-columns .tl-score-head {
+  text-align: right;
 }
-#monday-reclaim-paper #rp-record-panel .rp-ledger-period button {padding:0 2px;min-width:0;min-height:26px;font-size:11px;}
-#monday-reclaim-paper #rp-record-panel .rp-scope {display:block;width:auto;height:26px;}
-#rp-record-panel .rp-scope svg {display:none;}
-#monday-reclaim-paper #rp-record-panel .rp-scope select {
-  position:static;width:auto;height:26px;opacity:1;min-height:26px!important;border:0!important;border-radius:4px!important;background:transparent!important;color:var(--tl-muted);font-size:11px;
+#monday-reclaim-paper #rp-record-panel .rp-columns {
+  grid-template-columns: minmax(0, 1fr) 68px 54px;
+  gap: 6px;
 }
-#rp-record-panel .tl-body {display:flex;flex:1 1 auto;flex-direction:column;min-height:0;}
-#rp-record-panel .tl-body.is-cloud {--tl-data:minmax(0,1fr) minmax(72px,.85fr);}
-#rp-record-panel .tl-columns {
-  position:sticky;top:0;z-index:1;flex:none;display:grid;grid-template-columns:var(--tl-data) var(--tl-tv);align-items:center;
-  padding:3px 7px 3px 10px;min-height:22px;border-bottom:1px solid var(--tl-edge);background:var(--glass-opaque-panel,#fcfdfc);
-  color:var(--tl-muted);font-size:10px;line-height:15px;font-variant-numeric:tabular-nums;
+#monday-reclaim-paper #rp-record-panel .rp-record-scroll:has(.rp-breadth-signal) .rp-columns {
+  grid-template-columns: minmax(76px, 1fr) 50px minmax(92px, auto);
+  gap: 6px;
 }
-#rp-record-panel .tl-key {display:flex;flex-wrap:wrap;gap:3px 8px;padding:5px 10px;color:var(--tl-muted);font-size:10px;border-bottom:1px solid var(--tl-edge);}
-#rp-record-panel .tl-key span {white-space:nowrap;}
-#rp-record-panel .tl-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;}
-#rp-record-panel .tl-scroll>p {color:var(--tl-muted);font-size:11px;padding:6px 10px;}
-#rp-record-panel .tl-row {
-  display:grid;grid-template-columns:minmax(0,1fr) var(--tl-tv);align-items:stretch;padding:0 7px 0 10px;
-  border-bottom:1px solid var(--tl-edge);font-variant-numeric:tabular-nums;
+#monday-reclaim-paper #rp-record-panel .rp-record-main:has(.rp-col-val) .rp-score {
+  display: none;
 }
-#rp-record-panel .tl-row[data-selected=true] {background:var(--rp-selected);box-shadow:inset 2px 0 var(--rp-blue);}
-@media(hover:hover){#rp-record-panel .tl-row:not([data-selected=true]):hover {background:var(--tl-soft);}}
-#monday-reclaim-paper #rp-record-panel .tl-pick {
-  display:grid;grid-template-columns:var(--tl-data);align-items:center;min-width:0;min-height:35px;
-  padding:3px 0;border:0;border-radius:0;text-align:left;color:inherit;background:transparent;
+
+/* TradingView Flush Watchlist Rows & Crisp 1px Active Row Frame */
+#monday-reclaim-paper #rp-record-panel .tl-rows,
+#monday-reclaim-paper #rp-record-panel .rp-record-scroll {
+  padding: 0 0 8px;
+  contain: layout style;
 }
-#rp-record-panel .tl-pair,#rp-record-panel .tl-price {min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;}
-#rp-record-panel .tl-price {align-items:flex-end;padding-right:8px;}
-#rp-record-panel .tl-price b {max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:520;line-height:15px;}
-#rp-record-panel .tl-name {display:flex;align-items:baseline;gap:5px;min-width:0;}
-#rp-record-panel .tl-name strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:15px;letter-spacing:.1px;}
-#rp-record-panel .tl-side {flex:none;font-size:9px;line-height:12px;}
-#rp-record-panel .tl-side[data-side=upper] {color:var(--rp-negative,#af523b);}
-#rp-record-panel .tl-side[data-side=lower] {color:var(--rp-positive,#15755c);}
-#rp-record-panel .tl-pick small {font-size:10px;line-height:12px;color:var(--tl-muted);white-space:nowrap;}
-#rp-record-panel .tl-marks,#rp-record-panel .tl-period-head {display:grid;grid-template-columns:repeat(3,1fr);text-align:center;align-items:center;}
-#rp-record-panel [data-mark] {color:var(--tl-muted);font:500 13px/1.2 ui-monospace,monospace;}
-#rp-record-panel [data-mark=reclaimed] {color:var(--rp-positive,#15755c);font-weight:700;}
-#rp-record-panel [data-mark=pending] {color:var(--rp-muted,#697c88);}
-#rp-record-panel [data-mark=unavailable] {opacity:.7;}
-#rp-record-panel .tl-tv-head {text-align:center;}
-#monday-reclaim-paper #rp-record-panel .tl-tv {display:grid;place-items:center;color:var(--tl-muted);}
-#monday-reclaim-paper #rp-record-panel .tl-tv:is(:hover,:focus-visible) {color:var(--rp-blue);}
-@media(max-width:700px) {
-  #monday-reclaim-paper:not(.is-paper-history) #rp-record-panel {
-    width:min(360px,calc(100% - 16px));height:auto;max-height:min(44dvh,410px);
-    left:8px;right:auto;bottom:calc(var(--chart-dock-bottom,28px) + 61px);top:auto;
+#monday-reclaim-paper #rp-record-panel .rp-record-scroll .rp-columns {
+  padding: 0 8px;
+  margin: 0;
+}
+#monday-reclaim-paper #rp-record-panel :is(.tl-row, .rp-record) {
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--tv-edge) 45%, transparent);
+  background: transparent;
+  transition: background-color 90ms ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 44px;
+}
+#monday-reclaim-paper #rp-record-panel .tl-pick,
+#monday-reclaim-paper #rp-record-panel .rp-record-main {
+  min-height: 34px;
+  height: auto;
+  padding: 3px 8px;
+  border-radius: 0;
+}
+#monday-reclaim-paper #rp-record-panel .rp-record-main {
+  grid-template-columns: minmax(0, 1fr) 68px 54px;
+  gap: 6px;
+}
+@media (max-width: 700px) {
+  #monday-reclaim-paper #rp-record-panel .rp-columns,
+  #monday-reclaim-paper #rp-record-panel .rp-record-main {
+    grid-template-columns: minmax(0, 1fr) 80px 66px;
+    gap: 8px;
   }
-  #monday-reclaim-paper #rp-record-panel .tl-pick {min-height:39px;}
-  #monday-reclaim-paper #rp-record-panel .tl-select select {height:30px;min-height:30px!important;}
-  #monday-reclaim-paper.has-ledger .rp-order-trigger {visibility:hidden;}
-  #monday-reclaim-paper #rp-record-panel .rp-search input {font-size:16px;}
+}
+#monday-reclaim-paper #rp-record-panel :is(.tl-row, .rp-record):not([data-selected=true]):hover {
+  background: var(--tv-hover);
+}
+#monday-reclaim-paper #rp-record-panel :is(.tl-row, .rp-record)[data-selected=true] {
+  background: color-mix(in srgb, var(--tv-blue) 12%, var(--tv-bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tv-ink) 55%, var(--tv-blue));
+}
+#monday-reclaim-paper #rp-record-panel .tl-side {
+  border-radius: 3px;
+  padding: 0 4px;
+  height: 14px;
+  line-height: 14px;
+  font-size: 9.5px;
+}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body :is(.tl-pick, .tl-columns) {
+  grid-template-columns: minmax(0, 1fr) 52px 46px;
+  column-gap: 4px;
+}
+#monday-reclaim-paper[data-event-source=month] #rp-record-panel .tl-body :is(.tl-pick, .tl-columns) {
+  grid-template-columns: minmax(0, 1fr) 64px;
+  column-gap: 6px;
+}
+#monday-reclaim-paper[data-event-source=cloud] #rp-record-panel .tl-body :is(.tl-pick, .tl-columns) {
+  grid-template-columns: minmax(0, 1fr) 86px;
+  column-gap: 6px;
+}
+#monday-reclaim-paper[data-event-source=cloud] #rp-record-panel .tl-body b.tl-price {
+  display: block;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tv-ink);
+  font-variant-numeric: tabular-nums;
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body :is(.tl-pick, .tl-columns),
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body .tl-trend-content {
+  grid-template-columns: minmax(0, 1fr) 58px 48px;
+  column-gap: 4px;
+}
+#monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body .tl-trend-content {
+  padding: 2px 6px;
+}
+#monday-reclaim-paper[data-event-source=alarm] #rp-record-panel .tl-body :is(.tl-pick, .tl-columns) {
+  grid-template-columns: minmax(0, 1fr) 42px 72px;
+  column-gap: 4px;
+}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-name {
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-name strong {
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+#monday-reclaim-paper[data-event-source] #rp-record-panel .tl-body .tl-time {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#monday-reclaim-paper #rp-record-panel .rp-tv-selection-detail {
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--tv-edge);
+  background: var(--tv-soft);
+}
+#monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-footer {
+  background: var(--tv-bg);
+  border-top: 1px solid var(--tv-edge);
+  padding: 0 8px;
+}
+#monday-reclaim-paper:not(.is-paper-history) #rp-record-panel .rp-tv-foot-btn {
+  border-radius: 4px;
+  border-color: var(--tv-edge);
+  background: transparent;
+}
+
+/* ==========================================================================
+   5. TradingView iOS Mobile Watchlist & Signals Polish (Stitch c63ed9f3, <= 700px)
+   ========================================================================== */
+@media (max-width: 700px) {
+  #monday-reclaim-paper #rp-record-panel {
+    background: var(--tv-canvas-bg, var(--tv-bg));
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-heading {
+    background: var(--tv-canvas-bg, var(--tv-bg));
+    border-bottom: 1px solid var(--tv-edge);
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-top,
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-ledger-top,
+  #monday-reclaim-paper:is([data-event-source=alarm],[data-event-source=cloud]) #rp-record-panel .rp-ledger-top {
+    display: flex !important;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2px;
+    min-height: 46px;
+    padding: 6px 8px 6px 14px;
+  }
+  #monday-reclaim-paper[data-sidebar-view=ledger] #rp-record-panel .rp-ledger-top,
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-heading.is-searching .rp-ledger-top {
+    flex-wrap: wrap;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-event-source,
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-event-source {
+    order: 0 !important;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    margin: 0 auto 0 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    grid-area: auto;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-event-source select,
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-event-source select {
+    flex: 0 1 auto;
+    height: 32px !important;
+    min-height: 32px !important;
+    line-height: 32px !important;
+    padding: 0 18px 0 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: -.01em;
+    color: var(--tv-sheet-ink, var(--tv-ink)) !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background-color: transparent !important;
+    background-position: right 2px center !important;
+    background-size: 12px 12px !important;
+  }
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-ledger-top > :is(button:not(.rp-tv-track):not(.rp-ledger-close-btn), .rp-record-sort) {
+    order: 2 !important;
+    grid-area: auto;
+    grid-column: auto;
+  }
+  #monday-reclaim-paper[data-sidebar-view=signals] #rp-record-panel .rp-ledger-top .rp-search {
+    grid-area: auto;
+    order: 10;
+    flex: 1 0 100%;
+    padding: 6px 0 2px;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-event-source [data-rp="event-period"] {
+    display: none;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-event-source [data-rp="event-count"] {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--tv-sheet-card, var(--tv-soft));
+    color: var(--tv-sheet-muted, var(--tv-muted));
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  #monday-reclaim-paper[data-sidebar-view=ledger] #rp-record-panel .rp-tv-track {
+    height: 34px;
+    min-height: 34px;
+    max-width: calc(100% - 176px);
+    padding: 0 4px 0 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--tv-sheet-ink, var(--tv-ink));
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-top > button:not(.rp-tv-track):not(.rp-ledger-close-btn),
+  #monday-reclaim-paper #rp-record-panel .rp-record-sort {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
+    margin: 0;
+    border-radius: 8px;
+    color: var(--tv-sheet-muted, var(--tv-muted));
+  }
+  #monday-reclaim-paper[data-sidebar-view=ledger] #rp-record-panel .rp-ledger-top > button:not(.rp-tv-track):not(.rp-ledger-close-btn),
+  #monday-reclaim-paper[data-sidebar-view=ledger] #rp-record-panel .rp-record-sort {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
+    margin: 0;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs {
+    padding: 6px 14px 8px;
+    gap: 6px;
+    border-top: 0;
+    background: transparent;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs button {
+    height: 30px;
+    min-height: 30px;
+    border-radius: 999px;
+    background: var(--tv-sheet-card, var(--tv-soft));
+    color: var(--tv-sheet-muted, var(--tv-muted));
+    font-size: 12px;
+    font-weight: 550;
+  }
+  #monday-reclaim-paper #rp-record-panel .rp-ledger-tabs [aria-pressed=true] {
+    background: var(--tv-sheet-ink, var(--tv-ink));
+    color: var(--tv-canvas-bg, var(--tv-bg));
+    font-weight: 650;
+  }
+
+  /* Quick Filter Pills (All / Break / Touch) — high contrast TV iOS */
+  #monday-reclaim-paper #rp-record-panel .tl-trend-pills {
+    padding: 4px 14px 8px;
+    gap: 7px;
+    border-bottom: 1px solid var(--tv-edge);
+    background: var(--tv-canvas-bg, var(--tv-bg));
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-trend-pill {
+    height: 29px;
+    min-height: 29px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--tv-sheet-card, var(--tv-soft));
+    color: var(--tv-sheet-muted, var(--tv-muted));
+    font-size: 12px;
+    font-weight: 550;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-trend-pill[aria-pressed=true],
+  #monday-reclaim-paper #rp-record-panel .tl-trend-pill.is-active {
+    background: var(--tv-sheet-ink, var(--tv-ink));
+    color: var(--tv-canvas-bg, var(--tv-bg));
+    border-color: transparent;
+    font-weight: 650;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-trend-pill[aria-pressed=true] small,
+  #monday-reclaim-paper #rp-record-panel .tl-trend-pill.is-active small {
+    color: inherit;
+    opacity: .78;
+  }
+
+  /* Column Headers & High-Density TV Watchlist Rows */
+  #monday-reclaim-paper #rp-record-panel :is(.rp-columns, .tl-columns) {
+    height: 26px;
+    min-height: 26px;
+    padding: 0 14px;
+    background: var(--tv-canvas-bg, var(--tv-bg));
+    font-size: 11px;
+    color: var(--tv-sheet-muted, var(--tv-muted));
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-rows,
+  #monday-reclaim-paper #rp-record-panel .rp-record-scroll {
+    padding: 0 0 68px;
+  }
+  #monday-reclaim-paper #rp-record-panel :is(.tl-row, .rp-record) {
+    border-bottom: 1px solid color-mix(in srgb, var(--tv-edge) 55%, transparent);
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-pick,
+  #monday-reclaim-paper #rp-record-panel .rp-record-main {
+    min-height: 56px;
+    padding: 8px 14px;
+  }
+  #monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body .tl-columns,
+  #monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body .tl-trend-content {
+    grid-template-columns: minmax(0, 1fr) 82px 70px;
+    column-gap: 8px;
+  }
+  #monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body .tl-trend-content {
+    padding: 8px 14px;
+    min-height: 56px;
+  }
+  #monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body .tl-trend-price small {
+    display: block;
+    font-size: 11px;
+    color: var(--tv-sheet-muted, var(--tv-muted));
+    font-variant-numeric: tabular-nums;
+  }
+  #monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body .tl-trend-pct {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    justify-self: end;
+  }
+  #monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body .tl-trend-pct[data-tone=up] {
+    background: rgba(8, 153, 129, .15);
+    color: #089981;
+  }
+  #monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body .tl-trend-pct[data-tone=down] {
+    background: rgba(242, 54, 69, .15);
+    color: #f23645;
+  }
+  #monday-reclaim-paper[data-event-source=trendline] #rp-record-panel .tl-body .tl-trend-pct[data-tone=flat] {
+    background: var(--tv-sheet-card, var(--tv-soft));
+    color: var(--tv-sheet-muted, var(--tv-muted));
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-avatar.rp-avatar,
+  #monday-reclaim-paper #rp-record-panel .rp-record .rp-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-name strong,
+  #monday-reclaim-paper #rp-record-panel .rp-coin a {
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--tv-sheet-ink, var(--tv-ink));
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-side {
+    height: 17px;
+    line-height: 17px;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+  #monday-reclaim-paper #rp-record-panel .tl-price b,
+  #monday-reclaim-paper #rp-record-panel .rp-col-price {
+    font-size: 13.5px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
 }

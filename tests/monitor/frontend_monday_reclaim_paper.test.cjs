@@ -17,29 +17,32 @@ test('capacity shadows cannot masquerade as funded positions or executed signals
   assert.equal(ui.signalStatus({status:'scored',taken:1}),'通过评分');
   assert.equal(ui.signalStatus({status:'pending_score',taken:0}),'等待触及K线收盘评分');
   assert.match(ui.allocation(p),/额度不足/);
-  const html=ui.rowHTML({...p,stage:'closed',net_bp:100},ui.route({tab:'closed'}),10000);
-  assert.match(html,/不计入资金/);assert.doesNotMatch(html,/0\.00 <small>USDT/);
+  const closedRow=ui.rowHTML({...p,stage:'closed',net_bp:100},ui.route({tab:'closed'}),10000);
+  assert.match(closedRow,/>影子<\/span>/);assert.doesNotMatch(closedRow,/rp-row-detail|rp-record-bottom/);
+  const detail=ui.detailHTML({...p,stage:'closed',net_bp:100},ui.route({tab:'closed'}),10000);
+  assert.match(detail,/不计入资金/);assert.doesNotMatch(detail,/0\.00 <small>USDT/);
 });
 test('near Monday edge, confirmation time, entry stop and fees retain backend semantics',()=>{
   assert.equal(ui.targetLabel(position()),'周一低点');assert.equal(ui.targetLabel(position({side:-1})),'周一高点');
   assert.equal(ui.stage(position(),10000),'等待收盘确认');assert.equal(ui.stage(position(),100001),'等待确认结算');
   assert.equal(ui.stage(position({stage:'breakeven'}),10000),'入场价止损已启用');
-  const html=ui.rowHTML(position({stage:'closed',reason:'breakeven',pnl:-.07,gross_bp:0,fee_bp:7,net_bp:-7,net_slip_bp:-17}),ui.route({tab:'closed'}),10000);
-  assert.match(html,/入场价止损/);assert.match(html,/-0\.07%/);assert.match(html,/-0\.17%/);assert.match(html,/>0\.07%/);
+  const detail=ui.detailHTML(position({stage:'closed',reason:'breakeven',pnl:-.07,gross_bp:0,fee_bp:7,net_bp:-7,net_slip_bp:-17}),ui.route({tab:'closed'}),10000);
+  assert.match(detail,/入场价止损/);assert.match(detail,/-0\.07%/);assert.match(detail,/-0\.17%/);assert.match(detail,/>0\.07%/);
 });
 test('missing scores and quotes stay missing while real zeroes survive formatting',()=>{
   for(const value of [null,undefined,NaN,Infinity,'0']){assert.equal(ui.bp(value),'—');assert.equal(ui.price(value),'—');}
   assert.equal(ui.bp(0),'0.00%');assert.equal(ui.price(.00000042),'0.00000042');
-  const html=ui.rowHTML({id:3,symbol:'ALT-USDT-SWAP',status:'feature_error',score:null,error:'unavailable'},ui.route({tab:'events'}),10000);
-  assert.match(html,/特征读取失败/);assert.match(html,/入场分数<\/small><strong>—/);assert.doesNotMatch(html,/0\.0000/);
+  const detail=ui.detailHTML({id:3,symbol:'ALT-USDT-SWAP',status:'feature_error',score:null,error:'unavailable'},ui.route({tab:'events'}),10000);
+  assert.match(detail,/特征读取失败/);assert.match(detail,/入场分数<\/small><strong>—/);assert.doesNotMatch(detail,/0\.0000/);
 });
-test('collapsed touch rows expose the raw score without opening details',()=>{
-  const collapsed=score=>ui.rowHTML({id:9,symbol:'SOL-USDT-SWAP',side:1,status:'scored',score},ui.route({tab:'events'}),10000).split('</summary>')[0];
-  assert.match(collapsed(.8234),/评分<\/small><strong>0\.8234<\/strong>/);
-  assert.match(collapsed(0),/评分<\/small><strong>0\.0000<\/strong>/);
+test('compact touch rows expose the raw score cleanly without inline details',()=>{
+  const rowHtml=score=>ui.rowHTML({id:9,symbol:'SOL-USDT-SWAP',side:1,status:'scored',score},ui.route({tab:'events'}),10000);
+  assert.match(rowHtml(.8234),/评分<\/small><strong>0\.8234<\/strong>/);
+  assert.match(rowHtml(0),/评分<\/small><strong>0\.0000<\/strong>/);
+  assert.doesNotMatch(rowHtml(.8234),/rp-row-detail|rp-record-bottom/);
   for(const score of [null,undefined,NaN,Infinity,'0.9']) {
-    assert.match(collapsed(score),/评分<\/small><strong>—<\/strong>/);
-    assert.doesNotMatch(collapsed(score),/rp-score is-high/);
+    assert.match(rowHtml(score),/评分<\/small><strong>—<\/strong>/);
+    assert.doesNotMatch(rowHtml(score),/rp-score is-high/);
   }
 });
 test('score accent uses a strict raw >0.5 boundary, independent of the entry gate',()=>{
@@ -61,13 +64,16 @@ test('lists filter independently without mutating or mixing track totals and sha
   assert.equal(d.tracks[60].open[0].id,1);assert.equal(d.tracks[60].stats.taken_closed,42);
 });
 test('route values are bounded and chart links preserve exact contract and selected track period',()=>{
-  assert.deepEqual(ui.route({track:'bad',tab:'bad',scope:'bad'}),{track:'spike',tab:'open',sort:'score',history:'',scope:'funded',q:'',period:'15m',trade:'',symbol:''});
+  assert.deepEqual(ui.route({track:'bad',tab:'bad',scope:'bad'}),{track:'spike',tab:'open',sort:'time_desc',history:'',scope:'funded',q:'',period:'15m',trade:'',symbol:''});
+  assert.equal(ui.route({tab:'closed'}).sort,'time_desc');
+  assert.equal(ui.route({tab:'events'}).sort,'score');
   assert.equal(ui.route({q:'x'.repeat(1000)}).q.length,80);
   assert.equal(ui.chartLink('SOL-USDT-SWAP','5'),'#monday-fib?symbol=SOL-USDT-SWAP&timeframe=5m');
   assert.equal(ui.chartLink('SOL-USDT-SWAP','60'),'#monday-fib?symbol=SOL-USDT-SWAP&timeframe=1H');
   assert.equal(ui.chartLink('javascript:alert(1)','60'),'#monday-fib');
-  assert.match(ui.rowHTML(position({symbol:'<img onerror="x">',note:'<script>unsafe</script>'}),ui.route(),10000),/&lt;script&gt;/);
+  assert.match(ui.detailHTML(position({symbol:'<img onerror="x">',note:'<script>unsafe</script>'}),ui.route(),10000),/&lt;script&gt;/);
   assert.doesNotMatch(ui.rowHTML(position({symbol:'<img onerror="x">'}),ui.route(),10000),/<img onerror/);
+  assert.doesNotMatch(ui.detailHTML(position({symbol:'<img onerror="x">',note:'<script>unsafe</script>'}),ui.route(),10000),/<img onerror/);
 });
 test('malformed or non-paper snapshots are errors rather than zero accounts',()=>{
   assert.equal(ui.validate(snapshot()).tracks[60].equity,1002);
@@ -106,22 +112,25 @@ test('failed initial read shows an error and successful empty data remains disti
 });
 
 // Ordering applies only to the displayed page; account totals and fills are untouched.
-test('every ledger tab ranks raw scores descending, missing last, then newest on ties',()=>{
+test('open/closed default to newest time while explicit score sort ranks raw scores descending',()=>{
   const data=snapshot(),input=[.5,null,.9,.4,.50001,0,.9].map((score,i)=>position({id:i+1,score,fill_ms:i,exit_ms:i,candle_ms:i}));
   data.signals=input;data.tracks[60].open=input;data.tracks[60].closed=input;
   for(const tab of ['events','open','closed']){
-    assert.deepEqual(ui.rows(data,ui.route({track:'60',tab})).map(r=>r.id),[7,3,5,1,4,6,2]);
+    assert.deepEqual(ui.rows(data,ui.route({track:'60',tab})).map(r=>r.id),tab==='events'?[7,3,5,1,4,6,2]:[7,6,5,4,3,2,1]);
+    assert.deepEqual(ui.rows(data,ui.route({track:'60',tab,sort:'score'})).map(r=>r.id),[7,3,5,1,4,6,2]);
     const html=ui.rowHTML(input[2],ui.route({tab,period:'15m'}),10000);
     assert.match(html,/rp-score is-high/);
+    assert.match(html,/class="rp-avatar"/);
     assert.match(html,/https:\/\/www.tradingview.com\/chart\/\?symbol=OKX%3ASOLUSDT.P/);
-    if(tab==='closed'){
-      assert.match(html,/data-rp-trade="3" data-rp-focus="chart" aria-label="查看 SOL 历史交易 K 线"/);
-      assert.doesNotMatch(html,/#yolo-detect\?/);
-    }else assert.match(html,/#yolo-detect\?tab=results&amp;symbol=SOL-USDT-SWAP&amp;timeframe=15m/);
     assert.match(html,tab==='events'?/data-rp-symbol="SOL-USDT-SWAP"/:/data-rp-trade="3"/);
-    assert.match(html,/data-rp-detail=/);
+    assert.doesNotMatch(html,/data-rp-detail=|rp-row-detail|rp-record-bottom/);
     // Links must be sibling actions, never descendants of the background button.
     assert.doesNotMatch(html,/<button[^>]*class="rp-row-select"[^>]*>[^<]*<a/);
+    const detail=ui.detailHTML(input[2],ui.route({tab,period:'15m'}),10000);
+    if(tab==='closed'){
+      assert.match(detail,/data-rp-focus="chart" data-rp-trade="3"/);
+      assert.doesNotMatch(detail.slice(detail.indexOf('<div class="rp-sel-links">')),/#yolo-detect\?/);
+    }else assert.match(detail,/#yolo-detect\?tab=results&amp;symbol=SOL-USDT-SWAP&amp;timeframe=15m/);
   }
   assert.deepEqual(input.map(r=>r.id),[1,2,3,4,5,6,7]);
 });
@@ -130,9 +139,10 @@ test('position amount is USDT and loss color never inherits the long direction',
  const api=require('../../yoyo/monitor/static/monday-reclaim-paper.js');
  const p={id:71,symbol:'SOL-USDT-SWAP',side:1,taken:1,notional:100,remaining_notional:75,entry:5,pnl:-3.25};
  const closed=api.rowHTML(p,{tab:'closed',track:'60',period:'5m'},1);
- assert.match(closed,/<span class="rp-positive">做多<\/span> · <span class="rp-negative">-3.25/);
- const open=api.rowHTML(p,{tab:'open',track:'60',period:'5m'},1);
- assert.match(open,/持仓 75.00 USDT/);assert.doesNotMatch(open,/剩余 15 SOL/);assert.match(open,/data-rp-close="71"/);
+ assert.match(closed,/<span class="rp-positive">做多<\/span>/);
+ assert.match(closed,/<span class="rp-col-val rp-negative">-3\.25<\/span>/);
+ const openDetail=api.detailHTML(p,{tab:'open',track:'60',period:'5m'},1);
+ assert.match(openDetail,/持仓 75.00 USDT/);assert.doesNotMatch(openDetail,/剩余 15 SOL/);assert.match(openDetail,/data-rp-close="71"/);
 });
 
 test('four account routes isolate positions and unavailable accounts never fall back to v2',()=>{
@@ -147,7 +157,9 @@ test('v3 targets respect score bands while each stop uses its stored price, incl
  const p=position({id:9,track:2061,parent_id:8,entry:95,reclaim_ref:100,backstop:70,be_price:100.17,be_from_ms:10000,stage:'breakeven'});
  assert.equal(ui.stopPrice(p),100.17);assert.equal(ui.stopPrice({...p,be_price:null}),95);assert.equal(ui.stopPrice({...p,be_from_ms:null}),70);
  const html=ui.rowHTML(p,ui.route({track:'v3add'}),12000);
- assert.match(html,/加仓 · 主单 #8/);assert.match(html,/加仓入场价/);assert.match(html,/100.17/);assert.match(html,/主单确认参考价/);
+ assert.match(html,/加仓 · 主单 #8/);
+ const detail=ui.detailHTML(p,ui.route({track:'v3add'}),12000);
+ assert.match(detail,/加仓入场价/);assert.match(detail,/100.17/);assert.match(detail,/主单确认参考价/);
  assert.equal(ui.stage({...p,stage:'closed',reason:'backstop'},12000),'兜底止损');
  assert.equal(ui.stage({...p,stage:'closed',reason:'reclaimed_inside_be'},12000),'收回但未越过保本价');
 });
@@ -206,6 +218,9 @@ test('spike rules use its own sizing, threshold and target without v2 gross cap'
 
 test('paper 12H bookmark survives route parsing and invalid periods keep the default',()=>{
  assert.equal(ui.route({track:'spike',period:'12H'}).period,'12H');
+ assert.equal(ui.route({track:'spike',period:'1m'}).period,'1m');
+ assert.equal(ui.route({track:'spike',period:'3m'}).period,'3m');
+ assert.equal(ui.route({track:'spike',period:'30m'}).period,'30m');
  assert.equal(ui.route({period:'12Hutc'}).period,'15m');
 });
 
@@ -231,8 +246,8 @@ test('v3lock retains v3 score targets and displays the actual long or short prot
  for(const [side,be_price] of [[1,100.5],[-1,99.5]]){
   const p=position({track:4060,side,entry:100,score:.6,be_price,be_from_ms:10000,stage:'breakeven'});
   assert.equal(ui.stopPrice(p),be_price);assert.equal(ui.stage(p,12000),'利润锁保护已启用');
-  const html=ui.rowHTML(p,ui.route({track:'v3lock'}),12000);
-  assert.match(html,new RegExp(String(be_price).replace('.','\\.')));assert.match(html,/对侧 1.618/);
+  const detail=ui.detailHTML(p,ui.route({track:'v3lock'}),12000);
+  assert.match(detail,new RegExp(String(be_price).replace('.','\\.')));assert.match(detail,/对侧 1.618/);
   assert.equal(ui.stage({...p,stage:'closed',reason:'breakeven'},12000),'利润锁止损');
   assert.equal(ui.stage({...p,stage:'closed',reason:'reclaimed_inside_be'},12000),'收回但未越过利润锁价');
  }
@@ -290,7 +305,8 @@ test('v3add20 preserves its route, both legs, targets and capacity shadows',()=>
  const d=snapshot(),state=ui.route({track:'v3add20'}),parent=position({id:6060,track:6060,score:.7}),child=position({id:6061,track:6061,parent_id:6060,score:.55});
  d.tracks.v3add20=track({open:[parent,child],pending_adds:[]});assert.equal(ui.validate(d),d);assert.equal(state.track,'v3add20');assert.equal(ui.trackLabel(state.track),'v3add20');assert.equal(ui.rows(d,state).length,2);
  assert.equal(ui.targetLabel(parent,state.track),'对侧 1.618');assert.equal(ui.targetLabel(child,state.track),'区间 0.618');assert.equal(ui.targetLabel({...child,score:.45},state.track),'周一低点');
- const html=ui.rowHTML(child,state,12000);assert.match(html,/加仓 · 主单 #6060/);assert.match(html,/交易关联/);
+ const html=ui.rowHTML(child,state,12000);assert.match(html,/加仓 · 主单 #6060/);
+ const detail=ui.detailHTML(child,state,12000);assert.match(detail,/加仓 · 主单 #6060/);assert.match(detail,/交易关联/);
  for(const [note,label] of [['no_slot','仓位已满'],['no_capacity','额度不足']])assert.match(ui.rowHTML({...parent,taken:0,notional:0,note},state,12000),new RegExp(label));
  assert.equal(ui.rows(snapshot(),state).length,0);assert.throws(()=>ui.validate({...d,tracks:{...d.tracks,v3add20:track({pending_adds:[null]})}}));
 });
@@ -322,4 +338,97 @@ test('signal chart link preserves the exact current contract and rejects invalid
  const p=new URLSearchParams(href.split('?')[1]);
  assert.equal(p.get('pane'),'records');assert.equal(p.get('cloudSymbol'),'BICO-USDT-SWAP');assert.equal(p.get('scope'),'history');
  assert.equal(signalChartLink('BICO&cloud=x'),'');assert.equal(signalChartLink(''),'');
+});
+
+test('touchDetailHTML and detailHTML separate row details cleanly with coin avatars',()=>{
+ const touchWeek=ui.touchDetailHTML({symbol:'BTC-USDT-SWAP',side:'lower',level:68000,occurred_ms:10000,high:70000,low:66000,marks:{'1h':{status:'reclaimed',close:68500}}}, {source:'week',score:.62,period:'15m',favorite:true,platform:'MacIntel'});
+ assert.match(touchWeek,/68,000/);assert.match(touchWeek,/已收藏/);assert.match(touchWeek,/0\.6200/);
+ assert.match(ui.rowHTML(position(),ui.route(),10000),/class="rp-avatar"/);
+ assert.doesNotMatch(ui.rowHTML(position(),ui.route(),10000),/rp-row-detail|rp-record-bottom/);
+});
+
+test('touch detail preserves score basis, strategy receipts and unknown outcomes',()=>{
+ const row={symbol:'SLX-USDT-SWAP',side:'upper',level:.039,candle_ms:1794637800000,
+   score:null,reclaims:{},processing:{status:'recorded',score:.5078,score_basis:'touch_close',
+   pre_touch_score:.4714,accounts:[{track:'spike',status:'no_record'},{track:'5m',status:'funded'},
+   {track:'live-allin3',status:'shadow',note:'no_slot'}]}};
+ const html=ui.touchDetailHTML(row,{currentTrack:'spike'});
+ for(const fact of ['5m 收盘分','0.5078','live-allin3 触价前分','0.4714','无处理记录','资金开仓','影子记录 · 仓位已满'])assert.ok(html.includes(fact),fact);
+ const blank=ui.touchDetailHTML({...row,processing:null},{score:.9999});
+ assert.doesNotMatch(blank,/0\.9999/);
+ assert.doesNotMatch(ui.touchDetailHTML(row,{source:'month'}),/收盘分|本次策略处理/);
+});
+
+test('mobile chart links keep the ledger closed for both touch sources and cloud records',()=>{
+  const symbol='ETH-USDT-SWAP';
+  for(const [source,period] of [['month','2026-11'],['week','2026-11-09']]){
+    const params={source,symbol,event_id:[period,symbol,'upper'].join('|')};
+    assert.equal(ui.route(params).event_id,params.event_id);
+    assert.equal(ui.route(params).ledger,'1');
+    assert.ok(!ui.route({...params,ledger:'0'}).ledger);
+  }
+  assert.ok(!ui.route({source:'cloud',cloud:'event-14',ledger:'0'}).ledger);
+});
+
+test('old alarm permalinks select the member and period on the shared chart',()=>{
+  const request={source:'alarm',alert_id:'49',alarm_symbol:'AXS-USDT-SWAP',alarm_period:'5m',symbol:'ETH-USDT-SWAP'};
+  const route=ui.route(request);
+  assert.equal(route.tab,'events');assert.equal(route.ledger,'1');assert.equal(route.alert_id,'49');
+  assert.equal(route.alarm_symbol,'AXS-USDT-SWAP');assert.equal(route.alarm_period,undefined);assert.equal(route.period,'5m');
+  assert.equal(route.symbol,'AXS-USDT-SWAP');assert.equal(route.event_id,undefined);
+  assert.ok(!ui.route({...request,ledger:'0'}).ledger);
+  const staleAccount=ui.route({...request,tab:'events',trade:'123',history:'1'});
+  assert.equal(staleAccount.trade,'');assert.equal(staleAccount.history,'');
+  for(const id of ['0','-1','49.1','1e2','9007199254740992']){
+    assert.equal(ui.route({...request,alert_id:id}).alert_id,undefined);
+    assert.equal(ui.route({...request,alert_id:id}).alarm_symbol,undefined);
+  }
+  assert.equal(ui.route({...request,alarm_tab:'notifications'}).alert_id,undefined);
+  assert.equal(ui.route({...request,source:'month'}).alert_id,undefined);
+});
+
+test('1H trendline deep link restores an event in the ledger without unrelated trade or reclaim filters',()=>{
+ const {route}=require('../../yoyo/monitor/static/monday-reclaim-paper.js');
+ assert.equal(route({source:'trendline'}).period,'1H');
+ const value=route({source:'trendline',event_id:'9c15bd7d9cc6aa7df53be9ba',symbol:'BTC-USDT-SWAP',period:'1H',ledger:'0',trade:'7',history:'1',reclaim:'12H',trend_kind:'break'});
+ assert.equal(value.source,'trendline');assert.equal(value.event_id,'9c15bd7d9cc6aa7df53be9ba');assert.equal(value.period,'1H');
+ assert.equal(value.tab,'events');assert.equal(value.ledger,undefined);assert.equal(value.trade,'');assert.equal(value.reclaim,undefined);assert.equal(value.history,'');
+ assert.equal(value.trend_kind,'break');
+ assert.equal(route({source:'trendline',trend_kind:'touch'}).trend_kind,'touch');
+ assert.equal(route({source:'trendline',trend_kind:'invalid'}).trend_kind,undefined);
+ assert.equal(route({source:'week',trend_kind:'break'}).trend_kind,undefined);
+ assert.equal(route({source:'trendline',sort:'change_desc'}).sort,'change_desc');
+ assert.equal(route({source:'trendline',sort:'change_asc'}).sort,'change_asc');
+ assert.equal(route({source:'week',sort:'change_desc'}).sort,'score');
+});
+
+test('1H trendline note describes the rolling window, retained target and 11-bar invalidation floor',()=>{
+ const note=ui.publicRecordNote('trendline');
+ assert.match(note,/近 30 天内/);
+ assert.match(note,/涨到突破收盘价的 110%/);
+ assert.match(note,/后续跌破前低也保留/);
+ assert.match(note,/达到目标前先跌破前低就移出/);
+ assert.match(note,/前低取突破当根及前 10 根 1H 的最低价/);
+ assert.doesNotMatch(note,/永久/);
+});
+
+test('TradingView iOS mobile period labels, bar countdown formatting and desktop isolation CSS hooks',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ assert.equal(ui.MOBILE_PERIOD_LABELS['1H'],'1小时');
+ assert.equal(ui.MOBILE_PERIOD_LABELS['15m'],'15分钟');
+ assert.equal(ui.MOBILE_PERIOD_LABELS['1D'],'1天');
+ // 1H bar at 10:56:53 UTC -> 03:07 remaining
+ assert.equal(ui.formatBarCountdown('1H',Date.UTC(2026,10,24,10,56,53)),'03:07');
+ // 4H bar at 08:00:00 UTC -> 04:00:00 remaining
+ assert.equal(ui.formatBarCountdown('4H',Date.UTC(2026,10,24,8,0,0)),'04:00:00');
+ // Invalid period returns empty string
+ assert.equal(ui.formatBarCountdown('bad',Date.UTC(2026,10,24,8,0,0)),'');
+
+ const paperCss=fs.readFileSync(path.join(__dirname,'../../yoyo/monitor/static/monday-reclaim-paper.css'),'utf8');
+ const drawCss=fs.readFileSync(path.join(__dirname,'../../yoyo/monitor/static/chart-drawings.css'),'utf8');
+ const cloudCss=fs.readFileSync(path.join(__dirname,'../../yoyo/monitor/static/cloud-signals.css'),'utf8');
+ assert.match(paperCss,/@media\s*\(min-width:\s*701px\)[\s\S]*?\.rp-tv-mobile-dock[\s\S]*?display:\s*none\s*!important/);
+ assert.match(paperCss,/\[data-mobile-tab="chart"\]\s+\.rp-mobile-nav[\s\S]*?display:\s*none\s*!important/);
+ assert.match(drawCss,/@media\(max-width:700px\)[\s\S]*?\.cd-rail\{display:none!important\}/);
+ assert.match(cloudCss,/\.rp-tv-mobile-hud,\.rp-tv-mobile-dock/);
 });

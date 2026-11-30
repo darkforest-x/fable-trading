@@ -95,7 +95,7 @@ body[data-yolo-wallpaper] #yd-insight:empty{display:none}
 body[data-yolo-wallpaper] #yolo-detect-workspace .yd-chart-foot{position:absolute;z-index:4;right:88px;bottom:104px;max-width:calc(100% - 440px);margin:0;padding:3px 5px;border:0;font-size:9px;background:transparent;pointer-events:none}
 body[data-yolo-wallpaper] #yolo-detect-workspace #yd-crosshair{display:none}
 body[data-yolo-wallpaper] #yolo-detect-workspace #yd-tail-status{font-size:9px}
-body[data-yolo-wallpaper] #yolo-detect-workspace :is(.yd-reading-guide,#yd-patrol-return){display:none!important}
+body[data-yolo-wallpaper] #yolo-detect-workspace .yd-reading-guide{display:none!important}
 body[data-yolo-wallpaper] #yolo-detect-workspace :is(#yd-run-progress,#yd-error){position:absolute;z-index:25;top:75px;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--surface);border-radius:12px;padding:8px 12px;font-size:12px}
 body[data-yolo-wallpaper] #yolo-detect-workspace [hidden]{display:none!important}
 @media(max-width:1200px){
@@ -220,3 +220,9 @@ body[data-yolo-wallpaper] #yolo-detect-workspace #yd-insight {pointer-events:non
  body[data-yolo-wallpaper] #yolo-detect-workspace .yd-chart-head .yd-monday-link {padding:0 5px;}
  body[data-yolo-wallpaper] #yolo-detect-workspace #yd-insight {bottom:auto;top:142px;left:12px;right:74px;max-width:none;}
 }
+
+/* Exact-touch patrol keeps its return affordance visible over the full-screen chart. */
+body[data-yolo-wallpaper] #yolo-detect-workspace #yd-patrol-return[data-touch-event="true"]:not([hidden]){position:absolute!important;z-index:22!important;top:72px!important;left:16px!important;display:flex!important;align-items:center!important;gap:8px!important;margin:0!important;padding:5px!important;border:1px solid var(--glass-edge)!important;border-bottom-color:var(--glass-edge-bottom)!important;border-radius:24px!important;background:var(--glass-sheen),var(--glass-panel)!important;box-shadow:var(--panel-shadow)!important;backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter);pointer-events:auto!important}
+body[data-yolo-wallpaper] #yolo-detect-workspace #yd-patrol-return[data-touch-event="true"] button{min-height:38px;padding:6px 12px;border:0;border-radius:20px;background:var(--brand-bg);color:var(--brand-primary);font-size:12px;white-space:nowrap}
+body[data-yolo-wallpaper] #yolo-detect-workspace #yd-patrol-return[data-touch-event="true"] span{display:none}
+@media(max-width:700px){body[data-yolo-wallpaper] #yolo-detect-workspace #yd-patrol-return[data-touch-event="true"]:not([hidden]){top:calc(max(8px,env(safe-area-inset-top)) + 116px)!important;left:8px!important;max-width:calc(100% - 16px)!important;padding:3px!important}body[data-yolo-wallpaper] #yolo-detect-workspace #yd-patrol-return[data-touch-event="true"] button{min-height:40px;padding:5px 12px}}

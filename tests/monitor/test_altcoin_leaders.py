@@ -193,3 +193,35 @@ def test_api_is_read_only_and_historical_snapshots_cannot_claim_current_ranking(
     assert client.get('/api/altcoin-leaders/history?limit=1000').status_code==422
     assert client.get('/api/altcoin-leaders/snapshots/99999').status_code==404
     assert client.post('/api/altcoin-leaders').status_code==405
+
+
+def test_service_skips_recomputing_unchanged_checkpoints_and_reloads_on_update(tmp_path, monkeypatch):
+    raw, end = fixture()
+    path = tmp_path / 'monitor.sqlite3'
+    write_source(path, raw, end + 50)
+    client = Client(end + 100)
+    svc = LeaderService(tmp_path, client=client)
+
+    calls = []
+    real_read = read_checkpoints
+
+    def tracked_read(*args, **kwargs):
+        calls.append(1)
+        return real_read(*args, **kwargs)
+
+    monkeypatch.setattr('yoyo.monitor.altcoin_leader_service.read_checkpoints', tracked_read)
+    svc.cycle()
+    assert len(calls) == 1
+    client.now = end + 200
+    svc.cycle()
+    assert len(calls) == 1  # unchanged monitor.sqlite3 skips 95MB+ checkpoint decompression
+    assert svc.health['last_checked_ms'] == end + 200
+
+    # Updating the source DB invalidates the fingerprint and triggers a fresh read.
+    raw[A][-1]['c'] *= 1.01
+    with sqlite3.connect(path) as db:
+        db.execute("UPDATE candle_checkpoints SET payload=?, updated_ms=? WHERE symbol=? AND timeframe='1H'",
+                   (gzip.compress(json.dumps(raw[A]).encode()), end + 300, A))
+    client.now = end + 400
+    svc.cycle()
+    assert len(calls) == 2

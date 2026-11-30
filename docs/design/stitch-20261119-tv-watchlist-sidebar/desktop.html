@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"tertiary":"#ffb3b0","surface-container-high":"#262a33","error":"#ffb4ab","on-tertiary-fixed":"#410007","inverse-on-surface":"#2d303a","secondary-fixed-dim":"#66dabf","inverse-surface":"#e0e2ee","on-primary-fixed-variant":"#003ab3","secondary-container":"#20a28a","on-secondary-fixed-variant":"#005143","tertiary-fixed":"#ffdad8","tertiary-fixed-dim":"#ffb3b0","tertiary-container":"#da2237","surface-container-highest":"#31353e","surface-bright":"#363943","surface":"#10131c","on-surface":"#e0e2ee","on-secondary-fixed":"#00201a","outline-variant":"#434656","on-tertiary-fixed-variant":"#92001b","secondary":"#66dabf","on-error-container":"#ffdad6","surface-variant":"#31353e","on-background":"#e0e2ee","error-container":"#93000a","surface-dim":"#10131c","primary-fixed-dim":"#b6c4ff","on-error":"#690005","surface-container-low":"#181b24","on-tertiary-container":"#fff4f3","on-primary-container":"#f7f5ff","inverse-primary":"#004ee8","on-secondary":"#00382e","surface-tint":"#b6c4ff","surface-container-lowest":"#0a0e16","primary-fixed":"#dce1ff","on-primary":"#002780","on-primary-fixed":"#001550","surface-container":"#1c1f28","secondary-fixed":"#84f7db","background":"#10131c","on-surface-variant":"#c3c5d8","on-secondary-container":"#003027","outline":"#8d90a2","on-tertiary":"#680010","primary":"#b6c4ff","primary-container":"#2962ff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xs":"0.125rem","space-xl":"1rem","margin":"0px","gutter":"0px","space-sm":"0.25rem","space-lg":"0.75rem","space-md":"0.5rem"},"fontFamily":{"body-sm":["Inter"],"headline-sm":["Space Grotesk"],"label-sm":["JetBrains Mono"],"body-lg":["Inter"],"headline-lg":["Space Grotesk"],"label-md":["JetBrains Mono"],"label-lg":["JetBrains Mono"],"headline-md":["Space Grotesk"],"headline-lg-mobile":["Space Grotesk"],"body-md":["Inter"]},"fontSize":{"body-sm":["0.6875rem",{"lineHeight":"0.875rem","fontWeight":"400"}],"headline-sm":["1rem",{"lineHeight":"1.5rem","fontWeight":"500"}],"label-sm":["0.625rem",{"lineHeight":"0.75rem","letterSpacing":"0.02em","fontWeight":"500"}],"body-lg":["0.875rem",{"lineHeight":"1.25rem","fontWeight":"400"}],"headline-lg":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.02em","fontWeight":"600"}],"label-md":["0.6875rem",{"lineHeight":"0.875rem","fontWeight":"500"}],"label-lg":["0.8125rem",{"lineHeight":"1.125rem","letterSpacing":"-0.01em","fontWeight":"500"}],"headline-md":["1.25rem",{"lineHeight":"1.75rem","letterSpacing":"-0.01em","fontWeight":"500"}],"headline-lg-mobile":["1.25rem",{"lineHeight":"1.75rem","letterSpacing":"-0.01em","fontWeight":"600"}],"body-md":["0.75rem",{"lineHeight":"1rem","fontWeight":"400"}]}}}};</script></head><body class="bg-surface text-on-surface antialiased select-none"><header class="fixed top-0 left-0 right-0 h-10 bg-surface-container border-b border-outline-variant/30 z-50 flex items-center justify-between px-space-md"><div class="flex items-center h-full gap-space-xs"><div class="flex items-center gap-space-xs pr-space-md border-r border-outline-variant/30"><div class="w-5 h-5 bg-primary-container flex items-center justify-center rounded"><span class="material-symbols-outlined text-[14px] text-on-primary-container">query_stats</span></div><span class="font-headline-sm text-headline-sm tracking-tighter text-on-surface font-semibold">TV<span class="text-primary">PRO</span></span></div><div class="flex items-center h-7 px-space-md bg-surface-container-high hover:bg-surface-container-highest cursor-pointer border border-outline-variant/30 rounded text-on-surface gap-space-sm"><span class="material-symbols-outlined text-[14px] text-outline">search</span><span class="font-label-md text-label-md font-bold text-on-surface">BTCUSDT.P</span><span class="font-label-sm text-label-sm text-secondary bg-secondary-container/20 px-space-xs rounded">BINANCE</span></div><div class="h-4 w-px bg-outline-variant/30 mx-space-xs"></div><div class="flex items-center gap-space-xs"><button class="h-7 px-space-sm font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" type="button">1m</button><button class="h-7 px-space-sm font-label-md text-label-md text-primary font-bold bg-primary-container/20 rounded transition-colors" type="button">5m</button><button class="h-7 px-space-sm font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" type="button">15m</button><button class="h-7 px-space-sm font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" type="button">1H</button><button class="h-7 px-space-sm font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" type="button">4H</button><button class="h-7 px-space-sm font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" type="button">1D</button></div><div class="h-4 w-px bg-outline-variant/30 mx-space-xs"></div><div class="flex items-center gap-space-xs"><button class="h-7 w-7 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded" title="Candlestick Style" type="button"><span class="material-symbols-outlined text-[16px]">candlestick_chart</span></button><button class="h-7 px-space-sm flex items-center gap-space-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded font-body-md text-body-md" type="button"><span class="material-symbols-outlined text-[16px]">tune</span><span>Indicators</span></button><button class="h-7 px-space-sm flex items-center gap-space-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded font-body-md text-body-md" type="button"><span class="material-symbols-outlined text-[16px]">history</span><span>Replay</span></button></div></div><nav class="flex items-center h-full gap-space-xs" data-active-classes="bg-surface-container-high text-primary"><a aria-current="page" class="h-7 px-space-md flex items-center rounded font-body-md transition-colors bg-surface-container-high text-primary" data-path="spot-trading-terminal" href="#">Terminal</a><a class="h-7 px-space-md flex items-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded font-body-md text-body-md transition-colors" data-path="depth-order-book" href="#">Order Book</a><a class="h-7 px-space-md flex items-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded font-body-md text-body-md transition-colors" data-path="strategy-backtester" href="#">Backtester</a><a class="h-7 px-space-md flex items-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded font-body-md text-body-md transition-colors" data-path="active-positions" href="#">Positions</a></nav><div class="flex items-center h-full gap-space-xs"><button class="h-7 w-7 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded" title="Layouts" type="button"><span class="material-symbols-outlined text-[16px]">grid_view</span></button><button class="h-7 w-7 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded" title="Snapshot" type="button"><span class="material-symbols-outlined text-[16px]">photo_camera</span></button><button class="h-7 px-space-md bg-primary-container hover:bg-inverse-primary text-on-primary-container font-body-md text-body-md font-medium rounded flex items-center gap-space-xs transition-colors" type="button"><span>Publish</span></button><div class="h-4 w-px bg-outline-variant/30 mx-space-xs"></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><aside class="fixed left-0 top-10 bottom-0 w-11 bg-surface-container border-r border-outline-variant/30 z-40 flex flex-col items-center py-space-xs justify-between"><div class="flex flex-col items-center gap-space-xs w-full"><button class="w-8 h-8 flex items-center justify-center text-primary bg-surface-container-high rounded" title="Crosshair" type="button"><span class="material-symbols-outlined text-[18px]">close</span></button><button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" title="Trend Line" type="button"><span class="material-symbols-outlined text-[18px]">show_chart</span></button><button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" title="Fibonacci Retracement" type="button"><span class="material-symbols-outlined text-[18px]">reorder</span></button><button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" title="Geometric Shapes" type="button"><span class="material-symbols-outlined text-[18px]">interests</span></button><button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" title="Text Annotation" type="button"><span class="material-symbols-outlined text-[18px]">title</span></button><button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" title="Measure Distance" type="button"><span class="material-symbols-outlined text-[18px]">straighten</span></button><button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" title="Zoom In" type="button"><span class="material-symbols-outlined text-[18px]">zoom_in</span></button></div><div class="flex flex-col items-center gap-space-xs w-full pb-space-xs"><button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" title="Magnet Mode" type="button"><span class="material-symbols-outlined text-[18px]">toll</span></button><button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded transition-colors" title="Lock Drawing Tools" type="button"><span class="material-symbols-outlined text-[18px]">lock</span></button><button class="w-8 h-8 flex items-center justify-center text-error hover:bg-error-container hover:text-on-error-container rounded transition-colors" title="Delete Drawings" type="button"><span class="material-symbols-outlined text-[18px]">delete</span></button></div></aside><div class="pl-11"><main class="w-full pt-10 min-h-screen bg-surface"><div class="flex flex-col w-full">
+<!-- Top Level TradingView Workspace: Chart Center + Right Sidebar + Rightmost Dock Rail -->
+<div class="flex w-full h-[calc(100vh-2.5rem)] select-none overflow-hidden bg-surface text-on-surface">
+<!-- 1. MAIN CHART PANE (FLUID) -->
+<div class="flex flex-1 flex-col min-w-0 bg-[#131722] relative border-r border-[#2a2e39]">
+<!-- Active Symbol Telemetry Header (34px height) -->
+<div class="h-[34px] px-3 bg-[#1e222d] border-b border-[#2a2e39] flex items-center justify-between z-10 shrink-0 text-on-surface">
+<div class="flex items-center gap-3 overflow-hidden whitespace-nowrap">
+<div class="flex items-center gap-1.5 font-label-md text-label-md">
+<span class="font-bold text-white text-[13px] tracking-tight">FLNC.P</span>
+<span class="text-[#787b86] text-[11px]">·</span>
+<span class="text-[#787b86] text-[11px] font-semibold">1H</span>
+<span class="text-[#787b86] text-[11px]">·</span>
+<span class="text-[#20a28a] text-[10px] bg-[#20a28a]/15 px-1 py-0.5 font-medium rounded-xs">PERPETUAL</span>
+</div>
+<!-- O H L C Bar -->
+<div class="flex items-center gap-2.5 font-label-sm text-[11px] text-[#787b86]">
+<div><span class="text-[#787b86]/70">O</span> <span class="text-white font-mono">4.192</span></div>
+<div><span class="text-[#787b86]/70">H</span> <span class="text-white font-mono">4.280</span></div>
+<div><span class="text-[#787b86]/70">L</span> <span class="text-white font-mono">4.150</span></div>
+<div><span class="text-[#787b86]/70">C</span> <span class="text-[#089981] font-mono font-semibold">4.225</span></div>
+<div class="text-[#089981] font-mono font-medium">(+0.86%)</div>
+<div class="hidden xl:flex items-center gap-1 pl-1 text-[#787b86]">
+<span>Vol:</span>
+<span class="text-white font-mono">842.10K</span>
+</div>
+</div>
+</div>
+<!-- Strategy Trigger Telemetry Badges -->
+<div class="hidden lg:flex items-center gap-3 font-label-sm text-[11px]">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#2962ff]"></span>
+<span class="text-[#787b86]">EMA 20:</span>
+<span class="text-[#b6c4ff] font-mono">4.180</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#da2237]"></span>
+<span class="text-[#787b86]">EMA 60:</span>
+<span class="text-[#ffb3b0] font-mono">4.112</span>
+</div>
+<div class="flex items-center gap-1.5 pl-2 border-l border-[#2a2e39]">
+<span class="inline-flex w-1.5 h-1.5 rounded-full bg-[#089981] animate-pulse"></span>
+<span class="text-[#089981] font-medium">4H Trend Breakout:</span>
+<span class="text-white font-mono bg-[#089981]/20 px-1 py-0.5 rounded-xs font-semibold">4.184 (Active Trigger)</span>
+</div>
+</div>
+</div>
+<!-- Main Canvas & Scale Viewport Area -->
+<div class="flex-1 relative flex min-h-0 bg-[#131722] cursor-crosshair overflow-hidden" id="chart-viewport">
+<!-- SVG Interactive Candlestick Graphic Component -->
+<div class="flex-1 h-full relative overflow-hidden">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="volGradientUp" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#089981" stop-opacity="0.35"></stop>
+<stop offset="100%" stop-color="#089981" stop-opacity="0.05"></stop>
+</lineargradient>
+<lineargradient id="volGradientDn" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#f23645" stop-opacity="0.35"></stop>
+<stop offset="100%" stop-color="#f23645" stop-opacity="0.05"></stop>
+</lineargradient>
+</defs>
+<!-- Background Grid (Hairline #2a2e39/30) -->
+<!-- Horizontal Gridlines -->
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="0" x2="1000" y1="80" y2="80"></line>
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="0" x2="1000" y1="160" y2="160"></line>
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="0" x2="1000" y1="240" y2="240"></line>
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="0" x2="1000" y1="320" y2="320"></line>
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="0" x2="1000" y1="400" y2="400"></line>
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="0" x2="1000" y1="480" y2="480"></line>
+<!-- Vertical Gridlines -->
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="120" x2="120" y1="0" y2="520"></line>
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="260" x2="260" y1="0" y2="520"></line>
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="400" x2="400" y1="0" y2="520"></line>
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="540" x2="540" y1="0" y2="520"></line>
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="680" x2="680" y1="0" y2="520"></line>
+<line opacity="0.35" stroke="#2a2e39" stroke-dasharray="2 3" stroke-width="1" x1="820" x2="820" y1="0" y2="520"></line>
+<!-- Sub-panel Divider: Volume Separator -->
+<line stroke="#2a2e39" stroke-width="1" x1="0" x2="1000" y1="480" y2="480"></line>
+<!-- EMA 20 (Cyan-Blue Curved Path) -->
+<path d="M 40 375 Q 180 385, 300 350 T 560 290 T 780 230 T 960 190" fill="none" opacity="0.85" stroke="#2962ff" stroke-width="1.5"></path>
+<!-- EMA 60 (Red-Orange Smoothed Path) -->
+<path d="M 40 410 Q 220 405, 380 380 T 680 340 T 960 280" fill="none" opacity="0.75" stroke="#da2237" stroke-width="1.5"></path>
+<!-- Breakout Diagonal Ascending 4H Trendline (Electric Blue #2962ff dashed) -->
+<line stroke="#2962ff" stroke-dasharray="6 4" stroke-width="2" x1="90" x2="980" y1="410" y2="160"></line>
+<!-- Trendline Glow Ribbon -->
+<line opacity="0.12" stroke="#2962ff" stroke-width="8" x1="90" x2="980" y1="410" y2="160"></line>
+<!-- Horizontal Trigger Resistance Line at 4.184 (Y=245) -->
+<line opacity="0.6" stroke="#089981" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="1000" y1="245" y2="245"></line>
+<!-- Breakout Anchor Highlight Bubble -->
+<circle cx="780" cy="216" fill="#2962ff" fill-opacity="0.3" r="6" stroke="#2962ff" stroke-width="1.5"></circle>
+<circle cx="780" cy="216" fill="#ffffff" r="2.5"></circle>
+<!-- Annotation tag on breakout -->
+<rect fill="#1e222d" height="20" rx="1" stroke="#2962ff" stroke-width="1" width="112" x="795" y="206"></rect>
+<text fill="#ffffff" font-family="JetBrains Mono" font-size="10" font-weight="600" x="802" y="220">BREAKOUT 4.184</text>
+<!-- VOLUME BARS (Bottom sub-pane 480 to 590) -->
+<g opacity="0.8">
+<rect fill="url(#volGradientDn)" height="40" width="14" x="42" y="550"></rect>
+<rect fill="url(#volGradientUp)" height="50" width="14" x="70" y="540"></rect>
+<rect fill="url(#volGradientDn)" height="30" width="14" x="98" y="560"></rect>
+<rect fill="url(#volGradientUp)" height="55" width="14" x="126" y="535"></rect>
+<rect fill="url(#volGradientUp)" height="65" width="14" x="154" y="525"></rect>
+<rect fill="url(#volGradientDn)" height="45" width="14" x="182" y="545"></rect>
+<rect fill="url(#volGradientDn)" height="35" width="14" x="210" y="555"></rect>
+<rect fill="url(#volGradientUp)" height="70" width="14" x="238" y="520"></rect>
+<rect fill="url(#volGradientUp)" height="80" width="14" x="266" y="510"></rect>
+<rect fill="url(#volGradientDn)" height="60" width="14" x="294" y="530"></rect>
+<rect fill="url(#volGradientDn)" height="50" width="14" x="322" y="540"></rect>
+<rect fill="url(#volGradientUp)" height="65" width="14" x="350" y="525"></rect>
+<rect fill="url(#volGradientUp)" height="55" width="14" x="378" y="535"></rect>
+<rect fill="url(#volGradientDn)" height="40" width="14" x="406" y="550"></rect>
+<rect fill="url(#volGradientUp)" height="60" width="14" x="434" y="530"></rect>
+<rect fill="url(#volGradientUp)" height="75" width="14" x="462" y="515"></rect>
+<rect fill="url(#volGradientDn)" height="50" width="14" x="490" y="540"></rect>
+<rect fill="url(#volGradientDn)" height="45" width="14" x="518" y="545"></rect>
+<rect fill="url(#volGradientUp)" height="80" width="14" x="546" y="510"></rect>
+<rect fill="url(#volGradientUp)" height="68" width="14" x="574" y="522"></rect>
+<rect fill="url(#volGradientDn)" height="52" width="14" x="602" y="538"></rect>
+<rect fill="url(#volGradientUp)" height="85" width="14" x="630" y="505"></rect>
+<rect fill="url(#volGradientDn)" height="70" width="14" x="658" y="520"></rect>
+<rect fill="url(#volGradientUp)" height="78" width="14" x="686" y="512"></rect>
+<rect fill="url(#volGradientUp)" height="95" width="14" x="714" y="495"></rect>
+<rect fill="url(#volGradientUp)" height="82" width="14" x="742" y="508"></rect>
+<!-- Climax Breakout Volume -->
+<rect fill="#089981" fill-opacity="0.9" height="108" width="14" x="770" y="482"></rect>
+<rect fill="#089981" fill-opacity="0.75" height="100" width="14" x="798" y="490"></rect>
+<rect fill="url(#volGradientDn)" height="78" width="14" x="826" y="512"></rect>
+<rect fill="url(#volGradientUp)" height="92" width="14" x="854" y="498"></rect>
+<rect fill="url(#volGradientUp)" height="98" width="14" x="882" y="492"></rect>
+<rect fill="url(#volGradientDn)" height="88" width="14" x="910" y="502"></rect>
+<rect fill="#089981" fill-opacity="0.8" height="105" width="14" x="938" y="485"></rect>
+<!-- Current Candle Volume -->
+<rect fill="#089981" height="94" width="14" x="966" y="496"></rect>
+</g>
+<!-- CANDLESTICKS (28 historical bars across the frame) -->
+<!-- Bar 1 (Bearish) -->
+<line stroke="#f23645" stroke-width="1.2" x1="49" x2="49" y1="340" y2="400"></line>
+<rect fill="#f23645" height="30" width="10" x="44" y="355"></rect>
+<!-- Bar 2 (Bullish) -->
+<line stroke="#089981" stroke-width="1.2" x1="77" x2="77" y1="345" y2="395"></line>
+<rect fill="#089981" height="32" width="10" x="72" y="350"></rect>
+<!-- Bar 3 (Bearish) -->
+<line stroke="#f23645" stroke-width="1.2" x1="105" x2="105" y1="360" y2="415"></line>
+<rect fill="#f23645" height="28" width="10" x="100" y="370"></rect>
+<!-- Bar 4 (Bullish) -->
+<line stroke="#089981" stroke-width="1.2" x1="133" x2="133" y1="330" y2="390"></line>
+<rect fill="#089981" height="35" width="10" x="128" y="345"></rect>
+<!-- Bar 5 (Bullish) -->
+<line stroke="#089981" stroke-width="1.2" x1="161" x2="161" y1="315" y2="368"></line>
+<rect fill="#089981" height="36" width="10" x="156" y="325"></rect>
+<!-- Bar 6 (Pullback Bearish) -->
+<line stroke="#f23645" stroke-width="1.2" x1="189" x2="189" y1="320" y2="375"></line>
+<rect fill="#f23645" height="30" width="10" x="184" y="330"></rect>
+<!-- Bar 7 (Bearish) -->
+<line stroke="#f23645" stroke-width="1.2" x1="217" x2="217" y1="340" y2="395"></line>
+<rect fill="#f23645" height="32" width="10" x="212" y="350"></rect>
+<!-- Bar 8 (Strong Bullish Hammer) -->
+<line stroke="#089981" stroke-width="1.2" x1="245" x2="245" y1="300" y2="380"></line>
+<rect fill="#089981" height="38" width="10" x="240" y="315"></rect>
+<!-- Bar 9 (Bullish Continuation) -->
+<line stroke="#089981" stroke-width="1.2" x1="273" x2="273" y1="285" y2="340"></line>
+<rect fill="#089981" height="35" width="10" x="268" y="295"></rect>
+<!-- Bar 10 (Bearish Inside Bar) -->
+<line stroke="#f23645" stroke-width="1.2" x1="301" x2="301" y1="290" y2="345"></line>
+<rect fill="#f23645" height="22" width="10" x="296" y="302"></rect>
+<!-- Bar 11 (Doji Rejection) -->
+<line stroke="#787b86" stroke-width="1.2" x1="329" x2="329" y1="295" y2="350"></line>
+<rect fill="#787b86" height="4" width="10" x="324" y="320"></rect>
+<!-- Bar 12 (Bullish Impulse) -->
+<line stroke="#089981" stroke-width="1.2" x1="357" x2="357" y1="270" y2="330"></line>
+<rect fill="#089981" height="42" width="10" x="352" y="280"></rect>
+<!-- Bar 13 (Bullish Expansion) -->
+<line stroke="#089981" stroke-width="1.2" x1="385" x2="385" y1="250" y2="305"></line>
+<rect fill="#089981" height="35" width="10" x="380" y="260"></rect>
+<!-- Bar 14 (Bearish Wick) -->
+<line stroke="#f23645" stroke-width="1.2" x1="413" x2="413" y1="245" y2="310"></line>
+<rect fill="#f23645" height="30" width="10" x="408" y="265"></rect>
+<!-- Bar 15 (Bullish Trend Re-entry) -->
+<line stroke="#089981" stroke-width="1.2" x1="441" x2="441" y1="240" y2="295"></line>
+<rect fill="#089981" height="38" width="10" x="436" y="248"></rect>
+<!-- Bar 16 (Bullish High Test) -->
+<line stroke="#089981" stroke-width="1.2" x1="469" x2="469" y1="220" y2="280"></line>
+<rect fill="#089981" height="32" width="10" x="464" y="235"></rect>
+<!-- Bar 17 (Bearish Consolidation) -->
+<line stroke="#f23645" stroke-width="1.2" x1="497" x2="497" y1="230" y2="285"></line>
+<rect fill="#f23645" height="28" width="10" x="492" y="240"></rect>
+<!-- Bar 18 (Bearish Dip) -->
+<line stroke="#f23645" stroke-width="1.2" x1="525" x2="525" y1="248" y2="305"></line>
+<rect fill="#f23645" height="36" width="10" x="520" y="255"></rect>
+<!-- Bar 19 (Bullish Squeeze) -->
+<line stroke="#089981" stroke-width="1.2" x1="553" x2="553" y1="225" y2="280"></line>
+<rect fill="#089981" height="35" width="10" x="548" y="238"></rect>
+<!-- Bar 20 (Bullish Momentum) -->
+<line stroke="#089981" stroke-width="1.2" x1="581" x2="581" y1="210" y2="265"></line>
+<rect fill="#089981" height="38" width="10" x="576" y="222"></rect>
+<!-- Bar 21 (Minor Bear Retest) -->
+<line stroke="#f23645" stroke-width="1.2" x1="609" x2="609" y1="220" y2="270"></line>
+<rect fill="#f23645" height="25" width="10" x="604" y="230"></rect>
+<!-- Bar 22 (Bullish Push) -->
+<line stroke="#089981" stroke-width="1.2" x1="637" x2="637" y1="195" y2="250"></line>
+<rect fill="#089981" height="34" width="10" x="632" y="208"></rect>
+<!-- Bar 23 (Consolidation Red) -->
+<line stroke="#f23645" stroke-width="1.2" x1="665" x2="665" y1="205" y2="260"></line>
+<rect fill="#f23645" height="28" width="10" x="660" y="215"></rect>
+<!-- Bar 24 (Pre-breakout Coil) -->
+<line stroke="#089981" stroke-width="1.2" x1="693" x2="693" y1="198" y2="248"></line>
+<rect fill="#089981" height="26" width="10" x="688" y="210"></rect>
+<!-- Bar 25 (Pressure Pin Bar) -->
+<line stroke="#089981" stroke-width="1.2" x1="721" x2="721" y1="185" y2="240"></line>
+<rect fill="#089981" height="30" width="10" x="716" y="196"></rect>
+<!-- Bar 26 (Aggressive Bull Run) -->
+<line stroke="#089981" stroke-width="1.2" x1="749" x2="749" y1="170" y2="225"></line>
+<rect fill="#089981" height="38" width="10" x="744" y="180"></rect>
+<!-- Bar 27 (BREAKOUT CANDLE - Pushes through 4.184) -->
+<line stroke="#089981" stroke-width="1.8" x1="777" x2="777" y1="140" y2="210"></line>
+<rect fill="#089981" height="48" width="10" x="772" y="148"></rect>
+<!-- Bar 28 (Continuation High) -->
+<line stroke="#089981" stroke-width="1.2" x1="805" x2="805" y1="130" y2="185"></line>
+<rect fill="#089981" height="38" width="10" x="800" y="138"></rect>
+<!-- Bar 29 (Bear Pullback) -->
+<line stroke="#f23645" stroke-width="1.2" x1="833" x2="833" y1="145" y2="200"></line>
+<rect fill="#f23645" height="35" width="10" x="828" y="152"></rect>
+<!-- Bar 30 (Support Tap) -->
+<line stroke="#089981" stroke-width="1.2" x1="861" x2="861" y1="135" y2="190"></line>
+<rect fill="#089981" height="36" width="10" x="856" y="145"></rect>
+<!-- Bar 31 (Bull Advance) -->
+<line stroke="#089981" stroke-width="1.2" x1="889" x2="889" y1="120" y2="175"></line>
+<rect fill="#089981" height="40" width="10" x="884" y="130"></rect>
+<!-- Bar 32 (Quick Dip) -->
+<line stroke="#f23645" stroke-width="1.2" x1="917" x2="917" y1="130" y2="185"></line>
+<rect fill="#f23645" height="30" width="10" x="912" y="140"></rect>
+<!-- Bar 33 (Bull Run to 4.280 High) -->
+<line stroke="#089981" stroke-width="1.4" x1="945" x2="945" y1="95" y2="165"></line>
+<rect fill="#089981" height="45" width="10" x="940" y="110"></rect>
+<!-- Bar 34 (Active Live Candle at 4.225) -->
+<line stroke="#089981" stroke-width="1.5" x1="973" x2="973" y1="102" y2="178"></line>
+<rect fill="#089981" height="42" width="10" x="968" y="116"></rect>
+<!-- Active Crosshair Guides (TradingView Style) -->
+<line opacity="0.4" stroke="#787b86" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="1000" y1="116" y2="116"></line>
+<line opacity="0.4" stroke="#787b86" stroke-dasharray="3 3" stroke-width="1" x1="973" x2="973" y1="0" y2="520"></line>
+</svg>
+<!-- Watermark Brand Overlay in Canvas Background -->
+<div class="absolute top-1/2 left-1/3 -translate-y-1/2 pointer-events-none opacity-5 font-headline-lg font-bold text-6xl tracking-widest text-white">
+            BINANCE:FLNC
+          </div>
+</div>
+<!-- Right Y-Axis Price Scale (TradingView exact column 58px width) -->
+<div class="w-[58px] h-full bg-[#131722] border-l border-[#2a2e39] flex flex-col justify-between py-2 text-[10px] font-label-sm text-[#787b86] shrink-0 relative select-none">
+<div class="px-1 text-right">4.360</div>
+<div class="px-1 text-right">4.320</div>
+<div class="px-1 text-right">4.280</div>
+<!-- Current Live Execution Price Tag (Pinned Emerald #089981) -->
+<div class="absolute top-[19.3%] right-0 left-0 bg-[#089981] text-white font-mono font-bold text-[10px] py-0.5 px-1 text-right shadow-sm z-20">
+            4.225
+          </div>
+<div class="px-1 text-right">4.200</div>
+<!-- Breakout Trigger Threshold Badge (Dashed Line Marker) -->
+<div class="absolute top-[40.8%] right-0 left-0 bg-[#2962ff] text-white font-mono text-[9px] py-0.2 px-1 text-right font-medium z-10">
+            4.184
+          </div>
+<div class="px-1 text-right">4.160</div>
+<div class="px-1 text-right">4.120</div>
+<div class="px-1 text-right">4.080</div>
+<div class="px-1 text-right">4.040</div>
+<div class="px-1 text-right">4.000</div>
+<!-- Volume Sub-axis label -->
+<div class="border-t border-[#2a2e39] pt-2 px-1 text-right text-[9px] text-[#787b86]/80">
+            1.20M<br/>600K
+          </div>
+</div>
+</div>
+<!-- Bottom Chart Timeframe & Calibration Strip (28px height) -->
+<div class="h-7 px-3 bg-[#1e222d] border-t border-[#2a2e39] flex items-center justify-between z-10 shrink-0 text-[11px] font-label-md">
+<!-- Range Selectors -->
+<div class="flex items-center gap-1">
+<button class="px-1.5 py-0.5 text-[#787b86] hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" type="button">1D</button>
+<button class="px-1.5 py-0.5 text-[#787b86] hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" type="button">5D</button>
+<button class="px-1.5 py-0.5 text-[#2962ff] font-bold bg-[#2962ff]/15 rounded-xs" type="button">1M</button>
+<button class="px-1.5 py-0.5 text-[#787b86] hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" type="button">3M</button>
+<button class="px-1.5 py-0.5 text-[#787b86] hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" type="button">1Y</button>
+<button class="px-1.5 py-0.5 text-[#787b86] hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" type="button">ALL</button>
+</div>
+<!-- Calibration & Timezone Controls -->
+<div class="flex items-center gap-3 text-[#787b86]">
+<span class="hover:text-white cursor-pointer font-mono text-[10px]">21:04:12 (UTC+8)</span>
+<div class="h-3 w-px bg-[#2a2e39]"></div>
+<button class="hover:text-white hover:bg-[#2a2e39] px-1 py-0.5 rounded-xs text-[10px] uppercase" type="button">LOG</button>
+<button class="text-[#2962ff] font-bold px-1 py-0.5 bg-[#2962ff]/15 rounded-xs text-[10px] uppercase" type="button">AUTO</button>
+</div>
+</div>
+</div>
+<!-- 2. RIGHT WATCHLIST & SIGNAL LEDGER SIDEBAR (EXACT 300px FLUSH) -->
+<aside class="w-[300px] h-full bg-[#1e222d] flex flex-col shrink-0 select-none overflow-hidden relative">
+<!-- Header: Dropdown Signal Strategy + Tool Buttons (34px height) -->
+<div class="h-[34px] px-3 bg-[#1e222d] border-b border-[#2a2e39] flex items-center justify-between shrink-0">
+<!-- Strategy Title & Dropdown -->
+<div class="flex items-center gap-1.5 overflow-hidden">
+<button class="flex items-center gap-1 text-[13px] font-semibold text-white hover:text-[#2962ff] transition-colors truncate" type="button">
+<span>1H 突破 4H 趋势线</span>
+<span class="material-symbols-outlined text-[15px] text-[#787b86]">keyboard_arrow_down</span>
+</button>
+<span class="text-[10px] font-mono font-medium text-[#787b86] bg-[#2a2e39] px-1.5 py-0.5 rounded-xs shrink-0">242</span>
+</div>
+<!-- Action Icons (Search, Filter, Sort, More) -->
+<div class="flex items-center gap-0.5 text-[#787b86]">
+<button class="w-6 h-6 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="搜索商品" type="button">
+<span class="material-symbols-outlined text-[16px]">search</span>
+</button>
+<button class="w-6 h-6 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="过滤条件" type="button">
+<span class="material-symbols-outlined text-[16px]">filter_alt</span>
+</button>
+<button class="w-6 h-6 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="排序" type="button">
+<span class="material-symbols-outlined text-[16px]">swap_vert</span>
+</button>
+<button class="w-6 h-6 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="更多选项" type="button">
+<span class="material-symbols-outlined text-[16px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Quick Tag Filter Strip (28px height) -->
+<div class="h-7 px-2 bg-[#131722] border-b border-[#2a2e39] flex items-center gap-1.5 shrink-0 text-[11px] font-medium overflow-x-auto">
+<button class="px-2 py-0.5 text-white bg-[#2a2e39] ring-1 ring-[#8d90a2]/40 rounded-xs shrink-0 font-body-sm" type="button">
+          全部 (242)
+        </button>
+<button class="px-2 py-0.5 text-[#089981] hover:bg-[#2a2e39]/50 rounded-xs transition-colors shrink-0 flex items-center gap-1 font-body-sm" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-[#089981]"></span>
+<span>上破 (168)</span>
+</button>
+<button class="px-2 py-0.5 text-[#f59e0b] hover:bg-[#2a2e39]/50 rounded-xs transition-colors shrink-0 flex items-center gap-1 font-body-sm" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-[#f59e0b]"></span>
+<span>触达 (74)</span>
+</button>
+</div>
+<!-- Three-Column Sticky Table Header (22px height) -->
+<div class="h-[22px] px-3 bg-[#131722] border-b border-[#2a2e39] grid grid-cols-[140px_1fr_1fr] items-center text-[10px] text-[#787b86] uppercase font-mono tracking-wider font-semibold shrink-0 select-none">
+<div class="text-left">商品</div>
+<div class="text-right">触发价</div>
+<div class="text-right flex items-center justify-end gap-0.5 cursor-pointer hover:text-white">
+<span>涨跌%</span>
+<span class="material-symbols-outlined text-[12px]">arrow_drop_down</span>
+</div>
+</div>
+<!-- High-Density Single-Line Watchlist Rows Container (Scrollable 18 rows) -->
+<div class="flex-1 overflow-y-auto overflow-x-hidden divide-y divide-[#2a2e39]/40 bg-[#1e222d]" id="ledger-scroll">
+<!-- Row 1: TER -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">TER</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#089981]/20 text-[#089981] font-semibold rounded-xs">上破</span>
+<span class="text-[10px] text-[#787b86]">21:00</span>
+</div>
+<div class="text-right text-[#c3c5d8]">246.73</div>
+<div class="text-right text-[#089981] font-semibold">+25.18%</div>
+</div>
+<!-- Row 2: WAL -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">WAL</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#089981]/20 text-[#089981] font-semibold rounded-xs">上破</span>
+<span class="text-[10px] text-[#787b86]">21:00</span>
+</div>
+<div class="text-right text-[#c3c5d8]">0.02488</div>
+<div class="text-right text-[#089981] font-semibold">+14.60%</div>
+</div>
+<!-- Row 3: ALLO -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">ALLO</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#089981]/20 text-[#089981] font-semibold rounded-xs">上破</span>
+<span class="text-[10px] text-[#787b86]">20:45</span>
+</div>
+<div class="text-right text-[#c3c5d8]">0.15356</div>
+<div class="text-right text-[#089981] font-semibold">+10.77%</div>
+</div>
+<!-- Row 4: FLNC (SELECTED ACTIVE ASSET) -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center bg-[#2962ff]/15 ring-1 ring-inset ring-[#2962ff] text-[11px] font-mono cursor-pointer relative z-10">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">FLNC</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#089981]/30 text-[#089981] font-bold rounded-xs">上破</span>
+<span class="text-[10px] text-[#b6c4ff]">20:30</span>
+</div>
+<div class="text-right text-white font-medium">4.189</div>
+<div class="text-right text-[#089981] font-bold">+0.86%</div>
+</div>
+<!-- Row 5: DRAM -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">DRAM</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#f59e0b]/20 text-[#f59e0b] font-semibold rounded-xs">触达</span>
+<span class="text-[10px] text-[#787b86]">20:15</span>
+</div>
+<div class="text-right text-[#c3c5d8]">41.04</div>
+<div class="text-right text-[#089981] font-semibold">+8.69%</div>
+</div>
+<!-- Row 6: SKHYNIX -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">SKHYNIX</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#089981]/20 text-[#089981] font-semibold rounded-xs">上破</span>
+<span class="text-[10px] text-[#787b86]">20:00</span>
+</div>
+<div class="text-right text-[#c3c5d8]">897.80</div>
+<div class="text-right text-[#089981] font-semibold">+7.42%</div>
+</div>
+<!-- Row 7: EWY -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">EWY</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#f59e0b]/20 text-[#f59e0b] font-semibold rounded-xs">触达</span>
+<span class="text-[10px] text-[#787b86]">19:45</span>
+</div>
+<div class="text-right text-[#c3c5d8]">141.28</div>
+<div class="text-right text-[#089981] font-semibold">+5.31%</div>
+</div>
+<!-- Row 8: VRT -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">VRT</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#089981]/20 text-[#089981] font-semibold rounded-xs">上破</span>
+<span class="text-[10px] text-[#787b86]">19:30</span>
+</div>
+<div class="text-right text-[#c3c5d8]">202.20</div>
+<div class="text-right text-[#089981] font-semibold">+3.94%</div>
+</div>
+<!-- Row 9: RLS -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">RLS</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#089981]/20 text-[#089981] font-semibold rounded-xs">上破</span>
+<span class="text-[10px] text-[#787b86]">19:15</span>
+</div>
+<div class="text-right text-[#c3c5d8]">18.45</div>
+<div class="text-right text-[#089981] font-semibold">+2.80%</div>
+</div>
+<!-- Row 10: RAM -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">RAM</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#f59e0b]/20 text-[#f59e0b] font-semibold rounded-xs">触达</span>
+<span class="text-[10px] text-[#787b86]">19:00</span>
+</div>
+<div class="text-right text-[#c3c5d8]">3.120</div>
+<div class="text-right text-[#089981] font-semibold">+1.15%</div>
+</div>
+<!-- Row 11: STRK -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">STRK</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#f59e0b]/20 text-[#f59e0b] font-semibold rounded-xs">触达</span>
+<span class="text-[10px] text-[#787b86]">18:30</span>
+</div>
+<div class="text-right text-[#c3c5d8]">0.4820</div>
+<div class="text-right text-[#089981] font-semibold">+0.34%</div>
+</div>
+<!-- Row 12: TIA -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">TIA</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#089981]/20 text-[#089981] font-semibold rounded-xs">上破</span>
+<span class="text-[10px] text-[#787b86]">18:15</span>
+</div>
+<div class="text-right text-[#c3c5d8]">5.240</div>
+<div class="text-right text-[#f23645] font-semibold">-0.72%</div>
+</div>
+<!-- Row 13: SUI -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">SUI</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#f59e0b]/20 text-[#f59e0b] font-semibold rounded-xs">触达</span>
+<span class="text-[10px] text-[#787b86]">18:00</span>
+</div>
+<div class="text-right text-[#c3c5d8]">3.415</div>
+<div class="text-right text-[#f23645] font-semibold">-1.31%</div>
+</div>
+<!-- Row 14: SEI -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">SEI</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#f59e0b]/20 text-[#f59e0b] font-semibold rounded-xs">触达</span>
+<span class="text-[10px] text-[#787b86]">17:30</span>
+</div>
+<div class="text-right text-[#c3c5d8]">0.5210</div>
+<div class="text-right text-[#f23645] font-semibold">-2.39%</div>
+</div>
+<!-- Row 15: INJ -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">INJ</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#089981]/20 text-[#089981] font-semibold rounded-xs">上破</span>
+<span class="text-[10px] text-[#787b86]">17:15</span>
+</div>
+<div class="text-right text-[#c3c5d8]">24.85</div>
+<div class="text-right text-[#089981] font-semibold">+4.12%</div>
+</div>
+<!-- Row 16: NEAR -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">NEAR</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#089981]/20 text-[#089981] font-semibold rounded-xs">上破</span>
+<span class="text-[10px] text-[#787b86]">16:45</span>
+</div>
+<div class="text-right text-[#c3c5d8]">6.780</div>
+<div class="text-right text-[#089981] font-semibold">+3.55%</div>
+</div>
+<!-- Row 17: APT -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">APT</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#f59e0b]/20 text-[#f59e0b] font-semibold rounded-xs">触达</span>
+<span class="text-[10px] text-[#787b86]">16:30</span>
+</div>
+<div class="text-right text-[#c3c5d8]">9.420</div>
+<div class="text-right text-[#089981] font-semibold">+1.88%</div>
+</div>
+<!-- Row 18: OP -->
+<div class="h-7 px-3 grid grid-cols-[140px_1fr_1fr] items-center hover:bg-[#2a2e39]/50 transition-colors text-[11px] font-mono cursor-pointer">
+<div class="flex items-center gap-1.5 truncate">
+<span class="text-white font-bold tracking-tight text-[12px]">OP</span>
+<span class="text-[9px] font-sans px-1 py-0.2 bg-[#089981]/20 text-[#089981] font-semibold rounded-xs">上破</span>
+<span class="text-[10px] text-[#787b86]">16:00</span>
+</div>
+<div class="text-right text-[#c3c5d8]">1.845</div>
+<div class="text-right text-[#089981] font-semibold">+0.90%</div>
+</div>
+</div>
+<!-- Compact Asset Footer Status Bar (32px height) -->
+<div class="h-8 px-3 bg-[#1e222d] border-t border-[#2a2e39] flex items-center justify-between shrink-0 font-label-sm text-[11px]">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-bold text-white">FLNC</span>
+<span class="text-[#787b86]">·</span>
+<span class="text-[#089981] font-semibold">4.225</span>
+<span class="text-[#089981] text-[10px]">(+0.86%)</span>
+<span class="text-[#787b86]">·</span>
+<span class="text-[#787b86] text-[10px]">线 4.184</span>
+</div>
+<!-- Fast Execution Shortcuts -->
+<div class="flex items-center gap-1 text-[#787b86]">
+<button class="w-5 h-5 flex items-center justify-center hover:text-[#089981] hover:bg-[#2a2e39] rounded-xs transition-colors" title="快速下单" type="button">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+</button>
+<button class="w-5 h-5 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="设置价格警报" type="button">
+<span class="material-symbols-outlined text-[14px]">notifications</span>
+</button>
+<button class="w-5 h-5 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="展开深度图" type="button">
+<span class="material-symbols-outlined text-[14px]">open_in_full</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- 3. RIGHTMOST VERTICAL ICON RAIL (EXACT 38px WIDTH) -->
+<div class="w-[38px] h-full bg-[#131722] border-l border-[#2a2e39] flex flex-col items-center justify-between py-2 shrink-0 select-none text-[#787b86] z-20">
+<!-- Top Action Icons -->
+<div class="flex flex-col items-center gap-2 w-full">
+<!-- Active Watchlist Icon with 2px Blue Indicator -->
+<div class="relative w-full flex items-center justify-center">
+<div class="absolute left-0 top-1 bottom-1 w-[2px] bg-[#2962ff]"></div>
+<button class="w-7 h-7 flex items-center justify-center text-[#2962ff] bg-[#242835] rounded-xs" title="观察列表与警报 (Alt+W)" type="button">
+<span class="material-symbols-outlined text-[18px]">format_list_bulleted</span>
+</button>
+</div>
+<button class="w-7 h-7 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="警报管理" type="button">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="头条新闻" type="button">
+<span class="material-symbols-outlined text-[18px]">newspaper</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="数据窗口" type="button">
+<span class="material-symbols-outlined text-[18px]">dataset</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="热门榜单" type="button">
+<span class="material-symbols-outlined text-[18px]">local_fire_department</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="财经日历" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="我的观点" type="button">
+<span class="material-symbols-outlined text-[18px]">lightbulb</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="社区聊天室" type="button">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</button>
+</div>
+<!-- Bottom Settings & Help Icons -->
+<div class="flex flex-col items-center gap-2 w-full pb-1">
+<button class="w-7 h-7 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="终端图表设置" type="button">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center hover:text-white hover:bg-[#2a2e39] rounded-xs transition-colors" title="快捷键与帮助" type="button">
+<span class="material-symbols-outlined text-[18px]">help</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple interactive selection behavior on watchlist items
+  document.querySelectorAll('#ledger-scroll > div').forEach(row => {
+    row.addEventListener('click', function() {
+      document.querySelectorAll('#ledger-scroll > div').forEach(r => {
+        r.classList.remove('bg-[#2962ff]/15', 'ring-1', 'ring-inset', 'ring-[#2962ff]', 'z-10');
+      });
+      this.classList.add('bg-[#2962ff]/15', 'ring-1', 'ring-inset', 'ring-[#2962ff]', 'z-10');
+    });
+  });
+</script></main></div></body></html>

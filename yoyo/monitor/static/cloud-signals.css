@@ -61,7 +61,7 @@ body.cloud-drawer-open{overflow:hidden!important}
 .cs-chart-space{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--surface)}.cs-chart{position:absolute;inset:0}.cs-chart .cv-range,.cs-chart .cv-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;border-radius:0!important;background:var(--surface)!important;box-shadow:none!important;margin:0!important;padding:0!important}.cs-chart .cv-range-header,.cs-chart .cv-range-status,.cs-chart .cv-level-details,.cs-chart .cv-ma-legend,.cs-chart .cv-monday-band{display:none!important}
 .cs-chart .cv-readout{position:absolute;z-index:3;top:8px;left:14px;right:90px;display:flex;flex-wrap:wrap;gap:5px 12px;background:transparent;font-size:10px;color:var(--cs-muted);pointer-events:none}.cs-chart .cv-readout span{font-size:10px}.cs-chart .cv-readout b{font-weight:500}
 .cs-plan{--cs-glass:var(--glass-sheet);position:absolute;top:36px;left:14px;z-index:5;border-radius:13px;padding:9px 12px;max-width:calc(100% - 110px);pointer-events:none}.cs-plan-meta{display:flex;justify-content:space-between;gap:25px;align-items:center;font-size:10px;color:var(--cs-muted)}.cs-plan-meta b{color:var(--cs-blue);font-size:11px;font-weight:550}.cs-plan-prices{display:flex;gap:18px;padding-top:7px}.cs-plan-prices span{display:block;font-size:9px;color:var(--cs-muted);margin-bottom:3px}.cs-plan-prices strong{font:500 11px/1.4 ui-monospace,SFMono-Regular,monospace;white-space:nowrap}
-.cs-dock{--cs-glass:var(--glass-dock);position:absolute;bottom:43px;left:50%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:4px;padding:6px;border-radius:16px;max-width:calc(100% - 24px)}.cs-dock button{height:36px;min-width:34px;padding:0 9px;border:0;border-radius:10px;background:transparent;display:flex;justify-content:center;align-items:center;font-size:11px;white-space:nowrap;transition:background 160ms,color 160ms}.cs-dock button:hover{background:var(--cs-well);color:var(--cs-blue)}.cs-dock [data-cs-grip]{min-width:22px;width:22px;padding:0;color:var(--cs-muted);cursor:grab;touch-action:none}.cs-dock [data-cs-grip]:active{cursor:grabbing}.cs-periods{display:flex;gap:1px;padding:3px;border-radius:11px;background:var(--cs-well)}.cs-periods button{height:30px;min-width:36px;padding:0 8px}.cs-periods button[aria-pressed=true]{background:var(--glass-sheen),var(--cs-glass);color:var(--cs-blue);box-shadow:0 1px 5px #20364B12;font-weight:600}.cs-divider{height:18px;width:1px;background:var(--cs-line);margin:0 2px}.cs-layer-anchor{position:relative}
+.cs-dock{--cs-glass:var(--glass-dock);position:absolute;bottom:43px;left:50%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:4px;padding:6px;border-radius:16px;max-width:calc(100% - 24px)}.cs-dock button{height:36px;min-width:34px;padding:0 9px;border:0;border-radius:10px;background:transparent;display:flex;justify-content:center;align-items:center;font-size:11px;white-space:nowrap;transition:background 160ms,color 160ms}.cs-dock button:hover{background:var(--cs-well);color:var(--cs-blue)}.cs-dock [data-cs-grip]{min-width:22px;width:22px;padding:0;color:var(--cs-muted);cursor:grab;touch-action:none}.cs-dock [data-cs-grip]:active{cursor:grabbing}.cs-periods{display:flex;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;gap:1px;padding:3px;border-radius:11px;background:var(--cs-well)}.cs-periods button{flex:none;height:30px;min-width:31px;padding:0 7px}.cs-periods button[aria-pressed=true]{background:var(--glass-sheen),var(--cs-glass);color:var(--cs-blue);box-shadow:0 1px 5px #20364B12;font-weight:600}.cs-divider{height:18px;width:1px;background:var(--cs-line);margin:0 2px}.cs-layer-anchor{position:relative}
 .cs-layer-menu{--cs-glass:var(--glass-sheet);--cs-shadow:var(--elevated-shadow);position:absolute;color:var(--cs-ink)}.cs-layer-menu strong{display:block;font-size:11px;margin:0 0 7px;color:var(--cs-muted);font-weight:500}.cs-layer-menu label{display:flex;gap:9px;align-items:center;min-height:34px;font-size:12px;cursor:pointer}.cs-layer-menu input{accent-color:var(--cs-blue);width:15px;height:15px;margin:0}
 .cs-chart-caption{position:absolute;bottom:29px;left:14px;font-size:9px;color:var(--cs-muted);pointer-events:none}.cs-chart-notice{position:absolute;z-index:6;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px 16px;border-radius:13px;font-size:12px;color:var(--cs-muted);max-width:80%;text-align:center}.cs-chart-notice button{border:0;background:none;color:var(--cs-blue);font-size:12px;padding:6px 8px}.cs-history-status{position:absolute;top:125px;left:14px;z-index:5;padding:6px 10px;border-radius:9px;font-size:10px!important;color:var(--cs-muted)!important}
 @keyframes cs-slide-in{from{transform:translateX(100%);opacity:.7}to{transform:translateX(0);opacity:1}}@keyframes cs-slide-out{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:0}}
@@ -85,8 +85,10 @@ body.cloud-drawer-open{overflow:hidden!important}
 :is(#cloud-signal-dialog,#cloud-signal-wallpaper) .cs-settings-tabs button[aria-selected=true]{background:var(--segment-active-bg);color:var(--cs-ink);box-shadow:0 1px 4px #20364b12;font-weight:600}
 :is(#cloud-signal-dialog,#cloud-signal-wallpaper) .cs-save-state{font-size:10px;color:#78908b;white-space:nowrap}
 :is(#cloud-signal-dialog,#cloud-signal-wallpaper) .cs-save-state:before{content:'';display:inline-block;width:5px;height:5px;margin-right:5px;border-radius:50%;background:#6c978a}
-:is(#cloud-signal-dialog,#cloud-signal-wallpaper) #cs-panel-layers{padding-top:10px}
-:is(#cloud-signal-dialog,#cloud-signal-wallpaper) #cs-panel-layers label{min-height:44px}
+:is(#cloud-signal-dialog,#cloud-signal-wallpaper) #cs-panel-layers{padding-top:10px;display:flex;flex-direction:column;gap:2px}
+:is(#cloud-signal-dialog,#cloud-signal-wallpaper) #cs-panel-layers label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;padding:4px 8px;border-radius:9px;font-size:12.5px;white-space:nowrap;cursor:pointer}
+:is(#cloud-signal-dialog,#cloud-signal-wallpaper) #cs-panel-layers label:hover{background:var(--cs-well)}
+:is(#cloud-signal-dialog,#cloud-signal-wallpaper) #cs-panel-layers input[type=checkbox]{width:17px;height:17px;min-height:17px;flex:none;margin:0;padding:0;accent-color:var(--cs-blue,#0071e3);cursor:pointer}
 :is(#cloud-signal-dialog,#cloud-signal-wallpaper) .cs-color-note{display:flex;align-items:center;justify-content:space-between;gap:3px;color:var(--cs-muted);font-size:9px}
 :is(#cloud-signal-dialog,#cloud-signal-wallpaper) .cs-color-note button{background:transparent;border:0;padding:0 2px;min-height:40px;color:#64809a;font-size:10px;white-space:nowrap}
 :is(#cloud-signal-dialog,#cloud-signal-wallpaper) .cs-color-note button:hover{color:var(--cs-blue)}
@@ -128,11 +130,13 @@ body.cloud-drawer-open{overflow:hidden!important}
 .cs-drawer-head{z-index:20}
 
 
-.cs-layout-switch,.rp-layout-switch{display:flex;flex:none;align-items:center;gap:1px;padding:2px;border-radius:11px;background:var(--glass-well,rgba(130,145,160,.09))}
-.cs-layout-switch[hidden]{display:none}
-.cs-layout-switch button[aria-pressed=true],.rp-layout-switch button[aria-pressed=true]{background:var(--segment-active-bg);color:#0A84FF;box-shadow:0 1px 4px #20364b12}
-.rp-layout-switch button{min-width:32px!important;padding:0 6px!important;font-size:10px!important}
-@media(max-width:600px){#cloud-signal-wallpaper .cs-dock [data-cs-grip],#cloud-signal-wallpaper [data-cs-focus]{display:none!important}#cloud-signal-wallpaper .cs-dock .cs-periods button{min-width:27px!important;padding:0 4px!important}.rp-dock:has(.rp-layout-switch){gap:0!important;max-width:calc(100% - 12px)!important}.rp-dock .rp-layout-switch button{min-width:28px!important;padding:0 4px!important}}
+.cs-mode-group{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 9px;margin-bottom:9px;border-bottom:1px solid var(--cs-line)}
+.cs-mode-group[hidden]{display:none}
+.cs-mode-label{font-size:11px;font-weight:550;color:var(--cs-ink)}
+.cs-mode-switch{display:grid;grid-template-columns:repeat(2,minmax(52px,1fr));gap:2px;padding:2px;border-radius:10px;background:var(--cs-well);border:1px solid var(--cs-line)}
+.cs-mode-switch button{display:flex;align-items:center;justify-content:center;min-height:26px;height:26px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--cs-muted);font-size:11px;font-weight:500}
+.cs-mode-switch button[aria-pressed=true]{background:var(--segment-active-bg);color:#0A84FF;font-weight:650;box-shadow:0 1px 4px #20364b12}
+@media(max-width:600px){#cloud-signal-wallpaper .cs-dock [data-cs-grip],#cloud-signal-wallpaper [data-cs-focus]{display:none!important}#cloud-signal-wallpaper .cs-dock .cs-periods button{min-width:27px!important;padding:0 4px!important}}
 
 /* Stitch c65e24352d2a4006870650e9e58d0ecd: numerical chart, compact chrome. */
 :is(#cloud-signal-dialog,#cloud-signal-wallpaper){box-sizing:border-box;border:0}
@@ -147,47 +151,26 @@ body.cloud-drawer-open{overflow:hidden!important}
 .cs-history-status{top:67px}.cs-plan[open]~.cs-history-status{top:140px}
 @media(max-width:600px){.cs-plan{top:42px;left:8px}.cs-plan summary{min-height:36px}.cs-dock{bottom:calc(28px + env(safe-area-inset-bottom))}.cs-drawer-head .cs-head-actions button,.cs-drawer-head .cs-head-actions a{height:44px}}
 
-/* Stitch 4994f7337f9b4e968ef2edaba94c2b5e: the chart is the page wallpaper,
- * with independent glass controls, never a non-modal dialog in disguise. */
-#monday-reclaim-paper.is-cloud-layout > :not(.rp-cloud-wallpaper,.rp-context,.rp-records.is-open,.rp-watch-panel,.is-backtest > .bt-mode,.is-backtest > .bt-panel.is-open){visibility:hidden;pointer-events:none}
-#monday-reclaim-paper #cloud-signal-wallpaper{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0!important;box-shadow:none;background:transparent;z-index:auto;animation:none;overflow:hidden}
+/* Stitch 4994f7337f9b4e968ef2edaba94c2b5e: unified topbar, zero duplicate floating overlays inside wallpaper. */
+#monday-reclaim-paper.is-cloud-layout > :not(.rp-cloud-wallpaper,.rp-bar-left,.rp-bar-tools,.rp-bar-right,.rp-workspace,.rp-mobile-nav,.rp-mobile-mini-chart,.rp-watch-panel,.cd-status,.rp-tv-mobile-hud,.rp-tv-mobile-dock,.rp-mobile-sheet-backdrop,.rp-mobile-sheet,.cd-mobile-backdrop,.cd-mobile-sheet,.is-backtest > .bt-mode,.is-backtest > .bt-panel.is-open){visibility:hidden;pointer-events:none}
+#monday-reclaim-paper.is-cloud-layout .rp-chart-stage{visibility:hidden;pointer-events:none}
+#monday-reclaim-paper.is-cloud-layout .rp-bar-tools :is(.rp-signal-link,[data-rp-action="follow"],[data-rp-sep="range"]){display:none!important}
+#monday-reclaim-paper.is-cloud-layout #cloud-signal-wallpaper{top:42px;left:var(--cd-rail-width,46px);right:0;width:auto;height:calc(100% - 42px)}
+#monday-reclaim-paper #cloud-signal-wallpaper{position:absolute;inset:0;width:auto;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0!important;box-shadow:none;background:transparent;z-index:auto;animation:none;overflow:hidden}
 #monday-reclaim-paper.is-backtest #cloud-signal-wallpaper{inset:var(--bt-header) 0 0 var(--bt-sidebar);width:auto;height:auto}
 #monday-reclaim-paper.is-backtest #cloud-signal-wallpaper .cs-drawer-head{top:8px;left:12px;right:12px;justify-content:space-between}
 #monday-reclaim-paper.is-backtest #cloud-signal-wallpaper .cs-symbol-heading .cs-origin{display:inline!important}
 #cloud-signal-wallpaper .cs-chart-space{position:absolute;inset:0;width:100%;height:100%;min-height:0}
-#cloud-signal-wallpaper .cs-drawer-head{position:absolute;inset:var(--spike-nav-top,18px) auto auto calc(var(--spike-nav-left,24px) + var(--spike-nav-width,112px) + 244px);height:44px;padding:0;gap:8px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:8}
-#cloud-signal-wallpaper .cs-symbol-heading :is(strong,.cs-origin),#cloud-signal-wallpaper :is([data-cs-close],[data-cs-full]){display:none!important}
-#cloud-signal-wallpaper .cs-head-actions{gap:6px}
-#cloud-signal-wallpaper .cs-head-actions :is(a,button){min-height:36px;height:36px;min-width:36px;padding:0 9px;border-radius:18px;background:var(--glass-sheen),var(--glass-dock);border:1px solid var(--cs-edge);box-shadow:var(--panel-shadow);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter)}
-#cloud-signal-wallpaper .cs-plan{top:76px;left:24px}
-#cloud-signal-wallpaper .cs-history-status{top:116px;left:24px}
-#cloud-signal-wallpaper .cs-dock{z-index:6}
-#cloud-signal-wallpaper .cs-dock button{min-height:36px;min-width:32px;padding:0 7px;border-radius:10px}
-#cloud-signal-wallpaper .cs-periods button{height:30px;min-height:30px;min-width:35px;padding:0 7px;border-radius:9px}
-#cloud-signal-wallpaper .cs-chart .cv-readout{top:auto;bottom:86px;left:24px;right:75px;max-width:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
-#monday-reclaim-paper.is-cloud-layout .rp-context{left:calc(var(--spike-nav-left,24px) + var(--spike-nav-width,112px) + 12px);top:var(--spike-nav-top,18px);width:220px;max-width:none;padding:0 8px;border-radius:22px;z-index:6}
-#monday-reclaim-paper.is-cloud-layout .rp-context :is(.rp-selection-status,.rp-selection-note,.rp-track-picker,.rp-signal-link,.rp-context-score){display:none!important}
-#monday-reclaim-paper.is-cloud-layout .rp-context{display:flex;align-items:center}
-#monday-reclaim-paper.is-cloud-layout .rp-context-tools{display:contents}
-#monday-reclaim-paper.is-cloud-layout .rp-context-line{height:44px;flex:1;min-width:0}
-#monday-reclaim-paper.is-cloud-layout .rp-symbol-trigger{width:100%;justify-content:space-between}
-#monday-reclaim-paper.is-cloud-layout .rp-watch-panel{top:76px;z-index:9}
-#monday-reclaim-paper.is-chart-focused #cloud-signal-wallpaper :is(.cs-drawer-head,.cs-dock,.cs-plan,.cs-history-status,.cs-layer-menu){visibility:hidden!important;pointer-events:none!important}
-@media(max-width:900px){
- #cloud-signal-wallpaper .cs-history-desktop{display:none}
- #cloud-signal-wallpaper .cs-history-mobile{display:inline}
+#cloud-signal-wallpaper :is(.cs-drawer-head,.cs-plan,.cs-history-status,.cs-dock){display:none!important}
+#cloud-signal-wallpaper .cs-layer-menu{z-index:12}
+#cloud-signal-wallpaper .cs-chart .cv-readout{top:6px;bottom:auto;left:10px;right:75px;max-width:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+#monday-reclaim-paper.is-cloud-layout .rp-watch-panel{top:50px;z-index:14}
+#monday-reclaim-paper.is-chart-focused #cloud-signal-wallpaper :is(.cs-layer-menu,.cs-chart-notice){visibility:hidden!important;pointer-events:none!important}
+ @media(max-width:700px){
+ #monday-reclaim-paper.is-cloud-layout #cloud-signal-wallpaper{top:0;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));height:auto;border-radius:0 0 18px 18px!important}
+ #monday-reclaim-paper.is-cloud-layout:not([data-mobile-tab="chart"]) #cloud-signal-wallpaper{display:none!important}
+ #monday-reclaim-paper.is-cloud-layout .rp-watch-panel{top:auto;bottom:0;z-index:70}
+ #cloud-signal-wallpaper .cs-chart .cv-readout{top:max(78px,calc(env(safe-area-inset-top) + 72px));left:10px;right:64px;font-size:9px}
+ #monday-reclaim-paper.is-mobile-legend-collapsed #cloud-signal-wallpaper .cs-chart .cv-readout{display:none!important}
 }
-@media(max-width:600px){
- #monday-reclaim-paper.is-cloud-layout .rp-context{top:68px;left:12px;width:170px;border-radius:18px}
- #cloud-signal-wallpaper .cs-drawer-head{top:68px;left:190px;right:12px;gap:5px;justify-content:flex-end}
- #cloud-signal-wallpaper .cs-head-actions [data-theme-toggle]{display:none}
- #cloud-signal-wallpaper .cs-head-actions a{padding:0 6px;min-width:30px}
- #cloud-signal-wallpaper .cs-symbol-heading{gap:0}
- #cloud-signal-wallpaper .cs-side{font-size:9px;padding:4px}
- #cloud-signal-wallpaper .cs-history-panel>summary{padding:0 6px;gap:4px}
- #cloud-signal-wallpaper .cs-plan{top:122px;left:12px}
- #cloud-signal-wallpaper .cs-history-status{top:164px;left:12px}
- #cloud-signal-wallpaper .cs-dock button{height:44px;min-height:44px;min-width:28px;padding:0 5px}
- #cloud-signal-wallpaper .cs-chart .cv-readout{bottom:88px;left:12px;font-size:9px}
- #monday-reclaim-paper.is-cloud-layout .rp-watch-panel{top:120px}
-}
+#monday-reclaim-paper.is-cloud-layout.is-chart-focused:not(.is-replay) #cloud-signal-wallpaper{inset:0!important;width:100%!important;height:100%!important;z-index:35}

@@ -27,7 +27,7 @@ test('other pages and hidden documents make no speculative market request',()=>{
  for(const options of [{hash:'#signals'},{hidden:true}]){const h=harness(options);assert.equal(h.calls.length,0);assert.equal(h.links.length,0);}
 });
 test('home and retired market bookmarks warm the pinned BTC chart alongside the account',()=>{
- for(const hash of ['','#market']){const h=harness({hash});assert.deepEqual(h.calls.map(call=>call.url),['/api/monday-reclaim-paper?list_period=today&track=spike','/api/monday-fib/levels?symbol=BTC-USDT-SWAP','/api/monday-fib/candles?symbol=BTC-USDT-SWAP&period=15m&wait_ms=8000']);}
+ for(const hash of ['','#market']){const h=harness({hash});assert.deepEqual(h.calls.map(call=>call.url),['/api/monday-reclaim-paper?list_period=today&track=spike&compact=1','/api/monday-fib/levels?symbol=BTC-USDT-SWAP','/api/monday-fib/candles?symbol=BTC-USDT-SWAP&period=15m&wait_ms=8000']);}
 });
 test('startup overlaps code and data, preserves receipt time, and consumes each response once',async()=>{
  const h=harness(),signal=new AbortController().signal;
@@ -75,7 +75,7 @@ test('paper warmup chooses exact funded latest fill, preserves pins and overlaps
  assert.equal(paperSymbol(data,new URLSearchParams('trade=999')),null);
  assert.equal(paperSymbol(data,new URLSearchParams('symbol=DOGE-USDT-SWAP')),'DOGE-USDT-SWAP');
  const h=harness({hash:'#signals?pane=reclaim&track=60&period=1H'});h.calls[0].resolve({ok:true,json:async()=>data});await flush();
- assert.deepEqual(h.calls.map(c=>c.url),['/api/monday-reclaim-paper?list_period=today&track=60','/api/monday-fib/levels?symbol=SOL-USDT-SWAP','/api/monday-fib/candles?symbol=SOL-USDT-SWAP&period=1H&wait_ms=8000']);
+ assert.deepEqual(h.calls.map(c=>c.url),['/api/monday-reclaim-paper?list_period=today&track=60&compact=1','/api/monday-fib/levels?symbol=SOL-USDT-SWAP','/api/monday-fib/candles?symbol=SOL-USDT-SWAP&period=1H&wait_ms=8000']);
  assert.equal(h.window.SpikeStartup.take('paper-snapshot:spike',new AbortController().signal),null);
  const warm=await h.window.SpikeStartup.take('paper-snapshot:60',new AbortController().signal);assert.equal(warm.value,data);
  h.window.location.hash='#signals?pane=records';h.events.hashchange();assert.ok(h.calls.slice(1).every(c=>c.options.signal.aborted));
@@ -98,7 +98,7 @@ for(const key of ['spike','v3lock','allin3','v3add20'])test(`${key} cold links w
  assert.equal(paperSymbol(d,new URLSearchParams('track='+key+'&trade=3002')),'ETH-USDT-SWAP');
  const h=harness({hash:'#signals?pane=reclaim&track='+key+'&period=1H'});
  h.calls[0].resolve({ok:true,json:async()=>d});await flush();
- assert.deepEqual(h.calls.map(c=>c.url),['/api/monday-reclaim-paper?list_period=today&track='+key,'/api/monday-fib/levels?symbol=SOL-USDT-SWAP','/api/monday-fib/candles?symbol=SOL-USDT-SWAP&period=1H&wait_ms=8000']);
+ assert.deepEqual(h.calls.map(c=>c.url),['/api/monday-reclaim-paper?list_period=today&track='+key+'&compact=1','/api/monday-fib/levels?symbol=SOL-USDT-SWAP','/api/monday-fib/candles?symbol=SOL-USDT-SWAP&period=1H&wait_ms=8000']);
  delete d.tracks[key];assert.equal(paperSymbol(d,new URLSearchParams('track='+key)),'BTC-USDT-SWAP');
 });
 
@@ -118,6 +118,6 @@ test('empty home warms BTC 15m even when the spike account has a newer funded co
  const h0=harness({hash:''});h0.calls[0].resolve({ok:true,json:async()=>({tracks:{spike:{open:[{id:7,symbol:'SOL-USDT-SWAP',side:1,entry:1,fill_ms:100,taken:1,notional:100}],closed:[]}}})});await flush();
  assert.equal(h0.calls[2].url,'/api/monday-fib/candles?symbol=BTC-USDT-SWAP&period=15m&wait_ms=8000');
  const h=harness({hash:''});h.calls[0].resolve({ok:true,json:async()=>({tracks:{spike:{open:[],closed:[]},60:{open:[{id:1,symbol:'SOL-USDT-SWAP',side:1,entry:1,fill_ms:100,taken:1,notional:100}]}}})});await flush();
- assert.deepEqual(h.calls.map(c=>c.url),['/api/monday-reclaim-paper?list_period=today&track=spike','/api/monday-fib/levels?symbol=BTC-USDT-SWAP','/api/monday-fib/candles?symbol=BTC-USDT-SWAP&period=15m&wait_ms=8000']);
+ assert.deepEqual(h.calls.map(c=>c.url),['/api/monday-reclaim-paper?list_period=today&track=spike&compact=1','/api/monday-fib/levels?symbol=BTC-USDT-SWAP','/api/monday-fib/candles?symbol=BTC-USDT-SWAP&period=15m&wait_ms=8000']);
  assert.equal(paperSymbol({tracks:{}},new URLSearchParams('trade=999')),null);
 });

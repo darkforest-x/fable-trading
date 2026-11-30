@@ -104,6 +104,10 @@ class MonthFirstWeek1618Service:
         self._notice_lock = threading.Lock()
         self._notice_reclaims = {}
         self._notice_reclaims_inflight = set()
+        self._notice_wake = threading.Event()
+
+    def _wake_notices(self):
+        self._notice_wake.set()
 
     def start(self):
         if self.thread and self.thread.is_alive():
@@ -129,6 +133,7 @@ class MonthFirstWeek1618Service:
     def close(self):
         self._closed = True
         self.stop.set()
+        self._wake_notices()
         reader = getattr(self, "touch_reclaim_reader", None)
         if reader is not None:
             reader.close()
@@ -380,6 +385,8 @@ class MonthFirstWeek1618Service:
                 if self._pending_watermarks.get(row["symbol"]) == row:
                     self._pending_watermarks.pop(row["symbol"], None)
             self._consumed.update(row["event_id"] for row in inserted)
+        if inserted:
+            self._wake_notices()
         return inserted
 
     def step(self, now_ms=None, *, max_symbols=MAX_SYMBOLS_PER_STEP, deliver=False):
@@ -494,6 +501,8 @@ class MonthFirstWeek1618Service:
                     if self._pending_watermarks.get(row["symbol"]) == row:
                         self._pending_watermarks.pop(row["symbol"], None)
                 self._consumed.update(row["event_id"] for row in inserted)
+            if inserted:
+                self._wake_notices()
             self.last_cycle_ms = now_ms
             self.error = cycle_error
             self.book.mark_worker(now_ms, self.error)
@@ -518,12 +527,23 @@ class MonthFirstWeek1618Service:
 
     def _deliver_loop(self, channel):
         while not self.stop.is_set():
+            self._notice_wake.clear()
+            wait_seconds = 15.0
             try:
-                self.deliver_once(channel, self.client.clock())
+                now_ms = self.client.clock()
+                due_ms = self.book.next_pending_due_ms(channel)
+                if due_ms is not None:
+                    if due_ms <= now_ms:
+                        if self.deliver_once(channel, now_ms):
+                            wait_seconds = 0.05
+                        else:
+                            wait_seconds = 0.2
+                    else:
+                        wait_seconds = min(15.0, max(0.05, (due_ms - now_ms) / 1000.0))
             except Exception:
                 # Never expose a credential, URL or upstream response in state/logs.
-                pass
-            self.stop.wait(0.2)
+                wait_seconds = 1.0
+            self._notice_wake.wait(wait_seconds)
 
     def deliver_once(self, channel, now_ms=None):
         now_ms = self.client.clock() if now_ms is None else int(now_ms)
@@ -537,6 +557,11 @@ class MonthFirstWeek1618Service:
         if reclaim_state != "reclaimed":
             reason = "not_reclaimed_1h_close" if reclaim_state == "not_reclaimed" else "h1_confirmation_unavailable"
             self.book.finish_notice(event["notice_id"], "skipped", error=reason, expected="pending")
+            return True
+        from .alert_rules import is_rule_allowed
+        allowed, _ = is_rule_allowed(self.book.path.parent, "month_1618_reclaim", event_ms=close_ms)
+        if not allowed:
+            self.book.finish_notice(event["notice_id"], "skipped", error="rule_disabled", expected="pending")
             return True
         observed_ms = max(now_ms, self.client.clock())
         if (event["source"] == "live" and observed_ms <= close_ms + FRESH_MS
@@ -646,7 +671,7 @@ class MonthFirstWeek1618Service:
         text = _event_text(event)
         chart_url = "https://spikeok.com/#signals?" + urlencode({
             "pane": "reclaim", "tab": "events", "source": "month", "ledger": "1",
-            "symbol": event["symbol"], "monthEvent": event["event_id"], "period": "1H"})
+            "symbol": event["symbol"], "event_id": event["event_id"], "period": "1H"})
         try:
             if channel == "telegram":
                 token, chat = creds
@@ -666,6 +691,22 @@ class MonthFirstWeek1618Service:
                     if type(message_id) is not int or message_id <= 0:
                         raise ValueError("receipt_missing")
                     self.book.finish_notice(event["notice_id"], "sent", message_id=message_id)
+                    from .alert_rules import record_alert_trigger
+                    side_lbl = "上轨" if event.get("side") == "upper" else "下轨"
+                    record_alert_trigger(
+                        self.book.path.parent,
+                        dedup_key=f"month1618:{event.get('event_id')}",
+                        category="level",
+                        rule_id="month_1618_reclaim",
+                        rule_title="月首周 1.618 · 1H 收回",
+                        symbol=str(event.get("symbol") or ""),
+                        timeframe="1H",
+                        direction="short" if event.get("side") == "upper" else "long",
+                        summary=f"月首周{side_lbl} 1.618 · 1H 收盘收回",
+                        price=float(event["reclaim_close"]) if isinstance(event.get("reclaim_close"), (int, float)) else None,
+                        level=float(event["level"]) if isinstance(event.get("level"), (int, float)) else None,
+                        event_ms=int(event.get("reclaim_close_ms") or now_ms),
+                    )
                     return
                 if response.status_code == 429 or payload.get("error_code") == 429:
                     params = payload.get("parameters") or {}
@@ -686,7 +727,7 @@ class MonthFirstWeek1618Service:
             tv_symbol = event["symbol"].removesuffix("-SWAP").replace("-", "") + ".P"
             title, body = text.split("\n", 1)
             response = self.sender(SERVER + "/push", json={"device_key": creds, "title": title, "body": body,
-                                       "group": "SPIKE 月首周 1.618", "level": "active", "isArchive": "1",
+                                       "level": "active", "sound": "healthnotification", "isArchive": "1",
                                        "copy": f"OKX:{tv_symbol}", "url": chart_url},
                                   timeout=(6, 15), allow_redirects=False)
             if response.status_code == 429:
@@ -854,6 +895,7 @@ def install(app, service: MonthFirstWeek1618Service):
         if payload.enabled and not service._configured(channel):
             raise HTTPException(409, f"本机尚未配置月首周 1.618 {channel} 通知")
         service.book.set_enabled(channel, payload.enabled, service.client.clock())
+        service._wake_notices()
         return service.book.channel_status(channel, configured=service._configured(channel))
 
     @app.put("/api/month-first-week-1618/telegram")

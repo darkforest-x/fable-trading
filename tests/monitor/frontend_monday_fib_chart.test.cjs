@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const {levels,prepare,validateMonthlyRanges,monthlyLines,withMonthlyLevels,monthlyEventFrame,validateMonthlyEvent}=require('../../yoyo/monitor/static/monday-fib-chart.js');
+const {levels,prepare,validateMonthlyRanges,monthlyLines,withMonthlyLevels,monthlyEventFrame,validateMonthlyEvent,validateWeeklyTouchEvent,weeklyTouchEventFrame,
+ validateAlarmEvent,alarmEventFrame,alarmWindow,alarmWindowTimes,candleIndex}=require('../../yoyo/monitor/static/monday-fib-chart.js');
 const start=Date.parse('2026-10-19T04:00:00Z');
 const row={symbol:'BTC-USDT-SWAP',high:83149.8,low:81166,upper:84375.7884,lower:79940.0116};
 const anchorReply=url=>({...row,symbol:new URL(url,'http://test').searchParams.get('symbol'),timezone:'America/New_York',week:'2026-10-19',state:'ready',start_ms:start,end_ms:start+86400000,expires_ms:start+7*86400000,high_ms:start+3600000,low_ms:start+7200000});
@@ -72,14 +73,166 @@ test('monthly event frame keeps exact marker and selects only the weekly range c
  assert.throws(()=>validateMonthlyEvent({...data,event_id:'other'},{symbol:row.symbol,eventId:data.event_id,period:'1H'}),/不匹配/);
  assert.throws(()=>validateMonthlyEvent({...data,marker_ms:data.marker_ms+1},{symbol:row.symbol,eventId:data.event_id,period:'1H'}),/标记/);
 });
-function monthlyChartHarness(){
- const pending=[],rendered=[],markers=[],ranges=[],state={textContent:''},status={textContent:'',classList:{toggle(){}}};let request=0;
- const instance={rows:[],series:{setMarkers:value=>markers.push(value)},panel:{querySelector:()=>status},chart:{timeScale:()=>({setVisibleLogicalRange:value=>ranges.push(value)})}};
- const mount={},retry={addEventListener(){}},caption={hidden:false,setAttribute(){}},host={innerHTML:'',replaceChildren(){},querySelector:s=>s==='[role=status]'?state:s==='.mf-chart-caption'?caption:s==='.mf-chart-mount'?mount:retry};
- const sandbox={document:{hidden:false,documentElement:{dataset:{theme:'dark'}}},window:{SpikeRangeChart:{mount:(h,data,view)=>{rendered.push({data,view});instance.rows=(data.candles||[]).map(c=>({...c,time:c.time/1000}));view.decorate?.(instance,data);return instance;},unmount(){}}},Intl,Date,AbortController,URLSearchParams,fetch:(url,options)=>new Promise(resolve=>pending.push({url,options,resolve})),setTimeout:()=>++request,clearTimeout(){}};
- vm.runInNewContext(fs.readFileSync('yoyo/monitor/static/monday-fib-chart.js','utf8'),sandbox);
- return {api:sandbox.window.SpikeMondayFibChart,pending,rendered,markers,ranges,state,status,host,settle:async()=>{for(let i=0;i<24;i++)await Promise.resolve();}};
+function weeklyTouchEvent(){
+ const observed=Date.parse('2026-10-20T12:07:00Z'),step=900000,marker=Math.floor(observed/step)*step;
+ const anchor={...anchorReply('http://test/?symbol='+row.symbol),week:'2026-10-19'};
+ return {schema:1,symbol:row.symbol,source:'OKX',bar:'15m',entry_ms:observed,exit_ms:observed,paperHistory:true,
+  candles:[bar(marker-step),bar(marker),bar(marker+step)],weekly_ranges:[anchor],now_ms:marker+3*step,last_close_ms:marker+3*step};
 }
+test('weekly touch chart derives its exact marker from candle_ms when history has no marker_ms',()=>{
+ const event_id='2026-10-19|BTC-USDT-SWAP|upper',candleMs=Date.parse('2026-10-20T12:07:00Z'),data=weeklyTouchEvent();
+ data.entry_ms=candleMs;data.exit_ms=candleMs;
+ const normalized=validateWeeklyTouchEvent(data,{symbol:row.symbol,eventId:event_id,period:'15m',candleMs});
+ const frame=weeklyTouchEventFrame(data,{symbol:row.symbol,eventId:event_id,period:'15m',candleMs});
+ assert.equal(normalized.marker_ms,Math.floor(candleMs/900000)*900000);assert.equal(normalized.side,'upper');
+ assert.equal(frame.marker_ms,normalized.marker_ms);assert.equal(frame.side,'upper');assert.equal(frame.week,'2026-10-19');
+ assert.equal(frame.levels.length,9);assert.equal(frame.levels.every(level=>level.week==='2026-10-19'),true);
+ assert.throws(()=>weeklyTouchEventFrame({...data,candles:data.candles.filter(c=>c.time!==normalized.marker_ms)},
+   {symbol:row.symbol,eventId:event_id,period:'15m',candleMs}),/所在 K 线/);
+});
+test('alarm event shell and member timing preserve optional touch fields without inventing levels',()=>{
+ const touch=Date.parse('2026-10-20T12:07:00Z'),alert=touch+5*60000,first=touch-2*60000,event={event_id:'49',symbol:row.symbol,side:'lower',
+  candle_ms:touch,alert_ms:alert,first_ms:first,level:row.lower,alerts:[{id:49,side:'lower',last_ms:alert}]};
+ const normalized=validateAlarmEvent(event,{symbol:row.symbol,eventId:'49',period:'15m'});
+ assert.equal(normalized.level,row.lower);assert.deepEqual(alarmWindowTimes(event),{entryMs:first,exitMs:alert});
+ assert.deepEqual(alarmWindowTimes({...event,comparison:true,candle_ms:alert}),{entryMs:alert,exitMs:alert});
+ const noTime=validateAlarmEvent({...event,candle_ms:null,alert_ms:null,first_ms:null,level:null,alerts:[]},{symbol:row.symbol,eventId:'49',period:'15m'});
+ assert.equal(noTime.level,null);assert.deepEqual(alarmWindowTimes(noTime),{entryMs:null,exitMs:null});
+ const shell=validateAlarmEvent({event_id:'49',symbol:row.symbol,touch_detail_state:'loading'},{symbol:row.symbol,eventId:'49',period:'15m'});
+ assert.equal(shell.side,undefined);assert.equal(shell.touch_detail_state,'loading');
+ assert.throws(()=>validateAlarmEvent({...event,symbol:'ETH-USDT-SWAP'},{symbol:row.symbol,eventId:'49',period:'15m'}),/不匹配/);
+ const data={...weeklyTouchEvent(),source:'OKX',timezone:'America/New_York'};
+ const frame=alarmEventFrame(data,{symbol:row.symbol,event,period:'15m'});
+ assert.equal(frame.alarmEvent.event_id,'49');assert.equal(frame.levels.find(level=>level.label==='下 1.618')?.price,data.weekly_ranges[0].lower);
+ const noRanges=alarmEventFrame({...data,weekly_ranges:[]},{symbol:row.symbol,event:{...event,level:null},period:'15m'});
+ assert.deepEqual(noRanges.levels,[],'missing historical weekly levels never create a placeholder price');
+});
+test('alarm point-window validation compares millisecond OHLC timestamps and maps chart rows in seconds',()=>{
+ const step=900000,entry=Date.parse('2026-10-20T12:01:00Z'),exit=entry+step*3,anchor=anchorReply('/?symbol='+row.symbol),
+  opens=[Math.floor(entry/step)*step,Math.floor(exit/step)*step],data={schema:1,symbol:row.symbol,source:'OKX',bar:'15m',native_bar:'15m',timezone:'America/New_York',
+   entry_ms:entry,exit_ms:exit,paperHistory:true,candles:opens.map(time=>bar(time)),weekly_ranges:[anchor]};
+ assert.equal(alarmWindow(data,{symbol:row.symbol,period:'15m',entryMs:entry,exitMs:exit}),data);
+ assert.equal(candleIndex(data.candles.map(c=>({...c,time:c.time/1000})),exit,step),1);
+ assert.throws(()=>alarmWindow({...data,candles:data.candles.slice(0,1)},{symbol:row.symbol,period:'15m',entryMs:entry,exitMs:exit}),/所在 K 线/);
+});
+function monthlyChartHarness(){
+ const pending=[],rendered=[],markers=[],ranges=[],rayCalls=[],attached=[],detached=[],historyInstances=[],state={textContent:''},status={textContent:'',classList:{toggle(){}}};let request=0,stringifyCalls=0;
+ const instance={rows:[],series:{setMarkers:value=>markers.push(value),attachPrimitive:value=>attached.push(value),detachPrimitive:value=>detached.push(value)},panel:{querySelector:()=>status},chart:{priceScale:()=>({applyOptions(){}}),timeScale:()=>({setVisibleLogicalRange:value=>ranges.push(value)})}};
+ const mount={},retry={listeners:{},addEventListener(type,fn){this.listeners[type]=fn;},click(){this.listeners.click?.();}},caption={hidden:false,setAttribute(){}},host={innerHTML:'',replaceChildren(){},querySelector:s=>s==='[role=status]'?state:s==='.mf-chart-caption'?caption:s==='.mf-chart-mount'?mount:retry};
+ const sandbox={
+  document:{hidden:false,documentElement:{dataset:{theme:'dark'}}},
+  window:{
+   SpikeRangeChart:{mount:(h,data,view)=>{rendered.push({data,view});instance.rows=(data.candles||[]).map(c=>({...c,time:c.time/1000}));view.decorate?.(instance,data);return instance;},unmount(){}},
+   SpikeChartHistory:{full:()=>true,create:options=>{historyInstances.push(options);return {merge:value=>value,observe(){},pause(){},resume(){},retry(){}};}},
+   SpikeAlarm:{
+    rayItems:(rows,alerts,step,selected)=>{rayCalls.push({rows,alerts,step,selected});return alerts.flatMap(a=>{const time=Math.floor(a.last_ms/step)*step/1000,i=rows.findIndex(c=>c.time===time);return i<0?[]:[{...a,ms:a.last_ms,time,price:rows[i].close,from:i,to:Math.min(i+72,rows.length-1),selected:a.id===selected}];});},
+    AlertRays:class{constructor(owner){this.owner=owner;this.items=[];}}
+   }
+  },
+  Intl,Date,AbortController,URLSearchParams,JSON:{parse:JSON.parse.bind(JSON),stringify:(...args)=>{stringifyCalls++;return JSON.stringify(...args);}},
+  fetch:(url,options)=>new Promise(resolve=>pending.push({url,options,resolve})),setTimeout:()=>++request,clearTimeout(){}
+ };
+ vm.runInNewContext(fs.readFileSync('yoyo/monitor/static/monday-fib-chart.js','utf8'),sandbox);
+ return {api:sandbox.window.SpikeMondayFibChart,pending,rendered,markers,ranges,rayCalls,attached,detached,historyInstances,state,status,host,retry,
+  stringifyCalls:()=>stringifyCalls,settle:async()=>{for(let i=0;i<24;i++)await Promise.resolve();}};
+}
+function alarmChartData(event,period='15m'){
+ const step={ '5m':300000,'15m':900000,'1H':3600000 }[period],anchor={...anchorReply('/?symbol='+row.symbol),week:'2026-10-19'};
+ const middle=Math.floor(event.candle_ms/step)*step,times=Array.from({length:200},(_,i)=>middle+(i-40)*step),entryMs=Math.min(event.first_ms,event.candle_ms,event.alert_ms),
+  exitMs=Math.max(event.first_ms,event.candle_ms,event.alert_ms);
+ return {schema:1,symbol:row.symbol,source:'OKX',bar:period,native_bar:period,timezone:'America/New_York',entry_ms:entryMs,exit_ms:exitMs,paperHistory:true,
+  candles:times.map(time=>bar(time)),weekly_ranges:[anchor],now_ms:times.at(-1)+step,last_close_ms:times.at(-1)+step};
+}
+test('alarm event uses point candles, normal history, exact touch/alarm markers and one 72-bar alarm ray',async()=>{
+ const h=monthlyChartHarness(),touch=Date.parse('2026-10-20T12:07:00Z'),alert=touch+5*900000,first=touch-2*900000,
+  event={event_id:'49',alert_id:49,symbol:row.symbol,side:'lower',candle_ms:touch,alert_ms:alert,first_ms:first,level:row.lower,
+   alerts:[{id:44,side:'lower',last_ms:touch+900000},{id:49,side:'lower',last_ms:alert}]},data=alarmChartData(event);
+ h.api.showAlarmEvent(h.host,row.symbol,event,{period:'15m',ma:true,internal:true});
+ assert.match(h.pending[0].url,/monday-fib\/trade-candles\?/);assert.equal(new URL(h.pending[0].url,'http://test').searchParams.get('entry_ms'),String(first));
+ assert.match(h.pending[0].url,/period=15m/);assert.equal(h.historyInstances[0].symbol,row.symbol);assert.equal(h.historyInstances[0].period,'15m');
+ h.pending[0].resolve({ok:true,json:async()=>data});await h.settle();
+ assert.equal(h.pending.length,1,'the historical context is fetched once for a stable event key');
+ assert.equal(h.rendered.at(-1).view.ma,true);assert.equal(h.rendered.at(-1).view.bars,Infinity);
+ assert.equal(h.rendered.at(-1).data.levels.find(level=>level.label==='下 1.618')?.price,row.lower);
+ assert.equal(h.rayCalls.at(-1).selected,49);assert.equal(h.rayCalls.at(-1).step,900000);
+ assert.equal(h.attached.length,1);assert.equal(h.attached[0].items.find(item=>item.selected)?.to-h.attached[0].items.find(item=>item.selected)?.from,72);
+ assert.equal(typeof h.rendered.at(-1).view.onVisibleRange,'function','alarm views retain the standard bidirectional history observer');
+ const marks=h.markers.at(-1);assert.ok(marks.some(mark=>mark.text==='1.618 触价'));
+ assert.ok(marks.some(mark=>mark.text==='报警'));
+ const oldRequestCount=h.pending.length;h.api.showAlarmEvent(h.host,row.symbol,event,{period:'15m',ma:true,internal:true});
+ assert.equal(h.pending.length,oldRequestCount,'redrawing the same symbol/event/period does not repeat the point request');
+ h.api.showAlarmEvent(h.host,row.symbol,event,{period:'5m',ma:true,internal:true});
+ assert.equal(new URL(h.pending.at(-1).url,'http://test').searchParams.get('period'),'5m','period changes use a distinct correctly scoped point request');
+ h.api.hide();
+});
+test('same-key alarm updates skip JSON serialization but detect in-place alert changes',async()=>{
+ const h=monthlyChartHarness(),touch=Date.parse('2026-10-20T12:07:00Z'),alert=touch+5*900000,
+  event={event_id:'49',alert_id:49,symbol:row.symbol,side:'lower',candle_ms:touch,alert_ms:alert,first_ms:touch,level:row.lower,
+   alerts:[{id:49,side:'lower',last_ms:alert}]},data=alarmChartData(event);
+ h.api.showAlarmEvent(h.host,row.symbol,event,{period:'15m'});h.pending[0].resolve({ok:true,json:async()=>data});await h.settle();
+ const firstDraws=h.rendered.length,before=h.stringifyCalls();
+ h.api.showAlarmEvent(h.host,row.symbol,event,{period:'15m'});
+ assert.equal(h.stringifyCalls()-before,0,'a stable alarm update does not serialize the event or alert history');
+ assert.equal(h.rendered.length,firstDraws,'a stable alarm update does not rerun chart decoration');
+ event.alerts[0].last_ms=alert+900000;
+ h.api.showAlarmEvent(h.host,row.symbol,event,{period:'15m'});
+ assert.equal(h.rendered.length,firstDraws+1,'mutating the same alert row updates its ray and markers');
+ assert.equal(h.stringifyCalls()-before,0);h.api.hide();
+});
+test('same-id alarm time updates abort stale windows and cache each period window independently',async()=>{
+ const h=monthlyChartHarness(),touch=Date.parse('2026-10-20T12:07:00Z'),step=900000,
+  event={event_id:'49',alert_id:49,symbol:row.symbol,side:'lower',candle_ms:touch,alert_ms:touch+step,first_ms:touch,level:row.lower,alerts:[]},oldData=alarmChartData(event);
+ h.api.showAlarmEvent(h.host,row.symbol,event,{period:'15m'});const oldRequest=h.pending[0];
+ event.candle_ms+=2*step;event.alert_ms+=2*step;event.first_ms+=2*step;
+ h.api.showAlarmEvent(h.host,row.symbol,event,{period:'15m'});
+ assert.equal(oldRequest.options.signal.aborted,true,'a changed event window cancels the in-flight old request');
+ assert.equal(h.pending.length,2,'the new point window starts immediately');
+ assert.equal(new URL(h.pending[1].url,'http://test').searchParams.get('entry_ms'),String(event.first_ms));
+ h.pending[1].resolve({ok:true,json:async()=>alarmChartData(event)});await h.settle();
+ const newDraws=h.rendered.length,newMarkerTimes=h.markers.at(-1).map(mark=>mark.time);
+ assert.ok(newMarkerTimes.includes(Math.floor(event.candle_ms/step)*step/1000));
+ oldRequest.resolve({ok:true,json:async()=>oldData});await h.settle();
+ assert.equal(h.rendered.length,newDraws,'the retired response cannot repaint over the selected window');
+ assert.deepEqual(h.markers.at(-1).map(mark=>mark.time),newMarkerTimes);
+ h.api.hide();h.api.showAlarmEvent(h.host,row.symbol,event,{period:'15m'});await h.settle();
+ assert.equal(h.pending.length,2,'the current symbol, period and point window restore from their own cache');h.api.hide();
+});
+test('same-object paper trade changes update chart drawings without full JSON comparisons',async()=>{
+ const h=monthlyChartHarness(),api=h.api.create(),trade={id:17,symbol:row.symbol,side:1,fill_ms:start+900000,entry:82000,target:82500,
+  taken:1,notional:100,stage:'open',asof_ms:start+1800000,be_from_ms:null,exits:[]},anchors=anchorReply('/?symbol='+row.symbol);
+ api.show(h.host,row,'2026-10-19',{period:'15m',anchors,trade,trades:[trade]});
+ h.pending[0].resolve({ok:true,json:async()=>context()});await h.settle();
+ const firstDraws=h.rendered.length,before=h.stringifyCalls();
+ api.show(h.host,row,'2026-10-19',{period:'15m',anchors,trade,trades:[trade]});
+ assert.equal(h.stringifyCalls()-before,0,'polling paper positions does not serialize full trade objects');
+ assert.equal(h.rendered.length,firstDraws,'identical render inputs keep the mounted chart untouched');
+ trade.be_from_ms=start+2100000;
+ api.show(h.host,row,'2026-10-19',{period:'15m',anchors,trade,trades:[trade]});
+ assert.equal(h.rendered.length,firstDraws+1,'same-object protection updates trigger a redraw');
+ anchors.high+=1;
+ api.show(h.host,row,'2026-10-19',{period:'15m',anchors,trade,trades:[trade]});
+ assert.equal(h.rendered.length,firstDraws+2,'same-object Monday anchor updates redraw the reference level');
+ assert.equal(h.rendered.at(-1).data.levels.find(level=>level.label==='周一高')?.price,anchors.high);
+ assert.equal(h.stringifyCalls()-before,0);api.hide();
+});
+test('alarm bootstrap contains a member touch later than the group alert and never treats a comparison as a member touch',()=>{
+ const alert=Date.parse('2026-10-20T12:00:00Z'),late=alert+6*3600000,event={event_id:'50',symbol:row.symbol,side:'upper',candle_ms:late,alert_ms:alert,first_ms:alert-300000,level:null};
+ assert.deepEqual(alarmWindowTimes(event),{entryMs:alert-300000,exitMs:late});
+ assert.deepEqual(alarmWindowTimes({...event,comparison:true,candle_ms:alert}),{entryMs:alert,exitMs:alert});
+ const h=monthlyChartHarness(),comparison={event_id:'51',symbol:row.symbol,side:'upper',candle_ms:alert,alert_ms:alert,first_ms:alert,level:null,comparison:true,alerts:[]};
+ h.api.showAlarmEvent(h.host,row.symbol,comparison,{period:'15m'});assert.match(h.pending[0].url,/entry_ms=/);
+ h.pending[0].resolve({ok:true,json:async()=>alarmChartData(comparison)});
+ return h.settle().then(()=>{assert.deepEqual(JSON.parse(JSON.stringify(h.markers.at(-1).map(mark=>mark.text))),['报警对照']);assert.equal(h.rayCalls.length,0);h.api.hide();});
+});
+test('alarm loading/missing/error shells do not fetch candles and a same-id ready event starts one real request',async()=>{
+ const h=monthlyChartHarness(),shell={event_id:'52',symbol:row.symbol,touch_detail_state:'loading'};
+ h.api.showAlarmEvent(h.host,row.symbol,shell,{period:'15m'});assert.equal(h.pending.length,0);assert.match(h.state.textContent,/正在读取报警成员/);
+ let retried=0;h.api.showAlarmEvent(h.host,row.symbol,{...shell,touch_detail_state:'error',retryDetail(){retried++;}},{period:'15m'});h.retry.click();
+ assert.equal(retried,1);assert.equal(h.pending.length,0);assert.match(h.state.textContent,/正在读取报警成员/);
+ h.api.showAlarmEvent(h.host,row.symbol,{...shell,touch_detail_state:'missing'},{period:'15m'});assert.equal(h.pending.length,0);
+ const touch=Date.parse('2026-10-20T12:07:00Z'),event={event_id:'52',symbol:row.symbol,side:'upper',candle_ms:touch,alert_ms:touch,first_ms:touch,level:null,alerts:[]};
+ h.api.showAlarmEvent(h.host,row.symbol,event,{period:'15m'});assert.equal(h.pending.length,1);assert.match(h.pending[0].url,/trade-candles/);h.api.hide();
+});
 test('live workspace toggles canonical monthly rails in place and keeps the weekly chart identity',async()=>{
  const h=monthlyChartHarness(),api=h.api.create(),anchors=anchorReply('/?symbol='+row.symbol);
  api.show(h.host,row,'2026-10-19',{anchors});assert.match(h.pending[0].url,/monday-fib\/candles\?/);
@@ -135,6 +288,62 @@ test('monthly event overlay can be hidden without losing its trigger marker or m
  assert.equal(view.ma,true);assert.equal(h.markers.at(-1).length,1);
  await h.api.setMonthly(true);drawn=h.rendered.at(-1).data;
  assert.equal(drawn.levels.filter(level=>level.monthly).length,4);assert.equal(h.markers.at(-1).length,1);h.api.hide();
+});
+test('weekly touch selection fetches candle_ms rather than delayed observed_ms and paints its candle marker',async()=>{
+ const h=monthlyChartHarness(),observedMs=Date.parse('2026-10-20T12:07:00Z'),candleMs=observedMs-120000,data=weeklyTouchEvent();
+ data.entry_ms=candleMs;data.exit_ms=candleMs;
+ const event={source:'history',touch_source:'week',event_id:'2026-10-19|BTC-USDT-SWAP|upper',symbol:row.symbol,side:'upper',observed_ms:observedMs,candle_ms:candleMs,touch_detail_state:'ready'};
+ const api=h.api.create();api.showTouchEvent(h.host,row.symbol,event,{period:'15m'});
+ assert.match(h.pending[0].url,/monday-fib\/trade-candles/);assert.match(h.pending[0].url,new RegExp('entry_ms='+candleMs));
+ h.pending[0].resolve({ok:true,json:async()=>data});await h.settle();
+ const marker=Math.floor(candleMs/900000)*900000;
+ assert.deepEqual(JSON.parse(JSON.stringify(h.markers.at(-1))),[{time:marker/1000,position:'aboveBar',shape:'arrowDown',color:'#b86542',text:'周触价'}]);
+ assert.equal(h.rendered.at(-1).data.levels.length,4);assert.ok(h.rendered.at(-1).data.levels.every(level=>!level.monthly));
+ assert.match(h.status.textContent,/已标记所选周触价/);api.hide();
+});
+test('same-object weekly touch time changes abort the old point request and repaint the new marker',async()=>{
+ const h=monthlyChartHarness(),step=900000,oldTime=Date.parse('2026-10-20T12:07:00Z'),newTime=oldTime+3*step,
+  event={source:'history',touch_source:'week',event_id:'2026-10-19|BTC-USDT-SWAP|upper',symbol:row.symbol,side:'upper',observed_ms:oldTime,candle_ms:oldTime,touch_detail_state:'ready'};
+ const dataAt=candleMs=>{const data=weeklyTouchEvent(),marker=Math.floor(candleMs/step)*step;
+  return {...data,entry_ms:candleMs,exit_ms:candleMs,candles:[bar(marker-step),bar(marker),bar(marker+step)]};};
+ const api=h.api.create();api.showTouchEvent(h.host,row.symbol,event,{period:'15m'});const oldRequest=h.pending[0];
+ event.candle_ms=newTime;event.observed_ms=newTime;api.showTouchEvent(h.host,row.symbol,event,{period:'15m'});
+ assert.equal(oldRequest.options.signal.aborted,true);assert.equal(h.pending.length,2);
+ assert.equal(new URL(h.pending[1].url,'http://test').searchParams.get('entry_ms'),String(newTime));
+ h.pending[1].resolve({ok:true,json:async()=>dataAt(newTime)});await h.settle();
+ const newDraws=h.rendered.length;assert.equal(h.markers.at(-1)[0].time,Math.floor(newTime/step)*step/1000);
+ oldRequest.resolve({ok:true,json:async()=>dataAt(oldTime)});await h.settle();
+ assert.equal(h.rendered.length,newDraws);assert.equal(h.markers.at(-1)[0].time,Math.floor(newTime/step)*step/1000);api.hide();
+});
+test('weekly touch cache is scoped by candle time when returning to a corrected event',async()=>{
+ const h=monthlyChartHarness(),step=900000,oldTime=Date.parse('2026-10-20T12:07:00Z'),newTime=oldTime+4*step,
+  event={source:'history',touch_source:'week',event_id:'2026-10-19|BTC-USDT-SWAP|upper',symbol:row.symbol,side:'upper',observed_ms:oldTime,candle_ms:oldTime,touch_detail_state:'ready'},
+  other={source:'history',touch_source:'week',event_id:'2026-10-19|BTC-USDT-SWAP|lower',symbol:row.symbol,side:'lower',observed_ms:oldTime,candle_ms:oldTime,touch_detail_state:'ready'};
+ const dataAt=candleMs=>{const data=weeklyTouchEvent(),marker=Math.floor(candleMs/step)*step;
+  return {...data,entry_ms:candleMs,exit_ms:candleMs,candles:[bar(marker-step),bar(marker),bar(marker+step)]};};
+ const api=h.api.create();api.showTouchEvent(h.host,row.symbol,event,{period:'15m'});
+ h.pending[0].resolve({ok:true,json:async()=>dataAt(oldTime)});await h.settle();
+ api.showTouchEvent(h.host,row.symbol,other,{period:'15m'});const otherRequest=h.pending[1];
+ event.candle_ms=newTime;event.observed_ms=newTime;api.showTouchEvent(h.host,row.symbol,event,{period:'15m'});
+ assert.equal(otherRequest.options.signal.aborted,true);assert.equal(h.pending.length,3,'the corrected candle time misses the prior event cache');
+ assert.equal(new URL(h.pending[2].url,'http://test').searchParams.get('entry_ms'),String(newTime));
+ h.pending[2].resolve({ok:true,json:async()=>dataAt(newTime)});await h.settle();
+ assert.equal(h.markers.at(-1)[0].time,Math.floor(newTime/step)*step/1000);api.hide();
+});
+test('weekly touch loading and missing shells can transition to ready at the same candle time',async()=>{
+ const step=900000,time=Date.parse('2026-10-20T12:07:00Z'),eventId='2026-10-19|BTC-USDT-SWAP|upper';
+ for(const detailState of ['loading','missing']){
+  const h=monthlyChartHarness(),api=h.api.create(),shell={source:'history',touch_source:'week',event_id:eventId,symbol:row.symbol,side:'upper',
+   observed_ms:time,candle_ms:time,touch_detail_state:detailState};
+  const data=weeklyTouchEvent(),marker=Math.floor(time/step)*step;
+  data.entry_ms=time;data.exit_ms=time;data.candles=[bar(marker-step),bar(marker),bar(marker+step)];
+  api.showTouchEvent(h.host,row.symbol,shell,{period:'15m'});assert.equal(h.pending.length,0);
+  api.showTouchEvent(h.host,row.symbol,{...shell,touch_detail_state:'ready'},{period:'15m'});
+  assert.equal(h.pending.length,1,`${detailState} to ready starts a history request even at the same candle time`);
+  assert.equal(new URL(h.pending[0].url,'http://test').searchParams.get('entry_ms'),String(time));
+  h.pending[0].resolve({ok:true,json:async()=>data});await h.settle();
+  assert.equal(h.markers.at(-1)[0].time,marker/1000);api.hide();
+ }
 });
 test('uncertain monthly event charts are fetched again after closing instead of cached without a marker',async()=>{
  const h=monthlyChartHarness(),data=monthlyEvent({marker_ms:null,candles:[bar(Date.parse('2026-11-12T11:00:00Z')),bar(Date.parse('2026-11-12T12:00:00Z'))]});
@@ -399,5 +608,83 @@ test('compact paper replay keeps muted gray rails when chart appearance is custo
  assert.deepEqual([levels.find(level=>level.label==='上 1.618').color,levels.find(level=>level.label==='上 1.618').lineWidth],['#8196ac70',1]);
  assert.deepEqual([levels.find(level=>level.label==='周一高').color,levels.find(level=>level.label==='周一高').lineWidth],['#8196ac55',1]);
  assert.equal(levels.find(level=>level.label==='上 1.618').startMarkerVisible,false);
+ api.hide();
+});
+
+test('live range view uses 80 initial bars and disables reference-level y-axis stretching',async()=>{
+ const h=monthlyChartHarness(),api=h.api.create();
+ api.show(h.host,row,'2026-10-19',{anchors:anchorReply('/?symbol='+row.symbol)});
+ h.pending[0].resolve({ok:true,json:async()=>context()});await h.settle();
+ const view=h.rendered.at(-1).view;
+ assert.equal(view.initialBars,80);
+ assert.equal(view.scaleReferenceLevels,false);
+ api.hide();
+});
+
+test('1H breakout uses the confirming candle, with a line on the original 4H anchor coordinates',()=>{
+ const {trendFrame,trendPoints}=require('../../yoyo/monitor/static/monday-fib-chart.js');
+ const H=3600000,t=400*H,symbol='AAA-USDT-SWAP',event={symbol,candle_ms:t,confirmed_ms:t+H,
+   close:10.5,level:10,a_ms:0,a_price:14,b_ms:200*H,b_price:12};
+ const data={symbol,state:'ready',bar:'1H',source:'OKX',candles:[{time:t,close:10.5}]};
+ assert.equal(trendFrame(data,event,'1H').marker_ms,t);
+ assert.deepEqual(trendPoints([{time:(t-H)/1000},{time:t/1000},{time:(t+H)/1000}],event),[{time:(t-H)/1000,value:10.01},{time:t/1000,value:10}]);
+ assert.throws(()=>trendFrame({...data,candles:[{time:t,close:9}]},event,'1H'),/收盘价/);
+ assert.throws(()=>trendFrame({...data,candles:[]},event,'1H'),/已收盘/);
+ assert.throws(()=>trendFrame({...data,symbol:'ZZZ-USDT-SWAP'},event,'1H'),/不匹配/);
+});
+
+
+test('5m touch uses 5m candle and allows viewing on 1H without false close mismatch',()=>{
+ const {trendFrame,trendPoints}=require('../../yoyo/monitor/static/monday-fib-chart.js');
+ const H=3600000,M5=300000,t=1790000100000;
+ const event={event_id:'tlr:touch5:1',symbol:'MUU-USDT-SWAP',kind:'touch',timeframe:'5m',
+   candle_ms:t,confirmed_ms:t+M5,level:16.07,close:16.01,high:16.25,
+   a_ms:t-100*H,a_price:18,b_ms:t-40*H,b_price:17};
+ const data5={state:'ready',source:'OKX',bar:'5m',symbol:'MUU-USDT-SWAP',candles:[{time:t-M5,open:15.8,high:15.9,low:15.7,close:15.85},{time:t,open:15.85,high:16.25,low:15.8,close:16.01}]};
+ assert.equal(trendFrame(data5,event,'5m').marker_ms,t);
+ assert.throws(()=>trendFrame({...data5,candles:[{time:t,close:15.5}]},event,'5m'),/收盘价/);
+ assert.throws(()=>trendFrame(data5,{...event,kind:'break',timeframe:'5m'},'5m'),/不匹配/);
+ assert.throws(()=>trendFrame(data5,{...event,high:16.0,close:15.9},'5m'),/不匹配/);
+ const h1CandleTime=Math.floor(t/H)*H;
+ const data1h={state:'ready',source:'OKX',bar:'1H',symbol:'MUU-USDT-SWAP',candles:[{time:h1CandleTime,open:15.5,high:16.25,low:15.4,close:15.9}]};
+ assert.equal(trendFrame(data1h,event,'1H').marker_ms,h1CandleTime);
+ assert.ok(trendPoints(data5.candles.map(c=>({time:c.time/1000})),event).length>=2);
+});
+
+test('showTrendEvent reuses mount without unmounting, renders progressive first frame before slow wait_ms=4000 candles, and serves instant LRU cache on revisit',async()=>{
+ const h=monthlyChartHarness(),api=h.api.create(),H=3600000,t=Date.parse('2026-11-12T12:00:00Z');
+ const evA={event_id:'tlr:AAA:1',symbol:'AAA-USDT-SWAP',kind:'break',timeframe:'1H',candle_ms:t,confirmed_ms:t+H,close:10.5,level:10.0,a_ms:t-100*H,a_price:14,b_ms:t-40*H,b_price:12};
+ const evB={event_id:'tlr:BBB:1',symbol:'BBB-USDT-SWAP',kind:'touch',timeframe:'1H',candle_ms:t,confirmed_ms:t+H,close:20.1,high:20.5,level:20.4,a_ms:t-100*H,a_price:25,b_ms:t-40*H,b_price:22};
+ const pageA={state:'ready',source:'OKX',bar:'1H',symbol:'AAA-USDT-SWAP',candles:[{time:t-H,open:10,high:10.2,low:9.8,close:10.1,volume:100},{time:t,open:10.1,high:10.6,low:10.0,close:10.5,volume:120}]};
+ const pageB={state:'ready',source:'OKX',bar:'1H',symbol:'BBB-USDT-SWAP',candles:[{time:t-H,open:20,high:20.2,low:19.8,close:20.0,volume:100},{time:t,open:20.0,high:20.5,low:19.9,close:20.1,volume:120}]};
+
+ api.showTrendEvent(h.host,evA,{period:'1H'});
+ assert.equal(h.pending.length,3,'starts history, live-candles, and candles?wait_ms=4000');
+ const histA=h.pending.find(r=>r.url.includes('/history?'));
+ const tipA=h.pending.find(r=>r.url.includes('/live-candles?'));
+ const slowA=h.pending.find(r=>r.url.includes('wait_ms=4000'));
+ histA.resolve({ok:true,json:async()=>pageA});
+ tipA.resolve({ok:true,json:async()=>({symbol:'AAA-USDT-SWAP',bar:'1H',closed_candles:[]})});
+ await h.settle();
+ assert.equal(h.rendered.at(-1)?.data?.symbol,'AAA-USDT-SWAP','renders first frame immediately before wait_ms=4000 settles');
+ slowA.resolve({ok:true,json:async()=>pageA});
+ await h.settle();
+
+ const firstMount=h.host.querySelector('.mf-chart-mount');
+ api.showTrendEvent(h.host,evB,{period:'1H'});
+ assert.equal(h.host.querySelector('.mf-chart-mount'),firstMount,'switching trendline coin reuses the same chart mount node');
+ const histB=h.pending.slice(3).find(r=>r.url.includes('/history?'));
+ const tipB=h.pending.slice(3).find(r=>r.url.includes('/live-candles?'));
+ const slowB=h.pending.slice(3).find(r=>r.url.includes('wait_ms=4000'));
+ histB.resolve({ok:true,json:async()=>pageB});
+ tipB.resolve({ok:true,json:async()=>({symbol:'BBB-USDT-SWAP',bar:'1H',closed_candles:[]})});
+ slowB.resolve({ok:true,json:async()=>pageB});
+ await h.settle();
+ assert.equal(h.rendered.at(-1)?.data?.symbol,'BBB-USDT-SWAP');
+
+ const requestsBeforeRevisit=h.pending.length;
+ api.showTrendEvent(h.host,evA,{period:'1H'});
+ assert.equal(h.pending.length,requestsBeforeRevisit,'revisiting a cached trendline event renders from LRU cache with zero network requests');
+ assert.equal(h.rendered.at(-1)?.data?.symbol,'AAA-USDT-SWAP');
  api.hide();
 });

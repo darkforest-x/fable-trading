@@ -20,7 +20,7 @@
     for(let t=b;t>=a;t-=7*DAY)out.push(new Date(t).toISOString().slice(0,10));return out;
   }
   function create({symbol,period,request=(url,options)=>fetch(url,options),changed=()=>{},status=()=>{},now=Date.now}={}){
-    const weeks=new Map(),attempts=new Map(),active=new Map();let context=null,instance=null,paused=false,more=true,historyEndReason=null,historyError='',weekError='',weekBlocked=false;
+    const weeks=new Map(),attempts=new Map(),active=new Map();let context=null,instance=null,paused=false,more=true,historyEndReason=null,historyError='',weekError='',weekBlocked=false,lastObserveKey='';
     const native=({'2m':'1m','12H':'12Hutc','1D':'1Dutc'}[period]||period),step=steps[period];
     // Owner 2026-11-06: a busy server answers state=retry; back off and continue paging instead of stopping.
     let retryTimer=null,retries=0;
@@ -83,11 +83,17 @@
       if(!instance?.key?.startsWith(symbol+'|')||!instance.key.includes('|'+period+'|'))return;
       const rows=instance?.rows,r=instance?.chart?.timeScale().getVisibleLogicalRange();if(!rows?.length||!r)return;
       const first=Math.max(0,Math.min(rows.length-1,Math.floor(r.from))),last=Math.max(first,Math.min(rows.length-1,Math.ceil(r.to)));
-      if(r.from<80)older();weekly(rows[first].time*1000,rows[last].time*1000);
+      if(r.from<80)older();
+      const fromMs=rows[first].time*1000,toMs=rows[last].time*1000;
+      const retryTick=attempts.size?Math.floor(now()/15000):0;
+      const obsKey=`${instance.key}|${rows.length}|${Math.floor(fromMs/DAY)}|${Math.floor(toMs/DAY)}|${weeks.size}|${weekBlocked}|${active.has('weeks')}|${retryTick}`;
+      if(obsKey===lastObserveKey)return;
+      lastObserveKey=obsKey;
+      weekly(fromMs,toMs);
     }
-    function pause(){paused=true;clearTimeout(retryTimer);retryTimer=null;for(const c of active.values())c.abort();active.clear();}
-    function resume(){paused=false;publish();observe(instance);}
-    function retry(){retries=0;historyError='';weekError='';weekBlocked=false;attempts.clear();publish();observe(instance);}
+    function pause(){paused=true;lastObserveKey='';clearTimeout(retryTimer);retryTimer=null;for(const c of active.values())c.abort();active.clear();}
+    function resume(){paused=false;lastObserveKey='';publish();observe(instance);}
+    function retry(){retries=0;historyError='';weekError='';weekBlocked=false;lastObserveKey='';attempts.clear();publish();observe(instance);}
     return {merge,observe,pause,resume,retry,older,weekly};
   }
   const api={create,full,mergeRows,validWeek,weekKeys};

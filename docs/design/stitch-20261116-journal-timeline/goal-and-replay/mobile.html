@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=390, user-scalable=no, initial-scale=1.0, maximum-scale=1.0" name="viewport"/>
+<title>K线盲测练习 - K线回放决策工作台</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Noto+Serif:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#434750",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f2f3fd",
+            "on-primary-fixed": "#001b3d",
+            "inverse-primary": "#a9c7ff",
+            "surface-container-high": "#e6e8f1",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#ffa9ac",
+            "tertiary-fixed": "#ffdada",
+            "tertiary": "#75001d",
+            "surface": "#f9f9ff",
+            "on-primary": "#ffffff",
+            "secondary-fixed": "#93f6c4",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed": "#40000c",
+            "primary-fixed-dim": "#a9c7ff",
+            "surface-variant": "#e0e2ec",
+            "on-secondary-fixed": "#002113",
+            "tertiary-fixed-dim": "#ffb3b5",
+            "on-primary-container": "#9ec1ff",
+            "on-secondary-container": "#00714b",
+            "surface-bright": "#f9f9ff",
+            "secondary-container": "#91f3c1",
+            "primary": "#00376f",
+            "outline-variant": "#c3c6d2",
+            "on-error-container": "#93000a",
+            "on-background": "#191c22",
+            "outline": "#737781",
+            "tertiary-container": "#9b132e",
+            "secondary": "#006c48",
+            "on-tertiary": "#ffffff",
+            "inverse-on-surface": "#eff0fa",
+            "surface-container-highest": "#e0e2ec",
+            "on-tertiary-fixed-variant": "#900727",
+            "error": "#ba1a1a",
+            "on-primary-fixed-variant": "#144684",
+            "primary-fixed": "#d6e3ff",
+            "surface-container": "#ecedf7",
+            "surface-dim": "#d8d9e3",
+            "inverse-surface": "#2d3038",
+            "on-secondary-fixed-variant": "#005235",
+            "primary-container": "#1f4e8c",
+            "surface-tint": "#335f9d",
+            "background": "#f9f9ff",
+            "secondary-fixed-dim": "#77daa9",
+            "on-surface": "#191c22"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "3rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "2rem",
+            "space-lg": "1.75rem",
+            "space-md": "1rem",
+            "margin": "3rem"
+          },
+          "fontFamily": {
+            "display-hero-mobile": ["Noto Serif"],
+            "headline-sm": ["Noto Serif"],
+            "headline-lg-mobile": ["Noto Serif"],
+            "label-caps": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg": ["Noto Serif"],
+            "caption": ["Inter"],
+            "display-hero": ["Noto Serif"],
+            "metric-regular": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "headline-md": ["Noto Serif"],
+            "body-sm": ["Inter"],
+            "metric-display": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "display-hero-mobile": ["2.25rem", { "lineHeight": "2.75rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["1.25rem", { "lineHeight": "1.75rem", "fontWeight": "500" }],
+            "headline-lg-mobile": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-caps": ["0.6875rem", { "lineHeight": "1rem", "letterSpacing": "0.08em", "fontWeight": "600" }],
+            "body-lg": ["1.125rem", { "lineHeight": "1.875rem", "letterSpacing": "-0.005em", "fontWeight": "400" }],
+            "headline-lg": ["2.25rem", { "lineHeight": "2.875rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "caption": ["0.8125rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "display-hero": ["3.5rem", { "lineHeight": "4.25rem", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "metric-regular": ["0.9375rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "400" }],
+            "body-md": ["1rem", { "lineHeight": "1.6875rem", "fontWeight": "400" }],
+            "headline-md": ["1.5rem", { "lineHeight": "2.125rem", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "body-sm": ["0.875rem", { "lineHeight": "1.45rem", "fontWeight": "400" }],
+            "metric-display": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.02em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    body {
+      -webkit-font-smoothing: antialiased;
+      background-color: #f9f9ff;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface antialiased flex justify-center selection:bg-primary-fixed">
+<!-- Mobile Viewport Container (390px portrait standard) -->
+<div class="w-full max-w-[390px] min-h-screen bg-surface flex flex-col relative pb-20 shadow-sm border-x border-outline-variant/30">
+<!-- TopAppBar (Shared Component Implementation) -->
+<header class="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-4 h-14 sticky top-0 z-40">
+<div class="flex items-center gap-2">
+<button aria-label="返回对照手记" class="text-primary dark:text-inverse-primary active:opacity-75 transition-opacity flex items-center justify-center -ml-1 p-1 hover:text-primary transition-colors duration-150">
+<span class="material-symbols-outlined text-primary text-[20px]">arrow_back</span>
+</button>
+<span class="text-headline-sm font-headline-sm text-primary dark:text-inverse-primary tracking-tight">K线盲测练习</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-caps text-label-caps px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant/60 font-metric-regular text-[10px]">
+          LOCKED
+        </span>
+<button class="font-label-caps text-label-caps text-primary dark:text-inverse-primary hover:text-primary transition-colors duration-150 active:opacity-75 underline decoration-primary/40 underline-offset-4 pl-1">
+          对照手记
+        </button>
+</div>
+</header>
+<!-- Sub-header Breadcrumb Context -->
+<div class="px-4 py-2 bg-surface-container-low border-b border-outline-variant/50 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-caption text-caption text-on-surface font-medium">K线盲测推演 · 15M</span>
+</div>
+<div class="flex items-center gap-1 text-[11px] font-metric-regular text-secondary">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span>已锁定推演 (Locked)</span>
+</div>
+</div>
+<!-- 2. Compact Market & Bar Summary Bar -->
+<section class="px-4 py-2.5 bg-surface border-b border-outline-variant/40">
+<div class="flex items-baseline justify-between mb-1.5">
+<div class="flex items-center gap-1.5">
+<span class="font-label-caps text-label-caps font-semibold text-on-surface tracking-wider">SOL-USDT 永续</span>
+<span class="text-[10px] font-metric-regular text-on-surface-variant bg-surface-container px-1 py-0.2 rounded">15M</span>
+</div>
+<div class="font-metric-regular text-[11px] text-on-surface-variant">
+          Vol: <span class="font-medium text-on-surface">14.8K</span>
+</div>
+</div>
+<!-- OHLC Monospace Bar -->
+<div class="grid grid-cols-4 gap-1 text-[11px] font-metric-regular py-1 px-2 bg-surface-container-low rounded border border-outline-variant/30">
+<div><span class="text-outline text-[10px]">O:</span> <span class="text-on-surface">211.80</span></div>
+<div><span class="text-outline text-[10px]">H:</span> <span class="text-on-surface">213.20</span></div>
+<div><span class="text-outline text-[10px]">L:</span> <span class="text-on-surface">209.60</span></div>
+<div><span class="text-outline text-[10px]">C:</span> <span class="text-tertiary font-medium">211.40</span></div>
+</div>
+<!-- Quick Indicator Chips -->
+<div class="flex items-center gap-2 mt-2">
+<span class="inline-flex items-center gap-1 text-[10px] font-metric-regular px-1.5 py-0.5 rounded bg-surface-container-lowest border border-[#D97706]/40 text-[#B45309]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>EMA20: 212.15
+        </span>
+<span class="inline-flex items-center gap-1 text-[10px] font-metric-regular px-1.5 py-0.5 rounded bg-surface-container-lowest border border-primary/40 text-primary">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>EMA60: 213.80
+        </span>
+<span class="inline-flex items-center gap-1 text-[10px] font-metric-regular px-1.5 py-0.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface-variant">
+          RSI(14): <span class="text-tertiary font-medium">42.6</span>
+</span>
+</div>
+</section>
+<!-- 3. Primary Replay Chart Area (Touch-Optimized Vector Display) -->
+<section class="bg-surface relative border-b border-outline-variant/60">
+<!-- Chart Canvas Header / Levels Indicator -->
+<div class="flex items-center justify-between px-3 pt-2 text-[10px] font-metric-regular">
+<div class="flex items-center gap-2">
+<span class="flex items-center gap-1 text-tertiary">
+<span class="inline-block w-2.5 h-[1.5px] bg-tertiary"></span>失效止损 214.20
+          </span>
+<span class="flex items-center gap-1 text-secondary">
+<span class="inline-block w-2.5 h-[1.5px] bg-secondary"></span>结构支撑 208.50
+          </span>
+</div>
+<span class="text-outline text-[9px] tracking-tight">SCALE: AUTO 15M</span>
+</div>
+<!-- Main SVG Candlestick Chart -->
+<div class="relative w-full h-[230px] select-none touch-pan-x px-2 pt-1 pb-1">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 374 220">
+<defs>
+<lineargradient id="volGradBear" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#75001d" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#75001d" stop-opacity="0.05"></stop>
+</lineargradient>
+<lineargradient id="volGradBull" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#006c48" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#006c48" stop-opacity="0.05"></stop>
+</lineargradient>
+</defs>
+<!-- Grid Lines (Horizontal Price Levels) -->
+<line stroke="#ecedf7" stroke-dasharray="3,3" stroke-width="1" x1="0" x2="350" y1="20" y2="20"></line>
+<text fill="#737781" font-family="JetBrains Mono" font-size="8" x="352" y="23">216.00</text>
+<!-- Stop Loss Level Line -->
+<line stroke="#ba1a1a" stroke-dasharray="4,2" stroke-width="1" x1="0" x2="350" y1="42" y2="42"></line>
+<text fill="#ba1a1a" font-family="JetBrains Mono" font-size="8" font-weight="600" x="325" y="38">214.20 止损</text>
+<line stroke="#ecedf7" stroke-dasharray="3,3" stroke-width="1" x1="0" x2="350" y1="76" y2="76"></line>
+<text fill="#737781" font-family="JetBrains Mono" font-size="8" x="352" y="79">212.00</text>
+<!-- Structural Support Broken Line -->
+<line stroke="#006c48" stroke-dasharray="4,2" stroke-width="1" x1="0" x2="350" y1="112" y2="112"></line>
+<text fill="#006c48" font-family="JetBrains Mono" font-size="8" font-weight="600" x="322" y="108">208.50 破位</text>
+<line stroke="#ecedf7" stroke-dasharray="3,3" stroke-width="1" x1="0" x2="350" y1="140" y2="140"></line>
+<text fill="#737781" font-family="JetBrains Mono" font-size="8" x="352" y="143">206.00</text>
+<!-- EMA 60 Trend Line (Slate Blue Curve) -->
+<path d="M 10,48 C 50,49 90,53 130,60 C 170,68 200,82 230,95 C 270,115 310,132 340,140" fill="none" opacity="0.85" stroke="#00376f" stroke-width="1.25"></path>
+<!-- EMA 20 Line (Amber Curve) -->
+<path d="M 10,58 C 50,62 85,68 120,78 C 160,88 190,102 225,124 C 265,148 300,165 340,172" fill="none" stroke="#d97706" stroke-width="1.5"></path>
+<!-- Historical Bars Before Decision (Idx 0 to 7) -->
+<!-- Bar 1 (Bull) -->
+<line stroke="#006c48" stroke-width="1" x1="20" x2="20" y1="46" y2="68"></line>
+<rect fill="#006c48" height="14" width="6" x="17" y="50"></rect>
+<!-- Bar 2 (Bear) -->
+<line stroke="#75001d" stroke-width="1" x1="36" x2="36" y1="52" y2="76"></line>
+<rect fill="#75001d" height="16" width="6" x="33" y="55"></rect>
+<!-- Bar 3 (Bear) -->
+<line stroke="#75001d" stroke-width="1" x1="52" x2="52" y1="62" y2="84"></line>
+<rect fill="#75001d" height="14" width="6" x="49" y="66"></rect>
+<!-- Bar 4 (Doji) -->
+<line stroke="#191c22" stroke-width="1" x1="68" x2="68" y1="70" y2="88"></line>
+<rect fill="#191c22" height="3" width="6" x="65" y="78"></rect>
+<!-- Bar 5 (Bull bounce) -->
+<line stroke="#006c48" stroke-width="1" x1="84" x2="84" y1="65" y2="86"></line>
+<rect fill="#006c48" height="11" width="6" x="81" y="70"></rect>
+<!-- Bar 6 (Bear rejection at EMA) -->
+<line stroke="#75001d" stroke-width="1" x1="100" x2="100" y1="62" y2="88"></line>
+<rect fill="#75001d" height="16" width="6" x="97" y="68"></rect>
+<!-- Bar 7 (Bear breakdown test) -->
+<line stroke="#75001d" stroke-width="1" x1="116" x2="116" y1="74" y2="98"></line>
+<rect fill="#75001d" height="15" width="6" x="113" y="80"></rect>
+<!-- Bar 8 (Decision Bar: 211.40 close) -->
+<line stroke="#75001d" stroke-width="1" x1="132" x2="132" y1="78" y2="104"></line>
+<rect fill="#75001d" height="18" stroke="#191c22" stroke-width="0.5" width="6" x="129" y="82"></rect>
+<!-- Vertical Decision Marker: T_DECISION: 10:15 UTC -->
+<line stroke="#1f4e8c" stroke-dasharray="3,2" stroke-width="1.5" x1="145" x2="145" y1="6" y2="195"></line>
+<rect fill="#d6e3ff" height="14" rx="2" width="90" x="100" y="4"></rect>
+<text fill="#001b3d" font-family="JetBrains Mono" font-size="7.5" font-weight="600" x="105" y="14">T_DECISION 10:15</text>
+<!-- 8 Revealed Forward Bars (Idx 8 to 15) -->
+<!-- Fwd 1: Immediate bearish reaction -->
+<line stroke="#75001d" stroke-width="1" x1="160" x2="160" y1="92" y2="116"></line>
+<rect fill="#75001d" height="16" opacity="0.95" width="6" x="157" y="96"></rect>
+<!-- Fwd 2: Support test breakdown -->
+<line stroke="#75001d" stroke-width="1" x1="176" x2="176" y1="106" y2="128"></line>
+<rect fill="#75001d" height="15" opacity="0.95" width="6" x="173" y="110"></rect>
+<!-- Fwd 3: Retest of broken support 208.50 -->
+<line stroke="#006c48" stroke-width="1" x1="192" x2="192" y1="104" y2="122"></line>
+<rect fill="#006c48" height="9" opacity="0.95" width="6" x="189" y="108"></rect>
+<!-- Fwd 4: Trend resumption down -->
+<line stroke="#75001d" stroke-width="1" x1="208" x2="208" y1="114" y2="138"></line>
+<rect fill="#75001d" height="17" opacity="0.95" width="6" x="205" y="118"></rect>
+<!-- Fwd 5: Strong flush -->
+<line stroke="#75001d" stroke-width="1" x1="224" x2="224" y1="128" y2="152"></line>
+<rect fill="#75001d" height="18" opacity="0.95" width="6" x="221" y="132"></rect>
+<!-- Fwd 6: Small consolidation -->
+<line stroke="#006c48" stroke-width="1" x1="240" x2="240" y1="140" y2="156"></line>
+<rect fill="#006c48" height="7" opacity="0.95" width="6" x="237" y="145"></rect>
+<!-- Fwd 7: Further drop -->
+<line stroke="#75001d" stroke-width="1" x1="256" x2="256" y1="148" y2="168"></line>
+<rect fill="#75001d" height="15" opacity="0.95" width="6" x="253" y="150"></rect>
+<!-- Fwd 8 (Final Revealed Bar: 206.10 USD) -->
+<line stroke="#75001d" stroke-width="1" x1="272" x2="272" y1="158" y2="176"></line>
+<rect fill="#75001d" height="12" stroke="#75001d" stroke-width="0.5" width="6" x="269" y="162"></rect>
+<circle cx="272" cy="174" fill="#ba1a1a" r="2"></circle>
+<text fill="#75001d" font-family="JetBrains Mono" font-size="8.5" font-weight="600" x="282" y="176">206.10</text>
+<!-- Volume Sub-pane (Base 185 to 215) -->
+<line stroke="#e0e2ec" stroke-width="0.75" x1="0" x2="350" y1="185" y2="185"></line>
+<text fill="#737781" font-family="Inter" font-size="7" x="4" y="193">VOL</text>
+<rect fill="url(#volGradBull)" height="12" width="6" x="17" y="202"></rect>
+<rect fill="url(#volGradBear)" height="16" width="6" x="33" y="198"></rect>
+<rect fill="url(#volGradBear)" height="14" width="6" x="49" y="200"></rect>
+<rect fill="url(#volGradBear)" height="8" width="6" x="65" y="206"></rect>
+<rect fill="url(#volGradBull)" height="10" width="6" x="81" y="204"></rect>
+<rect fill="url(#volGradBear)" height="18" width="6" x="97" y="196"></rect>
+<rect fill="url(#volGradBear)" height="22" width="6" x="113" y="192"></rect>
+<rect fill="url(#volGradBear)" height="24" width="6" x="129" y="190"></rect>
+<!-- Post-decision volume bars -->
+<rect fill="url(#volGradBear)" height="20" width="6" x="157" y="194"></rect>
+<rect fill="url(#volGradBear)" height="26" width="6" x="173" y="188"></rect>
+<rect fill="url(#volGradBull)" height="10" width="6" x="189" y="204"></rect>
+<rect fill="url(#volGradBear)" height="22" width="6" x="205" y="192"></rect>
+<rect fill="url(#volGradBear)" height="28" width="6" x="221" y="186"></rect>
+<rect fill="url(#volGradBull)" height="9" width="6" x="237" y="205"></rect>
+<rect fill="url(#volGradBear)" height="24" width="6" x="253" y="190"></rect>
+<rect fill="url(#volGradBear)" height="19" width="6" x="269" y="195"></rect>
+</svg>
+</div>
+<!-- Compact RSI Oscillator Rail -->
+<div class="px-3 pb-2 pt-1 border-t border-outline-variant/30 flex items-center justify-between text-[10px] font-metric-regular bg-surface-container-low/40">
+<div class="flex items-center gap-2">
+<span class="text-outline text-[9px] font-caption">RSI(14)</span>
+<span class="text-tertiary font-medium">31.4 (超卖钝化)</span>
+</div>
+<div class="flex items-center gap-1.5 text-outline text-[9px]">
+<span>70 超买</span>
+<div class="w-12 h-1 bg-surface-container-high rounded relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 bg-tertiary w-[31%]"></div>
+</div>
+<span>30 超卖</span>
+</div>
+</div>
+</section>
+<!-- 4. Immediate Replay Controls (Docked below chart for thumb reach) -->
+<section class="p-3 bg-surface-container-low border-b border-outline-variant/60 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">fast_rewind</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant font-medium">回放推演进度</span>
+</div>
+<div class="flex items-center gap-1.5 font-metric-regular text-xs font-semibold text-primary">
+<span>8 / 8 根</span>
+<span class="px-1 py-0.2 bg-primary/10 text-primary rounded text-[10px]">100% 揭晓</span>
+</div>
+</div>
+<!-- Thumb Control Button Group -->
+<div class="grid grid-cols-4 gap-1.5">
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+<span class="font-label-caps text-[10px]">播放</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-2 px-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[16px]">skip_next</span>
+<span class="font-label-caps text-[10px]">+1 根</span>
+</button>
+<button class="col-span-2 flex items-center justify-center gap-1.5 py-2 px-2 rounded bg-primary text-on-primary font-medium hover:bg-primary-container active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span class="font-label-caps text-[10px] text-on-primary tracking-wide">看完全部 8 根 (已揭晓)</span>
+</button>
+</div>
+</section>
+<!-- 5. Dual Evaluation & Post-Lock Results (独立评定面板 Bento Grid) -->
+<section class="p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between border-b border-outline-variant/40 pb-1.5">
+<h2 class="font-headline-sm text-[15px] font-semibold text-on-surface tracking-tight flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified</span>
+          推演终局对照与纪律评估
+        </h2>
+<span class="font-label-caps text-[10px] text-outline font-metric-regular">POST-REPLAY</span>
+</div>
+<!-- Metric Difference Card (Bento Cell 1) -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-3">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-caps text-[10px] text-on-surface-variant font-medium">决策点 vs 最新揭晓收盘</span>
+<span class="text-[10px] font-metric-regular text-secondary bg-secondary-container/40 px-1.5 py-0.5 rounded border border-secondary/30">
+            顺向预期
+          </span>
+</div>
+<div class="flex items-baseline justify-between mt-2 pt-1 border-t border-outline-variant/30">
+<div>
+<span class="font-caption text-[11px] text-outline block">决策点基准</span>
+<span class="font-metric-regular text-[15px] font-medium text-on-surface">211.40</span>
+</div>
+<div class="flex flex-col items-center">
+<span class="material-symbols-outlined text-outline text-[16px]">trending_flat</span>
+<span class="text-[9px] font-metric-regular text-outline-variant">8 BARS</span>
+</div>
+<div class="text-right">
+<span class="font-caption text-[11px] text-outline block">最新价格</span>
+<span class="font-metric-regular text-[15px] font-medium text-tertiary">206.10</span>
+</div>
+<div class="text-right pl-2 border-l border-outline-variant/40">
+<span class="font-caption text-[10px] text-outline block">最大变动</span>
+<span class="font-metric-display text-[15px] font-semibold text-secondary">
+              -2.51%
+            </span>
+</div>
+</div>
+</div>
+<!-- Discipline & Strategy Validation Bento (Cell 2 & 3) -->
+<div class="grid grid-cols-1 gap-2.5">
+<!-- 过程与纪律评分 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-3 relative overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-3.5 bg-secondary rounded-full"></span>
+<span class="font-caption text-xs font-semibold text-on-surface">过程与纪律执行评定</span>
+</div>
+<span class="px-2 py-0.5 rounded text-[11px] font-metric-regular font-bold bg-[#16855B]/10 text-[#16855B] border border-[#16855B]/20">
+              GRADE A (严谨遵手册)
+            </span>
+</div>
+<p class="font-body-sm text-caption text-on-surface-variant mt-2 leading-relaxed">
+            推演行为评析：在 211.40 处拒绝过早抢跑抄底，严格遵守“跌破 EMA20+EMA60 空头排列时不逆势博弈反弹”的交易手册条目；等待结构支撑位破位确立。
+          </p>
+<div class="mt-2.5 pt-2 border-t border-outline-variant/30 flex items-center justify-between text-[11px]">
+<span class="text-outline font-caption">执行偏离度: <strong class="text-on-surface font-metric-regular">0.00 (完全吻合)</strong></span>
+<span class="text-secondary font-metric-regular">纪律分 +10 pts</span>
+</div>
+</div>
+<!-- 推演方向验证 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-3.5 bg-primary rounded-full"></span>
+<span class="font-caption text-xs font-semibold text-on-surface">推演方向验证</span>
+</div>
+<span class="text-[10px] font-metric-regular text-primary font-medium bg-primary-fixed px-1.5 py-0.5 rounded">
+              命中空头延续
+            </span>
+</div>
+<div class="mt-2 space-y-1.5 text-[11px]">
+<div class="flex items-start justify-between text-on-surface-variant">
+<span>预期止盈目标位</span>
+<span class="font-metric-regular font-medium text-on-surface">205.10 - 206.00</span>
+</div>
+<div class="flex items-start justify-between text-on-surface-variant">
+<span>实际最低下探</span>
+<span class="font-metric-regular font-medium text-secondary">205.80 (已触达区间)</span>
+</div>
+<div class="flex items-start justify-between text-on-surface-variant">
+<span>真实 R-Multiple 潜能</span>
+<span class="font-metric-regular font-semibold text-secondary">+2.42 R</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. Locked Decision Record (已锁定决策存证) -->
+<section class="px-4 pb-6">
+<div class="bg-surface-container-low border border-outline-variant rounded p-3.5">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant/40">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">history_edu</span>
+<span class="font-caption text-xs font-semibold text-on-surface">已锁定决策存证</span>
+</div>
+<span class="font-label-caps text-[9px] text-outline font-metric-regular">IMMUTABLE LOG</span>
+</div>
+<div class="mt-2.5 space-y-2">
+<div>
+<span class="text-[10px] font-label-caps text-outline block">预先勾选动作 (Pre-Decision)</span>
+<div class="mt-1 p-2 bg-surface-container-lowest border border-primary/50 rounded flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span class="font-body-sm text-xs font-semibold text-primary">A. 保持空仓观望 / 右侧破位跟空</span>
+</div>
+<span class="font-label-caps text-[9px] bg-primary/10 text-primary px-1.5 py-0.5 rounded">已选定</span>
+</div>
+</div>
+<div class="pt-1">
+<span class="text-[10px] font-label-caps text-outline block">当时手记备忘 (Journal Excerpt)</span>
+<p class="font-body-sm text-[11px] text-on-surface-variant italic mt-1 pl-2 border-l-2 border-outline-variant/80">
+              “15分钟图高点逐步压低，214.20为前高阻力失效线。目前EMA双均线死叉下发散，耐心等待208.50强支撑破位，若破位则顺势下看205，切忌在反抽阴跌中主观猜底。”
+            </p>
+</div>
+<div class="pt-2 border-t border-outline-variant/30 flex flex-col gap-1">
+<div class="flex items-center justify-between text-[10px] font-metric-regular text-outline">
+<span>SHA-256 Proof:</span>
+<span class="text-on-surface font-mono">7d120359bfe66209ef412...</span>
+</div>
+<div class="flex items-center justify-between text-[10px] font-metric-regular text-outline">
+<span>锁定时间戳:</span>
+<span>2023-11-20 10:15:02 UTC</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- BottomNavBar (Shared Component Implementation) -->
+<!-- Prohibiting top/bottom border lines per semantic shell rules: using subtle drop shadow and container tonal shift -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface-container-low dark:bg-inverse-surface shadow-[0_-2px_6px_rgba(0,0,0,0.04)]">
+<!-- Destination 1: 练习场 (Active based on context: K线盲测练习) -->
+<a aria-current="page" class="flex flex-col items-center justify-center text-primary dark:text-inverse-primary font-medium p-1 hover:text-primary dark:hover:text-inverse-primary transition-colors duration-150 active:scale-95 transition-transform duration-100" href="#">
+<span class="material-symbols-outlined text-[20px]" data-weight="fill" style="font-variation-settings: 'FILL' 1;">candlestick_chart</span>
+<span class="text-label-caps font-label-caps mt-0.5 text-[10px]">练习场</span>
+</a>
+<!-- Destination 2: 复盘手记 -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant p-1 hover:text-primary dark:hover:text-inverse-primary transition-colors duration-150 active:scale-95 transition-transform duration-100" href="#">
+<span class="material-symbols-outlined text-[20px]">history_edu</span>
+<span class="text-label-caps font-label-caps mt-0.5 text-[10px]">复盘手记</span>
+</a>
+<!-- Destination 3: 纪律档案 -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant p-1 hover:text-primary dark:hover:text-inverse-primary transition-colors duration-150 active:scale-95 transition-transform duration-100" href="#">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+<span class="text-label-caps font-label-caps mt-0.5 text-[10px]">纪律档案</span>
+</a>
+</nav>
+</div>
+</body></html>

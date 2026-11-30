@@ -99,7 +99,7 @@
       const load=()=>Promise.all([this.select(draft.symbol),library()]).then(([data])=>{
         if(!current()||!data)return;
         const rows=data.candles,canvas=host.querySelector('.ml-chart-canvas');
-        const style=getComputedStyle(host),palette=()=>{const s=getComputedStyle(host);return {layout:{background:{color:s.getPropertyValue('--surface').trim()},textColor:s.getPropertyValue('--muted').trim(),fontSize:11},grid:{vertLines:{color:s.getPropertyValue('--line').trim()},horzLines:{color:s.getPropertyValue('--line').trim()}}};};
+        const style=getComputedStyle(host),palette=()=>{const s=getComputedStyle(host);return {layout:{background:{color:s.getPropertyValue('--surface').trim()},textColor:s.getPropertyValue('--muted').trim(),fontSize:11},grid:{vertLines:{visible:false},horzLines:{visible:false}}};};
         const chart=this.chart=window.LightweightCharts.createChart(canvas,{...palette(),...chartTools.interaction,width:canvas.clientWidth,height:canvas.clientHeight,
           rightPriceScale:{borderVisible:false,scaleMargins:{top:.12,bottom:.12}},timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,tickMarkFormatter:time},
           localization:{locale:'zh-CN',priceFormatter:chartTools.axisPrice,timeFormatter:time},handleScroll:{vertTouchDrag:false,horzTouchDrag:true},crosshair:{mode:0}});

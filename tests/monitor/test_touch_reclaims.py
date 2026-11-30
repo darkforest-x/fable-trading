@@ -74,6 +74,13 @@ class FakeBook:
         self.calls.append(("month", month))
         return [dict(row) for row in self.rows if row["month"] == month]
 
+    def touch_record(self, week, symbol, side):
+        return next((r for r in self.records(week) if (r["symbol"], r["side"]) == (symbol, side)), None)
+
+    def chart_record(self, event_id):
+        period, symbol, side = event_id.split("|")
+        return next((r for r in self.events(period) if (r["symbol"], r["side"]) == (symbol, side)), None)
+
 
 def bar(period, stamp, close):
     return {"time": stamp, "open": close, "high": max(close, 101.0),
@@ -90,6 +97,26 @@ def make_app(history, monday_rows, month_rows):
 def expected_open(event, period):
     touch = event.get("candle_ms", event.get("occurred_ms", event.get("observed_ms")))
     return open_time(touch, period)
+
+
+def test_exact_detail_keeps_weeks_months_and_missing_events_distinct():
+    recent = monday_event()
+    older = dict(recent, week="2026-11-02", candle_ms=TOUCH-7*24*HOUR_MS, message_id="private")
+    monthly = month_event("upper")
+    client, reader = make_app(FakeHistory(TOUCH), [recent, older], [monthly])
+    try:
+        def get(source, period):
+            return client.get("/api/touch-event", params={"source": source, "event_id": f"{period}|{SYMBOL}|upper"})
+
+        week = get("week", older["week"]).json()
+        assert week["event"]["candle_ms"] == older["candle_ms"] and "message_id" not in week["event"]
+        assert week["event"]["reclaims"].keys() == {"1H", "4H", "12H"}
+        assert get("week", recent["week"]).json()["event"]["candle_ms"] == TOUCH
+        assert get("month", monthly["month"]).json()["processing"]["status"] == "not_applicable"
+        assert get("month", older["week"]).status_code == 422
+        assert get("week", "2026-10-26").status_code == 404
+    finally:
+        reader.close()
 
 
 def test_batch_routes_return_period_scoped_touch_facts_and_cursor_pages():
@@ -199,13 +226,6 @@ def test_future_periods_remain_pending_without_market_reads():
         reader.close()
 
 
-def test_touch_candle_remains_authoritative_when_websocket_observation_crosses_hour():
-    event = monday_event("upper", touch=ms(2026, 11, 12, 12, 59))
-    event["observed_ms"] = ms(2026, 11, 12, 13, 0) + 10_000
-    target = TouchReclaimReader._target(event, "1H")
-    assert target == (ms(2026, 11, 12, 12), ms(2026, 11, 12, 13))
-
-
 def test_h1_only_projection_batches_without_queuing_unneeded_periods():
     event = monday_event("upper", touch=ms(2026, 11, 12, 10, 30))
     now = ms(2026, 11, 12, 12, 0)
@@ -222,3 +242,10 @@ def test_h1_only_projection_batches_without_queuing_unneeded_periods():
         assert len(history.calls) == 1 and history.calls[0][1] == "1H"
     finally:
         reader.close()
+
+
+def test_touch_candle_remains_authoritative_when_websocket_observation_crosses_hour():
+    event = monday_event("upper", touch=ms(2026, 11, 12, 12, 59))
+    event["observed_ms"] = ms(2026, 11, 12, 13, 0) + 10_000
+    target = TouchReclaimReader._target(event, "1H")
+    assert target == (ms(2026, 11, 12, 12), ms(2026, 11, 12, 13))

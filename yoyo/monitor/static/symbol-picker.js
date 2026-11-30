@@ -64,7 +64,8 @@
     for(const input of inputs){input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');if(!input.hasAttribute('aria-expanded'))input.setAttribute('aria-expanded','false');input.autocomplete='off';}
   }
   enhance(document);
-  new MutationObserver(records=>{for(const r of records)for(const node of r.addedNodes)if(node.nodeType===1&&(node.matches?.(selector)||node.querySelector?.(selector)))enhance(node);}).observe(document.body,{childList:true,subtree:true});
+  const skipTargets='.tl-rows,.rp-rows,.rp-watch-list,.cv-canvas,.rp-sel-body,.rp-metrics,.bt-list';
+  new MutationObserver(records=>{for(const r of records){if(r.target?.closest?.(skipTargets))continue;for(const node of r.addedNodes)if(node.nodeType===1&&(node.matches?.(selector)||node.querySelector?.(selector)))enhance(node);}}).observe(document.body,{childList:true,subtree:true});
   document.addEventListener('focusin',e=>{if(e.target.matches(selector))show(e.target);});
   document.addEventListener('click',e=>{if(e.target.matches(selector)&&active!==e.target)show(e.target);});
   document.addEventListener('input',e=>{if(e.target.matches(selector))show(e.target);});

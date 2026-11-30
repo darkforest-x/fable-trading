@@ -346,7 +346,7 @@
     $("signal-source-scope").classList.toggle("hidden", state.view === "warmup" || state.signalScope === "retest");
     $("signal-scope-note").classList.toggle("hidden", state.view === "warmup");
     $("warmup-notice").classList.toggle("hidden", state.view !== "warmup");
-    document.title = state.view === "signals" && new URLSearchParams(location.hash.split("?")[1] || "").get("pane") === "reclaim" ? "spike · 1.618 模拟盘" : `spike · ${titles[state.view][0]}`;
+    document.title = state.view === "signals" && new URLSearchParams(location.hash.split("?")[1] || "").get("pane") === "reclaim" ? "spike · 1.618" : `spike · ${titles[state.view][0]}`;
     window.SpikeWorkbench?.navigate(state.view);
     if(state.status)renderStatus();
     if (!window.SpikeNavigation && updateHash && location.hash !== `#${state.view}`) history.pushState(null, "", `#${state.view}`);

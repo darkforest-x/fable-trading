@@ -21,6 +21,8 @@ from fastapi import HTTPException, Query
 from starlette.responses import JSONResponse
 from . import strategy_backtest_evidence as evidence
 from . import strategy_live_cloud as cloud
+from . import strategy_live_tl4h as tl4h
+from . import strategy_paper_bridge as paper_bridge
 
 ROOT = Path(__file__).resolve().parents[2]
 LEDGERS = ROOT / 'experiments/active/exp-strategy-booklet-paths-20261027-v1'
@@ -29,8 +31,8 @@ IDENTITIES = ROOT / 'experiments/active/exp-monday-limit-reclaim-20261024-v1/sym
 # paths that continue past it; read only, appended after the identity's own files.
 EXTENSION = ROOT / 'experiments/active/exp-monday-limit-live-october-20261101-v1/symbols'
 EXTENDED = ('live-wick6x3', 'live-wick3x3', 'live-wick6x3hi', 'live-wick3x3far', 'live-wick6x3mid')
-TRACKS = ('60', '5', 'v3', 'v3add', 'spike', 'v3lock', 'allin3', 'v3add20', 'live-allin3', 'live-wick6x3', 'live-wick3x3', 'live-wick6x3hi', 'live-wick3x3far', 'live-wick6x3mid', 'live-breadth', cloud.TRACK)
-SAVED_FILLS = ('live-allin3', 'live-wick6x3', 'live-wick3x3', 'live-wick6x3hi', 'live-wick3x3far', 'live-wick6x3mid', 'live-breadth')
+TRACKS = ('60', '5', 'v3', 'v3add', 'spike', 'v3lock', 'allin3', 'v3add20', 'live-allin3', 'live-wick6x3', 'live-wick3x3', 'live-wick6x3hi', 'live-wick3x3far', 'live-wick6x3mid', 'live-breadth', cloud.TRACK, *tl4h.TRACKS)
+SAVED_FILLS = ('live-allin3', 'live-wick6x3', 'live-wick3x3', 'live-wick6x3hi', 'live-wick3x3far', 'live-wick6x3mid', 'live-breadth', *tl4h.TRACKS)
 PERIODS = {'1m': 60000, '2m': 120000, '3m': 180000, '5m': 300000, '15m': 900000, '1H': 3600000, '4H': 14400000,
            '12H': 43200000, '1D': 86400000}
 SLOTS = BoundedSemaphore(2)
@@ -39,6 +41,8 @@ SLOTS = BoundedSemaphore(2)
 def ledger(track, directory=LEDGERS):
     if track == cloud.TRACK:
         return cloud.ledger()
+    if track in tl4h.TRACKS:
+        return tl4h.ledger(track)
     if track == 'live-allin3':
         from .strategy_live_allin3 import ledger as live_ledger
         return live_ledger()
@@ -91,18 +95,47 @@ def _ledger(track, directory, stamp, evidence_stamp):
     return dict(meta=meta, rows=rows, ranking=ranking)
 
 
+def _matches_query(row: dict, needle: str, track: str) -> bool:
+    if not needle:
+        return True
+    sym = str(row.get('symbol') or '').upper()
+    base = sym[:-4] if sym.endswith('USDT') else sym
+    if needle in base or needle in sym:
+        return True
+    if track == cloud.TRACK and needle in f"CLOUD-V17-{row['id']:06d}":
+        return True
+    if needle in str(row.get('event') or '').upper():
+        return True
+    return False
+
+
 def page(track, *, sort='time', direction='desc', symbol='', offset=0, limit=50, directory=LEDGERS,
-         trade=None, entry_from='', entry_until='', side='', outcome='', query=''):
+         trade=None, entry_from='', entry_until='', side='', outcome='', query='',
+         include_paper=False, origin='', runtime=None, quotes=None):
     value = ledger(track, directory)
-    rows = [r for r in value['rows'] if not symbol or r['symbol'] == symbol]
-    if track == cloud.TRACK:
+    backtest_rows = value['rows']
+    p_rows = []
+    if include_paper:
+        p_rows = paper_bridge.paper_rows(track, runtime=runtime, quotes=quotes)
+        if origin == 'paper':
+            all_rows = list(p_rows)
+        elif origin == 'backtest':
+            all_rows = list(backtest_rows)
+        else:
+            all_rows = [*p_rows, *backtest_rows]
+    else:
+        all_rows = list(backtest_rows)
+
+    rows = [r for r in all_rows if not symbol or r['symbol'] == symbol]
+    needle = query.strip().upper().removesuffix('-SWAP').removesuffix('USDT').rstrip('-/')
+    if needle:
+        rows = [r for r in rows if _matches_query(r, needle, track)]
+    if entry_from or entry_until or side or outcome:
         start = day_bounds(entry_from)[0] - 8*3600000 if entry_from else -math.inf
         end = day_bounds(entry_until)[1] - 8*3600000 if entry_until else math.inf
-        needle = query.strip().upper().removesuffix('-SWAP').removesuffix('USDT').rstrip('-/')
         rows = [r for r in rows if start <= r['entry_ms'] < end
                 and (not side or r['side'] == (1 if side in ('long', '1') else -1))
-                and (not outcome or (r['pnl'] > 0 if outcome == 'win' else r['pnl'] < 0))
-                and (not needle or needle in r['symbol'][:-4] or needle in f"CLOUD-V17-{r['id']:06d}")]
+                and (not outcome or (r['pnl'] > 0 if outcome == 'win' else r['pnl'] < 0))]
     if sort == 'score':
         # Saved entry score; rows without one sort last in descending order.
         score = lambda r: (r.get('entry_rules') or {}).get('score')
@@ -112,17 +145,20 @@ def page(track, *, sort='time', direction='desc', symbol='', offset=0, limit=50,
         key = 'entry_ms' if sort == 'time' else 'pnl'
         rows = sorted(rows, key=lambda r: (r[key], r['entry_ms'], r['id']), reverse=direction == 'desc')
     top = value['ranking'][0]['symbol'] if value['ranking'] else None
-    focus = max((r for r in value['rows'] if r['symbol'] == top),
+    focus = max((r for r in backtest_rows if r['symbol'] == top),
                 key=lambda r: (r['entry_ms'], r['id']), default=None)
     if trade is not None:
-        focus = next((r for r in value['rows'] if r['id'] == trade), None)
+        focus = next((r for r in all_rows if r['id'] == trade), None)
         if focus is None:
             raise KeyError('trade_not_found')
     elif track == cloud.TRACK and (entry_from or entry_until or side or outcome or query or symbol):
         focus = next(iter(rows), None)
-    return dict(schema=1, track=track, meta=value['meta'], ranking=value['ranking'], focus=focus,
-                rows=rows[offset:offset + limit], total=len(rows), offset=offset,
-                has_more=offset + limit < len(rows), sort=sort, direction=direction, symbol=symbol)
+    result = dict(schema=1, track=track, meta=value['meta'], ranking=value['ranking'], focus=focus,
+                  rows=rows[offset:offset + limit], total=len(rows), offset=offset,
+                  has_more=offset + limit < len(rows), sort=sort, direction=direction, symbol=symbol)
+    if include_paper:
+        result['paper_summary'] = paper_bridge.paper_summary(p_rows)
+    return result
 
 
 def day_bounds(day):
@@ -140,7 +176,7 @@ def day_page(track, day, *, offset=0, limit=50, directory=LEDGERS):
     # IDs are the same ones accepted by /candles. Never renumber a filtered day.
     rows = sorted((r for r in ledger(track, directory)['rows'] if start <= r['exit_ms'] < end),
                   key=lambda r: (r['exit_ms'], r['id']))
-    return dict(schema=1, track=track, date=day, timezone='UTC', source='OKX' if track == cloud.TRACK else 'Binance',
+    return dict(schema=1, track=track, date=day, timezone='UTC', source='OKX' if track in (cloud.TRACK, *tl4h.TRACKS) else 'Binance',
                 rows=rows[offset:offset + limit], total=len(rows), offset=offset,
                 has_more=offset + limit < len(rows), pnl=sum(r['pnl'] for r in rows))
 
@@ -218,6 +254,8 @@ def candles(track, trade, period, *, directory=LEDGERS, identities=IDENTITIES):
         if period != '12H':
             raise ValueError('cloud_requires_frozen_12h')
         return cloud.candles(trade)
+    if track in tl4h.TRACKS:
+        return tl4h.candles(track, trade, period)
     row = next((r for r in ledger(track, directory)['rows'] if r['id'] == trade), None)
     if row is None:
         raise KeyError('trade_not_found')
@@ -269,7 +307,28 @@ def candles(track, trade, period, *, directory=LEDGERS, identities=IDENTITIES):
                 note='币安历史行情；仅聚合完整 K 线。标线使用原成交价和原周期成交区间；收盘退出标记已知时点。切换分钟周期不改变原回测成交精度。')
 
 
-def install(app):
+def _live_quotes(app):
+    fib = getattr(app.state, 'monday_fib', None)
+    if fib is None:
+        return None
+    try:
+        with fib.lock:
+            return dict(fib.quotes)
+    except Exception:
+        return None
+
+
+def install(app, runtime=None):
+    resolved_runtime = paper_bridge.resolve_runtime(runtime) if runtime is not None else None
+
+    def _runtime():
+        if resolved_runtime is not None:
+            return resolved_runtime
+        paper_svc = getattr(app.state, 'monday_reclaim_paper', None)
+        if paper_svc is not None and getattr(paper_svc, 'path', None) is not None:
+            return Path(paper_svc.path).parent
+        return paper_bridge.resolve_runtime(None)
+
     @app.get('/api/strategy-backtest/day')
     def settlements(track: str = Query(..., pattern='^(' + '|'.join(TRACKS) + ')$'),
                     date: str = Query(..., pattern=r'^\d{4}-\d{2}-\d{2}$'),
@@ -293,6 +352,8 @@ def install(app):
                 entry_until: str = Query('', alias='until', pattern=r'^(|\d{4}-\d{2}-\d{2})$'),
                 side: str = Query('', pattern='^(|long|short|1|-1)$'),
                 outcome: str = Query('', pattern='^(|win|loss)$'), query: str = Query('', max_length=100),
+                include_paper: bool = Query(False),
+                origin: str = Query('', pattern='^(|paper|backtest)$'),
                 offset: int = Query(0, ge=0, le=100000), limit: int = Query(50, ge=1, le=100)):
         try:
             for date in (entry_from, entry_until):
@@ -301,9 +362,12 @@ def install(app):
                         day_bounds(date)
                     except ValueError:
                         raise HTTPException(422, '入场日期无效') from None
-            return JSONResponse(page(track, sort=sort, direction=direction, symbol=symbol, offset=offset, limit=limit,
-                                     trade=trade, entry_from=entry_from, entry_until=entry_until, side=side,
-                                     outcome=outcome, query=query))
+            kwargs = dict(sort=sort, direction=direction, symbol=symbol, offset=offset, limit=limit,
+                          trade=trade, entry_from=entry_from, entry_until=entry_until, side=side,
+                          outcome=outcome, query=query)
+            if include_paper or origin:
+                kwargs.update(include_paper=True, origin=origin, runtime=_runtime(), quotes=_live_quotes(app))
+            return JSONResponse(page(track, **kwargs))
         except KeyError as exc:
             if exc.args == ('trade_not_found',):
                 raise HTTPException(404, '没有找到这笔回测交易') from None
@@ -314,17 +378,23 @@ def install(app):
     @app.get('/api/strategy-backtest/candles')
     def chart(track: str = Query(..., pattern='^(' + '|'.join(TRACKS) + ')$'),
               trade: int = Query(..., gt=0), period: str = Query('15m', pattern='^(' + '|'.join(PERIODS) + ')$')):
-        if track == cloud.TRACK and period != '12H':
+        is_paper = paper_bridge.is_paper_trade_id(trade)
+        if track == cloud.TRACK and period != '12H' and not is_paper:
             raise HTTPException(422, '云带回测使用原始 12H K 线')
         if not SLOTS.acquire(False):
             raise HTTPException(503, '历史行情正在读取，请稍后重试')
         try:
+            if is_paper:
+                chart_history = getattr(app.state, 'monday_chart_history', None)
+                return JSONResponse(paper_bridge.paper_candles(
+                    track, trade, period, chart_history, runtime=_runtime(), quotes=_live_quotes(app)
+                ))
             # These projections already contain JSON primitives. Avoid a second
             # recursive traversal of every candle on the FastAPI event loop.
             return JSONResponse(candles(track, trade, period))
         except KeyError:
             raise HTTPException(404, '没有找到这笔回测交易') from None
-        except (OSError, ValueError):
+        except (OSError, ValueError, RuntimeError):
             raise HTTPException(503, '这段历史行情暂不可读或不完整；分钟行情首次读取可能较慢，请重试或切换更大周期') from None
         finally:
             SLOTS.release()

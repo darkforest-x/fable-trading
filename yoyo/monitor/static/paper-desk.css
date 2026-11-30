@@ -45,10 +45,10 @@ body[data-workspace=paper-desk] #main>.page-heading {display:none}
 .desk-segments button[aria-pressed=true] {background:var(--surface);color:var(--mint);box-shadow:0 1px 5px color-mix(in srgb,var(--text) 8%,transparent)}
 .desk-mode {margin-bottom:18px}
 .desk-entry-settings {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
-.desk-entry-settings .desk-direction {padding:10px 9px;gap:8px;white-space:nowrap}
+.desk-entry-settings .desk-direction {height:42px;min-height:42px;padding:0 10px;gap:6px;white-space:nowrap;box-sizing:border-box}
 .desk-leverage {display:grid;gap:7px;min-width:0}
-.desk-leverage>span {font-size:11px;color:var(--muted)}
-.desk-entry-settings .desk-leverage select {min-width:0;font-size:14px;padding:10px 8px}
+.desk-leverage>span {font-size:11px;line-height:20px;min-height:20px;color:var(--muted);display:flex;align-items:center}
+.desk-entry-settings .desk-leverage select {height:42px;min-height:42px;min-width:0;font-size:14px;padding:0 26px 0 10px;box-sizing:border-box}
 .desk-sizing-summary {padding:12px;border:1px solid var(--line-soft);border-radius:9px;background:var(--surface-2);font-size:11px}
 .desk-sizing-summary dl {display:grid;gap:7px;margin:0}
 .desk-sizing-summary dl>div {display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -559,8 +559,8 @@ body[data-workspace=paper-desk] #main>.page-heading {display:none}
 [data-desk-journal-card]:focus-visible {outline:2px solid var(--mint);outline-offset:4px;border-radius:8px}
 .desk-journal-link {color:var(--mint)}
 .desk-sizing-control {display:grid;gap:7px;min-width:0}
-.desk-sizing-control select,.desk-sizing-control input {width:100%;min-width:0;height:44px;border:1px solid var(--desk-border);border-radius:9px;padding:8px;background:var(--surface);color:var(--text);font:inherit;font-weight:650}
-.desk-sizing-control select[name=sizingMode] {height:20px;padding:0;border:0;border-radius:0;font-size:11px;color:var(--muted);font-weight:400;background:transparent}
+.desk-sizing-control select,.desk-sizing-control input {width:100%;min-width:0;height:42px;min-height:42px;border:1px solid var(--desk-border);border-radius:9px;padding:0 10px;background:var(--surface);color:var(--text);font:inherit;font-weight:650;box-sizing:border-box}
+.desk-sizing-control select[name=sizingMode] {height:20px;min-height:20px;line-height:20px;padding:0 18px 0 0;border:0;border-radius:0;font-size:11px;color:var(--muted);font-weight:400;background:transparent;width:auto;justify-self:start}
 .desk-position.desk-closed-position .desk-record-grid {grid-template-columns:repeat(5,minmax(110px,1fr));gap:12px;overflow-x:auto;margin:12px 0}
 .desk-closed-position .desk-record-grid dd {white-space:nowrap}
 .desk-closed-position .desk-record-times {display:flex;gap:6px 12px;flex-wrap:wrap;margin:8px 0}

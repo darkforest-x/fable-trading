@@ -66,6 +66,8 @@ function harness(fetchImpl, window = undefined, layout = "cards") {
   };
   const instrumented = `${app.slice(0, cutoff)}
   state.view = "signals";
+  // The records pane now owns the 12H cloud. Exercise the legacy ledger in its analysis pane.
+  state.signalPane = "overview";
   state.signalLayout = ${JSON.stringify(layout)};
   const renderSignalsView = renderSignals;
   renderErrors = renderStatus = renderSignals = renderWatch = () => {};

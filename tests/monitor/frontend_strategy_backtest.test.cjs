@@ -82,3 +82,15 @@ test('narrow charts show fewer context bars while retaining both endpoints of lo
  assert.ok(focus.from<focus.entry&&focus.to>focus.exit);
  for(const period of ['1m','2m','3m'])assert.equal(ui.periodFor(long,period),period);
 });
+
+test('forward paper rows in backtest list show OKX paper badge, open state, and flexible periods',()=>{
+ const openPaper={...row(1000000026,'PIPPINUSDT'),origin:'paper',status:'open',source:'OKX',kind:'cloud-v17',
+  fills:{entry_price:0.01563,exit_price:null,entry_start_ms:1795954127100,entry_end_ms:1795954127100}};
+ const rowHtml=ui.rowHTML(openPaper,0);
+ assert.match(rowHtml,/前向模拟 · 持仓中/);
+ assert.match(rowHtml,/bt-paper-row/);
+ const sumHtml=ui.summaryHTML(openPaper);
+ assert.match(sumHtml,/OKX · 前向模拟 · 持仓中/);
+ assert.match(sumHtml,/持仓中/);
+ assert.equal(ui.periodFor(openPaper,'1H'),'1H');
+});

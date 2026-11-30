@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {create,sound,packet,historyPacket,historyLoader,liveFacts,deskFacts,particleField,replayWindow,replayCoins,alertStatus,alertTimeline,rayItems,RAY_BARS,MAJORS,REPLAY_PERIODS,ACTIVE_MS,sirenMotion}=require('../../yoyo/monitor/static/spike-alarm.js');
 const NOW=Date.parse('2026-10-27T04:00Z');
 const alert=(id=1,extra={})=>({id,side:'lower',n:2,symbols:['BTC-USDT-SWAP','ETH-USDT-SWAP'],first_ms:NOW-60000,last_ms:NOW,created_ms:NOW,ack_ms:null,test:0,...extra});
-const flush=async()=>{for(let i=0;i<15;i++)await Promise.resolve();};
+const flush=async()=>{for(let i=0;i<30;i++)await Promise.resolve();};
 test('alarm motion releases all looping animations on hide, acknowledgement and motion preference changes',()=>{
  const reduced={matches:false};let hidden=false;const controls=[];
  const motion=sirenMotion({root:{querySelector:x=>x,querySelectorAll:()=>['ring1','ring2','ring3']},reduced,hidden:()=>hidden,
@@ -100,6 +100,17 @@ test('history loads on demand with one same-origin GET, keeps the last good data
  const third=loader.load();calls[2].resolve({ok:false});assert.equal(await third,false);assert.match(loader.state().error,/重试/);assert.equal(loader.state().data.threshold,25);
  const fourth=loader.load();loader.abort();assert.equal(calls[3].opts.signal.aborted,true);assert.equal(loader.state().loading,false);calls[3].reject(Error('abort'));await fourth;assert.equal(loader.state().error,'');
 });
+test('history loader can resolve an exact old id without adding it to the recent alerts',async()=>{
+ const calls=[];const loader=historyLoader({request:(url,opts)=>new Promise(resolve=>calls.push({url,opts,resolve})),later:()=>0,cancel:()=>{}});
+ const old={id:900,side:'lower',n:1,symbols:['DOGE-USDT-SWAP'],first_ms:NOW-900000,last_ms:NOW-800000,created_ms:NOW-800000,ack_ms:null,test:0};
+ const base={now_ms:NOW,threshold:25,window_minutes:5,cooldown_minutes:30,channels:{telegram:true,bark:false},alerts:[]};
+ const found=loader.load('900');assert.equal(calls[0].url,'/api/spike-alerts?alert_id=900');
+ calls[0].resolve({ok:true,json:async()=>({...base,alerts:[{...old,id:899}],selected:old})});
+ assert.equal(await found,true);assert.equal(loader.state().data.alerts.length,1);assert.equal(loader.state().data.alerts[0].id,899);assert.equal(loader.state().data.selected.id,900);
+ const missing=loader.load(901);calls[1].resolve({ok:true,json:async()=>base});
+ assert.equal(await missing,false);assert.equal(loader.state().selectedError,'找不到这条真实报警记录。');assert.equal(loader.state().data.alerts.length,0);
+ const invalid=loader.load('not-an-id');assert.equal(await invalid,false);assert.equal(calls.length,2);assert.equal(loader.state().selectedError,'报警编号无效。');
+});
 test('replay window starts at the first touch, waits for the alert bar to close and never asks for future bars',()=>{
  const H=3600000,M=60000,a={first_ms:NOW-4*M,last_ms:NOW,symbols:['ETH-USDT-SWAP'],test:false};
  const later=NOW+30*24*H,w=replayWindow(a,'15m',later);
@@ -177,4 +188,304 @@ test('owner 2026-11-09: alerts show the complete coin count; the firing moment i
   {symbol:S(2),level:1,candle_ms:NOW,observed_ms:NOW+40000},{symbol:S(3),level:1,candle_ms:NOW+4*M,observed_ms:NOW+4*M},{symbol:'PRE-USDT-SWAP',level:1,candle_ms:NOW-3*M,observed_ms:NOW-3*M}]};
  const f=deskFacts({...full,live},NOW+5*M);
  assert.equal(f.later,2);assert.deepEqual(f.latest,[S(3),S(2)]);
+});
+
+test('alarm controls open the shared ledger and keep settings out of the browsing path',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const src=fs.readFileSync(path.join(__dirname,'../../yoyo/monitor/static/spike-alarm.js'),'utf8');
+ const docListeners=new Map();
+ const voidTags=new Set(['input','img','br','hr','path','circle']);
+ const parseInto=(rootNode,html)=>{
+  rootNode.children.length=0;
+  const stack=[rootNode],re=/<(\/?)([a-zA-Z0-9-]+)([^>]*?)(\/?)>/g;
+  let last=0,m;
+  while((m=re.exec(html))){
+   if(m.index>last){const txt=html.slice(last,m.index);if(txt)stack.at(-1)._text+=(txt);}
+   last=re.lastIndex;
+   const [,closing,tag,rawAttrs,selfClose]=m;
+   if(closing){if(stack.length>1)stack.pop();continue;}
+   const child=makeEl(tag);
+   for(const am of rawAttrs.matchAll(/([a-zA-Z0-9:-]+)(?:="([^"]*)")?/g)){
+    child.setAttribute(am[1],am[2]===undefined?'':am[2]);
+   }
+   stack.at(-1).append(child);
+   if(!selfClose&&!voidTags.has(tag.toLowerCase()))stack.push(child);
+  }
+ };
+ const matchOne=(el,part)=>{
+  if(!el||!part)return false;
+  let rest=part;
+  while(rest.length){
+   if(rest[0]==='#'){const m=rest.match(/^#([a-zA-Z0-9_-]+)/);if(!m||el.id!==m[1])return false;rest=rest.slice(m[0].length);}
+   else if(rest[0]==='.'){const m=rest.match(/^\.([a-zA-Z0-9_-]+)/);if(!m||!el.classList.contains(m[1]))return false;rest=rest.slice(m[0].length);}
+   else if(rest[0]==='['){
+    const m=rest.match(/^\[([a-zA-Z0-9-]+)(?:="([^"]*)")?(?:=([a-zA-Z0-9_-]+))?\]/);if(!m)return false;
+    const val=el.getAttribute(m[1]),exp=m[2]??m[3];
+    if(exp!==undefined?val!==exp:!el.hasAttribute(m[1]))return false;
+    rest=rest.slice(m[0].length);
+   }else{const m=rest.match(/^([a-zA-Z0-9-]+)/);if(!m||el.tagName!==m[1].toUpperCase())return false;rest=rest.slice(m[0].length);}
+  }
+  return true;
+ };
+ function makeEl(tag='div'){
+  const attrs=new Map(),cls=new Set(),listeners=new Map();
+  let html='',txt='';
+  const el={
+   tagName:tag.toUpperCase(),id:'',dataset:{},children:[],parentNode:null,
+   hidden:false,disabled:false,open:false,inert:false,_text:'',
+   style:{},
+   classList:{add:c=>{for(const x of c.split(/\s+/).filter(Boolean))cls.add(x);},remove:c=>cls.delete(c),toggle:(c,v)=>{if(v===undefined)v=!cls.has(c);v?cls.add(c):cls.delete(c);return v;},contains:c=>cls.has(c)},
+   setAttribute(k,v){
+    const s=String(v);attrs.set(k,s);
+    if(k==='id')el.id=s;
+    if(k==='class'){cls.clear();for(const c of s.split(/\s+/).filter(Boolean))cls.add(c);}
+    if(k==='hidden')el.hidden=true;
+    if(k==='disabled')el.disabled=true;
+    if(k.startsWith('data-'))el.dataset[k.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=s;
+   },
+   getAttribute:k=>attrs.get(k)??null,
+   hasAttribute:k=>attrs.has(k),
+   append(...nodes){for(const n of nodes)if(n&&typeof n==='object'){n.parentNode=el;el.children.push(n);}},
+   replaceChildren(...nodes){el.children=[];for(const n of nodes)if(n&&typeof n==='object'){n.parentNode=el;el.children.push(n);}},
+   remove(){if(el.parentNode){el.parentNode.children=el.parentNode.children.filter(c=>c!==el);el.parentNode=null;}},
+   contains:target=>{let cur=target;while(cur){if(cur===el)return true;cur=cur.parentNode;}return false;},
+   matches:sel=>sel.split(',').some(s=>matchOne(el,s.trim())),
+   closest:sel=>{let cur=el;while(cur){if(cur.matches(sel))return cur;cur=cur.parentNode;}return null;},
+   querySelectorAll(sel){
+    const out=[],parts=sel.split(',').map(s=>s.trim().split(/\s+/).at(-1));
+    const walk=n=>{for(const c of n.children){if(parts.some(p=>matchOne(c,p)))out.push(c);walk(c);}};
+    walk(el);return out;
+   },
+   querySelector:sel=>el.querySelectorAll(sel)[0]||null,
+   addEventListener:(t,fn)=>{if(!listeners.has(t))listeners.set(t,[]);listeners.get(t).push(fn);},
+   dispatch:(t,e={})=>{for(const fn of [...(listeners.get(t)||[])])fn({preventDefault(){},stopPropagation(){},target:el,...e});},
+   focus(){},showModal(){el.open=true;},close(){el.open=false;},getAnimations:()=>[],
+   set innerHTML(v){html=String(v);el._text='';parseInto(el,html);},
+   get innerHTML(){return html;},
+   set textContent(v){txt=String(v);el.children.length=0;},
+   get textContent(){return txt||el._text;}
+  };
+  return el;
+ }
+ const body=makeEl('body');
+ const historyPayload={
+  now_ms:NOW,threshold:25,window_minutes:5,cooldown_minutes:30,active_hours:6,channels:{telegram:true,bark:true},notify_only:false,worker_alive:true,
+  alerts:[
+   {id:101,side:'lower',n:34,symbols:['AXS-USDT-SWAP','NEAR-USDT-SWAP','SOL-USDT-SWAP'],first_ms:NOW-120000,last_ms:NOW,created_ms:NOW,ack_ms:NOW+60000,test:0,telegram:'sent',bark:'sent',active:false,trigger_n:25,follow_end_ms:NOW+1800000,complete:true},
+   {id:102,side:'upper',n:28,symbols:['BTC-USDT-SWAP'],first_ms:NOW-7200000,last_ms:NOW-7000000,created_ms:NOW-7000000,ack_ms:null,test:0,telegram:'sent',bark:'failed',active:false,trigger_n:28,complete:true},
+   {id:103,side:'lower',n:1,symbols:['TEST-USDT-SWAP'],first_ms:NOW,last_ms:NOW,created_ms:NOW,ack_ms:null,test:1,telegram:'test',bark:'test',active:false}
+  ]
+ };
+ const oldAlert={id:99,side:'upper',n:1,symbols:['DOGE-USDT-SWAP'],trigger_n:1,trigger_symbols:['DOGE-USDT-SWAP'],
+  first_ms:NOW-90000000,last_ms:NOW-89900000,created_ms:NOW-89900000,ack_ms:null,test:0,telegram:'sent',bark:'sent',active:false,
+  member_details:{'DOGE-USDT-SWAP':{level:0.12,price:0.119,observed_ms:NOW-90000000,candle_ms:NOW-90000000}}};
+ const requests=[];
+ const doc={
+  body,hidden:false,activeElement:null,
+  getElementById:id=>body.querySelector('#'+id),
+  createElement:makeEl,
+  addEventListener:(t,fn)=>{if(!docListeners.has(t))docListeners.set(t,[]);docListeners.get(t).push(fn);},
+  removeEventListener(){}
+ };
+ const win={
+  document:doc,location:{hash:''},localStorage:{getItem:()=>null,setItem(){}},Date,Math,JSON,Array,Object,Number,String,Set,Map,Error,RegExp,Promise,URLSearchParams,AbortController,
+  performance:{now:()=>0},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},addEventListener(){},removeEventListener(){},
+  matchMedia:()=>({matches:false,addEventListener(){}}),
+  EventSource:class{addEventListener(){}close(){}},
+  fetch:async(url,opts={})=>{requests.push({url,method:opts.method||'GET'});return {ok:true,json:async()=>String(url).includes('alert_id=99')?{...historyPayload,selected:oldAlert}:historyPayload};}
+ };
+ win.window=win;
+ // Append dock mounted by install() into body when document.createElement is called for root-less node
+ const origCreate=doc.createElement;
+ doc.createElement=tag=>{const node=origCreate(tag);if(!body.children.length&&tag==='div')body.append(node);return node;};
+ vm.runInNewContext(src,win);
+ const panel=doc.getElementById('spike-alarm-settings'),trigger=doc.getElementById('spike-alarm-dock').querySelector('.sa-trigger');
+ trigger.dispatch('click',{target:trigger});
+ assert.match(win.location.hash,/source=alarm/);assert.match(win.location.hash,/ledger=1/);
+ assert.equal(doc.getElementById('spike-alarm-replay'),null);
+ assert.equal(panel.querySelector('[data-sa-pane="history"]'),null);
+ assert.equal(requests.length,0,'the bell delegates to the ledger without loading a second alarm feed');
+ const host=makeEl('section');body.append(host);win.SpikeAlarm.attachHost(host,{open:false});
+ win.SpikeAlarm.openPanel(true,'overview');await flush();
+ assert.equal(panel.hidden,false);assert.match(panel.querySelector('[data-sa="rules"]').textContent,/25/);
+ assert.equal(requests.some(r=>r.method!=='GET'),false);
+ const {alarmLedgerURL}=require('../../yoyo/monitor/static/spike-alarm.js');
+ const dest=new URLSearchParams(alarmLedgerURL(oldAlert,'DOGE-USDT-SWAP',true).split('?')[1]);
+ assert.equal(dest.get('alert_id'),'99');assert.equal(dest.get('ledger'),'0');assert.equal(dest.get('alarm_symbol'),'DOGE-USDT-SWAP');
+ assert.ok(!alarmLedgerURL({...oldAlert,test:1},'DOGE-USDT-SWAP').includes('alert_id'));
+});
+
+test('historyPacket preserves valid member touch prices and times and drops unrelated symbols',()=>{
+ const base={now_ms:NOW,threshold:25,window_minutes:5,cooldown_minutes:30,channels:{telegram:true,bark:false},alerts:[]};
+ const t1=Date.parse('2026-10-27T04:01:05Z'),t2=Date.parse('2026-10-27T04:09:42Z');
+ const raw={
+  id:501,side:'lower',n:3,trigger_n:2,
+  symbols:['AXS-USDT-SWAP','PEPE-USDT-SWAP','SOL-USDT-SWAP'],
+  trigger_symbols:['AXS-USDT-SWAP','PEPE-USDT-SWAP'],
+  member_details:{
+   'AXS-USDT-SWAP':{level:4.215,price:4.201,observed_ms:t1,candle_ms:t1-5000,score:0.6842,score_basis:'touch_close'},
+   'PEPE-USDT-SWAP':{level:0.00001234,price:0.0000122,observed_ms:t1+10000,candle_ms:t1,score:'bad'},
+   'BAD-USDT-SWAP':{level:1,price:1,observed_ms:t1,candle_ms:t1},
+   'SOL-USDT-SWAP':{level:-5,price:100,observed_ms:t2,candle_ms:t2},
+  },
+  first_ms:t1-5000,last_ms:t1+10000,created_ms:t1+10000,ack_ms:null,test:0,telegram:'sent',bark:'no_channel',active:false
+ };
+ const parsed=historyPacket({...base,alerts:[raw]});
+ const h=parsed.alerts[0];
+ assert.deepEqual(h.trigger_symbols,['AXS-USDT-SWAP','PEPE-USDT-SWAP']);
+ assert.deepEqual(h.member_details['AXS-USDT-SWAP'],{level:4.215,price:4.201,observed_ms:t1,candle_ms:t1-5000,score:0.6842,score_basis:'touch_close'});
+ assert.equal('score' in h.member_details['PEPE-USDT-SWAP'],false,'non-finite member score is stripped');
+ assert.equal('BAD-USDT-SWAP' in h.member_details,false,'unknown symbols outside alert.symbols are stripped');
+ assert.equal(h.member_details['SOL-USDT-SWAP'].level,null,'invalid non-positive level is dropped without dropping valid timestamp');
+
+ const legacy=historyPacket({...base,alerts:[{...raw,trigger_symbols:undefined,member_details:undefined}]}).alerts[0];
+ assert.equal(legacy.trigger_symbols,null,'older alerts do not imply a known member phase');
+ assert.deepEqual(legacy.member_details,{});
+});
+
+test('filterAndSortCoins, fmtPrice, nyMondayWeek and deskFacts telemetry behave predictably',()=>{
+ const {filterAndSortCoins,fmtPrice,nyMondayWeek}=require('../../yoyo/monitor/static/spike-alarm.js');
+ const sample=[
+  {symbol:'ZEN-USDT-SWAP',observed_ms:100,depth:0.2,outside:false,later:false},
+  {symbol:'SAND-USDT-SWAP',observed_ms:300,depth:1.8,outside:true,later:true},
+  {symbol:'ETHW-USDT-SWAP',observed_ms:200,depth:2.4,outside:true,later:true},
+  {symbol:'AXS-USDT-SWAP',observed_ms:250,depth:null,outside:null,later:false},
+ ];
+ assert.deepEqual(filterAndSortCoins(sample,{filter:'all',sort:'latest'}).map(x=>x.symbol),['SAND-USDT-SWAP','AXS-USDT-SWAP','ETHW-USDT-SWAP','ZEN-USDT-SWAP']);
+ assert.deepEqual(filterAndSortCoins(sample,{filter:'new',sort:'depth'}).map(x=>x.symbol),['ETHW-USDT-SWAP','SAND-USDT-SWAP']);
+ assert.deepEqual(filterAndSortCoins(sample,{filter:'out',sort:'name'}).map(x=>x.symbol),['ETHW-USDT-SWAP','SAND-USDT-SWAP']);
+ assert.equal(fmtPrice(87420.54),'87,420.5');
+ assert.equal(fmtPrice(176.4),'176.40');
+ assert.equal(fmtPrice(0.3412),'0.3412');
+ assert.equal(fmtPrice(null),'—');
+ // 2026-11-26 14:00Z is Thursday in NY -> Monday is 2026-11-23.
+ assert.equal(nyMondayWeek(Date.parse('2026-11-26T14:00:00Z')),'2026-11-23');
+ const f=deskFacts({id:12,side:'lower',n:3,symbols:['SAND-USDT-SWAP','ETHW-USDT-SWAP','ZEN-USDT-SWAP'],first_ms:NOW-60000,last_ms:NOW,created_ms:NOW,ack_ms:null,test:0,
+  live:{window_end_ms:NOW+1800000,reference:{'BTC-USDT-SWAP':{at:100,now:99},'ETH-USDT-SWAP':{at:10,now:9.5}},paper:[{track:'live-wick6x3',opened:2},{track:'live-allin3',opened:1}],
+   touches:[
+    {symbol:'SAND-USDT-SWAP',level:1,candle_ms:NOW,observed_ms:NOW+1000,price:0.98},
+    {symbol:'ETHW-USDT-SWAP',level:2,candle_ms:NOW,observed_ms:NOW+2000,price:1.92},
+    {symbol:'ZEN-USDT-SWAP',level:5,candle_ms:NOW,observed_ms:NOW+3000,price:5.05},
+   ]}},NOW+5000);
+ assert.equal(f.ethNow,9.5);
+ assert.equal(f.outsideCount,2);
+ assert.ok(Math.abs(f.medianDepth-3)<1e-9);
+ assert.equal(f.paperOpened,3);
+});
+
+test('alarm dialog opens before mounting chart, recovers from hidden background wakeup, and handles period/drawer switches',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const src=fs.readFileSync(path.join(__dirname,'../../yoyo/monitor/static/spike-alarm.js'),'utf8');
+ const docListeners=new Map();
+ const voidTags=new Set(['input','img','br','hr','path','circle']);
+ const parseInto=(rootNode,html)=>{
+  rootNode.children.length=0;
+  const stack=[rootNode],re=/<(\/?)([a-zA-Z0-9-]+)([^>]*?)(\/?)>/g;
+  let last=0,m;
+  while((m=re.exec(html))){
+   if(m.index>last){const txt=html.slice(last,m.index);if(txt)stack.at(-1)._text+=txt;}
+   last=re.lastIndex;
+   const [,closing,tag,rawAttrs,selfClose]=m;
+   if(closing){if(stack.length>1)stack.pop();continue;}
+   const child=makeEl(tag);
+   for(const am of rawAttrs.matchAll(/([a-zA-Z0-9:-]+)(?:="([^"]*)")?/g))child.setAttribute(am[1],am[2]===undefined?'':am[2]);
+   stack.at(-1).append(child);
+   if(!selfClose&&!voidTags.has(tag.toLowerCase()))stack.push(child);
+  }
+ };
+ const matchOne=(el,part)=>{
+  if(!el||!part)return false;
+  let rest=part;
+  while(rest.length){
+   if(rest[0]==='#'){const m=rest.match(/^#([a-zA-Z0-9_-]+)/);if(!m||el.id!==m[1])return false;rest=rest.slice(m[0].length);}
+   else if(rest[0]==='.'){const m=rest.match(/^\.([a-zA-Z0-9_-]+)/);if(!m||!el.classList.contains(m[1]))return false;rest=rest.slice(m[0].length);}
+   else if(rest[0]==='['){
+    const m=rest.match(/^\[([a-zA-Z0-9-]+)(?:="([^"]*)")?(?:=([a-zA-Z0-9_-]+))?\]/);if(!m)return false;
+    const val=el.getAttribute(m[1]),exp=m[2]??m[3];
+    if(exp!==undefined?val!==exp:!el.hasAttribute(m[1]))return false;
+    rest=rest.slice(m[0].length);
+   }else{const m=rest.match(/^([a-zA-Z0-9-]+)/);if(!m||el.tagName!==m[1].toUpperCase())return false;rest=rest.slice(m[0].length);}
+  }
+  return true;
+ };
+ function makeEl(tag='div'){
+  const attrs=new Map(),cls=new Set(),listeners=new Map();
+  let html='',txt='';
+  const el={
+   tagName:tag.toUpperCase(),id:'',dataset:{},children:[],parentNode:null,hidden:false,disabled:false,open:false,inert:false,_text:'',style:{},clientWidth:390,clientHeight:360,scrollLeft:0,scrollTop:0,
+   classList:{add:c=>{for(const x of c.split(/\s+/).filter(Boolean))cls.add(x);},remove:c=>cls.delete(c),toggle:(c,v)=>{if(v===undefined)v=!cls.has(c);v?cls.add(c):cls.delete(c);return v;},contains:c=>cls.has(c)},
+   setAttribute(k,v){const s=String(v);attrs.set(k,s);if(k==='id')el.id=s;if(k==='class'){cls.clear();for(const c of s.split(/\s+/).filter(Boolean))cls.add(c);}if(k==='hidden')el.hidden=true;if(k==='disabled')el.disabled=true;if(k.startsWith('data-'))el.dataset[k.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=s;},
+   getAttribute:k=>attrs.get(k)??null,hasAttribute:k=>attrs.has(k),
+   append(...nodes){for(const n of nodes)if(n&&typeof n==='object'){n.parentNode=el;el.children.push(n);}},
+   replaceChildren(...nodes){el.children=[];for(const n of nodes)if(n&&typeof n==='object'){n.parentNode=el;el.children.push(n);}},
+   contains:target=>{let cur=target;while(cur){if(cur===el)return true;cur=cur.parentNode;}return false;},
+   matches:sel=>sel.split(',').some(s=>matchOne(el,s.trim())),
+   closest:sel=>{let cur=el;while(cur){if(cur.matches(sel))return cur;cur=cur.parentNode;}return null;},
+   querySelectorAll(sel){const out=[],parts=sel.split(',').map(s=>s.trim().split(/\s+/).at(-1));const walk=n=>{for(const c of n.children){if(parts.some(p=>matchOne(c,p)))out.push(c);walk(c);}};walk(el);return out;},
+   querySelector:sel=>el.querySelectorAll(sel)[0]||null,
+   addEventListener:(t,fn)=>{if(!listeners.has(t))listeners.set(t,[]);listeners.get(t).push(fn);},
+   dispatch:(t,e={})=>{for(const fn of [...(listeners.get(t)||[])])fn({preventDefault(){},stopPropagation(){},target:el,...e});},
+   focus(){},showModal(){el.open=true;events.push('showModal');},close(){el.open=false;},getAnimations:()=>[],
+   set innerHTML(v){html=String(v);el._text='';parseInto(el,html);},get innerHTML(){return html;},
+   set textContent(v){txt=String(v);el.children.length=0;},get textContent(){return txt||el._text;}
+  };
+  return el;
+ }
+ const events=[],chartShows=[],sources=[],body=makeEl('body'),head=makeEl('head');
+ const doc={
+  body,head,hidden:true,activeElement:null,
+  getElementById:id=>body.querySelector('#'+id),
+  querySelector:sel=>head.querySelector(sel)||body.querySelector(sel),
+  createElement:makeEl,
+  addEventListener:(t,fn)=>{if(!docListeners.has(t))docListeners.set(t,[]);docListeners.get(t).push(fn);},
+  removeEventListener(){}
+ };
+ const link=makeEl('link');link.setAttribute('href','/static/range-chart.css');head.append(link);
+ const win={
+  document:doc,location:{hash:''},Date,Math,JSON,Array,Object,Number,String,Set,Map,Error,RegExp,Promise,URLSearchParams,AbortController,
+  performance:{now:()=>0},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},addEventListener(){},removeEventListener(){},
+  matchMedia:()=>({matches:true,addEventListener(){}}),
+  SpikeChartTools:{},SpikePublicChartCache:{},SpikeChartHistory:{},SpikeRangeChart:{},SpikeMondayCandleFeed:{},
+  SpikeMondayFibChart:{create(){return {show(host,row,week,opts){events.push('chart.show');chartShows.push({symbol:row.symbol,week,period:opts.period,dialogOpen:doc.getElementById('spike-alarm-dialog').open});},setMa(){},retry(){events.push('chart.retry');},hide(){},latest(){}};}},
+  EventSource:class{constructor(){this.listeners={};sources.push(this);}addEventListener(k,v){this.listeners[k]=v;}close(){}},
+  // Simulate transient /api/monday-fib/display failure (e.g. cellular wakeup): chart must still mount with fallback!
+  fetch:async()=>({ok:false,json:async()=>({})})
+ };
+ win.window=win;
+ vm.runInNewContext(src,win);
+ const a={id:77,side:'lower',n:2,symbols:['SAND-USDT-SWAP','ETHW-USDT-SWAP'],trigger_n:1,trigger_symbols:['ETHW-USDT-SWAP'],first_ms:NOW-60000,last_ms:NOW,created_ms:NOW,ack_ms:null,test:0,
+  live:{window_end_ms:NOW+1800000,reference:{'BTC-USDT-SWAP':{at:100,now:99.5},'ETH-USDT-SWAP':{at:10,now:9.8}},paper:[{track:'live-wick6x3',opened:1}],
+   touches:[{symbol:'SAND-USDT-SWAP',level:0.35,candle_ms:NOW,observed_ms:NOW+5000,price:0.34},{symbol:'ETHW-USDT-SWAP',level:2.2,candle_ms:NOW-30000,observed_ms:NOW-20000,price:2.18}]}};
+ // 1. Alert arrives while phone is locked (document.hidden === true)
+ sources[0].listeners.alerts({data:JSON.stringify({version:1,now_ms:NOW+10000,active:[a]})});
+ await flush();
+ const dlg=doc.getElementById('spike-alarm-dialog');
+ assert.equal(dlg.open,true,'dialog opens immediately');
+ assert.equal(chartShows.length,0,'chart defers while page is hidden instead of failing silently');
+ // 2. Phone wakes up -> visibilitychange fires -> chart mounts AFTER showModal even when display API fails!
+ doc.hidden=false;
+ for(const fn of docListeners.get('visibilitychange')||[])fn();
+ await flush();
+ assert.equal(chartShows.length,1,'wakeup immediately mounts the chart');
+ assert.equal(chartShows[0].dialogOpen,true,'dialog was already open before chart mounted');
+ assert.equal(chartShows[0].symbol,'BTC-USDT-SWAP');
+ assert.equal(chartShows[0].period,'5m');
+ assert.equal(events.indexOf('showModal')<events.indexOf('chart.show'),true);
+ // 3. Period switch to 15m triggers chart show with 15m
+ const p15=dlg.querySelector('[data-sa-period="15m"]');
+ dlg.dispatch('click',{target:p15});
+ await flush();
+ assert.equal(chartShows.at(-1).period,'15m');
+ // 4. Open mobile drawer, tap SAND inside drawer -> switches chart to SAND AND auto-closes drawer
+ dlg.dispatch('click',{target:dlg.querySelector('[data-sa-drawer="open"]')});
+ assert.equal(dlg.classList.contains('is-drawer-open'),true);
+ const sandRow=dlg.querySelector('.sa-coins-sheet').querySelector('[data-desk-symbol="SAND-USDT-SWAP"]');
+ assert.ok(sandRow,'SAND row rendered in sheet');
+ dlg.dispatch('click',{target:sandRow});
+ // Simulate a rapid SSE tick replacing deskAlert with a fresh object of the same id mid-fetch
+ sources[0].listeners.alerts({data:JSON.stringify({version:2,now_ms:NOW+12000,active:[{...a,n:3,symbols:[...a.symbols,'SOL-USDT-SWAP']}]})});
+ await flush();
+ assert.equal(dlg.classList.contains('is-drawer-open'),false,'drawer closes after picking a coin');
+ assert.equal(chartShows.at(-1).symbol,'SAND-USDT-SWAP','rapid same-id SSE tick must not abort chart mounting');
+ assert.equal(chartShows.at(-1).period,'15m');
 });

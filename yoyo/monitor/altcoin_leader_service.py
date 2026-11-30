@@ -13,6 +13,7 @@ from copy import deepcopy
 import gzip
 import json
 import logging
+import os
 from pathlib import Path
 import sqlite3
 import threading
@@ -138,6 +139,29 @@ class LeaderService:
         self.metadata = self.book.metadata()
         self.values = {b: self.book.latest(b) for b in BENCHMARKS}
         self.health = {"state": "starting", "last_checked_ms": None, "error": None}
+        self._checkpoint_state = None
+
+    @staticmethod
+    def _checkpoint_fingerprint(path):
+        source = Path(path)
+        if not source.is_file():
+            return None
+        try:
+            main_stat = os.stat(source)
+            wal_path = Path(str(source) + "-wal")
+            wal_stat = os.stat(wal_path) if wal_path.is_file() else None
+            with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True, timeout=1)) as db:
+                row = db.execute("SELECT COUNT(*), COALESCE(MAX(updated_ms), -1) FROM candle_checkpoints WHERE timeframe='1H'").fetchone()
+        except (OSError, sqlite3.Error):
+            return None
+        return (
+            main_stat.st_mtime_ns,
+            main_stat.st_size,
+            wal_stat.st_mtime_ns if wal_stat else None,
+            wal_stat.st_size if wal_stat else None,
+            int(row[0]),
+            int(row[1]),
+        )
 
     def start(self):
         if self.thread and self.thread.is_alive():
@@ -174,6 +198,16 @@ class LeaderService:
             self.book.save_metadata(self.metadata)
         now = self.client.clock()
         symbols = {r["instId"] for r in self.metadata["instruments"]}
+        fingerprint = self._checkpoint_fingerprint(self.runtime / "monitor.sqlite3")
+        if (self._checkpoint_state is not None
+                and fingerprint is not None
+                and fingerprint[5] <= now
+                and fingerprint == self._checkpoint_state[0]
+                and symbols == self._checkpoint_state[1]
+                and all(self.values.get(b) is not None for b in BENCHMARKS)):
+            with self.lock:
+                self.health = dict(state="ok", error=None, benchmark_errors={}, last_checked_ms=now)
+            return
         raw, received = read_checkpoints(self.runtime / "monitor.sqlite3", symbols, now)
         values, errors = {}, {}
         for benchmark in BENCHMARKS:
@@ -190,6 +224,10 @@ class LeaderService:
                 values[benchmark] = self.book.save(value)
             except ValueError as exc:
                 errors[benchmark] = str(exc)
+        if not errors and fingerprint is not None and all(b in values for b in BENCHMARKS):
+            self._checkpoint_state = (fingerprint, frozenset(symbols))
+        else:
+            self._checkpoint_state = None
         with self.lock:
             self.values.update(values)
             self.health = dict(state="partial" if errors and values else "error" if errors else "ok",

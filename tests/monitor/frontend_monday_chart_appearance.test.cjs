@@ -90,6 +90,7 @@ test('settings panel offers three tabs and keeps existing indicators and drawing
  const markup=settings.html('<div data-cd-tool="trend">绘图</div>');
  for(const label of ['>指标<','>K线<','>区间线<'])assert.match(markup,new RegExp(label));
  assert.match(markup,/data-rp-action="ma"/);assert.match(markup,/data-rp-action="internal"/);
+ assert.match(markup,/class="mcs-mode-group"[\s\S]*class="mcs-mode-switch"[\s\S]*data-rp-action="range-layout"[\s\S]*data-rp-action="cloud-layout"/,'主图 区间/云带 应已收口至指标面板');
  assert.match(markup,/data-cd-tool="trend"/);
  assert.match(markup,/<span>周一<\/span>/);assert.doesNotMatch(markup,/图表指标|绘图保存在本浏览器|关闭时使用原配色/);assert.doesNotMatch(markup,/默认保留红涨绿跌/);
  assert.match(markup,/data-mcs-candle-enabled/);assert.match(markup,/data-mcs-line-color="上 1\.618"/);
@@ -132,4 +133,14 @@ test('settings tabs support arrow and Home/End navigation and remove listeners o
  assert.equal(press(2,'Home'),true);assert.equal(tabs[0].focusCount,2);
  assert.equal(press(0,'End'),true);assert.equal(tabs[2].attributes['aria-selected'],'true');assert.equal(tabs[2].focusCount,1);
  assert.equal(press(2,'Escape'),false);controller.destroy();assert.equal(listeners.has('keydown'),false);
+});
+
+test('cloud settings exposes embedded range switch only while embedded inside reclaim chart', () => {
+ const fs=require('node:fs'),path=require('node:path');
+ const cloudSettingsSrc=fs.readFileSync(path.join(__dirname,'../../yoyo/monitor/static/cloud-chart-settings.js'),'utf8');
+ const cloudSignalsSrc=fs.readFileSync(path.join(__dirname,'../../yoyo/monitor/static/cloud-signals.js'),'utf8');
+ assert.match(cloudSettingsSrc,/class="cs-mode-group" hidden[\s\S]*class="cs-mode-switch"[\s\S]*data-cs-range-layout/);
+ assert.match(cloudSettingsSrc,/function setEmbedded\(value\)\{[\s\S]*setEmbedded/);
+ assert.match(cloudSignalsSrc,/settings\.setEmbedded\?\.\(true\)/);
+ assert.match(cloudSignalsSrc,/settings\.setEmbedded\?\.\(false\)/);
 });

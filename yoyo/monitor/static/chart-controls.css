@@ -6,9 +6,7 @@
   --chart-control-selected-text: color-mix(in srgb, var(--brand-primary) 80%, var(--text));
   --chart-control-duration: 140ms;
 }
-#monday-reclaim-paper .rp-dock::before,
-:is(#cloud-signal-dialog, #cloud-signal-wallpaper) .cs-dock,
-#monday-reclaim-paper :is(.rp-context, .rp-recent, .rp-account, .rp-analysis-trigger) {
+:is(#cloud-signal-dialog, #cloud-signal-wallpaper) .cs-dock {
   background: var(--chart-control-surface);
   border-color: var(--control-border);
   -webkit-backdrop-filter: none;
@@ -26,13 +24,13 @@
   background: var(--control-bg);
   border-radius: 11px;
 }
-:is(#monday-reclaim-paper, #cloud-signal-dialog, #cloud-signal-wallpaper) :is(.rp-periods, .cs-periods, .rp-layout-switch, .cs-layout-switch) button[aria-pressed=true] {
+:is(#monday-reclaim-paper, #cloud-signal-dialog, #cloud-signal-wallpaper) :is(.rp-periods, .cs-periods, .mcs-mode-switch, .cs-mode-switch) button[aria-pressed=true] {
   color: var(--chart-control-selected-text);
   background: var(--chart-control-selected);
   box-shadow: none;
   font-weight: 650;
 }
-:is(#monday-reclaim-paper, #cloud-signal-dialog, #cloud-signal-wallpaper) :is(.rp-periods, .cs-periods, .rp-layout-switch, .cs-layout-switch) button:focus-visible {
+:is(#monday-reclaim-paper, #cloud-signal-dialog, #cloud-signal-wallpaper) :is(.rp-periods, .cs-periods, .mcs-mode-switch, .cs-mode-switch) button:focus-visible {
   outline: 2px solid var(--focus-border);
   outline-offset: -2px;
 }
@@ -51,30 +49,28 @@
   color: var(--chart-control-selected-text);
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(#monday-reclaim-paper, #cloud-signal-dialog, #cloud-signal-wallpaper) :is(.rp-dock, .cs-dock) button:not([data-cs-grip]) {
+  :is(#monday-reclaim-paper, #cloud-signal-dialog, #cloud-signal-wallpaper) :is(.rp-bar-tools, .cs-dock) button:not([data-cs-grip]) {
     transition: transform var(--chart-control-duration) var(--motion-ease);
   }
-  :is(#monday-reclaim-paper, #cloud-signal-dialog, #cloud-signal-wallpaper) :is(.rp-dock, .cs-dock) button:not(:disabled, [data-cs-grip]):active {
+  :is(#monday-reclaim-paper, #cloud-signal-dialog, #cloud-signal-wallpaper) :is(.rp-bar-tools, .cs-dock) button:not(:disabled, [data-cs-grip]):active {
     translate: none;
     transform: scale(.96);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(#monday-reclaim-paper, #cloud-signal-dialog, #cloud-signal-wallpaper) :is(.rp-dock, .cs-dock) button:active {
+  :is(#monday-reclaim-paper, #cloud-signal-dialog, #cloud-signal-wallpaper) :is(.rp-bar-tools, .cs-dock) button:active {
     transform: none;
     translate: none;
   }
 }
 @media (max-width: 600px) {
   /* Leave the chart attribution and time axis reachable below the dock. */
-  :is(#monday-reclaim-paper, #cloud-signal-wallpaper) {
+  #cloud-signal-wallpaper {
     --chart-dock-bottom: calc(64px + env(safe-area-inset-bottom));
   }
-  #monday-reclaim-paper .rp-dock,
   #cloud-signal-wallpaper .cs-dock {
     bottom: var(--chart-dock-bottom);
   }
-  #monday-reclaim-paper .rp-wallpaper .cv-readout,
   #cloud-signal-wallpaper .cs-chart .cv-readout {
     bottom: calc(var(--chart-dock-bottom) + 64px);
   }

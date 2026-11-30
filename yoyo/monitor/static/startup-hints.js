@@ -53,7 +53,7 @@
     // Same account default as monday-reclaim-paper.js route(); the snapshot
     // then carries closed/today records for this account only.
     const track=['60','5','v3','v3add','spike','v3lock','allin3','v3add20','live-allin3','live-wick6x3','live-wick6x3mid','live-wick3x3','live-wick6x3hi','live-wick3x3far','live-breadth'].includes(params.get('track'))?params.get('track'):'spike';
-    const snapshot=start('paper-snapshot:'+track,'/api/monday-reclaim-paper?list_period=today&track='+encodeURIComponent(track));
+    const snapshot=start('paper-snapshot:'+track,'/api/monday-reclaim-paper?list_period=today&track='+encodeURIComponent(track)+'&compact=1');
     function warmChart(symbol){
       if(!symbol)return;
       const candidate=params.get('period'),period=['1m','2m','3m','5m','15m','1H','4H','12H','1D'].includes(candidate)?candidate:'15m';
@@ -76,10 +76,12 @@
     });
   }
   const critical=['workspace-base.css','workspace-shell.css','workspace-polish.css','workspace-boot.js'];
-  const page=paper?['monday-reclaim-paper.css','reclaim-chart.js','reclaim-watchlist.js','reclaim-analytics.js','reclaim-close.js','monday-reclaim-paper.js','signal-workspace.js']:['monday-fib.css','monday-quick.js','monday-fib.js'];
-  const names=[...critical,...page,'public-chart-cache.js','range-chart.js','monday-candle-feed.js','monday-fib-chart.js','monday-list-model.js','/vision-assets/vendor/lightweight-charts.standalone.production.js'];
+  const signalsBundle=paper&&Array.isArray(versions.__bundles__?.signals)&&versions.__bundles__.signals.every(n=>typeof versions[n]==='string')?versions.__bundles__.signals:null;
+  const page=paper?(signalsBundle||['monday-reclaim-paper.css','reclaim-chart.js','reclaim-watchlist.js','reclaim-analytics.js','reclaim-close.js','monday-reclaim-paper.js','signal-workspace.js']):['monday-fib.css','monday-quick.js','monday-fib.js'];
+  const extra=signalsBundle?[]:['public-chart-cache.js','range-chart.js','monday-candle-feed.js','monday-fib-chart.js','monday-list-model.js'];
+  const names=[...critical,...page,...extra,'/vision-assets/vendor/lightweight-charts.standalone.production.js'];
   for(const name of names){
-    if(!versions[name])continue;
+    if(typeof versions[name]!=='string')continue;
     const link=document.createElement('link');link.rel='preload';link.as=name.endsWith('.css')?'style':'script';
     if(critical.includes(name))link.fetchPriority='high';
     link.href=(name.startsWith('/')?name:'/static/'+name)+'?v='+versions[name];

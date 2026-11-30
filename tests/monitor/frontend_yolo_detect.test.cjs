@@ -17,13 +17,24 @@ test('sub-bar extrapolation preserves geometry outside the viewport',()=>{
  const p=primitive();assert.equal(p.x(99400),25.2);assert.equal(p.x(100000),30);
 });
 
-const {filteredSymbols,initialSymbol,draftSpec,sameScan,normalizedSymbol,draftProblem,validView}=require('../../yoyo/monitor/static/yolo-detect.js');
+const {filteredSymbols,initialSymbol,draftSpec,sameScan,normalizedSymbol,draftProblem,validView,patrolTouchRoute,touchPatrolFrame}=require('../../yoyo/monitor/static/yolo-detect.js');
 const summaries=[{symbol:'BTC-USDT-SWAP',count:0},{symbol:'A-USDT-SWAP',count:1},{symbol:'ETH-USDT-SWAP',count:2},{symbol:'BAD-USDT-SWAP',error:'unavailable'}];
 test('patrol symbol deep link resets filters and restores shareable explicit filters',()=>{
  const {patrolFilters}=require('../../yoyo/monitor/static/yolo-detect.js');
  assert.deepEqual(patrolFilters({symbol:'BTC-USDT-SWAP'}),{feedQuery:'BTC-USDT-SWAP',feedDays:7,feedPeriod:'',feedSide:'',feedOrder:'newest'});
  assert.deepEqual(patrolFilters({q:'ETH',days:'0',timeframe:'5m',side:'short',sort:'score'}),{feedQuery:'ETH',feedDays:0,feedPeriod:'5m',feedSide:'short',feedOrder:'score'});
  assert.equal(patrolFilters({symbol:'BTC<script>',days:'-1',timeframe:'3m'}).feedQuery,'');
+});
+test('patrol touch links retain exact source identity, timestamp, return route, and candle focus',()=>{
+ const source='week',event_id='2026-11-09|BTC-USDT-SWAP|lower',symbol='BTC-USDT-SWAP',touch_ms=Date.parse('2026-11-10T12:30:00Z');
+ const route=patrolTouchRoute({touch_source:source,touch_event_id:event_id,symbol,touch_ms:String(touch_ms),timeframe:'1H',touch_return:'#signals?pane=reclaim&source=week&event_id='+encodeURIComponent(event_id)+'&ledger=1'});
+ assert.deepEqual(route,{source,event_id,symbol,side:'lower',period:'2026-11-09',touch_ms,timeframe:'1H',return_url:'#signals?pane=reclaim&source=week&event_id='+encodeURIComponent(event_id)+'&ledger=1'});
+ assert.equal(patrolTouchRoute({...route,touch_ms:'bad'}),null);assert.equal(patrolTouchRoute({...route,touch_event_id:'2026-11-10|BTC-USDT-SWAP|lower'}),null);
+ const step=3600000,marker=Math.floor(touch_ms/step)*step,anchor={symbol,week:'2026-11-09',state:'ready',start_ms:Date.parse('2026-11-09T05:00:00Z'),expires_ms:Date.parse('2026-11-16T05:00:00Z'),high:110,low:90,upper:122.36,lower:77.64};
+ const value={schema:1,symbol,source:'OKX',bar:'1H',entry_ms:touch_ms,exit_ms:touch_ms,paperHistory:true,weekly_ranges:[anchor],
+  candles:[{time:marker-step,open:100,high:101,low:99,close:100,volume:10},{time:marker,open:100,high:102,low:99,close:101,volume:11}],last_close_ms:marker+step};
+ const frame=touchPatrolFrame(value,route);assert.equal(frame.touch_marker_ms,marker);assert.equal(frame.touch_marker_index,1);assert.equal(frame.candles[1].t,marker);assert.equal(frame.episodes.length,0);
+ assert.throws(()=>touchPatrolFrame({...value,symbol:'ETH-USDT-SWAP'},route),/不匹配/);
 });
 test('opening a new patrol coin clears the previous cards, page and delayed search',()=>{
  const {patrolFilters}=require('../../yoyo/monitor/static/yolo-detect.js'),nodes=new Map();let cleared;
@@ -230,7 +241,7 @@ test('coin overview retains 5m and 15m independently when selecting a period',()
 test('new chart deep link clears the previous coin before awaiting its catalog',async()=>{
  const state={active:true,loaded:true,overview:true,tab:'results',pendingRoute:{tab:'results',symbol:'NEW-USDT-SWAP',timeframe:'1H'},symbol:'ETH-USDT-SWAP',timeframe:'15m',result:{symbol:'ETH-USDT-SWAP',timeframe:'15m'},tail:{candles:[{}]},selected:'old',tailChecked:Date.now(),tailLoading:true,tailError:'old error'};
  let destroyed=0,read=false;
- const context={state,document:{hidden:false},refreshing:false,activationVersion:0,schedulesAt:Date.now(),Date,steps:{'1H':3600000},tailVersion:0,$:()=>({open:false}),
+ const context={state,document:{hidden:false},refreshing:false,activationVersion:0,schedulesAt:Date.now(),Date,steps:{'1H':3600000},tailVersion:0,patrolTouchRoute,touchPreviewController:null,$:()=>({open:false}),
   setTab:tab=>state.tab=tab,destroyChart(){destroyed++;},emptyChart(){},summary(){},drawSymbols(){},loadMarket(){},refreshTail(){},error(e){if(e)throw Error(e);},
   async refreshLatest(){read=true;assert.equal(state.symbol,'NEW-USDT-SWAP');assert.equal(state.timeframe,'1H');assert.equal(state.result,null);assert.equal(state.tail,null);assert.equal(state.tailChecked,0);assert.equal(state.tailLoading,false);assert.equal(state.tailError,'');}};
  const fn=source.slice(source.indexOf('  async function refresh(){'),source.indexOf('  window.SpikeNavigation?.register'));
@@ -263,8 +274,8 @@ function pairHarness(mobile=false){
   {symbol:'BTC-USDT-SWAP',timeframe:'1H',job_id:'hour',count:0},
  ];
  const state={active:true,overview:true,latest,symbol:'BTC-USDT-SWAP',timeframe:'1H',boxes:'raw',side:'short',resultFilter:'detected'};
- const el=id=>{if(!elements.has(id))elements.set(id,{open:id==='yd-symbol-dialog'&&mobile,focus(){events.push('focus:'+id);}});return elements.get(id);};
- const context={state,requestVersion:0,tailVersion:0,resultCache:new Map(),encodeURIComponent,
+ const el=id=>{if(!elements.has(id))elements.set(id,{open:id==='yd-symbol-dialog'&&mobile,hidden:false,dataset:{},focus(){events.push('focus:'+id);}});return elements.get(id);};
+ const context={state,requestVersion:0,tailVersion:0,resultCache:new Map(),touchPreviewController:null,encodeURIComponent,
   symbolRows:()=>latest.filter(r=>state.resultFilter==='all'||r.count>0),allSymbolRows:()=>latest,
   periodResult:require('../../yoyo/monitor/static/yolo-detect.js').periodResult,$:el,
   root:{querySelector:()=>({classList:{remove(){}},setAttribute(){},scrollIntoView(){events.push('scroll');}})},
@@ -328,7 +339,7 @@ test('desktop symbol expansion state stays true after changing a coin; mobile fo
 
 function periodSwitchHarness(){
  const pending=[],actions=[],elements=new Map(),state={active:true,tab:'results',latest:[],symbol:'ETH-USDT-SWAP',timeframe:'5m',loadingResult:true,loadingJob:true,selected:'old',page:2};
- const context={state,requestVersion:0,tailVersion:0,$:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id);},short:s=>s.split('-')[0],
+ const context={state,requestVersion:0,tailVersion:0,touchPreviewController:null,$:id=>{if(!elements.has(id))elements.set(id,{dataset:{},hidden:false});return elements.get(id);},short:s=>s.split('-')[0],
   refreshLatest:()=>new Promise(resolve=>pending.push(resolve)),periodResult:(rows,symbol,tf)=>rows.find(r=>r.symbol===symbol&&r.timeframe===tf),
   chooseSymbol:async symbol=>actions.push(['select',symbol,state.timeframe]),previewChart:async (symbol,tf)=>actions.push(['preview',symbol,tf]),
   drawPeriods(){},destroyChart(){actions.push(['destroy']);},emptyChart(){},tailStatus(){},drawBoxes(){},drawSymbols(){},syncRoute(){},summary(){}};

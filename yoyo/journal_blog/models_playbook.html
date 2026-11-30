@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>交易决策树与模型工坊 · Spike Journal</title>
+  <script>try { var _t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('spike-theme') || 'light'; document.documentElement.dataset.theme = _t; document.documentElement.classList.toggle('dark', _t === 'dark'); } catch {}</script>
+  <!--STYLE-->
+</head>
+<body>
+  <a class="skip" href="#stage-tree">跳到主要内容</a>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <header class="masthead"><div class="wrap mast-row">
+    <div class="mast-start">
+      <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-expanded="true" aria-controls="models-sidebar" title="收起或展开左侧目录栏">
+        <span class="sidebar-toggle-icon" aria-hidden="true">☰</span>
+        <span id="sidebar-toggle-text">收起侧栏</span>
+      </button>
+      <a class="back-link" href="/"><span class="back-chevron" aria-hidden="true"></span>实盘手记</a>
+    </div>
+    <a class="brand" href="/" lang="en"><i aria-hidden="true"></i>Spike Journal</a>
+    <div class="mast-end">
+      <a class="mast-link" href="/timeline/">正确行动手册</a>
+      <button id="theme" aria-label="深色外观" aria-pressed="false" type="button" hidden><span aria-hidden="true"></span></button>
+    </div>
+  </div></header>
+
+  <div class="wrap guide" id="models-guide">
+    <div class="book-side" id="models-sidebar">
+      <header class="intro glass">
+        <div class="intro-top-row">
+          <div class="cover-art" aria-hidden="true"><i></i><i></i><i></i></div>
+          <button id="sidebar-collapse-inline" class="sidebar-inline-close" type="button" aria-label="收起左侧目录" title="收起左侧目录">« 收起</button>
+        </div>
+        <span class="framework-kicker mono">MINDMAP &amp; DECISION TREE · V2.5</span>
+        <h1>交易决策系统总树<span>与候选模型工坊</span></h1>
+        <p class="intro-note">把盘前门禁、有/无行情分流、短长线时段、挂单位置、高低杠杆与 6 大待筛选模型插槽挂在同一棵树上。</p>
+      </header>
+
+      <aside class="index glass"><nav aria-label="目录">
+        <p class="index-label">六章决策架构</p>
+        <ol id="stage-nav">
+          <li><a href="#stage-tree"><b>01</b>全景决策树</a></li>
+          <li><a href="#stage-scenarios"><b>02</b>场景应对</a></li>
+          <li><a href="#stage-models"><b>03</b>候选模型工坊</a></li>
+          <li><a href="#stage-mirror"><b>04</b>账本镜子</a></li>
+          <li><a href="#stage-locks"><b>05</b>仓位与死锁</a></li>
+          <li><a href="#stage-mindset"><b>06</b>心智闭环</a></li>
+        </ol>
+      </nav></aside>
+
+      <nav class="quick-practice" aria-label="站内跳转">
+        <a href="/">← 实盘交割手记</a>
+        <a href="/timeline/">正确行动手册 →</a>
+      </nav>
+    </div>
+
+    <main class="timeline" id="models-main">
+      <!-- CHAPTER 01: 真正的交互式多级分叉思维导图与决策树画布 -->
+      <section class="chapter" id="stage-tree">
+        <header class="chapter-head"><span class="chapter-number">01</span>全景决策树 · INTERACTIVE MINDMAP &amp; DECISION TREE</header>
+        <h2>五层串行决策树（点击任意树枝展开/高亮决策路径，或切换走树向导）</h2>
+        <p class="chapter-intro">从根节点向右逐级分叉：先过盘前门禁 → 判断有没有行情/什么行情 → 路由至对应时段与候选模型插槽 → 按止损定仓与挂单 → 盘后盲审闭环。</p>
+
+        <div class="mindmap-workbench glass" id="mindmap-workbench">
+          <!-- Top Toolbar -->
+          <div class="mm-toolbar">
+            <div class="mm-view-tabs" role="tablist" aria-label="决策树视图模式">
+              <button type="button" class="mm-tab is-active" id="tab-view-tree" data-mm-view="tree" aria-selected="true">🌳 全景思维导图树 (Mindmap Tree)</button>
+              <button type="button" class="mm-tab" id="tab-view-wizard" data-mm-view="wizard" aria-selected="false">🧭 开单前点选走树向导 (Decision Wizard)</button>
+            </div>
+
+            <div class="mm-orient-bar" id="mm-orient-controls" aria-label="树结构方向切换">
+              <span class="mm-bar-label">树方向:</span>
+              <button type="button" class="mm-ctrl-btn is-active" id="orient-vertical" data-mm-orient="vertical" aria-pressed="true">⬇️ 从上到下 (纵向树)</button>
+              <button type="button" class="mm-ctrl-btn" id="orient-horizontal" data-mm-orient="horizontal" aria-pressed="false">➡️ 从左到右 (横向树)</button>
+            </div>
+
+            <div class="mm-depth-bar" id="mm-depth-controls" aria-label="树层级展开控制">
+              <span class="mm-bar-label">层级:</span>
+              <button type="button" class="mm-ctrl-btn" data-mm-depth="2">展开2层</button>
+              <button type="button" class="mm-ctrl-btn" data-mm-depth="3">展开3层</button>
+              <button type="button" class="mm-ctrl-btn is-active" data-mm-depth="4">全部展开 (4层)</button>
+              <button type="button" class="mm-ctrl-btn is-reset" id="mm-reset-btn">↺ 重置路径</button>
+            </div>
+
+            <div class="mm-focus-bar" aria-label="快捷主题高亮">
+              <span class="mm-bar-label">高亮:</span>
+              <button type="button" class="mm-focus-pill is-active" data-mm-focus="b2_fake">区间假突破</button>
+              <button type="button" class="mm-focus-pill" data-mm-focus="b2_idle">没行情怎么等</button>
+              <button type="button" class="mm-focus-pill" data-mm-focus="b3_slots">6大候选模型</button>
+              <button type="button" class="mm-focus-pill" data-mm-focus="b4_lev">挂单与高低杠杆</button>
+              <button type="button" class="mm-focus-pill" data-mm-focus="b5_loss">账本亏钱死穴</button>
+            </div>
+          </div>
+
+          <!-- VIEW A: Multi-Level Branching Mindmap Tree Canvas (Default: Top-to-Bottom Vertical Tree) -->
+          <div class="mm-canvas-scroll" id="mm-tree-view" data-depth="4" data-orient="vertical">
+            <div class="mm-stage" id="mm-stage">
+              <!-- Dynamic & Fallback SVG Cubic Bezier Links Layer -->
+              <svg class="mm-svg" id="mm-links-svg" viewBox="0 0 1120 760" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="mmActiveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#075fb8"/>
+                    <stop offset="100%" stop-color="#087b60"/>
+                  </linearGradient>
+                </defs>
+                <!-- Static top-down fallback bezier curves (dynamically recomputed by models.js) -->
+                <path class="mm-link" d="M 560 112 C 560 142, 110 142, 110 172"/>
+                <path class="mm-link is-active" d="M 560 112 C 560 142, 335 142, 335 172"/>
+                <path class="mm-link" d="M 560 112 C 560 142, 560 142, 560 172"/>
+                <path class="mm-link" d="M 560 112 C 560 142, 785 142, 785 172"/>
+                <path class="mm-link" d="M 560 112 C 560 142, 1010 142, 1010 172"/>
+                <path class="mm-link" d="M 110 250 C 110 268, 110 268, 110 286"/>
+                <path class="mm-link is-target" d="M 335 250 C 335 268, 335 268, 335 286"/>
+                <path class="mm-link" d="M 560 250 C 560 268, 560 268, 560 286"/>
+                <path class="mm-link" d="M 785 250 C 785 268, 785 268, 785 286"/>
+                <path class="mm-link" d="M 1010 250 C 1010 268, 1010 268, 1010 286"/>
+                <path class="mm-link is-target" d="M 335 520 C 335 550, 420 550, 420 580"/>
+              </svg>
+
+              <!-- COLUMN 0: ROOT NODE (Level 0) -->
+              <div class="mm-col mm-col-0">
+                <div class="mm-node is-root is-active-path" id="node-root" data-node-id="root" tabindex="0" role="button">
+                  <div class="mm-node-top">
+                    <span class="mm-badge-root mono">ROOT · 总树根</span>
+                    <span class="mm-pulse" aria-hidden="true"></span>
+                  </div>
+                  <strong class="mm-node-title">🎯 我们的交易决策系统</strong>
+                  <span class="mm-root-mantra">终极目标：做正确的事</span>
+                  <p class="mm-node-sub">不以单笔赚亏论英雄，把每个细节形成一棵可证伪的决策树。</p>
+                </div>
+              </div>
+
+              <!-- COLUMN 1: 5 MAIN BRANCHES (Level 1) -->
+              <div class="mm-col mm-col-1">
+                <div class="mm-node is-l1" id="node-b1" data-node-id="b1" data-parent="root" data-branch="b1" tabindex="0" role="button">
+                  <div class="mm-node-top">
+                    <span class="mm-gate-tag mono">BRANCH 01</span>
+                    <button type="button" class="mm-toggle-btn" data-toggle-branch="b1" aria-label="折叠或展开分支01" title="折叠/展开子分支">▾</button>
+                  </div>
+                  <strong class="mm-node-title">01 盘前门禁</strong>
+                  <p class="mm-node-sub">能不能看盘？状态与风险预算</p>
+                </div>
+
+                <div class="mm-node is-l1 is-active-path" id="node-b2" data-node-id="b2" data-parent="root" data-branch="b2" tabindex="0" role="button">
+                  <div class="mm-node-top">
+                    <span class="mm-gate-tag mono">BRANCH 02 · 核心分流</span>
+                    <button type="button" class="mm-toggle-btn" data-toggle-branch="b2" aria-label="折叠或展开分支02" title="折叠/展开子分支">▾</button>
+                  </div>
+                  <strong class="mm-node-title">02 市场天气分流</strong>
+                  <p class="mm-node-sub">有行情 vs 没行情？各自怎么应对</p>
+                </div>
+
+                <div class="mm-node is-l1" id="node-b3" data-node-id="b3" data-parent="root" data-branch="b3" tabindex="0" role="button">
+                  <div class="mm-node-top">
+                    <span class="mm-gate-tag mono">BRANCH 03 · 待筛选</span>
+                    <button type="button" class="mm-toggle-btn" data-toggle-branch="b3" aria-label="折叠或展开分支03" title="折叠/展开子分支">▾</button>
+                  </div>
+                  <strong class="mm-node-title">03 候选模型与时段</strong>
+                  <p class="mm-node-sub">大小周期勾叉 · 短长线时段 · 6大插槽</p>
+                </div>
+
+                <div class="mm-node is-l1" id="node-b4" data-node-id="b4" data-parent="root" data-branch="b4" tabindex="0" role="button">
+                  <div class="mm-node-top">
+                    <span class="mm-gate-tag mono">BRANCH 04</span>
+                    <button type="button" class="mm-toggle-btn" data-toggle-branch="b4" aria-label="折叠或展开分支04" title="折叠/展开子分支">▾</button>
+                  </div>
+                  <strong class="mm-node-title">04 挂单、仓位与杠杆</strong>
+                  <p class="mm-node-sub">挂在哪？何时高盈亏比长线 vs 分槽</p>
+                </div>
+
+                <div class="mm-node is-l1" id="node-b5" data-node-id="b5" data-parent="root" data-branch="b5" tabindex="0" role="button">
+                  <div class="mm-node-top">
+                    <span class="mm-gate-tag mono">BRANCH 05</span>
+                    <button type="button" class="mm-toggle-btn" data-toggle-branch="b5" aria-label="折叠或展开分支05" title="折叠/展开子分支">▾</button>
+                  </div>
+                  <strong class="mm-node-title">05 账本镜子与心智</strong>
+                  <p class="mm-node-sub">6,635笔赚亏真相 · 四死锁 · 盲审</p>
+                </div>
+              </div>
+
+              <!-- COLUMN 2: 14 SUB-BRANCH DECISION NODES (Level 2) -->
+              <div class="mm-col mm-col-2">
+                <!-- Children of B1 -->
+                <div class="mm-group" data-branch-group="b1">
+                  <div class="mm-node is-l2 is-pass-node" id="node-b1_pass" data-node-id="b1_pass" data-parent="b1" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">✅ 状态与风险预算合格</span>
+                      <span class="chip chip-profit">放行看盘</span>
+                    </div>
+                    <p class="mm-l2-sub">睡眠充足 · 距上笔止损&gt;30m · 单笔≤1%R 且合并同向敞口未超标</p>
+                  </div>
+
+                  <div class="mm-node is-l2 is-stop-node" id="node-b1_lock" data-node-id="b1_lock" data-parent="b1" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">❌ 触发情绪或频次熔断</span>
+                      <span class="chip chip-loss">强制0仓锁屏</span>
+                    </div>
+                    <p class="mm-l2-sub">刚大赚平仓兴奋期 / 上笔止损≤30m(694笔亏-6,993U) / 连亏2笔或满3笔</p>
+                  </div>
+                </div>
+
+                <!-- Children of B2 (Market Weather) -->
+                <div class="mm-group" data-branch-group="b2">
+                  <div class="mm-node is-l2" id="node-b2_idle" data-node-id="b2_idle" data-parent="b2" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">🛑 没行情 · 低波死水横盘</span>
+                      <span class="chip chip-loss">100%空仓等雷达</span>
+                    </div>
+                    <p class="mm-l2-sub">区间中部杂波 / 无广度共振 ➔ 关小周期图，等周一区间、1.618 或 4H 线</p>
+                  </div>
+
+                  <div class="mm-node is-l2" id="node-b2_panic" data-node-id="b2_panic" data-parent="b2" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">⚡ 有行情 · 极端恐慌共振</span>
+                      <span class="chip chip-blue">路由模型 05 / 02</span>
+                    </div>
+                    <p class="mm-l2-sub">spike_alert 5m≥25币触1.618 或 breadth-ema20 ➔ 禁接首刀，等群体收回</p>
+                  </div>
+
+                  <div class="mm-node is-l2 is-active-target" id="node-b2_fake" data-node-id="b2_fake" data-parent="b2" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">🔄 有行情 · 周一区间假突破</span>
+                      <span class="chip chip-profit">路由模型 02 / 06</span>
+                    </div>
+                    <p class="mm-l2-sub">周二至周五刺穿 1.618 后收盘收回 ➔ 吃近侧边界 / 中点 EQ / 0.618 分批</p>
+                  </div>
+
+                  <div class="mm-node is-l2" id="node-b2_trend" data-node-id="b2_trend" data-parent="b2" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">🚀 有行情 · 单边趋势扩散</span>
+                      <span class="chip chip-blue">路由模型 01/03/04</span>
+                    </div>
+                    <p class="mm-l2-sub">4H/12H 云带同向展开或放量破 4H 压力线(≥2ATR) ➔ 顺势回踩/破位，禁摸顶空</p>
+                  </div>
+                </div>
+
+                <!-- Children of B3 (Models & Timeframes) -->
+                <div class="mm-group" data-branch-group="b3">
+                  <div class="mm-node is-l2" id="node-b3_mtf" data-node-id="b3_mtf" data-parent="b3" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">🔗 大小周期与多周期勾叉配合</span>
+                      <span class="chip chip-blue">Stoch(5,3,3)</span>
+                    </div>
+                    <p class="mm-l2-sub">4H/12H 定方向与关键位 + 5m/15m/1H 等收盘 &amp; 超卖(&lt;20)绿勾/超买(&gt;80)红叉</p>
+                  </div>
+
+                  <div class="mm-node is-l2" id="node-b3_clock" data-node-id="b3_clock" data-parent="b3" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">🕒 短线固定什么时段 · 长线何时做</span>
+                      <span class="chip">状态时钟</span>
+                    </div>
+                    <p class="mm-l2-sub">48组检验无神奇小时；短线锁周二至周五清醒值守窗，长线等 4H/12H 收盘</p>
+                  </div>
+
+                  <div class="mm-node is-l2" id="node-b3_slots" data-node-id="b3_slots" data-parent="b3" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">🧩 6 大候选模型插槽 (待筛选定稿)</span>
+                      <span class="chip chip-pending">各配 ≥100 例</span>
+                    </div>
+                    <p class="mm-l2-sub">01均线密集 · 02周一1.618/0.618 · 03趋势破位 · 04云带 · 05全局宽度 · 06月首周</p>
+                  </div>
+                </div>
+
+                <!-- Children of B4 (Orders & Leverage) -->
+                <div class="mm-group" data-branch-group="b4">
+                  <div class="mm-node is-l2" id="node-b4_order" data-node-id="b4_order" data-parent="b4" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">📍 挂单应该挂在哪？</span>
+                      <span class="chip chip-profit">止盈 Maker 2bp</span>
+                    </div>
+                    <p class="mm-l2-sub">入场拒 1.618 左侧盲挂窄损(76%被扫)改等收盘确认；止盈预埋限价单省 3bp</p>
+                  </div>
+
+                  <div class="mm-node is-l2" id="node-b4_lev" data-node-id="b4_lev" data-parent="b4" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">⚖️ 何时高盈亏比长线 vs 高胜率分槽</span>
+                      <span class="chip chip-blue">以损定仓</span>
+                    </div>
+                    <p class="mm-l2-sub">高盈亏比长线(胜22–34%)必配1x–1.5x低倍宽损；高胜率收回配6份×3x分槽隔离</p>
+                  </div>
+                </div>
+
+                <!-- Children of B5 (Ledger & Mindset) -->
+                <div class="mm-group" data-branch-group="b5">
+                  <div class="mm-node is-l2" id="node-b5_win" data-node-id="b5_win" data-parent="b5" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">💎 账本镜子：什么单子真赚钱</span>
+                      <span class="chip chip-profit">≥1h 波段 +20,888U</span>
+                    </div>
+                    <p class="mm-l2-sub">顺大周期 + 右侧收盘确认 + 持仓 ≥1h(4–24h与&gt;3d最肥) + 单日1–3笔克制</p>
+                  </div>
+
+                  <div class="mm-node is-l2" id="node-b5_loss" data-node-id="b5_loss" data-parent="b5" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">🩸 账本镜子：什么单子必亏钱</span>
+                      <span class="chip chip-loss">四大失血源</span>
+                    </div>
+                    <p class="mm-l2-sub">手续费-3.55万U · 260笔强平-1.62万U · 亏后≤30m重开-6,993U · ≤15m碎单-2.45万U</p>
+                  </div>
+
+                  <div class="mm-node is-l2" id="node-b5_mind" data-node-id="b5_mind" data-parent="b5" tabindex="0" role="button">
+                    <div class="mm-l2-row">
+                      <span class="mm-l2-title">🧭 四条防亏死锁 &amp; 做正确的事闭环</span>
+                      <span class="chip">盲审复盘</span>
+                    </div>
+                    <p class="mm-l2-sub">防大赚反手 · 限手数 · 禁摸顶抄底 · 逐仓硬损 ➔ 盘后遮住盈亏按过程打分</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- COLUMN 3: LEVEL 3 DEEP EXECUTION LEAF & ROUTED MODEL SLOTS -->
+              <div class="mm-col mm-col-3">
+                <div class="mm-leaf-detail glass" id="mm-leaf-card" data-parent="b2_fake">
+                  <div class="mm-leaf-head">
+                    <span class="chip chip-profit" id="mm-leaf-badge">当前展开叶子 · 场景与模型路由</span>
+                    <span class="mm-leaf-metric mono" id="mm-leaf-metric">4H 1,000笔 / 12H 645笔 / 5m 400笔</span>
+                  </div>
+                  <h3 id="mm-leaf-title">🔄 周一区间假突破 ➔ 路由至 MODEL-02（周一 1.618 收回与 0.618 适配）</h3>
+                  <p class="mm-leaf-desc" id="mm-leaf-desc">
+                    纽约周一完整高低点冻结后，周二至周五价格首次刺穿 1.618 扩展位。不左侧盲挂窄止损接刀，等右侧收盘确认收回后博取均值回归。
+                  </p>
+                  <div class="mm-leaf-grid">
+                    <div class="mm-leaf-box is-1">
+                      <strong id="mm-leaf-b1-title">1. 触发与确认</strong>
+                      <p id="mm-leaf-b1-text">路线A：4H/12H 收盘收回 1.618 内侧；路线B：5m 收盘评分≥0.5 且穿幅&lt;30% 进场，下一根 1H 收回确认。</p>
+                    </div>
+                    <div class="mm-leaf-box is-2">
+                      <strong id="mm-leaf-b2-title">2. 硬性止损与仓位</strong>
+                      <p id="mm-leaf-b2-text">4H/12H 用固定 3% 止损；live-wick 用 6份×3倍（初始 -20% 兜底，1H 收回后移损至 1.618）。</p>
+                    </div>
+                    <div class="mm-leaf-box is-3">
+                      <strong id="mm-leaf-b3-title">3. 0.618 / 中点止盈挂单</strong>
+                      <p id="mm-leaf-b3-text">浅穿(&lt;1.5%)挂限价止盈区间中点 EQ；深穿挂近侧周一边界；或区间内 0.618 平 80% + 对侧 1.13 留 20%。</p>
+                    </div>
+                    <div class="mm-leaf-box is-4">
+                      <strong id="mm-leaf-b4-title">4. 失效推翻与红线</strong>
+                      <p id="mm-leaf-b4-text">禁周一未走完提前开单；禁 5m 针尖窄损（6h 内 76%–81% 被扫）；1H 未收回立即离场不死扛。</p>
+                    </div>
+                  </div>
+                  <div class="mm-leaf-foot">
+                    <span class="mono" id="mm-leaf-source">实证来源：exp-binance-monday-wick-fixed3-near / live-wick6x3</span>
+                    <a class="mm-leaf-jump" id="mm-leaf-link" href="#model-b">定位至下方候选模型槽位 ↓</a>
+                  </div>
+                </div>
+
+                <!-- Quick 6 Model Slots Mini Tree Directory -->
+                <div class="mm-slots-mini glass" id="mm-slots-mini" data-parent="b3_slots">
+                  <div class="mm-slots-mini-head">
+                    <strong>第 3 层 · 6 大候选模型插槽速览（点击任一插槽看树路）</strong>
+                    <span class="chip chip-pending">待筛选定稿</span>
+                  </div>
+                  <div class="mm-slots-mini-grid">
+                    <button type="button" class="mm-slot-chip" data-select-node="b2_trend" data-scroll-to="#model-a"><b>01</b>均线密集回踩 (14,502笔)</button>
+                    <button type="button" class="mm-slot-chip is-selected" data-select-node="b2_fake" data-scroll-to="#model-b"><b>02</b>周一1.618/0.618 (1,645+400笔)</button>
+                    <button type="button" class="mm-slot-chip" data-select-node="b2_trend" data-scroll-to="#model-c"><b>03</b>1H/4H趋势线破位 (1,402笔)</button>
+                    <button type="button" class="mm-slot-chip" data-select-node="b2_trend" data-scroll-to="#model-d"><b>04</b>12H EMA云带 (1,569笔)</button>
+                    <button type="button" class="mm-slot-chip" data-select-node="b2_panic" data-scroll-to="#model-e"><b>05</b>全局宽度 breadth (398次)</button>
+                    <button type="button" class="mm-slot-chip" data-select-node="b2_fake" data-scroll-to="#model-f"><b>06</b>月首周1.618上轨空 (1,613笔)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW B: Interactive Step-by-Step Decision Wizard (开单前点选走树向导) -->
+          <div class="mm-wizard-view" id="mm-wizard-view" hidden>
+            <div class="wiz-header">
+              <div>
+                <span class="chip chip-blue">实战开单前走树向导</span>
+                <h3>按顺序点选 4 步，系统自动沿决策树生成本笔唯一允许的操作合同</h3>
+              </div>
+              <button type="button" class="mm-ctrl-btn" id="wiz-reset-btn">↺ 重新开始走树</button>
+            </div>
+
+            <div class="wiz-steps-grid">
+              <!-- Step 1 -->
+              <div class="wiz-step-card glass" id="wiz-step-1">
+                <span class="wiz-step-num mono">STEP 01 · 盘前门禁</span>
+                <h4>现在你的个人状态与今日风险额度如何？</h4>
+                <div class="wiz-options">
+                  <button type="button" class="wiz-opt is-chosen" data-wiz-step="1" data-wiz-val="ok">✅ 睡眠充足、距上笔止损 &gt;30m、今日未连亏2笔、总风险 ≤1%R</button>
+                  <button type="button" class="wiz-opt is-danger" data-wiz-step="1" data-wiz-val="veto">❌ 刚大赚平仓 / 刚止损 ≤30m / 已连亏2笔或满3笔 / 急于回本</button>
+                </div>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="wiz-step-card glass" id="wiz-step-2">
+                <span class="wiz-step-num mono">STEP 02 · 市场天气分流</span>
+                <h4>当前 4H/12H 结构与全市场广度属于哪种行情？</h4>
+                <div class="wiz-options">
+                  <button type="button" class="wiz-opt is-chosen" data-wiz-step="2" data-wiz-val="fake">🔄 纽约周一区间已冻结（周二至周五），价格刺穿 1.618 扩展位</button>
+                  <button type="button" class="wiz-opt" data-wiz-step="2" data-wiz-val="trend">🚀 4H/12H 云带同向展开，或放量突破 4H 主下降压力线（≥2×ATR）</button>
+                  <button type="button" class="wiz-opt" data-wiz-step="2" data-wiz-val="panic">⚡ 全局报警触发（5m ≥25币触 1.618 或下轨群体触及 breadth-ema20）</button>
+                  <button type="button" class="wiz-opt is-danger" data-wiz-step="2" data-wiz-val="idle">🛑 没行情：区间中部横盘、均线缠绕走平、无广度共振、看不清结构</button>
+                </div>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="wiz-step-card glass" id="wiz-step-3">
+                <span class="wiz-step-num mono">STEP 03 · 周期、确认与目标倾向</span>
+                <h4>你准备采用哪种确认节奏与盈亏比模式？</h4>
+                <div class="wiz-options">
+                  <button type="button" class="wiz-opt is-chosen" data-wiz-step="3" data-wiz-val="high_wr">🎯 高胜率均值回归（等 4H/12H/5m 收盘确认收回，吃近侧边界/0.618/中点）</button>
+                  <button type="button" class="wiz-opt" data-wiz-step="3" data-wiz-val="high_rr">🌊 高盈亏比长线波段（等 12H 云带/4H 破线确认，2R 分批 + 趋势翻转退出）</button>
+                  <button type="button" class="wiz-opt" data-wiz-step="3" data-wiz-val="ma_pullback">⚡ 顺大势小周期回踩（1H/4H 同向，15m/5m 均线密集回踩 + Stoch 绿勾/红叉）</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wizard Output Verdict Card -->
+            <div class="wiz-verdict glass" id="wiz-verdict-box">
+              <div class="wiz-verdict-head">
+                <span class="chip chip-profit" id="wiz-verdict-badge">✅ 决策树放行 · 生成执行契约</span>
+                <span class="mono" id="wiz-verdict-path">树路径：Root ➔ 01 放行 ➔ 02 区间假突破 ➔ 03 高胜率收回</span>
+              </div>
+              <h4 id="wiz-verdict-title">匹配模型插槽：MODEL-02（周一 1.618 区间收回与 0.618 适配）</h4>
+              <p id="wiz-verdict-summary">
+                <b>执行指令</b>：等 4H/12H 收盘收回 1.618 内侧（配固定 3% 硬止损），或按 <code>live-wick6x3</code> 在 5m 收盘评分≥0.5 且穿幅&lt;30% 时进场（配 6份×3倍分槽隔离，下一根 1H 收回移损至 1.618）。<b>挂单位置</b>：入场后立即在近侧周一边界 / 浅穿中点 EQ / 0.618 预埋 Maker(2bp) 限价止盈单。
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom Active Path Inspector Bar -->
+          <div class="mm-inspector" id="mm-inspector">
+            <div class="mm-insp-left">
+              <span class="mm-insp-tag mono" id="mm-insp-code">PATH</span>
+              <div>
+                <div class="mm-insp-path mono" id="mm-insp-path">Root ➔ 02 市场天气分流 ➔ 🔄 有行情·周一区间假突破 ➔ MODEL-02 周一1.618收回</div>
+                <p class="mm-insp-note" id="mm-insp-note">
+                  <b>当前节点要点</b>：拒 5m 针尖窄损（6h 扫损率 76%–81%）；改用 4H/12H 收回+3%固定损（1,000笔/645笔正期望）或 live-wick6x3 5m收盘+1H收回确认（400笔回撤19.3%）。
+                </p>
+              </div>
+            </div>
+            <div class="mm-insp-actions">
+              <a class="mm-insp-btn" id="mm-insp-jump" href="#model-b">查看对应章节详情 ↓</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 02: 场景应对矩阵 -->
+      <section class="chapter" id="stage-scenarios">
+        <header class="chapter-head"><span class="chapter-number">02</span>场景应对 · SCENARIO PLAYBOOK</header>
+        <h2>有行情 vs 没行情、短长线时段与挂单规范</h2>
+        <p class="chapter-intro">对应决策树第 02 与第 04 主干：不同天气用不同打法，明确什么时候等、等什么、挂单挂在哪里。</p>
+
+        <div class="scenario-grid">
+          <article class="scenario-card glass">
+            <div class="scenario-top">
+              <span class="chip chip-profit">场景 01 · 有行情</span>
+              <span class="scenario-freq mono">单边趋势 / 扩散期</span>
+            </div>
+            <h3>大周期趋势展开：顺势回踩或放量真突破</h3>
+            <p class="scenario-desc">识别标志：BTC/ETH 4H 与 12H 云带同向展开，或领涨标的放量突破 4H 压力线（实体 ≥2×ATR）。</p>
+            <ul class="scenario-rules">
+              <li><b>该怎么做</b>：调用「均线密集顺势回踩」「4H 趋势线突破」或「12H 云带波段」，拉开 1R–2R 后留余仓吃长尾。</li>
+              <li><b>严禁动作</b>：严禁因为“涨太多/跌太多”去摸顶做空或抄底做多（4H 压力线首次触达摸顶空 2,110 笔全期显著亏损）。</li>
+            </ul>
+          </article>
+
+          <article class="scenario-card glass">
+            <div class="scenario-top">
+              <span class="chip chip-blue">场景 02 · 极端共振</span>
+              <span class="scenario-freq mono">全市场恐慌杀跌</span>
+            </div>
+            <h3>全局报警触发：等集体企稳吃高胜率反抽</h3>
+            <p class="scenario-desc">识别标志：<code>spike_alert</code> 5 分钟内 ≥25 币同向刺穿周一 1.618，或 <code>breadth-ema20</code> 触发群体收回。</p>
+            <ul class="scenario-rules">
+              <li><b>该怎么做</b>：不接第一根下杀飞刀！等 5m/1H 收盘满足收回条件或 30m 冷却无新币破位后，分槽位做下轨宽度反转。</li>
+              <li><b>严禁动作</b>：严禁在瀑布中途满仓梭哈单一小币，防止插针超过 20%–30% 触发强平。</li>
+            </ul>
+          </article>
+
+          <article class="scenario-card glass">
+            <div class="scenario-top">
+              <span class="chip chip-blue">场景 03 · 区间震荡</span>
+              <span class="scenario-freq mono">周二至周五 · 边界猎杀</span>
+            </div>
+            <h3>纽约周一区间清晰：只做外侧假突破收回</h3>
+            <p class="scenario-desc">识别标志：完整纽约周一高低点已冻结，大盘无单边趋势，价格首次向外刺穿 <code>1.618</code> 扩展位。</p>
+            <ul class="scenario-rules">
+              <li><b>该怎么做</b>：等收盘确认收回（4H/12H 收回配 3% 损，或高分 5m 插针配 1H 收回移损），目标定在近侧周一边界、中点或 <code>0.618</code>。</li>
+              <li><b>严禁动作</b>：不在区间正中间乱开单；震荡市到近侧边界/中点及时落袋，不贪单边。</li>
+            </ul>
+          </article>
+
+          <article class="scenario-card is-idle glass">
+            <div class="scenario-top">
+              <span class="chip chip-loss">场景 04 · 没行情</span>
+              <span class="scenario-freq mono">低波死水 / 结构不明</span>
+            </div>
+            <h3>无广度、无破位、无边沿触及：100% 空仓等雷达</h3>
+            <p class="scenario-desc">识别标志：价格在区间中部横盘、均线来回穿梭、全市场无共振报警，盯盘半小时找不到清晰失效位。</p>
+            <ul class="scenario-rules">
+              <li><b>该怎么做</b>：核实无遗留挂单后直接关掉短周期图表！只保留「周一 1.618 触价提醒 + 全局报警 + 4H/12H 收盘检查」。</li>
+              <li><b>应该等什么</b>：① 等纽约周一完整区间走完；② 等价格走到 1.618 外沿或 4H 压力线；③ 等高周期 K 线收完。</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="table-card glass clock-card">
+          <div class="table-head">
+            <h3>短长线时间段、挂单位置与执行方式对照表</h3>
+            <span>基于 48 组时钟检验与费率回测</span>
+          </div>
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>维度</th>
+                  <th>核心结论与实证依据</th>
+                  <th>标准执行动作</th>
+                  <th>绝对禁区</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="row-label">短中线时间段</span><span class="chip chip-blue">状态时钟</span></td>
+                  <td>48 组跨年时钟检验（Holm p=1）证实<b>不存在固定几点必赚的神奇小时</b>；胜负取决于事件窗口与个人状态。</td>
+                  <td>锁定<b>纽约周二至周五</b>（周一区间已冻结）+ 本人可清醒等 5m/15m/1H 收盘的值守时段。</td>
+                  <td>禁周末无量窄幅刷单；禁亏后 30m 内与熬夜疲劳期开单。</td>
+                </tr>
+                <tr>
+                  <td><span class="row-label">长线启动时机</span><span class="chip chip-profit">4H / 12H 收盘</span></td>
+                  <td>长线利润来自日级/周级肥尾（持仓 4–24h 及 &gt;3d 贡献核心净利），盘中未收盘假突破极多。</td>
+                  <td>只在 <b>UTC 4H 或北京时间 08:00 / 20:00 的 12H 收盘</b>确认后评估入场，给足数天持仓空间。</td>
+                  <td>禁在 12H 还没收完时提前半小时猜收盘抢跑。</td>
+                </tr>
+                <tr>
+                  <td><span class="row-label">入场挂单 vs 市价</span><span class="chip chip-loss">防穿刺扫损</span></td>
+                  <td>纯 1.618 左侧盲挂限价 + 5m 针尖窄损在 6 小时内有 <b>76%–81% 被扫损</b>；确认后再进显著更稳。</td>
+                  <td>反转单等<b>收盘确认后入场</b>（或大周期确认后在回踩结构位挂限价）；配 3% 或结构外沿宽止损。</td>
+                  <td>禁在放量暴跌/暴涨当根无确认左侧盲挂窄止损接刀。</td>
+                </tr>
+                <tr>
+                  <td><span class="row-label">止盈挂单位置</span><span class="chip chip-profit">Maker 2bp 优先</span></td>
+                  <td>历史 266 笔毛利单被手续费翻成净亏（总手续费 −3.55 万 U），止盈挂限价单边省 3bp。</td>
+                  <td>入场成交后立即在<b>近侧周一边界 / 区间中点 / 0.618 / 2R 目标位</b>预埋限价止盈单（Maker 0.02%）。</td>
+                  <td>禁不设目标靠盘感随手市价乱平。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 03: 候选模型工坊与前端监控盘点 -->
+      <section class="chapter" id="stage-models">
+        <header class="chapter-head"><span class="chapter-number">03</span>候选模型工坊 · CANDIDATE MODELS &amp; MONITOR AUDIT</header>
+        <h2>六大候选模型插槽（待筛选定稿）与前端策略盘点</h2>
+        <p class="chapter-intro">对应决策树第 03 主干：这里汇总全部候选模型与前端模拟策略。每个槽位将按统一标准补齐「操作细则 + ≥100 个正反样本图鉴」后逐一定稿。</p>
+
+        <div class="weather-gate glass" role="note" aria-label="模型筛选总则">
+          <div class="gate-title">模型准入与筛选三原则（第 3 层定稿标准）</div>
+          <div class="gate-grid">
+            <div class="gate-item">
+              <span class="chip chip-profit">01 样本硬门槛 ≥100 例</span>
+              <p>每个拟定稿模型必须具备 ≥100 笔真实回测/前向或实盘样本，扣除真实费率后净期望为正。</p>
+            </div>
+            <div class="gate-item">
+              <span class="chip chip-blue">02 大小周期与勾叉明确</span>
+              <p>写死大周期方向门禁、小周期确认 K 线与 <code>Stoch(5,3,3)</code> 勾叉配合条件，两人看同图结论一致。</p>
+            </div>
+            <div class="gate-item">
+              <span class="chip chip-loss">03 正例与反例成对归档</span>
+              <p>不只挑漂亮大赚图，必须同时收录“看着像但会止损”的典型反例与绝对禁区。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="model-filter-bar" role="toolbar" aria-label="筛选候选模型状态">
+          <button type="button" class="filter-pill is-active" data-model-filter="all" aria-pressed="true">全部插槽 (6)</button>
+          <button type="button" class="filter-pill" data-model-filter="candidate" aria-pressed="false">大样本正期望候选 (3)</button>
+          <button type="button" class="filter-pill" data-model-filter="watch" aria-pressed="false">事件/前向观察 (2)</button>
+          <button type="button" class="filter-pill" data-model-filter="calibrate" aria-pressed="false">待人工校准重构 (1)</button>
+        </div>
+
+        <div class="model-cards" id="candidate-model-list">
+          <!-- MODEL 01 -->
+          <article class="model-card glass" id="model-a" data-model-cat="calibrate">
+            <header class="model-head">
+              <div>
+                <span class="model-kicker">MODEL-01 · 待人工校准插槽 · 均线密集与大小周期联动</span>
+                <h3>5m / 15m 均线密集顺势回踩不破</h3>
+              </div>
+              <div class="model-chips">
+                <span class="chip chip-pending">待筛选定稿</span>
+                <span class="chip chip-blue">1H/4H 定向 + 15m/5m 确认</span>
+                <span class="chip">配 Stoch 勾叉</span>
+              </div>
+            </header>
+            <div class="model-evidence">
+              <b>实证底座与边界</b>：<code>1m / 5m</code> 无过滤机械全做因手续费占 <code>1.67R</code> 全亏（20 币 5m 13,528 笔均值 <code>-0.254R</code>）；<code>V13.1</code> 升至 <code>15m/1H</code> 回踩共 <b>14,502 笔</b>（15m 空 5,773 笔 <code>+471.3R</code> PF 1.14，1H 空 1,592 笔 <code>+198.9R</code> PF 1.24，1H 多 1,765 笔 <code>+111.1R</code>；OKX ETH 5m <code>VIDYA</code> 后段 <code>+21.05R</code>，60m 顺空 <code>+0.373R</code>），需结合人工大周期结构与勾叉过滤追高损耗。
+            </div>
+            <div class="rule-grid">
+              <div class="rule-box">
+                <h4>大方向与入场</h4>
+                <p>1H/4H 均线同向排列（多头在 SMA60/EMA60 上方），5m/15m 六均线密集收敛后首次发散，等回踩不破前低且收盘企稳。</p>
+              </div>
+              <div class="rule-box">
+                <h4>几个周期的勾叉信号配合</h4>
+                <p>顺 1H/4H 主趋势方向，在 15m/5m 回踩末端出现 <code>Stoch(5,3,3)</code> 超卖区（&lt;20）绿勾金叉做多、超买区（&gt;80）红叉死叉做空。</p>
+              </div>
+              <div class="rule-box">
+                <h4>止损与止盈</h4>
+                <p>止损设在回踩结构外沿固定硬止损；1H 级别采用 <code>2×ATR</code> 收盘追踪（实证回吐减半），15m 级别拉开 <code>1R</code> 推保本。</p>
+              </div>
+              <div class="rule-box is-warn">
+                <h4>绝对禁区</h4>
+                <p>禁 1m 刷高频；禁高周期下跌中接小反弹多；禁发散已走远（推进 &gt;1R）再去追尾。</p>
+              </div>
+            </div>
+            <details class="sample-drawer">
+              <summary class="sample-summary mono"><span>📂 100+ 历史样本库插槽（已归档 14,502 笔回测 + 1,019 条回放图）</span><b>展开详情 ↓</b></summary>
+              <div class="sample-body">
+                <p><b>下一步梳理重点</b>：从 <code>V13.1</code> 1H/15m 账本与你手标的密集启动池中精选 <b>100 个标准回踩赢家 + 50 个假启动反例</b>，把“收敛宽度、回踩深度、勾叉位置”定死为唯一看图标准。</p>
+              </div>
+            </details>
+          </article>
+
+          <!-- MODEL 02 -->
+          <article class="model-card glass" id="model-b" data-model-cat="candidate">
+            <header class="model-head">
+              <div>
+                <span class="model-kicker">MODEL-02 · 主战候选插槽 · 周一区间与 0.618 / 1.618 适配</span>
+                <h3>周一 1.618 区间收回与二段确认</h3>
+              </div>
+              <div class="model-chips">
+                <span class="chip chip-pending">待筛选定稿</span>
+                <span class="chip chip-profit">4H 1,000笔 / 12H 645笔 / 5m 400笔</span>
+                <span class="chip chip-loss">禁 5m 针尖损</span>
+              </div>
+            </header>
+            <div class="model-evidence">
+              <b>实证底座</b>：5m 当根盲挂 + 针尖窄损全亏（6h 内 <code>76%–81%</code> 扫损）；改为 <b>12H 收回 + 固定 3% 损</b> 1,660 笔 <code>59.9%</code> 胜（<code>+0.0846R</code>），精选 <b>645 笔</b> <code>53.8%</code> 胜（<code>+0.1836R</code>），<b>4H 1,000 笔</b> <code>55.6%</code> 胜（<code>+0.107R</code>，vs 随机 p=0.0001）；<code>live-wick6x3</code> 5m 收盘进 + 1H 收回移损 <b>400 笔</b>胜率 <code>~66%</code>、回撤 <code>19.3%</code>（剔除 <code>instCategory=3</code>）。
+            </div>
+            <div class="rule-grid">
+              <div class="rule-box">
+                <h4>入场（冻结纽约周一高低）</h4>
+                <p>仅周二至周五操作：路线① 4H/12H 收盘收回 1.618 内侧配 3% 损；路线② <code>live-wick</code> 5m 收盘评分≥0.5 且穿幅&lt;30% 进场，下一根 1H 收回确认。</p>
+              </div>
+              <div class="rule-box">
+                <h4>0.618 与中点如何适配区间策略</h4>
+                <p>设周一区间宽 <code>W = H - Low</code>：① <b>浅穿（&lt;1.5%）</b>止盈区间中点 <code>EQ(0.5)</code>（盈亏比升至 1.064）；② <b>深穿（≥1.5%）</b>止盈近侧周一边界；③ <b>区间内分批</b>：<code>0.618</code> 限价平 80% 仓，对侧 <code>1.13</code> 留 20% 博弈。</p>
+              </div>
+              <div class="rule-box">
+                <h4>止损与保护</h4>
+                <p>4H/12H 分支用固定 3% 硬止损；<code>live-wick</code> 分支初始兜底 −20%，下一根 1H 收回 1.618 内侧后止损移至 1.618（未收回则市价平仓）。</p>
+              </div>
+              <div class="rule-box is-warn">
+                <h4>绝对禁区</h4>
+                <p>禁周一尚未走完时提前画线开单；禁 5m 刚放量刺穿时左侧窄止损接飞刀；禁高倍全仓硬扛。</p>
+              </div>
+            </div>
+            <details class="sample-drawer">
+              <summary class="sample-summary mono"><span>📂 100+ 历史样本库插槽（已备齐 645 笔 12H + 400 笔 live-wick 逐笔账本）</span><b>展开详情 ↓</b></summary>
+              <div class="sample-body">
+                <p><b>样本储备</b>：仓内 <code>strategy-booklet/live-wick6x3-history.json</code>（400 笔）与 <code>exp-binance-monday-wick-fixed3-near-20261116-v1</code>（4H 1,000 笔 / 12H 645 笔）已完整落盘，可直接抽取前 100 个正反典型案例生成互动图册。</p>
+              </div>
+            </details>
+          </article>
+
+          <!-- MODEL 03 -->
+          <article class="model-card glass" id="model-c" data-model-cat="candidate">
+            <header class="model-head">
+              <div>
+                <span class="model-kicker">MODEL-03 · 主战候选插槽 · 趋势线突破与 1H 破 4H 压力线</span>
+                <h3>1H / 4H 趋势线真突破 + 均线发散</h3>
+              </div>
+              <div class="model-chips">
+                <span class="chip chip-pending">待筛选定稿</span>
+                <span class="chip chip-profit">顺突破 1,402 笔 +0.234R</span>
+                <span class="chip chip-loss">严禁触线摸顶空</span>
+              </div>
+            </header>
+            <div class="model-evidence">
+              <b>实证底座</b>：4H 主下降压力线突破 + 10 根内 4H 云带翻多（1H 云带反穿退出）共 <b>1,402 笔</b>均值 <code>+0.234R</code>（PF <code>1.37</code>，显著跑赢无破位对照 <code>-0.307R</code>），1H 钝角扇形 <code>+1.12R</code>，突破当根阳线实体 <code>≥2×ATR</code> 更易走出日内 +30% 延续（如 BERA / DOOD）；<b>2,110 笔实验铁证证伪“4H 压力线 1H 触达摸顶空”（-0.26R，p=0.0000）</b>。
+            </div>
+            <div class="rule-grid">
+              <div class="rule-box">
+                <h4>入场（1H 突破 4H 线 / 4H 破位）</h4>
+                <p>选用 V1.3/V1.9 拟合优度筛选的 4H 主下降压力线（漂浮上限 ≤5 ATR）；等 1H/4H 放量实体收盘有效上穿（实体 ≥2×ATR 且 BTC 4H 云带偏多最佳）。</p>
+              </div>
+              <div class="rule-box">
+                <h4>止损</h4>
+                <p>止损设在突破前 11 根 1H K 线参考低点或突破窗口低点，跌回趋势线内侧且结构破坏立走。</p>
+              </div>
+              <div class="rule-box">
+                <h4>持仓与退出</h4>
+                <p>靠大波段肥尾赚钱（<code>4–24h</code> 空胜 <code>55.8%</code>、<code>&gt;3d</code> 单最肥）；沿 1H EMA20/50 云带反向收盘或 2ATR 跟踪止盈。</p>
+              </div>
+              <div class="rule-box is-warn">
+                <h4>绝对禁区</h4>
+                <p>严禁 4H 压力线首次触达直接摸顶做空；严禁在 BTC 4H 空头大跌背景里盲追弱势小币假突破。</p>
+              </div>
+            </div>
+            <details class="sample-drawer">
+              <summary class="sample-summary mono"><span>📂 100+ 历史样本库插槽（已备齐 1,402 笔突破单 + 252 笔 1H 破 4H 线样本）</span><b>展开详情 ↓</b></summary>
+              <div class="sample-body">
+                <p><b>样本储备</b>：源自 <code>exp-trendline4h-cloudflip-1h-exit-20261109-v1</code>（1,402 笔）与 <code>exp-trendline-1h-survivors-20261114-v1</code>（BERA / FOGO / DOOD 等 252 笔完整首日样本）。</p>
+              </div>
+            </details>
+          </article>
+
+          <!-- MODEL 04 -->
+          <article class="model-card glass" id="model-d" data-model-cat="candidate">
+            <header class="model-head">
+              <div>
+                <span class="model-kicker">MODEL-04 · 主战候选插槽 · 长线高盈亏比云带引擎</span>
+                <h3>12H EMA20/50 云带 × 周一 1.618 波段 (live-cloud-v17)</h3>
+              </div>
+              <div class="model-chips">
+                <span class="chip chip-pending">待筛选定稿</span>
+                <span class="chip chip-profit">OKX 1,569 笔 / 币安 1,583 笔</span>
+                <span class="chip chip-blue">现金盈亏比 2.6–3.0</span>
+              </div>
+            </header>
+            <div class="model-evidence">
+              <b>实证底座</b>：OKX 2/3 仓位 <b>1,569 笔</b> 1000U → <code>8,788.77U</code>（胜率 <code>33.14%</code>，盈亏比 <code>2.628</code>，保守回撤 <code>34.9%</code>）；币安含实际资金费与 10% 分钟量上限 <b>1,583 笔</b> 1000U → <code>19,643.73U</code>（胜率 <code>33.80%</code>，盈亏比 <code>2.992</code>，回撤 <code>39.1%</code>）。
+            </div>
+            <div class="rule-grid">
+              <div class="rule-box">
+                <h4>入场与多周期勾叉参考</h4>
+                <p>每个合约每周首个满足条件信号：触及纽约周一 1.618 后，原生 UTC 12H 收盘插针收回；Pine V1.7 同步标出 1.618 外侧 <code>Stoch(5,3,3)</code> 绿勾/红叉辅助观察。</p>
+              </div>
+              <div class="rule-box">
+                <h4>止损与仓位</h4>
+                <p>BTC / ETH 固定 <code>1.5%</code> 止损，其余山寨币固定 <code>3.0%</code> 止损；低杠杆（1x–1.5x）、最多 9 槽位分散，单币小时名义敞口 ≤20%。</p>
+              </div>
+              <div class="rule-box">
+                <h4>分批止盈与盘中翻转退出</h4>
+                <p>首 12H 内挂 <code>2R</code> 限价止盈 2/3（或 1/3）仓位；余仓在盘中首次触发不利方向 12H EMA20/50 交叉时立即离场，不等 12H 收盘。</p>
+              </div>
+              <div class="rule-box is-warn">
+                <h4>绝对禁区</h4>
+                <p>胜率约 33%，连亏 8–12 笔属正常分布，<b>严禁加高杠杆或单币梭哈</b>；严禁把云带颜色拿去过滤短线 <code>live-wick</code> 逆势单。</p>
+              </div>
+            </div>
+            <details class="sample-drawer">
+              <summary class="sample-summary mono"><span>📂 100+ 历史样本库插槽（已备齐 1,569 笔 OKX + 1,583 笔币安完整生命周期）</span><b>展开详情 ↓</b></summary>
+              <div class="sample-body">
+                <p><b>样本储备</b>：<code>strategy-booklet/cloud-v17-history/</code> 与 <code>live-cloud-v17-history.json</code> 已内置逐笔成交腿与退出归因（止盈、云带反转、止损、期末结算）。</p>
+              </div>
+            </details>
+          </article>
+
+          <!-- MODEL 05 -->
+          <article class="model-card glass" id="model-e" data-model-cat="watch">
+            <header class="model-head">
+              <div>
+                <span class="model-kicker">MODEL-05 · 事件驱动插槽 · 全局报警与市场宽度反转</span>
+                <h3>全市场下轨宽度反转 (breadth-ema20 &amp; spike_alert)</h3>
+              </div>
+              <div class="model-chips">
+                <span class="chip chip-pending">待筛选定稿</span>
+                <span class="chip chip-profit">398 次事件 · 2026 胜率 64.6%</span>
+                <span class="chip chip-blue">全局恐慌雷达</span>
+              </div>
+            </header>
+            <div class="model-evidence">
+              <b>实证底座</b>：<code>breadth-ema20</code> 2020–2026.10 共 <b>398 次事件</b>（BTC 159 + 山寨 239），全期 <code>+466.6%</code>（最大回撤 <code>26.75%</code>）；2026 含资金费 <b>48 次</b>事件胜率 <code>64.58%</code>、净增 <code>+42.03%</code>、回撤仅 <code>6.59%</code>。<code>spike_alert</code>（5m ≥25 币触 1.618）前向 5 次警报 92 币触价均值延续为正。
+            </div>
+            <div class="rule-grid">
+              <div class="rule-box">
+                <h4>触发与确认</h4>
+                <p>监控全市场首次触及周一下轨 1.618 的币种密度：当窗口内触轨币数达标、等待期内无新币破位且 ≥75% 触轨币收回下轨（BTC 分支需 4H 收盘 ≤ EMA20）时入场。</p>
+              </div>
+              <div class="rule-box">
+                <h4>全局报警联动</h4>
+                <p><code>spike_alert</code>（≥25 币/5m）作为全屏声音/Bark 极端行情吹哨人，提醒盯盘响应，本身不直接盲目市价追单。</p>
+              </div>
+              <div class="rule-box">
+                <h4>退出与持仓上限</h4>
+                <p>最长持有 <code>144 小时（6 天）</code>，BTC Case 分支首腿 50% 挂限价目标，余仓配 6% 保护止损或到期平仓。</p>
+              </div>
+              <div class="rule-box is-warn">
+                <h4>绝对禁区</h4>
+                <p>另分支 <code>live-breadth</code>（31–62 币买 SOL 持 6 天）历史仅 13 次样本且属事后选档，仅作 1x 前向观察，不混同于 398 次样本的 <code>breadth-ema20</code>。</p>
+              </div>
+            </div>
+            <details class="sample-drawer">
+              <summary class="sample-summary mono"><span>📂 100+ 历史样本库插槽（已备齐 398 次历史事件 + 2026 年 48 次实盘资金费记录）</span><b>展开详情 ↓</b></summary>
+              <div class="sample-body">
+                <p><b>样本储备</b>：<code>strategy-booklet/breadth-ema20-data.json</code> 完整保存了 398 次事件的触发时间、币种明细与净值曲线。</p>
+              </div>
+            </details>
+          </article>
+
+          <!-- MODEL 06 -->
+          <article class="model-card glass" id="model-f" data-model-cat="watch">
+            <header class="model-head">
+              <div>
+                <span class="model-kicker">MODEL-06 · 观察对照插槽 · 月度大区间边界</span>
+                <h3>月首周 1.618 区间策略 (month_first_week_1618)</h3>
+              </div>
+              <div class="model-chips">
+                <span class="chip chip-pending">待筛选定稿</span>
+                <span class="chip">上轨空 1,613 笔微正</span>
+                <span class="chip chip-loss">双向盲做为负</span>
+              </div>
+            </header>
+            <div class="model-evidence">
+              <b>实证底座与诚实边界</b>：以纽约每月首个完整周一周（7天）定区间。全市场双向无差别回测（7,570 笔 / 9,768 笔）平均净回报为负；仅 <b>上轨 1H 收回做空 + 4% 封顶止盈</b>（10% 仓位，<b>1,613 笔</b>）在 2022–2026 实现 1000U → <code>1,260U</code>（加 5bp 滑点 <code>1,122U</code>，回撤 <code>19.8%–22.9%</code>）。
+            </div>
+            <div class="rule-grid">
+              <div class="rule-box">
+                <h4>定位与用途</h4>
+                <p>作为月度级别宏观极值背景线与 Bark 1H 收回提醒，辅助判断某币是否处于月度极端超买/超卖位置。</p>
+              </div>
+              <div class="rule-box">
+                <h4>唯一正期望子集</h4>
+                <p>仅限上轨刺穿后 1H 收回做空 + 固定 4% 近端止盈（15m 抢跑新增的交易均值 −3.61% 巨亏，不可抢跑）。</p>
+              </div>
+              <div class="rule-box">
+                <h4>不作改动项</h4>
+                <p>浮盈 2% 推保本（1,351 笔对比减少 0.096%/笔）与对半拆分止盈（1,373 笔对比）均被实验否决。</p>
+              </div>
+              <div class="rule-box is-warn">
+                <h4>绝对禁区</h4>
+                <p>不把月首周下轨当作无脑抄底做多信号；年化空间有限，不占用主战资金槽位。</p>
+              </div>
+            </div>
+            <details class="sample-drawer">
+              <summary class="sample-summary mono"><span>📂 100+ 历史样本库插槽（已备齐 1,613 笔上轨收回空单与 5,182 次触轨路径）</span><b>展开详情 ↓</b></summary>
+              <div class="sample-body">
+                <p><b>样本储备</b>：详见 <code>exp-alt-month-first-week-account-20261110-v1</code> 与 <code>exp-alt-month-first-week-five-minute-observation-20261111-v2</code>。</p>
+              </div>
+            </details>
+          </article>
+        </div>
+
+        <!-- 前端在跑模拟策略盘点与开发分支线 -->
+        <div class="table-card glass monitor-audit-card" id="live-monitor-audit">
+          <div class="table-head">
+            <h3>我们目前前端在跑的模拟策略与迭代分支线盘点</h3>
+            <span>区分「重点监控主线」「前向观察」「含前视回测复刻」与「已退役」</span>
+          </div>
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>策略代号 / 分支线</th>
+                  <th>核心规则与仓位杠杆</th>
+                  <th class="num">历史样本数</th>
+                  <th>实证表现与风险边界</th>
+                  <th>监控优先级建议</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="row-label mono">live-wick6x3 / 6x3mid</span></td>
+                  <td>触价 5m 收盘仍在 1.618 外（收回&lt;64%、穿幅&lt;30%、评分≥0.5），6份×3倍，−20%兜底，下根1H收回移损；<code>mid</code> 在浅穿&lt;1.5%止盈中点。</td>
+                  <td class="mono num">400 笔</td>
+                  <td>2020起 1000 → <code>16,438U / 24,384U</code>，胜率 ~66%，最大回撤 <code>19.3%</code>；无前视因果可执行。</td>
+                  <td><span class="chip chip-profit">★ 重点监控主线</span></td>
+                </tr>
+                <tr>
+                  <td><span class="row-label mono">breadth-ema20</span></td>
+                  <td>全市场周一下轨触及 + ≥75% 币收回 + BTC 4H EMA20 过滤，BTC 与山寨双袖套，最长持 6 天。</td>
+                  <td class="mono num">398 次</td>
+                  <td>全期 <code>+466.6%</code>（DD 26.8%）；2026 含资金费 48 次胜率 <code>64.6%</code>、<code>+42.0%</code>、DD <code>6.59%</code>。</td>
+                  <td><span class="chip chip-profit">★ 重点监控主线</span></td>
+                </tr>
+                <tr>
+                  <td><span class="row-label mono">live-cloud-v17</span></td>
+                  <td>12H EMA20/50 云带 × 周一 1.618 首信号，9槽位×1.5倍，2R分批 + 盘中云带反穿退出。</td>
+                  <td class="mono num">1,569 笔</td>
+                  <td>OKX 2/3仓 <code>8,788U</code>（DD 34.9%），币安含资金费 <code>19,643U</code>（胜率 33.8%，盈亏比 2.99）。</td>
+                  <td><span class="chip chip-profit">★ 重点监控长线</span></td>
+                </tr>
+                <tr>
+                  <td><span class="row-label mono">spike_alert (全局报警)</span></td>
+                  <td>5 分钟内同向首次触及周一 1.618 的币种 ≥25 个触发全屏警报与 TG/Bark 推送。</td>
+                  <td class="mono num">5 次警报 / 92 币</td>
+                  <td>极端行情吹哨雷达，只发通知不动仓位，配合 <code>live-wick</code> 与宽度策略盯盘。</td>
+                  <td><span class="chip chip-blue">★ 全局报警雷达</span></td>
+                </tr>
+                <tr>
+                  <td><span class="row-label mono">live-wick3x3 / 6x3hi / 3x3far</span></td>
+                  <td><code>3x3</code> 为 3份×3倍满敞口；<code>6x3hi</code> 评分≥0.76 保证金×1.5；<code>3x3far</code> 仅做离 1.618 ≥1.5% 深针。</td>
+                  <td class="mono num">387 / 400 / 189 笔</td>
+                  <td><code>3x3</code> 回撤 <code>36.6%</code> 超 35% 上限；<code>hi/far</code> 阈值属看回测后挑选，需防过拟合。</td>
+                  <td><span class="chip chip-blue">前向对照观察</span></td>
+                </tr>
+                <tr>
+                  <td><span class="row-label mono">live-breadth (SOL 6d)</span></td>
+                  <td>同根 5m 内 31–62 个 OKX 币触下轨 + 30m 零新增，1倍全仓买 SOL 持 6 天无止损。</td>
+                  <td class="mono num">13 次</td>
+                  <td>样本极少（3年半仅 13 次）且档位系事后挑选，不满足 100 例门槛。</td>
+                  <td><span class="chip">低频影子观察</span></td>
+                </tr>
+                <tr>
+                  <td><span class="row-label mono">live-allin3</span></td>
+                  <td>触价前因果评分≥0.6，单仓 3倍梭哈，对侧 1.618 目标，−30% 兜底，低于 100U 补回 1000U。</td>
+                  <td class="mono num">422 笔</td>
+                  <td>2026-07 前经历 <b>21 次爆仓补本金（净亏 −20,204U）</b>，全靠 9 月 48 笔暴赚 42.7 万 U（69% 在 OKX 未上币），实盘不可复制。</td>
+                  <td><span class="chip chip-loss">严禁实盘跟单</span></td>
+                </tr>
+                <tr>
+                  <td><span class="row-label mono">spike / v3 / v3add20 / allin3</span></td>
+                  <td>原八个周一 1.618 模拟账户，使用触价那根 5m 收盘后的完整数据评分，却按触价分钟限价补记成交。</td>
+                  <td class="mono num">219 ~ 2,138 笔</td>
+                  <td><b>含同根 5m 前视</b>，仅作历史回测的前向复刻基线，不是实盘可下单规则。</td>
+                  <td><span class="chip">仅作回测复刻对照</span></td>
+                </tr>
+                <tr>
+                  <td><span class="row-label mono">V12.8 / V13.1 扫描器</span></td>
+                  <td>旧均线密集与趋势线后台自动扫描器。</td>
+                  <td class="mono num">21,547 笔</td>
+                  <td>V13.1 前向 331 笔仅 +0.41R（近 7 天 −66.4R），已于 2026-11-06 停用后台扫描以降负载。</td>
+                  <td><span class="chip chip-loss">已停用 · 待人工重构</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 04: 账本镜子与历史交易深度拆解 -->
+      <section class="chapter" id="stage-mirror">
+        <header class="chapter-head"><span class="chapter-number">04</span>账本镜子 · LEDGER MIRROR &amp; WIN/LOSS ANATOMY</header>
+        <h2>详细剖析以往真实交割：什么单子会赚、什么单子会亏</h2>
+        <p class="chapter-intro mono">实盘交割范围：<!--SINCE_DATE--> ~ <!--LATEST_DATE--></p>
+
+        <!--MIRROR_KPIS-->
+
+        <!--WIN_LOSS_ANATOMY-->
+
+        <div class="mirror-tables">
+          <div class="table-card glass">
+            <div class="table-head">
+              <h3>持仓时长分层（照出波段甜蜜区与高频失血区）</h3>
+              <span>全量已平持仓</span>
+            </div>
+            <div class="table-scroll">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>档位</th>
+                    <th class="num">笔数</th>
+                    <th class="num">胜率</th>
+                    <th class="num">做多</th>
+                    <th class="num">做空</th>
+                    <th class="num">合计净额</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!--DURATION_ROWS-->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-card glass">
+            <div class="table-head">
+              <h3>日内交易频次（照出上头停手线）</h3>
+              <span>近 60 日统计</span>
+            </div>
+            <div class="table-scroll">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>单日笔数</th>
+                    <th class="num">天数</th>
+                    <th class="num">盈利日</th>
+                    <th class="num">净盈亏</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!--FREQ_ROWS-->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!--HIGHLIGHTS-->
+      </section>
+
+      <!-- CHAPTER 05: 仓位管理、高低杠杆矩阵与防亏死锁 -->
+      <section class="chapter" id="stage-locks">
+        <header class="chapter-head"><span class="chapter-number">05</span>仓位与死锁 · SIZING MATRIX &amp; RED-LINE LOCKS</header>
+        <h2>什么时候高盈亏比长线、什么时候高胜率分仓、如何彻底避免摸顶抄底</h2>
+        <p class="chapter-intro">高盈亏比长线模型胜率仅 25%–33%，最忌高杠杆；只有高胜率、硬止损、多槽位隔离的模型才允许适度提高资金利用率。</p>
+
+        <div class="table-card glass sizing-matrix-card">
+          <div class="table-head">
+            <h3>仓位管理与高低杠杆场景适配矩阵</h3>
+            <span>先按止损定数量，再看杠杆</span>
+          </div>
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>模型类型与行情场景</th>
+                  <th>胜率 / 盈亏比特征</th>
+                  <th>推荐仓位与杠杆配置</th>
+                  <th>为什么必须这样配（数学与实证原因）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="row-label">高盈亏比 + 长线波段</span><span class="chip chip-blue">12H云带 / 4H破位</span></td>
+                  <td class="mono">胜率 22%–34%<br>盈亏比 2.6–5.8</td>
+                  <td><b>低倍宽损（1x–1.5x）</b><br>单笔风险 ≤1% 净值，最多 6–9 槽位</td>
+                  <td>低胜率必然经历连续 8–12 次止损；1.5x 下历史回撤已达 31%–39%，若上高杠杆必在黎明前爆仓。</td>
+                </tr>
+                <tr>
+                  <td><span class="row-label">高胜率 + 极值收回</span><span class="chip chip-profit">live-wick / 4H·12H收回</span></td>
+                  <td class="mono">胜率 54%–66%<br>盈亏比 1.0–1.2</td>
+                  <td><b>分槽隔离（如 6份×3x 或固定 3%损定仓）</b><br>逐仓/单腿封顶，绝不补仓倍投</td>
+                  <td>6 份×3 倍（单笔占 1/6 净值）历史最大回撤 19.3%；若扩至 3 份×3 倍回撤即升至 36.6%，梭哈 3 倍则爆仓 21 次。</td>
+                </tr>
+                <tr>
+                  <td><span class="row-label">全市场共振事件</span><span class="chip chip-profit">breadth-ema20</span></td>
+                  <td class="mono">胜率 ~64.6%<br>月均 2–9 次</td>
+                  <td><b>1x–2x 组合袖套</b><br>BTC 袖套 + 分散山寨篮子</td>
+                  <td>事件稀疏但确定性高，通过多币篮子分散单币黑天鹅，2026 年实盘口径回撤仅 6.59%。</td>
+                </tr>
+                <tr>
+                  <td><span class="row-label">震荡逆风 / 连亏恢复期</span><span class="chip chip-loss">防守降配</span></td>
+                  <td class="mono">近期连续 2 笔止损<br>或背景冲突</td>
+                  <td><b>风险减半（0.5R）或 0 仓观察</b><br>禁止亏后加码倍投</td>
+                  <td>4 轮马丁倍投实验证实“亏后翻倍”在全部 6 个期望档位都是最差策略，只会加速破产。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="formula-banner glass">
+          <div class="formula-head">
+            <span class="chip chip-profit">以损定仓铁律公式</span>
+            <strong>永远不用“想赚多少钱”反推仓位，只用“这笔看错最多认亏多少 U”计算张数：</strong>
+          </div>
+          <p class="formula-code mono">开仓名义价值 (USDT) = 单笔最大允许亏损 U ÷ ( |入场价 − 硬止损价| / 入场价 + 双边费率与滑点 )</p>
+        </div>
+
+        <h3 class="sub-section-title">绝不触犯的四条红线（彻底根治摸顶抄底与上头强平）</h3>
+        <div class="locks-grid">
+          <article class="lock-card glass">
+            <span class="lock-tag">锁 01 · 防反手摸顶抄底</span>
+            <h3>大赚平仓后不立刻反手</h3>
+            <p>历史大回撤全发生在大赚平仓后立刻反手猜顶底（如 11-05、5–6 月）。止盈或止损后至少等过 1 根高周期 K 线或 30 分钟冷却期。</p>
+          </article>
+
+          <article class="lock-card glass">
+            <span class="lock-tag">锁 02 · 限日内手数</span>
+            <h3>达日内上限或连亏 2 笔直接熄屏</h3>
+            <p>近 60 天超 10 笔日极高概率亏损、超 20 笔 0 胜率；每日精选 1–3 笔，连亏 2 笔立即停止开新仓。</p>
+          </article>
+
+          <article class="lock-card glass">
+            <span class="lock-tag">锁 03 · 彻底避免摸顶抄底</span>
+            <h3>无右侧收盘确认绝不接飞刀</h3>
+            <p>长影线只是已发生的价格，不等于有人承接。下跌中做多必须等高周期止跌 + 小级别收复前高回踩守住；上涨中做空同理。</p>
+          </article>
+
+          <article class="lock-card glass">
+            <span class="lock-tag">锁 04 · 逐仓硬止损死锁</span>
+            <h3>逐仓固定单笔亏损，拒 50x–100x 扛单</h3>
+            <p>历史 260 笔强平净亏 −16,157.01U；开仓同时必须挂好交易所止损单，强平边界前主动减仓，绝不外移止损或逆势补仓。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- CHAPTER 06: 思维模式转变闭环 -->
+      <section class="chapter" id="stage-mindset">
+        <header class="chapter-head"><span class="chapter-number">06</span>心智闭环 · MINDSET SHIFT &amp; DAILY PRACTICE</header>
+        <h2>从“以赚钱为目标”转向“以做正确的事为目标”</h2>
+        <p class="chapter-intro">赚钱是长期做对事情的副产物。每一笔交易只考核自己是否按事前契约完成了动作。</p>
+
+        <div class="mantra-card glass">
+          <p class="mantra-quote">“当‘今天得赚回来’开始决定我怎么看图，同一个尚未收盘的信号，昨天看起来条件不足，今天却可能显得机会难得。当下我唯一能负责的，是用了哪些信息、为什么这样选、愿意付什么代价。”</p>
+        </div>
+
+        <div class="practice-loop-grid">
+          <article class="loop-step glass">
+            <span class="loop-num mono">STEP 01 · 盘前定界</span>
+            <h3>开盘前先回答：今天练哪一个动作？</h3>
+            <p>看图前先写下今天只等哪一个模型场景、当日风险上限是多少。即使全天条件未到、0 成交收盘，只要守住了约定，今天就记一次满分练习。</p>
+          </article>
+
+          <article class="loop-step glass">
+            <span class="loop-num mono">STEP 02 · 下单前三问</span>
+            <h3>刚结束一笔又想点下一笔时，强制停顿</h3>
+            <p>① 这一笔有什么独立成立的新依据？<br>② 算完开平手续费，净空间还剩多少？<br>③ 把已有持仓算进去，看错了总共赔多少 U？<br>任一题答不出，立刻记作「等待」。</p>
+          </article>
+
+          <article class="loop-step glass">
+            <span class="loop-num mono">STEP 03 · 盘后盲审复盘</span>
+            <h3>先遮住盈亏金额，再给执行打分</h3>
+            <p>把「按计划承担的止损」评为一次正确执行；把「提前抢跑碰巧赚到的钱」诚实记为规则偏离。每周只挑一个最容易失守的瞬间改进。</p>
+          </article>
+        </div>
+
+        <div class="timeline-cta glass">
+          <div>
+            <h3>去「正确行动手册」打卡练习七个阶段小目标</h3>
+            <p>涵盖：01 盘前定界 · 02 看清市场 · 03 等待条件 · 04 计划进场 · 05 持仓守界 · 06 出场重评 · 07 按过程复盘（共 40+ 个真实交易情境）。</p>
+          </div>
+          <a class="cta-btn" href="/timeline/">打开正确行动手册 →</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="wrap footer">
+    <span>Spike Journal · 交易决策系统总框架</span>
+    <span class="footer-links">
+      <a href="/">实盘手记</a>
+      <a href="/timeline/">正确行动手册</a>
+    </span>
+  </footer>
+
+  <!--SCRIPT-->
+</body>
+</html>

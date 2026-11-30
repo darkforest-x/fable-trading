@@ -386,10 +386,12 @@ test('period changes cancel stale chart requests and ignore late plan results',a
   if(url.includes('/trade-candles')){const period=new URL(url,'https://local').searchParams.get('period');return Promise.resolve(response(chartValue(item.symbol,period,item)));}
   signals.push(options.signal);planCalls++;return planCalls===1?first:Promise.resolve(response({symbol:item.symbol,items:[item],latest_id:'fresh',reconstruction_supported:true}));
  });
- await h.chart.show(item);await h.chart.period('5m');await tick();
- assert.equal(signals[0].aborted,true);assert.equal(h.mounts.at(-1).bar,'5m');
+ await h.chart.show(item);await h.chart.period('1m');await tick();
+ assert.equal(signals[0].aborted,true);assert.equal(h.mounts.at(-1).bar,'1m');
+ await h.chart.period('3m');await tick();
+ assert.equal(h.mounts.at(-1).bar,'3m');
  const before=h.mounts.length;releaseFirst(response({symbol:item.symbol,items:[{...item,id:'stale'}],latest_id:'stale',reconstruction_supported:true}));
- await tick();await tick();assert.equal(h.mounts.length,before);assert.equal(planCalls,2);
+ await tick();await tick();assert.equal(h.mounts.length,before);assert.equal(planCalls,3);
 });
 test('fresh signal candle windows are reused across period switches and dialog reopen',async()=>{
  let candleCalls=0;
