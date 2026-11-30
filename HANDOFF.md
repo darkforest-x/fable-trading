@@ -1,3 +1,24 @@
+## 2026-11-30 · 11月中下旬全市场盲测收敛与本地工作区固化
+
+- 清理 `2026-11-17 03:16` 遗留的陈旧 `.git/index.lock`（核实无活跃 git 进程占用），补齐 `.gitignore` 屏蔽 `SpikeDesktop/build/`、`mobile/dist-*-fixture/` 及 11-17..26 实验目录下约 3.4 GB 的可重算 `.parquet`/`.npz`/大 CSV 中间缓存，保留 14 个未确认历史工作区删除项与运行态锁文件未动，分 5 个本地原子提交将积压两周的研究评估、监控服务、原生应用与交接文档固化至本地 `main`（未推送远端）。
+- 11-17..26 全市场 NautilusTrader 1.231.0 因果与处女封印 OOS（`2025-07-01 ~ 2026-10-27`）收敛结论（详见 `experiments/registry.yaml` 与 `docs/learnings/`）：
+  - **已证伪淘汰**：V1.9 4H 压力线 1H 碰线做空（`exp-trendline4h-v19-touch-short-20261117-v1`）、5m 插针做空（`exp-trendline4h-5m-wick-short-20261124-v1`）、碰线后等 15m/1H 云带翻红做空（`exp-trendline4h-touch-cloudflip-short-20261125-v1`，OOS 5/5 规则全亏且跑输不看压力线的普通云带翻红空）、5m/15m 六均线密集回踩（`exp-ma6-retest-rejection-20261117-v1`）、美股开盘 Stop-Hunt 与亚欧→美盘反转（`exp-us-open-clock-microstructure-20261124-v1`，ETF 后反转消失）。
+  - **候选前向观察**：`exp-breadth-alarm-then-1h-break-long-20261126-v1` 证实无报警普通 `L3` 在 OOS 日等权为 `-0.0895R` 且多槽实盘组合全亏，而三步共振 `B3`（急跌全局报警 72h 内 + BTC 4H 绿云 + 流动性排序 1H 突破 4H 压力线，每日限开 2 笔）在处女 OOS（10bp 滑点、`1.2%_burst2`）实现 `1000U -> 1371U`、精确 5m 盘中 MTM 最大回撤 `25.12%`（IS `16.23%`、FULL `33.92%`，均守住 35% 红线；单段 67 交易日周聚类 `p=0.252`，列为前向模拟观察候选）。
+- 前向模拟盘月度核查（截至 `2026-11-30`，只读账本）：`live-allin3` 表面余额 `2921.34U` 但含 1 次爆仓补仓 `1000U`（`stakes=2`），18 笔中 5 笔美股永续无杠杆累计 `-26.32%`（`-608.1U`），13 笔纯加密永续无杠杆累计 `+10.59%`（`+1556.5U`）；`live-wick6x3`（`985.09U`）、`live-wick6x3mid`（`1015.44U`）、`live-cloud-v17`（MTM `983.20U`）成交中约 `64%–69%` 为 OKX 股票或稳定币永续合约（OKX `SWAP` 当前含 `instCategory=3` 股票/股权 245 个、`instCategory=4` 商品 9 个、`instCategory=1` 数字货币 289 个）。
+
+## 2026-11-11 · Notion #52 续迁，历史研究沿用原项目路径
+
+- Owner 要求在第三批中途停止。已完成 238 组、379,639 个文件，共 22.55 GiB。15 个研究目录完成外盘登记，后台从全部 238 组原路径抽读成功。本机与公网看板均取回同一笔 ANKRUSDT 交易的 426 根分钟线及外盘图片。验收时本机可用 79.23 GiB，开始时为 51.83 GiB，全程未做内容哈希。剩余 15 组（107,201 个文件）原件在本机，复制进程已结束。完成清单和待迁原路径见 `data/_storage_migrations/20261111-task52-history/summary.json`，第 191 组的中断现场见同目录 `stopped.json`。
+
+- 第三批历史数据的原路径和外盘位置见 `data/_storage_migrations/20261111-task52-history/`。查 2026-10-27 版币安触价日 1m 缓存用 `unit-001.json`，查旧实验输入、分币结果和图表用 `extra-*.json`，查 Qlib 美股日线、旧 YOLO 训练图、课程转录素材和模型权重用 `home-*.json`。逐项收据中的 `source` 可直接读取，`status=complete` 表示已完成切换。
+
+- 当日下午追加迁移 82 组，共 190,368 个文件、11.44 GiB。其中 78 组是旧实验、复盘图表及研究数据，另 4 份是目录索引的历史 SQLite 备份。Elements SE 挂载时仍从项目原路径读取。本批逐项映射见 `data/_storage_migrations/20261111-task52-followup/unit-*.json`，总收据见同目录 `summary.json`。看板后台身份逐组抽读 82/82 成功，5 个研究目录新增外盘登记，4 份索引备份均可查询。本机与公网首页及外盘图片均实测可读，本轮未做内容哈希。本机可用空间从 42.60 GiB 增至 52.09 GiB。
+
+- 111 组研究数据已迁入 Elements SE，共 42,967 个文件、12.55 GiB。原路径保留软链接，3 个研究目录已登记在 `data/crypto/_catalog/external_locations.json`。后续分析先查实验登记并沿原路径读取，460 个既有实验目录链接均有效。精确映射见 `data/_storage_migrations/20261111-task52/unit-*.json`。
+- 看板使用的 Python 在 launchd 下从 111 组原路径各读取一个样本；本机及公网 `https://spikeok.com` 首页均返回 200，两端都从已登记的外盘数据集取回 PNG 字节（206）。全程按路径、数量、大小、时间及实际读取验收，未做内容哈希。
+- 移动盘另存 362 份临时文件清单（原 3.70 GiB）及 20 个已关机的 Spike XCTest 副本（归档 37.33 GiB）。这些旧测试设备已从 XCTest 移除，其中一个副本完整恢复演练通过（27,319 个路径）。最近用过的两个副本、两个归属未确认的副本和主模拟器集合的 22 台设备均保留。
+- 本机可用空间从盘点时约 23 GiB 增至验收时 42.61 GiB。项目收据在 `data/_storage_migrations/20261111-task52/summary.json`，移动盘收据和恢复工具在 `/Volumes/Elements SE/MacData/zhangzc/storage-migration-20261111-task52/`。
+
 ## 2026-11-06 · Alarm UI fixes, 1.618 menu, corner theme button, replay history (uncommitted)
 
 - Owner screenshots ("这里有bug吧 … 简洁", alarm layout, theme row, replay lag, 1.618 menu). Stitch FLASH via the official MCP endpoint (key read at runtime from the local Codex config, never written): `docs/design/stitch-20261106-alarm-nav/` (settings 1e105df6d1564f3494affb9af131315f, alarm 1ebf02793e9d42b2b38e5476ac68c2f5, navigation 3f9153807ad3442da2be5def92576fd1). Generated fake win-rate card and "mark all read" were not adopted.

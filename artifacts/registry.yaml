@@ -260,6 +260,18 @@ artifacts:
     notes: Registered OKX BTC-USDT-SWAP 5m archive + overlapping tail. Pre-registration 3b2307d936, candidate builder 4422269029, native matching 54fc26ca27. Native receipt, validation, by-week/period and compact 410-trade ledger beside summary; full control ledger local and reproducible.
 
 
+  - artifact_id: btc-tv-plan-review-20261102-v1
+    artifact_type: manifest
+    role: owner_tradingview_retrospective_plan_journal
+    source_repo: darkforest-x/fable-trading
+    source_commit: d6aa00a834
+    source_path: artifacts/btc-tv-plan-review-20261102/ledger.json
+    storage_uri: repo://artifacts/btc-tv-plan-review-20261102/ledger.json
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: Native TradingView layout AlGc61US, OKX BTCUSDT.P. All29position drawings and14EMA Cloud vertical markers inventoried;29entry/stop/target triplets read from Inputs, dates located with1D/4H UI. Owner confirmed retrospective/plan annotations. Planned gross RR geometry only, no actual execution/PnL/win-rate inference or backtest. Decision timeframe and exact trigger remain unconfirmed. Raw observations, per-plan facts/inferences, ledger and requested journal retained; no historical input hashes or live changes.
+
   - artifact_id: h1-ema-cloud-white-charts-20261102-v1
     artifact_type: manifest
     role: explanatory_h1_5m_entry_comparison_figures
@@ -296,7 +308,6 @@ artifacts:
     production_eligible: false
     notes: 638symbols53068signals;four stops and3paired controls,846576native positions. Config,metrics,coverage,year/side/symbol breakdown,verification and OKX screenshot geometry retained. Gzipped trade/fill ledgers and source size/mtime identities local; no historical input hashes. All later-period configurations netnegative.12behavioraltests and actual-prefix/control/cost checks pass.
 
-
   - artifact_id: month-first-week-touch-charts-dense-20261102-v2
     artifact_type: manifest
     role: monthly_first_week_thinner_denser_chart_revision
@@ -323,6 +334,64 @@ artifacts:
     production_eligible: false
     notes: 78 event PNGs,79page PDF,10.5MB ZIP retained locally,not in git. Frozen BTC/ETH1H input snapshots and size/mtime source receipts. Complete57months each,114coin-months. Descriptive reaction maxima
       and endpoint changes; no strategy validation.
+
+  - artifact_id: month-first-week-v1-2-20261102
+    artifact_type: manifest
+    role: monthly_first_week_pine_scale_and_styling_fix
+    source_repo: darkforest-x/fable-trading
+    source_commit: working-tree-uncommitted
+    source_path: artifacts/month-first-week-v1-2-20261102/delivery.json
+    storage_uri: repo://artifacts/month-first-week-v1-2-20261102/delivery.json
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: Private V1.2 saved; native V1.1 No-scale state reproduced. All price drawings now force main price scale; native Right-scale menu and vertical-axis zoom-out/back pass. Four equal width1 bright blue/pink/mint lines. NY prices and time anchors unchanged; old scripts retained. No physical iPhone test.
+
+  - artifact_id: month-first-week-v1-1-20261102
+    artifact_type: manifest
+    role: monthly_first_week_pine_display_anchor_fix
+    source_repo: darkforest-x/fable-trading
+    source_commit: working-tree-uncommitted
+    source_path: artifacts/month-first-week-v1-1-20261102/delivery.json
+    storage_uri: repo://artifacts/month-first-week-v1-1-20261102/delivery.json
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: Private V1.1 revision2; owner retains NY price window. Only line/box start mapped to containing chart candle open. Ten native boundary/gap cases pass; 15m/1h/1D/1W retain Aug-Sep-Oct prices. Weekly Oct5 start visually verified; NY high86686.8 intentionally differs from exchange-week high86963.7. Old scripts retained; visual reference only.
+
+  - artifact_id: month-first-week-v1-20261102
+    artifact_type: manifest
+    role: monthly_first_complete_week_pine_native_delivery
+    source_repo: darkforest-x/fable-trading
+    source_commit: working-tree-uncommitted
+    source_path: artifacts/month-first-week-v1-20261102/delivery.json
+    storage_uri: repo://artifacts/month-first-week-v1-20261102/delivery.json
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: New private Pine V1.0; first complete Monday-Sunday of each month in NY timezone; confirmed fixed60m source. Seven native calendar/DST/gap fixtures pass; BTC Aug-Sep-Oct prices match15m/1h/1D/1W. Four lines, subtle fill, historical regions retained. Visual reference only, old scripts preserved.
+
+  - artifact_id: monday-calendar-impact-audit-20261101
+    artifact_type: manifest
+    role: monday_anchor_downstream_lineage_and_saved_data_audit
+    source_repo: darkforest-x/fable-trading
+    source_path: artifacts/monday-calendar-impact-audit-20261101/delivery.json
+    storage_uri: repo://artifacts/monday-calendar-impact-audit-20261101/delivery.json
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: Main633symbol86189week calendar receipts correct;6native-price samples match. Paper614formulas and607saved windows match. Legacy top20-12h study2920of3423comparable weekly levels change;2218of5128saved events cease reclaiming. Same-source geometry audit only, no new-event enumeration, PnL replay or historical output rewrite. Current13paper tracks unaffected by this calendar bug.
+
+  - artifact_id: range-calendar-v2-43-20261101
+    artifact_type: manifest
+    role: fixed_calendar_monday_pine_native_delivery
+    source_repo: darkforest-x/fable-trading
+    source_path: artifacts/range-calendar-v2-43-20261101/delivery.json
+    storage_uri: repo://artifacts/range-calendar-v2-43-20261101/delivery.json
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: Private Pine V2.43 saved; fixed confirmed30m calendar ranges match ETH15m/1h/12h/1D. Native DST and calendar fixtures plus7 focused tests; QA evidence local in output/pine/range-calendar-v243-20261101. V2.42 and historical research retained. Indicator display correction, no new profitability claim or strategy deployment.
 
   - artifact_id: btceth-5m-alt-response-20261101-v1
     artifact_type: manifest
@@ -499,6 +568,15 @@ artifacts:
     training_eligible: false
     production_eligible: false
     notes: "485/22708 events retained;677unobservable. Full-history original/1h multiples60m15.2215/1.07720,v3 89.0068/1.00686;all eight do not improve. V3 only10events,spike0,allin3only1;2026v3 only4trades. Notion EXP-232. Both arms531causal checks,1284source stamps,531source symbols equal prior5m,zero new signal orders or cache mismatches.32focused tests and2cache-regression reruns;18old5m windows exact. Original score lookahead retained. Two-timeframe16tests Holm minimum0.78716;no post-result tuning."
+  - artifact_id: range-weekend-filter-v2-42-20261031
+    artifact_type: manifest
+    role: private_pine_weekend_check_cross_display_switch
+    source_repo: darkforest-x/fable-trading
+    source_path: artifacts/range-weekend-filter-v2-42-20261031/delivery.json
+    storage_uri: repo://artifacts/range-weekend-filter-v2-42-20261031/delivery.json
+    training_eligible: false
+    production_eligible: false
+    notes: V2.41 preserved. Weekend check/cross visibility defaults false, independently of range filtering. Existing indicator timezone and source candle date used, including retrospective5m labels. Exact preservation check and native XAU1h off/on comparison passed; final defaults restored, private V2.42 and chart saved. No signal, alert, trade or service changes.
   - artifact_id: monday-harmonic-confluence-20261031-v1
     artifact_type: manifest
     role: fixed_pre_touch_harmonic_gate_on_original_monday_accounts
@@ -535,6 +613,15 @@ artifacts:
     training_eligible: false
     production_eligible: false
     notes: '48new models and48reused; state-only near+18.70R vsoriginal+7.61,mean signal/random+11.00/-14.07bp,improvementp0.1785; all6gates fail. High-score tail remains negative. Full-context promoted18+3.10R/displaced18+26.72R; correlation/beta dominates promoted score uplift.96exact replays,85tests,48additive SHAP batches,paired training backgrounds. Failed interventional TreeSHAP values rejected; native-callable permutation sensitivity retained. Read completion/reproduction/validation/tail_explanation/shap_sensitivity. Models and large gzip remain local. Notion EXP-226.'
+  - artifact_id: range-marker-filter-v2-41-20261031
+    artifact_type: manifest
+    role: private_pine_check_cross_display_range_filter
+    source_repo: darkforest-x/fable-trading
+    source_path: artifacts/range-marker-filter-v2-41-20261031/delivery.json
+    storage_uri: repo://artifacts/range-marker-filter-v2-41-20261031/delivery.json
+    training_eligible: false
+    production_eligible: false
+    notes: V2.40 preserved. Display-only check/cross filter defaults on at 1.618 outside, with Monday high/low outside option and off bypass. Directional wick extremes strictly cross the boundary; historical review labels resolve their source week. Ten baseline tests, exact source-preservation check and native XAU1h three-state UI verification passed. New private V2.41 saved; chart preserves wick rings off and collapsed oscillator. Optional5m review branch compiled/reviewed but not separately exercised.
   - artifact_id: eth-1618-features-training-20261031-v1
     artifact_type: manifest
     role: eth_causal_feature_and_training_single_variable_comparisons
@@ -720,6 +807,28 @@ artifacts:
     training_eligible: false
     production_eligible: false
     notes: Headline,config,fullsummary,calibration,receipts,alarm/event/week tables andvalidation retained. Large source andscore npz caches local only,no content hashes. Historical chronological evaluation excludesAug22designcase from primary;not untouched prospective evidence. No execution or profit claims.
+  - artifact_id: flash-precursor-20261029-v1
+    artifact_type: manifest
+    role: exploratory_precrash_information_clock_and_hypothesis_design
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2c8a580622
+    source_path: experiments/active/exp-flash-precursor-20261029-v1/summary.json
+    storage_uri: repo://experiments/active/exp-flash-precursor-20261029-v1/summary.json
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: Selected92coinminute cache plus6complete major histories; minute availability and sampled-universe boundary explicit. Source clock observation only; no alarm fit,profit claim,or generated report. Summary,config,validationandminute tables retained.
+  - artifact_id: fhe-flash-20260822-20261029-v1
+    artifact_type: manifest
+    role: synchronized_fhe_flash_crash_market_observation
+    source_repo: darkforest-x/fable-trading
+    source_commit: 21fdbcc247
+    source_path: experiments/active/exp-fhe-flash-20260822-20261029-v1/summary.json
+    storage_uri: repo://experiments/active/exp-fhe-flash-20260822-20261029-v1/summary.json
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: Existing Binance market data only; source path/size/mtime receipts, same-clock cross-section, minute and tick verification. Active denominator excludes stale zero-volume bars and frozen noncrypto identities. No content hashes, trading simulation or generated report.
   - artifact_id: spike-booklet-close-compare-20261029-v1
     artifact_type: manifest
     role: exact_displayed_spike_baseline_vs_completed_close_account_projection
@@ -765,6 +874,20 @@ artifacts:
     training_eligible: false
     production_eligible: false
     notes: 'Notion72; owner needle-extreme stop. Raw native fills and all signals local;205 short target examples, mirrored longs separate. Readoute9e86bf7d9; reproducibility includes exact source paths,size,mtime,no hashes. No standalone profitability validation.'
+  - artifact_id: monday-seconds-entry-audit-20261028-v1
+    artifact_type: manifest
+    role: descriptive_same_venue_first_red_second_tail_loss_audit
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2af4ca7a94
+    source_path: experiments/active/exp-monday-seconds-entry-audit-20261028-v1/summary.json
+    storage_uri: repo://experiments/active/exp-monday-seconds-entry-audit-20261028-v1/summary.json
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: Saved native causal60m ledger projection,three outcome-selected short cases,
+      same-exchange official aggTrades with first-red known-time and subsequent-trade proxy;
+      WENseparateOKX1s. OHLCmatch3of3,volume mismatchBTR4.20ppmONE9.18ppm preserved.
+      No new fills or PnL,no claim of reversal confirmation or strategy improvement.
   - artifact_id: monday-high-low-1618-ashare-pine-20261028-v1-1
     artifact_type: manifest
     role: standalone_ashare_monday_high_low_1618_private_tradingview_indicator
@@ -836,6 +959,17 @@ artifacts:
     training_eligible: false
     production_eligible: false
     notes: Private Pine V1.0 saved and compiled in native TradingView. Four weekly levels; NY calendar and complete intrabar coverage; historical viewport drawing. Frozen5m/4h/1D prices and timestamps match. Existing scripts preserved; no orders or alerts created.
+  - artifact_id: monday-5m-confirmed-keypoints-20261026-v1
+    artifact_type: manifest
+    role: confirmed_5m_monday_keypoint_targets_same_planned_risk_sizing
+    source_repo: darkforest-x/fable-trading
+    source_commit: ddf687dd06
+    source_path: experiments/active/exp-monday-5m-confirmed-keypoints-20261026-v1/summary.json
+    storage_uri: repo://experiments/active/exp-monday-5m-confirmed-keypoints-20261026-v1/summary.json
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: One nativeVectorBT execution; unchanged entry/score/stop, five original targets x2BEpolicies.100USDT illustrative loss budget includes normal commissions/slippage;gapsmayexceed. Skips0 in opportunity metrics, omitted from entered-trade metrics; conditionalrandompairs separateCSV. No fundedaccountclaim. Raw632symboltrades/fills local,smallresultscommitted,no separate report. Source path/size/mtime receipts, nohash.
   - artifact_id: monday-5m-confirmed-score-20261026-v1
     artifact_type: manifest
     role: confirmed_5m_market_entry_known_pin_r_and_frozen_score_parameter_research
