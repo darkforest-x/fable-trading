@@ -130,7 +130,12 @@ final class WorkspaceStore {
 
     // Zero-friction optional personal notification profile (all OFF by default — never affects owner's machine)
     var notificationProfile: UserNotificationProfile {
-        didSet { notificationProfile.save() }
+        didSet {
+            notificationProfile.save()
+            if !oldValue.hasAnyCustomChannel && notificationProfile.hasAnyCustomChannel {
+                resumeClientAlertSampling()
+            }
+        }
     }
     /// Independent toggle for SPIKE Playbook V3.0 Two-Stage Retest alerts (1H Swing MSB Forecast + 15m >=30% Deep Rejection Trigger).
     var playbookV3RetestAlertsEnabled: Bool {
@@ -181,7 +186,11 @@ final class WorkspaceStore {
         didSet { UserDefaults.standard.set(invertTrackpadHorizontal, forKey: "spike.desktop.invertHScroll") }
     }
 
-    var connectionStatus: ConnectionStatus = .connecting
+    var connectionStatus: ConnectionStatus = .connecting {
+        didSet {
+            if oldValue.isLocal && !connectionStatus.isLocal { resumeClientAlertSampling() }
+        }
+    }
 
     // 1:1 TradingView Left Drawing Rail state
     var activeDrawingTool: DrawingToolType = .select
@@ -439,6 +448,11 @@ final class WorkspaceStore {
     var fullHistoryPollTask: Task<Void, Never>?
 
     var lastTickerFetchAt: Date = .distantPast
+    @ObservationIgnored private var tickerRefreshInFlight = false
+    @ObservationIgnored var latestChartTick: DesktopChartTick?
+    // Keep display-only monitor prices out of the independent V3 scanner even
+    // during a transition from server alerts to client alerts.
+    @ObservationIgnored var clientAlertQuotes: [String: Double] = [:]
     /// Tracks whether the macOS app is currently foreground-active for adaptive polling & timer throttling.
     var isAppActive: Bool = true
     /// Per-channel last successful fetch timestamp driving tiered on-demand polling.
@@ -783,9 +797,28 @@ final class WorkspaceStore {
         appLifecycleObservers = [activeObs, resignObs, terminateObs]
     }
 
-    func refreshOkxTickers() async {
-        let fetched = await MonitorAPI.shared.fetchOkxSwapTickers()
-        guard !fetched.isEmpty else { return }
+    private func resumeClientAlertSampling() {
+        guard tickerPollingTask != nil, !tickerRefreshInFlight, usesLocalPriceAlerts else { return }
+        Task { [weak self] in await self?.refreshOkxTickers() }
+    }
+
+    func refreshOkxTickers(using source: any DesktopTickerSource = MonitorAPI.shared) async {
+        guard !tickerRefreshInFlight else { return }
+        tickerRefreshInFlight = true
+        defer { tickerRefreshInFlight = false }
+        let fetched: [String: OkxSwapTickerInfo]
+        // Keep direct sampling for client alerts, including mid-request route changes.
+        if !usesLocalPriceAlerts, let (baseline, feed) = await source.localTickerInputs(),
+           !usesLocalPriceAlerts,
+           let local = baseline.merging(feed, at: Date(), latestChartTick: latestChartTick) {
+            fetched = local
+            clientAlertQuotes.removeAll(keepingCapacity: true)
+        } else {
+            guard !Task.isCancelled else { return }
+            fetched = await source.fetchOkxSwapTickers()
+            guard !Task.isCancelled, !fetched.isEmpty else { return }
+            clientAlertQuotes = fetched.mapValues(\.last).filter { $0.value > 0 }
+        }
         if isAppActive && rightSidebarVisible && activeDockTab == .signals {
             let oldMap = okxTickers.mapValues(\.last)
             let newMap = fetched.mapValues(\.last)
@@ -797,7 +830,7 @@ final class WorkspaceStore {
             rawQuotesSnapshot[sym] = info.last
         }
         if usesLocalPriceAlerts {
-            evaluateAllLocalPriceAlerts(quotes: marketQuotes)
+            evaluateAllLocalPriceAlerts(quotes: clientAlertQuotes)
         }
         if lastTickerFetchAt == .distantPast {
             // One-shot background icon preheat so first Watchlist scroll hits warm memory cache at 120Hz

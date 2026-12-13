@@ -349,6 +349,8 @@ extension WorkspaceStore {
     func recordLiveQuoteTick(symbol: String, price: Double?) {
         guard let price, price.isFinite, price > 0 else { return }
         let norm = symbol.uppercased()
+        latestChartTick = DesktopChartTick(symbol: norm, price: price, receivedMs: Date().timeIntervalSince1970 * 1000)
+        clientAlertQuotes[norm] = price
         let prev = rawQuotesSnapshot[norm] ?? okxTickers[norm]?.last
         rawQuotesSnapshot[norm] = price
         marketQuotes[norm] = price

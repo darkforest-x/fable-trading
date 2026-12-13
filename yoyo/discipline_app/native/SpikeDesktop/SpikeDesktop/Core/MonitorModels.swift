@@ -1914,6 +1914,7 @@ struct OkxTickerRow: Decodable {
     let last: String?
     let open24h: String?
     let volCcy24h: String?
+    let ts: String?
 }
 
 struct OkxTickersEnvelope: Decodable {

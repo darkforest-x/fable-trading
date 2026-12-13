@@ -188,7 +188,7 @@ extension WorkspaceStore {
         // 1) Independent SPIKE Playbook V3.0 Intrabar Supply/Demand Zone-Touch Scanner (Scheme B):
         //    When connected to local backend (`!usesLocalPriceAlerts`), the 24h backend `PlaybookV3AlertService`
         //    runs all-market scanning + TG/Bark + trigger feed centrally (zero duplicate pushes!).
-        //    In standalone/offline mode (`usesLocalPriceAlerts`), this local engine evaluates live `marketQuotes` directly.
+        //    Standalone/custom channels use only direct tickers and live chart ticks.
         let localRuleV3On = usesLocalPriceAlerts && localAlertRules.contains { $0.id == "playbook_v3_retest_15m" && $0.enabled }
         if usesLocalPriceAlerts && (playbookV3RetestAlertsEnabled || localRuleV3On) {
             let localRule = localAlertRules.first(where: { $0.id == "playbook_v3_retest_15m" })
@@ -198,7 +198,7 @@ extension WorkspaceStore {
                 enabled: true,
                 activatedMs: effectiveV3Activated,
                 watchlist: effectiveWatchlistForSync,
-                liveQuotes: marketQuotes,
+                liveQuotes: clientAlertQuotes,
                 ruleParams: localRule?.params,
                 settings: indicatorSettings.playbookV3
             )

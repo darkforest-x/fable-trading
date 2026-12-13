@@ -50,7 +50,7 @@ struct APIError: LocalizedError {
 
 /// Read-only HTTP client prioritizing local loopback 127.0.0.1:8766 (<1ms) with
 /// automatic fallback to https://spikeok.com when outside the host Mac.
-actor MonitorAPI {
+actor MonitorAPI: DesktopTickerSource {
     static let shared = MonitorAPI()
 
     static let localBase = URL(string: "http://127.0.0.1:8766")!
@@ -67,6 +67,7 @@ actor MonitorAPI {
     private let encoder = JSONEncoder()
     private var preference: EndpointPreference = .auto
     private var activeBase: URL = MonitorAPI.localBase
+    private var desktopTickers: DesktopTickerSnapshot?
     private var lastLatencyMs: Int = 0
     private var lastProbeAt: Date = .distantPast
 
@@ -287,7 +288,30 @@ actor MonitorAPI {
         return try decoder.decode(T.self, from: data)
     }
 
-    /// Public read-only OKX SWAP tickers used to sort symbol search by real 24h USDT turnover.
+    /// Never use get() for this optional fast path: it can probe or retry over the public tunnel.
+    func localTickerInputs() async -> (DesktopTickerSnapshot, DesktopQuoteSnapshot)? {
+        guard preference != .remoteOnly, activeBase == Self.localBase,
+              let baseline = desktopTickers, baseline.isCurrent(at: Date()),
+              let url = URL(string: "/api/monday-fib?compact=true", relativeTo: Self.localBase)?.absoluteURL
+        else { return nil }
+        let deadline = Date().addingTimeInterval(0.35)
+        for attempt in 0..<2 {
+            let remaining = deadline.timeIntervalSinceNow
+            guard remaining > 0, !Task.isCancelled else { return nil }
+            var request = URLRequest(url: url)
+            request.timeoutInterval = remaining
+            guard let (data, response) = try? await localSession.data(for: request),
+                  response.url == url, (response as? HTTPURLResponse)?.statusCode == 200,
+                  let feed = try? decoder.decode(DesktopQuoteSnapshot.self, from: data),
+                  preference != .remoteOnly, activeBase == Self.localBase, !Task.isCancelled
+            else { return nil }
+            if attempt == 0 && feed.racedWithUpdate { continue }
+            return (baseline, feed)
+        }
+        return nil
+    }
+
+    /// Original direct path for first load, metadata refresh, local alerts and any feed failure.
     func fetchOkxSwapTickers() async -> [String: OkxSwapTickerInfo] {
         guard let url = URL(string: "https://www.okx.com/api/v5/market/tickers?instType=SWAP") else { return [:] }
         var req = URLRequest(url: url)
@@ -297,16 +321,10 @@ actor MonitorAPI {
               let envelope = try? decoder.decode(OkxTickersEnvelope.self, from: data) else {
             return [:]
         }
-        var out: [String: OkxSwapTickerInfo] = [:]
-        for row in envelope.data where row.instId.hasSuffix("-USDT-SWAP") {
-            let last = Double(row.last ?? "") ?? 0
-            let open24 = Double(row.open24h ?? "") ?? 0
-            let volCcy = Double(row.volCcy24h ?? "") ?? 0
-            let turnover = (last > 0 && volCcy > 0) ? volCcy * last : 0
-            let pct = (last > 0 && open24 > 0) ? (last / open24 - 1) * 100 : nil
-            out[row.instId] = OkxSwapTickerInfo(symbol: row.instId, last: last, turnover24hUsdt: turnover, change24hPct: pct)
-        }
-        return out
+        let snapshot = DesktopTickerSnapshot(rows: envelope.data, receivedAt: Date())
+        guard !snapshot.references.isEmpty else { return [:] }
+        desktopTickers = snapshot
+        return snapshot.directTickers()
     }
 
     /// Public read-only OKX SWAP instrument categories (`1` crypto, `3` tokenized stocks, `4` commodities).
