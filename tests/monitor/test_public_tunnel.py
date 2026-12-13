@@ -12,7 +12,8 @@ import pytest
 from yoyo.monitor.public_tunnel import binary, caddy_config
 
 
-@pytest.fixture(scope="module", params=["test.trycloudflare.com", "paper.ngrok-free.dev", "workspace.example.com"])
+@pytest.fixture(scope="module", params=["test.trycloudflare.com", "paper.ngrok-free.dev",
+                                        "workspace.example.com", "spikeok.com"])
 def gateway(tmp_path_factory, request):
     try:
         caddy = binary("caddy")
@@ -52,7 +53,8 @@ def gateway(tmp_path_factory, request):
     runtime = tmp_path_factory.mktemp("public-gateway")
     config = runtime / "Caddyfile"
     public_url = None if request.param.endswith(".trycloudflare.com") else "https://" + request.param
-    config.write_text(caddy_config(port=port, upstream_port=upstream.server_port, public_url=public_url))
+    config.write_text(caddy_config(port=port, upstream_port=upstream.server_port, public_url=public_url,
+                                   pause_dashboard=request.param == "spikeok.com"))
     with (runtime / "log").open("wb") as log:
         process = subprocess.Popen([caddy, "run", "--config", str(config), "--adapter", "caddyfile"],
                                    stdout=log, stderr=log)
@@ -61,7 +63,7 @@ def gateway(tmp_path_factory, request):
                               headers={"Host": request.param, "X-Forwarded-Proto": "https"}) as client:
                 for _ in range(60):
                     try:
-                        if client.get("/").status_code == 200:
+                        if client.get("/api/status").status_code == 200:
                             break
                     except httpx.ConnectError:
                         time.sleep(0.05)
@@ -76,7 +78,51 @@ def gateway(tmp_path_factory, request):
             thread.join(timeout=2)
 
 
-@pytest.mark.parametrize("path", ["/", "/static/app.js", "/api/status", "/api/research/manual",
+def test_dashboard_pause_stops_boot_without_redirect_or_cache(gateway):
+    client, seen, _ = gateway
+    for path in ("/", "/#terminal", "/?book=old", "/index.html", "/static/index.html",
+                 "/static/app.js?v=1", "/static/workspace-boot.js"):
+        before = len(seen)
+        response = client.get(path)
+        if client.headers["host"] == "spikeok.com":
+            assert response.status_code == 503
+            assert "location" not in response.headers
+            assert response.headers["cache-control"] == "no-store"
+            assert len(seen) == before
+        else:
+            assert response.status_code == 200
+            assert len(seen) == before + 1
+
+
+def test_dashboard_pause_survives_regeneration_and_is_host_specific(tmp_path, monkeypatch):
+    from yoyo.monitor import public_tunnel as tunnel
+
+    try:
+        binary("caddy")
+    except RuntimeError:
+        pytest.skip("Install Caddy for gateway validation")
+    monkeypatch.setattr(tunnel, "RUNTIME", tmp_path)
+    monkeypatch.setattr(tunnel, "installed", lambda label: False)
+    monkeypatch.setattr(tunnel, "start_job", lambda *args: None)
+    monkeypatch.setattr(tunnel, "gateway_ready", lambda: True)
+    url = "https://spikeok.com"
+    config = tmp_path / "Caddyfile"
+    flag = tmp_path / "pause-dashboard-spikeok.com"
+    flag.touch()
+    for _ in range(2):
+        tunnel.start_gateway(public_url=url)
+        assert config.read_text() == caddy_config(public_url=url, pause_dashboard=True)
+    tunnel.start_gateway(public_url="https://workspace.example.com")
+    assert "@paused_dashboard" not in config.read_text()
+    flag.unlink()
+    tunnel.start_gateway(public_url=url)
+    assert config.read_text() == caddy_config(public_url=url)
+    assert "@paused_dashboard" not in config.read_text()
+
+
+@pytest.mark.parametrize("path", ["/playbook/", "/playbook/data.js?v=8", "/playbook/history_v3/index.json",
+                                  "/static/strategy-booklet/research.json", "/api/strategy-backtest",
+                                  "/api/health", "/api/status", "/api/research/manual",
                                   "/api/research/datasets/example/file?path=private.csv",
                                   "/api/vision/exchanges/example/export"])
 def test_workspace_surfaces_are_available_without_login(gateway, path):

@@ -65,7 +65,19 @@ V12.8 原价格退出；RSI 提前退出不属于该 Pine 版本。Python 趋势
 均支持 Bark + Telegram，多空独立；联合信号继续支持双渠道，其原策略仅产生多头。
 30 分钟新鲜度与固定成本未调整。此次没有更改 Pine 源文件。
 
-## 自有域名与正式 Cloudflare 隧道（2026-10-18，已接通）
+## 暂停公网看板，保留手册与客户端接口（2026-12-13）
+
+本机公网网关按主机名读取 `~/Library/Application Support/Fable/PublicTunnel/pause-dashboard-spikeok.com`。
+该标记存在时，`spikeok.com` 的看板首页（包括 `/#terminal`）和启动脚本返回 503，禁止缓存且不跳转。
+浏览器不会把片段发送给服务器，因此旧看板的其他首页深链接也暂停。
+[公网手册](https://spikeok.com/playbook/#m1)、本机 8766 和共享 API 保持可用。健康检查仍检测 API。
+已经加载的页面可能与交易所保持直连，关闭标签页才会结束该连接。
+
+重新生成网关配置会沿用暂停状态。恢复时移除该域名的标记，再用
+`yoyo.monitor.public_tunnel.start_gateway(public_url="https://spikeok.com")` 重新生成网关配置。
+不要停掉共享隧道或监控进程。
+
+## 自有域名与正式 Cloudflare 隧道（2026-10-18，原始配置）
 
 固定入口为 `https://spikeok.com/#market?tab=overview`。域名审核、Cloudflare DNS 激活和
 通用 TLS 证书均已完成；两个公网节点的首页、健康接口及 app.js 返回 200，Owner 已确认手机

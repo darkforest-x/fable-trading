@@ -52,7 +52,8 @@ def saved_fixed_url():
     return url
 
 
-def caddy_config(port=PORT, upstream_port=8766, public_url=None, additional_public_urls=()) -> str:
+def caddy_config(port=PORT, upstream_port=8766, public_url=None, additional_public_urls=(),
+                 *, pause_dashboard=False) -> str:
     if not all(isinstance(value, int) and 1024 <= value <= 65535 for value in (port, upstream_port)):
         raise ValueError("Invalid loopback port")
     hosts = "*.trycloudflare.com"
@@ -62,6 +63,18 @@ def caddy_config(port=PORT, upstream_port=8766, public_url=None, additional_publ
         host = fixed_host(url)
         if host not in hosts.split():
             hosts += " " + host
+    # URL fragments such as #terminal never reach the gateway. Pause the HTML
+    # and boot scripts, keeping Playbook, its assets and native APIs available.
+    dashboard = ""
+    if pause_dashboard:
+        host = fixed_host(public_url)
+        dashboard = f'''        @paused_dashboard {{
+            host {host}
+            path / /index.html /static/index.html /static/workspace-boot.js /static/app.js
+        }}
+        header @paused_dashboard Cache-Control "no-store"
+        respond @paused_dashboard 503
+'''
     return r'''{
     admin off
     auto_https off
@@ -86,6 +99,7 @@ http://:GATEWAY_PORT {
         respond @insecure "Use the HTTPS tunnel address" 400
         respond @bad_origin "Open this action from the same SPIKE HTTPS workspace." 403
         respond @desktop "Desktop opening is local-only. Use the chart link on this device." 403
+        # DASHBOARD_RULES
         reverse_proxy 127.0.0.1:UPSTREAM_PORT {
             header_up Host 127.0.0.1:UPSTREAM_PORT
             header_up Origin http://127.0.0.1:UPSTREAM_PORT
@@ -101,7 +115,8 @@ http://:GATEWAY_PORT {
         }
     }
 }
-'''.replace("GATEWAY_PORT", str(port)).replace("UPSTREAM_PORT", str(upstream_port)).replace("PUBLIC_HOSTS", hosts)
+'''.replace("        # DASHBOARD_RULES\n", dashboard).replace("GATEWAY_PORT", str(port)).replace(
+        "UPSTREAM_PORT", str(upstream_port)).replace("PUBLIC_HOSTS", hosts)
 
 
 def binary(name):
@@ -161,7 +176,9 @@ def start_gateway(public_url=None, additional_public_urls=()):
     RUNTIME.mkdir(parents=True, exist_ok=True, mode=0o700)
     RUNTIME.chmod(0o700)
     config = RUNTIME / "Caddyfile"
-    expected = caddy_config(public_url=public_url, additional_public_urls=additional_public_urls)
+    paused = bool(public_url and (RUNTIME / ("pause-dashboard-" + fixed_host(public_url))).is_file())
+    expected = caddy_config(public_url=public_url, additional_public_urls=additional_public_urls,
+                            pause_dashboard=paused)
     changed = not config.exists() or config.read_text() != expected
     # Validate before replacing the active file. Restart only the gateway so
     # cloudflared keeps its existing public URL during the login removal.
