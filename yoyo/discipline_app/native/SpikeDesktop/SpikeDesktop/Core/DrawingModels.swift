@@ -222,7 +222,41 @@ struct FibRetracementSettings: Codable, Equatable {
     var lineWidth: Double = 0.85
     var lineStyle: DrawingLineStyle = .solid
     var showPrices: Bool = true
+    var showOteZone: Bool = true
+    var oteColorHex: UInt32 = 0xF59E0B
     var levels: [FibLevelSpec] = FibRetracementSettings.defaultLevels
+
+    init(
+        showTrendline: Bool = false,
+        extendMode: FibExtendMode = .left,
+        lineWidth: Double = 0.85,
+        lineStyle: DrawingLineStyle = .solid,
+        showPrices: Bool = true,
+        showOteZone: Bool = true,
+        oteColorHex: UInt32 = 0xF59E0B,
+        levels: [FibLevelSpec] = FibRetracementSettings.defaultLevels
+    ) {
+        self.showTrendline = showTrendline
+        self.extendMode = extendMode
+        self.lineWidth = lineWidth
+        self.lineStyle = lineStyle
+        self.showPrices = showPrices
+        self.showOteZone = showOteZone
+        self.oteColorHex = oteColorHex
+        self.levels = levels
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        showTrendline = try c.decodeIfPresent(Bool.self, forKey: .showTrendline) ?? false
+        extendMode = try c.decodeIfPresent(FibExtendMode.self, forKey: .extendMode) ?? .left
+        lineWidth = try c.decodeIfPresent(Double.self, forKey: .lineWidth) ?? 0.85
+        lineStyle = try c.decodeIfPresent(DrawingLineStyle.self, forKey: .lineStyle) ?? .solid
+        showPrices = try c.decodeIfPresent(Bool.self, forKey: .showPrices) ?? true
+        showOteZone = try c.decodeIfPresent(Bool.self, forKey: .showOteZone) ?? true
+        oteColorHex = try c.decodeIfPresent(UInt32.self, forKey: .oteColorHex) ?? 0xF59E0B
+        levels = try c.decodeIfPresent([FibLevelSpec].self, forKey: .levels) ?? Self.defaultLevels
+    }
 
     static let defaultGray: UInt32 = 0x9598A1
 
@@ -256,11 +290,7 @@ struct FibRetracementSettings: Codable, Equatable {
     private static let storageKey = "spike.desktop.fibSettings.v1"
 
     static func load() -> FibRetracementSettings {
-        guard let data = UserDefaults.standard.data(forKey: storageKey),
-              let decoded = try? JSONDecoder().decode(FibRetracementSettings.self, from: data) else {
-            return .default
-        }
-        return decoded
+        SettingsPersistence.load(FibRetracementSettings.self, key: storageKey, defaultValue: .default)
     }
 
     func save() {

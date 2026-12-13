@@ -61,7 +61,7 @@ struct AppearancePopover: View {
                     .font(AppFont.caption(.semibold))
                     .foregroundStyle(palette.textSecondary)
                 Spacer()
-                Text("预设 6 款")
+                Text("预设 \(ThemeMode.visualPresets.count) 款")
                     .font(AppFont.micro(.medium))
                     .foregroundStyle(palette.textMuted)
             }
@@ -109,10 +109,17 @@ struct AppearancePopover: View {
                         ZStack {
                             Color(hex: preset.previewCanvasHex)
                             HStack(alignment: .bottom, spacing: 4) {
-                                miniCandle(height: 10, color: preset == .graphiteAmber ? Color(hex: 0xF59E0B) : Color(hex: 0x22AB94))
-                                miniCandle(height: 14, color: Color(hex: 0xF23645))
-                                miniCandle(height: 16, color: Color(hex: 0x22AB94))
-                                miniCandle(height: 12, color: preset == .graphiteAmber ? Color(hex: 0xFBBF24) : Color(hex: 0x22AB94))
+                                if preset == .playbookOcean {
+                                    miniCandle(height: 11, color: Color(hex: 0x2CA67A))
+                                    miniCandle(height: 15, color: Color(hex: 0x3B5066))
+                                    miniCandle(height: 17, color: Color(hex: 0x6F99B5))
+                                    miniCandle(height: 13, color: Color(hex: 0x8AB3CD))
+                                } else {
+                                    miniCandle(height: 10, color: preset == .graphiteAmber ? Color(hex: 0xF59E0B) : Color(hex: 0x22AB94))
+                                    miniCandle(height: 14, color: Color(hex: 0xF23645))
+                                    miniCandle(height: 16, color: Color(hex: 0x22AB94))
+                                    miniCandle(height: 12, color: preset == .graphiteAmber ? Color(hex: 0xFBBF24) : Color(hex: 0x22AB94))
+                                }
                             }
                         }
                         .frame(height: 31)

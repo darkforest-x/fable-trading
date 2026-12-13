@@ -220,8 +220,8 @@ actor MonitorAPI {
         return try await mutate(method: "PATCH", path: path, bodyData: encoded, timeout: timeout)
     }
 
-    func delete<T: Decodable>(_ path: String, timeout: TimeInterval = 8) async throws -> T {
-        try await mutate(method: "DELETE", path: path, bodyData: nil, timeout: timeout)
+    func delete<T: Decodable>(_ path: String, query: [URLQueryItem] = [], timeout: TimeInterval = 8) async throws -> T {
+        try await mutate(method: "DELETE", path: path, query: query, bodyData: nil, timeout: timeout)
     }
 
     /// Opens an authoritative Server-Sent Events stream for `/api/spike-alerts/stream` (zero polling).
@@ -264,8 +264,10 @@ actor MonitorAPI {
         return try decoder.decode(T.self, from: data)
     }
 
-    private func mutate<T: Decodable>(method: String, path: String, bodyData: Data?, timeout: TimeInterval) async throws -> T {
-        let url = activeBase.appendingPathComponent(path)
+    private func mutate<T: Decodable>(method: String, path: String, query: [URLQueryItem] = [], bodyData: Data?, timeout: TimeInterval) async throws -> T {
+        var comp = URLComponents(url: activeBase.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        if !query.isEmpty { comp.queryItems = query }
+        guard let url = comp.url else { throw APIError(status: 0, message: "无效请求路径") }
         var req = URLRequest(url: url)
         req.httpMethod = method
         req.timeoutInterval = timeout
@@ -307,9 +309,35 @@ actor MonitorAPI {
         return out
     }
 
+    /// Public read-only OKX SWAP instrument categories (`1` crypto, `3` tokenized stocks, `4` commodities).
+    /// Used as a zero-backend fallback so "Hide US Stocks" works identically even when remote/offline.
+    func fetchOkxSwapInstrumentCategories() async -> [String: String] {
+        guard let url = URL(string: "https://www.okx.com/api/v5/public/instruments?instType=SWAP") else { return [:] }
+        var req = URLRequest(url: url)
+        req.timeoutInterval = 6
+        guard let (data, resp) = try? await session.data(for: req),
+              let http = resp as? HTTPURLResponse, http.statusCode == 200,
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rows = obj["data"] as? [[String: Any]] else {
+            return [:]
+        }
+        var out: [String: String] = [:]
+        out.reserveCapacity(rows.count)
+        for row in rows {
+            guard let instId = row["instId"] as? String, instId.hasSuffix("-USDT-SWAP") else { continue }
+            let cat = (row["instCategory"] as? String) ?? String(describing: row["instCategory"] ?? "1")
+            out[instId.uppercased()] = cat
+        }
+        return out
+    }
+
     /// Fast public read-only OKX recent candles fetcher (~150ms for 300 bars on ANY of the 534 USDT-SWAP pairs).
     /// Eliminates cold-symbol 2.5s stall when switching to a coin not yet warmed up on the local monitor cache.
     func fetchOkxDirectCandles(instId: String, period: CandlePeriod, limit: Int = 300) async -> [Candle] {
+        if period.isDerived {
+            let src = await fetchOkxDirectCandles(instId: instId, period: period.fetchSource, limit: 300)
+            return CandleAggregator.aggregate(src, into: period)
+        }
         var comps = URLComponents(string: "https://www.okx.com/api/v5/market/candles")
         comps?.queryItems = [
             URLQueryItem(name: "instId", value: instId),
@@ -343,6 +371,17 @@ actor MonitorAPI {
 
     /// Public read-only OKX historical candles fetcher (used when drilling into finer replay intervals like 5m/15m on OKX strategies).
     func fetchOkxHistoricalCandles(instId: String, period: CandlePeriod, startMs: Int64, endMs: Int64, maxPages: Int = 6) async -> [Candle] {
+        if period.isDerived {
+            let stepMs = period.ms
+            let alignedStart = (startMs / stepMs) * stepMs
+            let alignedEnd = (endMs / stepMs) * stepMs + stepMs - 1
+            let factor = Int(period.seconds / period.fetchSource.seconds)
+            let src = await fetchOkxHistoricalCandles(
+                instId: instId, period: period.fetchSource,
+                startMs: alignedStart, endMs: alignedEnd, maxPages: maxPages * factor
+            )
+            return CandleAggregator.aggregate(src, into: period).filter { Int64($0.time * 1000) >= alignedStart && Int64($0.time * 1000) <= endMs }
+        }
         var cursorAfter = endMs + Int64(period.seconds * 1000)
         var collected: [Double: Candle] = [:]
         let barParam = period.nativeBar
@@ -388,7 +427,8 @@ actor MonitorAPI {
 
     /// Direct client-side fallback binary probe for a symbol's true earliest OKX candle timestamp (ms) when offline/remote.
     func probeOkxEarliestCandleMs(instId: String, period: CandlePeriod) async -> Double? {
-        let stepMs = Int64(max(60.0, period.rawValue == "2m" ? 60.0 : period.seconds) * 1000.0)
+        let p = period.fetchSource
+        let stepMs = Int64(max(60.0, p.rawValue == "2m" ? 60.0 : p.seconds) * 1000.0)
         let dayMs: Int64 = 86_400_000
         var lo: Int64 = 1_569_888_000_000 // 2019-10-01 UTC fallback
         let nowMs = Int64(Date().timeIntervalSince1970 * 1000.0)

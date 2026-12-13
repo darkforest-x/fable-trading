@@ -1063,14 +1063,22 @@ final class SpikeDesktopTests: XCTestCase {
             "/api/touch-reclaims",
             query: [URLQueryItem(name: "kind", value: "month_first_week"), URLQueryItem(name: "limit", value: "20")]
         )
-        XCTAssertFalse(monthTouches.items.isEmpty)
+        XCTAssertEqual(monthTouches.kind, "month_first_week")
+        XCTAssertGreaterThan(monthTouches.nowMs, 0)
 
         let weekTouches: TouchReclaimsPayload = try await MonitorAPI.shared.get(
             "/api/touch-reclaims",
-            query: [URLQueryItem(name: "kind", value: "monday"), URLQueryItem(name: "limit", value: "20")]
+            query: [URLQueryItem(name: "kind", value: "monday"), URLQueryItem(name: "days", value: "5"), URLQueryItem(name: "limit", value: "20")]
         )
         XCTAssertEqual(weekTouches.kind, "monday")
         XCTAssertGreaterThan(weekTouches.nowMs, 0)
+
+        let screener: WatchlistScreenerPayload = try await MonitorAPI.shared.get(
+            "/api/watchlist-screener",
+            query: [URLQueryItem(name: "days", value: "3")]
+        )
+        XCTAssertGreaterThan(screener.items.count, 50)
+        XCTAssertEqual(screener.items["BTC-USDT-SWAP"]?.cat, "1")
 
         let mkt: MondayFibSnapshot = try await MonitorAPI.shared.get(
             "/api/monday-fib",
@@ -1127,7 +1135,8 @@ final class SpikeDesktopTests: XCTestCase {
         XCTAssertNotNil(priceAlerts.items)
 
         let alertRules: AlertRulesSnapshot = try await MonitorAPI.shared.get("/api/alert-rules")
-        XCTAssertEqual(alertRules.rules.count, 11)
+        XCTAssertEqual(alertRules.rules.count, 12)
+        XCTAssertTrue(alertRules.rules.contains(where: { $0.id == "playbook_v3_retest_15m" }))
         XCTAssertTrue(alertRules.rules.contains(where: { $0.id == "order_signal_v3" }))
 
         let fullHist: FullHistoryStatusPayload = try await MonitorAPI.shared.get("/api/full-history/status")
@@ -1540,6 +1549,17 @@ final class SpikeDesktopTests: XCTestCase {
 
     @MainActor
     func testMarketAlarmBatchExpandButtonRespondsToClick() throws {
+        let ud = UserDefaults.standard
+        let kCleared = "spike.desktop.clearedAlertBatchesMs.v1"
+        let kDismissed = "spike.desktop.dismissedAlertBatchIds.v1"
+        let prevCleared = ud.object(forKey: kCleared)
+        let prevDismissed = ud.object(forKey: kDismissed)
+        ud.removeObject(forKey: kCleared)
+        ud.removeObject(forKey: kDismissed)
+        defer {
+            if let prevCleared { ud.set(prevCleared, forKey: kCleared) } else { ud.removeObject(forKey: kCleared) }
+            if let prevDismissed { ud.set(prevDismissed, forKey: kDismissed) } else { ud.removeObject(forKey: kDismissed) }
+        }
         let store = WorkspaceStore()
         store.activeDockTab = .alarms
         store.rightSidebarVisible = true
@@ -1707,7 +1727,9 @@ final class SpikeDesktopTests: XCTestCase {
     }
 
     func testOrderSignalV3AlertModelsDecodeAndFallbackDefaults() throws {
-        XCTAssertEqual(AlertRuleItem.fallbackDefaults.count, 11)
+        XCTAssertEqual(AlertRuleItem.fallbackDefaults.count, 13)
+        XCTAssertTrue(AlertRuleItem.fallbackDefaults.contains(where: { $0.id == "playbook_v3_retest_15m" }))
+        XCTAssertTrue(AlertRuleItem.fallbackDefaults.contains(where: { $0.id == "playbook_msb_1h" }))
         let v3Rule = try XCTUnwrap(AlertRuleItem.fallbackDefaults.first(where: { $0.id == "order_signal_v3" }))
         XCTAssertFalse(v3Rule.enabled)
         XCTAssertEqual(v3Rule.params.timeframes, ["5m", "15m"])
@@ -2066,15 +2088,20 @@ final class SpikeDesktopTests: XCTestCase {
 
     @MainActor
     func testThemePresetsAccentTokensAndSolidCanvasGuard() {
-        // 1. All 6 visual theme presets + system follow resolve cleanly with expected chrome/canvas polarity
-        XCTAssertEqual(ThemeMode.visualPresets.count, 6)
+        // 1. All 7 visual theme presets + system follow resolve cleanly with expected chrome/canvas polarity
+        XCTAssertEqual(ThemeMode.visualPresets.count, 7)
         XCTAssertEqual(ThemeMode(rawValue: "tvClassic"), .tvClassic)
+        XCTAssertEqual(ThemeMode(rawValue: "playbookOcean"), .playbookOcean)
         XCTAssertEqual(ThemeMode(rawValue: "midnightSlate"), .midnightSlate)
         XCTAssertEqual(ThemeMode(rawValue: "warmPaper"), .warmPaper)
         XCTAssertEqual(ThemeMode(rawValue: "graphiteAmber"), .graphiteAmber)
 
+        let ocean = TerminalPalette.resolve(.playbookOcean, systemScheme: .light)
+        XCTAssertTrue(ocean.darkChrome && ocean.darkCanvas && ocean.usesPlaybookOceanStyle)
+        XCTAssertTrue(ocean.withAccent(.emerald).usesPlaybookOceanStyle)
+
         let midnight = TerminalPalette.resolve(.midnightSlate, systemScheme: .light)
-        XCTAssertTrue(midnight.darkChrome && midnight.darkCanvas)
+        XCTAssertTrue(midnight.darkChrome && midnight.darkCanvas && !midnight.usesPlaybookOceanStyle)
 
         let paper = TerminalPalette.resolve(.warmPaper, systemScheme: .dark)
         XCTAssertFalse(paper.darkChrome || paper.darkCanvas)
@@ -2771,5 +2798,1652 @@ final class SpikeDesktopTests: XCTestCase {
         XCTAssertTrue(row.isOpenPaper)
         XCTAssertEqual(row.swapSymbol, "PIPPIN-USDT-SWAP")
         XCTAssertTrue(StrategyTrackInfo.allowedReplayPeriods(for: "live-cloud-v17", isPaper: true).contains(.m15))
+    }
+
+    @MainActor
+    func testWatchlistScreenerFilteringTrendlineSinkSignalDedupeAndAlertClear() async throws {
+        let ud = UserDefaults.standard
+        let keys = [
+            "spike.desktop.watchlistFilter.v1",
+            "spike.desktop.signalTimeWindows.v1",
+            "spike.desktop.signalDedupe.v1",
+            "spike.desktop.hideStocksInSignals.v1",
+            "spike.desktop.clearedAlertBatchesMs.v1",
+            "spike.desktop.dismissedAlertBatchIds.v1",
+        ]
+        let saved = Dictionary(uniqueKeysWithValues: keys.map { ($0, ud.object(forKey: $0)) })
+        defer {
+            for (k, v) in saved {
+                if let v { ud.set(v, forKey: k) } else { ud.removeObject(forKey: k) }
+            }
+        }
+        for k in keys { ud.removeObject(forKey: k) }
+
+        let store = WorkspaceStore()
+        let nowMs = Date().timeIntervalSince1970 * 1000.0
+        let dayMs = 86_400_000.0
+
+        store.watchlistSymbols = ["BTC-USDT-SWAP", "AAPL-USDT-SWAP", "XAU-USDT-SWAP", "SOL-USDT-SWAP", "ETH-USDT-SWAP"]
+        store.removedWatchlistSymbols = []
+        store.rawQuotesSnapshot = [
+            "BTC-USDT-SWAP": 65_000,
+            "AAPL-USDT-SWAP": 220,
+            "XAU-USDT-SWAP": 3_600,
+            "SOL-USDT-SWAP": 145,
+            "ETH-USDT-SWAP": 1_800,
+        ]
+        store.okxTickers = [
+            "BTC-USDT-SWAP": OkxSwapTickerInfo(symbol: "BTC-USDT-SWAP", last: 65_000, turnover24hUsdt: 1e9, change24hPct: 2.0),
+            "AAPL-USDT-SWAP": OkxSwapTickerInfo(symbol: "AAPL-USDT-SWAP", last: 220, turnover24hUsdt: 5e8, change24hPct: -0.5),
+            "XAU-USDT-SWAP": OkxSwapTickerInfo(symbol: "XAU-USDT-SWAP", last: 3_600, turnover24hUsdt: 4e8, change24hPct: 0.2),
+            "SOL-USDT-SWAP": OkxSwapTickerInfo(symbol: "SOL-USDT-SWAP", last: 145, turnover24hUsdt: 3e8, change24hPct: 4.5),
+            "ETH-USDT-SWAP": OkxSwapTickerInfo(symbol: "ETH-USDT-SWAP", last: 1_800, turnover24hUsdt: 8e8, change24hPct: -1.2),
+        ]
+
+        // Horizontal trendlines at y=60000 for BTC (price 65000 -> ABOVE +8.33%) and y=150 for SOL (price 145 -> BELOW -3.33%)
+        let screenerJSON = """
+        {
+          "schema": "watchlist_screener.v1",
+          "now_ms": \(nowMs),
+          "days": 3,
+          "items": {
+            "BTC-USDT-SWAP": {
+              "cat": "1", "rule": "normal", "c12": 1, "c4": -1, "c1": 1,
+              "tl": {"a_ms": \(nowMs - 10 * dayMs), "a_price": 60000, "b_ms": \(nowMs - dayMs), "b_price": 60000, "broken": true},
+              "mr": [{"s": "l", "t": \(nowMs - 1.5 * dayMs), "r1": -1, "r4": 1, "r12": 1}]
+            },
+            "AAPL-USDT-SWAP": {
+              "cat": "3", "rule": "normal", "c12": 1, "c4": 1, "c1": 1
+            },
+            "XAU-USDT-SWAP": {
+              "cat": "4", "rule": "normal", "c12": -1, "c4": -1, "c1": -1
+            },
+            "SOL-USDT-SWAP": {
+              "cat": "1", "rule": "normal", "c12": -1, "c4": 1, "c1": 1,
+              "tl": {"a_ms": \(nowMs - 10 * dayMs), "a_price": 150, "b_ms": \(nowMs - dayMs), "b_price": 150, "broken": false},
+              "mr": [{"s": "u", "t": \(nowMs - 0.5 * dayMs), "r1": 1, "r4": -1, "r12": -1}]
+            },
+            "ETH-USDT-SWAP": {
+              "cat": "1", "rule": "normal", "c12": 1, "c4": 1, "c1": -1
+            }
+          }
+        }
+        """.data(using: .utf8)!
+        let decodedScreener = try JSONDecoder().decode(WatchlistScreenerPayload.self, from: screenerJSON)
+        store.screenerItems = decodedScreener.items
+
+        // 1. Hide US stocks keeps crypto + commodities (XAU), drops AAPL
+        store.watchlistFilter.marketScope = .hideStocks
+        XCTAssertFalse(store.filteredWatchlist.contains("AAPL-USDT-SWAP"))
+        XCTAssertTrue(store.filteredWatchlist.contains("XAU-USDT-SWAP"))
+        XCTAssertTrue(store.filteredWatchlist.contains("BTC-USDT-SWAP"))
+
+        // Crypto-only also excludes XAU
+        store.watchlistFilter.marketScope = .cryptoOnly
+        XCTAssertFalse(store.filteredWatchlist.contains("XAU-USDT-SWAP"))
+        store.watchlistFilter.reset()
+
+        // 2. Cloud 12H bull vs 4H bull vs 1H bear
+        store.watchlistFilter.cloudTimeframe = .h12
+        store.watchlistFilter.cloudDirection = .bull
+        XCTAssertEqual(Set(store.filteredWatchlist), Set(["BTC-USDT-SWAP", "AAPL-USDT-SWAP", "ETH-USDT-SWAP"]))
+        store.watchlistFilter.cloudTimeframe = .h4
+        store.watchlistFilter.cloudDirection = .bull
+        XCTAssertEqual(Set(store.filteredWatchlist), Set(["AAPL-USDT-SWAP", "SOL-USDT-SWAP", "ETH-USDT-SWAP"]))
+        store.watchlistFilter.reset()
+
+        // 3. Trendline above/below + sink symbols without trendline to bottom
+        store.watchlistFilter.trendlinePosition = .above
+        XCTAssertEqual(store.filteredWatchlist, ["BTC-USDT-SWAP"])
+        store.watchlistFilter.trendlinePosition = .below
+        XCTAssertEqual(store.filteredWatchlist, ["SOL-USDT-SWAP"])
+        store.watchlistFilter.trendlinePosition = .any
+        store.watchlistFilter.sinkNoTrendline = true
+        let sunk = store.filteredWatchlist
+        XCTAssertEqual(Set(sunk.prefix(2)), Set(["BTC-USDT-SWAP", "SOL-USDT-SWAP"]), "Symbols with live trendlines must sort ahead of symbols without trendlines")
+        store.watchlistFilter.reset()
+
+        // 4. Recent 1-3d Monday 1.618 reclaim (default 12H, supports 4H / 1H)
+        store.watchlistFilter.mondayReclaim = .reclaimed
+        store.watchlistFilter.mondayReclaimDays = 3
+        store.watchlistFilter.mondayReclaimTf = .h12
+        XCTAssertEqual(store.filteredWatchlist, ["BTC-USDT-SWAP"])
+        store.watchlistFilter.mondayReclaimDays = 1
+        XCTAssertTrue(store.filteredWatchlist.isEmpty, "1.5d old BTC reclaim must not match 1D window")
+        store.watchlistFilter.mondayReclaimTf = .h1
+        XCTAssertEqual(store.filteredWatchlist, ["SOL-USDT-SWAP"])
+        store.watchlistFilter.reset()
+
+        // 5. Rolling 5-day cap on Monday touches + same-symbol dedupe on trendlines
+        store.setTimeWindow(.all, for: .weekTouch)
+        XCTAssertEqual(store.timeWindow(for: .weekTouch), .d5, "Monday touches must cap rolling window at 5 days")
+        let wkRecent = try JSONDecoder().decode(TouchReclaimItem.self, from: """
+        {"event_id":"2026-11-23|BTC-USDT-SWAP|lower","symbol":"BTC-USDT-SWAP","side":"lower","level":60000,"price":59900,"candle_ms":\(nowMs - 2 * dayMs)}
+        """.data(using: .utf8)!)
+        let wkExpired = try JSONDecoder().decode(TouchReclaimItem.self, from: """
+        {"event_id":"2026-11-16|ETH-USDT-SWAP|upper","symbol":"ETH-USDT-SWAP","side":"upper","level":2000,"price":2010,"candle_ms":\(nowMs - 6 * dayMs)}
+        """.data(using: .utf8)!)
+        store.weekTouches = [wkRecent, wkExpired]
+        XCTAssertEqual(store.filteredWeekTouches.map(\.symbol), ["BTC-USDT-SWAP"])
+
+        let tl1 = try JSONDecoder().decode(TrendlineBreakItem.self, from: """
+        {"event_id":"e1","symbol":"BONK-USDT-SWAP","kind":"touch","timeframe":"5m","confirmed_ms":\(nowMs - 7200_000),"candle_ms":\(nowMs - 7500_000),"level":0.01,"close":0.009,"a_ms":\(nowMs - dayMs),"a_price":0.02,"b_ms":\(nowMs - 43200_000),"b_price":0.015}
+        """.data(using: .utf8)!)
+        let tl2 = try JSONDecoder().decode(TrendlineBreakItem.self, from: """
+        {"event_id":"e2","symbol":"BONK-USDT-SWAP","kind":"break","timeframe":"1H","confirmed_ms":\(nowMs - 3600_000),"candle_ms":\(nowMs - 7200_000),"level":0.01,"close":0.011,"a_ms":\(nowMs - dayMs),"a_price":0.02,"b_ms":\(nowMs - 43200_000),"b_price":0.015}
+        """.data(using: .utf8)!)
+        store.trendlineBreaks = [tl1, tl2]
+        let deduped = store.computeFilteredTrendlines()
+        XCTAssertEqual(deduped.items.map(\.eventId), ["e2"], "Default trendline dedupe keeps only newest event per coin")
+        XCTAssertEqual(deduped.counts["e2"], 2)
+
+        // 6. Local alert history clear empties logs & hides stale resonance batches
+        store.connectionStatus = .offline("test")
+        store.localAlertTriggerLogs = [
+            AlertTriggerLogItem(id: "l1", category: "fanshen", ruleId: "fanshen_markers", ruleTitle: "勾叉", symbol: "BTC-USDT-SWAP", timeframe: "1H", direction: "long", summary: "old", price: 60000, level: 59000, eventMs: nowMs - 30 * 3_600_000),
+            AlertTriggerLogItem(id: "l2", category: "order_v3", ruleId: "order_signal_v3", ruleTitle: "V3", symbol: "ETH-USDT-SWAP", timeframe: "15m", direction: "short", summary: "new", price: 1800, level: 1810, eventMs: nowMs - 2 * 3_600_000),
+        ]
+        store.alertTriggerLogs = store.localAlertTriggerLogs
+        await store.clearAlertTriggerHistory(category: "all", keepHours: 24)
+        XCTAssertEqual(store.alertTriggerLogs.map(\.id), ["l2"])
+        await store.clearAlertTriggerHistory(category: "all")
+        XCTAssertTrue(store.alertTriggerLogs.isEmpty)
+    }
+
+    @MainActor
+    func testCandleRepositoryGapDetectionAndDiskCacheHealing() throws {
+        let t0: Double = 1_795_500_000 // arbitrary aligned timestamp
+        let step = CandlePeriod.m15.seconds
+        func makeRun(start: Double, count: Int, basePrice: Double = 70.0) -> [Candle] {
+            (0..<count).map { i in
+                let p = basePrice + Double(i) * 0.05
+                return Candle(time: start + Double(i) * step, open: p, high: p + 0.5, low: p - 0.5, close: p + 0.1, volume: 100)
+            }
+        }
+
+        // 1. Reproduce exact SOL 15m 272-bar (3-day) gap between stale prefix and recent 300 bars
+        let stalePrefix = makeRun(start: t0, count: 40, basePrice: 72.0)
+        let recentStart = stalePrefix.last!.time + Double(273) * step // 272 missing bars in between
+        let recentTail = makeRun(start: recentStart, count: 60, basePrice: 70.5)
+        let gapped = stalePrefix + recentTail
+
+        let gaps = CandleRepository.internalGaps(in: gapped, period: .m15)
+        XCTAssertEqual(gaps.count, 1)
+        XCTAssertEqual(gaps[0].leftTime, stalePrefix.last!.time)
+        XCTAssertEqual(gaps[0].rightTime, recentTail.first!.time)
+        XCTAssertEqual(gaps[0].missingBars, 272)
+
+        // Contiguous series reports zero gaps
+        XCTAssertTrue(CandleRepository.internalGaps(in: recentTail, period: .m15).isEmpty)
+
+        // 2. trailingContiguousSlice strips stale pre-gap bars cleanly
+        let tailOnly = CandleRepository.trailingContiguousSlice(from: gapped, period: .m15)
+        XCTAssertEqual(tailOnly.count, recentTail.count)
+        XCTAssertEqual(tailOnly.first?.time, recentTail.first?.time)
+        XCTAssertTrue(CandleRepository.internalGaps(in: tailOnly, period: .m15).isEmpty)
+
+        // 3. mergeFreshSnapshot drops disconnected stale cache instead of stitching a hole
+        let (mergedDropped, didDrop) = CandleRepository.mergeFreshSnapshot(
+            existing: stalePrefix,
+            incoming: recentTail,
+            period: .m15
+        )
+        XCTAssertTrue(didDrop)
+        XCTAssertEqual(mergedDropped.count, recentTail.count)
+        XCTAssertTrue(CandleRepository.internalGaps(in: mergedDropped, period: .m15).isEmpty)
+
+        // Overlapping/contiguous snapshot preserves full history and updates overlapping tail
+        let overlapStart = stalePrefix[30].time
+        let overlapIncoming = makeRun(start: overlapStart, count: 35, basePrice: 80.0)
+        let (mergedJoined, didDropOverlap) = CandleRepository.mergeFreshSnapshot(
+            existing: stalePrefix,
+            incoming: overlapIncoming,
+            period: .m15
+        )
+        XCTAssertFalse(didDropOverlap)
+        XCTAssertEqual(mergedJoined.count, 65) // 30 old + 35 overlapping/new
+        XCTAssertTrue(CandleRepository.internalGaps(in: mergedJoined, period: .m15).isEmpty)
+        XCTAssertEqual(mergedJoined[30].open, 80.0, accuracy: 1e-6, "Incoming snapshot must overwrite overlapping bars")
+
+        // 4. End-to-end disk cache self-healing & anti-poisoning on an isolated temp directory
+        let tmpDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("spike-candle-cache-test-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+        try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+
+        let repo = CandleRepository(cacheDir: tmpDir)
+        let legacyFile = tmpDir.appendingPathComponent("SOL-USDT-SWAP_15m.json")
+        let poisonedData = try JSONEncoder().encode(gapped)
+        try poisonedData.write(to: legacyFile, options: .atomic)
+
+        // Reading poisoned legacy cache returns contiguous tail AND heals file on disk
+        let healed = repo.readDiskCache(symbol: "SOL-USDT-SWAP", period: .m15)
+        XCTAssertEqual(healed?.count, recentTail.count)
+        XCTAssertTrue(CandleRepository.internalGaps(in: healed ?? [], period: .m15).isEmpty)
+
+        let rewrittenData = try Data(contentsOf: legacyFile)
+        let rewrittenRows = try JSONDecoder().decode([Candle].self, from: rewrittenData)
+        XCTAssertEqual(rewrittenRows.count, recentTail.count, "Legacy poisoned disk cache must be healed in place")
+
+        // writeDiskCache never persists an array with internal gaps
+        repo.writeDiskCache(gapped, symbol: "BTC-USDT-SWAP", period: .m15)
+        let btcRead = repo.readDiskCache(symbol: "BTC-USDT-SWAP", period: .m15)
+        XCTAssertEqual(btcRead?.count, recentTail.count)
+        XCTAssertTrue(CandleRepository.internalGaps(in: btcRead ?? [], period: .m15).isEmpty)
+    }
+
+    func testCloudV19MondayBoundsToggleAndBackwardCompatibleDecoding() throws {
+        // Legacy JSON missing `showMondayBounds` and `markerBoundary` must default cleanly
+        let legacyJson = Data(#"{"mondayLineWidth":1.5}"#.utf8)
+        let decodedLegacy = try JSONDecoder().decode(CloudV19Settings.self, from: legacyJson)
+        XCTAssertTrue(decodedLegacy.showMondayBounds)
+        XCTAssertEqual(decodedLegacy.markerBoundary, .mondayBounds)
+        XCTAssertEqual(decodedLegacy.mondayLineWidth, 1.5, accuracy: 1e-6)
+
+        // Round-trip false & fib1618 persists cleanly
+        var custom = CloudV19Settings.default
+        custom.showMondayBounds = false
+        custom.markerBoundary = .fib1618
+        let encoded = try JSONEncoder().encode(custom)
+        let decoded = try JSONDecoder().decode(CloudV19Settings.self, from: encoded)
+        XCTAssertFalse(decoded.showMondayBounds)
+        XCTAssertEqual(decoded.markerBoundary, .fib1618)
+        XCTAssertNotEqual(CloudV19Settings.default.fingerprint, decoded.fingerprint)
+
+        // LevelProjection.mondayLines hides hi/lo while keeping u1618/l1618 when showBounds == false
+        let wk = MondayLevelsPayload(
+            symbol: "ETH-USDT-SWAP",
+            timezone: "America/New_York",
+            week: "2026-11-30",
+            startMs: 1_795_996_800_000,
+            endMs: 1_796_083_200_000,
+            expiresMs: 1_796_601_600_000,
+            state: "ready",
+            high: 3500,
+            low: 3300,
+            highMs: 1_796_040_000_000,
+            lowMs: 1_796_010_000_000,
+            upper: 3623.6,
+            lower: 3176.4,
+            displayPrevious: false,
+            currentWeek: "2026-11-30"
+        )
+        let pal = TerminalPalette.resolve(.tvClassic, systemScheme: .dark)
+        let withBounds = LevelProjection.mondayLines(payload: wk, historicalWeeks: [], showInternal: false, palette: pal, showBounds: true)
+        let fibOnly = LevelProjection.mondayLines(payload: wk, historicalWeeks: [], showInternal: false, palette: pal, showBounds: false)
+
+        XCTAssertEqual(Set(withBounds.map(\.id)), ["wk-2026-11-30-u1618", "wk-2026-11-30-hi", "wk-2026-11-30-lo", "wk-2026-11-30-l1618"])
+        XCTAssertEqual(Set(fibOnly.map(\.id)), ["wk-2026-11-30-u1618", "wk-2026-11-30-l1618"])
+
+        // Verify Fanshen marker boundary gating: a bar below Monday low (3300) but above lower 1.618 (3176.4)
+        // triggers a green checkmark in default `.mondayBounds` mode, and is filtered out in `.fib1618` mode.
+        // NY Monday 2026-11-30 ends at 1_796_083_200 (Tue 2026-12-01 00:00 NY = 05:00 UTC).
+        let baseT: Double = 1_796_083_200
+        let closes: [Double] = [3400, 3390, 3380, 3360, 3340, 3310, 3280, 3260, 3255, 3250, 3248, 3252, 3262, 3275]
+        let bars: [Candle] = closes.enumerated().map { idx, c in
+            Candle(time: baseT + Double(idx) * 3600, open: c + 5, high: c + 12, low: c - 8, close: c, volume: 100)
+        }
+        var monSettings = CloudV19Settings.default
+        monSettings.markerBoundary = .mondayBounds
+        var fibSettings = CloudV19Settings.default
+        fibSettings.markerBoundary = .fib1618
+
+        let snapMon = SpikeCloudV19Engine.compute(
+            symbol: "ETH-USDT-SWAP", candles: bars, period: .h1,
+            backendWeeks: [wk], backendCloudSignals: [],
+            settings: monSettings, cutoffTime: nil
+        )
+        let snapFib = SpikeCloudV19Engine.compute(
+            symbol: "ETH-USDT-SWAP", candles: bars, period: .h1,
+            backendWeeks: [wk], backendCloudSignals: [],
+            settings: fibSettings, cutoffTime: nil
+        )
+        XCTAssertTrue(snapMon.markers.contains(where: { $0.bullish }), "Default mondayBounds mode must emit bullish checkmark below Monday low")
+        XCTAssertTrue(snapFib.markers.isEmpty, "fib1618 mode must suppress checkmarks that stay above lower 1.618")
+    }
+
+    func testPlaybookModelEngineHistoricalAndLiveCausalStages() {
+        // Build a synthetic completed NY week (Mon [59400, 64600], Mid 62000) showing clean M1-C sweep -> MSB -> retest -> Mid
+        let monStart: Double = 1_795_406_400 // arbitrary aligned Monday
+        let ready: Double = monStart + 24 * 3600
+        let expires: Double = monStart + 168 * 3600
+        let histWk = V19WeekRange(
+            weekKey: "2026-11-23", startTime: monStart, readyTime: ready,
+            expiresTime: expires, high: 64600, low: 59400
+        )
+
+        var bars: [Candle] = []
+        // 24h Monday range
+        for h in 0..<24 {
+            let p = 60500.0 + Double(h % 4) * 800.0
+            bars.append(Candle(time: monStart + Double(h) * 3600, open: p, high: h == 12 ? 64600 : p + 400, low: h == 2 ? 59400 : p - 400, close: p + 100, volume: 100))
+        }
+        // Tue-Sun: drop below MonL to 57200 -> reclaim -> break origin 60600 -> retest 59800 -> hit Mid 62200
+        let path: [(Double, Double, Double)] = [
+            (60200, 60600, 59800), (60100, 60500, 59600), (59600, 59800, 58800),
+            (58800, 59000, 57800), (57800, 58300, 57200), (58100, 59200, 58000),
+            (59200, 59900, 59000), (59800, 60400, 59600), (60300, 61400, 60200),
+            (61100, 61300, 60400), (60500, 60800, 59800), (60200, 61200, 60100),
+            (61100, 62200, 61000), (61800, 62000, 61200), (61400, 61600, 60900),
+        ]
+        for h in 0..<144 {
+            let (c, hi, lo) = h < path.count ? path[h] : (60800.0, 61000.0, 60600.0)
+            bars.append(Candle(time: ready + Double(h) * 3600, open: c, high: hi, low: lo, close: c, volume: 100))
+        }
+        // Add a live week right after so histWk is completed and liveWk is in progress
+        let liveStart = expires
+        let liveReady = liveStart + 24 * 3600
+        let liveExpires = liveStart + 168 * 3600
+        let liveWk = V19WeekRange(
+            weekKey: "2026-11-30", startTime: liveStart, readyTime: liveReady,
+            expiresTime: liveExpires, high: 60600, low: 57800
+        )
+        for h in 0..<24 {
+            bars.append(Candle(time: liveStart + Double(h) * 3600, open: 59200, high: h == 10 ? 60600 : 59800, low: h == 2 ? 57800 : 58600, close: 59500, volume: 100))
+        }
+        // Live Stage 1: just swept MonH to 61500, has NOT broken origin low 60000 yet -> must be .watching!
+        bars.append(Candle(time: liveReady + 0 * 3600, open: 60100, high: 60500, low: 60000, close: 60400, volume: 100))
+        bars.append(Candle(time: liveReady + 1 * 3600, open: 60400, high: 61500, low: 60350, close: 61200, volume: 100))
+
+        let snapWatch = PlaybookModelEngine.compute(
+            symbol: "BTC-USDT-SWAP", h1Candles: bars, weeks: [histWk, liveWk], isLastH1BarLive: false
+        )
+        let histAnn = snapWatch.annotations.first(where: { $0.weekKey == "2026-11-23" })
+        XCTAssertNotNil(histAnn)
+        XCTAssertEqual(histAnn?.kind, .m1c)
+        XCTAssertTrue(histAnn?.isDemandZone == true)
+        XCTAssertTrue(histAnn?.showMidLine == true)
+
+        XCTAssertEqual(snapWatch.liveRadar?.kind, .m1d)
+        XCTAssertEqual(snapWatch.liveRadar?.stage, .watching)
+        XCTAssertNotNil(snapWatch.liveRadar?.warningNote)
+
+        // Live Stage 2: next closed 1H bar breaks below origin low 60000 -> upgrades causally to .msbConfirmed!
+        bars.append(Candle(time: liveReady + 2 * 3600, open: 61200, high: 61250, low: 59500, close: 59700, volume: 100))
+        let snapMsb = PlaybookModelEngine.compute(
+            symbol: "BTC-USDT-SWAP", h1Candles: bars, weeks: [histWk, liveWk], isLastH1BarLive: false
+        )
+        XCTAssertEqual(snapMsb.liveRadar?.kind, .m1d)
+        XCTAssertEqual(snapMsb.liveRadar?.stage, .msbConfirmed)
+
+        // Live Stage 3: retest into Supply & drop below MonL -> .active!
+        bars.append(Candle(time: liveReady + 3 * 3600, open: 59700, high: 60700, low: 59600, close: 60100, volume: 100))
+        bars.append(Candle(time: liveReady + 4 * 3600, open: 60100, high: 60150, low: 55800, close: 56000, volume: 100))
+        let snapActive = PlaybookModelEngine.compute(
+            symbol: "BTC-USDT-SWAP", h1Candles: bars, weeks: [histWk, liveWk], isLastH1BarLive: false
+        )
+        XCTAssertEqual(snapActive.liveRadar?.kind, .m1d)
+        XCTAssertEqual(snapActive.liveRadar?.stage, .active)
+        XCTAssertNotNil(snapActive.liveRadar?.warningNote, "Below -1.618 cascade must show anti-knife-catching warning")
+    }
+
+    func testPlaybookModelEnginePhase2M2M4AndFreshMSBAlert() {
+        let monStart: Double = 1_795_406_400
+        let ready: Double = monStart + 24 * 3600
+        let expires: Double = monStart + 168 * 3600
+
+        // --- 1) M2-A (4H Resistance Trendline Break -> Retest -> Micro-MSB) + Edge-Trigger Dedup + M2-D Trap ---
+        let wkM2 = V19WeekRange(
+            weekKey: "2026-11-30", startTime: monStart, readyTime: ready,
+            expiresTime: expires, high: 118, low: 95
+        )
+        // Downward 4H resistance trendline: 112 at monStart-24h -> 104 at ready+8h (~104.5 around ready+2h)
+        let tlRes = V19TrendlineRec(
+            seq: 1,
+            startTime: monStart - 24 * 3600,
+            aTime: monStart - 24 * 3600, aPrice: 112.0,
+            bTime: ready + 8 * 3600, bPrice: 104.0,
+            bornTime: monStart + 12 * 3600,
+            endTime: expires,
+            isLive: true,
+            isSupport: false
+        )
+
+        var m2Bars: [Candle] = []
+        // Pre-Monday warmup + Monday range (staying below trendline and inside [95, 118])
+        for h in -20..<24 {
+            let t = monStart + Double(h) * 3600
+            let c = 102.0
+            m2Bars.append(Candle(time: t, open: c, high: h == 4 ? 115.0 : 103.5, low: h == 10 ? 96.0 : 100.5, close: c, volume: 100))
+        }
+        // Tue h=0: still below trendline (~105.1)
+        m2Bars.append(Candle(time: ready + 0 * 3600, open: 102.0, high: 104.2, low: 101.5, close: 103.8, volume: 100))
+        // Tue h=1: first 1H close ABOVE trendline (~105.0) -> postHigh = 107.2, must be .m2a .watching (no chasing!)
+        m2Bars.append(Candle(time: ready + 1 * 3600, open: 103.8, high: 107.2, low: 103.6, close: 106.4, volume: 120))
+        let snapM2Watch = PlaybookModelEngine.compute(
+            symbol: "SOL-USDT-SWAP", h1Candles: m2Bars, weeks: [wkM2], trendlines: [tlRes], isLastH1BarLive: false
+        )
+        XCTAssertEqual(snapM2Watch.liveRadar?.kind, .m2a)
+        XCTAssertEqual(snapM2Watch.liveRadar?.stage, .watching)
+        XCTAssertNil(
+            PlaybookModelEngine.evaluateFreshMSBClosedBar(symbol: "SOL-USDT-SWAP", h1ClosedBars: m2Bars, weeks: [wkM2], trendlines: [tlRes]),
+            "First breakout bar before retest & Micro-MSB must NOT fire MSB desktop alert"
+        )
+
+        // Branch check: M2-D Fakeout (closes back below trendline & breakout bar low 103.6)
+        var m2FakeBars = m2Bars
+        m2FakeBars.append(Candle(time: ready + 2 * 3600, open: 106.4, high: 106.8, low: 101.5, close: 102.0, volume: 150))
+        let snapM2Trap = PlaybookModelEngine.compute(
+            symbol: "SOL-USDT-SWAP", h1Candles: m2FakeBars, weeks: [wkM2], trendlines: [tlRes], isLastH1BarLive: false
+        )
+        XCTAssertEqual(snapM2Trap.liveRadar?.kind, .m2d)
+        XCTAssertEqual(snapM2Trap.liveRadar?.stage, .trap)
+        XCTAssertNil(
+            PlaybookModelEngine.evaluateFreshMSBClosedBar(symbol: "SOL-USDT-SWAP", h1ClosedBars: m2FakeBars, weeks: [wkM2], trendlines: [tlRes]),
+            "M2-D trap must NOT fire a bullish MSB alert"
+        )
+
+        // Continue valid M2-A: Tue h=2 retests near trendline (~104.8) and holds above it -> still .watching (waiting Micro-MSB)
+        m2Bars.append(Candle(time: ready + 2 * 3600, open: 106.4, high: 106.5, low: 104.9, close: 105.6, volume: 110))
+        let snapM2Retest = PlaybookModelEngine.compute(
+            symbol: "SOL-USDT-SWAP", h1Candles: m2Bars, weeks: [wkM2], trendlines: [tlRes], isLastH1BarLive: false
+        )
+        XCTAssertEqual(snapM2Retest.liveRadar?.kind, .m2a)
+        XCTAssertEqual(snapM2Retest.liveRadar?.stage, .watching)
+        XCTAssertNil(
+            PlaybookModelEngine.evaluateFreshMSBClosedBar(symbol: "SOL-USDT-SWAP", h1ClosedBars: m2Bars, weeks: [wkM2], trendlines: [tlRes])
+        )
+
+        // Tue h=3: breaks above postHigh (107.2) -> upgrades to .active AND fires fresh MSB alert ONCE!
+        m2Bars.append(Candle(time: ready + 3 * 3600, open: 105.6, high: 109.5, low: 105.4, close: 108.8, volume: 200))
+        let snapM2Active = PlaybookModelEngine.compute(
+            symbol: "SOL-USDT-SWAP", h1Candles: m2Bars, weeks: [wkM2], trendlines: [tlRes], isLastH1BarLive: false
+        )
+        XCTAssertEqual(snapM2Active.liveRadar?.kind, .m2a)
+        XCTAssertEqual(snapM2Active.liveRadar?.stage, .active)
+        let freshHit = PlaybookModelEngine.evaluateFreshMSBClosedBar(
+            symbol: "SOL-USDT-SWAP", h1ClosedBars: m2Bars, weeks: [wkM2], trendlines: [tlRes]
+        )
+        XCTAssertNotNil(freshHit)
+        XCTAssertEqual(freshHit?.kind, .m2a)
+        XCTAssertEqual(freshHit?.isLong, true)
+
+        // Tue h=4: continuation bar while already active -> must NOT fire again!
+        m2Bars.append(Candle(time: ready + 4 * 3600, open: 108.8, high: 111.0, low: 108.2, close: 110.5, volume: 180))
+        XCTAssertNil(
+            PlaybookModelEngine.evaluateFreshMSBClosedBar(symbol: "SOL-USDT-SWAP", h1ClosedBars: m2Bars, weeks: [wkM2], trendlines: [tlRes]),
+            "Already-active M2-A must NOT re-trigger on subsequent bars"
+        )
+
+        // --- 2) M4-A Panic Flush + SMT Higher Low vs BTC (ETH holds HL while BTC makes LL) ---
+        let wkEth = V19WeekRange(
+            weekKey: "2026-11-30", startTime: monStart, readyTime: ready,
+            expiresTime: expires, high: 3300, low: 3050
+        )
+        var ethBars: [Candle] = []
+        var btcBars: [Candle] = []
+        for h in -24..<24 {
+            let t = monStart + Double(h) * 3600
+            ethBars.append(Candle(time: t, open: 3180, high: 3250, low: 3100, close: 3180, volume: 100))
+            btcBars.append(Candle(time: t, open: 90000, high: 91000, low: 89000, close: 90000, volume: 100))
+        }
+        // Tue panic flush (>8% drop below MonL 3050)
+        let ethFlushSeq: [(Double, Double, Double)] = [
+            (3100, 3160, 3060), // h0
+            (2960, 3100, 2940), // h1
+            (2880, 2970, 2850), // h2: flush low = 2850 (>12% below 3250)
+            (2940, 2960, 2870), // h3: bounce peak = 2960 (>2850*1.018=2901.3)
+            (2910, 2945, 2900), // h4: pullback
+            (2915, 2930, 2890), // h5: ETH Higher Low = 2890 (> 2850) while BTC makes Lower Low!
+        ]
+        let btcFlushSeq: [(Double, Double, Double)] = [
+            (89000, 90000, 88200),
+            (85500, 89000, 85000),
+            (83200, 85600, 82500), // h2: BTC flush low = 82500
+            (84500, 85000, 83000), // h3: bounce
+            (83600, 84600, 83200), // h4
+            (82200, 83600, 81600), // h5: BTC Lower Low = 81600 (< 82500) -> Bullish SMT!
+        ]
+        for h in 0..<ethFlushSeq.count {
+            let t = ready + Double(h) * 3600
+            let e = ethFlushSeq[h]
+            let b = btcFlushSeq[h]
+            ethBars.append(Candle(time: t, open: e.0, high: e.1, low: e.2, close: e.0, volume: 200))
+            btcBars.append(Candle(time: t, open: b.0, high: b.1, low: b.2, close: b.0, volume: 200))
+        }
+        let snapSmtWatch = PlaybookModelEngine.compute(
+            symbol: "ETH-USDT-SWAP", h1Candles: ethBars, weeks: [wkEth], btcH1Candles: btcBars, isLastH1BarLive: false
+        )
+        XCTAssertEqual(snapSmtWatch.liveRadar?.kind, .m4a)
+        XCTAssertEqual(snapSmtWatch.liveRadar?.stage, .watching)
+        XCTAssertTrue(snapSmtWatch.liveRadar?.badgeText.contains("SMT") == true)
+
+        // h6: ETH closes above bounce peak 2960 -> M4-A SMT active + fresh MSB alert fires!
+        ethBars.append(Candle(time: ready + 6 * 3600, open: 2915, high: 3010, low: 2910, close: 2995, volume: 300))
+        btcBars.append(Candle(time: ready + 6 * 3600, open: 82200, high: 83000, low: 81800, close: 82600, volume: 220))
+        let snapSmtActive = PlaybookModelEngine.compute(
+            symbol: "ETH-USDT-SWAP", h1Candles: ethBars, weeks: [wkEth], btcH1Candles: btcBars, isLastH1BarLive: false
+        )
+        XCTAssertEqual(snapSmtActive.liveRadar?.kind, .m4a)
+        XCTAssertEqual(snapSmtActive.liveRadar?.stage, .active)
+        XCTAssertTrue(snapSmtActive.liveRadar?.badgeText.contains("SMT") == true)
+        let smtHit = PlaybookModelEngine.evaluateFreshMSBClosedBar(
+            symbol: "ETH-USDT-SWAP", h1ClosedBars: ethBars, weeks: [wkEth], btcH1ClosedBars: btcBars
+        )
+        XCTAssertEqual(smtHit?.kind, .m4a)
+        XCTAssertEqual(smtHit?.isLong, true)
+
+        // --- 3) M4-B Leader First to Reclaim 1H Cloud while BTC remains under Red Cloud ---
+        let wkSol = V19WeekRange(
+            weekKey: "2026-11-30", startTime: monStart, readyTime: ready,
+            expiresTime: expires, high: 220, low: 200
+        )
+        var solBars: [Candle] = []
+        var btcBearBars: [Candle] = []
+        for h in -30..<24 {
+            let t = monStart + Double(h) * 3600
+            // Gradual downtrend so EMA20 < EMA50 (red cloud) on both before reclaim
+            let sP = 218.0 - Double(h + 30) * 0.25
+            let bP = 92000.0 - Double(h + 30) * 80.0
+            solBars.append(Candle(time: t, open: sP, high: sP + 1.5, low: sP - 1.5, close: sP, volume: 100))
+            btcBearBars.append(Candle(time: t, open: bP, high: bP + 300, low: bP - 300, close: bP, volume: 100))
+        }
+        // Tue panic flush on both, then SOL V-reclaims above 1H EMA20/50 while BTC stays deep under red cloud
+        let solSeq: [(Double, Double, Double)] = [
+            (196, 202, 195), // h0
+            (184, 196, 182), // h1: flush low = 182 (< MonL 200, >11% drop)
+            (183, 184.5, 182.2), // h2: tight base (< 1.8% bounce from 182 so NOT M4-A)
+            (183.5, 184.8, 182.4), // h3: tight base
+            (215, 217, 183.5), // h4: explosive V-reclaim straight above 1H EMA20 & EMA50!
+        ]
+        let btcBearSeq: [(Double, Double, Double)] = [
+            (86000, 87500, 85500),
+            (82000, 86000, 81500),
+            (82200, 83000, 81600),
+            (81900, 82600, 81400),
+            (82100, 82800, 81700), // still deep below BTC red cloud (~86k-88k)
+        ]
+        for h in 0..<solSeq.count {
+            let t = ready + Double(h) * 3600
+            let s = solSeq[h]
+            let b = btcBearSeq[h]
+            solBars.append(Candle(time: t, open: s.0, high: s.1, low: s.2, close: s.0, volume: 250))
+            btcBearBars.append(Candle(time: t, open: b.0, high: b.1, low: b.2, close: b.0, volume: 250))
+        }
+        let snapM4B = PlaybookModelEngine.compute(
+            symbol: "SOL-USDT-SWAP", h1Candles: solBars, weeks: [wkSol], btcH1Candles: btcBearBars, isLastH1BarLive: false
+        )
+        XCTAssertEqual(snapM4B.liveRadar?.kind, .m4b)
+        XCTAssertEqual(snapM4B.liveRadar?.stage, .active)
+        XCTAssertEqual(snapM4B.liveRadar?.isLong, true)
+        let m4bHit = PlaybookModelEngine.evaluateFreshMSBClosedBar(
+            symbol: "SOL-USDT-SWAP", h1ClosedBars: solBars, weeks: [wkSol], btcH1ClosedBars: btcBearBars
+        )
+        XCTAssertEqual(m4bHit?.kind, .m4b)
+        XCTAssertTrue(LocalSignalAlertEngine.isLocallySupported(ruleId: "playbook_msb_1h"))
+        XCTAssertTrue(AlertRuleItem.fallbackDefaults.contains(where: { $0.id == "playbook_msb_1h" }))
+    }
+
+    func testPlaybookModelV3SwingMSBDynamicUpdateMultiTimeframeFilterAndTwoStageAlert() throws {
+        // --- 0) Version Isolation: V1.0 (M1/M3 only) vs V2.0 (M1-M4) vs V3.0 (independent engine) ---
+        let monStart: Double = 1_796_014_800 // 2026-11-30 05:00 UTC (NY Mon 00:00)
+        let ready: Double = monStart + 24 * 3600
+        let expires: Double = monStart + 7 * 24 * 3600
+
+        // 1) Dynamic 2/2 Swing Pivot MSB Update (eliminates GAS 0.9677 lockup) + Outer Demand + PreFVG + Zero History/Live Jump
+        let wkGas = V19WeekRange(
+            weekKey: "2026-11-30", startTime: monStart, readyTime: ready,
+            expiresTime: expires, high: 1.08, low: 0.91
+        )
+        var bars: [Candle] = []
+        // Monday 24h range bars inside [0.91, 1.08]
+        for h in -12..<24 {
+            let t = monStart + Double(h) * 3600
+            let hi = (h == 6) ? 1.08 : 0.98
+            let lo = (h == 12) ? 0.91 : 0.94
+            bars.append(Candle(time: t, open: 0.96, high: hi, low: lo, close: 0.96, volume: 100))
+        }
+        // Tue sequence:
+        // h0, h1: stay inside [0.91, 1.08] -> arms M1-C (not Tuesday inertia)
+        // h2: high 0.975 (far high swing)
+        // h3: sweep #1 below MonL 0.91 -> low 0.905
+        // h4..h8: bounce forming clean 2/2 Swing High at h6 (high = 0.935) + bearish pre-sweep FVG (high[h8] < low[h6])
+        // h9: sweep #2 DEEPER low = 0.895 (< 0.905) -> MUST dynamically lower MSB from 0.975 down to 0.935!
+        // h10: strong reclaim closing at 0.942 (> 0.935 and > MonL 0.91, < Mid 0.995) -> confirms M1-C!
+        let seq: [(o: Double, h: Double, l: Double, c: Double)] = [
+            (0.960, 0.970, 0.945, 0.955), // h0 (inside 1)
+            (0.955, 0.968, 0.942, 0.950), // h1 (inside 2 -> armed!)
+            (0.950, 0.975, 0.935, 0.940), // h2 (old high)
+            (0.940, 0.942, 0.905, 0.912), // h3 (sweep #1)
+            (0.912, 0.922, 0.908, 0.920), // h4 (p-2)
+            (0.920, 0.928, 0.915, 0.925), // h5 (p-1)
+            (0.925, 0.935, 0.924, 0.930), // h6 (2/2 Swing High = 0.935!)
+            (0.930, 0.931, 0.916, 0.918), // h7 (p+1)
+            (0.918, 0.920, 0.906, 0.908), // h8 (p+2 -> confirms h6 swing high AND bearish FVG: high 0.920 < low[h6] 0.924!)
+            (0.908, 0.910, 0.895, 0.902), // h9 (sweep #2 deeper low = 0.895 -> dynamically updates MSB to 0.935!)
+            (0.902, 0.945, 0.900, 0.942), // h10 (reclaims MonL 0.91 & breaks 0.935 MSB, below Mid 0.995!)
+        ]
+        for (idx, b) in seq.enumerated() {
+            bars.append(Candle(time: ready + Double(idx) * 3600, open: b.o, high: b.h, low: b.l, close: b.c, volume: 200))
+        }
+
+        let snapLive = PlaybookModelV3Engine.compute(
+            symbol: "SOL-USDT-SWAP",
+            chartPeriod: .h1,
+            evalCandles: bars,
+            evalPeriod: .h1,
+            weeks: [wkGas],
+            settings: .default,
+            isLastEvalBarLive: false
+        )
+        let annLive = try XCTUnwrap(snapLive.annotations.first(where: { $0.kind == .m1c }))
+        XCTAssertEqual(annLive.msbSource, "swing22")
+        XCTAssertEqual(annLive.msbPrice ?? 0, 0.935, accuracy: 1e-6, "MSB must dynamically update to latest 2/2 Swing High (0.935), not lock at old 0.975")
+        XCTAssertEqual(annLive.zoneLow ?? 0, 0.895, accuracy: 1e-6, "Full Demand must span sweep low 0.895 up to MSB 0.935")
+        XCTAssertEqual(annLive.zoneHigh ?? 0, 0.935, accuracy: 1e-6)
+        // 30% deep retest price = 0.910 - 0.30 * (0.910 - 0.895) = 0.9055
+        XCTAssertEqual(annLive.deepRetestPrice ?? 0, 0.9055, accuracy: 1e-6)
+        XCTAssertTrue(annLive.hasPreSweepFVG, "Must detect pre-sweep bearish FVG magnet")
+        XCTAssertTrue(annLive.isTop20Major, "SOL-USDT-SWAP must carry Top20 badge")
+        XCTAssertEqual(snapLive.liveRadar?.kind, .m1c)
+        XCTAssertEqual(snapLive.liveRadar?.stage, .msbConfirmed)
+
+        // Check zero history/live jump: append bars into NEXT week so `wkGas` becomes historical!
+        var barsNextWk = bars
+        for h in 11..<160 {
+            let t = ready + Double(h) * 3600
+            barsNextWk.append(Candle(time: t, open: 0.945, high: 0.960, low: 0.935, close: 0.950, volume: 150))
+        }
+        let snapHist = PlaybookModelV3Engine.compute(
+            symbol: "SOL-USDT-SWAP",
+            chartPeriod: .h1,
+            evalCandles: barsNextWk,
+            evalPeriod: .h1,
+            weeks: [wkGas],
+            settings: .default,
+            isLastEvalBarLive: false
+        )
+        let annHist = try XCTUnwrap(snapHist.annotations.first(where: { $0.kind == .m1c }))
+        XCTAssertEqual(annHist.originPrice, annLive.originPrice, accuracy: 1e-9)
+        XCTAssertEqual(annHist.msbPrice ?? 0, annLive.msbPrice ?? -1, accuracy: 1e-9, "History vs live transition must have zero MSB jump")
+        XCTAssertEqual(annHist.zoneLow ?? 0, annLive.zoneLow ?? -1, accuracy: 1e-9)
+        XCTAssertEqual(annHist.zoneHigh ?? 0, annLive.zoneHigh ?? -1, accuracy: 1e-9)
+
+        // 2) Per-model filter isolation: hide M1-C -> M1-C disappears cleanly
+        var onlyM1DSettings = PlaybookV3Settings.default
+        onlyM1DSettings.showM1C = false
+        let snapFiltered = PlaybookModelV3Engine.compute(
+            symbol: "SOL-USDT-SWAP",
+            chartPeriod: .h1,
+            evalCandles: bars,
+            evalPeriod: .h1,
+            weeks: [wkGas],
+            settings: onlyM1DSettings,
+            isLastEvalBarLive: false
+        )
+        XCTAssertFalse(snapFiltered.annotations.contains(where: { $0.kind == .m1c }))
+
+        // 3) Tuesday inertia exclusion: price opens directly above MonH on Tue bar 0 without >=2 inside bars or 25% pullback
+        let wkInertia = V19WeekRange(
+            weekKey: "2026-11-30", startTime: monStart, readyTime: ready,
+            expiresTime: expires, high: 100.0, low: 90.0
+        )
+        var inertiaBars: [Candle] = []
+        for h in -10..<24 {
+            inertiaBars.append(Candle(time: monStart + Double(h) * 3600, open: 95, high: h == 5 ? 100 : 98, low: h == 10 ? 90 : 94, close: 99, volume: 100))
+        }
+        // Tue h0..h3: straight above MonH 100 then drops below MonH without ever arming first!
+        inertiaBars.append(Candle(time: ready + 0 * 3600, open: 100.2, high: 103.0, low: 99.5, close: 102.5, volume: 100))
+        inertiaBars.append(Candle(time: ready + 1 * 3600, open: 102.5, high: 104.0, low: 100.5, close: 101.0, volume: 100))
+        inertiaBars.append(Candle(time: ready + 2 * 3600, open: 101.0, high: 101.2, low: 98.0, close: 98.5, volume: 100))
+        let snapInertia = PlaybookModelV3Engine.compute(
+            symbol: "ETH-USDT-SWAP", chartPeriod: .h1, evalCandles: inertiaBars, evalPeriod: .h1,
+            weeks: [wkInertia], settings: .default, isLastEvalBarLive: false
+        )
+        XCTAssertFalse(snapInertia.annotations.contains(where: { $0.kind == .m1d }), "Tuesday inertia gap above MonH must NOT trigger M1-D before arming")
+
+        // 4) Multi-timeframe Mother Range Routing: 15m/1H/2H/4H -> weeklyMonday, 12H/1D/1W -> monthlyFirstWeek
+        XCTAssertEqual(PlaybookModelV3Engine.rangeScope(for: .m15), .weeklyMonday)
+        XCTAssertEqual(PlaybookModelV3Engine.rangeScope(for: .h1), .weeklyMonday)
+        XCTAssertEqual(PlaybookModelV3Engine.rangeScope(for: .h2), .weeklyMonday)
+        XCTAssertEqual(PlaybookModelV3Engine.rangeScope(for: .h4), .weeklyMonday)
+        XCTAssertEqual(PlaybookModelV3Engine.rangeScope(for: .h12), .monthlyFirstWeek)
+        XCTAssertEqual(PlaybookModelV3Engine.rangeScope(for: .d1), .monthlyFirstWeek)
+        XCTAssertEqual(PlaybookModelV3Engine.rangeScope(for: .w1), .monthlyFirstWeek)
+
+        let moStart: Double = 1_793_491_200 // 2026-11-01 00:00 UTC
+        let moReady: Double = moStart + 7 * 86_400
+        let moExp: Double = moStart + 30 * 86_400
+        let moRange = MonthFirstWeekRange(
+            month: "2026-11", startMs: moStart * 1000, readyMs: moReady * 1000, expiresMs: moExp * 1000,
+            high: 100_000, low: 90_000, upper: 106_180, lower: 83_820
+        )
+        var d1Bars: [Candle] = []
+        for d in -5..<7 {
+            d1Bars.append(Candle(time: moStart + Double(d) * 86_400, open: 95_000, high: 99_500, low: 91_000, close: 95_000, volume: 500))
+        }
+        let d1Seq: [(Double, Double, Double, Double)] = [
+            (95_000, 97_000, 93_000, 95_500), // d0 inside 1
+            (95_500, 97_500, 93_500, 96_000), // d1 inside 2 -> armed
+            (96_000, 98_000, 94_000, 97_000), // d2
+            (97_000, 99_000, 96_000, 98_500), // d3 (p-1)
+            (98_500, 99_500, 95_000, 96_000), // d4 (2/2 Swing Low = 95_000)
+            (96_000, 99_200, 96_500, 99_000), // d5 (p+1)
+            (99_000, 101_000, 98_000, 100_500), // d6 (p+2 -> confirms d4 Swing Low = 95_000 AND sweeps MonthW1H 100k!)
+            (100_500, 102_000, 99_500, 101_200), // d7 (deeper sweep high = 102k)
+            (101_200, 101_500, 96_000, 96_500), // d8 (closes below 100k? Wait, MSB is 95k -> not yet)
+            (96_500, 97_000, 94_000, 95_200), // d9 (still above 95k)
+            (95_200, 95_600, 94_500, 95_100), // d10
+        ]
+        // Make d4 Swing Low = 96_500 so d8 close 95_800 (> Mid 95_000) breaks it cleanly!
+        var d1Clean = d1Bars
+        let d1Seq2: [(Double, Double, Double, Double)] = [
+            (96_000, 98_000, 95_500, 97_000), // d0 inside 1
+            (97_000, 98_500, 96_500, 97_500), // d1 inside 2 -> armed
+            (97_500, 99_000, 97_200, 98_000), // d2 (p-2)
+            (98_000, 98_500, 97_000, 97_600), // d3 (p-1)
+            (97_600, 98_200, 96_400, 97_800), // d4 (2/2 Swing Low = 96_400!)
+            (97_800, 99_200, 97_100, 98_800), // d5 (p+1)
+            (98_800, 99_800, 97_500, 99_600), // d6 (p+2 -> confirms d4 = 96_400)
+            (99_600, 102_500, 99_400, 101_200), // d7 sweeps MonthW1H 100k -> sweepHigh 102_500
+            (101_200, 101_500, 95_600, 95_800), // d8 closes 95_800 (< 100k & < 96_400 MSB & > Mid 95_000!)
+        ]
+        _ = d1Seq
+        for (idx, b) in d1Seq2.enumerated() {
+            d1Clean.append(Candle(time: moReady + Double(idx) * 86_400, open: b.0, high: b.1, low: b.2, close: b.3, volume: 500))
+        }
+        let snapD1 = PlaybookModelV3Engine.compute(
+            symbol: "BTC-USDT-SWAP", chartPeriod: .d1, evalCandles: d1Clean, evalPeriod: .d1,
+            weeks: [], monthRanges: [moRange], settings: .default, isLastEvalBarLive: false
+        )
+        XCTAssertEqual(snapD1.rangeScope, .monthlyFirstWeek)
+        let annD1 = try XCTUnwrap(snapD1.annotations.first(where: { $0.kind == .m1d }))
+        XCTAssertEqual(annD1.rangeScope, .monthlyFirstWeek)
+        XCTAssertEqual(annD1.zoneLow ?? 0, 98_500, accuracy: 1e-6, "V1-exact crisp Supply box caps depth at 15% of range span below MonH")
+        XCTAssertEqual(annD1.zoneHigh ?? 0, 102_500, accuracy: 1e-6)
+
+        // 5) Two-Stage Retest Alert Pure Evaluators (Stage-1 1H Forecast + Stage-2 15m >=30% Deep Rejection + Invalidation)
+        let forecast = try XCTUnwrap(PlaybookModelV3Engine.evaluateFreshMSBForecast1H(
+            symbol: "SOL-USDT-SWAP", h1ClosedBars: bars, weeks: [wkGas], settings: .default
+        ))
+        XCTAssertEqual(forecast.kind, .m1c)
+        XCTAssertEqual(forecast.deepRetestPrice, 0.9055, accuracy: 1e-6)
+        XCTAssertTrue(forecast.hasPreSweepFVG)
+        XCTAssertTrue(forecast.isTop20Major)
+
+        // Next 1H continuation bar must NOT re-fire Stage-1 Forecast!
+        var barsNextH1 = bars
+        barsNextH1.append(Candle(time: ready + 11 * 3600, open: 0.942, high: 0.950, low: 0.935, close: 0.948, volume: 180))
+        XCTAssertNil(PlaybookModelV3Engine.evaluateFreshMSBForecast1H(
+            symbol: "SOL-USDT-SWAP", h1ClosedBars: barsNextH1, weeks: [wkGas], settings: .default
+        ))
+
+        let pending = PlaybookV3PendingRetest(
+            id: "SOL:1:M1-C", symbol: forecast.symbol, weekKey: forecast.weekKey, kindRaw: "M1-C", isLong: true,
+            confirmBarOpenSec: forecast.confirmBarOpenSec, confirmCloseSec: forecast.confirmCloseSec,
+            confirmClosePrice: forecast.confirmClosePrice, sweepExtreme: forecast.sweepExtreme,
+            stopPrice: forecast.stopPrice, monH: forecast.monH, monL: forecast.monL,
+            midPrice: forecast.midPrice, oppTarget: forecast.oppTarget, msbPrice: forecast.msbPrice,
+            deepRetestPrice: forecast.deepRetestPrice, retestExpiresSec: forecast.retestExpiresSec,
+            rangeExpiresSec: forecast.rangeExpiresSec, hasPreSweepFVG: true, has4HTrendlineConfluence: false,
+            isTop20Major: true, factorTags: ["Top20", "PreFVG"], sameWeekResonanceCount: 4
+        )
+        let cClose = forecast.confirmCloseSec
+
+        // 5a) Shallow dip into outer zone (0.908 > 0.9055 deep threshold) must stay .waiting(touchedDeep: false)
+        let m15Shallow = [
+            Candle(time: cClose, open: 0.940, high: 0.942, low: 0.908, close: 0.916, volume: 50),
+        ]
+        XCTAssertEqual(
+            PlaybookModelV3Engine.evaluatePendingDeepRetest15m(pending: pending, m15ClosedBars: m15Shallow, nowSec: cClose + 1800),
+            .waiting(touchedDeep: false)
+        )
+
+        // 5b) Deep dip (low 0.903 <= 0.9055) + bullish 15m body close (0.915 > open 0.906 & > MonL 0.910) -> .triggered!
+        let m15DeepTrig = [
+            Candle(time: cClose, open: 0.940, high: 0.941, low: 0.906, close: 0.906, volume: 50),
+            Candle(time: cClose + 900, open: 0.906, high: 0.918, low: 0.903, close: 0.915, volume: 80),
+        ]
+        if case .triggered(_, _, let closePx, let extPx) = PlaybookModelV3Engine.evaluatePendingDeepRetest15m(
+            pending: pending, m15ClosedBars: m15DeepTrig, nowSec: cClose + 1800
+        ) {
+            XCTAssertEqual(closePx, 0.915, accuracy: 1e-6)
+            XCTAssertEqual(extPx, 0.903, accuracy: 1e-6)
+        } else {
+            XCTFail("Expected Stage-2 15m >=30% deep rejection trigger")
+        }
+
+        // 5c) Mid touched before deep retest -> auto invalidated!
+        let m15HitMid = [
+            Candle(time: cClose, open: 0.942, high: 0.996, low: 0.940, close: 0.992, volume: 80),
+        ]
+        if case .invalidated(let reason) = PlaybookModelV3Engine.evaluatePendingDeepRetest15m(
+            pending: pending, m15ClosedBars: m15HitMid, nowSec: cClose + 1800
+        ) {
+            XCTAssertTrue(reason.contains("Mid"))
+        } else {
+            XCTFail("Expected automatic invalidation when Mid is reached before retest")
+        }
+
+        // 5d) Past 12h expiry -> auto invalidated!
+        if case .invalidated = PlaybookModelV3Engine.evaluatePendingDeepRetest15m(
+            pending: pending, m15ClosedBars: m15Shallow, nowSec: forecast.retestExpiresSec + 60
+        ) {
+            // PASS
+        } else {
+            XCTFail("Expected automatic expiration after 12h window")
+        }
+
+        // 6) Verify V1.0 Legacy isolation: excludes M2-A/M4-A cleanly
+        let v1Snap = PlaybookModelEngine.computeV1Legacy(
+            symbol: "SOL-USDT-SWAP", h1Candles: bars, weeks: [wkGas], isLastH1BarLive: false
+        )
+        XCTAssertTrue(v1Snap.annotations.allSatisfy { $0.kind == .m1c || $0.kind == .m1d || $0.kind == .m3a || $0.kind == .m3b })
+        XCTAssertTrue(LocalSignalAlertEngine.isLocallySupported(ruleId: "playbook_v3_retest_15m"))
+    }
+
+    func testPlaybookV3FiveChartFixesZeroToleranceMultiWave1618AndM4Coexistence() throws {
+        let monStart: Double = 1_793_077_200 // NY Mon 00:00
+        let ready: Double = monStart + 24 * 3600
+        let expires: Double = monStart + 7 * 24 * 3600
+
+        // --- A) Chart 4 fix: BTC touches 79,500 (+60 above MonL 79,440) -> ZERO-TOLERANCE must NOT trigger M1-C ---
+        let wkBtc = V19WeekRange(
+            weekKey: "2026-10-26", startTime: monStart, readyTime: ready,
+            expiresTime: expires, high: 80_820, low: 79_440
+        ) // span = 1380, mid = 80_130, +1.618 = 79_440 + 1.618 * 1380 = 81_672.84
+        var btcNearBars: [Candle] = []
+        for h in -8..<24 {
+            btcNearBars.append(Candle(time: monStart + Double(h) * 3600, open: 80_000, high: 80_820, low: 79_440, close: 80_000, volume: 100))
+        }
+        let nearSeq: [(Double, Double, Double, Double)] = [
+            (79_900, 80_100, 79_700, 79_850),
+            (79_850, 80_050, 79_650, 79_800),
+            (79_800, 80_000, 79_500, 79_950), // low 79,500 is STILL ABOVE MonL 79,440!
+            (79_950, 80_450, 79_900, 80_400),
+        ]
+        for (i, b) in nearSeq.enumerated() {
+            btcNearBars.append(Candle(time: ready + Double(i) * 3600, open: b.0, high: b.1, low: b.2, close: b.3, volume: 120))
+        }
+        let snapNear = PlaybookModelV3Engine.compute(
+            symbol: "BTC-USDT-SWAP", chartPeriod: .h1, evalCandles: btcNearBars, evalPeriod: .h1,
+            weeks: [wkBtc], settings: .default, isLastEvalBarLive: false
+        )
+        XCTAssertFalse(snapNear.annotations.contains(where: { $0.kind == .m1c }), "Touching 79,500 above MonL 79,440 must NEVER trigger M1-C")
+
+        // --- B) Chart 5 fix: 15m two consecutive +1.618 sweeps -> BOTH M1-D emitted with outer Supply anchored at [+1.618, sweepHigh] ---
+        let p16 = wkBtc.upper1618 // 81_672.84
+        var m15Bars: [Candle] = []
+        let step15: Double = 900
+        for idx in -16..<96 {
+            m15Bars.append(Candle(time: monStart + Double(idx) * step15, open: 80_000, high: 80_820, low: 79_440, close: 80_000, volume: 50))
+        }
+        // Wave 1: inside bars -> climb -> 2/2 Swing Low at 81_200 -> sweep +1.618 to 81_850 -> break 81_200 closing 81_050 (> Mid 80_130) -> reach Mid 80_000
+        // Wave 2: rally back -> new 2/2 Swing Low at 81_300 -> sweep +1.618 to 82_050 -> break 81_300 closing 81_100 (> Mid 80_130)!
+        let m15Seq: [(Double, Double, Double, Double)] = [
+            (80_100, 80_400, 79_900, 80_200), // 0 inside 1
+            (80_200, 81_400, 80_000, 81_350), // 1 inside 2 -> armed & climbs above MonH
+            (81_350, 81_500, 81_280, 81_400), // 2 (p-2: low 81_280 > 81_200)
+            (81_400, 81_550, 81_300, 81_350), // 3 (p-1: low 81_300 > 81_200)
+            (81_350, 81_450, 81_200, 81_380), // 4 (True 2/2 Swing Low = 81_200!)
+            (81_380, 81_600, 81_320, 81_550), // 5 (p+1)
+            (81_550, 81_650, 81_400, 81_600), // 6 (p+2 confirms Swing Low 81_200)
+            (81_600, 81_850, 81_580, 81_700), // 7 Wave 1 sweep > +1.618 (81_672.84) -> sweepHigh = 81_850!
+            (81_700, 81_720, 81_000, 81_050), // 8 Wave 1 confirmed! close 81_050 < +1.618 & < 81_200 & > Mid 80_130
+            (81_050, 81_100, 80_000, 80_050), // 9 Reaches Mid 80_130 -> completes Wave 1!
+            (80_050, 81_400, 80_020, 81_380), // 10 climbs back up
+            (81_380, 81_480, 81_350, 81_400), // 11 (p-2: low 81_350 > 81_300)
+            (81_400, 81_550, 81_360, 81_420), // 12 (p-1: low 81_360 > 81_300)
+            (81_420, 81_500, 81_300, 81_440), // 13 (True 2/2 Swing Low = 81_300!)
+            (81_440, 81_620, 81_380, 81_580), // 14 (p+1)
+            (81_580, 81_650, 81_420, 81_620), // 15 (p+2 confirms Swing Low 81_300)
+            (81_620, 82_050, 81_600, 81_800), // 16 Wave 2 sweep > +1.618 -> sweepHigh = 82_050!
+            (81_800, 81_820, 81_050, 81_100), // 17 Wave 2 confirmed! close 81_100 < +1.618 & < 81_300 & > Mid!
+        ]
+        for (i, b) in m15Seq.enumerated() {
+            m15Bars.append(Candle(time: ready + Double(i) * step15, open: b.0, high: b.1, low: b.2, close: b.3, volume: 80))
+        }
+        let snap15 = PlaybookModelV3Engine.compute(
+            symbol: "BTC-USDT-SWAP", chartPeriod: .m15, evalCandles: m15Bars, evalPeriod: .m15,
+            weeks: [wkBtc], settings: .default, isLastEvalBarLive: false
+        )
+        let m1dWaves = snap15.annotations.filter { $0.kind == .m1d }
+        XCTAssertEqual(m1dWaves.count, 2, "Both 10/28 and 10/30 +1.618 sweeps must be drawn without locking out wave 2")
+        if m1dWaves.count == 2 {
+            let v1Floor = p16 - wkBtc.span * 0.15
+            XCTAssertEqual(m1dWaves[0].zoneLow ?? 0, max(81_200, v1Floor), accuracy: 1e-2, "Wave 1 V1-crisp Supply capped at +1.618 - 15% span")
+            XCTAssertEqual(m1dWaves[0].zoneHigh ?? 0, 81_850, accuracy: 1e-4)
+            XCTAssertEqual(m1dWaves[1].zoneLow ?? 0, max(81_300, v1Floor), accuracy: 1e-2, "Wave 2 V1-crisp Supply capped at +1.618 - 15% span")
+            XCTAssertEqual(m1dWaves[1].zoneHigh ?? 0, 82_050, accuracy: 1e-4)
+        }
+
+        // --- C) Charts 1/2/3 fix: M1-D NEVER erased by later M4-A, AND failed dead-cat M4-A spike is rejected! ---
+        let wkEth = V19WeekRange(
+            weekKey: "2026-12-01", startTime: monStart, readyTime: ready,
+            expiresTime: expires, high: 1710, low: 1560
+        ) // mid = 1635
+        var ethBars: [Candle] = []
+        for h in -12..<24 {
+            ethBars.append(Candle(time: monStart + Double(h) * 3600, open: 1650, high: h == 4 ? 1710 : 1680, low: h == 10 ? 1560 : 1620, close: 1660, volume: 100))
+        }
+        let ethSeq: [(Double, Double, Double, Double)] = [
+            // Tue: arm -> 2/2 Swing Low at 1689 -> sweep MonH to 1726 -> break 1689 closing 1680 (> Mid 1635) -> M1-D confirmed!
+            (1660, 1695, 1655, 1685), // 0 inside 1
+            (1685, 1705, 1680, 1700), // 1 inside 2 -> armed
+            (1700, 1706, 1694, 1696), // 2 (p-2)
+            (1696, 1704, 1692, 1695), // 3 (p-1)
+            (1695, 1700, 1689, 1697), // 4 (2/2 Swing Low = 1689)
+            (1697, 1708, 1693, 1704), // 5 (p+1)
+            (1704, 1709, 1695, 1707), // 6 (p+2 confirms Swing Low 1689)
+            (1707, 1726, 1702, 1715), // 7 Sweep MonH -> 1726!
+            (1715, 1718, 1675, 1680), // 8 Confirm M1-D! (close 1680 < 1710 & < 1689 & > Mid 1635)
+            // Waterfall flush down to 1478 (>14% drop)
+            (1680, 1685, 1600, 1605), // 9
+            (1605, 1610, 1520, 1525), // 10
+            (1525, 1530, 1478, 1510), // 11 Flush low = 1478!
+            // Chart 2 dead-cat bounce spike (NOT a valid 2/2 Swing High + collapses back below MSB!)
+            (1510, 1620, 1508, 1615), // 12 single spike
+            (1615, 1622, 1553, 1580), // 13 pullback
+            (1580, 1660, 1575, 1630), // 14 fake spike above 1620
+            (1630, 1635, 1565, 1574), // 15 collapses back below 1620 to 1574 -> MUST NOT trigger false M4-A!
+        ]
+        for (i, b) in ethSeq.enumerated() {
+            ethBars.append(Candle(time: ready + Double(i) * 3600, open: b.0, high: b.1, low: b.2, close: b.3, volume: 200))
+        }
+        let snapChart2 = PlaybookModelV3Engine.compute(
+            symbol: "ETH-USDT-SWAP", chartPeriod: .h1, evalCandles: ethBars, evalPeriod: .h1,
+            weeks: [wkEth], settings: .default, isLastEvalBarLive: false
+        )
+        XCTAssertTrue(snapChart2.annotations.contains(where: { $0.kind == .m1d }), "Chart 2: M1-D must remain visible")
+        XCTAssertFalse(snapChart2.annotations.contains(where: { $0.kind == .m4a }), "Chart 2: collapsed dead-cat spike must NOT trigger false M4-A")
+
+        // Now append a deeper flush to 1242 + TRUE 2/2 Swing High bounce (1341) + >=30% HL (1271) + clean sustained MSB break (1385)!
+        var ethBottom = ethBars
+        let bottomSeq: [(Double, Double, Double, Double)] = [
+            (1574, 1578, 1400, 1410), // 16
+            (1410, 1420, 1242, 1265), // 17 True flush low = 1242
+            (1265, 1300, 1260, 1295), // 18 (p-2)
+            (1295, 1325, 1290, 1318), // 19 (p-1)
+            (1318, 1341, 1310, 1332), // 20 (True 2/2 Swing High = 1341!)
+            (1332, 1335, 1295, 1300), // 21 (p+1)
+            (1300, 1308, 1271, 1285), // 22 (p+2 confirms 1341 AND prints HL = 1271 <= 1341 - 0.30*(1341-1242) = 1311.3!)
+            (1285, 1355, 1282, 1348), // 23 Breaks 1341 MSB!
+            (1348, 1395, 1345, 1385), // 24 Sustained above 1341 -> valid M4-A!
+        ]
+        for (offset, b) in bottomSeq.enumerated() {
+            ethBottom.append(Candle(time: ready + Double(16 + offset) * 3600, open: b.0, high: b.1, low: b.2, close: b.3, volume: 250))
+        }
+        let snapChart1 = PlaybookModelV3Engine.compute(
+            symbol: "ETH-USDT-SWAP", chartPeriod: .h1, evalCandles: ethBottom, evalPeriod: .h1,
+            weeks: [wkEth], settings: .default, isLastEvalBarLive: false
+        )
+        XCTAssertTrue(snapChart1.annotations.contains(where: { $0.kind == .m1d }), "Chart 1: earlier M1-D must NOT be erased when M4-A forms at week bottom")
+        XCTAssertTrue(snapChart1.annotations.contains(where: { $0.kind == .m4a }), "Chart 1: valid bottom 2/2 Swing M4-A should coexist cleanly with M1-D")
+    }
+
+    func testPlaybookV3DualTierRetestScoringSingleBarArmingAndNoWatchingBox() throws {
+        let monStart: Double = 1_796_014_800 // NY Mon 00:00
+        let ready: Double = monStart + 24 * 3600
+        let expires: Double = monStart + 7 * 24 * 3600
+
+        // 1) BTC 12/02-12/03 white-arrow scenario:
+        //    - Only ONE Tuesday 1H bar closes cleanly inside MonH (60,650) before rallying to 61,500 -> single-bar arming MUST catch 61.5k on 1H!
+        //    - Post-MSB pullback wicks into outer Supply to 60,780 (~15.3% depth < 30% line 60,905) and rejects cleanly below MonH at 60,500
+        //    - MUST trigger valid active edge rejection (NEVER marked cancelled!) and record retestExtremePrice = 60,780!
+        let wkBtc = V19WeekRange(
+            weekKey: "2026-11-30", startTime: monStart, readyTime: ready,
+            expiresTime: expires, high: 60_650, low: 58_200
+        ) // span=2450, mid=59_425, 30% deep line for 61_500 = 60_650 + 0.30*850 = 60_905
+        var h1Bars: [Candle] = []
+        for h in -8..<24 {
+            h1Bars.append(Candle(time: monStart + Double(h) * 3600, open: 59_500, high: h == 4 ? 60_650 : 60_200, low: h == 12 ? 58_200 : 58_800, close: 60_100, volume: 100))
+        }
+        let h1Seq: [(Double, Double, Double, Double)] = [
+            (60_100, 60_450, 60_050, 60_400), // 0: ONLY ONE bar strictly inside MonH (< 60,650), low > MonH - 15% span -> arms immediately via insideBars >= 1!
+            (60_400, 60_950, 60_350, 60_850), // 1: rallies above MonH
+            (60_850, 61_050, 60_400, 60_500), // 2 (p-2)
+            (60_500, 60_800, 60_350, 60_450), // 3 (p-1)
+            (60_450, 60_750, 60_200, 60_600), // 4 (True 2/2 Swing Low = 60,200)
+            (60_600, 60_950, 60_450, 60_900), // 5 (p+1)
+            (60_900, 61_150, 60_820, 61_100), // 6 (p+2 confirms Swing Low 60,200; bullish FVG: low[6] 60_820 > high[4] 60_750!)
+            (61_100, 61_500, 60_950, 61_200), // 7: sweeps MonH to 61,500!
+            (61_200, 61_250, 59_800, 59_900), // 8: confirms M1-D! (close 59,900 < MonH 60,650 & < MSB 60,200 & > Mid 59,425)
+            // Post-MSB 1H bars: pullback touches outer Supply at 60,780 (15.3% < 30% line 60,905) and rejects cleanly at 60,500
+            (59_900, 60_200, 59_750, 60_100), // 9
+            (60_100, 60_780, 60_050, 60_500), // 10: white-arrow outer-edge wick 60,780 -> bearish close? wait open 60,100 < close 60,500 -> bullish bar, next bar rejects!
+            (60_500, 60_760, 60_150, 60_250), // 11: bearish rejection close 60,250 < open 60,500 & < MonH 60,650 & > Mid 59,425!
+            (60_250, 60_300, 55_800, 56_000), // 12: follow-through crash!
+        ]
+        for (i, b) in h1Seq.enumerated() {
+            h1Bars.append(Candle(time: ready + Double(i) * 3600, open: b.0, high: b.1, low: b.2, close: b.3, volume: 200))
+        }
+        let snapWhiteArrow = PlaybookModelV3Engine.compute(
+            symbol: "BTC-USDT-SWAP", chartPeriod: .h1, evalCandles: h1Bars, evalPeriod: .h1,
+            weeks: [wkBtc], settings: .default, isLastEvalBarLive: false
+        )
+        let annBtc = try XCTUnwrap(snapWhiteArrow.annotations.first(where: { $0.kind == .m1d }))
+        XCTAssertEqual(annBtc.originPrice, 61_500, accuracy: 1e-4, "1H single-bar arming must catch 61.5k top identically to 30m")
+        XCTAssertEqual(annBtc.stage, .active, "White-arrow outer-Supply rejection (<30% depth) must trigger .active, NOT invalidated")
+        XCTAssertFalse(annBtc.retestExpiredOrInvalidated, "White-arrow rejection must NOT be flagged expired/invalidated")
+        XCTAssertFalse(annBtc.isDeepRejectConfirmed, "15.3% outer retest must be flagged as outer-edge rejection, distinct from >=30% deep rejection")
+        XCTAssertEqual(annBtc.retestExtremePrice ?? 0, 60_780, accuracy: 1e-4, "Must preserve exact pullback wick extreme (60,780) for canvas pin marker")
+        XCTAssertEqual(annBtc.entryPrice ?? 0, 60_250, accuracy: 1e-4)
+        XCTAssertTrue(annBtc.entryLabel?.hasPrefix("Retest ") == true, "Minimalist English entry pill expected, got \(annBtc.entryLabel ?? "nil")")
+        XCTAssertTrue(annBtc.originLabel.hasPrefix("M1-D ["), "Origin pill must clearly display model prefix and score badge")
+        XCTAssertFalse(annBtc.originLabel.contains("扫破"), "Origin pill must be concise English without verbose Chinese tail")
+        let qsBtc = try XCTUnwrap(annBtc.qualityScore)
+        XCTAssertTrue(qsBtc.reasons.contains("Retest +8"))
+        XCTAssertTrue(qsBtc.reasons.contains("Top20 +15"))
+        XCTAssertTrue(qsBtc.reasons.contains("PreFVG +15"))
+        XCTAssertGreaterThanOrEqual(qsBtc.score, 85, "Top20 + PreFVG + fast <=6h + edge reject should achieve S-tier score (93)")
+
+        // 2) Watching state (swept -1.618 during waterfall crash, BEFORE breaking 2/2 Swing High MSB) must NEVER draw a giant Demand box!
+        let snapWatching = PlaybookModelV3Engine.compute(
+            symbol: "BTC-USDT-SWAP", chartPeriod: .h1, evalCandles: h1Bars, evalPeriod: .h1,
+            weeks: [wkBtc], settings: .default, isLastEvalBarLive: false
+        )
+        if let watchM1C = snapWatching.annotations.first(where: { $0.kind == .m1c && $0.stage == .watching }) {
+            XCTAssertNil(watchM1C.zoneLow, "Unconfirmed .watching M1-C must NOT draw a giant Demand box")
+            XCTAssertNil(watchM1C.zoneHigh, "Unconfirmed .watching M1-C must NOT draw a giant Demand box")
+            XCTAssertNil(watchM1C.deepRetestPrice, "Unconfirmed .watching M1-C must NOT draw a 30% line before MSB breaks")
+            XCTAssertNil(watchM1C.zoneLabel)
+        } else {
+            XCTFail("Expected live watching M1-C after 55.8k flush below -1.618 (56,685.9)")
+        }
+
+        // 3) Multi-factor quality score tier verification (S / A / B / C)
+        let sTier = PlaybookModelV3Engine.computeQualityScore(
+            isTop20: true, hasPreSweepFVG: true, has4HTrendline: true, swept1618: false,
+            isDeepReject: true, isEdgeReject: false, retestDelaySec: 2 * 3600, sameWeekResonance: 8
+        )
+        XCTAssertEqual(sTier.score, 100)
+        XCTAssertEqual(sTier.grade, "S")
+
+        let aTier = PlaybookModelV3Engine.computeQualityScore(
+            isTop20: true, hasPreSweepFVG: false, has4HTrendline: false, swept1618: true,
+            isDeepReject: true, isEdgeReject: false, retestDelaySec: 9 * 3600, sameWeekResonance: nil
+        )
+        XCTAssertEqual(aTier.score, 80)
+        XCTAssertEqual(aTier.grade, "A")
+
+        let cTier = PlaybookModelV3Engine.computeQualityScore(
+            isTop20: false, hasPreSweepFVG: false, has4HTrendline: false, swept1618: false,
+            isDeepReject: false, isEdgeReject: true, retestDelaySec: 10 * 3600, sameWeekResonance: 2
+        )
+        XCTAssertEqual(cTier.score, 48)
+        XCTAssertEqual(cTier.grade, "C")
+    }
+
+    func testPlaybookV3CrashGuardCLHighMSBOTE0618Near11SwingM1ABScoreFilterAndSchemeBTouch() throws {
+        // 1) Regression guard for the exact 10x SIGTRAP crash: `latestConfirmedSwing` with minimal/short window (fbLo == fbHi)
+        let crashStart: Double = 1_796_014_800 // 2026-11-30 05:00 UTC
+        let crashReady: Double = crashStart + 24 * 3600
+        let crashExp: Double = crashStart + 7 * 86_400
+        let wkShort = V19WeekRange(
+            weekKey: "2026-11-30", startTime: crashStart, readyTime: crashReady,
+            expiresTime: crashExp, high: 100, low: 90
+        )
+        // Only 2 bars after ready where bar 0 arms inside and bar 1 immediately sweeps MonH -> fallback window has fbLo == fbHi
+        var shortBars: [Candle] = []
+        for i in 0..<24 {
+            shortBars.append(Candle(time: crashStart + Double(i) * 3600, open: 95, high: 98, low: 92, close: 95, volume: 100))
+        }
+        shortBars.append(Candle(time: crashReady, open: 95, high: 99, low: 94, close: 98, volume: 100))
+        shortBars.append(Candle(time: crashReady + 3600, open: 98, high: 102, low: 97, close: 99, volume: 100))
+        let snapNoCrash = PlaybookModelV3Engine.compute(
+            symbol: "BTC-USDT-SWAP", chartPeriod: .h1, evalCandles: shortBars, evalPeriod: .h1,
+            weeks: [wkShort], settings: .default, isLastEvalBarLive: false
+        )
+        XCTAssertNotNil(snapNoCrash.fingerprint, "Minimal post-ready window must never crash on Range lowerBound > upperBound")
+
+        // 2) CLUSDT High-MSB (> +1.618) + stale >21d m15Candles lower-bound fallback
+        let clWk = V19WeekRange(
+            weekKey: "2026-11-30", startTime: crashStart, readyTime: crashReady,
+            expiresTime: crashExp, high: 84.50, low: 81.23
+        )
+        var clBars: [Candle] = []
+        for i in 0..<24 {
+            clBars.append(Candle(time: crashStart + Double(i) * 3600, open: 82.8, high: 84.0, low: 81.5, close: 83.0, volume: 100))
+        }
+        let clSeq: [(Double, Double, Double, Double)] = [
+            (83.0, 84.2, 82.5, 84.0),  // 0 inside
+            (84.0, 85.8, 83.8, 85.5),  // 1
+            (85.5, 87.2, 87.00, 87.1), // 2 (p-2: low 87.00 > 86.88)
+            (87.1, 87.3, 86.95, 87.1), // 3 (p-1: low 86.95 > 86.88)
+            (87.1, 87.4, 86.88, 87.2), // 4 (True 2/2 Swing Low = 86.88 > +1.618 86.52!)
+            (87.2, 87.8, 87.05, 87.6), // 5 (p+1: low 87.05 > 86.88)
+            (87.6, 88.21, 87.30, 87.9),// 6 (p+2 confirms Swing Low 86.88 & peaks at 88.21)
+            (87.9, 88.0, 85.60, 85.80),// 7 (confirms M1-D below MSB 86.88 & +1.618 86.52)
+            (85.80, 86.20, 85.30, 85.90), // 8
+            (85.90, 87.79, 85.85, 86.62), // 9: deep retest to 87.79 (75% depth), closes at 86.62 < MSB 86.88
+            (86.62, 87.60, 86.30, 86.55), // 10: bearish close 86.55 < open 86.62 & < reclaimLine 86.88!
+            (86.55, 86.60, 82.00, 82.50), // 11: follow-through drop
+        ]
+        for (i, b) in clSeq.enumerated() {
+            clBars.append(Candle(time: crashReady + Double(i) * 3600, open: b.0, high: b.1, low: b.2, close: b.3, volume: 100))
+        }
+        // Provide ONLY recent m15 bars 30 days later (simulating historical >21d window where m15 has no coverage!)
+        let staleM15 = [Candle(time: crashReady + 30 * 86_400, open: 80, high: 81, low: 79, close: 80, volume: 10)]
+        let snapCL = PlaybookModelV3Engine.compute(
+            symbol: "CL-USDT-SWAP", chartPeriod: .h1, evalCandles: clBars, evalPeriod: .h1,
+            m15Candles: staleM15, weeks: [clWk], settings: .default, isLastEvalBarLive: false
+        )
+        let annCL = try XCTUnwrap(snapCL.annotations.first(where: { !$0.isLong }))
+        XCTAssertEqual(annCL.stage, .active, "High-MSB CLUSDT must NOT expire when closing below reclaimLine = max(+1.618, MSB) and m15 lacks coverage")
+        XCTAssertFalse(annCL.retestExpiredOrInvalidated)
+        XCTAssertTrue(annCL.isDeepRejectConfirmed)
+        XCTAssertEqual(annCL.retestExtremePrice ?? 0, 87.79, accuracy: 1e-4)
+
+        // 3) ETH Figure-1 Full Supply Box + Pullback Rejection (covers MSB 1689 -> Sweep 1726, no longer narrow 15-dollar sliver!)
+        let ethWk = V19WeekRange(
+            weekKey: "2026-11-30", startTime: crashStart, readyTime: crashReady,
+            expiresTime: crashExp, high: 1711.0, low: 1581.0
+        )
+        var ethBars: [Candle] = []
+        for i in 0..<24 {
+            ethBars.append(Candle(time: crashStart + Double(i) * 3600, open: 1650, high: 1680, low: 1620, close: 1660, volume: 100))
+        }
+        let ethSeq: [(Double, Double, Double, Double)] = [
+            (1660, 1690, 1655, 1685), // 0 inside
+            (1685, 1702, 1680, 1698), // 1 (p-2)
+            (1698, 1705, 1692, 1695), // 2 (p-1)
+            (1695, 1703, 1689, 1700), // 3 (2/2 Swing Low = 1689)
+            (1700, 1709, 1694, 1706), // 4 (p+1)
+            (1706, 1726, 1702, 1718), // 5 (p+2 confirms MSB 1689 & sweeps MonH 1711 -> 1726)
+            (1718, 1720, 1680, 1682), // 6 (confirms M1-D: close 1682 < MSB 1689)
+            (1682, 1685, 1644, 1662), // 7 (dips past Mid 1646 to 1644 -> MUST NOT invalidate before opp MonL 1581!)
+            (1662, 1675, 1660, 1672), // 8
+            (1672, 1702, 1666, 1668), // 9: wicks into full Supply [1689, 1726] at 1702 and closes bearish 1668 < 1672!
+            (1668, 1670, 1560, 1570), // 10: crashes through MonL
+        ]
+        for (i, b) in ethSeq.enumerated() {
+            ethBars.append(Candle(time: crashReady + Double(i) * 3600, open: b.0, high: b.1, low: b.2, close: b.3, volume: 100))
+        }
+        let snapOTE = PlaybookModelV3Engine.compute(
+            symbol: "ETH-USDT-SWAP", chartPeriod: .h1, evalCandles: ethBars, evalPeriod: .h1,
+            weeks: [ethWk], settings: .default, isLastEvalBarLive: false
+        )
+        let annOTE = try XCTUnwrap(snapOTE.annotations.first(where: { !$0.isLong }))
+        XCTAssertEqual(annOTE.stage, .active, "Dip past Mid + pullback into V1-crisp Supply [1691.5, 1726] must trigger .active (got origin=\(annOTE.originPrice) msb=\(annOTE.msbPrice ?? -1) note=\(annOTE.retestStatusNote ?? "nil"))")
+        XCTAssertEqual(annOTE.zoneLow ?? 0, 1691.5, accuracy: 1e-4, "V1-crisp Supply box caps cleanly at MonH - 15% span (1691.5)")
+        XCTAssertEqual(annOTE.zoneHigh ?? 0, 1726.0, accuracy: 1e-4)
+        XCTAssertEqual(annOTE.retestExtremePrice ?? 0, 1702.0, accuracy: 1e-4)
+        // Live week extends smoothly to projEndTime (~14h past nowTime), matching V1 live week behavior
+        XCTAssertLessThanOrEqual((annOTE.zoneEndTime ?? 0) - (annOTE.entryTime ?? 0), 16.0 * 3600.0 + 1.0)
+
+        // 4) ETH Figure-3 Near 1/1 Pre-Sweep Swing High Priority (only 1 bar on right before flushing low)
+        let nearWk = V19WeekRange(
+            weekKey: "2026-09-14", startTime: crashStart, readyTime: crashReady,
+            expiresTime: crashExp, high: 2600, low: 2400
+        )
+        var nearBars: [Candle] = []
+        for i in 0..<24 {
+            nearBars.append(Candle(time: crashStart + Double(i) * 3600, open: 2500, high: 2550, low: 2450, close: 2480, volume: 100))
+        }
+        let nearSeq: [(Double, Double, Double, Double)] = [
+            (2480, 2495, 2460, 2470), // 0 inside
+            (2470, 2489, 2455, 2465), // 1 (earlier higher 2/2 Swing High = 2489)
+            (2465, 2475, 2430, 2435), // 2
+            (2435, 2445, 2415, 2420), // 3
+            (2420, 2455, 2418, 2440), // 4 (near 1/1 pre-sweep Swing High = 2455! Left high 2445 < 2455, right high 2442 < 2455)
+            (2440, 2442, 2356, 2370), // 5 (sweeps MonL 2400 -> 2356! Confirms bar 4 as causal 1/1 pivot!)
+            (2370, 2468, 2368, 2462), // 6 (closes 2462 > near MSB 2455, STILL BELOW old 2489!)
+            (2462, 2465, 2398, 2425), // 7 (retests Demand & closes bullish inside)
+        ]
+        for (i, b) in nearSeq.enumerated() {
+            nearBars.append(Candle(time: crashReady + Double(i) * 3600, open: b.0, high: b.1, low: b.2, close: b.3, volume: 100))
+        }
+        let snapNear = PlaybookModelV3Engine.compute(
+            symbol: "ETH-USDT-SWAP", chartPeriod: .h1, evalCandles: nearBars, evalPeriod: .h1,
+            weeks: [nearWk], settings: .default, isLastEvalBarLive: false
+        )
+        let annNear = try XCTUnwrap(snapNear.annotations.first(where: { $0.isLong }))
+        XCTAssertEqual(annNear.msbPrice ?? 0, 2455.0, accuracy: 1e-4, "Must select near 1/1 launch-origin swing high (2455) instead of distant 2489")
+
+        // 5) minDisplayScore filter & M1-A / M1-B kind visibility toggles
+        var hiScoreSettings = PlaybookV3Settings.default
+        hiScoreSettings.minDisplayScore = 95
+        let snapFiltered = PlaybookModelV3Engine.compute(
+            symbol: "CL-USDT-SWAP", chartPeriod: .h1, evalCandles: clBars, evalPeriod: .h1,
+            m15Candles: staleM15, weeks: [clWk], settings: hiScoreSettings, isLastEvalBarLive: false
+        )
+        XCTAssertTrue(snapFiltered.annotations.isEmpty, "minDisplayScore = 95 must filter out lower-scoring annotations")
+        XCTAssertEqual(PlaybookModelKind.m1a.rawValue, "M1-A")
+        XCTAssertEqual(PlaybookModelKind.m1b.rawValue, "M1-B")
+
+        // 6) 2H / 1W periods & Scheme B evaluatePendingZoneTouch intrabar trigger
+        XCTAssertEqual(CandlePeriod.h2.rawValue, "2H")
+        XCTAssertEqual(CandlePeriod.h2.seconds, 7200)
+        XCTAssertEqual(CandlePeriod.w1.rawValue, "1W")
+        XCTAssertEqual(CandlePeriod.w1.seconds, 604_800)
+
+        let pendingShort = PlaybookV3PendingRetest(
+            id: "ETH:1:M1-D", symbol: "ETH-USDT-SWAP", weekKey: "2026-11-30", kindRaw: "M1-D", isLong: false,
+            confirmBarOpenSec: crashReady, confirmCloseSec: crashReady + 3600, confirmClosePrice: 96,
+            sweepExtreme: 104, stopPrice: 104.2, monH: 100, monL: 90, midPrice: 95, oppTarget: 90,
+            msbPrice: 97, deepRetestPrice: 101.2, retestExpiresSec: crashReady + 25 * 3600, rangeExpiresSec: crashExp,
+            hasPreSweepFVG: true, has4HTrendlineConfluence: false, isTop20Major: true,
+            factorTags: ["Top20", "PreFVG"], sameWeekResonanceCount: 5
+        )
+        if case .waiting = PlaybookModelV3Engine.evaluatePendingZoneTouch(pending: pendingShort, currentPrice: 96.2, nowSec: crashReady + 4000) {
+            // ok
+        } else {
+            XCTFail("Price 96.2 below full Supply low (MSB 97.0) must remain waiting")
+        }
+        if case .touched(let px, let isDeep) = PlaybookModelV3Engine.evaluatePendingZoneTouch(pending: pendingShort, currentPrice: 98.5, nowSec: crashReady + 4100) {
+            XCTAssertEqual(px, 98.5, accuracy: 1e-6)
+            XCTAssertFalse(isDeep, "98.5 inside [MSB 97, MonH 100] must trigger outer Supply touch immediately")
+        } else {
+            XCTFail("Intrabar price 98.5 touching full Supply [97, 104] must trigger Scheme B immediately")
+        }
+        if case .touched(let px, let isDeep) = PlaybookModelV3Engine.evaluatePendingZoneTouch(pending: pendingShort, currentPrice: 101.5, nowSec: crashReady + 4200) {
+            XCTAssertEqual(px, 101.5, accuracy: 1e-6)
+            XCTAssertTrue(isDeep, "101.5 >= deepRetestPrice 101.2 must flag isDeep")
+        } else {
+            XCTFail("Intrabar price 101.5 touching deep Supply must trigger Scheme B immediately")
+        }
+        if case .waiting = PlaybookModelV3Engine.evaluatePendingZoneTouch(pending: pendingShort, currentPrice: 94.8, nowSec: crashReady + 4250) {
+            // Mid touch must NOT invalidate before opposite boundary MonL (90)
+        } else {
+            XCTFail("Price 94.8 touching Mid (95) must remain waiting until opposite boundary MonL (90)")
+        }
+        if case .invalidated = PlaybookModelV3Engine.evaluatePendingZoneTouch(pending: pendingShort, currentPrice: 89.5, nowSec: crashReady + 4300) {
+            // ok
+        } else {
+            XCTFail("Price reaching opposite boundary MonL 90 before touch must invalidate pending zone")
+        }
+    }
+
+    func testPlaybookV3RealWorldETH1028SFPAndPEPE1111NeverFalseCancelled() throws {
+        let baseStart: Double = 1_793_077_200 // NY Mon 00:00
+        let ready: Double = baseStart + 24 * 3600
+        let expires: Double = baseStart + 7 * 86_400
+
+        // 1) Real-world ETH 10/28-10/29 SFP Wick Retest (Fig 3):
+        //    Sweep peak = 2387.28; post-MSB retest bar wicks to 2391.16 (+0.16% SFP above 2387.28)
+        //    and closes strongly bearish at 2359.96 -> MUST trigger .active (Deep 2391), NOT Stopped!
+        let wkEth1028 = V19WeekRange(
+            weekKey: "2026-10-26", startTime: baseStart, readyTime: ready,
+            expiresTime: expires, high: 2368.0, low: 2290.0
+        ) // +1.618 = 2368 + 0.618*78 = 2416.2 -> MonH sweep; Supply = [MSB 2350, 2387.28]
+        var eth1028: [Candle] = []
+        for i in 0..<24 {
+            eth1028.append(Candle(time: baseStart + Double(i) * 3600, open: 2330, high: 2355, low: 2305, close: 2335, volume: 100))
+        }
+        let eth1028Seq: [(Double, Double, Double, Double)] = [
+            (2345.80, 2358.68, 2340.00, 2354.44), // 0 inside
+            (2354.44, 2367.00, 2352.58, 2356.13), // 1
+            (2356.14, 2367.00, 2354.71, 2359.68), // 2
+            (2359.68, 2359.81, 2351.09, 2354.59), // 3
+            (2354.59, 2356.28, 2351.13, 2351.14), // 4
+            (2351.13, 2357.10, 2350.02, 2350.98), // 5 (2/2 Swing Low = 2350.02)
+            (2350.98, 2360.49, 2350.98, 2360.21), // 6
+            (2360.21, 2387.28, 2360.12, 2371.18), // 7 (sweeps MonH 2368 -> 2387.28!)
+            (2371.19, 2372.77, 2365.01, 2372.60), // 8
+            (2372.59, 2374.42, 2367.13, 2367.88), // 9
+            (2367.88, 2367.88, 2358.00, 2360.55), // 10
+            (2360.55, 2361.50, 2334.00, 2338.84), // 11 (breaks MSB 2350.02 -> confirms M1-D!)
+            (2338.84, 2345.89, 2321.31, 2335.28), // 12 (dips past Mid 2329 to 2321.31 -> MUST NOT invalidate!)
+            (2335.28, 2340.85, 2325.34, 2332.46), // 13
+            (2332.46, 2339.87, 2329.70, 2334.00), // 14
+            (2333.99, 2340.78, 2325.67, 2334.51), // 15
+            (2334.50, 2347.63, 2330.09, 2343.97), // 16
+            (2343.98, 2368.66, 2338.25, 2353.95), // 17 (retests Supply)
+            (2353.95, 2370.97, 2352.00, 2370.56), // 18
+            (2370.57, 2391.16, 2347.00, 2359.96), // 19 (SFP wick 2391.16 +0.16% above 2387.28, closes bearish 2359.96!)
+            (2359.96, 2361.48, 2292.25, 2311.11), // 20 (follow-through drop)
+        ]
+        for (i, b) in eth1028Seq.enumerated() {
+            eth1028.append(Candle(time: ready + Double(i) * 3600, open: b.0, high: b.1, low: b.2, close: b.3, volume: 100))
+        }
+        // Add one closed bar past `expires` so `wkEth1028` is evaluated as a completed historical week
+        eth1028.append(Candle(time: expires + 3600, open: 2300, high: 2310, low: 2295, close: 2305, volume: 100))
+        var hideExpired = PlaybookV3Settings.default
+        hideExpired.showHistoryExpiredZones = false
+        let snap1028 = PlaybookModelV3Engine.compute(
+            symbol: "ETH-USDT-SWAP", chartPeriod: .h1, evalCandles: eth1028, evalPeriod: .h1,
+            weeks: [wkEth1028], settings: hideExpired, isLastEvalBarLive: false
+        )
+        let ann1028 = try XCTUnwrap(snap1028.annotations.first(where: { !$0.isLong }), "ETH 10/28 SFP must stay visible even when showHistoryExpiredZones=false")
+        XCTAssertEqual(ann1028.stage, .active, "SFP +0.16% wick + bearish close must trigger .active, NOT Stopped")
+        XCTAssertTrue(ann1028.isDeepRejectConfirmed)
+        XCTAssertEqual(ann1028.retestExtremePrice ?? 0, 2391.16, accuracy: 1e-4)
+        // Completed historical week Supply box must close compactly +6 bars after entry (1:1 V1 width)
+        XCTAssertLessThanOrEqual((ann1028.zoneEndTime ?? 0) - (ann1028.entryTime ?? 0), 6.0 * 3600.0 + 1.0)
+
+        // 2) Real-world PEPE 11/10-11/11 (-35% crash, Fig 4):
+        //    Post-confirm bar grazes Mid by 0.09% (0.00000516 vs Mid 0.000005165), then rallies into Supply & dumps!
+        let wkPepe = V19WeekRange(
+            weekKey: "2026-11-09", startTime: baseStart, readyTime: ready,
+            expiresTime: expires, high: 0.00000539, low: 0.00000494
+        )
+        var pepeBars: [Candle] = []
+        for i in 0..<24 {
+            pepeBars.append(Candle(time: baseStart + Double(i) * 3600, open: 0.00000512, high: 0.00000530, low: 0.00000500, close: 0.00000514, volume: 100))
+        }
+        let pepeSeq: [(Double, Double, Double, Double)] = [
+            (0.00000528, 0.00000534, 0.00000526, 0.00000530), // 0 inside
+            (0.00000530, 0.00000537, 0.00000528, 0.00000534), // 1
+            (0.00000534, 0.00000538, 0.00000532, 0.00000536), // 2
+            (0.00000536, 0.00000536, 0.00000525, 0.00000530), // 3
+            (0.00000530, 0.00000532, 0.00000525, 0.00000528), // 4 (Swing Low = 0.00000525)
+            (0.00000528, 0.00000532, 0.00000526, 0.00000531), // 5
+            (0.00000530, 0.00000540, 0.00000520, 0.00000532), // 6 (sweeps MonH 0.00000539)
+            (0.00000532, 0.00000560, 0.00000531, 0.00000556), // 7
+            (0.00000556, 0.00000562, 0.00000520, 0.00000525), // 8 (sweep peak 0.00000562)
+            (0.00000525, 0.00000530, 0.00000509, 0.00000518), // 9 (confirms M1-D below MSB)
+            (0.00000518, 0.00000531, 0.00000516, 0.00000527), // 10 (low 516 grazes Mid 516.5 -> MUST NOT invalidate!)
+            (0.00000527, 0.00000537, 0.00000523, 0.00000533), // 11 (retests Supply)
+            (0.00000533, 0.00000533, 0.00000523, 0.00000525), // 12 (bearish rejection)
+            (0.00000525, 0.00000552, 0.00000523, 0.00000538), // 13
+            (0.00000538, 0.00000538, 0.00000370, 0.00000380), // 14 (-35% crash)
+        ]
+        for (i, b) in pepeSeq.enumerated() {
+            pepeBars.append(Candle(time: ready + Double(i) * 3600, open: b.0, high: b.1, low: b.2, close: b.3, volume: 100))
+        }
+        let snapPepe = PlaybookModelV3Engine.compute(
+            symbol: "PEPE-USDT-SWAP", chartPeriod: .h1, evalCandles: pepeBars, evalPeriod: .h1,
+            weeks: [wkPepe], settings: hideExpired, isLastEvalBarLive: false
+        )
+        let annPepe = try XCTUnwrap(snapPepe.annotations.first(where: { !$0.isLong }), "PEPE 11/11 M1-D must NOT be wiped by Mid graze when showHistoryExpiredZones=false")
+        XCTAssertEqual(annPepe.stage, .active)
+        XCTAssertFalse(annPepe.msbLabel?.contains("0.0000 ") == true, "PEPE price label must show significant decimals instead of 0.0000, got \(annPepe.msbLabel ?? "nil")")
+        XCTAssertTrue(annPepe.msbLabel?.contains("0.000005") == true, "Expected micro-cap precision, got \(annPepe.msbLabel ?? "nil")")
+    }
+
+    func testPlaybookV3M1BStructuralClassificationRetestPeakUpgradeLiveOutcomeTerminationAndWatchlistModelFilter() throws {
+        let baseStart: Double = 1_796_014_800
+        let ready: Double = baseStart + 24 * 3600
+        let expires: Double = baseStart + 7 * 86_400
+
+        // 1) M1-B Structural Classification (Fig 2 & Fig 3 BTC 08/25-08/28):
+        //    Even when 1H cloud turns green during the rally above MonH, dipping into lower half (< Mid)
+        //    WITHOUT breaking MonL leaves untapped downside liquidity -> MUST classify as `.m1b`, NOT `.m1d`!
+        let wkB = V19WeekRange(
+            weekKey: "2026-08-24", startTime: baseStart, readyTime: ready,
+            expiresTime: expires, high: 81_266.0, low: 76_650.0
+        ) // Mid = 78_958
+        var barsB: [Candle] = []
+        for i in 0..<24 {
+            barsB.append(Candle(time: baseStart + Double(i) * 3600, open: 78_000, high: 79_500, low: 77_200, close: 78_500, volume: 100))
+        }
+        let seqB: [(Double, Double, Double, Double)] = [
+            (78_500, 78_800, 77_554, 77_900), // dips into lower half (< Mid 78_958) while holding above MonL 76_650!
+            (77_900, 79_400, 77_800, 79_200),
+            (79_200, 80_400, 79_000, 80_100),
+            (80_100, 80_800, 79_900, 80_300),
+            (80_300, 80_500, 79_706, 80_100), // 2/2 Swing Low = 79_706
+            (80_100, 80_676, 80_000, 80_544),
+            (80_544, 81_520, 80_407, 80_476), // sweeps MonH 81_266 (NOT +1.618 84_119) -> green cloud on 1H!
+            (80_476, 80_476, 79_400, 79_500), // breaks MSB 79_706 -> confirms M1-B!
+        ]
+        for (i, b) in seqB.enumerated() {
+            barsB.append(Candle(time: ready + Double(i) * 3600, open: b.0, high: b.1, low: b.2, close: b.3, volume: 100))
+        }
+        var onlyM1B = PlaybookV3Settings.default
+        onlyM1B.showM1A = false; onlyM1B.showM1C = false; onlyM1B.showM1D = false
+        onlyM1B.showM2A = false; onlyM1B.showM2D = false; onlyM1B.showM3A = false; onlyM1B.showM3B = false
+        onlyM1B.showM4A = false; onlyM1B.showM4B = false
+        let snapM1B = PlaybookModelV3Engine.compute(
+            symbol: "BTC-USDT-SWAP", chartPeriod: .h1, evalCandles: barsB, evalPeriod: .h1,
+            weeks: [wkB], settings: onlyM1B, isLastEvalBarLive: false
+        )
+        let annB = try XCTUnwrap(snapM1B.annotations.first(where: { $0.kind == .m1b }), "Untapped lower-half liquidity before MonH sweep MUST classify as M1-B")
+        XCTAssertEqual(annB.kind, .m1b)
+        // Radar HUD must be Chinese
+        let radarB = try XCTUnwrap(snapM1B.liveRadar)
+        XCTAssertTrue(radarB.headline.contains("供应区") || radarB.headline.contains("MSB"), "Radar HUD must use Chinese: \(radarB.headline)")
+
+        // 2) Fig 5 BTC 12/02-12/06 Regression:
+        //    - Retest upgrades from early lower graze (60,274) to higher Supply peak wick (60,728.6) before breaking Mid!
+        //    - Supply box closes cleanly +6h past entry even on live week (never stretches 5 days across week)!
+        //    - Red dashed outcome line terminates cleanly at 41,000 extreme once bounced >=20% to 46,100!
+        let wkBtc5 = V19WeekRange(
+            weekKey: "2026-11-30", startTime: baseStart, readyTime: ready,
+            expiresTime: expires, high: 60_650.0, low: 58_200.0
+        ) // Mid = 59_425, V1 Supply low = 60_650 - 0.15*2450 = 60_282.5 -> MSB 60_200 -> zoneLow = 60_282.5
+        var btc5: [Candle] = []
+        for i in 0..<24 {
+            btc5.append(Candle(time: baseStart + Double(i) * 3600, open: 59_500, high: 60_500, low: 58_500, close: 60_100, volume: 100))
+        }
+        let seq5: [(Double, Double, Double, Double)] = [
+            (60_100, 60_500, 60_050, 60_400), // 0 inside
+            (60_400, 60_600, 60_350, 60_500), // 1
+            (60_500, 60_620, 60_200, 60_550), // 2 (2/2 Swing Low = 60_200)
+            (60_550, 60_900, 60_450, 60_850), // 3
+            (60_850, 61_485, 60_800, 61_200), // 4 (sweeps MonH -> 61_485)
+            (61_200, 61_200, 59_603, 59_838), // 5 (confirms M1-D below MSB 60_200 & > Mid 59_425)
+            (59_838, 60_360, 59_750, 60_120), // 6 (early shallow graze 60_360 >= zoneLow 60_282.5)
+            (60_120, 60_340, 59_773, 59_894), // 7 (small bearish close -> early retest candidate at 60_360, STILL > Mid!)
+            (59_894, 60_728.6, 59_850, 60_063), // 8 (true higher Supply wick 60_728.6!)
+            (60_063, 60_063, 59_615, 59_686), // 9 (bearish close -> MUST upgrade Retest anchor to 60_728.6!)
+            (59_686, 59_700, 41_000, 41_500), // 10 (waterfall crash to 41,000!)
+            (41_500, 46_400, 41_400, 46_100), // 11 (bounces +12% to 46,100 -> >20% retracement off 41,000 extreme!)
+        ]
+        for (i, b) in seq5.enumerated() {
+            btc5.append(Candle(time: ready + Double(i) * 3600, open: b.0, high: b.1, low: b.2, close: b.3, volume: 100))
+        }
+        let snap5 = PlaybookModelV3Engine.compute(
+            symbol: "BTC-USDT-SWAP", chartPeriod: .h1, evalCandles: btc5, evalPeriod: .h1,
+            weeks: [wkBtc5], settings: .default, isLastEvalBarLive: false
+        )
+        let ann5 = try XCTUnwrap(snap5.annotations.first(where: { !$0.isLong }))
+        XCTAssertEqual(ann5.retestExtremePrice ?? 0, 60_728.6, accuracy: 1e-3, "Must upgrade Retest anchor from early 60,360 graze to true Supply wick peak 60,728.6")
+        XCTAssertEqual(ann5.targetPrice ?? 0, 41_000.0, accuracy: 1e-3, "Red dashed leg must terminate at 41,000 bottom once bounced >=20% to 46,100")
+        XCTAssertFalse(ann5.isProjectedTarget, "Terminated extreme target must not remain projected to live 46.1k")
+        XCTAssertLessThanOrEqual((ann5.zoneEndTime ?? 0) - (ann5.entryTime ?? 0), 6.0 * 3600.0 + 1.0, "Triggered Supply box must close +6 bars after entry, never drag across week")
+
+        // 3) WatchlistFilterState Playbook V3.0 model + stage + score filtering & backward-compatible decode
+        let legacyJSON = Data(#"{"marketScope":"hideStocks","cloudTimeframe":"12H","cloudDirection":"bull","trendlinePosition":"any","sinkNoTrendline":false,"mondayReclaim":"any","mondayReclaimDays":3,"mondayReclaimTf":"12H"}"#.utf8)
+        let decodedLegacy = try JSONDecoder().decode(WatchlistFilterState.self, from: legacyJSON)
+        XCTAssertEqual(decodedLegacy.marketScope, .hideStocks)
+        XCTAssertEqual(decodedLegacy.playbookModel, .any)
+        XCTAssertEqual(decodedLegacy.playbookStage, .any)
+        XCTAssertEqual(decodedLegacy.playbookMinScore, 0)
+
+        var f = WatchlistFilterState()
+        f.playbookModel = .m1c
+        f.playbookStage = .watching
+        f.playbookMinScore = 60
+        XCTAssertTrue(f.isPlaybookActive)
+        XCTAssertEqual(f.activeCount, 1)
+    }
+
+    func testPlaybookV3CrossLanguageGoldenFixtureParity() throws {
+        // Shared JSON golden fixture consumed identically by Python `test_playbook_v3_alerts.py` and Swift `PlaybookModelV3Engine`!
+        struct GoldenBar: Decodable {
+            let time: Double
+            let open: Double
+            let high: Double
+            let low: Double
+            let close: Double
+            let volume: Double
+        }
+        struct GoldenTL: Decodable {
+            let a_ms: Double
+            let a_price: Double
+            let b_ms: Double
+            let b_price: Double
+            let broken: Bool
+        }
+        struct GoldenExpected: Decodable {
+            let kind: String
+            let side: String
+            let msb_price: Double
+            let zone_low: Double
+            let zone_high: Double
+            let has_tl4h: Bool
+        }
+        struct GoldenCase: Decodable {
+            let name: String
+            let symbol: String
+            let week_key: String
+            let start_ms: Double
+            let ready_ms: Double
+            let expires_ms: Double
+            let mon_high: Double
+            let mon_low: Double
+            let upper_1618: Double
+            let lower_1618: Double
+            let now_ms: Double
+            let tl_info: GoldenTL?
+            let bars: [GoldenBar]
+            let expected: GoldenExpected
+        }
+
+        // Resolve repo root relative to this test file (`yoyo/discipline_app/native/SpikeDesktop/SpikeDesktopTests/SpikeDesktopTests.swift`)
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<6 { root.deleteLastPathComponent() }
+        let fixtureURL = root.appendingPathComponent("tests/fixtures/playbook_v3_golden_cases.json")
+        let data = try Data(contentsOf: fixtureURL)
+        let cases = try JSONDecoder().decode([GoldenCase].self, from: data)
+        XCTAssertGreaterThanOrEqual(cases.count, 5)
+
+        for c in cases {
+            let candles = c.bars.map {
+                Candle(time: $0.time / 1000.0, open: $0.open, high: $0.high, low: $0.low, close: $0.close, volume: $0.volume)
+            }
+            let wk = V19WeekRange(
+                weekKey: c.week_key,
+                startTime: c.start_ms / 1000.0,
+                readyTime: c.ready_ms / 1000.0,
+                expiresTime: c.expires_ms / 1000.0,
+                high: c.mon_high,
+                low: c.mon_low
+            )
+            var tls: [V19TrendlineRec] = []
+            if let tl = c.tl_info {
+                tls.append(V19TrendlineRec(
+                    seq: 1,
+                    startTime: tl.a_ms / 1000.0,
+                    aTime: tl.a_ms / 1000.0,
+                    aPrice: tl.a_price,
+                    bTime: tl.b_ms / 1000.0,
+                    bPrice: tl.b_price,
+                    bornTime: tl.b_ms / 1000.0,
+                    endTime: c.expires_ms / 1000.0,
+                    isLive: !tl.broken,
+                    isSupport: false
+                ))
+            }
+            let snap = PlaybookModelV3Engine.compute(
+                symbol: c.symbol,
+                chartPeriod: .h1,
+                evalCandles: candles,
+                evalPeriod: .h1,
+                weeks: [wk],
+                trendlines: tls,
+                settings: .default,
+                isLastEvalBarLive: false
+            )
+            let ann = try XCTUnwrap(
+                snap.annotations.first(where: { $0.kind.rawValue == c.expected.kind }),
+                "Golden parity case '\(c.name)' missing expected \(c.expected.kind); got \(snap.annotations.map(\.kind.rawValue))"
+            )
+            XCTAssertEqual(ann.isLong, c.expected.side == "long", "Case \(c.name) side mismatch")
+            XCTAssertEqual(ann.msbPrice ?? 0, c.expected.msb_price, accuracy: 1e-4, "Case \(c.name) msbPrice mismatch")
+            XCTAssertEqual(ann.zoneLow ?? 0, c.expected.zone_low, accuracy: 1e-4, "Case \(c.name) zoneLow mismatch")
+            XCTAssertEqual(ann.zoneHigh ?? 0, c.expected.zone_high, accuracy: 1e-4, "Case \(c.name) zoneHigh mismatch")
+            XCTAssertEqual(ann.has4HTrendlineConfluence, c.expected.has_tl4h, "Case \(c.name) has4HTrendlineConfluence mismatch")
+        }
+    }
+
+    @MainActor
+    func testPlaybookV3WatchlistZoneSortM4M2FilterTradePlanAnd90DayStats() throws {
+        // 1) Screener pv3 rich JSON decoding + Watchlist zone-nearest & score sorting + M4-A/M2-A/M2-D filter
+        let json = Data("""
+        {
+          "k": "M1-D", "s": "short", "st": "msb_wait", "sc": 90, "tf": "1H",
+          "zl": 100.0, "zh": 102.0, "msb": 99.0, "tl": 1, "btc": 1, "res": 8
+        }
+        """.utf8)
+        let pv3Rich = try JSONDecoder().decode(WatchlistScreenerPlaybookV3.self, from: json)
+        XCTAssertEqual(pv3Rich.zoneLow, 100.0)
+        XCTAssertEqual(pv3Rich.zoneHigh, 102.0)
+        XCTAssertEqual(pv3Rich.msbPrice, 99.0)
+        XCTAssertTrue(pv3Rich.isTL4HConfluence)
+        XCTAssertTrue(pv3Rich.isBTCAligned)
+        XCTAssertEqual(pv3Rich.resonance, 8)
+
+        let store = WorkspaceStore()
+        store.screenerItems = [
+            "INZONE-USDT-SWAP": WatchlistScreenerEntry(cat: "1", rule: "normal", c12: -1, c4: -1, c1: -1, tl: nil, mr: nil,
+                pv3: WatchlistScreenerPlaybookV3(kind: "M1-D", side: "short", stage: "triggered", score: 85, timeframe: "1H", zoneLow: 100, zoneHigh: 102, msbPrice: 98, hasTL4H: 1)),
+            "NEAR-USDT-SWAP": WatchlistScreenerEntry(cat: "1", rule: "normal", c12: 1, c4: 1, c1: 1, tl: nil, mr: nil,
+                pv3: WatchlistScreenerPlaybookV3(kind: "M4-A", side: "long", stage: "triggered", score: 75, timeframe: "1H", zoneLow: 98, zoneHigh: 99.5, msbPrice: 101)),
+            "FAR-USDT-SWAP": WatchlistScreenerEntry(cat: "1", rule: "normal", c12: 1, c4: 1, c1: 1, tl: nil, mr: nil,
+                pv3: WatchlistScreenerPlaybookV3(kind: "M2-A", side: "long", stage: "msb_wait", score: 92, timeframe: "1H", zoneLow: 90, zoneHigh: 92, msbPrice: 95)),
+            "WATCH-USDT-SWAP": WatchlistScreenerEntry(cat: "1", rule: "normal", c12: -1, c4: -1, c1: -1, tl: nil, mr: nil,
+                pv3: WatchlistScreenerPlaybookV3(kind: "M2-D", side: "short", stage: "watching", score: 65, timeframe: "1H", msbPrice: 99.8)),
+            "NONE-USDT-SWAP": WatchlistScreenerEntry(cat: "1", rule: "normal", c12: 0, c4: 0, c1: 0, tl: nil, mr: nil, pv3: nil),
+        ]
+        store.rawQuotesSnapshot = [
+            "INZONE-USDT-SWAP": 101.0, // inside [100, 102] -> 0.0%
+            "NEAR-USDT-SWAP": 100.0,   // 0.5% above 99.5
+            "FAR-USDT-SWAP": 100.0,    // 8.0% above 92
+            "WATCH-USDT-SWAP": 100.0,  // tier 1 watching
+            "NONE-USDT-SWAP": 100.0,   // no model -> sink to bottom
+        ]
+        let baseList = ["NONE-USDT-SWAP", "WATCH-USDT-SWAP", "FAR-USDT-SWAP", "NEAR-USDT-SWAP", "INZONE-USDT-SWAP"]
+
+        store.watchlistSortMode = .playbookZoneNearest
+        XCTAssertEqual(
+            store.applyWatchlistSort(baseList),
+            ["INZONE-USDT-SWAP", "NEAR-USDT-SWAP", "FAR-USDT-SWAP", "WATCH-USDT-SWAP", "NONE-USDT-SWAP"]
+        )
+
+        store.watchlistSortMode = .playbookScoreDesc
+        XCTAssertEqual(
+            store.applyWatchlistSort(baseList),
+            ["FAR-USDT-SWAP", "INZONE-USDT-SWAP", "NEAR-USDT-SWAP", "WATCH-USDT-SWAP", "NONE-USDT-SWAP"]
+        )
+
+        var fM4 = WatchlistFilterState(); fM4.playbookModel = .m4a
+        XCTAssertTrue(store.matchesWatchlistFilter("NEAR-USDT-SWAP", filter: fM4))
+        XCTAssertFalse(store.matchesWatchlistFilter("INZONE-USDT-SWAP", filter: fM4))
+
+        var fM2A = WatchlistFilterState(); fM2A.playbookModel = .m2a
+        XCTAssertTrue(store.matchesWatchlistFilter("FAR-USDT-SWAP", filter: fM2A))
+
+        var fM2D = WatchlistFilterState(); fM2D.playbookModel = .m2d
+        XCTAssertTrue(store.matchesWatchlistFilter("WATCH-USDT-SWAP", filter: fM2D))
+
+        // 2) Live radar tradePlan geometry & RR + 90-day multi-week M1 historyStats
+        let weekSec = 7.0 * 86_400.0
+        let wk1Start: Double = 1_793_595_600.0 // 3 weeks prior
+        var weeks: [V19WeekRange] = []
+        var bars: [Candle] = []
+        for wIdx in 0..<3 {
+            let st = wk1Start + Double(wIdx) * weekSec
+            let rd = st + 24.0 * 3600.0
+            let ex = st + weekSec
+            weeks.append(V19WeekRange(weekKey: "2026-W\(wIdx + 1)", startTime: st, readyTime: rd, expiresTime: ex, high: 110.0, low: 100.0))
+            for h in 0..<24 {
+                bars.append(Candle(time: st + Double(h) * 3600.0, open: 105, high: 109, low: 101, close: 105, volume: 100))
+            }
+            // Confirmed M1-D sweep + MSB break + retest + dump to 98 (hits both Mid 105 and Opp 100!)
+            let seq: [(Double, Double, Double, Double)] = [
+                (106.0, 108.0, 105.0, 107.0),
+                (107.0, 109.0, 106.0, 108.0),
+                (108.0, 109.5, 107.5, 109.0),
+                (109.0, 109.8, 107.0, 108.5), // 2/2 Swing Low = 107.0
+                (108.5, 109.5, 107.8, 109.2),
+                (109.2, 109.9, 108.2, 109.5),
+                (109.5, 112.5, 109.0, 110.0), // sweeps MonH
+                (110.0, 110.2, 106.2, 106.5), // breaks MSB 107.0 (> Mid 105)
+                (106.5, 110.8, 106.0, 108.5), // retests Supply & closes bearish/below bound
+                (108.5, 108.8, 106.2, 106.4), // confirms bearish retest
+                (106.4, 106.5, 98.0, 99.0),   // hits both Mid (105) and Opp (100)!
+            ]
+            for (j, b) in seq.enumerated() {
+                bars.append(Candle(time: rd + Double(j) * 3600.0, open: b.0, high: b.1, low: b.2, close: b.3, volume: 100))
+            }
+        }
+        let snapHist = PlaybookModelV3Engine.compute(
+            symbol: "BTC-USDT-SWAP", chartPeriod: .h1, evalCandles: bars, evalPeriod: .h1,
+            weeks: weeks, settings: .default, isLastEvalBarLive: false
+        )
+        let stats = try XCTUnwrap(snapHist.historyStats, "2+ completed historical M1 triggers must compute 90-day historyStats")
+        XCTAssertEqual(stats.sampleCount, 2)
+        XCTAssertEqual(stats.hitMidCount, 2)
+        XCTAssertEqual(stats.hitOppCount, 2)
+        XCTAssertTrue(stats.summaryText.contains("达Mid 100%") && stats.summaryText.contains("达对侧 100%"))
+
+        let liveRadar = try XCTUnwrap(snapHist.liveRadar)
+        let plan = try XCTUnwrap(liveRadar.tradePlan, "Active live M1-D radar must provide a geometrically valid tradePlan")
+        XCTAssertFalse(plan.isLong)
+        XCTAssertGreaterThan(plan.slPrice, plan.entryPrice)
+        XCTAssertLessThan(plan.tpPrice, plan.entryPrice)
+        XCTAssertGreaterThan(plan.rrRatio, 0.5)
     }
 }

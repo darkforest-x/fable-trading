@@ -208,11 +208,12 @@ enum SpikeCloudV19Engine {
             cutoffTime: effectiveCutoff
         )
 
-        // 3. Compute current-timeframe Stoch(5,3,3) outside-1.618 Fanshen markers (✓ / ×)
+        // 3. Compute current-timeframe Stoch(5,3,3) outside-boundary Fanshen markers (✓ / ×)
         let markers = buildFanshenMarkers(
             candles: candles,
             weeks: weeks,
-            cutoffTime: effectiveCutoff
+            cutoffTime: effectiveCutoff,
+            boundary: settings.markerBoundary
         )
 
         // 4. Compute 1:1 4H Main Trendline V1.3 full history + live line (strictly causal on confirmed 4H bars <= cutoffTime)
@@ -860,7 +861,8 @@ enum SpikeCloudV19Engine {
     private static func buildFanshenMarkers(
         candles: [Candle],
         weeks: [V19WeekRange],
-        cutoffTime: Double
+        cutoffTime: Double,
+        boundary: V19MarkerBoundary = .mondayBounds
     ) -> [V19FanshenMarker] {
         let n = candles.count
         guard n >= 12, !weeks.isEmpty else { return [] }
@@ -918,9 +920,11 @@ enum SpikeCloudV19Engine {
             let w = weeks[weekIdx]
             guard bar.time >= w.readyTime && bar.time < w.expiresTime else { continue }
 
-            if longSig && bar.low < w.lower1618 {
+            let loBound = (boundary == .mondayBounds) ? w.low : w.lower1618
+            let hiBound = (boundary == .mondayBounds) ? w.high : w.upper1618
+            if longSig && bar.low < loBound {
                 out.append(V19FanshenMarker(id: "fs-l-\(Int64(bar.time))", time: bar.time, price: bar.low, bullish: true))
-            } else if shortSig && bar.high > w.upper1618 {
+            } else if shortSig && bar.high > hiBound {
                 out.append(V19FanshenMarker(id: "fs-s-\(Int64(bar.time))", time: bar.time, price: bar.high, bullish: false))
             }
         }

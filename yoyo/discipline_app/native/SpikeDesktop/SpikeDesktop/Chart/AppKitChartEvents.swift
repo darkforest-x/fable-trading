@@ -47,6 +47,7 @@ struct ChartEventCallbacks {
     var onPanEnd: (_ velocityX: CGFloat) -> Void
     var onZoomTime: (_ factor: CGFloat, _ anchorX: CGFloat) -> Void
     var onZoomPriceAxis: (_ factor: Double) -> Void
+    var onResizeSubPane: (_ kind: ChartSubPaneKind, _ deltaY: CGFloat) -> Void = { _, _ in }
     var onDoubleClickPriceAxis: () -> Void
     var onDoubleClickTimeAxis: () -> Void
     var onDoubleClickPlot: (_ point: CGPoint) -> Bool
@@ -96,6 +97,7 @@ struct AppKitChartEventBridge: NSViewRepresentable {
     var isBarReplayActive: Bool
     var isKeyboardCaptureSuspended: Bool
     var invertTrackpadHorizontal: Bool
+    var subPaneSpecs: [(kind: ChartSubPaneKind, height: CGFloat)]
     var callbacks: ChartEventCallbacks
 
     func makeNSView(context: Context) -> ChartEventNSView {
@@ -108,6 +110,7 @@ struct AppKitChartEventBridge: NSViewRepresentable {
         view.isBarReplayActive = isBarReplayActive
         view.isKeyboardCaptureSuspended = isKeyboardCaptureSuspended
         view.invertTrackpadHorizontal = invertTrackpadHorizontal
+        view.subPaneSpecs = subPaneSpecs
         return view
     }
 
@@ -120,6 +123,11 @@ struct AppKitChartEventBridge: NSViewRepresentable {
         nsView.isBarReplayActive = isBarReplayActive
         nsView.isKeyboardCaptureSuspended = isKeyboardCaptureSuspended
         nsView.invertTrackpadHorizontal = invertTrackpadHorizontal
+        let changed = nsView.subPaneSpecs.count != subPaneSpecs.count || zip(nsView.subPaneSpecs, subPaneSpecs).contains { $0.kind != $1.kind || abs($0.height - $1.height) > 0.5 }
+        nsView.subPaneSpecs = subPaneSpecs
+        if changed {
+            nsView.window?.invalidateCursorRects(for: nsView)
+        }
     }
 }
 
@@ -130,6 +138,7 @@ final class ChartEventNSView: NSView {
     var isReplayPicking = false
     var isBarReplayActive = false
     var isKeyboardCaptureSuspended = false
+    var subPaneSpecs: [(kind: ChartSubPaneKind, height: CGFloat)] = []
     var isHoveringDrawing = false {
         didSet {
             if oldValue != isHoveringDrawing, draggingMode == nil {
@@ -190,8 +199,14 @@ final class ChartEventNSView: NSView {
         super.viewWillMove(toWindow: newWindow)
     }
 
+    private var currentMetrics: ChartLayoutMetrics {
+        ChartLayoutMetrics(size: bounds.size, subPaneSpecs: subPaneSpecs)
+    }
+
     private enum DragMode {
         case plotPan
+        case subPanePan
+        case subPaneResize(ChartSubPaneKind)
         case priceAxisScale
         case timeAxisScale
         case drawingCreate
@@ -209,7 +224,7 @@ final class ChartEventNSView: NSView {
     }
 
     override func resetCursorRects() {
-        let metrics = ChartLayoutMetrics(size: bounds.size)
+        let metrics = currentMetrics
         addCursorRect(metrics.priceAxisRect, cursor: .resizeUpDown)
         addCursorRect(metrics.timeAxisRect, cursor: .resizeLeftRight)
         if isHoveringAxisPlus || (!isDrawingToolActive && isHoveringDrawing) {
@@ -217,12 +232,16 @@ final class ChartEventNSView: NSView {
         } else {
             addCursorRect(metrics.plotRect, cursor: .crosshair)
         }
+        for pane in metrics.subPanes {
+            addCursorRect(pane.plotRect, cursor: .crosshair)
+            addCursorRect(pane.dividerHitRect, cursor: .resizeUpDown)
+        }
     }
 
     override func mouseMoved(with event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
         currentHover = p
-        let metrics = ChartLayoutMetrics(size: bounds.size)
+        let metrics = currentMetrics
         if !isReplayMode && metrics.plotRect.contains(p) {
             let plusRect = ChartAxisPlusButton.rect(forHoverY: p.y, metrics: metrics).insetBy(dx: -3, dy: -3)
             isHoveringAxisPlus = plusRect.contains(p)
@@ -241,10 +260,20 @@ final class ChartEventNSView: NSView {
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
         let p = convert(event.locationInWindow, from: nil)
-        let metrics = ChartLayoutMetrics(size: bounds.size)
+        let metrics = currentMetrics
+
+        // Priority 0: Dragging a sub-pane top divider to resize sub-pane height
+        if let dividerKind = metrics.hitTestDivider(at: p) {
+            mouseDownPoint = p
+            lastPoint = p
+            didMoveBeyondClick = false
+            draggingMode = .subPaneResize(dividerKind)
+            NSCursor.resizeUpDown.push()
+            return
+        }
 
         // Bar Replay scissor cut-point pick takes highest priority on plot click
-        if isReplayPicking && metrics.plotRect.contains(p) {
+        if isReplayPicking && metrics.allPlotsRect.contains(p) {
             callbacks?.onPickReplayCutPoint(p)
             return
         }
@@ -281,6 +310,9 @@ final class ChartEventNSView: NSView {
             draggingMode = .priceAxisScale
         } else if metrics.timeAxisRect.contains(p) {
             draggingMode = .timeAxisScale
+        } else if metrics.subPane(containing: p) != nil {
+            draggingMode = .subPanePan
+            NSCursor.closedHand.push()
         } else if metrics.plotRect.contains(p) {
             if isDrawingToolActive {
                 draggingMode = .drawingCreate
@@ -316,11 +348,17 @@ final class ChartEventNSView: NSView {
             recentMoves.append((event.timestamp, dx))
             recentMoves.removeAll { event.timestamp - $0.t > 0.08 }
             callbacks?.onPan(dx, dy)
+        case .subPanePan:
+            recentMoves.append((event.timestamp, dx))
+            recentMoves.removeAll { event.timestamp - $0.t > 0.08 }
+            callbacks?.onPan(dx, 0)
+        case .subPaneResize(let kind):
+            callbacks?.onResizeSubPane(kind, dy)
         case .priceAxisScale:
             let factor = exp(Double(dy) / 225.0)
             callbacks?.onZoomPriceAxis(factor)
         case .timeAxisScale:
-            let metrics = ChartLayoutMetrics(size: bounds.size)
+            let metrics = currentMetrics
             let factor = exp(dx / 240.0)
             callbacks?.onZoomTime(factor, metrics.plotRect.maxX - 40)
         case .drawingCreate:
@@ -339,7 +377,7 @@ final class ChartEventNSView: NSView {
     override func mouseUp(with event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
         switch draggingMode {
-        case .plotPan:
+        case .plotPan, .subPanePan:
             NSCursor.pop()
             // TradingView mouse drag stops accurately where released; only a very brisk fling (> 850 px/s) triggers brief glide.
             let recent = recentMoves.filter { event.timestamp - $0.t <= 0.06 }
@@ -350,6 +388,8 @@ final class ChartEventNSView: NSView {
                     callbacks?.onPanEnd(vx)
                 }
             }
+        case .subPaneResize:
+            NSCursor.pop()
         case .drawingCreate:
             callbacks?.onDrawingPointerUp(p, didMoveBeyondClick, event.modifierFlags)
         case .drawingEdit:
@@ -367,7 +407,7 @@ final class ChartEventNSView: NSView {
 
     override func scrollWheel(with event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
-        let metrics = ChartLayoutMetrics(size: bounds.size)
+        let metrics = currentMetrics
 
         // Scrolling over the right price axis zooms vertical price scale (TradingView weighted cadence).
         if metrics.priceAxisRect.contains(p) {
@@ -416,7 +456,7 @@ final class ChartEventNSView: NSView {
 
     override func magnify(with event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
-        let metrics = ChartLayoutMetrics(size: bounds.size)
+        let metrics = currentMetrics
         let anchorX = min(max(p.x, metrics.plotRect.minX), metrics.plotRect.maxX)
         let factor = max(0.82, min(1.22, 1.0 + event.magnification * 0.65))
         callbacks?.onZoomTime(factor, anchorX)
@@ -424,72 +464,75 @@ final class ChartEventNSView: NSView {
 
     override func menu(for event: NSEvent) -> NSMenu? {
         let p = convert(event.locationInWindow, from: nil)
+        let inMainPlot = currentMetrics.plotRect.contains(p)
         guard let actions = callbacks?.onBuildContextMenu(p) else { return nil }
         activeMenuActions = actions
 
         let menu = NSMenu(title: "图表菜单")
 
-        if let alertId = actions.hitAlertId {
-            let pLabel = actions.hitAlertPrice.map { PriceFormatter.format($0) } ?? ""
-            let delAlert = NSMenuItem(title: "删除价格报警 (\(pLabel))", action: #selector(handleDeleteHitAlert(_:)), keyEquivalent: "")
-            delAlert.target = self
-            delAlert.representedObject = alertId
-            menu.addItem(delAlert)
-            menu.addItem(.separator())
-        }
-
-        if let hitId = actions.hitDrawingId {
-            let del = NSMenuItem(title: "删除此画线", action: #selector(handleDeleteHitDrawing(_:)), keyEquivalent: "")
-            del.target = self
-            del.representedObject = hitId
-            menu.addItem(del)
-
-            if actions.hitDrawingIsTrend {
-                let ext = NSMenuItem(
-                    title: actions.hitDrawingExtendRight ? "取消向右延长射线" : "开启向右延长射线",
-                    action: #selector(handleToggleHitExtend(_:)),
-                    keyEquivalent: ""
-                )
-                ext.target = self
-                ext.representedObject = hitId
-                menu.addItem(ext)
+        if inMainPlot {
+            if let alertId = actions.hitAlertId {
+                let pLabel = actions.hitAlertPrice.map { PriceFormatter.format($0) } ?? ""
+                let delAlert = NSMenuItem(title: "删除价格报警 (\(pLabel))", action: #selector(handleDeleteHitAlert(_:)), keyEquivalent: "")
+                delAlert.target = self
+                delAlert.representedObject = alertId
+                menu.addItem(delAlert)
+                menu.addItem(.separator())
             }
+
+            if let hitId = actions.hitDrawingId {
+                let del = NSMenuItem(title: "删除此画线", action: #selector(handleDeleteHitDrawing(_:)), keyEquivalent: "")
+                del.target = self
+                del.representedObject = hitId
+                menu.addItem(del)
+
+                if actions.hitDrawingIsTrend {
+                    let ext = NSMenuItem(
+                        title: actions.hitDrawingExtendRight ? "取消向右延长射线" : "开启向右延长射线",
+                        action: #selector(handleToggleHitExtend(_:)),
+                        keyEquivalent: ""
+                    )
+                    ext.target = self
+                    ext.representedObject = hitId
+                    menu.addItem(ext)
+                }
+                menu.addItem(.separator())
+            }
+
+            let addAlert = NSMenuItem(
+                title: "在此价位添加价格报警 (\(PriceFormatter.format(actions.cursorPrice)))",
+                action: #selector(handleAddAlert),
+                keyEquivalent: ""
+            )
+            addAlert.target = self
+            menu.addItem(addAlert)
+
+            let addCondAlert = NSMenuItem(
+                title: "添加条件信号报警（勾叉 ✓× / 趋势线）…",
+                action: #selector(handleAddConditionAlert),
+                keyEquivalent: ""
+            )
+            addCondAlert.target = self
+            menu.addItem(addCondAlert)
+
+            let addHLine = NSMenuItem(
+                title: "在此价位添加水平线 (\(PriceFormatter.format(actions.cursorPrice)))",
+                action: #selector(handleAddHLine),
+                keyEquivalent: ""
+            )
+            addHLine.target = self
+            menu.addItem(addHLine)
+
+            let copyPrice = NSMenuItem(
+                title: "复制价位 \(PriceFormatter.format(actions.cursorPrice))",
+                action: #selector(handleCopyPrice),
+                keyEquivalent: ""
+            )
+            copyPrice.target = self
+            menu.addItem(copyPrice)
+
             menu.addItem(.separator())
         }
-
-        let addAlert = NSMenuItem(
-            title: "在此价位添加价格报警 (\(PriceFormatter.format(actions.cursorPrice)))",
-            action: #selector(handleAddAlert),
-            keyEquivalent: ""
-        )
-        addAlert.target = self
-        menu.addItem(addAlert)
-
-        let addCondAlert = NSMenuItem(
-            title: "添加条件信号报警（勾叉 ✓× / 趋势线）…",
-            action: #selector(handleAddConditionAlert),
-            keyEquivalent: ""
-        )
-        addCondAlert.target = self
-        menu.addItem(addCondAlert)
-
-        let addHLine = NSMenuItem(
-            title: "在此价位添加水平线 (\(PriceFormatter.format(actions.cursorPrice)))",
-            action: #selector(handleAddHLine),
-            keyEquivalent: ""
-        )
-        addHLine.target = self
-        menu.addItem(addHLine)
-
-        let copyPrice = NSMenuItem(
-            title: "复制价位 \(PriceFormatter.format(actions.cursorPrice))",
-            action: #selector(handleCopyPrice),
-            keyEquivalent: ""
-        )
-        copyPrice.target = self
-        menu.addItem(copyPrice)
-
-        menu.addItem(.separator())
 
         let logItem = NSMenuItem(title: "对数坐标 (Log)", action: #selector(handleToggleLog), keyEquivalent: "")
         logItem.state = actions.isLogScale ? .on : .off

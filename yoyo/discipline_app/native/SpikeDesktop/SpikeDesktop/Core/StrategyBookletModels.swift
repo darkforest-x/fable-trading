@@ -20,6 +20,9 @@ struct StrategyTrackInfo: Identifiable, Hashable {
         StrategyTrackInfo(key: "live-wick6x3mid", label: "live-wick6x3mid · 浅穿中点", group: "观察"),
         StrategyTrackInfo(key: "live-breadth", label: "live-breadth · 下轨宽度", group: "前向"),
         StrategyTrackInfo(key: "live-cloud-v17", label: "live-cloud-v17 · 12H云带", group: "前向"),
+        StrategyTrackInfo(key: "m1-tl4h-btcred", label: "m1-tl4h-btcred · M1-D 4H线+BTC红云", group: "M1研究"),
+        StrategyTrackInfo(key: "m1-prefvg-b514", label: "m1-prefvg-b514 · M1 扫前FVG+5-14共振", group: "M1研究"),
+        StrategyTrackInfo(key: "m1-top20-maker", label: "m1-top20-maker · M1 Top20主流限价", group: "M1研究"),
         StrategyTrackInfo(key: "allin3", label: "allin3 · 满仓", group: "历史"),
         StrategyTrackInfo(key: "v3", label: "v3 · 经典", group: "历史"),
         StrategyTrackInfo(key: "v3add", label: "v3add · 加仓", group: "历史"),
@@ -42,7 +45,7 @@ struct StrategyTrackInfo: Identifiable, Hashable {
 
     static func defaultReplayPeriod(for track: String) -> CandlePeriod {
         if track == "live-cloud-v17" { return .h12 }
-        if track.hasPrefix("live-tl4h-") { return .h1 }
+        if track.hasPrefix("live-tl4h-") || track.hasPrefix("m1-") { return .h1 }
         return .m15
     }
 
@@ -51,7 +54,7 @@ struct StrategyTrackInfo: Identifiable, Hashable {
             return [.m1, .m3, .m5, .m15, .h1, .h4, .h12]
         }
         if track == "live-cloud-v17" { return [.h1, .h4, .h12] }
-        if track.hasPrefix("live-tl4h-") { return [.m5, .m15, .m30, .h1, .h4, .h12] }
+        if track.hasPrefix("live-tl4h-") || track.hasPrefix("m1-") { return [.m5, .m15, .m30, .h1, .h4, .h12] }
         return [.m1, .m3, .m5, .m15, .h1, .h4]
     }
 }

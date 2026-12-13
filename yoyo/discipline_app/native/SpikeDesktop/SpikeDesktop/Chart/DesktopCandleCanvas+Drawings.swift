@@ -217,6 +217,37 @@ extension DesktopCandleCanvas {
                     let aPrice = d.points[0].price, bPrice = d.points[1].price
                     let span = aPrice - bPrice
 
+                    if fs.showOteZone && abs(span) > 1e-12 {
+                        let otePriceA = bPrice + span * 0.705
+                        let otePriceB = bPrice + span * 0.79
+                        let oteYA = snapHalf(mapper.y(forPrice: otePriceA))
+                        let oteYB = snapHalf(mapper.y(forPrice: otePriceB))
+                        let topY = min(oteYA, oteYB)
+                        let botY = max(oteYA, oteYB)
+                        if botY >= plot.minY && topY <= plot.maxY {
+                            let rawZoneEndX: CGFloat = (fs.extendMode == .right || fs.extendMode == .both) ? plot.maxX : rawRight
+                            let x0 = max(plot.minX, lineStartX)
+                            let x1 = min(plot.maxX, rawZoneEndX)
+                            let h = max(1, botY - topY)
+                            if x1 > x0 + 2 {
+                                let oteRect = CGRect(x: x0, y: topY, width: x1 - x0, height: h)
+                                let oteCol = Color(hex: fs.oteColorHex)
+                                layer.fill(Path(oteRect), with: .color(oteCol.opacity(isSelected ? 0.24 : 0.18)))
+                                layer.stroke(Path(oteRect), with: .color(oteCol.opacity(isSelected ? 0.68 : 0.48)), lineWidth: 0.9)
+                                if x1 - x0 >= 36 {
+                                    let labelY = h >= 12 ? oteRect.midY : max(plot.minY + 7, topY - 6)
+                                    layer.draw(
+                                        Text("OTE")
+                                            .font(.system(size: 10, weight: .semibold))
+                                            .foregroundStyle(oteCol.opacity(isSelected ? 1.0 : 0.92)),
+                                        at: CGPoint(x: x0 + 6, y: labelY),
+                                        anchor: .leading
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     if fs.showTrendline {
                         var guide = Path(); guide.move(to: p0); guide.addLine(to: pts[1])
                         layer.stroke(guide, with: .color(palette.canvasTextMuted.opacity(0.45)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))

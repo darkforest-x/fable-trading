@@ -31,6 +31,7 @@ struct PriceAlertOverlay: View {
     @FocusState private var priceFocused: Bool
 
     private static let fanshenPeriods = ["15m", "30m", "1H", "4H", "12H", "1D"]
+    private static let playbookV3Periods = ["15m", "30m", "1H", "2H", "4H"]
     private static let orderV3Periods = ["5m", "15m"]
     private static let touchPeriods = ["5m", "15m", "1H"]
     private static let turnoverOptions: [(Double, String)] = [
@@ -224,6 +225,11 @@ struct PriceAlertOverlay: View {
                     }
                 }
                 HStack(spacing: 5) {
+                    choicePill(selected: condKind == "playbook_v3", title: "模型标注 V3.0") {
+                        condKind = "playbook_v3"
+                        let valid = selectedTimeframes.intersection(Self.playbookV3Periods)
+                        selectedTimeframes = valid.isEmpty ? ["1H"] : valid
+                    }
                     choicePill(selected: condKind == "tl4h_break", title: "4H 趋势线上破") {
                         condKind = "tl4h_break"
                     }
@@ -298,6 +304,13 @@ struct PriceAlertOverlay: View {
                         ForEach(Self.fanshenPeriods, id: \.self) { tf in
                             timeframePill(tf, allowed: Self.fanshenPeriods)
                         }
+                    }
+                } else if condKind == "playbook_v3" {
+                    HStack(spacing: 5) {
+                        ForEach(Self.playbookV3Periods, id: \.self) { tf in
+                            timeframePill(tf, allowed: Self.playbookV3Periods)
+                        }
+                        Spacer()
                     }
                 } else if condKind == "order_v3" {
                     HStack(spacing: 5) {
@@ -593,8 +606,7 @@ struct PriceAlertOverlay: View {
                         note: note.trimmingCharacters(in: .whitespacesAndNewlines)
                     )
                     await MainActor.run {
-                        store.activeDockTab = .alarms
-                        store.rightSidebarVisible = true
+                        store.showToast("🔔 已添加价格报警 · \(PriceFormatter.shortSymbol(draft.symbol)) \(direction == "above" ? "≥" : "≤") \(PriceFormatter.format(price))")
                         close()
                     }
                 } catch {
@@ -609,6 +621,7 @@ struct PriceAlertOverlay: View {
                 switch condKind {
                 case "tl4h_break": return ["1H"]
                 case "cloud_12h": return ["12H"]
+                case "playbook_v3": return Self.playbookV3Periods.filter { selectedTimeframes.contains($0) }
                 case "order_v3": return Self.orderV3Periods.filter { selectedTimeframes.contains($0) }
                 case "tl4h_touch": return Self.touchPeriods.filter { selectedTimeframes.contains($0) }
                 default: return Self.fanshenPeriods.filter { selectedTimeframes.contains($0) }
@@ -645,8 +658,6 @@ struct PriceAlertOverlay: View {
                     await MainActor.run {
                         let scopeName = effectiveScope == "symbol" ? PriceFormatter.shortSymbol(draft.symbol) : (effectiveScope == "watchlist" ? "自选列表" : "全市场")
                         store.showToast("🔔 已添加条件报警 · \(scopeName) (\(orderedTfs.joined(separator: "/")))")
-                        store.activeDockTab = .alarms
-                        store.rightSidebarVisible = true
                         close()
                     }
                 } catch {

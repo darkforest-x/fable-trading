@@ -98,8 +98,9 @@ extension DesktopCandleCanvas {
     func drawCloudBands(ctx: inout GraphicsContext, segments: [CloudBandSegment], mapper: ChartCoordinateMapper) {
         let plot = mapper.plot
         let cs = indicatorSettings.cloudV19
-        let bullCol = Color(hex: cs.cloudBullHex, opacity: cs.cloudOpacity)
-        let bearCol = Color(hex: cs.cloudBearHex, opacity: cs.cloudOpacity)
+        let useThemeCloud = palette.usesPlaybookOceanStyle && cs.cloudBullHex == 0x2DB88F && cs.cloudBearHex == 0xD2647C
+        let bullCol = useThemeCloud ? palette.cloudBull : Color(hex: cs.cloudBullHex, opacity: cs.cloudOpacity)
+        let bearCol = useThemeCloud ? palette.cloudBear : Color(hex: cs.cloudBearHex, opacity: cs.cloudOpacity)
         ctx.drawLayer { layer in
             layer.clip(to: Path(plot))
             for seg in segments where seg.points.count > 1 {
@@ -719,6 +720,7 @@ extension DesktopCandleCanvas {
         var lines: [ChartLineItem] = []
         let cfg = config.wrappedValue
         let cutoff = replayCutoffTime
+        let showMondayBounds = indicatorSettings.cloudV19.showMondayBounds
         if let replay = replayPayload {
             if cfg.showMondayFib {
                 lines.append(contentsOf: LevelProjection.mondayLines(
@@ -726,7 +728,8 @@ extension DesktopCandleCanvas {
                     historicalWeeks: replay.weeklyRanges ?? [],
                     showInternal: cfg.showInternalFib,
                     palette: palette,
-                    cutoffTime: cutoff
+                    cutoffTime: cutoff,
+                    showBounds: showMondayBounds
                 ))
             }
         } else {
@@ -755,16 +758,18 @@ extension DesktopCandleCanvas {
                             color: palette.v19FibLine.opacity(isLatest ? 0.92 : 0.72),
                             startTime: w.readyTime, endTime: exp, lineWidth: monLW, showLabel: false
                         ))
-                        lines.append(ChartLineItem(
-                            id: "v19-\(w.weekKey)-hi", title: "周一高", price: w.high,
-                            color: palette.v19ExtremaLine.opacity(isLatest ? 0.9 : 0.65),
-                            startTime: w.readyTime, endTime: exp, lineWidth: monLW, showLabel: false
-                        ))
-                        lines.append(ChartLineItem(
-                            id: "v19-\(w.weekKey)-lo", title: "周一低", price: w.low,
-                            color: palette.v19ExtremaLine.opacity(isLatest ? 0.9 : 0.65),
-                            startTime: w.readyTime, endTime: exp, lineWidth: monLW, showLabel: false
-                        ))
+                        if showMondayBounds {
+                            lines.append(ChartLineItem(
+                                id: "v19-\(w.weekKey)-hi", title: "周一高", price: w.high,
+                                color: palette.v19ExtremaLine.opacity(isLatest ? 0.9 : 0.65),
+                                startTime: w.readyTime, endTime: exp, lineWidth: monLW, showLabel: false
+                            ))
+                            lines.append(ChartLineItem(
+                                id: "v19-\(w.weekKey)-lo", title: "周一低", price: w.low,
+                                color: palette.v19ExtremaLine.opacity(isLatest ? 0.9 : 0.65),
+                                startTime: w.readyTime, endTime: exp, lineWidth: monLW, showLabel: false
+                            ))
+                        }
                         lines.append(ChartLineItem(
                             id: "v19-\(w.weekKey)-l1618", title: "下 1.618", price: w.lower1618,
                             color: palette.v19FibLine.opacity(isLatest ? 0.92 : 0.72),
@@ -786,7 +791,8 @@ extension DesktopCandleCanvas {
                         historicalWeeks: histWeeks,
                         showInternal: cfg.showInternalFib,
                         palette: palette,
-                        cutoffTime: cutoff
+                        cutoffTime: cutoff,
+                        showBounds: showMondayBounds
                     ))
                 }
             }

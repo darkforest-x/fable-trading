@@ -470,25 +470,261 @@ extension WorkspaceStore {
         }
     }
 
-    func applyWatchlistSort(_ base: [String]) -> [String] {
-        switch watchlistSortMode {
-        case .custom:
-            return base
-        case .changeDesc:
-            return base.sorted { (okxTickers[$0]?.change24hPct ?? -9999) > (okxTickers[$1]?.change24hPct ?? -9999) }
-        case .changeAsc:
-            return base.sorted { (okxTickers[$0]?.change24hPct ?? 9999) < (okxTickers[$1]?.change24hPct ?? 9999) }
-        case .priceDesc:
-            return base.sorted { (okxTickers[$0]?.last ?? rawQuotesSnapshot[$0] ?? -1) > (okxTickers[$1]?.last ?? rawQuotesSnapshot[$1] ?? -1) }
-        case .priceAsc:
-            return base.sorted { (okxTickers[$0]?.last ?? rawQuotesSnapshot[$0] ?? Double.greatestFiniteMagnitude) < (okxTickers[$1]?.last ?? rawQuotesSnapshot[$1] ?? Double.greatestFiniteMagnitude) }
-        case .symbolAsc:
-            return base.sorted { PriceFormatter.shortSymbol($0) < PriceFormatter.shortSymbol($1) }
-        case .symbolDesc:
-            return base.sorted { PriceFormatter.shortSymbol($0) > PriceFormatter.shortSymbol($1) }
-        case .turnoverDesc:
-            return base.sorted { (okxTickers[$0]?.turnover24hUsdt ?? 0) > (okxTickers[$1]?.turnover24hUsdt ?? 0) }
+    // MARK: - Watchlist Screener Filtering & Trendline-Aware Sorting
+
+    func instrumentCategory(for symbol: String) -> String {
+        let norm = symbol.uppercased()
+        if let entry = screenerItems[norm] { return entry.cat }
+        if let cat = okxInstrumentCategories[norm] { return cat }
+        return "1"
+    }
+
+    func isStockSymbol(_ symbol: String) -> Bool {
+        instrumentCategory(for: symbol) == "3"
+    }
+
+    func hasLiveTrendline(for symbol: String, nowMs: Double = Date().timeIntervalSince1970 * 1000.0) -> Bool {
+        guard let tl = screenerItems[symbol.uppercased()]?.tl else { return false }
+        return tl.level(atMs: nowMs) != nil
+    }
+
+    /// Signed percentage distance from current price to the active/extended V1.9 4H trendline.
+    /// Positive = price is ABOVE trendline; <= 0 = price is BELOW trendline; nil = no trendline or no quote.
+    func trendlineDistancePct(for symbol: String, nowMs: Double = Date().timeIntervalSince1970 * 1000.0) -> Double? {
+        let norm = symbol.uppercased()
+        guard let tl = screenerItems[norm]?.tl,
+              let level = tl.level(atMs: nowMs), level > 0,
+              let price = rawQuotesSnapshot[norm] ?? okxTickers[norm]?.last,
+              price.isFinite, price > 0 else {
+            return nil
         }
+        return (price / level - 1.0) * 100.0
+    }
+
+    /// Live distance from current price to the V3.0 Supply/Demand zone (or MSB trigger line while watching).
+    /// - `tier == 0`: confirmed S/D zone exists (`inZone == true` => `distPct == 0.0`, otherwise positive % to nearest edge).
+    /// - `tier == 1`: `.watching` setup with MSB trigger price only (`distPct` = % to MSB).
+    /// - `nil`: no active Playbook V3.0 state or no live quote.
+    func playbookZoneDistanceInfo(for symbol: String) -> (tier: Int, distPct: Double, inZone: Bool)? {
+        let norm = symbol.uppercased()
+        guard let pv3 = screenerItems[norm]?.pv3,
+              let price = rawQuotesSnapshot[norm] ?? okxTickers[norm]?.last,
+              price.isFinite, price > 0 else {
+            return nil
+        }
+        if let zl = pv3.zoneLow, let zh = pv3.zoneHigh, zl > 0, zh >= zl {
+            if price >= zl && price <= zh {
+                return (tier: 0, distPct: 0.0, inZone: true)
+            }
+            let edge = (price < zl) ? zl : zh
+            let pct = abs(price - edge) / price * 100.0
+            return (tier: 0, distPct: pct, inZone: false)
+        }
+        if let msb = pv3.msbPrice, msb > 0 {
+            let pct = abs(price - msb) / price * 100.0
+            return (tier: 1, distPct: pct, inZone: false)
+        }
+        return nil
+    }
+
+    func matchesWatchlistFilter(
+        _ symbol: String,
+        filter: WatchlistFilterState,
+        nowMs: Double = Date().timeIntervalSince1970 * 1000.0
+    ) -> Bool {
+        let norm = symbol.uppercased()
+
+        switch filter.marketScope {
+        case .all:
+            break
+        case .hideStocks:
+            if instrumentCategory(for: norm) == "3" { return false }
+        case .cryptoOnly:
+            if instrumentCategory(for: norm) != "1" { return false }
+        }
+
+        if filter.cloudDirection != .any {
+            let dir = screenerItems[norm]?.cloudDirection(for: filter.cloudTimeframe) ?? 0
+            if filter.cloudDirection == .bull && dir <= 0 { return false }
+            if filter.cloudDirection == .bear && dir >= 0 { return false }
+        }
+
+        if filter.trendlinePosition != .any {
+            guard let dist = trendlineDistancePct(for: norm, nowMs: nowMs) else { return false }
+            if filter.trendlinePosition == .above && dist <= 0 { return false }
+            if filter.trendlinePosition == .below && dist > 0 { return false }
+        }
+
+        if filter.mondayReclaim != .any {
+            guard let touches = screenerItems[norm]?.mr, !touches.isEmpty else { return false }
+            let days = max(1, min(3, filter.mondayReclaimDays))
+            let cutoff = nowMs - Double(days) * 86_400_000.0
+            let matched = touches.contains { t in
+                guard t.timeMs >= cutoff else { return false }
+                guard t.reclaimCode(for: filter.mondayReclaimTf) == 1 else { return false }
+                switch filter.mondayReclaim {
+                case .any: return true
+                case .reclaimed: return true
+                case .upperReclaimed: return t.isUpper
+                case .lowerReclaimed: return !t.isUpper
+                }
+            }
+            if !matched { return false }
+        }
+
+        if filter.isPlaybookActive {
+            guard let pv3 = screenerItems[norm]?.pv3 else { return false }
+            switch filter.playbookModel {
+            case .any, .anyModel:
+                break
+            case .longAll:
+                if pv3.side != "long" { return false }
+            case .shortAll:
+                if pv3.side != "short" { return false }
+            case .m1a:
+                if pv3.kind != "M1-A" { return false }
+            case .m1b:
+                if pv3.kind != "M1-B" { return false }
+            case .m1c:
+                if pv3.kind != "M1-C" { return false }
+            case .m1d:
+                if pv3.kind != "M1-D" { return false }
+            case .m4a:
+                if pv3.kind != "M4-A" { return false }
+            case .m2a:
+                if pv3.kind != "M2-A" { return false }
+            case .m2d:
+                if pv3.kind != "M2-D" { return false }
+            }
+            switch filter.playbookStage {
+            case .any:
+                break
+            case .watching:
+                if pv3.stage != "watching" { return false }
+            case .msbWait:
+                if pv3.stage != "msb_wait" { return false }
+            case .triggered:
+                if pv3.stage != "triggered" { return false }
+            }
+            if filter.playbookMinScore > 0 && pv3.score < filter.playbookMinScore {
+                return false
+            }
+        }
+
+        return true
+    }
+
+    func applyWatchlistSort(_ base: [String], nowMs: Double = Date().timeIntervalSince1970 * 1000.0, respectTrendlineSink: Bool = false) -> [String] {
+        let sinkNoTL = respectTrendlineSink && (watchlistFilter.sinkNoTrendline || watchlistSortMode == .trendlineNearest)
+        let useDistancePrimary = (watchlistSortMode == .trendlineNearest)
+            || (respectTrendlineSink && watchlistSortMode == .custom && watchlistFilter.trendlinePosition != .any)
+
+        func stageRank(_ st: String) -> Int {
+            switch st {
+            case "triggered": return 3
+            case "msb_wait": return 2
+            case "watching": return 1
+            default: return 0
+            }
+        }
+
+        func innerSort(_ arr: [String]) -> [String] {
+            if useDistancePrimary {
+                var idxMap: [String: Int] = [:]
+                for (i, s) in arr.enumerated() { idxMap[s] = i }
+                return arr.sorted { a, b in
+                    let da = trendlineDistancePct(for: a, nowMs: nowMs)
+                    let db = trendlineDistancePct(for: b, nowMs: nowMs)
+                    switch (da, db) {
+                    case let (xa?, xb?):
+                        let aa = abs(xa), ab = abs(xb)
+                        if abs(aa - ab) > 1e-6 { return aa < ab }
+                        return (idxMap[a] ?? 0) < (idxMap[b] ?? 0)
+                    case (_?, nil):
+                        return true
+                    case (nil, _?):
+                        return false
+                    case (nil, nil):
+                        return (idxMap[a] ?? 0) < (idxMap[b] ?? 0)
+                    }
+                }
+            }
+            switch watchlistSortMode {
+            case .custom, .trendlineNearest:
+                return arr
+            case .playbookZoneNearest:
+                var idxMap: [String: Int] = [:]
+                for (i, s) in arr.enumerated() { idxMap[s] = i }
+                return arr.sorted { a, b in
+                    let da = playbookZoneDistanceInfo(for: a)
+                    let db = playbookZoneDistanceInfo(for: b)
+                    switch (da, db) {
+                    case let (xa?, xb?):
+                        if xa.tier != xb.tier { return xa.tier < xb.tier }
+                        if abs(xa.distPct - xb.distPct) > 1e-5 { return xa.distPct < xb.distPct }
+                        let sa = screenerItems[a.uppercased()]?.pv3?.score ?? 0
+                        let sb = screenerItems[b.uppercased()]?.pv3?.score ?? 0
+                        if sa != sb { return sa > sb }
+                        return (idxMap[a] ?? 0) < (idxMap[b] ?? 0)
+                    case (_?, nil):
+                        return true
+                    case (nil, _?):
+                        return false
+                    case (nil, nil):
+                        return (idxMap[a] ?? 0) < (idxMap[b] ?? 0)
+                    }
+                }
+            case .playbookScoreDesc:
+                var idxMap: [String: Int] = [:]
+                for (i, s) in arr.enumerated() { idxMap[s] = i }
+                return arr.sorted { a, b in
+                    let pa = screenerItems[a.uppercased()]?.pv3
+                    let pb = screenerItems[b.uppercased()]?.pv3
+                    switch (pa, pb) {
+                    case let (xa?, xb?):
+                        if xa.score != xb.score { return xa.score > xb.score }
+                        let ra = stageRank(xa.stage), rb = stageRank(xb.stage)
+                        if ra != rb { return ra > rb }
+                        return (idxMap[a] ?? 0) < (idxMap[b] ?? 0)
+                    case (_?, nil):
+                        return true
+                    case (nil, _?):
+                        return false
+                    case (nil, nil):
+                        return (idxMap[a] ?? 0) < (idxMap[b] ?? 0)
+                    }
+                }
+            case .changeDesc:
+                return arr.sorted { (okxTickers[$0]?.change24hPct ?? -9999) > (okxTickers[$1]?.change24hPct ?? -9999) }
+            case .changeAsc:
+                return arr.sorted { (okxTickers[$0]?.change24hPct ?? 9999) < (okxTickers[$1]?.change24hPct ?? 9999) }
+            case .priceDesc:
+                return arr.sorted { (okxTickers[$0]?.last ?? rawQuotesSnapshot[$0] ?? -1) > (okxTickers[$1]?.last ?? rawQuotesSnapshot[$1] ?? -1) }
+            case .priceAsc:
+                return arr.sorted { (okxTickers[$0]?.last ?? rawQuotesSnapshot[$0] ?? Double.greatestFiniteMagnitude) < (okxTickers[$1]?.last ?? rawQuotesSnapshot[$1] ?? Double.greatestFiniteMagnitude) }
+            case .symbolAsc:
+                return arr.sorted { PriceFormatter.shortSymbol($0) < PriceFormatter.shortSymbol($1) }
+            case .symbolDesc:
+                return arr.sorted { PriceFormatter.shortSymbol($0) > PriceFormatter.shortSymbol($1) }
+            case .turnoverDesc:
+                return arr.sorted { (okxTickers[$0]?.turnover24hUsdt ?? 0) > (okxTickers[$1]?.turnover24hUsdt ?? 0) }
+            }
+        }
+
+        if sinkNoTL {
+            var withTL: [String] = []
+            var withoutTL: [String] = []
+            withTL.reserveCapacity(base.count)
+            for sym in base {
+                if hasLiveTrendline(for: sym, nowMs: nowMs) {
+                    withTL.append(sym)
+                } else {
+                    withoutTL.append(sym)
+                }
+            }
+            return innerSort(withTL) + innerSort(withoutTL)
+        }
+        return innerSort(base)
     }
 
     /// Full OKX USDT.P (`-USDT-SWAP`) universe: pinned/custom watchlist first, followed by every live OKX USDT-SWAP sorted by 24h turnover.
@@ -574,24 +810,35 @@ extension WorkspaceStore {
             hasher.combine(removedWatchlistSymbols.count)
         }
         hasher.combine(watchlistSortMode)
+        hasher.combine(watchlistFilter)
+        hasher.combine(screenerVersion)
         hasher.combine(signalSearch)
         hasher.combine(marketBatchVersion)
         let key = hasher.finalize()
-        if key == watchlistCacheKey && !watchlistCacheValue.isEmpty {
+        if watchlistCacheValid && key == watchlistCacheKey {
             return watchlistCacheValue
         }
 
+        let nowMs = Date().timeIntervalSince1970 * 1000.0
         let q = signalSearch.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         let universe = activeCustomWatchlist?.symbols ?? allWatchlistSymbols
-        let base = q.isEmpty ? universe : universe.filter {
+        let searched = q.isEmpty ? universe : universe.filter {
             PriceFormatter.shortSymbol($0).uppercased().contains(q)
                 || PriceFormatter.tabSymbol($0).uppercased().contains(q)
                 || $0.uppercased().contains(q)
         }
-        let sorted = applyWatchlistSort(base)
+        let filtered = watchlistFilter.isActive
+            ? searched.filter { matchesWatchlistFilter($0, filter: watchlistFilter, nowMs: nowMs) }
+            : searched
+        let sorted = applyWatchlistSort(filtered, nowMs: nowMs, respectTrendlineSink: true)
         watchlistCacheKey = key
+        watchlistCacheValid = true
         watchlistCacheValue = sorted
         return sorted
+    }
+
+    var watchlistUniverseCount: Int {
+        (activeCustomWatchlist?.symbols ?? allWatchlistSymbols).count
     }
 
 
@@ -780,10 +1027,63 @@ extension WorkspaceStore {
         }
     }
 
-    // MARK: Filtered views
+    // MARK: Signal Time Windows, Deduplication & Filtered Views
 
-    var filteredMonthTouches: [TouchReclaimItem] { filterTouches(monthTouches, source: .monthTouch) }
-    var filteredWeekTouches: [TouchReclaimItem] { filterTouches(weekTouches, source: .weekTouch) }
+    func timeWindow(for source: SignalSource) -> SignalTimeWindow {
+        let fallback = SignalTimeWindow.defaultWindow(for: source)
+        let chosen = signalTimeWindows[source.rawValue] ?? fallback
+        if source == .weekTouch {
+            let allowed = SignalTimeWindow.options(for: .weekTouch)
+            return allowed.contains(chosen) ? chosen : .d5
+        }
+        return chosen
+    }
+
+    func setTimeWindow(_ window: SignalTimeWindow, for source: SignalSource) {
+        let clamped: SignalTimeWindow = (source == .weekTouch && !SignalTimeWindow.options(for: .weekTouch).contains(window))
+            ? .d5
+            : window
+        signalTimeWindows[source.rawValue] = clamped
+    }
+
+    func isDedupeEnabled(for source: SignalSource) -> Bool {
+        if let stored = dedupeSignalBySymbol[source.rawValue] {
+            return stored
+        }
+        return source == .trendlineBreak || source == .cloud12H
+    }
+
+    func toggleDedupe(for source: SignalSource) {
+        dedupeSignalBySymbol[source.rawValue] = !isDedupeEnabled(for: source)
+    }
+
+    func dismissAllVisibleSignals(for source: SignalSource) {
+        var ids: [String] = []
+        switch source {
+        case .monthTouch: ids = filteredMonthTouches.map(\.eventId)
+        case .weekTouch: ids = filteredWeekTouches.map(\.eventId)
+        case .cloud12H: ids = filteredCloudSignals.map(\.id)
+        case .trendlineBreak: ids = filteredTrendlines.map(\.eventId)
+        default: return
+        }
+        guard !ids.isEmpty else { return }
+        for id in ids {
+            hiddenSignalKeys.insert(Self.signalHideKey(source: source, id: id))
+        }
+        UserDefaults.standard.set(Array(hiddenSignalKeys), forKey: "spike.desktop.hiddenSignals.v1")
+        if let sel = selectedEventId, ids.contains(sel) {
+            selectedEventId = nil
+        }
+        showToast("已清空\(source.title)当前 \(ids.count) 条信号（可在 ○○○ 恢复）")
+    }
+
+    var filteredMonthTouches: [TouchReclaimItem] { filterTouches(monthTouches, source: .monthTouch).items }
+    var filteredWeekTouches: [TouchReclaimItem] { filterTouches(weekTouches, source: .weekTouch).items }
+
+    var monthTouchCollapseCounts: [String: Int] { filterTouches(monthTouches, source: .monthTouch).counts }
+    var weekTouchCollapseCounts: [String: Int] { filterTouches(weekTouches, source: .weekTouch).counts }
+    var cloudCollapseCounts: [String: Int] { computeFilteredCloudSignals().counts }
+    var trendlineCollapseCounts: [String: Int] { computeFilteredTrendlines().counts }
 
     func compareSignalCommon(symA: String, symB: String, timeA: Double, timeB: Double, fallbackChangeA: Double? = nil, fallbackChangeB: Double? = nil) -> Bool {
         switch sortMode {
@@ -818,70 +1118,155 @@ extension WorkspaceStore {
         }
     }
 
-    func filterTouches(_ items: [TouchReclaimItem], source: SignalSource) -> [TouchReclaimItem] {
+    func filterTouches(_ items: [TouchReclaimItem], source: SignalSource, nowMs: Double = Date().timeIntervalSince1970 * 1000.0) -> (items: [TouchReclaimItem], counts: [String: Int]) {
         let q = signalSearch.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        let cutoff24HMs = onlyRecent24H ? (Date().timeIntervalSince1970 * 1000.0 - 86_400_000.0) : 0
+        let win = timeWindow(for: source)
+        let cutoffMs: Double = {
+            if let dur = win.durationMs {
+                return nowMs - dur
+            }
+            if source == .weekTouch {
+                return nowMs - 5.0 * 86_400_000.0
+            }
+            return 0
+        }()
         let filtered = items.filter { row in
             if isSignalHidden(source: source, id: row.eventId) { return false }
-            if onlyRecent24H && row.eventMs < cutoff24HMs { return false }
+            if cutoffMs > 0 && row.eventMs < cutoffMs { return false }
+            if hideStocksInSignals && isStockSymbol(row.symbol) { return false }
             if sideFilter == .upper && !row.isUpper { return false }
             if sideFilter == .lower && row.isUpper { return false }
             if !q.isEmpty && !row.symbol.uppercased().contains(q) { return false }
             return true
         }
-        return filtered.sorted { a, b in
+        var working = filtered
+        var collapseCounts: [String: Int] = [:]
+        if isDedupeEnabled(for: source) {
+            let newestFirst = filtered.sorted { $0.eventMs > $1.eventMs }
+            var bestBySym: [String: TouchReclaimItem] = [:]
+            var countBySym: [String: Int] = [:]
+            for row in newestFirst {
+                let key = row.symbol.uppercased()
+                countBySym[key, default: 0] += 1
+                if bestBySym[key] == nil {
+                    bestBySym[key] = row
+                }
+            }
+            working = Array(bestBySym.values)
+            for (sym, row) in bestBySym {
+                if let cnt = countBySym[sym], cnt > 1 {
+                    collapseCounts[row.eventId] = cnt
+                }
+            }
+        }
+        let sorted = working.sorted { a, b in
             if sortMode == .scoreDesc {
                 let sa = a.score ?? -1, sb = b.score ?? -1
                 return sa == sb ? a.eventMs > b.eventMs : sa > sb
             }
             return compareSignalCommon(symA: a.symbol, symB: b.symbol, timeA: a.eventMs, timeB: b.eventMs)
         }
+        return (sorted, collapseCounts)
     }
 
-    var filteredCloudSignals: [CloudSignalItem] {
+    func computeFilteredCloudSignals(nowMs: Double = Date().timeIntervalSince1970 * 1000.0) -> (items: [CloudSignalItem], counts: [String: Int]) {
         let q = signalSearch.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        let cutoff24HMs = onlyRecent24H ? (Date().timeIntervalSince1970 * 1000.0 - 86_400_000.0) : 0
+        let cutoffMs = timeWindow(for: .cloud12H).durationMs.map { nowMs - $0 } ?? 0
         let filtered = cloudSignals.filter { row in
             if isSignalHidden(source: .cloud12H, id: row.id) { return false }
-            if onlyRecent24H && row.confirmedMs < cutoff24HMs { return false }
+            if cutoffMs > 0 && row.confirmedMs < cutoffMs { return false }
+            if hideStocksInSignals && isStockSymbol(row.symbol) { return false }
             if sideFilter == .upper && row.side > 0 { return false }
             if sideFilter == .lower && row.side < 0 { return false }
             if !q.isEmpty && !row.symbol.uppercased().contains(q) { return false }
             return true
         }
-        return filtered.sorted { a, b in
+        var working = filtered
+        var collapseCounts: [String: Int] = [:]
+        if isDedupeEnabled(for: .cloud12H) {
+            let newestFirst = filtered.sorted { $0.confirmedMs > $1.confirmedMs }
+            var bestBySym: [String: CloudSignalItem] = [:]
+            var countBySym: [String: Int] = [:]
+            for row in newestFirst {
+                let key = row.symbol.uppercased()
+                countBySym[key, default: 0] += 1
+                if bestBySym[key] == nil {
+                    bestBySym[key] = row
+                }
+            }
+            working = Array(bestBySym.values)
+            for (sym, row) in bestBySym {
+                if let cnt = countBySym[sym], cnt > 1 {
+                    collapseCounts[row.id] = cnt
+                }
+            }
+        }
+        let sorted = working.sorted { a, b in
             if sortMode == .scoreDesc {
                 let ra = a.plannedRr ?? -1, rb = b.plannedRr ?? -1
                 return ra == rb ? a.confirmedMs > b.confirmedMs : ra > rb
             }
             return compareSignalCommon(symA: a.symbol, symB: b.symbol, timeA: a.confirmedMs, timeB: b.confirmedMs)
         }
+        return (sorted, collapseCounts)
     }
 
-    var filteredTrendlines: [TrendlineBreakItem] {
+    var filteredCloudSignals: [CloudSignalItem] {
+        computeFilteredCloudSignals().items
+    }
+
+    func computeFilteredTrendlines(nowMs: Double = Date().timeIntervalSince1970 * 1000.0, applyKindFilter: Bool = true) -> (items: [TrendlineBreakItem], counts: [String: Int]) {
         let q = signalSearch.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        let cutoff24HMs = onlyRecent24H ? (Date().timeIntervalSince1970 * 1000.0 - 86_400_000.0) : 0
+        let cutoffMs = timeWindow(for: .trendlineBreak).durationMs.map { nowMs - $0 } ?? 0
         let filtered = trendlineBreaks.filter { row in
             if isSignalHidden(source: .trendlineBreak, id: row.eventId) { return false }
-            if onlyRecent24H && row.confirmedMs < cutoff24HMs { return false }
-            if trendKindFilter == .breakOnly && row.kind == "touch" { return false }
-            if trendKindFilter == .touchOnly && row.kind != "touch" { return false }
+            if cutoffMs > 0 && row.confirmedMs < cutoffMs { return false }
+            if hideStocksInSignals && isStockSymbol(row.symbol) { return false }
+            if applyKindFilter {
+                if trendKindFilter == .breakOnly && row.kind == "touch" { return false }
+                if trendKindFilter == .touchOnly && row.kind != "touch" { return false }
+            }
             return q.isEmpty || row.symbol.uppercased().contains(q)
         }
-        return filtered.sorted { a, b in
+        var working = filtered
+        var collapseCounts: [String: Int] = [:]
+        if isDedupeEnabled(for: .trendlineBreak) {
+            let newestFirst = filtered.sorted { $0.confirmedMs > $1.confirmedMs }
+            var bestBySym: [String: TrendlineBreakItem] = [:]
+            var countBySym: [String: Int] = [:]
+            for row in newestFirst {
+                let key = row.symbol.uppercased()
+                countBySym[key, default: 0] += 1
+                if bestBySym[key] == nil {
+                    bestBySym[key] = row
+                }
+            }
+            working = Array(bestBySym.values)
+            for (sym, row) in bestBySym {
+                if let cnt = countBySym[sym], cnt > 1 {
+                    collapseCounts[row.eventId] = cnt
+                }
+            }
+        }
+        let sorted = working.sorted { a, b in
             compareSignalCommon(
                 symA: a.symbol, symB: b.symbol,
                 timeA: a.confirmedMs, timeB: b.confirmedMs,
                 fallbackChangeA: a.computedChangePct, fallbackChangeB: b.computedChangePct
             )
         }
+        return (sorted, collapseCounts)
+    }
+
+    var filteredTrendlines: [TrendlineBreakItem] {
+        computeFilteredTrendlines().items
     }
 
     /// Only count truly TRIGGERED (unread) price alerts + active market-wide spike alerts.
     /// Pending/monitoring price alerts that have NOT triggered must NEVER show a red badge!
     var unreadAlarmCount: Int {
         let activeSpikes = max(
-            alertBatches.filter { $0.active == true }.count,
+            visibleAlertBatches.filter { $0.active == true }.count,
             globalSpikeAlarm.activeAlerts.count
         )
         let newlyTriggeredPrice = priceAlerts.filter { $0.status == "triggered" && ($0.triggeredMs ?? 0) > lastSeenTriggeredAlertMs }.count
@@ -937,7 +1322,7 @@ extension WorkspaceStore {
                 case .cloud12H: visible.insert(.cloudSignals)
                 case .trendlineBreak: visible.insert(.trendlineBreaks)
                 case .marketAlarm: visible.insert(.spikeAlerts)
-                case .watchlist, .flagged: break
+                case .watchlist, .flagged: visible.insert(.watchlistScreener)
                 }
             case .alarms:
                 visible.insert(.spikeAlerts)
@@ -975,6 +1360,15 @@ extension WorkspaceStore {
             return slow
         case .mondayFib:
             return slow
+        case .watchlistScreener:
+            let visible = visibleFeedChannels(
+                rightSidebarVisible: rightSidebarVisible,
+                activeDockTab: activeDockTab,
+                selectedSource: selectedSource,
+                anyCloudOverlayEnabled: anyCloudOverlayEnabled,
+                anyPaperTradesOverlayEnabled: anyPaperTradesOverlayEnabled
+            )
+            return visible.contains(.watchlistScreener) ? (isAppActive ? 30.0 : 90.0) : slow
         case .monthTouches, .weekTouches, .cloudSignals, .trendlineBreaks:
             let visible = visibleFeedChannels(
                 rightSidebarVisible: rightSidebarVisible,
@@ -1127,11 +1521,14 @@ extension WorkspaceStore {
         async let mkt: MondayFibSnapshot? = toFetch.contains(.mondayFib)
             ? (try? await MonitorAPI.shared.get("/api/monday-fib", query: [URLQueryItem(name: "compact", value: "true")]))
             : nil
+        async let scr: WatchlistScreenerPayload? = toFetch.contains(.watchlistScreener)
+            ? (try? await MonitorAPI.shared.get("/api/watchlist-screener", query: [URLQueryItem(name: "days", value: "3")]))
+            : nil
         async let mo: TouchReclaimsPayload? = toFetch.contains(.monthTouches)
             ? (try? await MonitorAPI.shared.get("/api/touch-reclaims", query: [URLQueryItem(name: "kind", value: "month_first_week"), URLQueryItem(name: "limit", value: "1000")]))
             : nil
         async let wk: TouchReclaimsPayload? = toFetch.contains(.weekTouches)
-            ? (try? await MonitorAPI.shared.get("/api/touch-reclaims", query: [URLQueryItem(name: "kind", value: "monday"), URLQueryItem(name: "limit", value: "1000")]))
+            ? (try? await MonitorAPI.shared.get("/api/touch-reclaims", query: [URLQueryItem(name: "kind", value: "monday"), URLQueryItem(name: "days", value: "5"), URLQueryItem(name: "limit", value: "1000")]))
             : nil
         async let cl: CloudSignalsPayload? = toFetch.contains(.cloudSignals)
             ? (try? await MonitorAPI.shared.get("/api/cloud-signals", query: [URLQueryItem(name: "limit", value: "300")]))
@@ -1158,7 +1555,7 @@ extension WorkspaceStore {
             ? (try? await MonitorAPI.shared.get("/api/full-history/status", timeout: 4))
             : nil
 
-        let (mktRes, moRes, wkRes, clRes, tlRes, alRes, paRes, arRes, ppRes, cfRes, fhRes) = await (mkt, mo, wk, cl, tl, al, pa, ar, pp, cf, fh)
+        let (mktRes, scrRes, moRes, wkRes, clRes, tlRes, alRes, paRes, arRes, ppRes, cfRes, fhRes) = await (mkt, scr, mo, wk, cl, tl, al, pa, ar, pp, cf, fh)
         let doneAt = Date()
 
         if let mktRes {
@@ -1171,6 +1568,15 @@ extension WorkspaceStore {
                     marketQuotes[item.symbol] = p
                     rawQuotesSnapshot[item.symbol] = p
                 }
+            }
+        }
+        if let scrRes {
+            feedLastFetchedAt[.watchlistScreener] = doneAt
+            if screenerItems != scrRes.items {
+                screenerItems = scrRes.items
+            }
+            if screenerCoverage != scrRes.coverage {
+                screenerCoverage = scrRes.coverage
             }
         }
         if let moRes {

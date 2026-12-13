@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-struct ChartOverlayConfig: Equatable {
+struct ChartOverlayConfig: Equatable, Codable {
     var showGrid: Bool = false
     var showMonthFib: Bool = true
     var showMondayFib: Bool = true
@@ -11,14 +11,65 @@ struct ChartOverlayConfig: Equatable {
     var showV19Markers: Bool = true
     var showV19KeyCandles: Bool = false
     var useV19CandlePalette: Bool = true
+    var showPlaybookModelsV3: Bool = true
+    var showPlaybookModels: Bool = false
+    var showPlaybookModelsV1: Bool = false
+    var playbookHudCollapsed: Bool = false
     var showAverages: Bool = false
     var showOrderSignalV3: Bool = false
+    var showMomentumV1: Bool = false
+    var showSpikeBurstV1: Bool = false
+    var showSpikeBurstV9: Bool = false
+    var showSpikeBurstV131: Bool = false
+    var showFanshenV1: Bool = false
+    var showStochastic: Bool = false
+    var showBybitFunding: Bool = false
     var showTrendline: Bool = true
     var showVolume: Bool = false
     var showPaperTrades: Bool = false
     var showDrawings: Bool = true
     var hollowBullCandles: Bool = false
     var indicatorsExpanded: Bool = true
+
+    /// User-resized heights for active sub-panes (default height when absent).
+    var subPaneHeights: [ChartSubPaneKind: CGFloat] = [:]
+    /// Sub-panes whose body is temporarily hidden via eye toggle (pane stays collapsed/dimmed or hidden cleanly).
+    var hiddenSubPanes: Set<ChartSubPaneKind> = []
+
+    var activeSubPaneSpecs: [(kind: ChartSubPaneKind, height: CGFloat)] {
+        var specs: [(ChartSubPaneKind, CGFloat)] = []
+        if showSpikeBurstV131 {
+            specs.append((.spikeBurstV131, subPaneHeights[.spikeBurstV131] ?? ChartSubPaneKind.spikeBurstV131.defaultHeight))
+        }
+        if showSpikeBurstV9 {
+            specs.append((.spikeBurstV9, subPaneHeights[.spikeBurstV9] ?? ChartSubPaneKind.spikeBurstV9.defaultHeight))
+        }
+        if showSpikeBurstV1 {
+            specs.append((.spikeBurstV1, subPaneHeights[.spikeBurstV1] ?? ChartSubPaneKind.spikeBurstV1.defaultHeight))
+        }
+        if showFanshenV1 {
+            specs.append((.fanshenV1, subPaneHeights[.fanshenV1] ?? ChartSubPaneKind.fanshenV1.defaultHeight))
+        }
+        if showStochastic {
+            specs.append((.stochastic, subPaneHeights[.stochastic] ?? ChartSubPaneKind.stochastic.defaultHeight))
+        }
+        if showBybitFunding {
+            specs.append((.bybitFunding, subPaneHeights[.bybitFunding] ?? ChartSubPaneKind.bybitFunding.defaultHeight))
+        }
+        return specs
+    }
+
+    mutating func disableSubPane(_ kind: ChartSubPaneKind) {
+        switch kind {
+        case .spikeBurstV131: showSpikeBurstV131 = false
+        case .spikeBurstV9: showSpikeBurstV9 = false
+        case .spikeBurstV1: showSpikeBurstV1 = false
+        case .fanshenV1: showFanshenV1 = false
+        case .stochastic: showStochastic = false
+        case .bybitFunding: showBybitFunding = false
+        }
+        hiddenSubPanes.remove(kind)
+    }
 }
 
 struct ChartEventMarker: Equatable, Identifiable {
@@ -244,7 +295,17 @@ struct DesktopCandleCanvas: View {
     let bars: [Candle]
     let indicators: ComputedIndicators
     let cloudV19: SpikeCloudV19Snapshot
+    let playbookModelsV1: PlaybookModelSnapshot
+    let playbookModels: PlaybookModelSnapshot
+    let playbookModelsV3: PlaybookModelV3Snapshot
     let orderSignalV3: OrderSignalV3Snapshot
+    let momentumV1: MomentumV1Snapshot
+    let spikeBurstV1: SpikeBurstV1Snapshot
+    let spikeBurstV9: SpikeBurstV9Snapshot
+    let spikeBurstV131: SpikeBurstV131Snapshot
+    let fanshenV1: FanshenV1Snapshot
+    let stochastic: StochasticSnapshot
+    let bybitFunding: BybitFundingSnapshot
     let indicatorSettings: IndicatorSettings
     let candleStyle: CandleStyleSettings
     let defaultFibSettings: FibRetracementSettings
@@ -331,7 +392,8 @@ struct DesktopCandleCanvas: View {
 
     var body: some View {
         GeometryReader { geo in
-            let metrics = ChartLayoutMetrics(size: geo.size)
+            let subSpecs = config.wrappedValue.activeSubPaneSpecs
+            let metrics = ChartLayoutMetrics(size: geo.size, subPaneSpecs: subSpecs)
             let baseOffset = controller.glide == nil ? controller.rightOffsetBars : controller.rightOffsetBars
             let legendMapper = buildMapper(metrics: metrics, rightOffset: baseOffset)
 
@@ -346,10 +408,15 @@ struct DesktopCandleCanvas: View {
                     isBarReplayActive: isBarReplayActive,
                     isKeyboardCaptureSuspended: isKeyboardCaptureSuspended,
                     invertTrackpadHorizontal: invertTrackpadHorizontal,
+                    subPaneSpecs: subSpecs,
                     callbacks: makeCallbacks(metrics: metrics)
                 )
 
                 topLeftOverlayLegend(mapper: legendMapper)
+
+                if !metrics.subPanes.isEmpty {
+                    subPaneHeadersOverlay(metrics: metrics, mapper: legendMapper)
+                }
 
                 if let replay = replayPayload {
                     replayBanner(replay)
@@ -371,6 +438,28 @@ struct DesktopCandleCanvas: View {
                     .frame(maxWidth: .infinity, alignment: .top)
                     .padding(.top, 8)
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+                } else if config.wrappedValue.showPlaybookModelsV3, let radarV3 = playbookModelsV3.liveRadar {
+                    playbookV3LiveRadarHUD(
+                        radar: radarV3,
+                        historyStats: playbookModelsV3.historyStats,
+                        settings: indicatorSettings.playbookV3
+                    )
+                        .frame(maxWidth: .infinity, alignment: .topTrailing)
+                        .padding(.top, 10)
+                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10)
+                        .transition(.opacity)
+                } else if config.wrappedValue.showPlaybookModels, let radar = playbookModels.liveRadar {
+                    playbookLiveRadarHUD(radar: radar, versionTag: "V2.0")
+                        .frame(maxWidth: .infinity, alignment: .topTrailing)
+                        .padding(.top, 10)
+                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10)
+                        .transition(.opacity)
+                } else if config.wrappedValue.showPlaybookModelsV1, let radarV1 = playbookModelsV1.liveRadar {
+                    playbookLiveRadarHUD(radar: radarV1, versionTag: "V1.0")
+                        .frame(maxWidth: .infinity, alignment: .topTrailing)
+                        .padding(.top, 10)
+                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10)
+                        .transition(.opacity)
                 }
 
                 if isBarReplayLoading {
@@ -414,8 +503,9 @@ struct DesktopCandleCanvas: View {
                 checkLoadMoreHistory(plotWidth: metrics.plotRect.width)
             }
             .onChange(of: geo.size) { _, next in
-                let w = ChartLayoutMetrics(size: next).plotRect.width
-                lastPlotSize = ChartLayoutMetrics(size: next).plotRect.size
+                let nextMetrics = ChartLayoutMetrics(size: next, subPaneSpecs: config.wrappedValue.activeSubPaneSpecs)
+                let w = nextMetrics.plotRect.width
+                lastPlotSize = nextMetrics.plotRect.size
                 if !controller.hasInitializedFit && !activeBars.isEmpty && w > 120 {
                     fitOrFocusIfReady(plotWidth: w)
                 }
@@ -617,6 +707,7 @@ struct DesktopCandleCanvas: View {
             if config.wrappedValue.showAverages {
                 drawAverages(ctx: &ctx, averages: indicators.averages, mapper: mapper)
             }
+            drawBurstAndMomentumUnderlay(ctx: &ctx, mapper: mapper)
 
             drawCandles(ctx: &ctx, mapper: mapper)
             if replayPayload == nil && config.wrappedValue.showCloud && config.wrappedValue.showV19Markers && !cloudV19.markers.isEmpty {
@@ -625,11 +716,22 @@ struct DesktopCandleCanvas: View {
             if config.wrappedValue.showOrderSignalV3 && !orderSignalV3.fingerprint.isEmpty {
                 drawOrderSignalV3(ctx: &ctx, snapshot: orderSignalV3, mapper: mapper)
             }
+            drawBurstAndMomentumOverlay(ctx: &ctx, mapper: mapper)
             if !pineResults.isEmpty {
                 drawPinePlotsAndHLines(ctx: &ctx, mapper: mapper)
                 drawPineShapes(ctx: &ctx, mapper: mapper)
             }
             drawHorizontalAndAuxiliaryLines(ctx: &ctx, mapper: mapper)
+
+            if replayPayload == nil && config.wrappedValue.showPlaybookModelsV1 && !playbookModelsV1.annotations.isEmpty {
+                drawPlaybookModels(ctx: &ctx, snapshot: playbookModelsV1, mapper: mapper)
+            }
+            if replayPayload == nil && config.wrappedValue.showPlaybookModels && !playbookModels.annotations.isEmpty {
+                drawPlaybookModels(ctx: &ctx, snapshot: playbookModels, mapper: mapper)
+            }
+            if replayPayload == nil && config.wrappedValue.showPlaybookModelsV3 && !playbookModelsV3.annotations.isEmpty {
+                drawPlaybookModelsV3(ctx: &ctx, snapshot: playbookModelsV3, settings: indicatorSettings.playbookV3, mapper: mapper)
+            }
 
             if config.wrappedValue.showTrendline {
                 if replayPayload == nil && !cloudV19.trendlines.isEmpty {
@@ -659,6 +761,9 @@ struct DesktopCandleCanvas: View {
             }
 
             drawAxes(ctx: &ctx, mapper: mapper, metrics: metrics, now: now, drawCountdownInCanvas: drawCountdownInCanvas)
+            if !metrics.subPanes.isEmpty {
+                drawSubPanes(ctx: &ctx, mapper: mapper, metrics: metrics)
+            }
             if replayPayload == nil && replayCutoffTime == nil && !priceAlerts.isEmpty {
                 drawPriceAlerts(ctx: &ctx, mapper: mapper, metrics: metrics)
             }

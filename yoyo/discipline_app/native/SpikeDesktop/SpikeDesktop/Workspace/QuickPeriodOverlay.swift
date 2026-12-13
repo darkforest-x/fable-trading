@@ -11,9 +11,12 @@ enum PeriodQuickParser {
         case "15", "15m": return .m15
         case "30", "30m": return .m30
         case "60", "1h", "h": return .h1
+        case "120", "2h": return .h2
         case "240", "4h": return .h4
+        case "480", "8h": return .h8
         case "720", "12h": return .h12
         case "1440", "1d", "d": return .d1
+        case "10080", "1w", "w": return .w1
         default: return nil
         }
     }
@@ -42,7 +45,7 @@ struct QuickPeriodOverlay: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(palette.textSecondary)
 
-                TextField("如 15 / 60 / 4h / 1d", text: $input)
+                TextField("如 15 / 60 / 2h / 4h / 1d / 1w", text: $input)
                     .textFieldStyle(.plain)
                     .font(.system(size: 22, weight: .semibold))
                     .monospacedDigit()
@@ -61,7 +64,7 @@ struct QuickPeriodOverlay: View {
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(palette.bull)
                 } else {
-                    Text("支持 1 / 3 / 5 / 15 / 30 / 60(1h) / 240(4h) / 720(12h) / 1d")
+                    Text("支持 1 / 3 / 5 / 15 / 30 / 1h / 2h / 4h / 8h / 12h / 1d / 1w")
                         .font(.system(size: 10.5))
                         .foregroundStyle(palette.textMuted)
                 }

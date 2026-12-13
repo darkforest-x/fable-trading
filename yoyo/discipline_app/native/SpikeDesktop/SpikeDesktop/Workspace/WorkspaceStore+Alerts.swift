@@ -181,12 +181,57 @@ extension WorkspaceStore {
     }
 
     func tickLocalSignalAlertEngine() async {
+        // Keep shared BTC 1H benchmark warm every 10 minutes for M4-A SMT divergence & M4-B leader rotation
+        await refreshBtcBenchmarkH1IfNeeded()
+
+        let nowMs = Date().timeIntervalSince1970 * 1000.0
+        // 1) Independent SPIKE Playbook V3.0 Intrabar Supply/Demand Zone-Touch Scanner (Scheme B):
+        //    When connected to local backend (`!usesLocalPriceAlerts`), the 24h backend `PlaybookV3AlertService`
+        //    runs all-market scanning + TG/Bark + trigger feed centrally (zero duplicate pushes!).
+        //    In standalone/offline mode (`usesLocalPriceAlerts`), this local engine evaluates live `marketQuotes` directly.
+        let localRuleV3On = usesLocalPriceAlerts && localAlertRules.contains { $0.id == "playbook_v3_retest_15m" && $0.enabled }
+        if usesLocalPriceAlerts && (playbookV3RetestAlertsEnabled || localRuleV3On) {
+            let localRule = localAlertRules.first(where: { $0.id == "playbook_v3_retest_15m" })
+            let effectiveV3Activated = max(playbookV3RetestAlertsActivatedMs, localRule?.activatedMs ?? 0)
+            let v3Deliveries = await localSignalScanner.scanPlaybookV3TwoStage(
+                nowMs: nowMs,
+                enabled: true,
+                activatedMs: effectiveV3Activated,
+                watchlist: effectiveWatchlistForSync,
+                liveQuotes: marketQuotes,
+                ruleParams: localRule?.params,
+                settings: indicatorSettings.playbookV3
+            )
+            if !v3Deliveries.isEmpty {
+                applyLocalSignalDeliveries(v3Deliveries)
+            }
+        }
+
+        // 2) Preserved V2.0 Playbook MSB 1H Scanner (untouched legacy behavior)
+        let localRuleMsbOn = usesLocalPriceAlerts && localAlertRules.contains { $0.id == "playbook_msb_1h" && $0.enabled }
+        let msbEnabled = playbookMsbAlertsEnabled || localRuleMsbOn
+        if msbEnabled {
+            let localMsbActivated = localAlertRules.first(where: { $0.id == "playbook_msb_1h" })?.activatedMs ?? 0
+            let effectiveActivatedMs = playbookMsbAlertsEnabled ? playbookMsbAlertsActivatedMs : localMsbActivated
+            let msbDeliveries = await localSignalScanner.scanPlaybookMSB(
+                nowMs: nowMs,
+                enabled: true,
+                activatedMs: effectiveActivatedMs,
+                watchlist: effectiveWatchlistForSync
+            )
+            if !msbDeliveries.isEmpty {
+                applyLocalSignalDeliveries(msbDeliveries)
+            }
+        }
+
         guard usesLocalPriceAlerts else { return }
-        let hasActiveRule = localAlertRules.contains { $0.enabled && LocalSignalAlertEngine.isLocallySupported(ruleId: $0.id) }
+        let hasActiveRule = localAlertRules.contains {
+            $0.enabled && $0.id != "playbook_msb_1h" && $0.id != "playbook_v3_retest_15m"
+                && LocalSignalAlertEngine.isLocallySupported(ruleId: $0.id)
+        }
         let hasActiveCustom = localCustomConditionAlerts.contains { $0.enabled && LocalSignalAlertEngine.isLocallySupported(customKind: $0.kind) }
         guard hasActiveRule || hasActiveCustom else { return }
 
-        let nowMs = Date().timeIntervalSince1970 * 1000.0
         let deliveries = await localSignalScanner.scanDue(
             nowMs: nowMs,
             rules: localAlertRules,
@@ -205,6 +250,7 @@ extension WorkspaceStore {
         var ruleChanged = false
         var customChanged = false
 
+        var insertedLogs: [AlertTriggerLogItem] = []
         for d in deliveries {
             let log = AlertTriggerLogItem(
                 id: "local:\(d.eventKey)",
@@ -222,6 +268,7 @@ extension WorkspaceStore {
             if !localAlertTriggerLogs.contains(where: { $0.id == log.id }) {
                 localAlertTriggerLogs.insert(log, at: 0)
             }
+            insertedLogs.append(log)
             if let rIdx = localAlertRules.firstIndex(where: { $0.id == d.ruleId }) {
                 localAlertRules[rIdx].lastTriggeredMs = d.barCloseMs
                 localAlertRules[rIdx].triggerCount = (localAlertRules[rIdx].triggerCount ?? 0) + 1
@@ -255,6 +302,15 @@ extension WorkspaceStore {
             alertTriggerLogs = localAlertTriggerLogs
             alertRules = localAlertRules
             customConditionAlerts = localCustomConditionAlerts
+        } else {
+            for log in insertedLogs.reversed() {
+                if !alertTriggerLogs.contains(where: { $0.id == log.id }) {
+                    alertTriggerLogs.insert(log, at: 0)
+                }
+            }
+            if alertTriggerLogs.count > 160 {
+                alertTriggerLogs = Array(alertTriggerLogs.prefix(160))
+            }
         }
         NSSound(named: "Glass")?.play()
     }
@@ -266,12 +322,131 @@ extension WorkspaceStore {
         if customConditionAlerts != snap.customAlerts {
             customConditionAlerts = snap.customAlerts
         }
-        if alertTriggerLogs != snap.recentTriggers {
-            alertTriggerLogs = snap.recentTriggers
+        // Preserve locally detected SPIKE Playbook V2/V3 alerts alongside backend trigger history
+        let clearedCutoff = snap.triggersClearedMs ?? 0
+        let localPlaybookCategories: Set<String> = ["playbook_msb", "playbook_v3_forecast", "playbook_v3_retest"]
+        let localPlaybookLogs = localAlertTriggerLogs.filter {
+            localPlaybookCategories.contains($0.category) && $0.eventMs > clearedCutoff
+        }
+        let mergedTriggers: [AlertTriggerLogItem]
+        if localPlaybookLogs.isEmpty {
+            mergedTriggers = snap.recentTriggers
+        } else {
+            var seenIds = Set<String>()
+            var combined: [AlertTriggerLogItem] = []
+            for item in snap.recentTriggers + localPlaybookLogs {
+                if seenIds.insert(item.id).inserted {
+                    combined.append(item)
+                }
+            }
+            combined.sort { $0.eventMs > $1.eventMs }
+            mergedTriggers = Array(combined.prefix(160))
+        }
+        if alertTriggerLogs != mergedTriggers {
+            alertTriggerLogs = mergedTriggers
+        }
+        if let cleared = snap.triggersClearedMs, cleared > clearedAlertBatchesBeforeMs {
+            clearedAlertBatchesBeforeMs = cleared
         }
         if let ch = snap.channels, alertChannels != ch {
             alertChannels = ch
         }
+    }
+
+    var visibleAlertBatches: [SpikeAlertBatch] {
+        alertBatches.filter { batch in
+            if dismissedAlertBatchIds.contains(batch.id) { return false }
+            if clearedAlertBatchesBeforeMs > 0 && batch.lastMs <= clearedAlertBatchesBeforeMs { return false }
+            return true
+        }
+    }
+
+    func dismissAlertBatch(id: Int) {
+        dismissedAlertBatchIds.insert(id)
+        showToast("已删除该条全市场共振记录")
+    }
+
+    func deleteAlertTriggerItem(_ log: AlertTriggerLogItem) async {
+        if usesLocalPriceAlerts {
+            localAlertTriggerLogs.removeAll { $0.id == log.id }
+            saveLocalTriggerLogs()
+            alertTriggerLogs = localAlertTriggerLogs
+            showToast("已删除记录")
+            return
+        }
+        alertTriggerLogs.removeAll { $0.id == log.id }
+        if log.id.hasPrefix("local:") {
+            localAlertTriggerLogs.removeAll { $0.id == log.id }
+            saveLocalTriggerLogs()
+            showToast("已删除记录")
+            return
+        }
+        if log.id.hasPrefix("spike-"), let rawId = Int(log.id.dropFirst(6)) {
+            dismissedAlertBatchIds.insert(rawId)
+        }
+        let encoded = log.id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? log.id
+        if let res: AlertRulesSnapshot = try? await MonitorAPI.shared.delete("/api/alert-rules/triggers/\(encoded)") {
+            applyAlertRulesSnapshot(res)
+        }
+        showToast("已删除记录")
+    }
+
+    func clearAlertTriggerHistory(category: String = "all", keepHours: Int? = nil) async {
+        let nowMs = Date().timeIntervalSince1970 * 1000.0
+        let cutoffMs = keepHours.map { nowMs - Double($0) * 3_600_000.0 } ?? nowMs
+
+        func matchesCategory(_ itemCat: String, target: String) -> Bool {
+            switch target {
+            case "all": return true
+            case "fanshen": return itemCat == "fanshen"
+            case "order_v3": return itemCat == "order_v3"
+            case "spike": return itemCat == "spike"
+            case "other": return itemCat != "fanshen" && itemCat != "order_v3" && itemCat != "spike"
+            default: return true
+            }
+        }
+
+        if category == "all" || category == "spike" {
+            clearedAlertBatchesBeforeMs = max(clearedAlertBatchesBeforeMs, cutoffMs)
+        }
+        lastSeenTriggeredAlertMs = max(lastSeenTriggeredAlertMs, nowMs)
+
+        let toastText: String = {
+            if let h = keepHours { return "已清理 \(h) 小时前的历史消息" }
+            switch category {
+            case "fanshen": return "已清空勾叉信号历史记录"
+            case "order_v3": return "已清空做单 V3 历史记录"
+            case "spike": return "已清空全市场共振历史记录"
+            case "other": return "已清空策略/价格历史记录"
+            default: return "已清空全部报警历史消息"
+            }
+        }()
+
+        if usesLocalPriceAlerts {
+            localAlertTriggerLogs.removeAll { log in
+                log.eventMs <= cutoffMs && matchesCategory(log.category, target: category)
+            }
+            saveLocalTriggerLogs()
+            alertTriggerLogs = localAlertTriggerLogs
+            showToast(toastText)
+            return
+        }
+
+        alertTriggerLogs.removeAll { log in
+            log.eventMs <= cutoffMs && matchesCategory(log.category, target: category)
+        }
+        localAlertTriggerLogs.removeAll { log in
+            log.eventMs <= cutoffMs && matchesCategory(log.category, target: category)
+        }
+        saveLocalTriggerLogs()
+        var query: [URLQueryItem] = [URLQueryItem(name: "category", value: category)]
+        if let keepHours {
+            query.append(URLQueryItem(name: "keep_hours", value: String(keepHours)))
+        }
+        if let res: AlertRulesSnapshot = try? await MonitorAPI.shared.delete("/api/alert-rules/triggers", query: query) {
+            applyAlertRulesSnapshot(res)
+        }
+        showToast(toastText)
     }
 
     func updateAlertRule(ruleId: String, enabled: Bool? = nil, params: AlertRuleParams? = nil) async {
@@ -331,6 +506,7 @@ extension WorkspaceStore {
             let kindLabels = [
                 "fanshen": "1.618 勾叉信号 (✓/×)",
                 "order_v3": "做单指标 V3.0",
+                "playbook_v3": "SPIKE 模型标注 V3.0",
                 "tl4h_break": "4H 趋势线 · 1H 上破",
                 "tl4h_touch": "4H 趋势线 · 盘中触达",
                 "cloud_12h": "12H 云带插针收回",

@@ -13,8 +13,12 @@ extension DesktopCandleCanvas {
             var n = 0
             if replayPayload == nil { n += 1 } // 月首周 1.618 V1.5
             n += 1 // SPIKE 云带 V1.9
+            if replayPayload == nil && (config.wrappedValue.showPlaybookModelsV3 || (!config.wrappedValue.showPlaybookModels && !config.wrappedValue.showPlaybookModelsV1)) { n += 1 }
+            if replayPayload == nil && config.wrappedValue.showPlaybookModels { n += 1 }
+            if replayPayload == nil && config.wrappedValue.showPlaybookModelsV1 { n += 1 }
             if config.wrappedValue.showAverages { n += 1 }
             if config.wrappedValue.showOrderSignalV3 { n += 1 }
+            if config.wrappedValue.showMomentumV1 { n += 1 }
             n += pineResults.count
             return n
         }()
@@ -60,6 +64,40 @@ extension DesktopCandleCanvas {
                         config.wrappedValue.showMondayFib = next
                         config.wrappedValue.showTrendline = next
                     }
+                    if replayPayload == nil {
+                        let anyLegacyOn = config.wrappedValue.showPlaybookModels || config.wrappedValue.showPlaybookModelsV1
+                        if config.wrappedValue.showPlaybookModelsV3 || !anyLegacyOn {
+                            let scopeTag = PlaybookModelV3Engine.rangeScope(for: activePeriod).rawValue
+                            let filterSummary = indicatorSettings.playbookV3.enabledModelSummary
+                            let scoreTag = indicatorSettings.playbookV3.minDisplayScore > 0 ? " · >=\(indicatorSettings.playbookV3.minDisplayScore)" : ""
+                            IndicatorLegendRow(
+                                title: "SPIKE V3.0 (\(filterSummary) · \(scopeTag)\(scoreTag))",
+                                active: config.wrappedValue.showPlaybookModelsV3,
+                                palette: palette,
+                                onSettings: { onOpenIndicatorSettings(.playbookV3) }
+                            ) {
+                                config.wrappedValue.showPlaybookModelsV3.toggle()
+                            }
+                        }
+                        if config.wrappedValue.showPlaybookModels {
+                            IndicatorLegendRow(
+                                title: "SPIKE 模型标注 V2.0 (M1–M4 · 历史版)",
+                                active: true,
+                                palette: palette
+                            ) {
+                                config.wrappedValue.showPlaybookModels.toggle()
+                            }
+                        }
+                        if config.wrappedValue.showPlaybookModelsV1 {
+                            IndicatorLegendRow(
+                                title: "SPIKE 模型标注 V1.0 (M1/M3 · 初代版)",
+                                active: true,
+                                palette: palette
+                            ) {
+                                config.wrappedValue.showPlaybookModelsV1.toggle()
+                            }
+                        }
+                    }
                     if config.wrappedValue.showAverages {
                         IndicatorLegendRow(
                             title: "双均线 V1.1",
@@ -78,6 +116,17 @@ extension DesktopCandleCanvas {
                             onSettings: { onOpenIndicatorSettings(.orderSignalV3) }
                         ) {
                             config.wrappedValue.showOrderSignalV3.toggle()
+                        }
+                    }
+                    if config.wrappedValue.showMomentumV1 {
+                        let ms = indicatorSettings.momentumV1
+                        IndicatorLegendRow(
+                            title: "动能指标 1.0 (\(ms.maType.label) \(ms.maLength))",
+                            active: true,
+                            palette: palette,
+                            onSettings: { onOpenIndicatorSettings(.momentumV1) }
+                        ) {
+                            config.wrappedValue.showMomentumV1.toggle()
                         }
                     }
                     ForEach(pineResults) { res in
@@ -446,6 +495,11 @@ extension DesktopCandleCanvas {
                 if let cur = controller.manualDomain {
                     controller.manualDomain = cur.scaled(by: factor, isLog: controller.isLogScale)
                 }
+            },
+            onResizeSubPane: { kind, deltaY in
+                let current = config.wrappedValue.subPaneHeights[kind] ?? kind.defaultHeight
+                let next = min(ChartLayoutMetrics.maxSubPaneHeight, max(ChartLayoutMetrics.minSubPaneHeight, current - deltaY))
+                config.wrappedValue.subPaneHeights[kind] = next
             },
             onDoubleClickPriceAxis: {
                 controller.resetAutoScale()

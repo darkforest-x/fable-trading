@@ -33,7 +33,17 @@ struct MainTerminalView: View {
                                     bars: tab.visibleCandles,
                                     indicators: tab.indicators,
                                     cloudV19: tab.cloudV19,
+                                    playbookModelsV1: tab.playbookModelsV1,
+                                    playbookModels: tab.playbookModels,
+                                    playbookModelsV3: tab.playbookModelsV3,
                                     orderSignalV3: tab.orderSignalV3,
+                                    momentumV1: tab.momentumV1,
+                                    spikeBurstV1: tab.spikeBurstV1,
+                                    spikeBurstV9: tab.spikeBurstV9,
+                                    spikeBurstV131: tab.spikeBurstV131,
+                                    fanshenV1: tab.fanshenV1,
+                                    stochastic: tab.stochastic,
+                                    bybitFunding: tab.bybitFunding,
                                     indicatorSettings: store.indicatorSettings,
                                     candleStyle: store.candleStyle,
                                     defaultFibSettings: store.fibSettings,
@@ -219,6 +229,22 @@ struct MainTerminalView: View {
                                 .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
                             }
 
+                            if let noDataMsg = tab.barReplayNoDataMessage, tab.barReplayActive && !tab.barReplayLoading {
+                                VStack(spacing: 6) {
+                                    Text(noDataMsg)
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundStyle(palette.textPrimary)
+                                    Text("当前仍保持全局回放时点，切换其他币种即可继续回放")
+                                        .font(.system(size: 11.5))
+                                        .foregroundStyle(palette.textSecondary)
+                                }
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 12)
+                                .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: 9, isModal: true)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                                .allowsHitTesting(false)
+                            }
+
                             if tab.barReplayActive || tab.replayPayload != nil {
                                 BarReplayControlBar(tab: tab, store: store, palette: palette)
                                     .padding(.bottom, ChartLayoutMetrics.bottomAxisHeight + 10)
@@ -255,6 +281,11 @@ struct MainTerminalView: View {
                     }
                     .animation(AppMotion.drawer, value: store.showPineEditor)
                     .onChange(of: tab.repo.candles.count) { _, _ in
+                        if tab.symbol.uppercased() == "BTC-USDT-SWAP" && tab.effectivePeriod == .h1 {
+                            store.ingestBtcBenchmarkH1(tab.repo.candles)
+                        } else if tab.btcBenchmarkH1.isEmpty && !store.btcBenchmarkH1.isEmpty {
+                            tab.btcBenchmarkH1 = store.btcBenchmarkH1
+                        }
                         tab.recomputeIndicators()
                         tab.recomputePineScripts(store.pineScripts)
                         if let oldest = tab.repo.candles.first?.time {

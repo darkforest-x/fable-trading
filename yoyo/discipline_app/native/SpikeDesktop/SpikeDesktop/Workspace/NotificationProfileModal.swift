@@ -15,11 +15,7 @@ struct UserNotificationProfile: Codable, Equatable {
     private static let storageKey = "spike.desktop.userNotifyProfile.v1"
 
     static func load() -> UserNotificationProfile {
-        guard let data = UserDefaults.standard.data(forKey: storageKey),
-              let decoded = try? JSONDecoder().decode(UserNotificationProfile.self, from: data) else {
-            return .default
-        }
-        return decoded
+        SettingsPersistence.load(UserNotificationProfile.self, key: storageKey, defaultValue: .default)
     }
 
     func save() {

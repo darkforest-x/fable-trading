@@ -66,6 +66,20 @@ struct FibSettingsModal: View {
                         }
 
                         HStack {
+                            Toggle("OTE 区 (0.705–0.79)", isOn: $draft.showOteZone)
+                                .toggleStyle(.checkbox)
+                                .font(.system(size: 12))
+                                .foregroundStyle(palette.textPrimary)
+                            Spacer()
+                            TradingViewHexColorButton(
+                                hex: $draft.oteColorHex,
+                                palette: palette,
+                                compact: true,
+                                enabled: draft.showOteZone
+                            )
+                        }
+
+                        HStack {
                             Text("水平线")
                                 .font(.system(size: 12))
                                 .foregroundStyle(palette.textSecondary)

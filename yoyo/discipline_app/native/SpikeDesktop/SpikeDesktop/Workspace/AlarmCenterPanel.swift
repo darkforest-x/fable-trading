@@ -14,15 +14,57 @@ extension SignalSidebar {
         let enabledRuleCount = eligibleRules.filter(\.enabled).count
         let totalRuleCount = eligibleRules.count
         let customAndPriceCount = store.customConditionAlerts.count + configuredPrice.count
-        let triggerTotal = max(store.alertTriggerLogs.count, store.alertBatches.count)
+        let visibleBatches = store.visibleAlertBatches
+        let triggerTotal: Int = {
+            if !store.alertTriggerLogs.isEmpty {
+                return store.alertTriggerLogs.count
+            }
+            return visibleBatches.count
+        }()
 
         return VStack(spacing: 0) {
-            // Top Underline Tabs (short non-truncating labels + numeric badges) + single "+" Button
+            // Top Underline Tabs (short non-truncating labels + numeric badges) + Clear History + "+" Button
             HStack(spacing: 2) {
                 alarmTabPill(0, title: "策略", badge: "\(enabledRuleCount)/\(totalRuleCount)")
                 alarmTabPill(1, title: "单币", badge: "\(customAndPriceCount)")
                 alarmTabPill(2, title: "记录", badge: "\(triggerTotal)")
                 Spacer(minLength: 2)
+                if alarmSubTab == 2 && triggerTotal > 0 {
+                    Menu {
+                        Button("清空全部历史消息", role: .destructive) {
+                            Task { await store.clearAlertTriggerHistory(category: "all") }
+                        }
+                        if alarmTriggerFilter != "all" {
+                            let catTitle: String = {
+                                switch alarmTriggerFilter {
+                                case "fanshen": return "勾叉 ✓×"
+                                case "order_v3": return "做单 V3"
+                                case "spike": return "全市场共振"
+                                case "other": return "策略/价格"
+                                default: return "当前分类"
+                                }
+                            }()
+                            Button("仅清空「\(catTitle)」", role: .destructive) {
+                                Task { await store.clearAlertTriggerHistory(category: alarmTriggerFilter) }
+                            }
+                        }
+                        Divider()
+                        Button("仅保留近 24 小时") {
+                            Task { await store.clearAlertTriggerHistory(category: "all", keepHours: 24) }
+                        }
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.system(size: 11.5, weight: .regular))
+                            .foregroundStyle(palette.textSecondary)
+                            .frame(width: 24, height: 24)
+                            .background(palette.rowHoverBg)
+                            .clipShape(RoundedRectangle(cornerRadius: 5))
+                    }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("清空报警历史消息")
+                }
                 Button {
                     let targetMode: AlertCreatorMode = (alarmSubTab == 1 && store.customConditionAlerts.isEmpty && !configuredPrice.isEmpty) ? .price : (alarmSubTab == 1 ? .price : .condition)
                     withAnimation(.spring(response: 0.22, dampingFraction: 0.88)) {
@@ -430,6 +472,7 @@ extension SignalSidebar {
     // MARK: Tab 2 - Unified Trigger History + Market Resonance Batches
 
     var triggerHistoryTabView: some View {
+        let visibleBatches = store.visibleAlertBatches
         let filteredLogs: [AlertTriggerLogItem] = store.alertTriggerLogs.filter { item in
             switch alarmTriggerFilter {
             case "fanshen": return item.category == "fanshen"
@@ -457,10 +500,10 @@ extension SignalSidebar {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if alarmTriggerFilter == "spike" {
-                        if store.alertBatches.isEmpty {
+                        if visibleBatches.isEmpty {
                             emptyTriggerPlaceholder("暂无全市场插针共振记录")
                         } else {
-                            ForEach(store.alertBatches) { batch in
+                            ForEach(visibleBatches) { batch in
                                 marketAlarmTimelineRow(batch)
                             }
                         }
@@ -468,14 +511,14 @@ extension SignalSidebar {
                         ForEach(filteredLogs) { log in
                             triggerLogRow(log)
                         }
-                        if alarmTriggerFilter == "all" && !store.alertBatches.isEmpty {
-                            sectionLabel("全市场插针共振批次 (\(store.alertBatches.count))")
-                            ForEach(store.alertBatches.prefix(15)) { batch in
+                        if alarmTriggerFilter == "all" && !visibleBatches.isEmpty {
+                            sectionLabel("全市场插针共振批次 (\(visibleBatches.count))")
+                            ForEach(visibleBatches.prefix(15)) { batch in
                                 marketAlarmTimelineRow(batch)
                             }
                         }
-                    } else if alarmTriggerFilter == "all" && !store.alertBatches.isEmpty {
-                        ForEach(store.alertBatches) { batch in
+                    } else if alarmTriggerFilter == "all" && !visibleBatches.isEmpty {
+                        ForEach(visibleBatches) { batch in
                             marketAlarmTimelineRow(batch)
                         }
                     } else {
@@ -572,6 +615,16 @@ extension SignalSidebar {
         .overlay(alignment: .bottom) {
             Rectangle().fill(palette.hairline.opacity(0.45)).frame(height: 1).padding(.leading, 12)
         }
+        .contextMenu {
+            Button("查看图表") {
+                let targetPeriod = CandlePeriod(rawValue: log.timeframe) ?? store.activeTab.period
+                store.activeTab.setSymbol(log.symbol, period: targetPeriod, focusTime: log.eventMs / 1000.0)
+            }
+            Divider()
+            Button("删除此条记录", role: .destructive) {
+                Task { await store.deleteAlertTriggerItem(log) }
+            }
+        }
     }
 
     /// Minimal TradingView underline tab with compact non-truncating numeric badge and sliding underline indicator.
@@ -616,6 +669,11 @@ extension SignalSidebar {
     func marketAlarmTimelineRow(_ batch: SpikeAlertBatch) -> some View {
         MarketAlarmBatchRow(batch: batch, palette: palette) { sym, focusSec in
             store.activeTab.setSymbol(sym, period: .m15, focusTime: focusSec)
+        }
+        .contextMenu {
+            Button("删除此条共振记录", role: .destructive) {
+                store.dismissAlertBatch(id: batch.id)
+            }
         }
     }
 
@@ -823,6 +881,7 @@ struct StrategyRuleAccordionRow: View {
     private var hasEditableParams: Bool {
         !(rule.options.timeframes ?? []).isEmpty
             || !(rule.options.signals ?? []).isEmpty
+            || !(rule.options.minScores ?? []).isEmpty
             || (rule.options.boundaries != nil)
             || (rule.options.scopes != nil)
             || (rule.options.directions != nil)
@@ -835,6 +894,7 @@ struct StrategyRuleAccordionRow: View {
         case "cloud_12h_reclaim": return "12H 云带收回"
         case "tl4h_break_1h": return "4H 趋势线上破"
         case "tl4h_touch": return "4H 趋势线触达"
+        case "playbook_v3_retest_15m": return "SPIKE 模型标注 V3.0"
         case "monday_1618_score": return "周一 1.618 高分 (>0.4)"
         case "month_1618_reclaim": return "月首周 1.618 收回"
         case "market_spike_25": return "全市场插针共振 (≥25币)"
@@ -874,7 +934,14 @@ struct StrategyRuleAccordionRow: View {
             }
         }
         if let dir = rule.params.direction, rule.options.directions != nil {
-            parts.append(dir == "long" ? "仅多" : (dir == "short" ? "仅空" : "双向"))
+            if rule.id == "playbook_v3_retest_15m" {
+                parts.append(dir == "long" ? "仅M1-C回踩" : (dir == "short" ? "仅M1-D反抽" : "M1-D反抽·M1-C回踩"))
+            } else {
+                parts.append(dir == "long" ? "仅多" : (dir == "short" ? "仅空" : "双向"))
+            }
+        }
+        if let ms = rule.params.minScore, ms > 0 {
+            parts.append("≥\(ms)分")
         }
         if !parts.isEmpty {
             return parts.joined(separator: " | ")
@@ -999,18 +1066,46 @@ struct StrategyRuleAccordionRow: View {
 
                     if rule.options.directions != nil {
                         let curDir = rule.params.direction ?? "both"
+                        let dirItems: [(String, String)] = (rule.id == "playbook_v3_retest_15m")
+                            ? [("both", "M1-D & M1-C"), ("short", "仅Supply"), ("long", "仅Demand")]
+                            : [("both", "双向"), ("long", "仅多"), ("short", "仅空")]
                         formRow("方向") {
                             segmentedChoices(
-                                items: [
-                                    ("both", "双向"),
-                                    ("long", "仅多"),
-                                    ("short", "仅空"),
-                                ],
+                                items: dirItems,
                                 selected: curDir
                             ) { next in
                                 var p = rule.params; p.direction = next
                                 onUpdate(nil, p)
                             }
+                        }
+                    }
+
+                    if let scorePresets = rule.options.minScores, !scorePresets.isEmpty {
+                        let curMs = rule.params.minScore ?? 0
+                        formRow("评分") {
+                            HStack(spacing: 3) {
+                                ForEach(scorePresets, id: \.self) { val in
+                                    let isSel = (curMs == val)
+                                    let lbl = val <= 0 ? "不限" : "≥\(val)"
+                                    Button {
+                                        var p = rule.params; p.minScore = val
+                                        onUpdate(nil, p)
+                                    } label: {
+                                        Text(lbl)
+                                            .font(.system(size: 10, weight: isSel ? .semibold : .medium, design: .monospaced))
+                                            .foregroundStyle(isSel ? .white : palette.textSecondary)
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 4.5)
+                                            .background(isSel ? palette.accent : Color.clear)
+                                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(2)
+                            .background(palette.darkChrome ? Color.white.opacity(0.06) : Color.black.opacity(0.045))
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
                         }
                     }
 

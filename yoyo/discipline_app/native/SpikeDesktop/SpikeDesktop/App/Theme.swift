@@ -3,6 +3,8 @@ import SwiftUI
 enum ThemeMode: String, CaseIterable, Codable, Identifiable {
     /// 1:1 TradingView macOS default from user's reference: dark obsidian chrome + pure white crisp chart canvas.
     case tvClassic
+    /// Playbook Ocean Slate (#0D1721 deep ocean canvas + #080F16 chrome + calm ice-blue / Monday-emerald candles).
+    case playbookOcean
     /// Eye-friendly TradingView Midnight Slate (#131722 canvas + #1B1F2B chrome) for long night sessions.
     case midnightSlate
     /// True OLED dark (#060709 pure-black canvas + #0D0E12 chrome).
@@ -18,15 +20,17 @@ enum ThemeMode: String, CaseIterable, Codable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The 6 explicit visual preset cards displayed in the 3x2 Appearance Popover grid.
+    /// The explicit visual preset cards displayed in the Appearance Popover grid.
     static let visualPresets: [ThemeMode] = [
-        .tvClassic, .midnightSlate, .dark,
-        .warmPaper, .graphiteAmber, .light,
+        .tvClassic, .playbookOcean, .midnightSlate,
+        .dark, .warmPaper, .graphiteAmber,
+        .light,
     ]
 
     var label: String {
         switch self {
         case .tvClassic: return "TV 经典"
+        case .playbookOcean: return "深海冰蓝"
         case .midnightSlate: return "午夜海蓝"
         case .dark: return "纯黑 OLED"
         case .warmPaper: return "暖纸浅色"
@@ -38,16 +42,17 @@ enum ThemeMode: String, CaseIterable, Codable, Identifiable {
 
     var colorScheme: ColorScheme? {
         switch self {
-        case .tvClassic, .midnightSlate, .dark, .graphiteAmber: return .dark
+        case .tvClassic, .playbookOcean, .midnightSlate, .dark, .graphiteAmber: return .dark
         case .light, .warmPaper: return .light
         case .system: return nil
         }
     }
 
-    /// Miniature preview colors for the 3x2 visual theme picker cards.
+    /// Miniature preview colors for the visual theme picker cards.
     var previewChromeHex: UInt32 {
         switch self {
         case .tvClassic: return 0x0E0F13
+        case .playbookOcean: return 0x080F16
         case .midnightSlate: return 0x1B1F2B
         case .dark: return 0x0D0E12
         case .warmPaper: return 0xEFECE5
@@ -60,6 +65,7 @@ enum ThemeMode: String, CaseIterable, Codable, Identifiable {
     var previewCanvasHex: UInt32 {
         switch self {
         case .tvClassic: return 0xFFFFFF
+        case .playbookOcean: return 0x0D1721
         case .midnightSlate: return 0x131722
         case .dark: return 0x060709
         case .warmPaper: return 0xF7F5F0
@@ -70,7 +76,11 @@ enum ThemeMode: String, CaseIterable, Codable, Identifiable {
     }
 
     var previewAccentDotHex: UInt32? {
-        self == .graphiteAmber ? 0xF59E0B : nil
+        switch self {
+        case .graphiteAmber: return 0xF59E0B
+        case .playbookOcean: return 0x74B6D6
+        default: return nil
+        }
     }
 }
 
@@ -196,6 +206,7 @@ struct TerminalPalette {
     let v19RInk: Color
     let v19FibLine: Color
     let v19ExtremaLine: Color
+    var usesPlaybookOceanStyle: Bool = false
 
     // MARK: - S+A Semantic Surface & Status Tokens (replaces scattered hardcoded Color(red:/hex:))
 
@@ -290,7 +301,8 @@ struct TerminalPalette {
             v19LossFill: v19LossFill,
             v19RInk: v19RInk,
             v19FibLine: v19FibLine,
-            v19ExtremaLine: v19ExtremaLine
+            v19ExtremaLine: v19ExtremaLine,
+            usesPlaybookOceanStyle: usesPlaybookOceanStyle
         )
     }
 
@@ -298,6 +310,7 @@ struct TerminalPalette {
         let base: TerminalPalette
         switch mode {
         case .tvClassic: base = .tvClassic
+        case .playbookOcean: base = .playbookOcean
         case .midnightSlate: base = .midnightSlate
         case .dark: base = .dark
         case .warmPaper: base = .warmPaper
@@ -307,6 +320,67 @@ struct TerminalPalette {
         }
         return accent == .tvBlue ? base : base.withAccent(accent)
     }
+
+    /// Playbook Ocean Slate (#0D1721 deep ocean canvas + #080F16 chrome + calm ice-blue & Monday-emerald candles).
+    static let playbookOcean = TerminalPalette(
+        darkChrome: true,
+        darkCanvas: true,
+        gutterBg: Color(hex: 0x080F16),
+        titlebarBg: Color(hex: 0x080F16),
+        tabActiveBg: Color(hex: 0x162534),
+        chromeBg: Color(hex: 0x0B141E),
+        sidebarBg: Color(hex: 0x0B141E),
+        canvasBg: Color(hex: 0x0D1721),
+        hairline: Color(hex: 0x1C2C3B),
+        canvasHairline: Color(hex: 0x1C2C3B),
+        gridLine: Color(hex: 0x142230),
+        textPrimary: Color(hex: 0xE6EFF7),
+        textSecondary: Color(hex: 0x9BB2C7),
+        textMuted: Color(hex: 0x677E93),
+        canvasTextPrimary: Color(hex: 0xE6EFF7),
+        canvasTextSecondary: Color(hex: 0x8BA3B8),
+        canvasTextMuted: Color(hex: 0x62788D),
+        crosshairBadgeBg: Color(hex: 0x1F3244),
+        crosshairBadgeFg: Color(hex: 0xE6EFF7),
+        accent: Color(hex: 0x74B6D6),
+        accentSoft: Color(hex: 0x74B6D6, opacity: 0.18),
+        controlActiveBg: Color(hex: 0x1B2D3E),
+        controlActiveFg: Color(hex: 0xE6EFF7),
+        solidActiveBg: Color(hex: 0xE6EFF7),
+        solidActiveFg: Color(hex: 0x080F16),
+        rowSelectedBg: Color(hex: 0x142332),
+        rowHoverBg: Color(hex: 0x111E2B),
+        bull: Color(hex: 0x34C796),
+        bullSoft: Color(hex: 0x34C796, opacity: 0.16),
+        bear: Color(hex: 0xE05A6D),
+        bearSoft: Color(hex: 0xE05A6D, opacity: 0.16),
+        candleBull: Color(hex: 0x6F99B5),
+        candleBear: Color(hex: 0x273748),
+        warn: Color(hex: 0xE08963),
+        monthZoneFill: Color.clear,
+        month1618: Color(hex: 0xE08963, opacity: 0.78),
+        monthBoundary: Color(hex: 0x62869D, opacity: 0.68),
+        monday1618Upper: Color(hex: 0x4E788E),
+        monday1618Lower: Color(hex: 0x4E788E),
+        mondayRange: Color(hex: 0x62869D),
+        midpointLine: Color(hex: 0x465D71),
+        innerFibUpper: Color(hex: 0x74B6D6),
+        innerFibLower: Color(hex: 0x5E9BB8),
+        cloudBull: Color(hex: 0x34C796, opacity: 0.13),
+        cloudBear: Color(hex: 0xE05A6D, opacity: 0.14),
+        cloudBorderBull: Color(hex: 0x34C796, opacity: 0.22),
+        cloudBorderBear: Color(hex: 0xE05A6D, opacity: 0.22),
+        trendlineColor: Color(hex: 0x74B6D6),
+        v19CandleOrdinary: Color(hex: 0x6F99B5),
+        v19CandleMonday: Color(hex: 0x2CA67A),
+        v19CandleKey: Color(hex: 0x74B6D6),
+        v19ProfitFill: Color(hex: 0x34C796, opacity: 0.20),
+        v19LossFill: Color(hex: 0xE05A6D, opacity: 0.22),
+        v19RInk: Color(hex: 0x34C796),
+        v19FibLine: Color(hex: 0x4E788E),
+        v19ExtremaLine: Color(hex: 0x62869D),
+        usesPlaybookOceanStyle: true
+    )
 
     /// 1:1 reference TradingView macOS look: pure obsidian #000000 gutters + #0E1015 chrome panels + crisp #FFFFFF canvas.
     static let tvClassic = TerminalPalette(

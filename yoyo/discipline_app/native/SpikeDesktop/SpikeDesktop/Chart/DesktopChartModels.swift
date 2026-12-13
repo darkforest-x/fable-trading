@@ -44,25 +44,138 @@ enum CandleGeometryCalculator {
     }
 }
 
-struct ChartLayoutMetrics {
+enum ChartSubPaneKind: String, CaseIterable, Codable, Identifiable, Hashable {
+    case spikeBurstV131
+    case spikeBurstV9
+    case spikeBurstV1
+    case fanshenV1
+    case stochastic
+    case bybitFunding
+
+    var id: String { rawValue }
+
+    var defaultHeight: CGFloat {
+        switch self {
+        case .spikeBurstV131: return 146
+        case .spikeBurstV9: return 138
+        case .spikeBurstV1: return 132
+        case .fanshenV1: return 142
+        case .stochastic: return 124
+        case .bybitFunding: return 126
+        }
+    }
+
+    var shortTitle: String {
+        switch self {
+        case .spikeBurstV131: return "SPIKE V13.1"
+        case .spikeBurstV9: return "SPIKE V9"
+        case .spikeBurstV1: return "SPIKE BURST"
+        case .fanshenV1: return "Stoch · 翻身V1"
+        case .stochastic: return "Stoch"
+        case .bybitFunding: return "资金费率 · Bybit BTCUSD"
+        }
+    }
+
+    var settingsTarget: IndicatorSettingsTarget? {
+        switch self {
+        case .spikeBurstV131: return .spikeBurstV131
+        case .spikeBurstV9: return .spikeBurstV9
+        case .spikeBurstV1: return .spikeBurstV1
+        case .fanshenV1: return .fanshenV1
+        case .stochastic: return .stochastic
+        case .bybitFunding: return nil
+        }
+    }
+}
+
+struct ChartSubPaneLayout: Equatable, Identifiable {
+    let kind: ChartSubPaneKind
+    let dividerY: CGFloat
+    let plotRect: CGRect
+    let axisRect: CGRect
+
+    var id: ChartSubPaneKind { kind }
+
+    var dividerHitRect: CGRect {
+        CGRect(x: plotRect.minX, y: dividerY - 4, width: plotRect.width + axisRect.width, height: 8)
+    }
+
+    var fullRect: CGRect {
+        CGRect(x: plotRect.minX, y: plotRect.minY, width: plotRect.width + axisRect.width, height: plotRect.height)
+    }
+}
+
+struct ChartLayoutMetrics: Equatable {
     static let rightAxisWidth: CGFloat = 72
     static let bottomAxisHeight: CGFloat = 26
     static let minSpacing: CGFloat = 1.0
     static let maxSpacing: CGFloat = 46.0
     static let defaultRightPadBars: CGFloat = 10.0
+    static let minSubPaneHeight: CGFloat = 68.0
+    static let maxSubPaneHeight: CGFloat = 360.0
 
     let totalSize: CGSize
     let plotRect: CGRect
     let priceAxisRect: CGRect
     let timeAxisRect: CGRect
+    let subPanes: [ChartSubPaneLayout]
 
-    init(size: CGSize) {
+    /// Combined vertical plot span (main plot + all sub-panes) used for continuous vertical crosshair & time-axis hit testing.
+    var allPlotsRect: CGRect {
+        let bottom = subPanes.last?.plotRect.maxY ?? plotRect.maxY
+        return CGRect(x: plotRect.minX, y: plotRect.minY, width: plotRect.width, height: max(0, bottom - plotRect.minY))
+    }
+
+    init(size: CGSize, subPaneSpecs: [(kind: ChartSubPaneKind, height: CGFloat)] = []) {
         totalSize = size
         let pw = max(60, size.width - Self.rightAxisWidth)
-        let ph = max(60, size.height - Self.bottomAxisHeight)
-        plotRect = CGRect(x: 0, y: 0, width: pw, height: ph)
-        priceAxisRect = CGRect(x: pw, y: 0, width: Self.rightAxisWidth, height: ph)
-        timeAxisRect = CGRect(x: 0, y: ph, width: pw, height: Self.bottomAxisHeight)
+        let totalChartH = max(60, size.height - Self.bottomAxisHeight)
+
+        if subPaneSpecs.isEmpty {
+            plotRect = CGRect(x: 0, y: 0, width: pw, height: totalChartH)
+            priceAxisRect = CGRect(x: pw, y: 0, width: Self.rightAxisWidth, height: totalChartH)
+            timeAxisRect = CGRect(x: 0, y: totalChartH, width: pw, height: Self.bottomAxisHeight)
+            subPanes = []
+            return
+        }
+
+        // Preserve generous main candle plot height (at least 34% or 140pt when window permits)
+        let minMainH = min(totalChartH * 0.55, max(120, totalChartH * 0.34))
+        let maxSubBudget = max(0, totalChartH - minMainH)
+        let rawHeights = subPaneSpecs.map { max(Self.minSubPaneHeight, min(Self.maxSubPaneHeight, $0.height)) }
+        let rawTotalSub = rawHeights.reduce(0, +)
+        let scale = rawTotalSub > maxSubBudget && rawTotalSub > 0 ? (maxSubBudget / rawTotalSub) : 1.0
+        let finalHeights = rawHeights.map { max(48, floor($0 * scale)) }
+        let totalSubH = finalHeights.reduce(0, +)
+        let mainH = max(60, totalChartH - totalSubH)
+
+        plotRect = CGRect(x: 0, y: 0, width: pw, height: mainH)
+        priceAxisRect = CGRect(x: pw, y: 0, width: Self.rightAxisWidth, height: mainH)
+
+        var built: [ChartSubPaneLayout] = []
+        var cursorY = mainH
+        for (idx, spec) in subPaneSpecs.enumerated() {
+            let h = finalHeights[idx]
+            let pRect = CGRect(x: 0, y: cursorY, width: pw, height: h)
+            let aRect = CGRect(x: pw, y: cursorY, width: Self.rightAxisWidth, height: h)
+            built.append(ChartSubPaneLayout(kind: spec.kind, dividerY: cursorY, plotRect: pRect, axisRect: aRect))
+            cursorY += h
+        }
+        subPanes = built
+        timeAxisRect = CGRect(x: 0, y: totalChartH, width: pw, height: Self.bottomAxisHeight)
+    }
+
+    func hitTestDivider(at point: CGPoint) -> ChartSubPaneKind? {
+        for pane in subPanes {
+            if pane.dividerHitRect.contains(point) {
+                return pane.kind
+            }
+        }
+        return nil
+    }
+
+    func subPane(containing point: CGPoint) -> ChartSubPaneLayout? {
+        subPanes.first { $0.plotRect.contains(point) }
     }
 }
 

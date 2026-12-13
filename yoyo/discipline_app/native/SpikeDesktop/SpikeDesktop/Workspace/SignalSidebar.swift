@@ -7,6 +7,7 @@ struct SignalSidebar: View {
     let palette: TerminalPalette
 
     @State var showSearchField = false
+    @State var showWatchlistFilterPopover = false
     @State var draggedWatchlistSymbol: String?
     @State var dragStartSidebarWidth: CGFloat?
     @State var isHoveringResizeEdge = false
@@ -89,11 +90,22 @@ struct SignalSidebar: View {
 
     var hasActiveFilter: Bool {
         switch store.selectedSource {
-        case .watchlist: return store.watchlistSortMode != .custom
-        case .flagged: return store.watchlistSortMode != .custom || store.selectedFlagColorFilter != nil
-        case .monthTouch, .weekTouch, .cloud12H: return store.onlyRecent24H || store.sideFilter != .all || store.sortMode != .timeDesc
-        case .trendlineBreak: return store.onlyRecent24H || store.trendKindFilter != .all || store.sortMode != .timeDesc
-        case .marketAlarm: return false
+        case .watchlist:
+            return store.watchlistSortMode != .custom || store.watchlistFilter.isActive
+        case .flagged:
+            return store.watchlistSortMode != .custom || store.selectedFlagColorFilter != nil
+        case .monthTouch, .weekTouch, .cloud12H:
+            return store.timeWindow(for: store.selectedSource) != SignalTimeWindow.defaultWindow(for: store.selectedSource)
+                || store.sideFilter != .all
+                || store.sortMode != .timeDesc
+                || store.hideStocksInSignals
+        case .trendlineBreak:
+            return store.timeWindow(for: .trendlineBreak) != SignalTimeWindow.defaultWindow(for: .trendlineBreak)
+                || store.trendKindFilter != .all
+                || store.sortMode != .timeDesc
+                || store.hideStocksInSignals
+        case .marketAlarm:
+            return false
         }
     }
 
@@ -114,7 +126,9 @@ struct SignalSidebar: View {
         VStack(spacing: 0) {
             panelHeader
             quickCircleStrip
-            if store.selectedSource == .flagged {
+            if store.selectedSource == .watchlist && store.watchlistFilter.isActive {
+                activeWatchlistFilterStrip
+            } else if store.selectedSource == .flagged {
                 flagColorFilterStrip
             } else if store.selectedSource == .trendlineBreak {
                 trendKindFilterStrip
@@ -130,6 +144,8 @@ struct SignalSidebar: View {
                     ScrollView {
                         if isFlagged {
                             flaggedEmptyState
+                        } else if store.watchlistFilter.isActive {
+                            watchlistFilterEmptyState
                         } else if let custom = store.activeCustomWatchlist {
                             customListEmptyState(custom)
                         } else {
@@ -148,7 +164,7 @@ struct SignalSidebar: View {
                         symbols: items,
                         selectedSymbol: store.activeTab.replayPayload == nil ? store.activeTab.symbol : nil,
                         isFlaggedList: isFlagged,
-                        canDragReorder: !isFlagged && store.watchlistSortMode == .custom,
+                        canDragReorder: !isFlagged && store.watchlistSortMode == .custom && !store.watchlistFilter.isActive,
                         canRemoveRow: isFlagged || store.activeCustomWatchlist != nil || items.count > 1,
                         palette: palette,
                         paletteSignature: "\(store.themeMode.rawValue)-\(store.accentPreset.rawValue)-\(palette.darkChrome)-\(store.glassMode.rawValue)",
@@ -295,27 +311,74 @@ struct SignalSidebar: View {
             Spacer(minLength: 4)
 
             if isSignalMonitorSource {
-                Button {
-                    withAnimation(.snappy(duration: 0.20, extraBounce: 0.02)) {
-                        store.onlyRecent24H.toggle()
+                let activeWin = store.timeWindow(for: store.selectedSource)
+                let isNarrow = (activeWin == .h24)
+                Menu {
+                    Section(store.selectedSource == .weekTouch ? "保留窗口（超 5 天自动淘汰）" : "时间范围") {
+                        ForEach(SignalTimeWindow.options(for: store.selectedSource)) { win in
+                            Button {
+                                withAnimation(AppMotion.snappy) {
+                                    store.setTimeWindow(win, for: store.selectedSource)
+                                }
+                            } label: {
+                                HStack {
+                                    Text(win.menuLabel)
+                                    if activeWin == win { Image(systemName: "checkmark") }
+                                }
+                            }
+                        }
+                    }
+                    Divider()
+                    Button {
+                        withAnimation(AppMotion.snappy) {
+                            store.toggleDedupe(for: store.selectedSource)
+                        }
+                    } label: {
+                        HStack {
+                            Text("同币仅留最新")
+                            if store.isDedupeEnabled(for: store.selectedSource) { Image(systemName: "checkmark") }
+                        }
+                    }
+                    Button {
+                        withAnimation(AppMotion.snappy) {
+                            store.hideStocksInSignals.toggle()
+                        }
+                    } label: {
+                        HStack {
+                            Text("隐藏美股币种")
+                            if store.hideStocksInSignals { Image(systemName: "checkmark") }
+                        }
+                    }
+                    Divider()
+                    Button("一键清空当前列表", role: .destructive) {
+                        withAnimation(AppMotion.snappy) {
+                            store.dismissAllVisibleSignals(for: store.selectedSource)
+                        }
                     }
                 } label: {
-                    Text("24H")
-                        .font(.system(size: 10.5, weight: store.onlyRecent24H ? .semibold : .regular, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(store.onlyRecent24H ? palette.solidActiveFg : palette.textSecondary)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3.5)
-                        .background(store.onlyRecent24H ? palette.solidActiveBg : palette.rowHoverBg)
-                        .overlay(
-                            Capsule()
-                                .stroke(store.onlyRecent24H ? Color.clear : palette.hairline, lineWidth: 1)
-                        )
-                        .clipShape(Capsule())
-                        .contentShape(Rectangle())
+                    HStack(spacing: 2.5) {
+                        Text(activeWin.shortLabel)
+                            .font(.system(size: 10.5, weight: isNarrow ? .semibold : .medium, design: .rounded))
+                            .monospacedDigit()
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 7.5, weight: .semibold))
+                            .opacity(0.75)
+                    }
+                    .foregroundStyle(isNarrow ? palette.solidActiveFg : palette.textSecondary)
+                    .padding(.horizontal, 7.5)
+                    .padding(.vertical, 3.5)
+                    .background(isNarrow ? palette.solidActiveBg : palette.rowHoverBg)
+                    .overlay(
+                        Capsule()
+                            .stroke(isNarrow ? Color.clear : palette.hairline, lineWidth: 1)
+                    )
+                    .clipShape(Capsule())
+                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .help(store.onlyRecent24H ? "当前仅显示最近 24 小时信号（点击显示全部）" : "点击仅显示最近 24 小时信号")
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("切换显示时间范围、同币去重或一键清空")
             } else {
                 Button {
                     withAnimation(.snappy(duration: 0.22, extraBounce: 0.03)) {
@@ -325,7 +388,7 @@ struct SignalSidebar: View {
                     Image(systemName: "plus")
                         .font(.system(size: 16.5, weight: .ultraLight))
                         .foregroundStyle(palette.textPrimary.opacity(0.82))
-                        .frame(width: 28, height: 28)
+                        .frame(width: 26, height: 28)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -341,11 +404,43 @@ struct SignalSidebar: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 13.5, weight: .light))
                     .foregroundStyle(showSearchField ? palette.textPrimary : palette.textPrimary.opacity(0.75))
-                    .frame(width: 28, height: 28)
+                    .frame(width: 26, height: 28)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .help("过滤列表")
+
+            if store.selectedSource == .watchlist {
+                let activeCnt = store.watchlistFilter.activeCount
+                Button {
+                    showWatchlistFilterPopover.toggle()
+                } label: {
+                    ZStack(alignment: .topTrailing) {
+                        Image(systemName: "line.3.horizontal.decrease")
+                            .font(.system(size: 13.5, weight: activeCnt > 0 ? .medium : .light))
+                            .foregroundStyle(activeCnt > 0 ? palette.accent : palette.textPrimary.opacity(0.75))
+                            .frame(width: 26, height: 28)
+                            .contentShape(Rectangle())
+                        if activeCnt > 0 {
+                            Text("\(activeCnt)")
+                                .font(.system(size: 8.5, weight: .bold, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundStyle(.white)
+                                .frame(minWidth: 13, minHeight: 13)
+                                .background(palette.accent)
+                                .clipShape(Circle())
+                                .offset(x: -1, y: 2)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .help(activeCnt > 0 ? "已启用 \(activeCnt) 项筛选（点击调整或重置）" : "筛选 Watchlist（美股 / 云带 / 趋势线 / 周一收回）")
+                .popover(isPresented: $showWatchlistFilterPopover, arrowEdge: .leading) {
+                    WatchlistFilterPopover(store: store, palette: palette) {
+                        showWatchlistFilterPopover = false
+                    }
+                }
+            }
 
             Menu {
                 filterAndSortMenuItems
@@ -375,6 +470,24 @@ struct SignalSidebar: View {
     @ViewBuilder
     var filterAndSortMenuItems: some View {
         if store.selectedSource == .watchlist || store.selectedSource == .flagged {
+            if store.selectedSource == .watchlist {
+                Button {
+                    showWatchlistFilterPopover = true
+                } label: {
+                    Label(
+                        store.watchlistFilter.isActive ? "筛选条件（已开 \(store.watchlistFilter.activeCount) 项）…" : "筛选条件…",
+                        systemImage: "line.3.horizontal.decrease"
+                    )
+                }
+                if store.watchlistFilter.isActive {
+                    Button("清除全部筛选") {
+                        withAnimation(AppMotion.snappy) {
+                            store.watchlistFilter.reset()
+                        }
+                    }
+                }
+                Divider()
+            }
             Section("排序方式") {
                 ForEach(WatchlistSortMode.allCases, id: \.self) { m in
                     Button {
@@ -399,12 +512,34 @@ struct SignalSidebar: View {
                 .disabled(store.filteredFlaggedSymbols.isEmpty)
             }
         } else {
+            let activeWin = store.timeWindow(for: store.selectedSource)
+            Section(store.selectedSource == .weekTouch ? "保留窗口（超 5 天自动淘汰）" : "时间范围") {
+                ForEach(SignalTimeWindow.options(for: store.selectedSource)) { win in
+                    Button {
+                        store.setTimeWindow(win, for: store.selectedSource)
+                    } label: {
+                        HStack {
+                            Text(win.menuLabel)
+                            if activeWin == win { Image(systemName: "checkmark") }
+                        }
+                    }
+                }
+            }
+            Divider()
             Button {
-                store.onlyRecent24H.toggle()
+                store.toggleDedupe(for: store.selectedSource)
             } label: {
                 HStack {
-                    Text("仅显示最近 24 小时信号")
-                    if store.onlyRecent24H { Image(systemName: "checkmark") }
+                    Text("同币仅留最新")
+                    if store.isDedupeEnabled(for: store.selectedSource) { Image(systemName: "checkmark") }
+                }
+            }
+            Button {
+                store.hideStocksInSignals.toggle()
+            } label: {
+                HStack {
+                    Text("隐藏美股币种")
+                    if store.hideStocksInSignals { Image(systemName: "checkmark") }
                 }
             }
             Divider()
@@ -447,9 +582,12 @@ struct SignalSidebar: View {
                     }
                 }
             }
+            Divider()
+            Button("一键清空当前列表", role: .destructive) {
+                store.dismissAllVisibleSignals(for: store.selectedSource)
+            }
             let hiddenN = store.hiddenSignalCount(for: store.selectedSource)
             if hiddenN > 0 {
-                Divider()
                 Button("恢复已移除的 \(hiddenN) 条信号") {
                     store.restoreHiddenSignals(for: store.selectedSource)
                 }
@@ -587,15 +725,168 @@ struct SignalSidebar: View {
         .padding(.bottom, 6)
     }
 
+    /// Ultra-compact 24px dismissible chip strip shown ONLY when Watchlist screener filters are active.
+    var activeWatchlistFilterStrip: some View {
+        let f = store.watchlistFilter
+        let matched = store.filteredWatchlist.count
+        return HStack(spacing: 5) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 4) {
+                    Text("\(matched)币")
+                        .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                        .monospacedDigit()
+                        .foregroundStyle(palette.accent)
+                        .padding(.horizontal, 5.5)
+                        .padding(.vertical, 2.5)
+                        .background(palette.accentSoft)
+                        .clipShape(Capsule())
+
+                    if f.marketScope != .all {
+                        activeFilterChip(f.marketScope.chipLabel, tint: palette.accent) {
+                            store.watchlistFilter.marketScope = .all
+                        }
+                    }
+                    if f.cloudDirection != .any {
+                        let lbl = "\(f.cloudTimeframe.label)\(f.cloudDirection == .bull ? "多云" : "空云")"
+                        activeFilterChip(lbl, tint: f.cloudDirection == .bull ? palette.bull : palette.bear) {
+                            store.watchlistFilter.cloudDirection = .any
+                        }
+                    }
+                    if f.trendlinePosition != .any {
+                        activeFilterChip(
+                            f.trendlinePosition.chipLabel,
+                            tint: f.trendlinePosition == .above ? palette.bull : palette.warn
+                        ) {
+                            store.watchlistFilter.trendlinePosition = .any
+                        }
+                    } else if f.sinkNoTrendline {
+                        activeFilterChip("有线优先", tint: palette.textSecondary) {
+                            store.watchlistFilter.sinkNoTrendline = false
+                        }
+                    }
+                    if f.mondayReclaim != .any {
+                        let sideLbl: String = {
+                            switch f.mondayReclaim {
+                            case .upperReclaimed: return "上轨"
+                            case .lowerReclaimed: return "下轨"
+                            default: return ""
+                            }
+                        }()
+                        let lbl = "\(f.mondayReclaimDays)D·\(f.mondayReclaimTf.label)\(sideLbl)收回"
+                        activeFilterChip(lbl, tint: palette.accent) {
+                            store.watchlistFilter.mondayReclaim = .any
+                        }
+                    }
+                    if f.isPlaybookActive {
+                        let lbl: String = {
+                            var parts: [String] = []
+                            if f.playbookModel != .any { parts.append(f.playbookModel.chipLabel) }
+                            if f.playbookStage != .any { parts.append(f.playbookStage.chipLabel) }
+                            if f.playbookMinScore > 0 { parts.append("≥\(f.playbookMinScore)分") }
+                            return parts.isEmpty ? "模型V3" : parts.joined(separator: "·")
+                        }()
+                        let tint: Color = {
+                            switch f.playbookModel {
+                            case .longAll, .m1a, .m1c: return palette.bull
+                            case .shortAll, .m1b, .m1d: return palette.bear
+                            default: return palette.accent
+                            }
+                        }()
+                        activeFilterChip(lbl, tint: tint) {
+                            store.watchlistFilter.playbookModel = .any
+                            store.watchlistFilter.playbookStage = .any
+                            store.watchlistFilter.playbookMinScore = 0
+                        }
+                    }
+                }
+            }
+
+            Button("重置") {
+                withAnimation(AppMotion.snappy) {
+                    store.watchlistFilter.reset()
+                }
+            }
+            .buttonStyle(.plain)
+            .font(.system(size: 9.5, weight: .medium))
+            .foregroundStyle(palette.textMuted)
+            .fixedSize()
+        }
+        .padding(.horizontal, 10)
+        .padding(.bottom, 6)
+    }
+
+    func activeFilterChip(_ title: String, tint: Color, onRemove: @escaping () -> Void) -> some View {
+        Button {
+            withAnimation(AppMotion.snappy) { onRemove() }
+        } label: {
+            HStack(spacing: 3) {
+                Text(title)
+                    .font(.system(size: 9.5, weight: .medium))
+                    .foregroundStyle(tint == palette.textSecondary ? palette.textPrimary : tint)
+                Image(systemName: "xmark")
+                    .font(.system(size: 7.5, weight: .bold))
+                    .foregroundStyle((tint == palette.textSecondary ? palette.textMuted : tint).opacity(0.8))
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2.5)
+            .background(tint == palette.textSecondary ? palette.rowHoverBg : tint.opacity(palette.darkChrome ? 0.16 : 0.11))
+            .overlay(
+                Capsule().stroke(tint == palette.textSecondary ? palette.hairline : tint.opacity(0.38), lineWidth: 0.7)
+            )
+            .clipShape(Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help("点击取消「\(title)」筛选")
+    }
+
+    var watchlistFilterEmptyState: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "line.3.horizontal.decrease.circle")
+                .font(.system(size: 20, weight: .light))
+                .foregroundStyle(palette.textMuted)
+            Text("当前筛选条件下暂无匹配合约")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(palette.textPrimary)
+            HStack(spacing: 8) {
+                Button {
+                    withAnimation(AppMotion.snappy) {
+                        store.watchlistFilter.reset()
+                    }
+                } label: {
+                    Text("清除全部筛选")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(palette.solidActiveFg)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 5)
+                        .background(palette.solidActiveBg)
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    showWatchlistFilterPopover = true
+                } label: {
+                    Text("调整条件")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(palette.textPrimary)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 5)
+                        .background(palette.rowHoverBg)
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(palette.hairline, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 44)
+        .padding(.horizontal, 16)
+    }
+
     /// Direct one-click Break vs Touch filter strip for the 4H trendline signal list.
     var trendKindFilterStrip: some View {
-        let q = store.signalSearch.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        let cutoff24HMs = store.onlyRecent24H ? (Date().timeIntervalSince1970 * 1000.0 - 86_400_000.0) : 0
-        let scoped = store.trendlineBreaks.filter { row in
-            if store.isSignalHidden(source: .trendlineBreak, id: row.eventId) { return false }
-            if store.onlyRecent24H && row.confirmedMs < cutoff24HMs { return false }
-            return q.isEmpty || row.symbol.uppercased().contains(q)
-        }
+        let scoped = store.computeFilteredTrendlines(applyKindFilter: false).items
         let breakCount = scoped.filter { $0.kind != "touch" }.count
         let touchCount = scoped.filter { $0.kind == "touch" }.count
         let totalCount = scoped.count
@@ -814,47 +1105,47 @@ struct SignalSidebar: View {
                 }
             }
         case .monthTouch:
-            let items = store.filteredMonthTouches
-            if items.isEmpty && store.onlyRecent24H {
-                recent24HEmptyState
-            } else if items.isEmpty && store.hiddenSignalCount(for: .monthTouch) > 0 {
+            let res = store.filterTouches(store.monthTouches, source: .monthTouch)
+            if res.items.isEmpty && store.hiddenSignalCount(for: .monthTouch) > 0 && store.timeWindow(for: .monthTouch) == .all {
                 hiddenSignalsEmptyState(for: .monthTouch)
+            } else if res.items.isEmpty {
+                signalWindowEmptyState(for: .monthTouch)
             } else {
-                ForEach(items) { item in
-                    touchRow(item, isMonth: true)
+                ForEach(res.items) { item in
+                    touchRow(item, isMonth: true, collapsedCount: res.counts[item.eventId] ?? 1)
                 }
             }
         case .weekTouch:
-            let items = store.filteredWeekTouches
-            if items.isEmpty && store.onlyRecent24H {
-                recent24HEmptyState
-            } else if items.isEmpty && store.hiddenSignalCount(for: .weekTouch) > 0 {
+            let res = store.filterTouches(store.weekTouches, source: .weekTouch)
+            if res.items.isEmpty && store.hiddenSignalCount(for: .weekTouch) > 0 && store.timeWindow(for: .weekTouch) == .d5 {
                 hiddenSignalsEmptyState(for: .weekTouch)
+            } else if res.items.isEmpty {
+                signalWindowEmptyState(for: .weekTouch)
             } else {
-                ForEach(items) { item in
-                    touchRow(item, isMonth: false)
+                ForEach(res.items) { item in
+                    touchRow(item, isMonth: false, collapsedCount: res.counts[item.eventId] ?? 1)
                 }
             }
         case .cloud12H:
-            let items = store.filteredCloudSignals
-            if items.isEmpty && store.onlyRecent24H {
-                recent24HEmptyState
-            } else if items.isEmpty && store.hiddenSignalCount(for: .cloud12H) > 0 {
+            let res = store.computeFilteredCloudSignals()
+            if res.items.isEmpty && store.hiddenSignalCount(for: .cloud12H) > 0 && store.timeWindow(for: .cloud12H) == .all {
                 hiddenSignalsEmptyState(for: .cloud12H)
+            } else if res.items.isEmpty {
+                signalWindowEmptyState(for: .cloud12H)
             } else {
-                ForEach(items) { item in
-                    cloudRow(item)
+                ForEach(res.items) { item in
+                    cloudRow(item, collapsedCount: res.counts[item.id] ?? 1)
                 }
             }
         case .trendlineBreak:
-            let items = store.filteredTrendlines
-            if items.isEmpty && store.onlyRecent24H {
-                recent24HEmptyState
-            } else if items.isEmpty && store.hiddenSignalCount(for: .trendlineBreak) > 0 {
+            let res = store.computeFilteredTrendlines()
+            if res.items.isEmpty && store.hiddenSignalCount(for: .trendlineBreak) > 0 && store.timeWindow(for: .trendlineBreak) == .all {
                 hiddenSignalsEmptyState(for: .trendlineBreak)
+            } else if res.items.isEmpty {
+                signalWindowEmptyState(for: .trendlineBreak)
             } else {
-                ForEach(items) { item in
-                    trendlineRow(item)
+                ForEach(res.items) { item in
+                    trendlineRow(item, collapsedCount: res.counts[item.eventId] ?? 1)
                 }
             }
         case .marketAlarm:
@@ -862,33 +1153,81 @@ struct SignalSidebar: View {
         }
     }
 
-    var recent24HEmptyState: some View {
-        VStack(spacing: 10) {
+    func signalWindowEmptyState(for source: SignalSource) -> some View {
+        let win = store.timeWindow(for: source)
+        let allowed = SignalTimeWindow.options(for: source)
+        let broader: SignalTimeWindow? = {
+            var cur = win.broaderFallback
+            while let c = cur {
+                if allowed.contains(c) { return c }
+                cur = c.broaderFallback
+            }
+            return nil
+        }()
+        let hiddenN = store.hiddenSignalCount(for: source)
+        return VStack(spacing: 10) {
             Image(systemName: "clock.badge.checkmark")
                 .font(.system(size: 20, weight: .light))
                 .foregroundStyle(palette.textMuted)
-            Text("最近 24 小时内暂无信号")
+            Text(win == .all ? "暂无匹配的\(source.title)信号" : "\(win.menuLabel)内暂无信号")
                 .font(.system(size: 12.5, weight: .semibold))
                 .foregroundStyle(palette.textPrimary)
-            Button {
-                withAnimation(.snappy(duration: 0.20)) {
-                    store.onlyRecent24H = false
-                }
-            } label: {
-                Text("显示全部历史信号")
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundStyle(palette.textPrimary)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 5)
-                    .background(palette.rowHoverBg)
-                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(palette.hairline, lineWidth: 1))
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
+            if source == .weekTouch {
+                Text("周一触价默认滚动保留近 5 天，超期自动移除")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(palette.textMuted)
             }
-            .buttonStyle(.plain)
+            HStack(spacing: 8) {
+                if let broader {
+                    Button {
+                        withAnimation(.snappy(duration: 0.20)) {
+                            store.setTimeWindow(broader, for: source)
+                        }
+                    } label: {
+                        Text("查看\(broader.menuLabel)")
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(palette.textPrimary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(palette.rowHoverBg)
+                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(palette.hairline, lineWidth: 1))
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                    }
+                    .buttonStyle(.plain)
+                }
+                if hiddenN > 0 {
+                    Button {
+                        withAnimation(.snappy(duration: 0.18)) {
+                            store.restoreHiddenSignals(for: source)
+                        }
+                    } label: {
+                        Text("恢复已清空 (\(hiddenN))")
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(palette.accent)
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 5)
+                            .background(palette.accentSoft)
+                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 48)
         .padding(.horizontal, 16)
+    }
+
+    func collapsedCountBadge(_ count: Int) -> some View {
+        Text("×\(count)")
+            .font(.system(size: 9, weight: .semibold, design: .monospaced))
+            .monospacedDigit()
+            .foregroundStyle(palette.textMuted)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 0.5)
+            .background(palette.rowHoverBg)
+            .clipShape(RoundedRectangle(cornerRadius: 3))
+            .fixedSize()
     }
 
     func hiddenSignalsEmptyState(for source: SignalSource) -> some View {
@@ -1157,6 +1496,48 @@ struct SignalSidebar: View {
 
     // MARK: - TradingView-Exact Watchlist & Flagged Row (34px Crisp Density -> ~20-21 Rows Per Pane)
 
+    @ViewBuilder
+    private func watchlistSymbolCell(for symbol: String) -> some View {
+        let showModelTag = store.watchlistFilter.isPlaybookActive
+            || store.watchlistSortMode == .playbookZoneNearest
+            || store.watchlistSortMode == .playbookScoreDesc
+        if showModelTag, let pv3 = store.screenerItems[symbol.uppercased()]?.pv3 {
+            let tint: Color = {
+                if pv3.kind == "M4-A" { return palette.warn }
+                if pv3.kind == "M2-A" { return palette.accent }
+                return pv3.isLong ? palette.bull : palette.bear
+            }()
+            let distText: String = {
+                if let info = store.playbookZoneDistanceInfo(for: symbol) {
+                    if info.tier == 0 {
+                        return info.inZone ? "区内" : String(format: "距%.1f%%", info.distPct)
+                    }
+                    return String(format: "破%.1f%%", info.distPct)
+                }
+                switch pv3.stage {
+                case "triggered": return "运行"
+                case "msb_wait": return "待回踩"
+                default: return "监控"
+                }
+            }()
+            let tagLine: String = {
+                let extra = pv3.isTL4HConfluence ? " ⚡" : ""
+                return "\(pv3.kind) \(pv3.score) · \(distText)\(extra)"
+            }()
+            VStack(alignment: .leading, spacing: 0.5) {
+                fadingSymbolText(PriceFormatter.tabSymbol(symbol), size: 11.5)
+                Text(tagLine)
+                    .font(.system(size: 9.0, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(tint.opacity(0.92))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            fadingSymbolText(PriceFormatter.tabSymbol(symbol), size: 13.0)
+        }
+    }
+
     func watchlistRow(_ symbol: String, isFlaggedList: Bool) -> some View {
         let selected = (store.activeTab.symbol == symbol && store.activeTab.replayPayload == nil)
         let ticker = store.okxTickers[symbol]
@@ -1171,7 +1552,7 @@ struct SignalSidebar: View {
 
                 CoinAvatarView(symbol: symbol, size: 20)
 
-                fadingSymbolText(PriceFormatter.tabSymbol(symbol), size: 13.0)
+                watchlistSymbolCell(for: symbol)
                     .layoutPriority(2)
 
                 priceDiffText(symbol: symbol, price: price, fontSize: 13.0)
@@ -1268,7 +1649,7 @@ struct SignalSidebar: View {
 
     // MARK: - Unified Signal Rows (Shared Watchlist Aesthetic + Flagging + Digit-Diff Live Price)
 
-    func touchRow(_ item: TouchReclaimItem, isMonth: Bool) -> some View {
+    func touchRow(_ item: TouchReclaimItem, isMonth: Bool, collapsedCount: Int = 1) -> some View {
         let source: SignalSource = isMonth ? .monthTouch : .weekTouch
         let selected = (store.selectedEventId == item.eventId)
         let ticker = store.okxTickers[item.symbol]
@@ -1307,6 +1688,9 @@ struct SignalSidebar: View {
                             reclaimDot(item.reclaims?["1H"], label: "1")
                             reclaimDot(item.reclaims?["4H"], label: "4")
                             reclaimDot(item.reclaims?["12H"], label: "12")
+                        }
+                        if collapsedCount > 1 {
+                            collapsedCountBadge(collapsedCount)
                         }
                         Spacer(minLength: 0)
                     }
@@ -1381,7 +1765,7 @@ struct SignalSidebar: View {
             .frame(width: 4.5, height: 4.5)
     }
 
-    func cloudRow(_ item: CloudSignalItem) -> some View {
+    func cloudRow(_ item: CloudSignalItem, collapsedCount: Int = 1) -> some View {
         let selected = (store.selectedEventId == item.id)
         let ticker = store.okxTickers[item.symbol]
         let price = store.rawQuotesSnapshot[item.symbol] ?? ticker?.last ?? item.entry ?? item.confirmationClose
@@ -1407,11 +1791,16 @@ struct SignalSidebar: View {
                             .fixedSize()
                         Spacer(minLength: 0)
                     }
-                    Text(PriceFormatter.shanghaiShort(ms: item.confirmedMs))
-                        .font(.system(size: 10.5, weight: .regular))
-                        .monospacedDigit()
-                        .foregroundStyle(palette.textMuted)
-                        .lineLimit(1)
+                    HStack(spacing: 4) {
+                        Text(PriceFormatter.shanghaiShort(ms: item.confirmedMs))
+                            .font(.system(size: 10.5, weight: .regular))
+                            .monospacedDigit()
+                            .foregroundStyle(palette.textMuted)
+                            .lineLimit(1)
+                        if collapsedCount > 1 {
+                            collapsedCountBadge(collapsedCount)
+                        }
+                    }
                 }
                 .layoutPriority(2)
 
@@ -1461,7 +1850,7 @@ struct SignalSidebar: View {
         }
     }
 
-    func trendlineRow(_ item: TrendlineBreakItem) -> some View {
+    func trendlineRow(_ item: TrendlineBreakItem, collapsedCount: Int = 1) -> some View {
         let selected = (store.selectedEventId == item.eventId)
         let pct = item.computedChangePct ?? store.okxTickers[item.symbol]?.change24hPct
         let curP = store.rawQuotesSnapshot[item.symbol] ?? store.okxTickers[item.symbol]?.last ?? item.currentPrice ?? item.close
@@ -1498,11 +1887,16 @@ struct SignalSidebar: View {
                             .fixedSize()
                         Spacer(minLength: 0)
                     }
-                    Text(PriceFormatter.shanghaiShort(ms: item.confirmedMs))
-                        .font(.system(size: 10.5, weight: .regular))
-                        .monospacedDigit()
-                        .foregroundStyle(palette.textMuted)
-                        .lineLimit(1)
+                    HStack(spacing: 4) {
+                        Text(PriceFormatter.shanghaiShort(ms: item.confirmedMs))
+                            .font(.system(size: 10.5, weight: .regular))
+                            .monospacedDigit()
+                            .foregroundStyle(palette.textMuted)
+                            .lineLimit(1)
+                        if collapsedCount > 1 {
+                            collapsedCountBadge(collapsedCount)
+                        }
+                    }
                 }
                 .layoutPriority(2)
 

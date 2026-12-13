@@ -172,7 +172,13 @@ struct TopToolbar: View {
 
     private func indicatorsButton(_ tab: ChartTabState) -> some View {
         let cfg = tab.overlayConfig
-        let activeCount = [cfg.showMonthFib, cfg.showMondayFib, cfg.showInternalFib, cfg.showCloud, cfg.showAverages, cfg.showTrendline].filter { $0 }.count + store.enabledPineCount
+        let activeCount = [
+            cfg.showMonthFib, cfg.showMondayFib, cfg.showInternalFib, cfg.showCloud,
+            cfg.showPlaybookModelsV3, cfg.showPlaybookModels, cfg.showPlaybookModelsV1,
+            cfg.showAverages, cfg.showOrderSignalV3, cfg.showMomentumV1,
+            cfg.showSpikeBurstV1, cfg.showSpikeBurstV9, cfg.showSpikeBurstV131,
+            cfg.showFanshenV1, cfg.showStochastic, cfg.showTrendline
+        ].filter { $0 }.count + store.enabledPineCount
 
         return Button {
             showIndicatorsPopover.toggle()
@@ -200,110 +206,269 @@ struct TopToolbar: View {
     }
 
     private func indicatorsPopover(_ tab: ChartTabState) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("内置原生指标 (1:1 TradingView)")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(palette.textPrimary)
-
-            HStack {
-                Toggle("SPIKE 云带 V1.9 (EMA 20/50)", isOn: Binding(get: { tab.overlayConfig.showCloud }, set: { tab.overlayConfig.showCloud = $0; tab.recomputeIndicators() }))
-                Spacer()
-                indicatorGearButton(.cloudV19)
-            }
-            Toggle("V1.9 历史交易参考框 & R 数字", isOn: Binding(get: { tab.overlayConfig.showV19Plans }, set: { tab.overlayConfig.showV19Plans = $0 }))
-                .disabled(!tab.overlayConfig.showCloud)
-            Toggle("V1.9 区间外 Stoch 勾叉 (✓ / ×)", isOn: Binding(get: { tab.overlayConfig.showV19Markers }, set: { tab.overlayConfig.showV19Markers = $0 }))
-                .disabled(!tab.overlayConfig.showCloud)
-            Toggle("V1.9 灰绿 K 线配色 (周一绿)", isOn: Binding(get: { tab.overlayConfig.useV19CandlePalette }, set: { tab.overlayConfig.useV19CandlePalette = $0 }))
-                .disabled(!tab.overlayConfig.showCloud)
-            Toggle("V1.9 信号关键 K 蓝标", isOn: Binding(get: { tab.overlayConfig.showV19KeyCandles }, set: { tab.overlayConfig.showV19KeyCandles = $0 }))
-                .disabled(!tab.overlayConfig.showCloud)
-            Divider()
-            HStack {
-                Toggle("月首周 1.618 V1.5", isOn: Binding(get: { tab.overlayConfig.showMonthFib }, set: { tab.overlayConfig.showMonthFib = $0 }))
-                Spacer()
-                indicatorGearButton(.monthFib)
-            }
-            Toggle("周一 1.618 与高低边界", isOn: Binding(get: { tab.overlayConfig.showMondayFib }, set: { tab.overlayConfig.showMondayFib = $0 }))
-            Toggle("内部线 (0.705 / 0.618 / 0.5)", isOn: Binding(get: { tab.overlayConfig.showInternalFib }, set: { tab.overlayConfig.showInternalFib = $0 }))
-            HStack {
-                Toggle("双均线 V1.1 (SMA/EMA)", isOn: Binding(get: { tab.overlayConfig.showAverages }, set: { tab.overlayConfig.showAverages = $0; tab.recomputeIndicators() }))
-                Spacer()
-                indicatorGearButton(.dualMA)
-            }
-            HStack {
-                Toggle("做单指标 V3.0 (1:1 正式版)", isOn: Binding(get: { tab.overlayConfig.showOrderSignalV3 }, set: { tab.overlayConfig.showOrderSignalV3 = $0; tab.recomputeIndicators() }))
-                Spacer()
-                indicatorGearButton(.orderSignalV3)
-            }
-            HStack {
-                Toggle("4H 主趋势线 (全历史淡线)", isOn: Binding(
-                    get: { tab.overlayConfig.showTrendline },
-                    set: { next in
-                        tab.overlayConfig.showTrendline = next
-                        if next && tab.backendTrendline == nil {
-                            tab.refreshTrendlineOnly()
-                        }
-                    }
-                ))
-                Spacer()
-                indicatorGearButton(.cloudV19)
-            }
-            Toggle("成交量柱", isOn: Binding(get: { tab.overlayConfig.showVolume }, set: { tab.overlayConfig.showVolume = $0 }))
-            Toggle("背景网格线", isOn: Binding(get: { tab.overlayConfig.showGrid }, set: { tab.overlayConfig.showGrid = $0 }))
-            Divider()
-            Toggle("叠加所选模拟盘进出场点位", isOn: Binding(get: { tab.overlayConfig.showPaperTrades }, set: { tab.overlayConfig.showPaperTrades = $0 }))
-
-            Divider()
-            HStack {
-                Text("自定义 Pine 脚本")
+        ScrollView(.vertical, showsIndicators: true) {
+            VStack(alignment: .leading, spacing: 9) {
+                Text("内置主图指标 (1:1 TradingView)")
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(palette.textSecondary)
-                Spacer()
-                Button("编辑 / 新建") {
-                    showIndicatorsPopover = false
-                    withAnimation(.easeOut(duration: 0.16)) {
-                        store.openPineEditor()
-                    }
+
+                HStack {
+                    Toggle("SPIKE 云带 V1.9 (EMA 20/50)", isOn: Binding(get: { tab.overlayConfig.showCloud }, set: { tab.overlayConfig.showCloud = $0; tab.recomputeIndicators() }))
+                    Spacer()
+                    indicatorGearButton(.cloudV19)
                 }
-                .buttonStyle(.plain)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(palette.textPrimary)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 2)
-                .background(palette.controlActiveBg)
-                .clipShape(RoundedRectangle(cornerRadius: 4))
-            }
-            ForEach(store.pineScripts) { script in
-                HStack(spacing: 6) {
-                    Toggle(script.name, isOn: Binding(
-                        get: { script.enabled },
-                        set: { _ in store.togglePineScript(id: script.id) }
+                Toggle("V1.9 历史交易参考框 & R 数字", isOn: Binding(get: { tab.overlayConfig.showV19Plans }, set: { tab.overlayConfig.showV19Plans = $0 }))
+                    .disabled(!tab.overlayConfig.showCloud)
+                Toggle("V1.9 区间外 Stoch 勾叉 (✓ / ×)", isOn: Binding(get: { tab.overlayConfig.showV19Markers }, set: { tab.overlayConfig.showV19Markers = $0 }))
+                    .disabled(!tab.overlayConfig.showCloud)
+                Toggle("V1.9 灰绿 K 线配色 (周一绿)", isOn: Binding(get: { tab.overlayConfig.useV19CandlePalette }, set: { tab.overlayConfig.useV19CandlePalette = $0 }))
+                    .disabled(!tab.overlayConfig.showCloud)
+                Toggle("V1.9 信号关键 K 蓝标", isOn: Binding(get: { tab.overlayConfig.showV19KeyCandles }, set: { tab.overlayConfig.showV19KeyCandles = $0 }))
+                    .disabled(!tab.overlayConfig.showCloud)
+
+                Divider()
+                Text("SPIKE 模型标注系列（版本独立）")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(palette.textSecondary)
+
+                HStack {
+                    Toggle("SPIKE 模型标注 V3.0", isOn: Binding(get: { tab.overlayConfig.showPlaybookModelsV3 }, set: { tab.overlayConfig.showPlaybookModelsV3 = $0; tab.recomputeIndicators() }))
+                    Spacer()
+                    indicatorGearButton(.playbookV3)
+                }
+                if tab.overlayConfig.showPlaybookModelsV3 {
+                    playbookV3QuickModelFilterStrip
+                }
+                Toggle("V3.0 供需区触达报警 (M1-C / M1-D · 全市场)", isOn: Binding(
+                    get: {
+                        store.alertRules.first(where: { $0.id == "playbook_v3_retest_15m" })?.enabled ?? store.playbookV3RetestAlertsEnabled
+                    },
+                    set: { next in
+                        store.playbookV3RetestAlertsEnabled = next
+                        Task { await store.updateAlertRule(ruleId: "playbook_v3_retest_15m", enabled: next) }
+                    }
+                ))
+                Toggle("SPIKE 模型标注 V2.0 (M1–M4 · 历史版)", isOn: Binding(get: { tab.overlayConfig.showPlaybookModels }, set: { tab.overlayConfig.showPlaybookModels = $0; tab.recomputeIndicators() }))
+                Toggle("V2.0 自选池破 MSB 弹窗 (1H)", isOn: Binding(get: { store.playbookMsbAlertsEnabled }, set: { store.playbookMsbAlertsEnabled = $0 }))
+                Toggle("SPIKE 模型标注 V1.0 (M1/M3 · 初代版)", isOn: Binding(get: { tab.overlayConfig.showPlaybookModelsV1 }, set: { tab.overlayConfig.showPlaybookModelsV1 = $0; tab.recomputeIndicators() }))
+
+                Divider()
+                HStack {
+                    Toggle("月首周 1.618 V1.5", isOn: Binding(get: { tab.overlayConfig.showMonthFib }, set: { tab.overlayConfig.showMonthFib = $0 }))
+                    Spacer()
+                    indicatorGearButton(.monthFib)
+                }
+                Toggle("周一 1.618 线", isOn: Binding(get: { tab.overlayConfig.showMondayFib }, set: { tab.overlayConfig.showMondayFib = $0 }))
+                Toggle("周一高低点线", isOn: Binding(get: { store.indicatorSettings.cloudV19.showMondayBounds }, set: { store.indicatorSettings.cloudV19.showMondayBounds = $0 }))
+                    .disabled(!tab.overlayConfig.showMondayFib)
+                Toggle("内部线 (0.705 / 0.618 / 0.5)", isOn: Binding(get: { tab.overlayConfig.showInternalFib }, set: { tab.overlayConfig.showInternalFib = $0 }))
+                HStack {
+                    Toggle("双均线 V1.1 (SMA/EMA)", isOn: Binding(get: { tab.overlayConfig.showAverages }, set: { tab.overlayConfig.showAverages = $0; tab.recomputeIndicators() }))
+                    Spacer()
+                    indicatorGearButton(.dualMA)
+                }
+                HStack {
+                    Toggle("做单指标 V3.0 (1:1 正式版)", isOn: Binding(get: { tab.overlayConfig.showOrderSignalV3 }, set: { tab.overlayConfig.showOrderSignalV3 = $0; tab.recomputeIndicators() }))
+                    Spacer()
+                    indicatorGearButton(.orderSignalV3)
+                }
+                HStack {
+                    Toggle("动能指标 1.0", isOn: Binding(get: { tab.overlayConfig.showMomentumV1 }, set: { tab.overlayConfig.showMomentumV1 = $0; tab.recomputeIndicators() }))
+                    Spacer()
+                    indicatorGearButton(.momentumV1)
+                }
+                HStack {
+                    Toggle("4H 主趋势线 (全历史淡线)", isOn: Binding(
+                        get: { tab.overlayConfig.showTrendline },
+                        set: { next in
+                            tab.overlayConfig.showTrendline = next
+                            if next && tab.backendTrendline == nil {
+                                tab.refreshTrendlineOnly()
+                            }
+                        }
                     ))
                     Spacer()
-                    Button {
+                    indicatorGearButton(.cloudV19)
+                }
+
+                Divider()
+                Text("SPIKE 爆发系列（主图 + 副图）")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(palette.textSecondary)
+
+                HStack {
+                    Toggle("SPIKE V13.1 · 回踩再突破", isOn: Binding(get: { tab.overlayConfig.showSpikeBurstV131 }, set: { tab.overlayConfig.showSpikeBurstV131 = $0; tab.recomputeIndicators() }))
+                    Spacer()
+                    indicatorGearButton(.spikeBurstV131)
+                }
+                HStack {
+                    Toggle("SPIKE V9 · 标的量能时段过滤", isOn: Binding(get: { tab.overlayConfig.showSpikeBurstV9 }, set: { tab.overlayConfig.showSpikeBurstV9 = $0; tab.recomputeIndicators() }))
+                    Spacer()
+                    indicatorGearButton(.spikeBurstV9)
+                }
+                HStack {
+                    Toggle("SPIKE 强劲爆发 V1", isOn: Binding(get: { tab.overlayConfig.showSpikeBurstV1 }, set: { tab.overlayConfig.showSpikeBurstV1 = $0; tab.recomputeIndicators() }))
+                    Spacer()
+                    indicatorGearButton(.spikeBurstV1)
+                }
+
+                Divider()
+                Text("副图振荡指标")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(palette.textSecondary)
+
+                HStack {
+                    Toggle("翻身版本 V1-2025-07-06", isOn: Binding(get: { tab.overlayConfig.showFanshenV1 }, set: { tab.overlayConfig.showFanshenV1 = $0; tab.recomputeIndicators() }))
+                    Spacer()
+                    indicatorGearButton(.fanshenV1)
+                }
+                HStack {
+                    Toggle("随机指数 (Stochastic)", isOn: Binding(get: { tab.overlayConfig.showStochastic }, set: { tab.overlayConfig.showStochastic = $0; tab.recomputeIndicators() }))
+                    Spacer()
+                    indicatorGearButton(.stochastic)
+                }
+                Toggle("资金费率 · Bybit BTCUSD", isOn: Binding(get: { tab.overlayConfig.showBybitFunding }, set: { tab.overlayConfig.showBybitFunding = $0; tab.recomputeIndicators() }))
+
+                Divider()
+                Toggle("成交量柱", isOn: Binding(get: { tab.overlayConfig.showVolume }, set: { tab.overlayConfig.showVolume = $0 }))
+                Toggle("背景网格线", isOn: Binding(get: { tab.overlayConfig.showGrid }, set: { tab.overlayConfig.showGrid = $0 }))
+                Toggle("叠加所选模拟盘进出场点位", isOn: Binding(get: { tab.overlayConfig.showPaperTrades }, set: { tab.overlayConfig.showPaperTrades = $0 }))
+
+                Divider()
+                HStack {
+                    Text("自定义 Pine 脚本")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(palette.textSecondary)
+                    Spacer()
+                    Button("编辑 / 新建") {
                         showIndicatorsPopover = false
                         withAnimation(.easeOut(duration: 0.16)) {
-                            store.openPineEditor(scriptId: script.id)
+                            store.openPineEditor()
                         }
-                    } label: {
-                        Image(systemName: "curlybraces")
-                            .font(.system(size: 10.5, weight: .medium))
-                            .foregroundStyle(palette.textSecondary)
-                            .frame(width: 20, height: 18)
                     }
                     .buttonStyle(.plain)
-                    .help("编辑脚本源码")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(palette.textPrimary)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(palette.controlActiveBg)
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                }
+                ForEach(store.pineScripts) { script in
+                    HStack(spacing: 6) {
+                        Toggle(script.name, isOn: Binding(
+                            get: { script.enabled },
+                            set: { _ in store.togglePineScript(id: script.id) }
+                        ))
+                        Spacer()
+                        Button {
+                            showIndicatorsPopover = false
+                            withAnimation(.easeOut(duration: 0.16)) {
+                                store.openPineEditor(scriptId: script.id)
+                            }
+                        } label: {
+                            Image(systemName: "curlybraces")
+                                .font(.system(size: 10.5, weight: .medium))
+                                .foregroundStyle(palette.textSecondary)
+                                .frame(width: 20, height: 18)
+                        }
+                        .buttonStyle(.plain)
+                        .help("编辑脚本源码")
+                    }
                 }
             }
+            .toggleStyle(.checkbox)
+            .font(.system(size: 12))
+            .foregroundStyle(palette.textPrimary)
+            .padding(14)
         }
-        .toggleStyle(.checkbox)
-        .font(.system(size: 12))
-        .foregroundStyle(palette.textPrimary)
-        .padding(14)
-        .frame(width: 274)
+        .frame(width: 312)
+        .frame(maxHeight: 560)
         .background(palette.chromeBg)
         .preferredColorScheme(palette.darkChrome ? .dark : .light)
+    }
+
+    /// Compact in-menu per-model quick toggle chips for V3.0 (M1-A/B/C/D + M2/M3/M4).
+    private var playbookV3QuickModelFilterStrip: some View {
+        let row1: [PlaybookModelKind] = [.m1a, .m1b, .m1c, .m1d]
+        let row2: [PlaybookModelKind] = [.m2a, .m2d, .m3a, .m3b]
+        let row3: [PlaybookModelKind] = [.m4a, .m4b]
+
+        func chipColor(_ kind: PlaybookModelKind) -> Color {
+            switch kind {
+            case .m1a, .m1c, .m3a: return Color(hex: 0x34C796)
+            case .m1b, .m1d, .m3b: return Color(hex: 0xE05A6D)
+            case .m2a: return Color(hex: 0x38BDF8)
+            case .m2d: return Color(hex: 0xF05265)
+            case .m4a, .m4b: return Color(hex: 0xF5B74F)
+            case .none: return palette.textSecondary
+            }
+        }
+
+        @ViewBuilder
+        func modelChip(_ kind: PlaybookModelKind) -> some View {
+            let on = store.indicatorSettings.playbookV3.isEnabled(kind)
+            let col = chipColor(kind)
+            Button {
+                var next = store.indicatorSettings.playbookV3
+                next.setEnabled(kind, !on)
+                store.indicatorSettings.playbookV3 = next
+            } label: {
+                Text(kind.rawValue)
+                    .font(.system(size: 10.5, weight: on ? .semibold : .regular, design: .monospaced))
+                    .foregroundStyle(on ? col : palette.textMuted)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 3.5)
+                    .background(on ? col.opacity(0.14) : palette.rowHoverBg.opacity(0.45))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 4)
+                            .stroke(on ? col.opacity(0.55) : palette.hairline.opacity(0.6), lineWidth: 0.8)
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("独立开关 \(kind.shortTitle)")
+        }
+
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Text("V3.0 分模型显示")
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(palette.textMuted)
+                Spacer()
+                Button("全选") {
+                    var next = store.indicatorSettings.playbookV3
+                    next.enableAllModels()
+                    store.indicatorSettings.playbookV3 = next
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(palette.accent)
+                Text("·").foregroundStyle(palette.textMuted).font(.system(size: 10))
+                Button("仅 M1") {
+                    var next = store.indicatorSettings.playbookV3
+                    next.enableOnlyM1()
+                    store.indicatorSettings.playbookV3 = next
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(palette.accent)
+            }
+            HStack(spacing: 4) {
+                ForEach(row1, id: \.rawValue) { k in modelChip(k) }
+            }
+            HStack(spacing: 4) {
+                ForEach(row2, id: \.rawValue) { k in modelChip(k) }
+            }
+            HStack(spacing: 4) {
+                ForEach(row3, id: \.rawValue) { k in modelChip(k) }
+                Spacer(minLength: 0).frame(maxWidth: .infinity)
+                Spacer(minLength: 0).frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.leading, 18)
+        .padding(.vertical, 3)
     }
 
     private func replayButton(_ tab: ChartTabState) -> some View {

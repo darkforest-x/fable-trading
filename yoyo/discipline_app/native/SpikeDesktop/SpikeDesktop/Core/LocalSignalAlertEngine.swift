@@ -56,6 +56,8 @@ struct LocalAlertDelivery: Equatable {
 enum LocalSignalAlertEngine {
     /// Rules that execute 100% locally on each Mac using native Swift + public OKX market data.
     static let localSupportedRuleIds: Set<String> = [
+        "playbook_v3_retest_15m",
+        "playbook_msb_1h",
         "order_signal_v3",
         "fanshen_markers",
         "cloud_12h_reclaim",
@@ -65,6 +67,7 @@ enum LocalSignalAlertEngine {
     ]
 
     static let localSupportedCustomKinds: Set<String> = [
+        "playbook_v3",
         "order_v3",
         "fanshen",
         "cloud_12h",
@@ -107,7 +110,7 @@ enum LocalSignalAlertEngine {
             copy.activatedMs = nil
             copy.lastTriggeredMs = nil
             copy.triggerCount = 0
-            if copy.id == "fanshen_markers" || copy.id == "cloud_12h_reclaim" || copy.id == "tl4h_break_1h" || copy.id == "tl4h_touch" {
+            if copy.id == "playbook_v3_retest_15m" || copy.id == "playbook_msb_1h" || copy.id == "fanshen_markers" || copy.id == "cloud_12h_reclaim" || copy.id == "tl4h_break_1h" || copy.id == "tl4h_touch" {
                 copy.params.scope = "watchlist"
             }
             return copy
@@ -122,7 +125,7 @@ enum LocalSignalAlertEngine {
             var merged = def
             merged.enabled = isLocallySupported(ruleId: def.id) ? old.enabled : false
             merged.params = old.params
-            if merged.id == "fanshen_markers" || merged.id == "cloud_12h_reclaim" || merged.id == "order_signal_v3" || merged.id == "tl4h_break_1h" || merged.id == "tl4h_touch" {
+            if merged.id == "playbook_v3_retest_15m" || merged.id == "playbook_msb_1h" || merged.id == "fanshen_markers" || merged.id == "cloud_12h_reclaim" || merged.id == "order_signal_v3" || merged.id == "tl4h_break_1h" || merged.id == "tl4h_touch" {
                 merged.params.scope = "watchlist"
             }
             merged.activatedMs = old.activatedMs
@@ -408,6 +411,8 @@ enum LocalSignalAlertEngine {
 
 actor LocalSignalAlertScanner {
     private static let firedKeysUDKey = "spike.desktop.localFiredAlertKeys.v1"
+    private static let pendingV3UDKey = "spike.desktop.playbookV3PendingRetests.v1"
+    private static let weekResonanceV3UDKey = "spike.desktop.playbookV3WeekResonance.v1"
 
     private struct CacheKey: Hashable {
         let symbol: String
@@ -418,12 +423,47 @@ actor LocalSignalAlertScanner {
     private var scannedSlots: Set<String> = []
     private var firedEventKeys: [String]
     private var firedKeySet: Set<String>
+    private var pendingV3Retests: [PlaybookV3PendingRetest]
+    private var weekResonanceV3: [String: [String]]
     private var isScanning = false
+    private var isScanningPlaybookMSB = false
+    private var isScanningPlaybookV3 = false
 
     init() {
         let saved = UserDefaults.standard.stringArray(forKey: Self.firedKeysUDKey) ?? []
         self.firedEventKeys = saved
         self.firedKeySet = Set(saved)
+        if let rawPending = UserDefaults.standard.data(forKey: Self.pendingV3UDKey),
+           let decoded = try? JSONDecoder().decode([PlaybookV3PendingRetest].self, from: rawPending) {
+            self.pendingV3Retests = decoded
+        } else {
+            self.pendingV3Retests = []
+        }
+        if let rawRes = UserDefaults.standard.dictionary(forKey: Self.weekResonanceV3UDKey) as? [String: [String]] {
+            self.weekResonanceV3 = rawRes
+        } else {
+            self.weekResonanceV3 = [:]
+        }
+    }
+
+    private func savePendingV3Retests() {
+        if let data = try? JSONEncoder().encode(pendingV3Retests) {
+            UserDefaults.standard.set(data, forKey: Self.pendingV3UDKey)
+        }
+    }
+
+    private func recordWeekResonanceV3(weekKey: String, isLong: Bool, symbol: String) -> Int {
+        let k = "\(weekKey)|\(isLong ? "L" : "S")"
+        var syms = Set(weekResonanceV3[k] ?? [])
+        syms.insert(symbol.uppercased())
+        let sorted = syms.sorted()
+        weekResonanceV3[k] = sorted
+        if weekResonanceV3.count > 12 {
+            let keepKeys = weekResonanceV3.keys.sorted().suffix(8)
+            weekResonanceV3 = weekResonanceV3.filter { keepKeys.contains($0.key) }
+        }
+        UserDefaults.standard.set(weekResonanceV3, forKey: Self.weekResonanceV3UDKey)
+        return sorted.count
     }
 
     private func recordFiredKey(_ key: String) -> Bool {
@@ -1224,6 +1264,380 @@ actor LocalSignalAlertScanner {
                 try? await Task.sleep(for: .milliseconds(35))
             }
             if !lagging { scannedSlots.insert(slotKey) }
+        }
+        return out
+    }
+
+    // MARK: - 7. Watchlist SPIKE Playbook M1–M4 Fresh MSB Desktop Alert Scanner (1H Closed Bar)
+
+    /// Scans the user's watchlist once per closed 1H bar for fresh M1–M4 right-side MSB breakouts.
+    /// Runs independently of `usesLocalPriceAlerts` so macOS desktop popups work seamlessly in both local & standalone modes.
+    func scanPlaybookMSB(
+        nowMs: Double,
+        enabled: Bool,
+        activatedMs: Double,
+        watchlist: [String]
+    ) async -> [LocalAlertDelivery] {
+        guard enabled, !isScanningPlaybookMSB else { return [] }
+        let stepMs = CandlePeriod.h1.seconds * 1000.0
+        let curOpenMs = floor(nowMs / stepMs) * stepMs
+        let targetOpenMs = curOpenMs - stepMs
+        let targetCloseMs = curOpenMs
+        guard nowMs >= targetCloseMs + LocalSignalAlertEngine.closeSettleMs,
+              nowMs <= targetCloseMs + LocalSignalAlertEngine.freshWindowMs,
+              targetCloseMs > activatedMs else { return [] }
+
+        let slotKey = "pmsb:\(Int64(targetOpenMs))"
+        if scannedSlots.contains(slotKey) { return [] }
+
+        isScanningPlaybookMSB = true
+        defer { isScanningPlaybookMSB = false }
+
+        // Build deduplicated target list: top 30 watchlist symbols + BTC/ETH guaranteed
+        var symbols: [String] = []
+        var seen = Set<String>()
+        for raw in watchlist.prefix(30) {
+            let norm = raw.uppercased()
+            if !norm.isEmpty && seen.insert(norm).inserted {
+                symbols.append(norm)
+            }
+        }
+        for core in ["BTC-USDT-SWAP", "ETH-USDT-SWAP"] {
+            if seen.insert(core).inserted {
+                symbols.append(core)
+            }
+        }
+        guard !symbols.isEmpty else { return [] }
+
+        let nowSec = nowMs / 1000.0
+        let targetOpenSec = targetOpenMs / 1000.0
+
+        // Fetch BTC 1H closed bars first for M4-A SMT divergence & M4-B leader rotation
+        let btcH1Res = await fetchClosedBars(
+            symbol: "BTC-USDT-SWAP",
+            period: .h1,
+            targetCount: 220,
+            minRequiredOpenSec: targetOpenSec,
+            nowSec: nowSec
+        )
+        if btcH1Res.lagging { return [] }
+        let btcH1Bars = btcH1Res.ok ? btcH1Res.bars : []
+
+        var lagging = false
+        var out: [LocalAlertDelivery] = []
+
+        for sym in symbols {
+            let h1Bars: [Candle]
+            if sym == "BTC-USDT-SWAP" {
+                guard btcH1Res.ok, btcH1Bars.count >= 40 else { continue }
+                h1Bars = btcH1Bars
+            } else {
+                let h1Res = await fetchClosedBars(
+                    symbol: sym,
+                    period: .h1,
+                    targetCount: 220,
+                    minRequiredOpenSec: targetOpenSec,
+                    nowSec: nowSec
+                )
+                if h1Res.lagging { lagging = true; continue }
+                guard h1Res.ok, h1Res.bars.count >= 40 else { continue }
+                h1Bars = h1Res.bars
+            }
+
+            let h4Res = await fetchClosedBars(
+                symbol: sym,
+                period: .h4,
+                targetCount: 220,
+                minRequiredOpenSec: nil,
+                nowSec: nowSec
+            )
+            let h4Bars = h4Res.bars
+
+            let weeks = SpikeCloudV19Engine.buildWeeks(
+                candles: h1Bars,
+                period: .h1,
+                h4Candles: h4Bars,
+                backendWeeks: [],
+                cutoffTime: nowSec
+            )
+            guard !weeks.isEmpty else { continue }
+
+            let trendlines = SpikeCloudV19Engine.compute4HTrendlines(
+                chartCandles: h1Bars,
+                chartPeriod: .h1,
+                nativeH4Candles: h4Bars,
+                cutoffTime: targetOpenSec
+            )
+
+            guard let hit = PlaybookModelEngine.evaluateFreshMSBClosedBar(
+                symbol: sym,
+                h1ClosedBars: h1Bars,
+                weeks: weeks,
+                trendlines: trendlines,
+                btcH1ClosedBars: btcH1Bars
+            ) else {
+                if sym != "BTC-USDT-SWAP" {
+                    try? await Task.sleep(for: .milliseconds(35))
+                }
+                continue
+            }
+
+            let key = "pmsb:\(sym):\(Int64(hit.barOpenSec * 1000)):\(hit.kind.rawValue)"
+            guard recordFiredKey(key) else { continue }
+
+            let coin = PriceFormatter.shortSymbol(sym)
+            let emoji = hit.isLong ? "🟢" : "🔴"
+            let dirStr = hit.isLong ? "long" : "short"
+            let closeStr = PriceFormatter.format(hit.closePrice)
+            let msbStr = PriceFormatter.format(hit.msbLevel)
+            let stopStr = PriceFormatter.format(hit.stopLevel)
+            let tpStr = PriceFormatter.format(hit.targetLevel)
+            out.append(LocalAlertDelivery(
+                eventKey: key,
+                category: "playbook_msb",
+                ruleId: "playbook_msb_1h",
+                ruleTitle: "SPIKE 模型破 MSB · 1H",
+                symbol: sym,
+                timeframe: "1H",
+                direction: dirStr,
+                pushTitle: "\(emoji) \(coin) · 1H 破 MSB (\(hit.kind.shortTitle))",
+                pushBody: "1H 收盘 \(closeStr) · MSB \(msbStr) · 防守 \(stopStr) · 目标 \(tpStr)",
+                summary: "\(hit.kind.shortTitle) · 收盘 \(closeStr) · 目标 \(tpStr)",
+                price: hit.closePrice,
+                level: hit.msbLevel,
+                barCloseMs: targetCloseMs,
+                matchedCustomIds: []
+            ))
+            try? await Task.sleep(for: .milliseconds(35))
+        }
+
+        if !lagging {
+            scannedSlots.insert(slotKey)
+            if scannedSlots.count > 400 {
+                scannedSlots = Set(scannedSlots.suffix(200))
+            }
+        }
+        return out
+    }
+
+    // MARK: - 8. SPIKE Playbook V3.0 Two-Stage Retest Scanner (1H Swing MSB Forecast + 15m >=30% Deep Rejection Trigger)
+
+    /// Independent two-stage causal scanner backed by `exp-playbook-m1-retest-refinement-20261206-v2`:
+    /// - Stage 1 (every UTC 1H close): detects fresh true 2/2 Swing Pivot MSB (M1-C / M1-D), records causal same-week resonance,
+    ///   enqueues a 12h pending watch item, and emits a Forecast alert with outer Supply/Demand + 30% line + PreFVG/TL4H/Top20 badges.
+    /// - Stage 2 (every UTC 15m close): evaluates ONLY active pending items on closed UTC 15m candles. Silently invalidates on
+    ///   Mid-hit / stop-breach / 12h expiry; fires a high-priority Trigger alert immediately on >=30% deep retest + 15m body reclaim.
+    func scanPlaybookV3TwoStage(
+        nowMs: Double,
+        enabled: Bool,
+        activatedMs: Double,
+        watchlist: [String],
+        liveQuotes: [String: Double] = [:],
+        ruleParams: AlertRuleParams? = nil,
+        settings: PlaybookV3Settings
+    ) async -> [LocalAlertDelivery] {
+        guard enabled, !isScanningPlaybookV3 else { return [] }
+        isScanningPlaybookV3 = true
+        defer { isScanningPlaybookV3 = false }
+
+        let nowSec = nowMs / 1000.0
+        let allowedDir = ruleParams?.direction ?? "both"
+        let minScoreReq = ruleParams?.minScore ?? 0
+        var out: [LocalAlertDelivery] = []
+
+        // ---- Stage 1: Hourly UTC 1H Closed Bar Swing MSB Discovery -> Enqueue into Pending Supply/Demand Watchlist ----
+        let h1StepMs = CandlePeriod.h1.seconds * 1000.0
+        let h1CurOpenMs = floor(nowMs / h1StepMs) * h1StepMs
+        let h1TargetOpenMs = h1CurOpenMs - h1StepMs
+        let h1TargetCloseMs = h1CurOpenMs
+        let h1SlotKey = "pv3h1:\(Int64(h1TargetOpenMs))"
+
+        if nowMs >= h1TargetCloseMs + LocalSignalAlertEngine.closeSettleMs,
+           nowMs <= h1TargetCloseMs + LocalSignalAlertEngine.freshWindowMs,
+           h1TargetCloseMs > activatedMs,
+           !scannedSlots.contains(h1SlotKey) {
+            var symbols: [String] = []
+            var seen = Set<String>()
+            for raw in watchlist.prefix(40) {
+                let norm = raw.uppercased()
+                if !norm.isEmpty && seen.insert(norm).inserted { symbols.append(norm) }
+            }
+            for maj in PlaybookModelV3Engine.top20SwapSymbols {
+                if seen.insert(maj).inserted { symbols.append(maj) }
+            }
+
+            let targetOpenSec = h1TargetOpenMs / 1000.0
+            var h1Lagging = false
+            var stage1Hits: [PlaybookV3MSBForecastHit] = []
+
+            for sym in symbols {
+                let h1Res = await fetchClosedBars(
+                    symbol: sym,
+                    period: .h1,
+                    targetCount: 220,
+                    minRequiredOpenSec: targetOpenSec,
+                    nowSec: nowSec
+                )
+                if h1Res.lagging { h1Lagging = true; continue }
+                guard h1Res.ok, h1Res.bars.count >= 40 else { continue }
+
+                let h4Res = await fetchClosedBars(
+                    symbol: sym,
+                    period: .h4,
+                    targetCount: 220,
+                    minRequiredOpenSec: nil,
+                    nowSec: nowSec
+                )
+                let weeks = SpikeCloudV19Engine.buildWeeks(
+                    candles: h1Res.bars,
+                    period: .h1,
+                    h4Candles: h4Res.bars,
+                    backendWeeks: [],
+                    cutoffTime: nowSec
+                )
+                guard !weeks.isEmpty else { continue }
+
+                let trendlines = SpikeCloudV19Engine.compute4HTrendlines(
+                    chartCandles: h1Res.bars,
+                    chartPeriod: .h1,
+                    nativeH4Candles: h4Res.bars,
+                    cutoffTime: targetOpenSec
+                )
+
+                if let hit = PlaybookModelV3Engine.evaluateFreshMSBForecast1H(
+                    symbol: sym,
+                    h1ClosedBars: h1Res.bars,
+                    weeks: weeks,
+                    trendlines: trendlines,
+                    settings: settings
+                ) {
+                    stage1Hits.append(hit)
+                }
+                try? await Task.sleep(for: .milliseconds(25))
+            }
+
+            var pendingChanged = false
+            for hit in stage1Hits {
+                let resonanceCount = recordWeekResonanceV3(weekKey: hit.weekKey, isLong: hit.isLong, symbol: hit.symbol)
+                let pendingId = "\(hit.symbol):\(Int64(hit.confirmBarOpenSec * 1000)):\(hit.kind.rawValue)"
+                if !pendingV3Retests.contains(where: { $0.id == pendingId }) {
+                    pendingV3Retests.append(PlaybookV3PendingRetest(
+                        id: pendingId,
+                        symbol: hit.symbol,
+                        weekKey: hit.weekKey,
+                        kindRaw: hit.kind.rawValue,
+                        isLong: hit.isLong,
+                        confirmBarOpenSec: hit.confirmBarOpenSec,
+                        confirmCloseSec: hit.confirmCloseSec,
+                        confirmClosePrice: hit.confirmClosePrice,
+                        sweepExtreme: hit.sweepExtreme,
+                        stopPrice: hit.stopPrice,
+                        monH: hit.monH,
+                        monL: hit.monL,
+                        midPrice: hit.midPrice,
+                        oppTarget: hit.oppTarget,
+                        msbPrice: hit.msbPrice,
+                        deepRetestPrice: hit.deepRetestPrice,
+                        retestExpiresSec: hit.retestExpiresSec,
+                        rangeExpiresSec: hit.rangeExpiresSec,
+                        hasPreSweepFVG: hit.hasPreSweepFVG,
+                        has4HTrendlineConfluence: hit.has4HTrendlineConfluence,
+                        isTop20Major: hit.isTop20Major,
+                        factorTags: hit.factorTags,
+                        sameWeekResonanceCount: resonanceCount
+                    ))
+                    pendingChanged = true
+                }
+            }
+            if pendingChanged { savePendingV3Retests() }
+            if !h1Lagging {
+                scannedSlots.insert(h1SlotKey)
+            }
+        }
+
+        // ---- Stage 2 (Scheme B): Real-Time Intrabar Supply/Demand Zone-Touch Trigger ----
+        if !pendingV3Retests.isEmpty {
+            var remaining: [PlaybookV3PendingRetest] = []
+            var pendingChanged = false
+
+            for item in pendingV3Retests {
+                let deadline = min(item.retestExpiresSec, item.rangeExpiresSec)
+                if nowSec >= deadline {
+                    pendingChanged = true
+                    continue
+                }
+                guard let curPx = liveQuotes[item.symbol], curPx.isFinite, curPx > 0 else {
+                    remaining.append(item)
+                    continue
+                }
+                let eval = PlaybookModelV3Engine.evaluatePendingZoneTouch(
+                    pending: item,
+                    currentPrice: curPx,
+                    nowSec: nowSec
+                )
+                switch eval {
+                case .waiting:
+                    remaining.append(item)
+                case .invalidated:
+                    pendingChanged = true
+                case .touched(let px, let isDeep):
+                    pendingChanged = true
+                    let dirStr = item.isLong ? "long" : "short"
+                    if allowedDir != "both" && allowedDir != dirStr { continue }
+                    let swept1618 = item.factorTags.contains("+1.618") || item.factorTags.contains("-1.618")
+                    let delaySec = max(0, nowSec - item.confirmCloseSec)
+                    let qScore = PlaybookModelV3Engine.computeQualityScore(
+                        isTop20: item.isTop20Major,
+                        hasPreSweepFVG: item.hasPreSweepFVG,
+                        has4HTrendline: item.has4HTrendlineConfluence,
+                        swept1618: swept1618,
+                        isDeepReject: isDeep,
+                        isEdgeReject: !isDeep,
+                        retestDelaySec: delaySec,
+                        sameWeekResonance: item.sameWeekResonanceCount > 0 ? item.sameWeekResonanceCount : nil
+                    )
+                    if qScore.score < minScoreReq { continue }
+
+                    let key = "pv3touch:\(item.id)"
+                    guard recordFiredKey(key) else { continue }
+                    let coin = PriceFormatter.shortSymbol(item.symbol)
+                    let sideIcon = item.isLong ? "🟢" : "🔴"
+                    let zoneName = item.isLong ? "Demand" : "Supply"
+                    let actionTxt = item.isLong ? "回踩 Demand" : "反抽 Supply"
+                    let zoneLo = item.isLong ? item.sweepExtreme : item.monH
+                    let zoneHi = item.isLong ? item.monL : item.sweepExtreme
+                    let pxStr = PriceFormatter.format(px)
+                    let stopStr = PriceFormatter.format(item.stopPrice)
+                    let midStr = PriceFormatter.format(item.midPrice)
+                    let oppStr = PriceFormatter.format(item.oppTarget)
+
+                    out.append(LocalAlertDelivery(
+                        eventKey: key,
+                        category: "playbook_v3_retest",
+                        ruleId: "playbook_v3_retest_15m",
+                        ruleTitle: "SPIKE V3.0 · 1H",
+                        symbol: item.symbol,
+                        timeframe: "1H",
+                        direction: dirStr,
+                        pushTitle: "\(sideIcon) \(coin) [\(qScore.shortBadge)] · 1H \(item.kindRaw) \(actionTxt)",
+                        pushBody: "现价 \(pxStr) 触及 \(zoneName) (\(PriceFormatter.format(zoneLo))–\(PriceFormatter.format(zoneHi))) · 止损 \(stopStr) · 看 Mid \(midStr) / TP \(oppStr)",
+                        summary: "[\(qScore.shortBadge)] \(item.kindRaw) \(actionTxt) \(pxStr)",
+                        price: px,
+                        level: item.isLong ? item.monL : item.monH,
+                        barCloseMs: nowMs,
+                        matchedCustomIds: []
+                    ))
+                }
+            }
+
+            if pendingChanged {
+                pendingV3Retests = remaining
+                savePendingV3Retests()
+            }
+        }
+
+        if scannedSlots.count > 400 {
+            scannedSlots = Set(scannedSlots.suffix(200))
         }
         return out
     }

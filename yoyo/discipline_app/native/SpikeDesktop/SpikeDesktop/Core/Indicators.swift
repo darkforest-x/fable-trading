@@ -189,7 +189,8 @@ enum LevelProjection {
         historicalWeeks: [MondayLevelsPayload],
         showInternal: Bool,
         palette: TerminalPalette,
-        cutoffTime: Double? = nil
+        cutoffTime: Double? = nil,
+        showBounds: Bool = true
     ) -> [ChartLineItem] {
         var byWeek: [String: MondayLevelsPayload] = [:]
         for w in historicalWeeks where w.isReady { byWeek[w.week] = w }
@@ -225,16 +226,18 @@ enum LevelProjection {
                 color: palette.monday1618Upper.opacity(opacity),
                 startTime: min(highStart, exp), endTime: exp, lineWidth: isCurrent ? 1.4 : 0.9, showLabel: false
             ))
-            lines.append(ChartLineItem(
-                id: "wk-\(w.week)-hi", title: "周一高", price: high,
-                color: palette.mondayRange.opacity(opacity),
-                startTime: min(highStart, exp), endTime: exp, lineWidth: isCurrent ? 1.0 : 0.8, showLabel: false
-            ))
-            lines.append(ChartLineItem(
-                id: "wk-\(w.week)-lo", title: "周一低", price: low,
-                color: palette.mondayRange.opacity(opacity),
-                startTime: min(lowStart, exp), endTime: exp, lineWidth: isCurrent ? 1.0 : 0.8, showLabel: false
-            ))
+            if showBounds {
+                lines.append(ChartLineItem(
+                    id: "wk-\(w.week)-hi", title: "周一高", price: high,
+                    color: palette.mondayRange.opacity(opacity),
+                    startTime: min(highStart, exp), endTime: exp, lineWidth: isCurrent ? 1.0 : 0.8, showLabel: false
+                ))
+                lines.append(ChartLineItem(
+                    id: "wk-\(w.week)-lo", title: "周一低", price: low,
+                    color: palette.mondayRange.opacity(opacity),
+                    startTime: min(lowStart, exp), endTime: exp, lineWidth: isCurrent ? 1.0 : 0.8, showLabel: false
+                ))
+            }
             lines.append(ChartLineItem(
                 id: "wk-\(w.week)-l1618", title: "下 1.618", price: lower,
                 color: palette.monday1618Lower.opacity(opacity),

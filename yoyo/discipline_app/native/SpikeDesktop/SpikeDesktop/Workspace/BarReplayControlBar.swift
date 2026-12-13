@@ -14,7 +14,12 @@ struct BarReplayControlBar: View {
 
     private var progressText: String {
         let total = tab.sourceCandles.count
-        guard total > 0 else { return "" }
+        if total == 0 {
+            if let cursor = tab.barReplayCursorTime {
+                return "\(PriceFormatter.shanghaiShort(epochSeconds: cursor)) · 无数据"
+            }
+            return ""
+        }
         let cur = tab.barReplayPicking ? total : min(total, tab.barReplayIndex + 1)
         if let t = currentReplayBarTime {
             return "\(PriceFormatter.shanghaiShort(epochSeconds: t)) · \(cur)/\(total)"
@@ -91,7 +96,7 @@ struct BarReplayControlBar: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(tab.barReplayLoading)
+            .disabled(tab.barReplayLoading || tab.barReplayNoDataMessage != nil)
             .fastTooltip(tab.barReplayPlaying ? "暂停 (Space)" : "播放 (Space)", edge: .top, darkChrome: palette.darkChrome)
 
             // Step Forward 1 bar
@@ -105,7 +110,7 @@ struct BarReplayControlBar: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(tab.barReplayPicking || tab.barReplayLoading)
+            .disabled(tab.barReplayPicking || tab.barReplayLoading || tab.barReplayNoDataMessage != nil)
             .fastTooltip("步进 1 根 K 线 (⇧→)", edge: .top, darkChrome: palette.darkChrome)
 
             // Speed menu (0.5x ~ 10x)

@@ -7,14 +7,17 @@ enum CandlePeriod: String, CaseIterable, Codable, Identifiable {
     case m15 = "15m"
     case m30 = "30m"
     case h1 = "1H"
+    case h2 = "2H"
     case h4 = "4H"
+    case h8 = "8H"
     case h12 = "12H"
     case d1 = "1D"
+    case w1 = "1W"
 
     var id: String { rawValue }
     var label: String { rawValue }
 
-    /// 1:1 TradingView Chinese chart header interval label (e.g. `1小时`, `4小时`, `1天`).
+    /// 1:1 TradingView Chinese chart header interval label (e.g. `1小时`, `2小时`, `4小时`, `1天`, `1周`).
     var tvLabel: String {
         switch self {
         case .m1: return "1分钟"
@@ -23,9 +26,12 @@ enum CandlePeriod: String, CaseIterable, Codable, Identifiable {
         case .m15: return "15分钟"
         case .m30: return "30分钟"
         case .h1: return "1小时"
+        case .h2: return "2小时"
         case .h4: return "4小时"
+        case .h8: return "8小时"
         case .h12: return "12小时"
         case .d1: return "1天"
+        case .w1: return "1周"
         }
     }
 
@@ -37,21 +43,71 @@ enum CandlePeriod: String, CaseIterable, Codable, Identifiable {
         case .m15: return 900
         case .m30: return 1800
         case .h1: return 3600
+        case .h2: return 7_200
         case .h4: return 14_400
+        case .h8: return 28_800
         case .h12: return 43_200
         case .d1: return 86_400
+        case .w1: return 604_800
         }
     }
 
     var ms: Int64 { Int64(seconds * 1000) }
 
+    /// OKX has no native 8H bar: 8H is aggregated locally from 4H (UTC 00/08/16 buckets).
+    var fetchSource: CandlePeriod { self == .h8 ? .h4 : self }
+    var isDerived: Bool { fetchSource != self }
+
     /// OKX business websocket channel bar name (matches monday-candle-feed.js).
     var nativeBar: String {
         switch self {
+        case .h8: return CandlePeriod.h4.nativeBar
         case .h12: return "12Hutc"
         case .d1: return "1Dutc"
+        case .w1: return "1Wutc"
         default: return rawValue
         }
+    }
+}
+
+enum CandleAggregator {
+    /// Aggregates fetch-period bars into a derived period (identity for native periods).
+    /// Buckets are UTC-aligned (`floor(t / period)`); a leading partial bucket is dropped, a trailing
+    /// partial bucket stays as the forming (unconfirmed) bar.
+    nonisolated static func aggregate(_ bars: [Candle], into period: CandlePeriod) -> [Candle] {
+        guard period.isDerived, !bars.isEmpty else { return bars }
+        let step = period.seconds
+        let srcStep = period.fetchSource.seconds
+        let perBucket = Int((step / srcStep).rounded())
+        var out: [Candle] = []
+        out.reserveCapacity(bars.count / max(1, perBucket) + 1)
+        var i = 0
+        while i < bars.count {
+            let bucket = (bars[i].time / step).rounded(.down) * step
+            var j = i
+            var high = bars[i].high, low = bars[i].low, vol = 0.0
+            var allConfirmed = true
+            while j < bars.count, bars[j].time < bucket + step {
+                high = max(high, bars[j].high)
+                low = min(low, bars[j].low)
+                vol += bars[j].volume
+                allConfirmed = allConfirmed && bars[j].confirmed
+                j += 1
+            }
+            let count = j - i
+            let startsAtBucket = abs(bars[i].time - bucket) < 1
+            let isLeading = out.isEmpty && !startsAtBucket
+            if !isLeading {
+                let complete = count >= perBucket && startsAtBucket
+                out.append(Candle(
+                    time: bucket, open: bars[i].open, high: high, low: low,
+                    close: bars[j - 1].close, volume: vol,
+                    confirmed: allConfirmed && complete
+                ))
+            }
+            i = j
+        }
+        return out
     }
 }
 
@@ -982,10 +1038,12 @@ struct AlertRuleParams: Codable, Equatable {
     var scope: String?
     var minTurnoverMusd: Double?
     var direction: String?
+    var minScore: Int?
 
     enum CodingKeys: String, CodingKey {
         case timeframes, signals, boundary, scope, direction
         case minTurnoverMusd = "min_turnover_musd"
+        case minScore = "min_score"
     }
 }
 
@@ -996,10 +1054,12 @@ struct AlertRuleOptions: Codable, Equatable {
     var scopes: [String]?
     var directions: [String]?
     var turnoverPresets: [Double]?
+    var minScores: [Int]?
 
     enum CodingKeys: String, CodingKey {
         case timeframes, signals, boundaries, scopes, directions
         case turnoverPresets = "turnover_presets"
+        case minScores = "min_scores"
     }
 }
 
@@ -1081,6 +1141,22 @@ struct AlertRuleItem: Codable, Identifiable, Equatable {
             enabled: true,
             params: AlertRuleParams(timeframes: ["5m", "15m", "1H"], scope: "all", minTurnoverMusd: 0.0),
             options: AlertRuleOptions(timeframes: ["5m", "15m", "1H"], scopes: ["all", "watchlist"], turnoverPresets: [0, 2, 5, 20])
+        ),
+        AlertRuleItem(
+            id: "playbook_v3_retest_15m", group: "signal", groupLabel: "技术信号",
+            title: "SPIKE 模型标注 V3.0",
+            conditionSummary: "真 2/2 Swing MSB 确认后 12h 内，价格盘中首次反抽进 Supply (M1-D) 或回踩进 Demand (M1-C) 立即报警",
+            enabled: true,
+            params: AlertRuleParams(timeframes: ["1H"], scope: "all", minTurnoverMusd: 0.0, direction: "both", minScore: 0),
+            options: AlertRuleOptions(timeframes: ["15m", "30m", "1H", "2H", "4H"], scopes: ["all", "watchlist"], directions: ["both", "short", "long"], turnoverPresets: [0, 2, 5, 20], minScores: [0, 60, 70, 85])
+        ),
+        AlertRuleItem(
+            id: "playbook_msb_1h", group: "signal", groupLabel: "技术信号",
+            title: "SPIKE 模型右侧 MSB V2.0 (M1–M4 · 1H)",
+            conditionSummary: "1H 刚收盘首次确认 M1 扫高/扫低、M2 破 4H 趋势线、M3 顺云或 M4 SMT 背离的右侧 MSB（严格去重不重弹）",
+            enabled: true,
+            params: AlertRuleParams(timeframes: ["1H"], scope: "watchlist", direction: "both"),
+            options: AlertRuleOptions(timeframes: ["1H"], scopes: ["watchlist"], directions: ["both", "long", "short"])
         ),
         AlertRuleItem(
             id: "monday_1618_score", group: "level", groupLabel: "关键位与共振",
@@ -1214,6 +1290,7 @@ struct AlertRulesSnapshot: Codable {
     let rules: [AlertRuleItem]
     let customAlerts: [CustomConditionAlertItem]
     let recentTriggers: [AlertTriggerLogItem]
+    let triggersClearedMs: Double?
 
     enum CodingKeys: String, CodingKey {
         case channels, rules
@@ -1223,6 +1300,499 @@ struct AlertRulesSnapshot: Codable {
         case watchlistCount = "watchlist_count"
         case customAlerts = "custom_alerts"
         case recentTriggers = "recent_triggers"
+        case triggersClearedMs = "triggers_cleared_ms"
+    }
+}
+
+// MARK: - Watchlist Screener & Signal List Hygiene Models (/api/watchlist-screener)
+
+enum WatchlistMarketScope: String, CaseIterable, Codable, Identifiable, Hashable {
+    case all
+    case hideStocks
+    case cryptoOnly
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .all: return "全部"
+        case .hideStocks: return "隐藏美股"
+        case .cryptoOnly: return "仅纯加密"
+        }
+    }
+
+    var chipLabel: String {
+        switch self {
+        case .all: return ""
+        case .hideStocks: return "隐藏美股"
+        case .cryptoOnly: return "仅纯加密"
+        }
+    }
+}
+
+enum WatchlistCloudTimeframe: String, CaseIterable, Codable, Identifiable, Hashable {
+    case h12 = "12H"
+    case h4 = "4H"
+    case h1 = "1H"
+
+    var id: String { rawValue }
+    var label: String { rawValue }
+}
+
+enum WatchlistCloudDirection: String, CaseIterable, Codable, Identifiable, Hashable {
+    case any
+    case bull
+    case bear
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .any: return "不限"
+        case .bull: return "多头"
+        case .bear: return "空头"
+        }
+    }
+}
+
+enum WatchlistTrendlinePosition: String, CaseIterable, Codable, Identifiable, Hashable {
+    case any
+    case above
+    case below
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .any: return "不限"
+        case .above: return "线上 ↑"
+        case .below: return "线下 ↓"
+        }
+    }
+
+    var chipLabel: String {
+        switch self {
+        case .any: return ""
+        case .above: return "趋势线上"
+        case .below: return "趋势线下"
+        }
+    }
+}
+
+enum WatchlistMondayReclaimFilter: String, CaseIterable, Codable, Identifiable, Hashable {
+    case any
+    case reclaimed
+    case upperReclaimed
+    case lowerReclaimed
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .any: return "不限"
+        case .reclaimed: return "已收回"
+        case .upperReclaimed: return "上轨"
+        case .lowerReclaimed: return "下轨"
+        }
+    }
+}
+
+enum WatchlistPlaybookModelFilter: String, CaseIterable, Codable, Identifiable, Hashable {
+    case any
+    case anyModel
+    case longAll
+    case shortAll
+    case m1a
+    case m1b
+    case m1c
+    case m1d
+    case m4a
+    case m2a
+    case m2d
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .any: return "不限"
+        case .anyModel: return "全部模型"
+        case .longAll: return "做多"
+        case .shortAll: return "做空"
+        case .m1a: return "M1-A 中继多"
+        case .m1b: return "M1-B 中继空"
+        case .m1c: return "M1-C 反转多"
+        case .m1d: return "M1-D 反转空"
+        case .m4a: return "M4-A 清算二探"
+        case .m2a: return "M2-A 破线多"
+        case .m2d: return "M2-D 假破空"
+        }
+    }
+
+    var chipLabel: String {
+        switch self {
+        case .any: return ""
+        case .anyModel: return "全部模型"
+        case .longAll: return "模型做多"
+        case .shortAll: return "模型做空"
+        case .m1a: return "M1-A"
+        case .m1b: return "M1-B"
+        case .m1c: return "M1-C"
+        case .m1d: return "M1-D"
+        case .m4a: return "M4-A"
+        case .m2a: return "M2-A"
+        case .m2d: return "M2-D"
+        }
+    }
+}
+
+enum WatchlistPlaybookStageFilter: String, CaseIterable, Codable, Identifiable, Hashable {
+    case any
+    case watching
+    case msbWait
+    case triggered
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .any: return "不限"
+        case .watching: return "扫破监控中"
+        case .msbWait: return "待反抽回踩"
+        case .triggered: return "已触发运行"
+        }
+    }
+
+    var chipLabel: String {
+        switch self {
+        case .any: return ""
+        case .watching: return "监控中"
+        case .msbWait: return "待回踩"
+        case .triggered: return "已触发"
+        }
+    }
+}
+
+struct WatchlistFilterState: Codable, Equatable, Hashable {
+    var marketScope: WatchlistMarketScope = .all
+    var cloudTimeframe: WatchlistCloudTimeframe = .h12
+    var cloudDirection: WatchlistCloudDirection = .any
+    var trendlinePosition: WatchlistTrendlinePosition = .any
+    /// When enabled (or when trendline position/sort is active), symbols without an active/extended 4H trendline sink to the bottom.
+    var sinkNoTrendline: Bool = false
+    var mondayReclaim: WatchlistMondayReclaimFilter = .any
+    var mondayReclaimDays: Int = 3 // 1 | 2 | 3
+    var mondayReclaimTf: WatchlistCloudTimeframe = .h12 // 12H | 4H | 1H
+    var playbookModel: WatchlistPlaybookModelFilter = .any
+    var playbookStage: WatchlistPlaybookStageFilter = .any
+    var playbookMinScore: Int = 0 // 0 | 60 | 70 | 85
+
+    enum CodingKeys: String, CodingKey {
+        case marketScope, cloudTimeframe, cloudDirection, trendlinePosition, sinkNoTrendline
+        case mondayReclaim, mondayReclaimDays, mondayReclaimTf
+        case playbookModel, playbookStage, playbookMinScore
+    }
+
+    init(
+        marketScope: WatchlistMarketScope = .all,
+        cloudTimeframe: WatchlistCloudTimeframe = .h12,
+        cloudDirection: WatchlistCloudDirection = .any,
+        trendlinePosition: WatchlistTrendlinePosition = .any,
+        sinkNoTrendline: Bool = false,
+        mondayReclaim: WatchlistMondayReclaimFilter = .any,
+        mondayReclaimDays: Int = 3,
+        mondayReclaimTf: WatchlistCloudTimeframe = .h12,
+        playbookModel: WatchlistPlaybookModelFilter = .any,
+        playbookStage: WatchlistPlaybookStageFilter = .any,
+        playbookMinScore: Int = 0
+    ) {
+        self.marketScope = marketScope
+        self.cloudTimeframe = cloudTimeframe
+        self.cloudDirection = cloudDirection
+        self.trendlinePosition = trendlinePosition
+        self.sinkNoTrendline = sinkNoTrendline
+        self.mondayReclaim = mondayReclaim
+        self.mondayReclaimDays = mondayReclaimDays
+        self.mondayReclaimTf = mondayReclaimTf
+        self.playbookModel = playbookModel
+        self.playbookStage = playbookStage
+        self.playbookMinScore = playbookMinScore
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        marketScope = try c.decodeIfPresent(WatchlistMarketScope.self, forKey: .marketScope) ?? .all
+        cloudTimeframe = try c.decodeIfPresent(WatchlistCloudTimeframe.self, forKey: .cloudTimeframe) ?? .h12
+        cloudDirection = try c.decodeIfPresent(WatchlistCloudDirection.self, forKey: .cloudDirection) ?? .any
+        trendlinePosition = try c.decodeIfPresent(WatchlistTrendlinePosition.self, forKey: .trendlinePosition) ?? .any
+        sinkNoTrendline = try c.decodeIfPresent(Bool.self, forKey: .sinkNoTrendline) ?? false
+        mondayReclaim = try c.decodeIfPresent(WatchlistMondayReclaimFilter.self, forKey: .mondayReclaim) ?? .any
+        mondayReclaimDays = try c.decodeIfPresent(Int.self, forKey: .mondayReclaimDays) ?? 3
+        mondayReclaimTf = try c.decodeIfPresent(WatchlistCloudTimeframe.self, forKey: .mondayReclaimTf) ?? .h12
+        playbookModel = try c.decodeIfPresent(WatchlistPlaybookModelFilter.self, forKey: .playbookModel) ?? .any
+        playbookStage = try c.decodeIfPresent(WatchlistPlaybookStageFilter.self, forKey: .playbookStage) ?? .any
+        playbookMinScore = try c.decodeIfPresent(Int.self, forKey: .playbookMinScore) ?? 0
+    }
+
+    var isPlaybookActive: Bool {
+        playbookModel != .any || playbookStage != .any || playbookMinScore > 0
+    }
+
+    var activeCount: Int {
+        var n = 0
+        if marketScope != .all { n += 1 }
+        if cloudDirection != .any { n += 1 }
+        if trendlinePosition != .any || sinkNoTrendline { n += 1 }
+        if mondayReclaim != .any { n += 1 }
+        if isPlaybookActive { n += 1 }
+        return n
+    }
+
+    var isActive: Bool { activeCount > 0 }
+
+    mutating func reset() {
+        marketScope = .all
+        cloudDirection = .any
+        trendlinePosition = .any
+        sinkNoTrendline = false
+        mondayReclaim = .any
+        playbookModel = .any
+        playbookStage = .any
+        playbookMinScore = 0
+    }
+}
+
+enum SignalTimeWindow: String, CaseIterable, Codable, Identifiable, Hashable {
+    case h24
+    case d3
+    case d5
+    case d7
+    case d14
+    case all
+
+    var id: String { rawValue }
+
+    var shortLabel: String {
+        switch self {
+        case .h24: return "24H"
+        case .d3: return "近3天"
+        case .d5: return "近5天"
+        case .d7: return "近7天"
+        case .d14: return "近14天"
+        case .all: return "全部"
+        }
+    }
+
+    var menuLabel: String {
+        switch self {
+        case .h24: return "近 24 小时"
+        case .d3: return "近 3 天"
+        case .d5: return "近 5 天"
+        case .d7: return "近 7 天"
+        case .d14: return "近 14 天"
+        case .all: return "全部历史"
+        }
+    }
+
+    var durationMs: Double? {
+        switch self {
+        case .h24: return 86_400_000.0
+        case .d3: return 3.0 * 86_400_000.0
+        case .d5: return 5.0 * 86_400_000.0
+        case .d7: return 7.0 * 86_400_000.0
+        case .d14: return 14.0 * 86_400_000.0
+        case .all: return nil
+        }
+    }
+
+    static func defaultWindow(for source: SignalSource) -> SignalTimeWindow {
+        switch source {
+        case .weekTouch: return .d5
+        case .monthTouch: return .d7
+        case .cloud12H: return .d5
+        case .trendlineBreak: return .d3
+        default: return .d5
+        }
+    }
+
+    static func options(for source: SignalSource) -> [SignalTimeWindow] {
+        switch source {
+        case .weekTouch:
+            // Rolling 5-day cap: older Monday touches auto-expire from display
+            return [.h24, .d3, .d5]
+        default:
+            return [.h24, .d3, .d5, .d7, .d14, .all]
+        }
+    }
+
+    var broaderFallback: SignalTimeWindow? {
+        switch self {
+        case .h24: return .d3
+        case .d3: return .d5
+        case .d5: return .d7
+        case .d7: return .d14
+        case .d14: return .all
+        case .all: return nil
+        }
+    }
+}
+
+struct WatchlistScreenerTrendline: Codable, Equatable {
+    let aMs: Double
+    let aPrice: Double
+    let bMs: Double
+    let bPrice: Double
+    let broken: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case broken
+        case aMs = "a_ms"
+        case aPrice = "a_price"
+        case bMs = "b_ms"
+        case bPrice = "b_price"
+    }
+
+    func level(atMs timestampMs: Double) -> Double? {
+        let span = bMs - aMs
+        guard span > 0 else { return nil }
+        let val = bPrice + (bPrice - aPrice) * (timestampMs - bMs) / span
+        return (val.isFinite && val > 0) ? val : nil
+    }
+}
+
+struct WatchlistScreenerMondayTouch: Codable, Equatable {
+    let side: String // "u" | "l"
+    let timeMs: Double
+    let r1: Int // 1 reclaimed | -1 not_reclaimed | 0 pending/unavailable
+    let r4: Int
+    let r12: Int
+
+    enum CodingKeys: String, CodingKey {
+        case r1, r4, r12
+        case side = "s"
+        case timeMs = "t"
+    }
+
+    var isUpper: Bool { side == "u" }
+
+    func reclaimCode(for tf: WatchlistCloudTimeframe) -> Int {
+        switch tf {
+        case .h12: return r12
+        case .h4: return r4
+        case .h1: return r1
+        }
+    }
+}
+
+struct WatchlistScreenerPlaybookV3: Codable, Equatable {
+    let kind: String      // "M1-A" | "M1-B" | "M1-C" | "M1-D" | "M4-A" | "M2-A" | "M2-D"
+    let side: String      // "long" | "short"
+    let stage: String     // "watching" | "msb_wait" | "triggered"
+    let score: Int
+    let timeframe: String
+    let zoneLow: Double?
+    let zoneHigh: Double?
+    let msbPrice: Double?
+    let hasTL4H: Int?
+    let btcAligned: Int?
+    let resonance: Int?
+
+    init(
+        kind: String,
+        side: String,
+        stage: String,
+        score: Int,
+        timeframe: String,
+        zoneLow: Double? = nil,
+        zoneHigh: Double? = nil,
+        msbPrice: Double? = nil,
+        hasTL4H: Int? = nil,
+        btcAligned: Int? = nil,
+        resonance: Int? = nil
+    ) {
+        self.kind = kind
+        self.side = side
+        self.stage = stage
+        self.score = score
+        self.timeframe = timeframe
+        self.zoneLow = zoneLow
+        self.zoneHigh = zoneHigh
+        self.msbPrice = msbPrice
+        self.hasTL4H = hasTL4H
+        self.btcAligned = btcAligned
+        self.resonance = resonance
+    }
+
+    var isLong: Bool { side == "long" }
+    var isTL4HConfluence: Bool { (hasTL4H ?? 0) > 0 }
+    var isBTCAligned: Bool { (btcAligned ?? 0) > 0 }
+
+    enum CodingKeys: String, CodingKey {
+        case kind = "k"
+        case side = "s"
+        case stage = "st"
+        case score = "sc"
+        case timeframe = "tf"
+        case zoneLow = "zl"
+        case zoneHigh = "zh"
+        case msbPrice = "msb"
+        case hasTL4H = "tl"
+        case btcAligned = "btc"
+        case resonance = "res"
+    }
+}
+
+struct WatchlistScreenerEntry: Codable, Equatable {
+    let cat: String // "1" crypto | "3" stock/pre_market | "4" commodity
+    let rule: String?
+    let c12: Int // 1 bull | -1 bear | 0 unready
+    let c4: Int
+    let c1: Int
+    let tl: WatchlistScreenerTrendline?
+    let mr: [WatchlistScreenerMondayTouch]?
+    let pv3: WatchlistScreenerPlaybookV3?
+
+    var isStock: Bool { cat == "3" }
+    var isCrypto: Bool { cat == "1" }
+
+    func cloudDirection(for tf: WatchlistCloudTimeframe) -> Int {
+        switch tf {
+        case .h12: return c12
+        case .h4: return c4
+        case .h1: return c1
+        }
+    }
+}
+
+struct WatchlistScreenerCoverage: Codable, Equatable {
+    let symbols: Int
+    let cloud12h: Int?
+    let cloud4h: Int?
+    let cloud1h: Int?
+    let trendlinesActive: Int?
+    let mondayTouches: Int?
+    let playbookV3: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case symbols
+        case cloud12h = "cloud_12h"
+        case cloud4h = "cloud_4h"
+        case cloud1h = "cloud_1h"
+        case trendlinesActive = "trendlines_active"
+        case mondayTouches = "monday_touches"
+        case playbookV3 = "playbook_v3"
+    }
+}
+
+struct WatchlistScreenerPayload: Codable, Equatable {
+    let schema: String?
+    let nowMs: Double
+    let days: Int?
+    let coverage: WatchlistScreenerCoverage?
+    let items: [String: WatchlistScreenerEntry]
+
+    enum CodingKeys: String, CodingKey {
+        case schema, days, coverage, items
+        case nowMs = "now_ms"
     }
 }
 
