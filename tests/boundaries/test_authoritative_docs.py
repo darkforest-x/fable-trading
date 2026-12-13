@@ -36,10 +36,19 @@ AUTHORITATIVE = {
     "docs/DOC_MAP.md": "index",
 }
 
-#: Things that look like paths but are not: placeholders, GitHub slugs, drive
+#: Things that look like paths but are not: HTTP routes, placeholders, GitHub slugs, drive
 #: letters, and the bulk archive, which lives in the main working tree rather
 #: than in the worktree this suite may be running from.
-NOT_A_PATH = re.compile(r"[<>*]|^https?:|^[A-Z]:|^darkforest-x/|pXX|archive/consolidated")
+NOT_A_PATH = re.compile(r"[<>*]|^https?:|^/api/|^[A-Z]:|^darkforest-x/|pXX|archive/consolidated")
+RULES = REPO / "docs" / "rules"
+STRATEGIES = REPO / "docs" / "strategies"
+LINK = re.compile(r"\[[^\]\n]+\]\(([^)\n]+)\)")
+
+
+def test_api_routes_are_distinct_from_repository_paths():
+    assert NOT_A_PATH.search("/api/research/manual")
+    for path in ("yoyo/research_workspace/api.py", "docs/api/manual.md", "/missing/path"):
+        assert not NOT_A_PATH.search(path)
 
 
 @pytest.mark.parametrize(("rel", "role"), sorted(AUTHORITATIVE.items()))
@@ -120,3 +129,89 @@ def test_no_fifth_document_claims_to_be_the_current_truth():
         f"{claimants} declare 当前真相 in their opening. There is one, and it is at "
         "the top of HANDOFF.md."
     )
+
+
+@pytest.mark.parametrize("name", ["AGENTS.md", "CLAUDE.md", "HANDOFF.md"])
+def test_startup_documents_fit_their_utf8_budget(name):
+    """Measure bytes, including the end of a Chinese-language document."""
+    size = len((REPO / name).read_bytes())
+    assert 0 < size <= 8192, f"{name}: {size} bytes. Move details to the relevant topic or archive."
+
+
+def test_active_document_links_resolve_relative_to_each_document():
+    paths = [REPO / name for name in AUTHORITATIVE]
+    paths += [REPO / "docs/LEARNINGS_INDEX.md", REPO / "docs/ops/CODEX_DELEGATION.md"]
+    paths += sorted(RULES.glob("*.md")) + sorted(STRATEGIES.rglob("*.md"))
+    broken = []
+    for path in paths:
+        for link in LINK.findall(path.read_text(encoding="utf-8")):
+            if link.startswith(("https://", "http://", "#")):
+                continue
+            target = (path.parent / link.split("#")[0]).resolve()
+            if not target.is_relative_to(REPO) or not target.exists():
+                broken.append((str(path.relative_to(REPO)), link))
+    assert not broken, broken
+
+
+def test_every_topic_and_strategy_is_reachable_from_the_entry_points():
+    entry = (REPO / "AGENTS.md").read_text(encoding="utf-8")
+    index = (STRATEGIES / "INDEX.md").read_text(encoding="utf-8")
+    routes = {url for row in entry.splitlines() if row.startswith("|") for url in LINK.findall(row)}
+    assert "docs/strategies/INDEX.md" in routes
+    for topic in RULES.glob("*.md"):
+        assert topic.relative_to(REPO).as_posix() in routes
+    for strategy in STRATEGIES.glob("*/README.md"):
+        assert strategy.relative_to(STRATEGIES).as_posix() in LINK.findall(index)
+    for account, folder in {
+        "v3add20": "monday-fib", "live-allin3": "allin", "live-wick6x3mid": "wick",
+        "live-breadth": "breadth", "live-cloud-v17": "cloud", "live-tl4h-b3": "trendline",
+        "Playbook M1": "playbook-m1",
+    }.items():
+        rows = [s for s in index.splitlines() if s.startswith("|") and account in s.split("|")[1]]
+        assert len(rows) == 1 and f"{folder}/README.md" in LINK.findall(rows[0]), account
+
+
+@pytest.mark.parametrize(("task", "required"), [
+    ("策略比较", {"research", "market-data"}),
+    ("参数扫描", {"research", "backtesting", "market-data"}),
+    ("模拟账户", {"paper-trading", "strategy", "INDEX"}),
+    ("部署", {"live-trading", "engineering"}),
+    ("合成图", {"machine-learning", "market-data", "ROADMAP"}),
+    ("SpikeDesktop", {"desktop", "frontend"}),
+    ("TradingView", {"pine", "frontend"}),
+    ("外部交易资料", {"knowledge", "research"}),
+])
+def test_task_routes_include_the_required_reading(task, required):
+    entry = (REPO / "AGENTS.md").read_text(encoding="utf-8")
+    row, = [s for s in entry.splitlines() if s.startswith("|") and task in s.split("|")[1]]
+    assert required <= {Path(link).stem for link in LINK.findall(row)}
+
+
+@pytest.mark.parametrize(("name", "markers"), [
+    ("AGENTS.md", (
+        "逐次明确授权", "禁止自动 promote", "P0/P1 通过前禁止新训练", "不建 worktree",
+        "holdout 读取审批和消耗计数已取消", "禁止随机切分", "只跑模拟",
+        'model="gpt-6-luna"', 'reasoning_effort="max"', "extract-approach", "不自动调用",
+    )),
+    ("ROADMAP.md", ("visible_end_at <= decision_at", "0.2%", "p < 0.01", "匹配随机对照", "100 笔")),
+    ("docs/rules/research.md", ("匹配随机对照组", "同波动桶", "非方向性实验", "零假设对照")),
+    ("docs/rules/backtesting.md", ("maker 0.02%", "taker 0.05%", "VectorBT", "NautilusTrader", "只跑一次")),
+    ("docs/rules/market-data.md", ("Elements SE", "不做内容哈希", "不能创建同名空目录")),
+    ("docs/rules/machine-learning.md", ("mirror_unconfirmed", "fliplr/flipud/mosaic/mixup/hsv", "事件谱系")),
+    ("docs/rules/live-trading.md", ("max_signal_age_min", "FRESH_DETECT_MIN", "30min", "<15min", "detector=none")),
+    ("docs/rules/engineering.md", ("pip install --dry-run", "constraints-ci.txt", "git add --dry-run", "0.109")),
+    ("docs/rules/frontend.md", ("GEMINI_3_8_FLASH", "list_screens", "finally", "killall Chrome")),
+    ("docs/rules/pine.md", ("豁免", "递增小版本", "私有 TradingView", "历史区域")),
+    ("docs/rules/knowledge.md", ("唯一键", "未留笔记", "不自动创建 Markdown")),
+    ("docs/rules/paper-trading.md", ("满仓未开", "每个渠道仍只发一条", "90秒", "不再推进倍投")),
+    ("docs/strategies/monday-fib/README.md", ("含前视", "pending_score", "score_basis", "不改写")),
+    ("docs/strategies/allin/README.md", ("track7060", "pre_touch", "1000U", "stakes")),
+    ("docs/strategies/wick/README.md", ("track8060", "track9060", "track8160", "track9160", "track8260",
+                                       "严格小于 1.5%", "0.6395668107499273")),
+    ("docs/strategies/breadth/README.md", ("31–62", "30 分钟", "6 天", "影子行", "结果不明不重发")),
+])
+def test_high_risk_decisions_remain_in_their_assigned_documents(name, markers):
+    """Flag deletions for review. A keyword check cannot validate the meaning of prose."""
+    text = (REPO / name).read_text(encoding="utf-8")
+    missing = [marker for marker in markers if marker not in text]
+    assert not missing, (name, missing)

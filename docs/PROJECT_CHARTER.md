@@ -1,21 +1,19 @@
-# 项目章程 — fable-trading
+# Spike 项目章程
 
-> **这份文件管「项目是什么、东西放哪、一轮怎么走」。变化最慢。**
-> 当前进度看 `HANDOFF.md` 顶部；铁律看 `CLAUDE.md`；阶段门看 `ROADMAP.md`。
-> 2026-08-20 单仓收敛后确立。
+Spike 服务于个人交易决策、量化策略研究与独立前向验证。业务共用行情、证据与风险管理能力。原双均线假设仍保留，研究能否在密集启动初期因果识别，并在扣除成本后筛选出有交易价值的信号。
 
----
+## 文档职责与维护
 
-## 0. 一句话
+| 入口 | 在这里维护 | 更新时机 |
+|---|---|---|
+| [HANDOFF.md](../HANDOFF.md) 顶部 | 当前真相、待决问题、下一步与证据入口 | 进度变化 |
+| [AGENTS.md](../AGENTS.md) 与 [CLAUDE.md](../CLAUDE.md) | 相同的执行底线与任务索引，专项细则在 `docs/rules/` | 长期纪律变化 |
+| [ROADMAP.md](../ROADMAP.md) | 业务验收、阶段门与禁行项 | Owner 改变准入 |
+| 本章程 | 仓库结构、契约和一轮实验如何完成 | 工程组织改变 |
 
-建立共用基础能力上的个人交易与量化研究体系。当前主要研究假设是：
-**K 线多均线「密集后启动」形态，在启动初期可被识别，且其中一小部分在扣除成本后可交易。**
+[DOC_MAP.md](DOC_MAP.md) 仅提供导航。确认新决定的适用范围后，更新对应权威入口或专项文件。不要把实验结果和临时授权逐条追加到两份入口。旧交接按时间归档，保留当时的证据。单仓、分支、依赖和协作约束见[工程规范](rules/engineering.md)。
 
-原有模型路线：YOLO 检测「长得像的」（L1）→ LightGBM 排序「值得进的」（L2）→ 回测（L3）→ 执行（L4）。
-外加一套防自欺的实验纪律——**那套纪律是这个项目真正的资产**，模型换了好几版，纪律没换。
-
-当前阶段：**P0（形态定义与重复标注稳定性）→ P1（Gold Dataset）**。
-P0/P1 通过前禁止任何新训练与 promote。
+## 1. 平台与个人交易
 
 ### 通用研究平台（2026-09-24）
 
@@ -72,60 +70,7 @@ P0/P1 通过前禁止任何新训练与 promote。
 - 真实交易与手工练习分别统计。复盘区分遵守规则和盈亏结果，失败与放弃机会也保留；
   形成的假设可转入既有实验流程，人工复盘本身不自动授予模型训练或策略生产资格。
 
----
-
-## 1. 四份权威文档，各管一段，不重叠
-
-单仓收敛之前，五个仓各有一份 `HANDOFF.md`，谁都自称当前真相。
-现在只有一套，并且**刻意切分职责**——同一件事只在一处写：
-
-| 文件 | 管什么 | 变化频率 | 不该出现什么 |
-|---|---|---|---|
-| `HANDOFF.md` 顶部 | **当前真相**：进行到哪、在等什么、下一条允许的动作 | 每轮 | 架构说明、纪律条文 |
-| `CLAUDE.md` = `AGENTS.md` | **铁律与实盘纪律**（约束） | 很少 | 进度、实验结果 |
-| `ROADMAP.md` | **阶段与门**（P0–P5 各自的通过条件） | 阶段推进时 | 单次实验细节 |
-| `docs/PROJECT_CHARTER.md`（本文） | **结构与流程**：东西放哪、一轮怎么走 | 几乎不变 | 当前进度、具体数字 |
-
-`docs/DOC_MAP.md` 是索引，不是内容。
-
-**默认在对话中汇报，不为每轮实验另建报告。** Owner明确要求单次实验报告时放入
-`analysis/pXX_report.md`；非平凡教训仍按独立的learning规则处理。现有原始结果和必要复现记录可直接引用。
-
----
-
-## 2. 仓库规范
-
-### 只有一个仓
-
-`darkforest-x/fable-trading` 是**唯一 ACTIVE 交易研究仓**。
-`darkforest-one` / `yolo-xx` / `yoyo-trading` / `yoyo-eth` 已回迁并只读归档。
-
-**不得再开新仓。** 不建 `yoyo-eth-v2`、`yolo-new`、`fable-next`，
-也不为了「只是试一下」开临时仓。
-
-为什么：收敛前 63 个文件 import 的 `yoyo` 解析到另一个仓，
-本仓跑不起来除非那个仓在磁盘上；35 个脚本还一直在用另一个仓的 `render.py`——
-而检测器绑死在那些像素上。**分仓的代价不是麻烦，是你不知道自己在跑哪份代码。**
-
-### 只有一个分支
-
-只有 `main`。不开新分支、不建 worktree（需要隔离环境先问 owner，用完当轮删）。
-
-```bash
-git branch --show-current      # 每次 commit 前先确认是 main
-git push origin HEAD:main      # 显式目标，别用裸 push
-```
-
-### 新研究去哪
-
-```
-experiments/active/<experiment_id>/
-```
-并注册进 `experiments/registry.yaml`。**不开新仓、不开新分支、不建新目录树。**
-
----
-
-## 3. 东西放哪（决策表）
+## 2. 文件与职责
 
 | 我要做的事 | 放哪 |
 |---|---|
@@ -146,12 +91,14 @@ experiments/active/<experiment_id>/
 | 非平凡教训 | `docs/learnings/`（只增不改） |
 | 归档仓的历史结论 | `experiments/historical/` |
 | 大体积产物（图片/权重/runs） | `archive/consolidated/`，**不入 git** |
+| 监控、行情服务、提醒与独立模拟 | `yoyo/monitor/` |
+| 原生应用、共享组件与桌面图表 | `yoyo/discipline_app/native/` |
+| 现行任务细则、策略族与版本导航 | `docs/rules/`、`docs/strategies/` |
+| 架构决策与只读历史交接 | `docs/decisions/`、`docs/archive/handoff/` |
 
-**新代码一律写进 `yoyo/`。** `src/` 下 23 个模块是转发壳，旧 import 仍可用，但别往里加东西。
+`src/` 只保留转发，新增 Python 业务实现进 `yoyo/`。新实验放在 `experiments/active/<experiment_id>/`，不另开仓或目录体系。历史回迁前的兄弟仓曾导致导入与渲染来源漂移，执行前检查模块解析位置。
 
----
-
-## 4. 架构：四层 + 契约
+## 3. 架构：四层 + 契约
 
 ```
                     yoyo/contracts/        ← 所有层都可以 import
@@ -171,7 +118,7 @@ experiments/active/<experiment_id>/
 |---|---|
 | `costs.py` | 成本路由表（owner 决策值，禁止调） |
 | `outcomes.py` | 障碍/出场解算（**唯一实现**，同 bar TP/SL 抢先口径是 owner 决策） |
-| `holdout.py` | 冻结边界 `2026-05-04T00:00:00Z`（**唯一定义**，另有 11 处旧定义由测试比对） |
+| `holdout.py` | 历史分界常量 `2026-05-04T00:00:00Z` 的唯一定义。为旧结果保持一致性，历史读取和使用不审批、不计次 |
 | `pattern.py` | PatternEvent：时间语义 + 五条规则（见下） |
 | `candidates.py` | CandidateProposal：proposal 不是 signal |
 | `protocol.py` | ACTIVE bundle 的加载与 fail-closed 闸门 |
@@ -185,9 +132,7 @@ experiments/active/<experiment_id>/
 4. `causal_onset_i` 必须有人给的 warrant，**框的右边界不算**
 5. proposal 不是 gold —— `training_eligible` 需要人的来源
 
----
-
-## 5. 一轮实验的完整流程
+## 4. 实验生命周期
 
 ```
 ① 注册        写进 experiments/registry.yaml（question / single_variable / status: active）
@@ -200,48 +145,13 @@ experiments/active/<experiment_id>/
 ⑦ learnings   非平凡问题跑 extract-approach，写 docs/learnings/
 ```
 
-### 研究证据标准（不要求另建报告或固定章节）
+- 研究前查两份登记、具体配置、原数据与历史交接。小型工件进 `artifacts/registry.yaml`，大文件用已登记的原始路径。核验生成时间、builder 提交、环境、数据和参数是否一致。
+- 证据对照见[研究规范](rules/research.md)。方向性结果需要匹配对照。置换只检验排序，无法排除整池方向收益。`evaluate_economic_gates()` 的对照组参数保持必填。模型 P3 见[路线图](../ROADMAP.md)，新策略按[框架与成本](rules/backtesting.md)。
+- 结构变化、好得异常的结果、同一语义实现不一致时，先说明、核对、登记。阈值、障碍、成本、脉冲、生产切换、清账、真金和隔离授权按入口执行。历史结果的旧路径通过 [RESTRUCTURE_MAP](RESTRUCTURE_MAP.md) 对照。
 
-Owner于2026-09-23彻底取消逐轮报告要求。只有明确要求报告或指定文档产物时才生成；
-不自动调用build-report、不自动转HTML或发布网站，无需每轮重新确认。以下证据可在对话与已有实验产物中体现。
+## 5. 验证入口
 
-- [ ] 复现命令（从零跑通的完整序列）
-- [ ] 数据统计（候选数 / 正类率 / 时间范围 / val 样本数）
-- [ ] 结果表，且与上一版本同表对照
-- [ ] 必报指标：val AUC、置换检验 p、top-decile 毛/净收益、胜率、单特征基线对照
-- [ ] **匹配随机对照组**（同币 × 同时间块 × 同波动桶 × 同 horizon × 同成本）
-- [ ] 解读（每个数字变化的归因）
-- [ ] **风险与诚实声明**
-- [ ] 下一步选项（标注哪些需要 owner 决策）
-
----
-
-## 6. 验收：三重经济门，缺一即否
-
-由 `yoyo/evaluation/economic_gates.py` 执行：
-
-```
-top-decile 扣 0.2% 往返成本后净收益 > 0
-置换检验 p < 0.01
-跑赢匹配随机对照
-```
-
-**AUC 是参考量，不是成功标准。** v1 的 AUC 0.59 照样亏钱。
-
-三条各自防一种错：净收益防「毛边小于手续费」；置换防「top-decile 只有 5 个样本」；
-匹配对照防「整池踩在 beta 上」——置换检验看不见后者，因为它固定池只打乱排序，
-一个站在做空 beta 上的池打乱之后还是那个 beta。
-
-`evaluate_economic_gates()` 的对照组参数是**必填**的：设成可选就等于给「忘了带对照」
-留了个看起来正常的短签名。
-
----
-
-## 7. 守门测试：别绕过，绕过就是把已经付过的学费再付一次
-
-```bash
-python3 -m pytest tests -q        # 从仓库根跑，1248 个用例
-```
+从仓库根运行 `.venv/bin/python -m pytest tests -q` 或相关测试，确保导入本仓的 `yoyo`。环境契约和安装前检查见[工程规范](rules/engineering.md)。训练机、VPS、看板与服务入口需按现有部署核实，历史地址不作运行证明。
 
 | 测试 | 防的是什么 | 代价已付过 |
 |---|---|---|
@@ -252,58 +162,11 @@ python3 -m pytest tests -q        # 从仓库根跑，1248 个用例
 | `tests/boundaries/test_experiment_isolation.py` | experiments/ 改动生产状态 | — |
 | `tests/boundaries/test_bulk_archive_stays_out_of_git.py` | 20 GB 进 git / README 被一起忽略 | 目录级 ignore 杀死否定规则 |
 | `tests/causality/test_future_mutation.py` | 特征偷看未来 | — |
-| `tests/causality/test_holdout_boundary_is_single_valued.py` | 11 处 holdout 定义漂移 | — |
+| `tests/causality/test_holdout_boundary_is_single_valued.py` | 历史 holdout 常量漂移 | — |
 | `tests/parity/test_migration_ledger_parity.py` | 迁入文件被改而没记账 | — |
-| `tests/parity/test_duplicate_semantics.py` | 同语义多实现悄悄分叉 | 两个 ATR 至今不一致 |
+| `tests/parity/test_duplicate_semantics.py` | 同语义多实现悄悄分叉 | ATR 播种差异待裁决 |
 | `tests/contracts/test_known_conclusions.py` | 历史负面结论被改写 | 任务书里有四条没发生的「结论」 |
 
 **测试红了先看它在说什么，不要先想怎么让它绿。** 上面每一条都是有人已经踩过的坑。
 
----
-
-## 8. 什么必须停下来问 owner
-
-```
-holdout（读取 / 记账 / 清零）
-阈值预设、障碍参数（TP/SL 倍数、atr 下限）、成本假设
-新鲜度三门、脉冲预算
-ACTIVE / frozen 切换、promote、清空 forward log
-真金操作：下单 / 撤单 / kill 开关 / 改仓位 / 改 API key
-开新仓、开新分支、建 worktree
-多变量打包改动
-```
-
-另外三种情况也要停：
-
-- **数据源不可用或结构变化** → 如实报告，不静默换源、不造数
-- **结果好得反常**（AUC 突然 >0.7、净收益翻倍、accept PF 夸张）→ 第一假设是泄漏或 bug
-- **发现两个实现算同一个东西但结果不同** → 量化并登记，不要自己选一个（如两个 ATR）
-
----
-
-## 9. 环境
-
-```
-Python      ~/fable-trading/.venv（3.9）
-训练        Windows 3060 zzc@192.168.1.2，C:/fable/.venv/Scripts/python.exe（7 倍速）
-            Mac 只做数据 / 评估 / 决策
-K 线        VPS 是唯一写者；data/kline_fetched 不从 deploy 推
-看板        http://103.214.174.58:8642，更新用 scripts/deploy_vps.sh
-大体积产物   archive/consolidated/（写时复制克隆，不入 git）
-```
-
-跑测试从仓库根：`python3 -m pytest tests -q`。
-从别处跑会让 `yoyo` 解析到 venv 里 yoyo-trading 的 editable 安装——
-守门测试会当场红，不会静默跑错。
-
----
-
-## 10. 这个项目最容易犯的错
-
-完整清单在 `CLAUDE.md`「弱模型在本仓库最容易犯的错」一节（每条都真实发生过）。
-四条最贵的：
-
-1. **把 AUC 当成功标准** —— 成功标准是三重经济门
-2. **报池子的绝对收益不带对照组** —— +16.9bp 里 +7.2bp 是做空 beta
-3. **拿人工标注当天然可学习的目标** —— 499 个标杆里只有 2 个画在盘口，中位可见 97 根未来
-4. **把窗口缩短当成因果化** —— 决定看见多少未来的是窗口**右端落在哪根**，不是窗口多长
+检查规范时另跑 `tests/boundaries/test_authoritative_docs.py`。回看[经验索引](LEARNINGS_INDEX.md)时以原证据和后续裁决为准。2026-08-30 已撤回用框在 200 根图内的位置推断人工看过未来的统计，不能再作样本资格证据。
