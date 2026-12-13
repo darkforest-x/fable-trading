@@ -140,7 +140,7 @@ def test_startup_documents_fit_their_utf8_budget(name):
 
 def test_active_document_links_resolve_relative_to_each_document():
     paths = [REPO / name for name in AUTHORITATIVE]
-    paths += [REPO / "docs/LEARNINGS_INDEX.md", REPO / "docs/ops/CODEX_DELEGATION.md"]
+    paths += [REPO / "docs/LEARNINGS_INDEX.md"]
     paths += sorted(RULES.glob("*.md")) + sorted(STRATEGIES.rglob("*.md"))
     broken = []
     for path in paths:
@@ -173,13 +173,13 @@ def test_every_topic_and_strategy_is_reachable_from_the_entry_points():
 
 @pytest.mark.parametrize(("task", "required"), [
     ("策略比较", {"research", "market-data"}),
-    ("参数扫描", {"research", "backtesting", "market-data"}),
-    ("模拟账户", {"paper-trading", "strategy", "INDEX"}),
+    ("参数扫描", {"research", "market-data"}),
+    ("模拟账户", {"paper-trading", "INDEX"}),
     ("部署", {"live-trading", "engineering"}),
     ("合成图", {"machine-learning", "market-data", "ROADMAP"}),
-    ("SpikeDesktop", {"desktop", "frontend"}),
-    ("TradingView", {"pine", "frontend"}),
-    ("外部交易资料", {"knowledge", "research"}),
+    ("SpikeDesktop", {"frontend"}),
+    ("TradingView", {"frontend"}),
+    ("Notion", {"research"}),
 ])
 def test_task_routes_include_the_required_reading(task, required):
     entry = (REPO / "AGENTS.md").read_text(encoding="utf-8")
@@ -195,15 +195,15 @@ def test_task_routes_include_the_required_reading(task, required):
     )),
     ("ROADMAP.md", ("visible_end_at <= decision_at", "0.2%", "p < 0.01", "匹配随机对照", "100 笔")),
     ("docs/rules/research.md", ("匹配随机对照组", "同波动桶", "非方向性实验", "零假设对照")),
-    ("docs/rules/backtesting.md", ("maker 0.02%", "taker 0.05%", "VectorBT", "NautilusTrader", "只跑一次")),
+    ("docs/rules/research.md", ("maker 0.02%", "taker 0.05%", "VectorBT", "NautilusTrader", "只跑一次")),
     ("docs/rules/market-data.md", ("Elements SE", "不做内容哈希", "不能创建同名空目录")),
     ("docs/rules/machine-learning.md", ("mirror_unconfirmed", "fliplr/flipud/mosaic/mixup/hsv", "事件谱系")),
     ("docs/rules/live-trading.md", ("max_signal_age_min", "FRESH_DETECT_MIN", "30min", "<15min", "detector=none")),
     ("docs/rules/engineering.md", ("pip install --dry-run", "constraints-ci.txt", "git add --dry-run", "0.109")),
     ("docs/rules/frontend.md", ("GEMINI_3_8_FLASH", "list_screens", "finally", "killall Chrome")),
-    ("docs/rules/pine.md", ("豁免", "递增小版本", "私有 TradingView", "历史区域")),
-    ("docs/rules/knowledge.md", ("唯一键", "未留笔记", "不自动创建 Markdown")),
-    ("docs/rules/paper-trading.md", ("满仓未开", "每个渠道仍只发一条", "90秒", "不再推进倍投")),
+    ("docs/rules/frontend.md", ("豁免", "递增小版本", "私有 TradingView", "历史区域")),
+    ("docs/rules/research.md", ("唯一键", "待验证", "重大变化建关联版本")),
+    ("docs/rules/paper-trading.md", ("满仓未开", "每个渠道仍只发一条", "90 秒", "不再推进倍投")),
     ("docs/strategies/monday-fib/README.md", ("含前视", "pending_score", "score_basis", "不改写")),
     ("docs/strategies/allin/README.md", ("track7060", "pre_touch", "1000U", "stakes")),
     ("docs/strategies/wick/README.md", ("track8060", "track9060", "track8160", "track9160", "track8260",
