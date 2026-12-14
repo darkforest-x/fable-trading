@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m1-touch24-okx26-um632-20261214-v1
+    artifact_type: dataset
+    role: native_m1_decision_time_24h_visibility_and_matched_timing
+    source_repo: darkforest-x/fable-trading
+    source_commit: 17f0d4889a842eb096c334a2d21ee2f797fd2ace
+    generator_commit: 17f0d4889a842eb096c334a2d21ee2f797fd2ace
+    source_path: experiments/active/exp-m1-touch24-okx26-um632-20261214-v1/provenance.json
+    storage_uri: repo://experiments/active/exp-m1-touch24-okx26-um632-20261214-v1/provenance.json
+    sha256: ef9e250e7a2ab5c9c9ffd4f1fb7044e488259606777f64c4cbcff57d24ae46fd
+    size_bytes: 7071
+    config_hash: cc21d7709c70f3ec4103100306a7f950a409d73d1c8fd18e9fdf4916f291f3ae
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "OKX local 26 through NY Dec 13, Binance main632 through NY Nov 1. Independent R. Recorded native engine and fee reconciliation. Raw batches retained locally."
+
   - artifact_id: playbook-m1d-ote-632-20261214-v1
     artifact_type: dataset
     role: native_m1d_ote_replay_and_paired_control_receipts

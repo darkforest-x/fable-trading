@@ -1,0 +1,171 @@
+{
+  "id": "exp-m1-touch24-okx26-um632-20261214-v1",
+  "checks": {
+    "okx26": {
+      "max_gross_diff_r": 0.0,
+      "max_fee_diff_r": 1.7147070430212352e-09,
+      "real_orders": 1045,
+      "references_with_random_controls": 1044,
+      "controls": 2087,
+      "ambiguous_orders": 0
+    },
+    "um632": {
+      "max_gross_diff_r": 0.0,
+      "max_fee_diff_r": 2.0855057403235122e-09,
+      "real_orders": 16242,
+      "references_with_random_controls": 16225,
+      "controls": 32443,
+      "ambiguous_orders": 2
+    }
+  },
+  "swift_source_sha256": "9c9f5333b1ed0cbc0fbd7ad4c41032bfd2e50169caacf34c9593c1ce0bece787",
+  "native_engine": "NautilusTrader 1.231.0 via nautilus_independent.run_native",
+  "inputs": {
+    "experiments/active/exp-m1-touch24-okx26-um632-20261214-v1/config.json": {
+      "bytes": 2559,
+      "sha256": "cc21d7709c70f3ec4103100306a7f950a409d73d1c8fd18e9fdf4916f291f3ae"
+    },
+    "experiments/active/exp-playbook-m1-retest-refinement-20261206-v2/run_v2_refinement.py": {
+      "bytes": 42409,
+      "sha256": "e106f68ccf502fa9327969a61f6b098cd06f8267fe98c7ecf517d938fd99e1a2"
+    },
+    "experiments/active/exp-playbook-m1-retest-refinement-20261206-v2/config.json": {
+      "bytes": 3086,
+      "sha256": "68b432dbe156280e6052a5dcaf75b1b6f44e23ecf87c13a65ea8bc1c4ba87f1f"
+    },
+    "experiments/active/exp-playbook-m1-retest-refinement-20261206-v2/results_v2_632_5m.parquet": {
+      "bytes": 16756701,
+      "sha256": "997a69ac9674aec2ee8cf8cf99774d184fc11490a0b1e7bc2d90d127d6fd26aa"
+    },
+    "experiments/active/exp-trendline4h-fullmarket-20261124-shared/universe_manifest.csv": {
+      "bytes": 144529,
+      "sha256": "6162802002f3c8659cdca652a36b4f2ee002973ce6e14ff2a0c649c93bd1e285"
+    },
+    "experiments/active/exp-trendline4h-fullmarket-20261124-shared/lib_trendline.py": {
+      "bytes": 49201,
+      "sha256": "984a325b199824b98b5ebbd53ff17fa199baf1f87f906aeb052177b72d28826a"
+    },
+    "experiments/active/exp-trendline4h-fullmarket-20261124-shared/funding_coverage.json": {
+      "bytes": 160384,
+      "sha256": "f8b89c76af8b7e8c9e81d37fcb37829cc6301d0f71985acbc77a71ce06c454b3"
+    },
+    "experiments/active/exp-playbook-m1-swing-msb-sd-20261206-v1/all_opportunities.parquet": {
+      "bytes": 8300067,
+      "sha256": "0c67d9db1e4ff3aa422e8fe35412c4dc3348925c4c6248fdd809e14d81cf901c"
+    }
+  },
+  "results": {
+    "annual_okx26.csv": {
+      "bytes": 5341,
+      "sha256": "435bfe381baf05af3d9906ee3066258934729828f01ca47bec7875449a4bfb70"
+    },
+    "annual_um632.csv": {
+      "bytes": 6136,
+      "sha256": "011d1750fd7672fe29e02d18edca34846f5e6d25231ecd296c985517af9cae5b"
+    },
+    "cells_okx26.csv": {
+      "bytes": 6102,
+      "sha256": "b60d7c932d7f3311413e3b3c107d9b8aa65af3c164e7f205ed8547a9f368da76"
+    },
+    "cells_um632.csv": {
+      "bytes": 7095,
+      "sha256": "1dea37e5257f35538340f8724f3ebffa982b840346c37f0a936a317c474b9a18"
+    },
+    "contrasts_okx26.csv": {
+      "bytes": 1367,
+      "sha256": "192fd71f3df102b6b4b45cd0caa3468367d0b1cbe53fb9c23dd112747be96790"
+    },
+    "contrasts_um632.csv": {
+      "bytes": 1398,
+      "sha256": "b23f194a917419f123d9dc5bf93e0ffb97124d7fc046f386b61343d73e71418d"
+    },
+    "conversion_okx26.csv": {
+      "bytes": 341,
+      "sha256": "c4de93972837bd3f5dc2106d2a9e5ab64f1ce01d8f9c0eaeb25146ad6e25a6b7"
+    },
+    "conversion_um632.csv": {
+      "bytes": 389,
+      "sha256": "436b9c365a1911d6f54e46bb67b185bc04914078b7a5bf7e23badc723543f628"
+    },
+    "coverage_okx26.csv": {
+      "bytes": 1921,
+      "sha256": "8dcf7bfd84c3766ce95df28b217fb4256b156e15bb142aa72246f159aede7f40"
+    },
+    "coverage_um632.csv": {
+      "bytes": 41380,
+      "sha256": "7ae4b4bda73d54ffca31dcc78f3bfc70137f1a118f13ad5bb8f1d7b14554786e"
+    },
+    "fills_okx26.parquet": {
+      "bytes": 330031,
+      "sha256": "95a8bcf07f574a6e92b1f457ad9499316d17844f89356a257ba4f0dd03f5a663"
+    },
+    "fills_um632.parquet": {
+      "bytes": 5059637,
+      "sha256": "5725d10e0b550ccec36d31808f32cfe91bb7e974f0bb29e41aca8eac1898f30a"
+    },
+    "funnel_okx26.csv": {
+      "bytes": 725,
+      "sha256": "010659e3861998a7af722c86ca425ce653f9fa23367d234155eaa65a3b9984fd"
+    },
+    "funnel_um632.csv": {
+      "bytes": 1118,
+      "sha256": "05da997d912d0b10f5ff91df386147e9ca1d2d898e53d1e979bd57ca9e2d16fb"
+    },
+    "paired_okx26.parquet": {
+      "bytes": 181708,
+      "sha256": "418c85c6ff97c3ade72f4cd2f183634001e11c2e47ba02043a4fcfaa5dbcf505"
+    },
+    "paired_um632.parquet": {
+      "bytes": 2639189,
+      "sha256": "f0222a604f68308e707c82a6a1ce9c1a200eca53a00a35d7d2df1934298db8e3"
+    },
+    "summary_okx26.json": {
+      "bytes": 398,
+      "sha256": "2f5bf47d11f748af7823795387a699d5182f01746cc975a11b52f3280960dc90"
+    },
+    "summary_um632.json": {
+      "bytes": 429,
+      "sha256": "50c182d752b3a0c83f341d8c6a7502e179314643b725a9b6a800a74c76372d52"
+    },
+    "touches_okx26.parquet": {
+      "bytes": 45974,
+      "sha256": "6461a996a8663baea6f6b0280f07c351aef729e8787e1c2d1cc003a44c48cc93"
+    },
+    "touches_um632.parquet": {
+      "bytes": 512517,
+      "sha256": "836df87859c0e21ca1609ab8308644291a9edc1c9b799135c7bdefa06d453010"
+    },
+    "visibility_okx26.csv": {
+      "bytes": 2028,
+      "sha256": "eebc18c94d39ac6634da25aec57c0d1198ccca75c70fb7fedf22ba90f504750e"
+    },
+    "visibility_um632.csv": {
+      "bytes": 2318,
+      "sha256": "4653972b0be849b9b39976e0ad212d6c6b94180c466b5815193c196bf7e32f10"
+    },
+    "waves_okx26.parquet": {
+      "bytes": 298559,
+      "sha256": "c5b3b69cf6350da9214f9c15c909f85cf02435b715652c40f6d0ac670d186e1d"
+    },
+    "waves_um632.parquet": {
+      "bytes": 3711819,
+      "sha256": "883f2fa69bdb2676394d0fca0182b648ea73eb451cf64ccc582aadd3ac1ad2f0"
+    }
+  },
+  "commands": [
+    ".venv/bin/python -m yoyo.research_workspace.m1_touch compile",
+    "/Users/zhangzc/.local/bin/nautilus-python -m yoyo.research_workspace.m1_touch okx26",
+    ".venv/bin/python -m yoyo.research_workspace.m1_touch_coverage count okx26",
+    ".venv/bin/python -m yoyo.research_workspace.m1_touch_stats okx26",
+    ".venv/bin/python -m yoyo.research_workspace.m1_touch_coverage reconcile okx26",
+    "/Users/zhangzc/.local/bin/nautilus-python -m yoyo.research_workspace.m1_touch um632",
+    ".venv/bin/python -m yoyo.research_workspace.m1_touch_coverage count um632",
+    ".venv/bin/python -m yoyo.research_workspace.m1_touch_stats um632",
+    ".venv/bin/python -m yoyo.research_workspace.m1_touch_coverage reconcile um632",
+    ".venv/bin/python -m yoyo.research_workspace.m1_touch_audit"
+  ],
+  "local_inputs": "Historical runtime SQLite, fixed OKX tick snapshot, Binance data_5m and funding_index, Dec 6 local research modules and ledgers required. Per-symbol batches are resumable only for this frozen run.",
+  "limitations": "Retrospective mechanical V3 signals. No manual exclusions. No API delivery or alert delays. Independent R, no account sizing. Timing controls conditional on original entry. Funding incomplete. Visibility breakdown is descriptive.",
+  "training_eligible": false,
+  "production_eligible": false
+}
