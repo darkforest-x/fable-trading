@@ -315,6 +315,11 @@ def fill():
         ]
     ):
         raise ValueError("Unverified prior fills")
+    replay(clocks, old, OUT, [])
+
+
+def replay(clocks, old, out, extras):
+    """Run only unseen symbol/clock pairs, verifying complete fills and source digests."""
     reuse = clocks.merge(old, on=KEY, validate="one_to_one")
     todo = clocks.merge(reuse[KEY], on=KEY, how="left", indicator=True)
     todo = todo[todo._merge == "left_only"]
@@ -322,8 +327,9 @@ def fill():
     root = Path(parent.__file__).resolve().parents[2]
     stamp = hashlib.sha256()
     for path in [
-        OUT / "events.parquet",
-        OUT / "config.json",
+        *extras,
+        out / "events.parquet",
+        out / "config.json",
         parent.OUT / "inputs.json",
         Path(__file__),
         Path(parent.__file__),
@@ -331,7 +337,7 @@ def fill():
         root / "yoyo/layers/l3_backtest/nautilus_independent.py",
     ]:
         stamp.update(path.read_bytes())
-    folder = OUT / ("parts-" + stamp.hexdigest()[:16])
+    folder = out / ("parts-" + stamp.hexdigest()[:16])
     folder.mkdir(exist_ok=True)
     meta = {
         (r["source"], r["symbol"]): r.get("digest")
@@ -351,7 +357,7 @@ def fill():
         tape.merge(clocks, on=KEY, validate="one_to_one")
     ) != len(clocks):
         raise ValueError("Incomplete fills")
-    tape.to_parquet(OUT / "fills.parquet", index=False)
+    tape.to_parquet(out / "fills.parquet", index=False)
     for s, k, *_ in jobs:
         (folder / f"{s}_{k}.parquet").unlink()
     folder.rmdir()
