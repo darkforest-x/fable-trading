@@ -70,6 +70,23 @@ artifacts:
     production_eligible: false
     notes: "Fixed entries and controls. Retrospective. Swift visual eligibility on raw sweeps differs from scoring."
 
+  - artifact_id: m3-turnover-okx-20261214-v1
+    artifact_type: dataset
+    role: m3_turnover_rank_and_matched_nautilus_outcome_manifest
+    source_repo: darkforest-x/fable-trading
+    source_commit: fde485572dcce113926a9270211d08b086f821dd
+    generator_commit: fde485572dcce113926a9270211d08b086f821dd
+    source_path: experiments/active/exp-m3-turnover-okx-20261214-v1/summary.json
+    storage_uri: repo://experiments/active/exp-m3-turnover-okx-20261214-v1/summary.json
+    sha256: 9965a47f7953334c9934614b7c580f832bd4fee8ee1a611ca592d0a7067850dd
+    size_bytes: 62331
+    config_hash: 004fb7dba0272a0c9c7d60120b5a21fb0e4117067f7ce9d0aaa98f0660ef0a06
+    data_cutoff: "2026-12-09T04:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Generated 2026-12-14T23:17:46+08:00. Seven file digests in summary. OKX 15m proxy through Aug 9 NY and confirmed 1H quote turnover Aug 31 to Dec 6 NY. Dec 9 case excluded from outcomes. 8101 signals, 16184 matched draws, 24233 distinct Nautilus timed trades. Funding omitted. Roster frozen Dec 14. Build 306f0a6c4a and stats fde485572d on Python 3.9.6, pandas 2.3.3, numpy 2.0.2. Fills 5d176e0f24 on Python 3.12.12, NautilusTrader 1.231.0, pandas 3.0.5, numpy 2.5.3."
+
   - artifact_id: playbook-v3-s1b-s2-632-20261214-v1
     artifact_type: dataset
     role: v3_classification_native_s1b_and_fixed_s2_attribution_manifest

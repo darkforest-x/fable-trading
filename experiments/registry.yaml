@@ -61,16 +61,16 @@ experiments:
   - experiment_id: exp-m3-turnover-okx-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6dd0270ab0
-    status: active
+    status: rejected
     question: "Does a one-hour turnover surge identify fresh M3-A breakouts that reach another 10% in 24h before the chart already shows a 10% day?"
     single_variable: "Within-hour rank key only. Turnover surge primary, separate price strength and prior compression references. No joint scoring or threshold search."
-    result: "Fixed before measurement. See config for execution clock, matched controls, labels and split."
+    result: "Rejected as a standalone entry. Recent OKX surge picks reached +10% on 12/126 vs 7.09% uniform within hour (p=0.1486) and 3.57% matched. Mean net -79.94 bp vs -66.65 and -31.41 bp respectively. Only 12/163 eligible hits selected. Sparse hours excluded 103 and rank missed 48. Earlier proxy windows both negative after fees. Ranking uplift uncertain."
     notes: "Historical OKX USDT swaps. Current survival-conditioned roster. Volume proxy and actual quote turnover never pooled. Dec 9 motivators isolated."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m3-turnover-okx-20261214-v1]
 
   - experiment_id: exp-playbook-v3-s1b-s2-632-20261214-v1
     source_repo: darkforest-x/fable-trading
