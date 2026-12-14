@@ -36,6 +36,23 @@ artifacts:
     production_eligible: false
     notes: "End exclusive. Draw 0 discretionary, draws 1/2 random earlier NY-day times. Positive fund_r is a cost. Recreate receipts from legs.csv, decisions.jsonl and reveal.json via playbook_blind receipts on a fresh output path. Replay depends on local FullHistoryStore, blind CLI and playbook versions in inputs.json."
 
+  - artifact_id: playbook-m1d-cross-leg-632-20261214-v1
+    artifact_type: manifest
+    role: first_cross_and_leg_displacement_at_fixed_30pct_retest
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5783908cc8
+    generator_commit: 5783908cc8
+    source_path: experiments/active/exp-playbook-m1d-cross-leg-632-20261214-v1/summary.json
+    storage_uri: repo://experiments/active/exp-playbook-m1d-cross-leg-632-20261214-v1/summary.json
+    sha256: 07b298443018bdee19b5a9d58f46864be23baf67535b127b280b5e729343bf73
+    size_bytes: 17304
+    config_hash: 2d60946ea5fd7c9fd4671c36d89ff56bdf3bc552a4eb40e8741a3cd98694a213
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Historical pool, end exclusive. Local parent tick ledgers and archived hourly candles required. Thresholds, common coverage, paired membership changes and annual splits in sibling CSVs. No forward claim."
+
   - artifact_id: playbook-m1d-displacement-632-20261214-v1
     artifact_type: manifest
     role: first_strict_msb_displacement_at_fixed_30pct_retest

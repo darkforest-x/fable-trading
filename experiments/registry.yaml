@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-playbook-m1d-cross-leg-632-20261214-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: a27ef8d1bf
-    status: active
+    source_commit: 5783908cc8
+    status: inconclusive
     question: "With the same 30% retest and strict MSB clock, should downward displacement use the confirmation body, the first crossing body, or the net move between them?"
     single_variable: "Measurement endpoints. v0.4 uses confirmation O-C, v0.5 first cross O-C, v0.6 first cross O minus confirmation C. Identical prior-to-confirmation ATR14. Primary comparison at 1 ATR."
-    result: "Registered before execution. Compare paired weekly means and matched controls, report overlap and missing crossings."
+    result: "At 1 ATR full mean R v0.4/v0.5/v0.6 +0.1440/-0.0078/+0.0312, OOS +0.2850/+0.0192/+0.0943. v0.6 gains coverage but full stressed -0.0246 and adjusted differences include zero."
     notes: "Reused historical partitions. No new entry times, replacement signals, model training or forward claims. Parent exp-playbook-m1d-displacement-632-20261214-v1."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [playbook-m1d-cross-leg-632-20261214-v1]
     canonical_report: experiments/active/exp-playbook-m1d-cross-leg-632-20261214-v1/summary.json
 
   - experiment_id: exp-playbook-m1d-displacement-632-20261214-v1
