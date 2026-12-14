@@ -33,3 +33,31 @@ def test_space_15m_example_only_qualifies_at_edge():
     rows = np.array([[5312, 5343, 5273, 5276]]).T[:, :, None].repeat(3, axis=2)
     results = [rejection_masks(rows, 5334, 5588, 4748, 5597, p)[1].item() for p in (0, 10, 30)]
     assert results == [True, False, False]
+
+
+def test_attribution_counts_lost_entries_separately_from_retimed_orders():
+    import pandas as pd
+    from yoyo.research_workspace.summarize_m1d_depth import attribute
+
+    t = pd.DataFrame({"symbol":list("ABCDABCE"), "week_key":["w"]*8, "depth":[0]*4 + [30]*4,
+                      "net_r":[1, -1, 1, 2, 1, 2, 1, -1], "entry_ms":[1]*5+[2,1,1],
+                      "pair":list("abcdafce")})
+    parts = attribute(t, 0)
+    assert {k:len(g) for k,g in parts.items()} == {
+        "same":2, "added":1, "lost":1, "earlier":1, "later_baseline":1}
+    t.loc[5, "entry_ms"] = 0
+    with pytest.raises(ValueError, match="later"):
+        attribute(t, 0)
+
+
+def test_bootstrap_draws_are_shared_and_zero_match_is_not_counted_as_zero_excess():
+    import pandas as pd
+    from yoyo.research_workspace.summarize_m1d_depth import intervals
+
+    t = pd.DataFrame({"week_key":list("aab"), "net_r":[1., 3., -1.], "excess":[1., np.nan, 1.]})
+    s = pd.concat([t.assign(depth=d, net_r=t.net_r+gain, excess=t.excess+gain)
+                   for d,gain in [(0,.5),(10,.25),(30,0)]])
+    ci = intervals(s, ["a","b"], 37, draws=1000)
+    np.testing.assert_allclose(ci[0]["delta_net975"], [.5,.5])
+    np.testing.assert_allclose(ci[10]["delta_excess95"], [.25,.25])
+    np.testing.assert_allclose(ci[0]["delta_week95"], [.5,1.])

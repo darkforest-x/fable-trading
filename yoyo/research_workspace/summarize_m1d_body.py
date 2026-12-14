@@ -18,7 +18,7 @@ MODES = ("original", "strict")
 H = 3_600_000
 
 
-def with_controls(fills, controls, cut):
+def with_controls(fills, controls, cut, *, allow_unmatched=False):
     """Check execution invariants and attach a random reference to each distinct order."""
     for frame in (fills, controls):
         np.testing.assert_allclose(frame.gross_r - frame.fee_r, frame.net_r, atol=1e-10)
@@ -43,7 +43,8 @@ def with_controls(fills, controls, cut):
             raise ValueError("Control near another actual entry")
     stats = controls.groupby("pair").agg(ctrl=("net_r", "mean"), draws=("net_r", "size"),
                                          ctrl_slip=("slip10_r", "mean"))
-    if set(stats.index) != set(act.index) or not stats.draws.between(1, 2).all():
+    missing = set(act.index) - set(stats.index)
+    if (not allow_unmatched and missing) or not stats.draws.between(1, 2).all():
         raise ValueError("Check unmatched fills before interpreting results")
     data = fills.join(stats, on="pair", validate="many_to_one")
     data["excess"] = data.net_r - data.ctrl
