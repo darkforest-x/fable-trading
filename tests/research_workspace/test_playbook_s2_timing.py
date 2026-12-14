@@ -48,3 +48,50 @@ def test_weight_simultaneous_events_once():
     assert values["pulses"] == 3 and values["pulse_net"] == pytest.approx(1 / 3)
     assert values["weekly_net"] == 1
     assert values["pulse_control"] == 1
+
+
+def test_native_visual_and_scoring_filters_can_differ(tmp_path):
+    import json
+    import shutil
+    import subprocess
+
+    from yoyo.research_workspace.playbook_s2_timing import swift_methods
+
+    if not shutil.which("swiftc"):
+        pytest.skip("Native audit requires Swift")
+    src = tmp_path / "main.swift"
+    src.write_text(swift_methods())
+    exe = tmp_path / "audit"
+    subprocess.run(["swiftc", src, "-o", exe], check=True)
+    # Center bar sweeps the high. Only the final close completes this FVG.
+    # Weak and large gaps can both score, only the second is drawable.
+    cases = [
+        [
+            i,
+            1,
+            1,
+            -1,
+            110,
+            100,
+            0,
+            100,
+            102,
+            99,
+            101,
+            3600,
+            101,
+            111,
+            100,
+            110,
+            7200,
+            108,
+            109,
+            low,
+            107,
+        ]
+        for i, low in enumerate([102.01, 106])
+    ]
+    output = subprocess.check_output(
+        [exe], input="".join(json.dumps(row) + "\n" for row in cases), text=True
+    )
+    assert output.splitlines() == ["0,1,0,1,-99", "1,1,0,1,1"]

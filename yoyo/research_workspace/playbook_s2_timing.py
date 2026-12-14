@@ -245,7 +245,10 @@ def analyze(p, orders, native):
             label,
             comb[~comb.week_key.isin(CONFIG["frozen_prior_weeks"])],
         )
-    for source, g in native.groupby("msb_source"):
+    # The parent S1-B ledger is short-only and stores no side column.
+    if not ((native.stop > native.entry) & (native.entry > native.target)).all():
+        raise ValueError("Parent S1-B direction changed")
+    for source, g in native.assign(side=-1).groupby("msb_source"):
         check("S1B_pivot_source", source, g)
     weekly = (
         late.groupby(["split", "week_key", "side"])
@@ -358,6 +361,7 @@ def run():
         ):
             raise ValueError(str(path))
     p = inputs(pd.read_parquet(check[0]))
+    p.to_parquet(OUT / "signal_clocks_632.parquet", index=False)
     a = pd.read_parquet(check[1])
     a["fund_r"] = a.real_funding_cost_bp / 10000 * a.entry / a.risk
     merged = paired(a[a.track != 3], pd.read_parquet(check[2]))
