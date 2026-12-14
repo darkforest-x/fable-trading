@@ -1,0 +1,31 @@
+{
+  "experiment_id": "exp-playbook-m1d-body-632-20261214-v1",
+  "registered_date": "2026-12-14",
+  "source": "exp-trendline4h-fullmarket-20261124-shared",
+  "signal_parent": "exp-playbook-m1-swing-msb-sd-20261206-v1",
+  "entry_parent": "exp-playbook-m1-retest-refinement-20261206-v2",
+  "sample": "Binance USD-M main632 incl. delisted, 1H structure, 5m execution. The OKX SPACE fixture is excluded.",
+  "single_change": "For M1-D require open < known swing low on the same closed bar as close < swing low. Wick unrestricted. Equality fails.",
+  "waiting": "Retain unconfirmed sweep until first qualifying close. Preserve parent Mid invalidation, update level on higher sweep. At most one confirmed short per symbol/NY week. No pre-confirmation retests.",
+  "entry_arm": "R15m_deep_reject_12h",
+  "exit_arm": "T3_opp",
+  "source_time_ms": [
+    1583020800000,
+    1751328000000,
+    1793232000000
+  ],
+  "fees": "OKX Lv1 read 2026-10-23. Market entry and stop/expiry taker 5bp, target maker 2bp. Native OHLC, short stop before target in double touch.",
+  "stress": "10bp per taker fill. Real funding separately on covered trades only.",
+  "controls": "Two draws without replacement if available, same symbol, split, +/-720h, UTC 6h bin, minute-of-hour, rolling 24h realized volatility bucket, direction, fractional barriers, horizon and costs. Exclude within 24h of either arm's fills.",
+  "vol_edges": [
+    0.02,
+    0.04,
+    0.08,
+    0.16
+  ],
+  "seed": 20261214,
+  "bootstrap": "10000 joint NY-week block resamples, preserve per-trade weights, compare strict minus original net R and change in net R per week.",
+  "engine": "NautilusTrader 1.231.0",
+  "training_eligible": false,
+  "production_eligible": false
+}
