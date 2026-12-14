@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-track-okx5-10w-20261214-v3
+    artifact_type: dataset
+    role: blind_okx5_trade_and_matched_control_receipts
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8cd4d8020f
+    generator_commit: 8cd4d8020f
+    source_path: experiments/active/exp-playbook-track-okx5-10w-20261214-v3/trades.csv
+    storage_uri: repo://experiments/active/exp-playbook-track-okx5-10w-20261214-v3/trades.csv
+    sha256: 1ceb2c5b037f466866464156acbecf3437b47f2d764d6472f3355fdee58005a8
+    size_bytes: 3457
+    config_hash: 7a65ce3bd4ed9d19c3b30d452dfdd70270c04b70692082fc3abc393a46423e8f
+    data_cutoff: "2024-07-22T04:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "End exclusive. Draw 0 is the actual blind decision, draws 1 and 2 are matched earlier closes. See reviews.csv, masked ticket data and sealed weekly logs. The four real-price entry charts are retrospective renderings limited to each decision cutoff."
+
   - artifact_id: playbook-track-okx5-10w-20261214-v2
     artifact_type: dataset
     role: blind_okx5_trade_and_matched_control_receipts

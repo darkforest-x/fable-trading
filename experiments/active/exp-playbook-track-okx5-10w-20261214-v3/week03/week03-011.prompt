@@ -1,0 +1,74 @@
+{
+  "id": "week03-011",
+  "at": "Thu 16:30 NY",
+  "coin": "A",
+  "signal": {
+    "x": "A",
+    "model": "M1-C",
+    "side": 1,
+    "key": "A-M1-C-4560",
+    "stage": "review",
+    "native": {
+      "bar": 5295,
+      "dir": "long",
+      "ext": 562.647853,
+      "key": "A-M1-C-4560",
+      "model": "M1-C",
+      "msb": 575.242392,
+      "note": "15m",
+      "origin": 560.100813,
+      "ref": 566.460851,
+      "type": "deep",
+      "x": "A"
+    },
+    "follow": false,
+    "prior": "untracked",
+    "msb": 575.242392,
+    "stop": 560.100813,
+    "reason": "first visible native annotation",
+    "evidence": {
+      "origin": {
+        "bar": 5100,
+        "dir": "long",
+        "ext": 0,
+        "key": "A-M1-C-4560",
+        "model": "M1-C",
+        "msb": 575.242392,
+        "note": "1H",
+        "origin": 560.100813,
+        "ref": 563.474392,
+        "type": "watch",
+        "until": 7320,
+        "x": "A"
+      },
+      "blocked": false,
+      "state": {
+        "key": "A-M1-C-4560",
+        "model": "M1-C",
+        "side": 1,
+        "stage": "outside",
+        "reason": "current",
+        "level": 578.9933780089489,
+        "stop": 560.100813,
+        "target": 590.3794345587281,
+        "msb": 575.242392,
+        "touches": 0,
+        "detail": "pre=25h pierced=32 fib=True conf=5160 sweep=4560"
+      }
+    }
+  },
+  "monday": [
+    564.92021,
+    578.99338,
+    590.37943,
+    601.76549,
+    615.83866
+  ],
+  "last": [
+    563.94104,
+    566.86469,
+    562.64785,
+    566.46085
+  ],
+  "btc": "D"
+}

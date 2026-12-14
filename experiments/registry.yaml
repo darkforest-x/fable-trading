@@ -18,15 +18,16 @@ experiments:
   - experiment_id: exp-playbook-track-okx5-10w-20261214-v3
     source_repo: darkforest-x/fable-trading
     source_commit: b4759c20c7
-    status: active
+    status: inconclusive
     question: "What decisions survive direct V3 chart review in one unseen consecutive ten-week OKX5 block?"
     single_variable: "Chosen timing versus matched earlier entry times. Same side, instrument, NY day, RV bucket, proportional exits, duration and costs."
+    result: "NY 2024-05-13 through 2024-07-21. 5760 closes, 134 native annotations/context/deep events reviewed at first visibility and 10 further reviews. Four M1 shorts, one win, seven empty weeks, net -1.904359R. Per-trade mean -0.476090R vs -0.690452R on eight matched controls. Descriptive only. Both ETH edge rejections stopped out. No threshold selection."
     notes: "V3 events sent directly to time-locked review. M2-A requires native provenance and explicit 2R clearance. Preserve empty weeks. No training, no live orders, no pooling with v1 or v2."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [playbook-track-okx5-10w-20261214-v3]
 
   - experiment_id: exp-playbook-track-okx5-10w-20261214-v2
     source_repo: darkforest-x/fable-trading

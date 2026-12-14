@@ -1,0 +1,65 @@
+{
+  "id": "week02-005",
+  "at": "Wed 12:30 NY",
+  "coin": "E",
+  "signal": {
+    "key": "E-M1-D-2760",
+    "model": "M1-D",
+    "side": -1,
+    "stage": "review",
+    "reason": "native deep rejection close",
+    "level": 138.29164234266432,
+    "stop": 144.212057,
+    "target": 130.56289997147172,
+    "msb": 134.592415,
+    "touches": 1,
+    "detail": "pre=4h pierced=12 fib=False conf=3420 sweep=2760",
+    "x": "E",
+    "native": {
+      "bar": 3615,
+      "dir": "short",
+      "ext": 140.975233,
+      "key": "E-M1-D-2760",
+      "model": "M1-D",
+      "msb": 134.592415,
+      "note": "15m",
+      "origin": 144.212057,
+      "ref": 138.085212,
+      "type": "deep",
+      "x": "E"
+    },
+    "follow": true,
+    "prior": "review",
+    "evidence": {
+      "origin": {
+        "bar": 3360,
+        "dir": "short",
+        "ext": 0,
+        "key": "E-M1-D-2760",
+        "model": "M1-D",
+        "msb": 134.592415,
+        "note": "1H",
+        "origin": 144.212057,
+        "ref": 140.067767,
+        "type": "watch",
+        "until": 5580,
+        "x": "E"
+      },
+      "blocked": false
+    }
+  },
+  "monday": [
+    113.28143,
+    122.83416,
+    130.5629,
+    138.29164,
+    147.84437
+  ],
+  "last": [
+    138.92745,
+    138.94396,
+    137.68887,
+    138.08521
+  ],
+  "btc": "F"
+}

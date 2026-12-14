@@ -1,0 +1,80 @@
+{
+  "id": "week10-003",
+  "at": "Wed 14:00 NY",
+  "coin": "F",
+  "signal": {
+    "x": "F",
+    "model": "M1-B",
+    "side": -1,
+    "key": "F-M1-B-3180",
+    "stage": "review",
+    "native": {
+      "bar": 3660,
+      "confirmed": 3660,
+      "dir": "short",
+      "ext": 542.178531,
+      "key": "F-M1-B-3180",
+      "model": "M1-B",
+      "msb": 540.160888,
+      "note": "swing11",
+      "origin": 562.354962,
+      "ref": 537.071372,
+      "smt": false,
+      "type": "entry",
+      "x": "F",
+      "zone": [
+        540.9679452154634,
+        562.3549620476839
+      ]
+    },
+    "follow": false,
+    "prior": "untracked",
+    "msb": 540.160888,
+    "stop": 562.354962,
+    "reason": "first visible native annotation",
+    "evidence": {
+      "origin": {
+        "bar": 3600,
+        "dir": "short",
+        "ext": 0,
+        "key": "F-M1-B-3180",
+        "model": "M1-B",
+        "msb": 540.160888,
+        "note": "1H",
+        "origin": 562.354962,
+        "ref": 552.468511,
+        "type": "watch",
+        "until": 5820,
+        "x": "F"
+      },
+      "blocked": false,
+      "state": {
+        "key": "F-M1-B-3180",
+        "model": "M1-B",
+        "side": -1,
+        "stage": "watch",
+        "reason": "current",
+        "level": 548.2314603660288,
+        "stop": 562.354962,
+        "target": 524.0197431974774,
+        "msb": 540.160888,
+        "touches": 0,
+        "detail": "pre=3h pierced=16 fib=False conf=3660 sweep=3180"
+      }
+    }
+  },
+  "monday": [
+    469.88234,
+    499.80803,
+    524.01974,
+    548.23146,
+    578.15714
+  ],
+  "last": [
+    536.88222,
+    538.83681,
+    536.06255,
+    538.2063
+  ],
+  "btc": "C"
+}

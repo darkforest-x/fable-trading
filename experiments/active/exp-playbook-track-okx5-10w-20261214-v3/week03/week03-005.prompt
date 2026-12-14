@@ -1,0 +1,115 @@
+{
+  "id": "week03-005",
+  "at": "Wed 03:00 NY",
+  "coin": "B",
+  "signal": {
+    "key": "B-M4-B-1500",
+    "model": "M4-B",
+    "side": 1,
+    "stage": "review",
+    "reason": "relative-strength check",
+    "level": 219.43367515166779,
+    "stop": 0,
+    "target": 228.18335502742704,
+    "msb": 220.39409020962572,
+    "touches": 0,
+    "detail": "origin=1500 recoverRV=0.58",
+    "x": "B",
+    "native": {
+      "bar": 3000,
+      "confirmed": 3060,
+      "dir": "long",
+      "ext": 0,
+      "key": "B-M4-B-1500",
+      "model": "M4-B",
+      "msb": 219.433675,
+      "note": "cloud",
+      "origin": 213.404804,
+      "ref": 219.446747,
+      "smt": false,
+      "type": "entry",
+      "x": "B",
+      "zone": [
+        218.40729460425632,
+        219.43367515166779
+      ]
+    },
+    "follow": false,
+    "prior": "watch",
+    "evidence": {
+      "origin": {
+        "bar": 3000,
+        "confirmed": 3060,
+        "dir": "long",
+        "ext": 0,
+        "key": "B-M4-B-1500",
+        "model": "M4-B",
+        "msb": 219.433675,
+        "note": "cloud",
+        "origin": 213.404804,
+        "ref": 219.446747,
+        "smt": false,
+        "type": "entry",
+        "x": "B",
+        "zone": [
+          218.40729460425632,
+          219.43367515166779
+        ]
+      },
+      "blocked": false,
+      "state": {
+        "key": "B-M4-B-1500",
+        "model": "M4-B",
+        "side": 1,
+        "stage": "watch",
+        "reason": "current",
+        "level": 219.43367515166779,
+        "stop": 0,
+        "target": 228.18335502742704,
+        "msb": 220.39409020962572,
+        "touches": 0,
+        "detail": "origin=1500 recoverRV=0.58"
+      }
+    }
+  },
+  "monday": [
+    210.23255,
+    217.08892,
+    222.63614,
+    228.18336,
+    235.03972
+  ],
+  "last": [
+    219.59411,
+    219.86779,
+    218.75203,
+    219.44675
+  ],
+  "btc": "D",
+  "peers": {
+    "A": [
+      -0.01,
+      true
+    ],
+    "B": [
+      1.67,
+      true
+    ],
+    "C": [
+      2.22,
+      true
+    ],
+    "D": [
+      0.82,
+      false
+    ],
+    "E": [
+      0.74,
+      false
+    ],
+    "F": [
+      3.78,
+      true
+    ]
+  }
+}

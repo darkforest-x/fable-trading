@@ -1,0 +1,115 @@
+{
+  "id": "week04-014",
+  "at": "Fri 23:00 NY",
+  "coin": "D",
+  "signal": {
+    "key": "D-M4-B-6600",
+    "model": "M4-B",
+    "side": 1,
+    "stage": "review",
+    "reason": "relative-strength check",
+    "level": 117.26357338523809,
+    "stop": 0,
+    "target": 123.79348886814036,
+    "msb": 117.99116449448638,
+    "touches": 0,
+    "detail": "origin=6600 recoverRV=0.63",
+    "x": "D",
+    "native": {
+      "bar": 7080,
+      "confirmed": 7140,
+      "dir": "long",
+      "ext": 0,
+      "key": "D-M4-B-6600",
+      "model": "M4-B",
+      "msb": 117.263573,
+      "note": "cloud",
+      "origin": 103.268691,
+      "ref": 117.684666,
+      "smt": false,
+      "type": "entry",
+      "x": "D",
+      "zone": [
+        117.03168783674802,
+        117.26357338523809
+      ]
+    },
+    "follow": false,
+    "prior": "watch",
+    "evidence": {
+      "origin": {
+        "bar": 7080,
+        "confirmed": 7140,
+        "dir": "long",
+        "ext": 0,
+        "key": "D-M4-B-6600",
+        "model": "M4-B",
+        "msb": 117.263573,
+        "note": "cloud",
+        "origin": 103.268691,
+        "ref": 117.684666,
+        "smt": false,
+        "type": "entry",
+        "x": "D",
+        "zone": [
+          117.03168783674802,
+          117.26357338523809
+        ]
+      },
+      "blocked": false,
+      "state": {
+        "key": "D-M4-B-6600",
+        "model": "M4-B",
+        "side": 1,
+        "stage": "watch",
+        "reason": "current",
+        "level": 117.26357338523809,
+        "stop": 0,
+        "target": 123.79348886814036,
+        "msb": 117.99116449448638,
+        "touches": 0,
+        "detail": "origin=6600 recoverRV=0.63"
+      }
+    }
+  },
+  "monday": [
+    106.37635,
+    108.39461,
+    110.0275,
+    111.6604,
+    113.67865
+  ],
+  "last": [
+    116.7546,
+    117.99116,
+    116.5855,
+    117.68467
+  ],
+  "btc": "C",
+  "peers": {
+    "A": [
+      -4.28,
+      false
+    ],
+    "B": [
+      -2.98,
+      false
+    ],
+    "C": [
+      -1.97,
+      false
+    ],
+    "D": [
+      -1.52,
+      true
+    ],
+    "E": [
+      -7.58,
+      false
+    ],
+    "F": [
+      -4.16,
+      false
+    ]
+  }
+}
