@@ -1,0 +1,86 @@
+{
+  "experiment_id": "exp-playbook-m1d-realized-2r-632-20261214-v1",
+  "registered": "2026-12-14",
+  "parent": "exp-playbook-m1d-displacement-632-20261214-v1",
+  "parent_sha256": "4f0e27879572d893885b2bb58ae8daa6a3241caecd273abfcce293f8dece261a",
+  "time_ms": [
+    1583020800000,
+    1751328000000,
+    1793232000000
+  ],
+  "question": "What was already visible at entry in closed net >=2R M1-D winners, compared to similar opportunities that lost?",
+  "source": "All 1833 frozen strict body open and close below pivot 1H, 30% touch within 12h, first bearish 15m rejection under Monday high, no pre-entry midpoint/stop, 5m NautilusTrader 1.231.0 short ledger. Weekly low target, original stop, OHLC stop first, weekly/block expiry. Binance USD-M 632, including delisted. No new executions.",
+  "classification": "Replay V3 category only on each archived sweep. At NY Tuesday first bar use EMA20/50 on raw 1H closes seeded as the local history archive (100 bars before 2022 for later records, full prior tape for earlier records). M1-D if above +1.618, or not M1-B as in _classify_m1_kind. This does not reproduce all page signals. Flag at least two consecutive pre-sweep outside closes without +1.618 for separate descriptive review only, not an adopted threshold.",
+  "cost": "OKX Lv1 2026-10-23. Entry, stop and expiry 5bp taker, target 2bp maker. 10bp per taker stress separate. Funding on covered subset only. Independent orders, no portfolio.",
+  "controls": "Preserve each order's one/two random draws from the depth ledger, same side/symbol/split/time block/phase/volatility bucket, +/-30d, max horizon, relative bracket and fees. Equal weight per order.",
+  "outcome": "Label >=2R only on closed net after fees, not price peak. Eligible for the winner-vs-loss comparison if planned net at target >=2R. Include smaller profits, zero and all expiries in performance. Compare with losing cases within that risk opportunity set. Current >=1 ATR subset kept separate.",
+  "factors": {
+    "body_atr": [
+      "ge",
+      1,
+      "Signed strict 1h body / prior ATR14, the existing v0.4 screen"
+    ],
+    "sweep_back": [
+      "ge",
+      1,
+      "Sweep 1h candle closes below Monday high"
+    ],
+    "clean_low": [
+      "ge",
+      1,
+      "No price at or below Monday low from NY Tuesday through sweep hour"
+    ],
+    "msb_hours": [
+      "le",
+      4,
+      "Sweep close to strict confirmation close, hours"
+    ],
+    "lower_wick": [
+      "le",
+      0.2,
+      "Distance from confirmation close to low over full 1H range"
+    ],
+    "confirm_body": [
+      "ge",
+      0.6,
+      "Signed confirmation body as share of 1H range"
+    ],
+    "entry_hours": [
+      "le",
+      3,
+      "Confirmation close to 15m rejection close, hours"
+    ],
+    "pullback": [
+      "ge",
+      0.5,
+      "Maximum post-confirmation penetration into Monday high to sweep through entry"
+    ],
+    "first_reject": [
+      "ge",
+      1,
+      "First 15m block touching 30% is also the entry block"
+    ],
+    "entry_gap": [
+      "le",
+      0.1,
+      "Monday high minus 15m close divided by Monday range"
+    ],
+    "reject_wick": [
+      "ge",
+      0.3333333333333333,
+      "Upper wick as fraction of 15m rejection bar"
+    ],
+    "hours_to_monday": [
+      "ge",
+      48,
+      "At least two days until next scheduled NY Monday at entry"
+    ]
+  },
+  "design": "Twelve separate one-variable fixed splits in M1-D net 2R feasible cases. No combinations, training or optimization of numeric cutoffs. IS chooses just one side with the largest excess 2R hit-rate difference vs complement after subtracting matched 2R rates, requiring positive raw hit-rate lift, positive net and positive excess net in chosen side, both sides >=15 trades and >=8 weeks. Lock before examining the later split. Preserve all failures. Current 1 ATR reference is not overwritten.",
+  "inference": "10000 paired NY-week resamples, later chosen side minus all eligible, and chosen side minus its own matched randoms. Include net and >=2R hit differences, leave out best week. Prior work used both date ranges. Descriptive historical check only, no fresh validation.",
+  "seed": 20261214,
+  "engine": "VectorBT 1.2.0 for masks only. Original NautilusTrader orders unchanged.",
+  "command": "~/.local/bin/vectorbt-python -B -m yoyo.research_workspace.m1d_realized",
+  "training_eligible": false,
+  "production_eligible": false
+}

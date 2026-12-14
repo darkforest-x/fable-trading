@@ -85,6 +85,21 @@ experiments:
     artifacts: [playbook-m1d-shape-632-20261214-v1]
     canonical_report: experiments/active/exp-playbook-m1d-shape-632-20261214-v1/summary.json
 
+  - experiment_id: exp-playbook-m1d-realized-2r-632-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7df1d9f840
+    status: active
+    question: "Which entry-time M1-D feature distinguishes realized fee-net 2R winners from losses when the target could pay 2R?"
+    single_variable: "One prespecified binary feature at a time. Reclassify previous sweep anchors, keep the 30% ledger and all controls fixed. No joint screens."
+    result: "Registered before profile extraction. Select one side on early history only. Check later history without reselection."
+    notes: "Prior UTC splits reused, no fresh validation. Descriptive trade attribution. Existing v0.4 subset reported separately."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+    canonical_report: experiments/active/exp-playbook-m1d-realized-2r-632-20261214-v1/summary.json
+
   - experiment_id: exp-playbook-m1d-cross-leg-632-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5783908cc8
