@@ -57,6 +57,21 @@ experiments:
     reuse_allowed: false
     artifacts: [playbook-blind-okx5-20261214-v1]
 
+  - experiment_id: exp-playbook-m1d-shape-632-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 77f9ed0b5f
+    status: active
+    question: "With 30% retest and v0.4 confirmation body at least 1 ATR, does either a larger body fraction or a deeper close improve the baseline independently?"
+    single_variable: "Each arm changes one gate vs v0.4. v0.8 body/range >= 70% or separately v0.9 close clearance >= 1.5 prior ATR. Five cuts per arm. No joint filters."
+    result: "Preregistered standalone screens, paired week intervals, signal overlap and matched controls."
+    notes: "Reused historical partitions from exp-playbook-m1d-displacement-632-20261214-v1. Native execution and matching fixed. No forward claim or live rule change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+    canonical_report: experiments/active/exp-playbook-m1d-shape-632-20261214-v1/summary.json
+
   - experiment_id: exp-playbook-m1d-cross-leg-632-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5783908cc8

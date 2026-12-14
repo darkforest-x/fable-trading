@@ -1,0 +1,45 @@
+{
+  "experiment_id": "exp-playbook-m1d-shape-632-20261214-v1",
+  "registered": "2026-12-14",
+  "parent": "exp-playbook-m1d-displacement-632-20261214-v1",
+  "parent_sha256": "4f0e27879572d893885b2bb58ae8daa6a3241caecd273abfcce293f8dece261a",
+  "depth_pct": 30,
+  "body_atr_min": 1,
+  "time_ms": [
+    1583020800000,
+    1751328000000,
+    1793232000000
+  ],
+  "baseline": "v0.4 first strict M1-D confirmation, open and close below the same frozen pre-sweep low. Signed O-C >= previous completed 1H Wilder ATR(14) in ticks. 30% of Monday-high to sweep-high supply, 12h UTC 15m rejection, 5m native execution, T3 opposite, stop first. No replacement if filtered out.",
+  "v08": {
+    "feature": "(O-C)/(H-L), same completed strict confirmation hour. Range excludes gaps.",
+    "cuts": [
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "primary": 0.7
+  },
+  "v09": {
+    "feature": "(frozen swing low - confirmation C)/prior ATR14. Equals signed body ATR plus pre-existing open clearance ATR. Must already exceed 1 ATR.",
+    "cuts": [
+      1.25,
+      1.5,
+      1.75,
+      2,
+      2.5
+    ],
+    "primary": 1.5
+  },
+  "design": "Two separate single-variable comparisons vs v0.4. No joint filters. Freeze historical v0.4 population without retrofitting later OKX blind-review exclusions. Thresholds inclusive. No fresh validation.",
+  "reference": "Binance USD-M main632 including delisted, UTC half-open intervals. OKX Lv1 fee snapshot 2026-10-23 taker 5bp on entry/stop/expiry, maker 2bp on target. Stress adds 10bp per taker. Funding only on covered subset.",
+  "controls": "Verify parent ledger and use unchanged same-symbol, side, split, +/-30d, time block and phase, volatility bucket, relative bracket, maximum horizon and fee matched random means per order.",
+  "inference": "10000 paired NY week resamples over the same original candidate weeks, including zero entries. Two primary mean net differences vs v0.4 with Bonferroni 97.5% intervals. Matched excess and weekly differences 95% unadjusted. Other thresholds, removed trades, years and removing the most crowded v0.4 confirmation hour (earliest in a tie) descriptive.",
+  "seed": 20261214,
+  "engine": "VectorBT 1.2.0 parameter masks, reuse validated native NautilusTrader 1.231.0 executions and controls unchanged.",
+  "command": "~/.local/bin/vectorbt-python -B -m yoyo.research_workspace.m1d_shape",
+  "training_eligible": false,
+  "production_eligible": false
+}
