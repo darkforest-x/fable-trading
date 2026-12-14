@@ -179,5 +179,38 @@ def score(root):
     print(key["week_monday_ny"], {a: r["real_symbol"] for a, r in key["assets"].items()})
 
 
+def receipts(root):
+    """Convert the two equal native legs into one unscaled row per entry."""
+    import pandas as pd
+
+    key = read(root / "reveal.json")
+    plans = [json.loads(line) for line in (root / "decisions.jsonl").read_text().splitlines()]
+    plans = [plan for plan in plans if "entry" in plan]
+    legs = pd.read_csv(root / "legs.csv")
+    costs = ["gross_r", "fee_r", "slip_r", "fund_r", "after_cost_r"]
+    rows = []
+    for (event, draw), group in legs.groupby(["event", "draw"]):
+        if sorted(group.leg) != ["tp1", "tp2"] or group.quantity.nunique() != 1:
+            raise ValueError("Need two equal native legs per entry")
+        plan = plans[event-1]
+        identity = key["assets"][plan["asset"]]
+        scale = identity["price_scale"]
+        if not (group.symbol.eq(identity["real_symbol"]).all()
+                and group.side.eq(plan["side"]).all()):
+            raise ValueError("Native symbol or direction differs from plan")
+        first, last = group.sort_values("leg").itertuples(index=False)
+        entry = pd.Timestamp(first.entry_time).tz_convert("America/New_York")
+        exit_time = pd.to_datetime(group.exit_time, utc=True).max().tz_convert("America/New_York")
+        rows.append(dict(event=event, draw=draw, asset=plan["asset"], symbol=first.symbol,
+                         model=plan["model"], side="long" if first.side == 1 else "short",
+                         entry_ny=entry, exit_ny=exit_time, entry=first.entry/scale,
+                         sl=first.stop/scale, tp1=first.target_price/scale, tp2=last.target_price/scale,
+                         exit_1=first.exit_price/scale, exit_2=last.exit_price/scale,
+                         reason_1=first.reason, reason_2=last.reason,
+                         **group[costs].mean().to_dict()))
+    pd.DataFrame(rows).to_csv(root / "trades.csv", index=False, float_format="%.9g", mode="x")
+
+
 if __name__ == "__main__":
-    {"init": init, "note": record, "score": score}[sys.argv[2]](Path(sys.argv[1]), *sys.argv[3:])
+    commands = {"init": init, "note": record, "score": score, "receipts": receipts}
+    commands[sys.argv[2]](Path(sys.argv[1]), *sys.argv[3:])

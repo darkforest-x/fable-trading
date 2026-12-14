@@ -52,3 +52,24 @@ def test_funding_uses_time_index_and_excludes_entry_tick():
     assert funding_cost(cash, times[0], times[0], 1, 2.) == 0
     with pytest.raises(ValueError, match="Unknown funding"):
         funding_cost(cash, times[2], times[3], 1, 2.)
+
+
+def test_receipt_merges_two_legs_once(tmp_path):
+    import pandas as pd
+    from yoyo.research_workspace.playbook_blind import receipts
+
+    (tmp_path / "reveal.json").write_text(json.dumps(
+        {"assets": {"A": {"price_scale": 2, "real_symbol": "TEST"}}}))
+    (tmp_path / "decisions.jsonl").write_text(json.dumps(
+        dict(asset="A", entry=100, side=1, model="M1")))
+    base = dict(event=1, draw=0, symbol="TEST", side=1, entry=100, stop=98, quantity=5,
+                entry_time="2026-01-01T13:00:00Z", exit_time="2026-01-01T14:00:00Z",
+                fee_r=.1, fund_r=0, slip_r=.1, reason=4)
+    pd.DataFrame([dict(**base, leg=leg, target_price=price, exit_price=price,
+                       gross_r=r, after_cost_r=r-.2)
+                  for leg, price, r in [("tp2", 106, 3), ("tp1", 102, 1)]]).to_csv(
+                      tmp_path / "legs.csv", index=False)
+    receipts(tmp_path)
+    result = pd.read_csv(tmp_path / "trades.csv")
+    assert len(result) == 1
+    assert result.iloc[0][["entry", "tp1", "tp2", "after_cost_r"]].tolist() == [50, 51, 53, 1.8]
