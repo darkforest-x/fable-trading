@@ -15,6 +15,19 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-btc-month-tpo-magnet-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 670d35367d88fa7235b56c17c09952e9e13ab79b
+    status: active
+    question: "Does a newly completed New York calendar-month TPO point of control attract the next month's BTC price beyond matched ordinary targets?"
+    single_variable: "Target clock. One POC definition, one horizon, no search. Descriptive path study only."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-m1d-value-reject-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 27d1f5c5f02e6447f614a75f118058b36f3f7fe9
