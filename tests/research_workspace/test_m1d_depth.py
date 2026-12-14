@@ -72,3 +72,13 @@ def test_bootstrap_draws_are_shared_and_zero_match_is_not_counted_as_zero_excess
     np.testing.assert_allclose(ci[0]["delta_net975"], [.5,.5])
     np.testing.assert_allclose(ci[10]["delta_excess95"], [.25,.25])
     np.testing.assert_allclose(ci[0]["delta_week95"], [.5,1.])
+
+
+def test_first_rejection_does_not_see_a_deeper_touch_later():
+    import pandas as pd
+    from yoyo.research_workspace.summarize_m1d_depth import depth_at_first_close
+
+    frame = pd.DataFrame({"pair":list("abbbcd"), "depth":[0,0,10,30,10,30]})
+    assert depth_at_first_close(frame).depth_reached.tolist() == [0, 30]
+    with pytest.raises(ValueError, match="Non-nested"):
+        depth_at_first_close(frame.drop(index=2))

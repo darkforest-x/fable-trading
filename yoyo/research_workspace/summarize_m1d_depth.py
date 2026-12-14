@@ -71,6 +71,19 @@ def report(g):
     return dict(**metrics(g), matched_n=g.ctrl.count(), median_minutes=((g.entry_ms-g.confirm_close_ms)/60000).median())
 
 
+def depth_at_first_close(fills):
+    """Classify edge entries using only thresholds met at that same first close.
+
+    All arms use the same rejection, price and geometry. A deeper order with
+    a later timestamp is not evidence of penetration at the edge decision.
+    """
+    entries = fills[fills.depth == 0].copy()
+    entries["depth_reached"] = entries.pair.map(fills.groupby("pair").depth.max())
+    if not set(entries[entries.depth_reached == 30].pair).issubset(fills[fills.depth == 10].pair):
+        raise ValueError("Non-nested penetration at a shared rejection")
+    return entries
+
+
 def summarize(prefix=""):
     paths = [OUT/f"{prefix}{name}_632.parquet" for name in ("signals","fills","controls")]
     s, f, c = map(pd.read_parquet, paths)
@@ -90,13 +103,18 @@ def summarize(prefix=""):
                    distinct_orders=t.pair.nunique(), control_draws=len(c),
                    unmatched=len(set(t.pair)-set(c.pair)), single_draw=int((c.groupby("pair").size()==1).sum()),
                    splits={})
-    rows, components, yearly = [], [], []
+    rows, components, yearly, first = [], [], [], []
     for part in ("IS","OOS","FULL"):
         signals = s if part == "FULL" else s[s.split == part]
         fills = t if part == "FULL" else t[t.split == part]
         weeks = sorted(signals.week_key.unique())
         ci = intervals(fills, weeks, CFG["seed"])
         summary["splits"][part] = dict(eligible_weeks=len(weeks), bootstrap=ci)
+        for reached, sample in depth_at_first_close(fills).groupby("depth_reached"):
+            first.append(dict(split=part, year="all", depth_floor=reached, **report(sample)))
+            if part != "FULL":
+                for year, group in sample.groupby("year"):
+                    first.append(dict(split=part, year=year, depth_floor=reached, **report(group)))
         for d in ARMS:
             g = fills[fills.depth == d]
             h = signals[signals.depth == d]
@@ -112,6 +130,9 @@ def summarize(prefix=""):
                 values = report(sample) if len(sample) else dict(n=0, total_r=0.)
                 components.append(dict(split=part, depth=d, group=label, **values))
     summary["comparison"] = pd.DataFrame(rows).to_dict("records")
+    if prefix:
+        summary["first_close"] = "Exploratory only. Max depth threshold already met at the edge rejection. Ignore later retests."
+        pd.DataFrame(first).to_csv(OUT/"ticks_first_close_632.csv", index=False, float_format="%.8f")
     for title, table in (("comparison",rows), ("attribution",components), ("yearly",yearly)):
         pd.DataFrame(table).to_csv(OUT/f"{prefix}{title}_632.csv", index=False, float_format="%.8f")
     (OUT/f"{prefix}summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False)+"\n")
