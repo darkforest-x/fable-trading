@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m1d-extend-npoc-okx26-um632-20261215-v1
+    artifact_type: dataset
+    role: m1d_native_full_target_change_vs_original_and_same_control_draws
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0d6a33b0b992bdfb15280ca8394748f1e18a8867
+    generator_commit: 0d6a33b0b992bdfb15280ca8394748f1e18a8867
+    source_path: experiments/active/exp-m1d-extend-npoc-okx26-um632-20261215-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-extend-npoc-okx26-um632-20261215-v1/results/receipt.json
+    sha256: f50ce895e03d4064044a88aa7eb3d7768af3dd613ae5ca6ca32f7d7849078fb5
+    size_bytes: 865
+    config_hash: ac5f6bfd425256df263f2fa3247b7b2c45a28f89349295fb8ed86df92f1fc504
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Receipt covers 1453 native full-target exits and 2899 identical-clock controls with original joins, fees, stress and covered funding. No ambiguous exits."
+
   - artifact_id: btc-3d-tpo-magnet-20261214-v1
     artifact_type: dataset
     role: okx_btc_fixed_three_day_tpo_local_controls
