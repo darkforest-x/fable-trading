@@ -29,6 +29,21 @@ experiments:
     reuse_allowed: false
     artifacts: [playbook-blind-okx5-20261214-v1]
 
+  - experiment_id: exp-playbook-m1d-displacement-632-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a01743ecde
+    status: active
+    question: "At fixed 30% supply retest, is a larger downward body on the first strict M1-D confirmation associated with better after-fee outcomes?"
+    single_variable: "Signed 1H (open minus close) divided by prior closed Pine ATR14. Unfiltered, bearish only, and minimum 0.25, 0.50, 0.75, 1.00 or 1.50 ATR. First confirmation frozen; never wait for a replacement."
+    result: "Registered before scanning. Paired historical segments, net R and matched controls; 0.50 ATR is a reference, no automatic selection."
+    notes: "Reuse the exact integer-tick 30% parent, independent short executions and matched controls. Reused historical splits, no training or promotion."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+    canonical_report: experiments/active/exp-playbook-m1d-displacement-632-20261214-v1/summary.json
+
   - experiment_id: exp-playbook-m1d-depth-632-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: a664907c25

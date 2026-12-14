@@ -1,0 +1,32 @@
+{
+  "experiment_id": "exp-playbook-m1d-displacement-632-20261214-v1",
+  "registered": "2026-12-14",
+  "parent": "exp-playbook-m1d-depth-632-20261214-v1",
+  "parent_summary_sha256": "2ea5880818dab534392f85955968a704bbedf36c8935e962fc4cb1476395e111",
+  "fixed_depth_pct": 30,
+  "source_time_ms": [
+    1583020800000,
+    1751328000000,
+    1793232000000
+  ],
+  "feature": "First confirmed bearish MSB structure only. Score=(open-close) in signed ticks / prior completed 1H Pine ATR14 in ticks, SMA seed then Wilder, reset at any gap. Score is independent of later bars. No replacement or change to the 12h clock.",
+  "baseline": "All first strict structures including bullish and flat bodies. No ATR warmup: retain in unfiltered baseline only, count separately.",
+  "min_atr": [
+    0.25,
+    0.5,
+    0.75,
+    1,
+    1.5
+  ],
+  "extra_arm": "strictly positive (red body), no size floor",
+  "primary_reference": 0.5,
+  "unchanged": "Binance USD-M 632 incl delisted. Strict open and close below known low. Integer 30% touch. Same 15m rejection, 12h clock, T3 opposite, 5m OHLC stop priority. Independent R on parent native NautilusTrader 1.231.0 fills. No new executions.",
+  "cost": "OKX Lv1 2026-10-23 entry, stop and expiry 5bp each, target 2bp. Separate 10bp per taker stress. Real funding on covered subset only.",
+  "controls": "Use exact matched parent draws for each retained entry. Same symbol and direction, split, +/-30 days, time of day, minute, prior realized volatility bucket, relative barriers, maximum horizon and costs. One mean per order.",
+  "statistics": "10000 paired NY-week bootstrap draws across all strict candidate weeks, trade-weighted means, also per-week net sums. Six comparisons against unfiltered. Marginal 95% and Bonferroni 99.1667% intervals. Omit zero-denominator draws for means, record counts. Disjoint bins and calendar summaries are descriptive. No optimization on reused OOS.",
+  "seed": 20261214,
+  "engine": "VectorBT 1.2.0 threshold masks on frozen native books",
+  "command": "~/.local/bin/vectorbt-python -B -m yoyo.research_workspace.m1d_displacement",
+  "training_eligible": false,
+  "production_eligible": false
+}
