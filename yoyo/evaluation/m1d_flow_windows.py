@@ -70,9 +70,13 @@ class Panel:
             frame.index = frame.open_time
             if not (frame.close_time == frame.open_time + Q - 1).all():
                 raise ValueError(f"Quarter boundary: {path}")
-        if not frame.index.is_unique or not frame.index.is_monotonic_increasing:
-            raise ValueError(f"Disordered or duplicate flow rows: {path}")
+        if not frame.index.is_unique:
+            raise ValueError(f"Duplicate flow rows: {path}")
+        reordered = not frame.index.is_monotonic_increasing
+        if reordered:
+            frame = frame.sort_index()
         self.files[str(path)] = {
+            "reordered": reordered,
             "bytes": stat.st_size,
             "mtime_ns": stat.st_mtime_ns,
             "rows": len(frame),

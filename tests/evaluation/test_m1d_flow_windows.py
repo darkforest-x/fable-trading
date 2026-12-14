@@ -62,3 +62,26 @@ def test_month_switch_keeps_both_sides_and_excludes_next_bar(monkeypatch):
     got = p.bars("X", a - m.H, a + m.H)
     assert len(got) == 8
     assert m.signed(got, a - m.H, a + m.H, 100) == (8, 80)
+
+
+def test_interest_archive_order_is_irrelevant_but_duplicates_fail(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(m, "ROOT", tmp_path)
+    p = tmp_path / "metrics" / "X" / "X-metrics-1970-01-01.zip"
+    p.parent.mkdir(parents=True)
+    d = pd.DataFrame(
+        {
+            "create_time": ["1970-01-01 00:05:00", "1970-01-01 00:00:00"],
+            "symbol": ["X", "X"],
+            "sum_open_interest": [9, 5],
+        }
+    )
+    d.to_csv(p, index=False)
+    panel = m.Panel()
+    assert panel.interest("X", m.M5) == 5
+    assert panel.files[str(p)]["reordered"]
+    d.loc[0, "create_time"] = d.loc[1, "create_time"]
+    d.to_csv(p, index=False)
+    with pytest.raises(ValueError, match="Duplicate"):
+        m.Panel().interest("X", m.M5)
