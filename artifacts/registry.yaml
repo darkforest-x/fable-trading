@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m1d-va-edge-okx26-um632-20261215-v1
+    artifact_type: dataset
+    role: native_m1d_weekly_tpo_disjoint_edge_attribution
+    source_repo: darkforest-x/fable-trading
+    source_commit: 993256d2110dc33a5aa876b289232c6637d11870
+    generator_commit: 993256d2110dc33a5aa876b289232c6637d11870
+    source_path: experiments/active/exp-m1d-va-edge-okx26-um632-20261215-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-va-edge-okx26-um632-20261215-v1/results/receipt.json
+    sha256: efb425c0dfcf0ca25767395bd3bbb7903ff2384d313a5d96b9d5a4e3f38cc040
+    size_bytes: 743
+    config_hash: 3ad7b94e0934542f11803e1799c7abe7b8ef0281da273aa7cf384708bf633259
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Joint NY-week bootstrap of per-order changes, weekly totals and leave-best-week checks. Mixed sweeps not counted twice. Fills and timing benchmarks unchanged."
+
   - artifact_id: m1d-cvd-um12-20261215-v1
     artifact_type: dataset
     role: m1d_binance_panel_sweep_to_msb_cvd_change

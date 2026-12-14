@@ -17,16 +17,17 @@ experiments:
 
   - experiment_id: exp-m1d-va-edge-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: feb032e4823f54131c67c8d0936f793b97aaef4d
-    status: active
+    source_commit: 993256d2110dc33a5aa876b289232c6637d11870
+    status: inconclusive
     question: "Which prior-week value edge contributes the M1-D rejection group's fee-net R and how do the per-order means compare?"
     single_variable: "Identity of the previously frozen TPO rejection at MSB. Mutually exclusive VAH-only, VAL-only and both. No new threshold or order."
-    result: "Pending. Protocol frozen before measurement."
+    result: "Later Binance 282 VAH-only +23.445R, 51 VAL-only +11.194R, one both −1.016R, total +33.624R. Average VAL minus VAH +0.136R [−0.380,+0.732], matched difference +0.114R [−0.365,+0.758]. Later OKX 12 VAH-only +4.790R, one VAL-only −1.041R. Full Binance VAH −32.850R, VAL +5.410R."
+    notes: "Exact partition of exp-m1d-value-reject-okx26-um632-20261215-v1 with the original Monday-low exit. Post-hoc, separate venues. OKX has a single later VAL and no common weeks. Binance ends Nov 2 2026."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-va-edge-okx26-um632-20261215-v1]
 
   - experiment_id: exp-m1d-va-poc-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
