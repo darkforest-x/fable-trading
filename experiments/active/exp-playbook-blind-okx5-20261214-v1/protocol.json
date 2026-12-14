@@ -1,0 +1,14 @@
+{
+  "id": "exp-playbook-blind-okx5-20261214-v1",
+  "source": "Offline OKX USDT perpetuals, local FullHistoryStore, complete 5m bars. Read data/funding realized rates after finish only.",
+  "sampling": "One uniform NY Monday among 12 starting 2026-04-13, no regime filter, before default sandbox weeks. Five majors ETH SOL XRP DOGE SUI shuffled with BTC as non-tradable benchmark. Keep first draw even with no trades.",
+  "decision": "Playbook data.js M1-M4, both sides, no anticipation. M1 Monday: confirmed 1H origin break and retest with 15m rejection, no entry after midpoint. M2: 4H line break then base and MSB. M3: aligned EMA20/50, S/R flip and orderly pullback, micro MSB then retest. M4: BTC second flush versus leader HL then MSB and retest. Relative NY Tue 00:00 to next Mon 00:00. Record accepted plans on a completed 15m close only. No retrospective orders.",
+  "management": "Independent original price-risk R. Up to two concurrent, no averaging. Stop beyond structure. Half at Mid (M1), 2R (M2), prior extreme (M3), both legs at origin shelf (M4). Remaining half to predeclared structural extension/opposite boundary or week end with immediate fee BE after TP1. No discretionary early exits. No funded account.",
+  "costs": "NautilusTrader 1.231.0 run_native explicit OHLC 5m monotone. Lv1 2026-10-23: market/stop/end 5bp, resting TP 2bp. 5bp market friction separately per market fill. Funding at realized rate times last 5m close proxy, (entry,exit].",
+  "control": "Only vary entry time. Two earlier random complete 15m closes without replacement per trade from same NY day and trailing 24h RV bucket, identical asset, side, proportional bracket, max duration and costs. Report unmatched. Overlap possible. One week is one cluster.",
+  "vol_edges": [0.02,0.04,0.08,0.16],
+  "control_seed": 20261214,
+  "commands": [".venv/bin/python -m yoyo.research_workspace.playbook_blind <dir> init", "tools/blind_replay.py --session-dir <dir>/session overview|chart|alarm|step (no order or manage)", ".venv/bin/python -m yoyo.research_workspace.playbook_blind <dir> note <reason> [asset side model stop tp1 tp2]", "~/.local/bin/nautilus-python -m yoyo.research_workspace.playbook_blind <dir> score"],
+  "training_eligible": false,
+  "production_eligible": false
+}

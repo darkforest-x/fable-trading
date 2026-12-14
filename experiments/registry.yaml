@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-playbook-blind-okx5-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 30976739a9
+    status: active
+    question: "How does one discretionary Playbook replay on five anonymized OKX majors compare with matched random timing?"
+    single_variable: "Entry time only, holding symbol, side, NY day, volatility bucket, relative bracket, horizon and costs fixed."
+    result: "Registered before the direction-neutral draw, no trade quota."
+    notes: "One historical week, BTC reference only, no forward claim. See experiments/active/exp-playbook-blind-okx5-20261214-v1/protocol.json."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-playbook-m1d-body-632-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5647132a94
