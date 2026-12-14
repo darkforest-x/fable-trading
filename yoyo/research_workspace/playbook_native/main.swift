@@ -56,6 +56,25 @@ while let ln=readLine(){
    precondition(chart.last!.time+3600 == cut)
    let wk=V19WeekRange(weekKey:msg.week,startTime:start,readyTime:start+86400,expiresTime:start+604800,high:a.high,low:a.low)
    let lines=SpikeCloudV19Engine.compute4HTrendlines(chartCandles:chart,chartPeriod:.h1,nativeH4Candles:a.f,cutoffTime:cut)
+   // Auxiliary watches use the same native 4H lines as the chart. No synthetic anchors.
+   func anchors(_ line:V19TrendlineRec) -> [Double] {
+    return [(line.aTime-start)/60, line.aPrice*a.scale, (line.bTime-start)/60, line.bPrice*a.scale]
+   }
+   if let last=a.f.last, last.time+14400==cut, a.f.count>=2 {
+    for support in [true,false] {
+     let valid=lines.filter { $0.isSupport==support && $0.bornTime<=last.time && $0.endTime>=last.time }
+     guard let l=valid.last(where:{$0.isLive}) ?? valid.last else {continue}
+     let side=support ? -1.0 : 1.0
+     let prev=a.f[a.f.count-2]
+     let level=l.price(at:cut)
+     if (prev.close-l.price(at:last.time))*side<=0 && (last.close-level)*side>0 && level>0 {
+      let kind=support ? "M2-C" : "M2-B"
+      let uid=a.name+"-"+kind+"-4H-"+String(Int(cut-start)/60)
+      emit(a,uid,kind,"lineBreak",!support,level,0,last.close,last.time,0,"4H hint")
+      events[events.count-1]["line"]=anchors(l)
+     }
+    }
+   }
    func uid(_ kind:String,_ t:Double)->String {a.name+"-"+kind+"-"+String(Int(t-start)/60)}
    if let u=V3.evaluateFreshMSBForecast1H(symbol:sym,h1ClosedBars:chart,weeks:[wk],trendlines:lines) {
     precondition(u.confirmCloseSec==cut)
@@ -72,6 +91,11 @@ while let ln=readLine(){
     let tag=an.entryTime == nil ? "context" : (an.isDeepRejectConfirmed ? "chartDeep" : "entry")
     emit(a,id,an.kind.rawValue,tag,an.isLong,an.originPrice,an.msbPrice ?? 0,an.entryPrice ?? 0,an.entryTime ?? 0,an.retestExtremePrice ?? 0,an.msbSource)
     let j = events.count - 1
+    if an.kind == .m2a {
+     let valid=lines.filter { !$0.isSupport && $0.bornTime<=cut && cut<=$0.endTime+max(86400,cut-wk.readyTime+86400) }
+     if let l=valid.last(where:{$0.isLive}) ?? valid.last { events[j]["line"]=anchors(l) }
+     if let l=lines.last(where:{$0.isSupport && $0.bornTime<=cut && $0.endTime>=an.originTime}) { events[j]["support"]=anchors(l) }
+    }
     events[j]["smt"] = an.factorTags.contains("SMT")
     events[j]["confirmed"] = an.msbConfirmedTime.map { ($0-start)/60 } ?? -1
     events[j]["zone"] = [(an.zoneLow ?? 0) * a.scale, (an.zoneHigh ?? 0) * a.scale]

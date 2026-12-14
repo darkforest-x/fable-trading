@@ -22,7 +22,7 @@ from pathlib import Path
 
 from tools import blind_replay as sandbox
 from yoyo.research_workspace import playbook_blind as pb
-from yoyo.research_workspace.playbook_follow import Monitor
+from yoyo.research_workspace import playbook_judge as judge
 
 DAY, Q = pb.DAY, 900_000
 CORE = Path("yoyo/discipline_app/native/SpikeDesktop/SpikeDesktop/Core")
@@ -308,6 +308,23 @@ def chart(feed, file, alert):
             draw.rectangle(
                 (x - 2, 127 + top - 22 * u["v"] / peak, x + 2, 127 + top), fill=col
             )
+        native = alert.get("native", alert.get("evidence", {}).get("origin", {}))
+        for name in ("line", "support"):
+            if name not in native:
+                continue
+            a, b, c, d = native[name]
+            last = None
+            for j, row in enumerate(rows):
+                time = row["t"] / 60000
+                v = b + (d - b) * (time - a) / (c - a)
+                point = (7 * j + 5, y(v)) if low <= v <= high and time >= a else None
+                if point and last:
+                    draw.line(
+                        (last, point),
+                        fill="#ffca54" if name == "line" else "#29ceee",
+                        width=2,
+                    )
+                last = point
         for k, color in [("level", "#ffe5a0"), ("msb", "#9baffe"), ("stop", "#ff975f")]:
             v = alert.get(k, 0)
             if low <= v <= high:
@@ -357,8 +374,11 @@ def review(root, seq, alert, feed, feeds, benchmark, t):
 
         time.sleep(0.2)
     reply = pb.read(answer)
+    if reply.get("class") not in {"invalid", "wait", "observation", "standard", "veto"}:
+        raise ValueError("Invalid classification")
     if not reply.get("reason") or reply["id"] != ticket:
         raise ValueError("Review reason or id missing")
+    judge.validate(alert, reply, q[-1]["c"])
     args = []
     if reply["class"] == "veto" and "shadow" not in reply:
         raise ValueError("A discretionary veto needs its predeclared plan")
@@ -379,7 +399,6 @@ def review(root, seq, alert, feed, feeds, benchmark, t):
 
 
 def run_week(root):
-    from yoyo.research_workspace.playbook_lines import LineTracker
 
     session = root / "session"
     inp = pb.read(root / "inputs.json")
@@ -393,19 +412,10 @@ def run_week(root):
     offset = state["base_utc_offset_ms"]
     start = 1704067200 + offset // 1000
     feeds = {x: Feed(db, x, offset) for x in ASSETS}
-    active = {x: Monitor(f.levels) for x, f in feeds.items() if x != btc}
-    lines = {x: LineTracker() for x in active}
+    active = {x: judge.NativeMonitor(f.levels) for x, f in feeds.items() if x != btc}
     first = {x: f.levels for x, f in feeds.items()}
-    # Advance Monday line setups without treating Monday triggers as entries.
-    for x, line in lines.items():
-        h4, h, q = feeds[x].series
-        for bar in q:
-            if bar["t"] >= 0:
-                line.step(
-                    [u for u in h4 if u["end"] <= bar["end"]],
-                    [u for u in h if u["end"] <= bar["end"]][-1:],
-                    [bar],
-                )
+    if not pb.read(root / "protocol.json").get("native_first"):
+        raise ValueError("Use the registered generator commit for legacy runs")
     with contextlib.redirect_stdout(io.StringIO()):
         pb.record(root, "Monday lock " + json.dumps(first, sort_keys=True))
     seq = 0
@@ -433,24 +443,29 @@ def run_week(root):
                 alerts = tracker.step(
                     *rows, feeds[btc].series[1], [a for a in native if a["x"] == x]
                 )
-                alerts.extend(lines[x].step(rows[0], rows[1][-1:], rows[2][-1:]))
                 tracked.extend(dict(v, x=x) for v in alerts)
+            reviews = judge.tickets(native, tracked)
+            judge.coverage(native, reviews)
+            for a in reviews:
+                x = a["x"]
+                a["evidence"] = judge.evidence(a, active[x], feeds[x])
             log.write(
                 json.dumps(
-                    {"t": t, "native": native, "events": tracked}, ensure_ascii=False
+                    {
+                        "t": t,
+                        "native": native,
+                        "events": tracked,
+                        "reviews": [
+                            {k: a[k] for k in ("x", "key", "model", "follow")}
+                            for a in reviews
+                        ],
+                    },
+                    ensure_ascii=False,
                 )
                 + "\n"
             )
-            seen = set()
-            for a in tracked:
+            for a in reviews:
                 x = a["x"]
-                if (
-                    a["stage"] != "review"
-                    or t == 7 * DAY
-                    or (x, a["model"], a["side"]) in seen
-                ):
-                    continue
-                seen.add((x, a["model"], a["side"]))
                 log.flush()
                 state["current_rel_ms"] = t
                 sandbox._save_state(session, state)
