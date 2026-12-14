@@ -1,0 +1,18 @@
+{
+  "id": "exp-m1-touch24-okx26-um632-20261214-v1",
+  "question": "Among the same mechanical native V3 M1-C/D 15m Deep confirmations, does screening by the pictured rolling 24h side-specific NY Monday extension first touch improve mean net R?",
+  "change": "Only membership at the 15m decision. No use of list score, future touches, later best retest or ranking. Compare visible vs all using the same ledger. Also retain excluded events. Long lower, short upper. No side collapsing.",
+  "sources": "Local OKX crypto USDT swap full-history 5m, XAU excluded, local selection bias. Separate Binance USD-M main632 from exp-trendline4h-fullmarket-20261124-shared. Never pool. Aggregate full UTC hours and quarters. Keep only continuous NY Monday through decision. Record interrupted weeks.",
+  "start": "2020-03-01T00:00:00Z",
+  "split": "2025-07-01T00:00:00Z",
+  "end": {"okx26": "2026-12-14T05:00:00Z", "um632": "2026-11-02T05:00:00Z"},
+  "clock": "Only complete calendar weeks contained in each split. First side touch on or beyond the extension from Tue NY 00:00. A touch in a closed 5m bar is known by its close. Use its open as event time. The 24h lower bound is inclusive. No service delays, outages, manual dismissals or price-score reconstruction.",
+  "signal": "Swift V3 evaluateFreshMSBForecast1H, then first evaluatePendingDeepRetest15m, including rearmed waves. Native defaults 30%, 36h, strict Mid/stop invalidation. Mechanical C/D labels, not hand-adjudicated. Exclude duplicate identical economic orders.",
+  "execution": "NautilusTrader 1.231.0, V2 market at confirmation close, static protective stop and opposite Monday TP, outward ticks, expiry NY Monday or last contiguous bar. 5m native OHLC. OKX Lv1 2026-10-23 5bp taker on market/stop/expiry, 2bp target. Gross and fee net independent R. Separate inherited 10bp/taker stress. Binance covered funding only.",
+  "controls": "Use m1d_body sampler, 2 if available, same instrument, side, period, +/-30 days, UTC 6h bin, minute, pre-entry 24h RV bucket, contiguous block, relative barriers, duration and fees. Block +/-24h of real entries. Equal reference weights. Keep unmatched rows.",
+  "vol_edges": [0.02,0.04,0.08,0.16],
+  "seed": 20261214,
+  "inference": "Later OKX primary. Report Binance replication separately. IS and full descriptive. 10000 joint NY-week bootstrap draws, 95% interval on visible minus all and control-adjusted difference. C/D separate diagnostics. Reused retrospective history, no untouched validation.",
+  "training_eligible": false,
+  "production_eligible": false
+}

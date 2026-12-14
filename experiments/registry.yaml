@@ -29,6 +29,20 @@ experiments:
     reuse_allowed: false
     artifacts: []
 
+  - experiment_id: exp-m1-touch24-okx26-um632-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b2ae2c0375
+    status: active
+    question: "Does the side-specific rolling 24h Monday first-touch list improve V3 M1-C/D Deep net R at decision time?"
+    single_variable: "Keep or skip an identical confirmed order by 24h list visibility. Compare within each venue."
+    result: "Frozen before construction. Preserve missed signals and failed screens."
+    notes: "OKX local crypto subset and Binance main632 separately. Native Swift stages, NT OHLC and matched timing. Historical only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-playbook-v3-s1b-s2-632-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 14b6e27be27a1cba867bc4168e3630f41e6d9e91
