@@ -1,0 +1,36 @@
+{
+  "experiment_id": "exp-playbook-m1d-cross-leg-632-20261214-v1",
+  "registered": "2026-12-14",
+  "parent": "exp-playbook-m1d-displacement-632-20261214-v1",
+  "parent_sha256": "4f0e27879572d893885b2bb58ae8daa6a3241caecd273abfcce293f8dece261a",
+  "depth_pct": 30,
+  "primary": 1,
+  "thresholds": [
+    0.25,
+    0.5,
+    0.75,
+    1,
+    1.5
+  ],
+  "time_ms": [
+    1583020800000,
+    1751328000000,
+    1793232000000
+  ],
+  "crossing": "First complete 1H bar with O >= frozen swing low and C < low strictly after the final sweep hour and before strict confirmation. Do not require a close below MonH on the crossing itself. Wicks, sweep bar, gap opens below the low, and a later larger cross are not substitutes.",
+  "filters": "The first strict MSB remains the decision time and starts the 12h window. No independent crossing means skip v0.5 and v0.6, log the reason and report common-coverage v0.4 as well.",
+  "arms": {
+    "v0.4": "confirmation open - confirmation close",
+    "v0.5": "first crossing open - first crossing close",
+    "v0.6": "first crossing open - confirmation close, including all intervening rebounds"
+  },
+  "scale": "All numerators in integer ticks divided by v0.4 Pine ATR(14) through the last completed hour before confirmation. The crossing itself may already be in ATR. Scores are never eligible before the strict close.",
+  "baseline": "Same 632 Binance USD-M pool incl. delisted, frozen 30% integer retest, UTC 15m rejection, T3 opposite and bracket, 5m native OHLC execution stop first, OKX Lv1 rates 2026-10-23: market entry/expiry/stop 5bp, maker target 2bp. Stress 10bp per taker and covered funding separate.",
+  "controls": "Exact parent matched random mean per entry (symbol, direction, split, local time window, UTC block and phase, volatility bucket, proportional barriers, horizon and costs). No new executions.",
+  "inference": "10000 paired NY-week resamples including empty weeks with eligible structures. Two primary comparisons v0.5 and v0.6 minus v0.4 at 1 ATR. Bonferroni 97.5% intervals for per-entry net differences. Other thresholds, common coverage and overlap are descriptive. Reused history, no independent forward.",
+  "seed": 20261214,
+  "engine": "VectorBT 1.2.0 masks on frozen NautilusTrader 1.231.0 fills",
+  "command": "~/.local/bin/vectorbt-python -B -m yoyo.research_workspace.m1d_cross_leg",
+  "training_eligible": false,
+  "production_eligible": false
+}
