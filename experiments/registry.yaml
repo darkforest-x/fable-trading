@@ -17,42 +17,45 @@ experiments:
 
   - experiment_id: exp-m1d-cvd-um12-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 48ec441f86f27ae7f962eb72e8678e95abde27d0
-    status: active
+    source_commit: 89c0d1629c58a62888aa1add36034eb505962353
+    status: inconclusive
     question: "Does a falling cumulative volume delta from the sweep open through the hourly MSB improve M1-D short selection?"
     single_variable: "Sum signed base quantity 2 * taker_buy_volume minus volume for closed 15m bars from sweep-hour open inclusive to 1h MSB close exclusive by bar open. Select strictly negative change. Require every bar in the interval."
-    result: "Pending. Protocol frozen before measurement."
+    result: "Later 46/57 selected. Fee-net −0.310R vs −0.277R all, selected timing controls −0.103R. Adjusted change −0.100R [−0.415,+0.093]. Early −0.088R. Full 161/186 selected."
+    notes: "USD-M 12 symbols only, Sep 2022 through Sep 2026. 15m base signed volume from sweep open through MSB. Historical delivery times unknown. No other screens."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-cvd-um12-20261215-v1]
 
   - experiment_id: exp-m1d-oi-um12-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 48ec441f86f27ae7f962eb72e8678e95abde27d0
-    status: active
+    source_commit: 89c0d1629c58a62888aa1add36034eb505962353
+    status: inconclusive
     question: "Does rising open contract quantity between the sweep and hourly MSB improve M1-D short selection?"
     single_variable: "Select if Binance sum_open_interest at MSB minus 5 minutes is strictly above the value at sweep-hour open minus 5 minutes. Exact UTC snapshots, no filling. Five-minute publication lag proxy, actual availability unobserved. OI alone does not identify buyer or seller."
-    result: "Pending. Protocol frozen before measurement."
+    result: "Later 22/57 selected. Fee-net −0.399R vs −0.277R all, selected timing controls −0.001R. Adjusted change −0.291R [−0.842,+0.218]. Early −0.283R. Full 60/185 selected."
+    notes: "USD-M 12 symbols only, Sep 2022 through Sep 2026. OI quantity rise from 5m before sweep to 5m before MSB. Unknown publication times. 19 unordered files sorted by observed UTC keys. One early BTC zero quantity excluded."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-oi-um12-20261215-v1]
 
   - experiment_id: exp-m1d-taker-um12-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 48ec441f86f27ae7f962eb72e8678e95abde27d0
-    status: active
+    source_commit: 89c0d1629c58a62888aa1add36034eb505962353
+    status: inconclusive
     question: "Does aggressive sell volume exceeding buy volume during the single MSB hour improve M1-D short selection?"
     single_variable: "Use only the four closed 15m bars in the confirming 1h MSB. Select if taker_buy_volume is strictly below half of total base quantity. Same source as CVD but a different interval. Require all four bars."
-    result: "Pending. Protocol frozen before measurement."
+    result: "Later 52/57 selected. Fee-net −0.267R vs −0.277R all, selected controls −0.222R. Adjusted change +0.061R [−0.076,+0.227]. Early +0.060R. Full 172/186 selected."
+    notes: "USD-M 12 symbols only, Sep 2022 through Sep 2026. Aggregate four closed quarters of confirming hour. Overlaps the cumulative flow series. No independent confirmation."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-taker-um12-20261215-v1]
 
   - experiment_id: exp-btc-month-tpo-magnet-20261215-v1
     source_repo: darkforest-x/fable-trading

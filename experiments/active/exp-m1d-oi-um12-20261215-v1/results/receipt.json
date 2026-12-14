@@ -1,0 +1,1548 @@
+{
+  "generated_at": "2026-12-14T16:33:53.566307+00:00",
+  "generator_commit": "89c0d1629c58a62888aa1add36034eb505962353",
+  "config_sha256": "993c00f01af117211cf5c4f842c06ad7d1bfab96862256e196d73cca74217dcd",
+  "builder_sha256": "52581e342bdc1b964452fb40bca74a591ec8b6d36bd3285828fc5f91ac75b92a",
+  "summary_code_sha256": "a7275594e3839c6c9901ae8183f6c335659234fe023b4e299e046383026f966a",
+  "python": "3.9.6",
+  "numpy": "2.0.2",
+  "pandas": "2.3.3",
+  "parent_sha256": "ef9e250e7a2ab5c9c9ffd4f1fb7044e488259606777f64c4cbcff57d24ae46fd",
+  "labels_receipt_sha256": "e0ba20df80e64f2e22f5db0a45ba1654266802e761dae51226bce412686b815c",
+  "sha256": {
+    "events_um12.csv.gz": "2b4a60255bb61e42aa7bf19db58629cb7a911422a935b4b0456dbc6f63b62817",
+    "summary.json": "06fbda5c8325a958ca3877c8cb910a826f6835f56a0aebed8a3626fd6b82a413"
+  },
+  "sources": {
+    "files": {
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2023-01-27.zip": {
+        "reordered": false,
+        "bytes": 14530,
+        "mtime_ns": 1792688905000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2023-01-28.zip": {
+        "reordered": false,
+        "bytes": 14357,
+        "mtime_ns": 1792688905000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2023-12-03.zip": {
+        "reordered": false,
+        "bytes": 11346,
+        "mtime_ns": 1792688921000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2023-12-28.zip": {
+        "reordered": false,
+        "bytes": 11664,
+        "mtime_ns": 1792688923000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2024-02-29.zip": {
+        "reordered": false,
+        "bytes": 11728,
+        "mtime_ns": 1792688928000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2024-09-12.zip": {
+        "reordered": true,
+        "bytes": 11298,
+        "mtime_ns": 1792688939000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2024-11-20.zip": {
+        "reordered": false,
+        "bytes": 11608,
+        "mtime_ns": 1792688943000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2024-11-21.zip": {
+        "reordered": false,
+        "bytes": 11610,
+        "mtime_ns": 1792688944000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2026-01-14.zip": {
+        "reordered": false,
+        "bytes": 11380,
+        "mtime_ns": 1792688967000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2026-02-25.zip": {
+        "reordered": false,
+        "bytes": 11277,
+        "mtime_ns": 1792688969000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2026-02-26.zip": {
+        "reordered": false,
+        "bytes": 11225,
+        "mtime_ns": 1792688969000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2026-07-15.zip": {
+        "reordered": false,
+        "bytes": 11019,
+        "mtime_ns": 1792688978000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2026-08-04.zip": {
+        "reordered": false,
+        "bytes": 11370,
+        "mtime_ns": 1792688978000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2026-08-05.zip": {
+        "reordered": false,
+        "bytes": 11248,
+        "mtime_ns": 1792688978000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ADAUSDT/ADAUSDT-metrics-2026-09-19.zip": {
+        "reordered": true,
+        "bytes": 11666,
+        "mtime_ns": 1792688981000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2022-09-23.zip": {
+        "reordered": false,
+        "bytes": 9652,
+        "mtime_ns": 1792688988000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2022-11-30.zip": {
+        "reordered": false,
+        "bytes": 9666,
+        "mtime_ns": 1792688991000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2023-04-05.zip": {
+        "reordered": false,
+        "bytes": 14147,
+        "mtime_ns": 1792688997000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2024-02-29.zip": {
+        "reordered": false,
+        "bytes": 11437,
+        "mtime_ns": 1792689016000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2024-03-14.zip": {
+        "reordered": false,
+        "bytes": 11372,
+        "mtime_ns": 1792689018000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2024-03-16.zip": {
+        "reordered": false,
+        "bytes": 11428,
+        "mtime_ns": 1792689018000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2024-05-21.zip": {
+        "reordered": false,
+        "bytes": 11127,
+        "mtime_ns": 1792689021000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2024-09-27.zip": {
+        "reordered": false,
+        "bytes": 10762,
+        "mtime_ns": 1792689028000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2024-09-29.zip": {
+        "reordered": false,
+        "bytes": 10776,
+        "mtime_ns": 1792689028000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2025-01-17.zip": {
+        "reordered": false,
+        "bytes": 11047,
+        "mtime_ns": 1792689034000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2025-01-19.zip": {
+        "reordered": false,
+        "bytes": 11226,
+        "mtime_ns": 1792689035000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2025-04-01.zip": {
+        "reordered": false,
+        "bytes": 10801,
+        "mtime_ns": 1792689037000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2025-04-02.zip": {
+        "reordered": false,
+        "bytes": 10876,
+        "mtime_ns": 1792689038000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2025-04-11.zip": {
+        "reordered": false,
+        "bytes": 10948,
+        "mtime_ns": 1792689040000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2025-04-12.zip": {
+        "reordered": false,
+        "bytes": 10954,
+        "mtime_ns": 1792689039000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2025-04-23.zip": {
+        "reordered": false,
+        "bytes": 11108,
+        "mtime_ns": 1792689038000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2025-04-24.zip": {
+        "reordered": false,
+        "bytes": 10925,
+        "mtime_ns": 1792689039000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2026-01-28.zip": {
+        "reordered": false,
+        "bytes": 10675,
+        "mtime_ns": 1792689054000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2026-02-25.zip": {
+        "reordered": false,
+        "bytes": 11095,
+        "mtime_ns": 1792689055000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2026-02-26.zip": {
+        "reordered": false,
+        "bytes": 10997,
+        "mtime_ns": 1792689055000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2026-05-06.zip": {
+        "reordered": true,
+        "bytes": 11236,
+        "mtime_ns": 1792689059000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2026-05-07.zip": {
+        "reordered": true,
+        "bytes": 11228,
+        "mtime_ns": 1792689059000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/AVAXUSDT/AVAXUSDT-metrics-2026-07-02.zip": {
+        "reordered": false,
+        "bytes": 10757,
+        "mtime_ns": 1792689061000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2022-09-10.zip": {
+        "reordered": false,
+        "bytes": 9961,
+        "mtime_ns": 1792688618000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2022-09-11.zip": {
+        "reordered": false,
+        "bytes": 9985,
+        "mtime_ns": 1792688618000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2022-10-04.zip": {
+        "reordered": false,
+        "bytes": 10117,
+        "mtime_ns": 1792688621000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2022-10-05.zip": {
+        "reordered": false,
+        "bytes": 10020,
+        "mtime_ns": 1792688619000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2023-07-01.zip": {
+        "reordered": false,
+        "bytes": 14389,
+        "mtime_ns": 1792688635000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2023-07-02.zip": {
+        "reordered": false,
+        "bytes": 14323,
+        "mtime_ns": 1792688636000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2023-07-11.zip": {
+        "reordered": false,
+        "bytes": 11439,
+        "mtime_ns": 1792688636000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2023-09-26.zip": {
+        "reordered": false,
+        "bytes": 11310,
+        "mtime_ns": 1792688641000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2023-09-27.zip": {
+        "reordered": false,
+        "bytes": 11320,
+        "mtime_ns": 1792688641000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2023-12-12.zip": {
+        "reordered": false,
+        "bytes": 11704,
+        "mtime_ns": 1792688645000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2024-03-29.zip": {
+        "reordered": false,
+        "bytes": 11361,
+        "mtime_ns": 1792688651000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2024-04-11.zip": {
+        "reordered": true,
+        "bytes": 11615,
+        "mtime_ns": 1792688652000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2024-08-13.zip": {
+        "reordered": false,
+        "bytes": 11196,
+        "mtime_ns": 1792688661000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2024-08-20.zip": {
+        "reordered": false,
+        "bytes": 11128,
+        "mtime_ns": 1792688661000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2024-09-12.zip": {
+        "reordered": false,
+        "bytes": 11174,
+        "mtime_ns": 1792688662000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2025-01-16.zip": {
+        "reordered": false,
+        "bytes": 11280,
+        "mtime_ns": 1792688669000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2025-02-11.zip": {
+        "reordered": false,
+        "bytes": 11241,
+        "mtime_ns": 1792688671000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2025-05-07.zip": {
+        "reordered": false,
+        "bytes": 11195,
+        "mtime_ns": 1792688677000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2025-05-23.zip": {
+        "reordered": false,
+        "bytes": 11096,
+        "mtime_ns": 1792688678000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2025-07-18.zip": {
+        "reordered": false,
+        "bytes": 11137,
+        "mtime_ns": 1792688681000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2025-08-13.zip": {
+        "reordered": false,
+        "bytes": 11226,
+        "mtime_ns": 1792688684000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2025-08-14.zip": {
+        "reordered": false,
+        "bytes": 11223,
+        "mtime_ns": 1792688684000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2025-08-22.zip": {
+        "reordered": false,
+        "bytes": 11138,
+        "mtime_ns": 1792688685000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2025-08-24.zip": {
+        "reordered": false,
+        "bytes": 11158,
+        "mtime_ns": 1792688684000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2025-09-16.zip": {
+        "reordered": false,
+        "bytes": 10965,
+        "mtime_ns": 1792688685000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2025-09-17.zip": {
+        "reordered": false,
+        "bytes": 11036,
+        "mtime_ns": 1792688686000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2026-07-16.zip": {
+        "reordered": false,
+        "bytes": 11043,
+        "mtime_ns": 1792688705000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2026-07-30.zip": {
+        "reordered": false,
+        "bytes": 11229,
+        "mtime_ns": 1792688705000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BNBUSDT/BNBUSDT-metrics-2026-07-31.zip": {
+        "reordered": false,
+        "bytes": 11026,
+        "mtime_ns": 1792688707000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2023-09-14.zip": {
+        "reordered": false,
+        "bytes": 11527,
+        "mtime_ns": 1792688304000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2023-11-29.zip": {
+        "reordered": false,
+        "bytes": 11392,
+        "mtime_ns": 1792688324000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2023-12-05.zip": {
+        "reordered": false,
+        "bytes": 11609,
+        "mtime_ns": 1792688322000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2023-12-07.zip": {
+        "reordered": false,
+        "bytes": 11451,
+        "mtime_ns": 1792688323000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2024-02-15.zip": {
+        "reordered": false,
+        "bytes": 11493,
+        "mtime_ns": 1792688341000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2024-07-14.zip": {
+        "reordered": false,
+        "bytes": 10050,
+        "mtime_ns": 1792688366000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2024-11-12.zip": {
+        "reordered": false,
+        "bytes": 11404,
+        "mtime_ns": 1792688371000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2025-08-07.zip": {
+        "reordered": false,
+        "bytes": 11235,
+        "mtime_ns": 1792688388000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2025-08-08.zip": {
+        "reordered": false,
+        "bytes": 11151,
+        "mtime_ns": 1792688388000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2025-11-27.zip": {
+        "reordered": false,
+        "bytes": 11211,
+        "mtime_ns": 1792688397000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2026-03-04.zip": {
+        "reordered": false,
+        "bytes": 11438,
+        "mtime_ns": 1792688401000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2026-04-14.zip": {
+        "reordered": false,
+        "bytes": 11152,
+        "mtime_ns": 1792688405000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2026-04-22.zip": {
+        "reordered": false,
+        "bytes": 11247,
+        "mtime_ns": 1792688406000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2026-04-23.zip": {
+        "reordered": true,
+        "bytes": 11606,
+        "mtime_ns": 1792688406000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2026-07-15.zip": {
+        "reordered": false,
+        "bytes": 11114,
+        "mtime_ns": 1792688408000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2026-07-16.zip": {
+        "reordered": false,
+        "bytes": 11062,
+        "mtime_ns": 1792688408000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2026-08-04.zip": {
+        "reordered": false,
+        "bytes": 11146,
+        "mtime_ns": 1792688412000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2026-08-09.zip": {
+        "reordered": false,
+        "bytes": 10993,
+        "mtime_ns": 1792688411000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2026-09-19.zip": {
+        "reordered": true,
+        "bytes": 11264,
+        "mtime_ns": 1792688416000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/BTCUSDT/BTCUSDT-metrics-2026-09-20.zip": {
+        "reordered": true,
+        "bytes": 11283,
+        "mtime_ns": 1792688414000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2022-11-29.zip": {
+        "reordered": false,
+        "bytes": 10476,
+        "mtime_ns": 1792688810000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2022-11-30.zip": {
+        "reordered": false,
+        "bytes": 10446,
+        "mtime_ns": 1792688810000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2024-02-09.zip": {
+        "reordered": false,
+        "bytes": 11819,
+        "mtime_ns": 1792688835000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2024-02-15.zip": {
+        "reordered": false,
+        "bytes": 11949,
+        "mtime_ns": 1792688835000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2025-04-12.zip": {
+        "reordered": false,
+        "bytes": 11529,
+        "mtime_ns": 1792688859000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2025-04-13.zip": {
+        "reordered": false,
+        "bytes": 11496,
+        "mtime_ns": 1792688861000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2026-03-13.zip": {
+        "reordered": false,
+        "bytes": 11588,
+        "mtime_ns": 1792688878000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2026-03-14.zip": {
+        "reordered": false,
+        "bytes": 11489,
+        "mtime_ns": 1792688879000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2026-04-22.zip": {
+        "reordered": false,
+        "bytes": 11634,
+        "mtime_ns": 1792688881000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2026-08-08.zip": {
+        "reordered": false,
+        "bytes": 11347,
+        "mtime_ns": 1792688887000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2026-08-09.zip": {
+        "reordered": false,
+        "bytes": 11332,
+        "mtime_ns": 1792688888000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOGEUSDT/DOGEUSDT-metrics-2026-09-22.zip": {
+        "reordered": true,
+        "bytes": 11966,
+        "mtime_ns": 1792688890000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2022-11-05.zip": {
+        "reordered": false,
+        "bytes": 10037,
+        "mtime_ns": 1792689241000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2023-01-21.zip": {
+        "reordered": false,
+        "bytes": 14391,
+        "mtime_ns": 1792689245000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2023-03-18.zip": {
+        "reordered": false,
+        "bytes": 14212,
+        "mtime_ns": 1792689247000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2023-04-01.zip": {
+        "reordered": false,
+        "bytes": 14199,
+        "mtime_ns": 1792689248000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2023-07-13.zip": {
+        "reordered": false,
+        "bytes": 11433,
+        "mtime_ns": 1792689253000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2023-07-14.zip": {
+        "reordered": false,
+        "bytes": 11447,
+        "mtime_ns": 1792689253000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2023-12-03.zip": {
+        "reordered": false,
+        "bytes": 11525,
+        "mtime_ns": 1792689261000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2024-02-15.zip": {
+        "reordered": false,
+        "bytes": 11565,
+        "mtime_ns": 1792689264000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2024-02-17.zip": {
+        "reordered": false,
+        "bytes": 11469,
+        "mtime_ns": 1792689264000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2024-02-27.zip": {
+        "reordered": false,
+        "bytes": 11490,
+        "mtime_ns": 1792689266000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2024-09-24.zip": {
+        "reordered": false,
+        "bytes": 11283,
+        "mtime_ns": 1792689276000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2025-01-17.zip": {
+        "reordered": false,
+        "bytes": 11300,
+        "mtime_ns": 1792689282000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2025-01-18.zip": {
+        "reordered": false,
+        "bytes": 11573,
+        "mtime_ns": 1792689282000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2025-01-31.zip": {
+        "reordered": false,
+        "bytes": 11401,
+        "mtime_ns": 1792689284000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2025-04-20.zip": {
+        "reordered": false,
+        "bytes": 11239,
+        "mtime_ns": 1792689286000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2025-04-23.zip": {
+        "reordered": false,
+        "bytes": 11356,
+        "mtime_ns": 1792689286000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2025-04-24.zip": {
+        "reordered": false,
+        "bytes": 11405,
+        "mtime_ns": 1792689287000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2026-01-06.zip": {
+        "reordered": false,
+        "bytes": 11293,
+        "mtime_ns": 1792689298000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2026-05-06.zip": {
+        "reordered": true,
+        "bytes": 11469,
+        "mtime_ns": 1792689304000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2026-07-02.zip": {
+        "reordered": false,
+        "bytes": 11200,
+        "mtime_ns": 1792689307000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2026-09-03.zip": {
+        "reordered": true,
+        "bytes": 11611,
+        "mtime_ns": 1792689310000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/DOTUSDT/DOTUSDT-metrics-2026-09-04.zip": {
+        "reordered": true,
+        "bytes": 11502,
+        "mtime_ns": 1792689310000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2022-11-24.zip": {
+        "reordered": false,
+        "bytes": 10521,
+        "mtime_ns": 1792688426000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2022-11-25.zip": {
+        "reordered": false,
+        "bytes": 10460,
+        "mtime_ns": 1792688426000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2023-03-18.zip": {
+        "reordered": false,
+        "bytes": 14790,
+        "mtime_ns": 1792688433000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2023-03-29.zip": {
+        "reordered": false,
+        "bytes": 14820,
+        "mtime_ns": 1792688433000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2023-03-30.zip": {
+        "reordered": false,
+        "bytes": 14814,
+        "mtime_ns": 1792688433000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2023-05-05.zip": {
+        "reordered": false,
+        "bytes": 14870,
+        "mtime_ns": 1792688435000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2023-05-06.zip": {
+        "reordered": false,
+        "bytes": 14954,
+        "mtime_ns": 1792688435000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2023-08-08.zip": {
+        "reordered": false,
+        "bytes": 11812,
+        "mtime_ns": 1792688443000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2023-12-01.zip": {
+        "reordered": false,
+        "bytes": 11814,
+        "mtime_ns": 1792688449000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2023-12-27.zip": {
+        "reordered": false,
+        "bytes": 11931,
+        "mtime_ns": 1792688449000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2023-12-29.zip": {
+        "reordered": false,
+        "bytes": 11910,
+        "mtime_ns": 1792688449000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2024-03-08.zip": {
+        "reordered": false,
+        "bytes": 11710,
+        "mtime_ns": 1792688454000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2024-08-24.zip": {
+        "reordered": false,
+        "bytes": 11602,
+        "mtime_ns": 1792688466000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2024-11-22.zip": {
+        "reordered": false,
+        "bytes": 11798,
+        "mtime_ns": 1792688468000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2025-04-01.zip": {
+        "reordered": false,
+        "bytes": 11741,
+        "mtime_ns": 1792688477000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2025-04-02.zip": {
+        "reordered": false,
+        "bytes": 11886,
+        "mtime_ns": 1792688478000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2025-05-27.zip": {
+        "reordered": false,
+        "bytes": 11899,
+        "mtime_ns": 1792688480000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2025-05-28.zip": {
+        "reordered": false,
+        "bytes": 11628,
+        "mtime_ns": 1792688480000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2025-08-14.zip": {
+        "reordered": false,
+        "bytes": 11765,
+        "mtime_ns": 1792688486000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2026-01-27.zip": {
+        "reordered": false,
+        "bytes": 11626,
+        "mtime_ns": 1792688497000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2026-01-28.zip": {
+        "reordered": false,
+        "bytes": 11521,
+        "mtime_ns": 1792688497000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2026-02-25.zip": {
+        "reordered": false,
+        "bytes": 11873,
+        "mtime_ns": 1792688498000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/ETHUSDT/ETHUSDT-metrics-2026-02-26.zip": {
+        "reordered": false,
+        "bytes": 11649,
+        "mtime_ns": 1792688498000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2022-09-09.zip": {
+        "reordered": false,
+        "bytes": 10553,
+        "mtime_ns": 1792689072000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2022-11-04.zip": {
+        "reordered": false,
+        "bytes": 10535,
+        "mtime_ns": 1792689075000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2022-11-05.zip": {
+        "reordered": false,
+        "bytes": 10401,
+        "mtime_ns": 1792689075000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2023-02-08.zip": {
+        "reordered": false,
+        "bytes": 14624,
+        "mtime_ns": 1792689080000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2023-03-18.zip": {
+        "reordered": false,
+        "bytes": 14695,
+        "mtime_ns": 1792689082000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2023-07-02.zip": {
+        "reordered": false,
+        "bytes": 14583,
+        "mtime_ns": 1792689087000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2023-07-27.zip": {
+        "reordered": false,
+        "bytes": 11779,
+        "mtime_ns": 1792689088000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2023-09-16.zip": {
+        "reordered": false,
+        "bytes": 11545,
+        "mtime_ns": 1792689091000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2023-09-28.zip": {
+        "reordered": false,
+        "bytes": 11663,
+        "mtime_ns": 1792689091000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2023-09-29.zip": {
+        "reordered": false,
+        "bytes": 11657,
+        "mtime_ns": 1792689092000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2023-12-22.zip": {
+        "reordered": false,
+        "bytes": 11754,
+        "mtime_ns": 1792689095000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2024-01-14.zip": {
+        "reordered": false,
+        "bytes": 11842,
+        "mtime_ns": 1792689097000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2024-01-31.zip": {
+        "reordered": false,
+        "bytes": 11997,
+        "mtime_ns": 1792689098000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2024-02-11.zip": {
+        "reordered": false,
+        "bytes": 11903,
+        "mtime_ns": 1792689097000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2024-02-28.zip": {
+        "reordered": false,
+        "bytes": 11974,
+        "mtime_ns": 1792689098000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2024-09-13.zip": {
+        "reordered": false,
+        "bytes": 11382,
+        "mtime_ns": 1792689109000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2024-10-15.zip": {
+        "reordered": false,
+        "bytes": 11615,
+        "mtime_ns": 1792689110000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2025-04-12.zip": {
+        "reordered": false,
+        "bytes": 11376,
+        "mtime_ns": 1792689120000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2025-04-13.zip": {
+        "reordered": false,
+        "bytes": 11384,
+        "mtime_ns": 1792689120000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2025-10-02.zip": {
+        "reordered": false,
+        "bytes": 11716,
+        "mtime_ns": 1792689129000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2025-10-04.zip": {
+        "reordered": false,
+        "bytes": 11588,
+        "mtime_ns": 1792689129000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2026-01-02.zip": {
+        "reordered": false,
+        "bytes": 11635,
+        "mtime_ns": 1792689134000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2026-01-03.zip": {
+        "reordered": false,
+        "bytes": 11468,
+        "mtime_ns": 1792689135000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2026-01-14.zip": {
+        "reordered": false,
+        "bytes": 11572,
+        "mtime_ns": 1792689135000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2026-01-15.zip": {
+        "reordered": false,
+        "bytes": 11428,
+        "mtime_ns": 1792689136000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LINKUSDT/LINKUSDT-metrics-2026-09-19.zip": {
+        "reordered": true,
+        "bytes": 11769,
+        "mtime_ns": 1792689149000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2022-11-19.zip": {
+        "reordered": false,
+        "bytes": 10507,
+        "mtime_ns": 1792689161000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2022-11-20.zip": {
+        "reordered": false,
+        "bytes": 10496,
+        "mtime_ns": 1792689161000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2023-05-17.zip": {
+        "reordered": false,
+        "bytes": 14824,
+        "mtime_ns": 1792689169000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2023-05-18.zip": {
+        "reordered": false,
+        "bytes": 14723,
+        "mtime_ns": 1792689169000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2023-12-09.zip": {
+        "reordered": false,
+        "bytes": 11871,
+        "mtime_ns": 1792689180000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2024-03-27.zip": {
+        "reordered": false,
+        "bytes": 11921,
+        "mtime_ns": 1792689186000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2024-08-15.zip": {
+        "reordered": false,
+        "bytes": 11572,
+        "mtime_ns": 1792689195000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2024-11-23.zip": {
+        "reordered": false,
+        "bytes": 11911,
+        "mtime_ns": 1792689200000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2024-11-29.zip": {
+        "reordered": false,
+        "bytes": 11717,
+        "mtime_ns": 1792689200000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2024-11-30.zip": {
+        "reordered": false,
+        "bytes": 11617,
+        "mtime_ns": 1792689199000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2025-02-14.zip": {
+        "reordered": false,
+        "bytes": 11783,
+        "mtime_ns": 1792689203000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2025-04-23.zip": {
+        "reordered": false,
+        "bytes": 11479,
+        "mtime_ns": 1792689209000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2025-04-26.zip": {
+        "reordered": false,
+        "bytes": 11473,
+        "mtime_ns": 1792689207000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2025-04-27.zip": {
+        "reordered": false,
+        "bytes": 11443,
+        "mtime_ns": 1792689208000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2026-02-25.zip": {
+        "reordered": false,
+        "bytes": 11485,
+        "mtime_ns": 1792689223000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2026-02-26.zip": {
+        "reordered": false,
+        "bytes": 11501,
+        "mtime_ns": 1792689223000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2026-04-24.zip": {
+        "reordered": true,
+        "bytes": 11741,
+        "mtime_ns": 1792689226000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2026-04-25.zip": {
+        "reordered": true,
+        "bytes": 11538,
+        "mtime_ns": 1792689226000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2026-07-15.zip": {
+        "reordered": false,
+        "bytes": 11437,
+        "mtime_ns": 1792689229000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/LTCUSDT/LTCUSDT-metrics-2026-07-16.zip": {
+        "reordered": false,
+        "bytes": 11313,
+        "mtime_ns": 1792689229000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2022-09-09.zip": {
+        "reordered": false,
+        "bytes": 9707,
+        "mtime_ns": 1792688519000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2022-10-04.zip": {
+        "reordered": false,
+        "bytes": 9622,
+        "mtime_ns": 1792688522000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2022-10-05.zip": {
+        "reordered": false,
+        "bytes": 9575,
+        "mtime_ns": 1792688521000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2023-01-04.zip": {
+        "reordered": false,
+        "bytes": 14299,
+        "mtime_ns": 1792688528000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2023-06-22.zip": {
+        "reordered": false,
+        "bytes": 13930,
+        "mtime_ns": 1792688536000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2023-12-15.zip": {
+        "reordered": false,
+        "bytes": 11331,
+        "mtime_ns": 1792688549000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2024-05-16.zip": {
+        "reordered": false,
+        "bytes": 10989,
+        "mtime_ns": 1792688558000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2024-06-05.zip": {
+        "reordered": false,
+        "bytes": 10915,
+        "mtime_ns": 1792688564000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2024-06-06.zip": {
+        "reordered": false,
+        "bytes": 10794,
+        "mtime_ns": 1792688558000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2025-04-19.zip": {
+        "reordered": false,
+        "bytes": 11498,
+        "mtime_ns": 1792688579000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2025-04-25.zip": {
+        "reordered": false,
+        "bytes": 11545,
+        "mtime_ns": 1792688578000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2025-04-27.zip": {
+        "reordered": false,
+        "bytes": 11275,
+        "mtime_ns": 1792688580000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2025-05-23.zip": {
+        "reordered": false,
+        "bytes": 11754,
+        "mtime_ns": 1792688581000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2025-06-25.zip": {
+        "reordered": false,
+        "bytes": 11459,
+        "mtime_ns": 1792688584000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2026-03-01.zip": {
+        "reordered": false,
+        "bytes": 11487,
+        "mtime_ns": 1792688599000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2026-08-18.zip": {
+        "reordered": true,
+        "bytes": 11693,
+        "mtime_ns": 1792688609000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/SOLUSDT/SOLUSDT-metrics-2026-08-19.zip": {
+        "reordered": true,
+        "bytes": 11816,
+        "mtime_ns": 1792688609000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2022-09-11.zip": {
+        "reordered": false,
+        "bytes": 9991,
+        "mtime_ns": 1792689317000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2022-09-30.zip": {
+        "reordered": false,
+        "bytes": 10131,
+        "mtime_ns": 1792689317000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2022-10-01.zip": {
+        "reordered": false,
+        "bytes": 9826,
+        "mtime_ns": 1792689318000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2022-11-29.zip": {
+        "reordered": false,
+        "bytes": 9989,
+        "mtime_ns": 1792689320000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2023-01-13.zip": {
+        "reordered": false,
+        "bytes": 14413,
+        "mtime_ns": 1792689322000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2023-06-21.zip": {
+        "reordered": false,
+        "bytes": 14279,
+        "mtime_ns": 1792689330000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2023-09-05.zip": {
+        "reordered": false,
+        "bytes": 11157,
+        "mtime_ns": 1792689334000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2023-09-07.zip": {
+        "reordered": false,
+        "bytes": 11102,
+        "mtime_ns": 1792689334000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2023-09-10.zip": {
+        "reordered": false,
+        "bytes": 11108,
+        "mtime_ns": 1792689334000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2024-04-24.zip": {
+        "reordered": true,
+        "bytes": 11569,
+        "mtime_ns": 1792689345000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2025-03-27.zip": {
+        "reordered": false,
+        "bytes": 11159,
+        "mtime_ns": 1792689362000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2025-03-28.zip": {
+        "reordered": false,
+        "bytes": 11237,
+        "mtime_ns": 1792689362000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2025-04-10.zip": {
+        "reordered": false,
+        "bytes": 11419,
+        "mtime_ns": 1792689362000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2025-05-20.zip": {
+        "reordered": false,
+        "bytes": 11443,
+        "mtime_ns": 1792689364000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2025-05-27.zip": {
+        "reordered": false,
+        "bytes": 11292,
+        "mtime_ns": 1792689365000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2025-08-14.zip": {
+        "reordered": false,
+        "bytes": 11452,
+        "mtime_ns": 1792689369000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2025-11-28.zip": {
+        "reordered": false,
+        "bytes": 11012,
+        "mtime_ns": 1792689376000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2025-11-30.zip": {
+        "reordered": false,
+        "bytes": 11025,
+        "mtime_ns": 1792689377000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2026-01-13.zip": {
+        "reordered": false,
+        "bytes": 11053,
+        "mtime_ns": 1792689378000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2026-01-14.zip": {
+        "reordered": false,
+        "bytes": 11074,
+        "mtime_ns": 1792689377000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2026-03-05.zip": {
+        "reordered": false,
+        "bytes": 11087,
+        "mtime_ns": 1792689380000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2026-03-18.zip": {
+        "reordered": false,
+        "bytes": 11118,
+        "mtime_ns": 1792689381000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2026-03-25.zip": {
+        "reordered": false,
+        "bytes": 11037,
+        "mtime_ns": 1792689382000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2026-03-26.zip": {
+        "reordered": false,
+        "bytes": 11068,
+        "mtime_ns": 1792689382000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2026-05-22.zip": {
+        "reordered": true,
+        "bytes": 11370,
+        "mtime_ns": 1792689385000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/TRXUSDT/TRXUSDT-metrics-2026-07-22.zip": {
+        "reordered": false,
+        "bytes": 11002,
+        "mtime_ns": 1792689389000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2022-09-10.zip": {
+        "reordered": false,
+        "bytes": 10240,
+        "mtime_ns": 1792688716000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2022-09-21.zip": {
+        "reordered": false,
+        "bytes": 9013,
+        "mtime_ns": 1792688717000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2022-10-06.zip": {
+        "reordered": false,
+        "bytes": 10479,
+        "mtime_ns": 1792688718000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2022-10-07.zip": {
+        "reordered": false,
+        "bytes": 10497,
+        "mtime_ns": 1792688718000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2022-10-26.zip": {
+        "reordered": false,
+        "bytes": 10348,
+        "mtime_ns": 1792688719000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2022-10-27.zip": {
+        "reordered": false,
+        "bytes": 10341,
+        "mtime_ns": 1792688719000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2023-03-07.zip": {
+        "reordered": false,
+        "bytes": 14853,
+        "mtime_ns": 1792688727000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2023-03-08.zip": {
+        "reordered": false,
+        "bytes": 14876,
+        "mtime_ns": 1792688727000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2023-05-30.zip": {
+        "reordered": false,
+        "bytes": 14805,
+        "mtime_ns": 1792688733000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2023-05-31.zip": {
+        "reordered": false,
+        "bytes": 14777,
+        "mtime_ns": 1792688733000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2023-11-02.zip": {
+        "reordered": false,
+        "bytes": 11956,
+        "mtime_ns": 1792688742000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2023-12-07.zip": {
+        "reordered": false,
+        "bytes": 12073,
+        "mtime_ns": 1792688744000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2024-02-09.zip": {
+        "reordered": false,
+        "bytes": 11952,
+        "mtime_ns": 1792688747000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2024-02-10.zip": {
+        "reordered": false,
+        "bytes": 11828,
+        "mtime_ns": 1792688746000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2025-04-23.zip": {
+        "reordered": false,
+        "bytes": 11659,
+        "mtime_ns": 1792688772000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2025-04-24.zip": {
+        "reordered": false,
+        "bytes": 11454,
+        "mtime_ns": 1792688771000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2025-10-02.zip": {
+        "reordered": false,
+        "bytes": 11674,
+        "mtime_ns": 1792688779000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2025-10-04.zip": {
+        "reordered": false,
+        "bytes": 11491,
+        "mtime_ns": 1792688780000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2026-01-14.zip": {
+        "reordered": false,
+        "bytes": 11607,
+        "mtime_ns": 1792688785000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2026-07-15.zip": {
+        "reordered": false,
+        "bytes": 11471,
+        "mtime_ns": 1792688795000000000,
+        "rows": 288
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/metrics/XRPUSDT/XRPUSDT-metrics-2026-07-16.zip": {
+        "reordered": false,
+        "bytes": 11433,
+        "mtime_ns": 1792688797000000000,
+        "rows": 288
+      }
+    },
+    "standard_um632": 6111,
+    "panel_symbols": 327,
+    "in_archive_time": 186,
+    "unavailable_time": 141
+  }
+}

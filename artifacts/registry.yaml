@@ -19,6 +19,57 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m1d-cvd-um12-20261215-v1
+    artifact_type: dataset
+    role: m1d_binance_panel_sweep_to_msb_cvd_change
+    source_repo: darkforest-x/fable-trading
+    source_commit: 89c0d1629c58a62888aa1add36034eb505962353
+    generator_commit: 89c0d1629c58a62888aa1add36034eb505962353
+    source_path: experiments/active/exp-m1d-cvd-um12-20261215-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-cvd-um12-20261215-v1/results/receipt.json
+    sha256: a43148c819628e623d82fed2c5af1d6f8d91b8b038e1180be1636ad6a3619cdc
+    size_bytes: 36692
+    config_hash: 4fb7205b82c060b8a3a4332564a4f5b272ea733ae43ad641638c6b24138423d8
+    data_cutoff: "2026-10-01T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "151 monthly archives read. 186/327 standard panel orders in range, no missing CVD prefixes. File metadata and 5m native ledger identity in receipt."
+
+  - artifact_id: m1d-oi-um12-20261215-v1
+    artifact_type: dataset
+    role: m1d_binance_panel_lagged_open_interest_change
+    source_repo: darkforest-x/fable-trading
+    source_commit: 89c0d1629c58a62888aa1add36034eb505962353
+    generator_commit: 89c0d1629c58a62888aa1add36034eb505962353
+    source_path: experiments/active/exp-m1d-oi-um12-20261215-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-oi-um12-20261215-v1/results/receipt.json
+    sha256: 7363d0033b7faacadf2285356131f7baf9c85cdc1279b5bd1ce5cf0eaafb7241
+    size_bytes: 61784
+    config_hash: 993c00f01af117211cf5c4f842c06ad7d1bfab96862256e196d73cca74217dcd
+    data_cutoff: "2026-10-01T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Receipt covers 254 daily inputs, exact lagged snapshots and native ledger join. 186/327 within coverage, one invalid endpoint."
+
+  - artifact_id: m1d-taker-um12-20261215-v1
+    artifact_type: dataset
+    role: m1d_binance_panel_msb_hour_taker_imbalance
+    source_repo: darkforest-x/fable-trading
+    source_commit: 89c0d1629c58a62888aa1add36034eb505962353
+    generator_commit: 89c0d1629c58a62888aa1add36034eb505962353
+    source_path: experiments/active/exp-m1d-taker-um12-20261215-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-taker-um12-20261215-v1/results/receipt.json
+    sha256: 18a608f401506ed5a9ce3e24dadb6696258f9e9cf20dd3786f52c7171c24eb2c
+    size_bytes: 36692
+    config_hash: 4b734d93ec19567f343c9c768bca7facc19a4be39f32279586d4a4851a6ddbde
+    data_cutoff: "2026-10-01T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "151 monthly archive files in shared flow panel. All 186 in-period standard orders have complete confirming hours. Exact native ledger join."
+
   - artifact_id: btc-month-tpo-magnet-20261215-v1
     artifact_type: dataset
     role: okx_btc_prior_calendar_month_tpo_path_and_symmetric_ticks

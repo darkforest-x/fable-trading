@@ -1,0 +1,930 @@
+{
+  "generated_at": "2026-12-14T16:33:53.425897+00:00",
+  "generator_commit": "89c0d1629c58a62888aa1add36034eb505962353",
+  "config_sha256": "4fb7205b82c060b8a3a4332564a4f5b272ea733ae43ad641638c6b24138423d8",
+  "builder_sha256": "52581e342bdc1b964452fb40bca74a591ec8b6d36bd3285828fc5f91ac75b92a",
+  "summary_code_sha256": "a7275594e3839c6c9901ae8183f6c335659234fe023b4e299e046383026f966a",
+  "python": "3.9.6",
+  "numpy": "2.0.2",
+  "pandas": "2.3.3",
+  "parent_sha256": "ef9e250e7a2ab5c9c9ffd4f1fb7044e488259606777f64c4cbcff57d24ae46fd",
+  "labels_receipt_sha256": "e0ba20df80e64f2e22f5db0a45ba1654266802e761dae51226bce412686b815c",
+  "sha256": {
+    "events_um12.csv.gz": "b3529b228c839ec4e7467da72645054b91711cf50769631269003ca18756b8d9",
+    "summary.json": "ae37377a971760637281c58b18e8a83a6d2788c5ab5c51a6bc89b661ba87b4f9"
+  },
+  "sources": {
+    "files": {
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ADAUSDT/ADAUSDT-15m-2023-01.zip": {
+        "reordered": false,
+        "bytes": 123287,
+        "mtime_ns": 1792688982000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ADAUSDT/ADAUSDT-15m-2023-12.zip": {
+        "reordered": false,
+        "bytes": 127841,
+        "mtime_ns": 1792688984000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ADAUSDT/ADAUSDT-15m-2024-02.zip": {
+        "reordered": false,
+        "bytes": 117452,
+        "mtime_ns": 1792688984000000000,
+        "rows": 2784
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ADAUSDT/ADAUSDT-15m-2024-09.zip": {
+        "reordered": false,
+        "bytes": 116792,
+        "mtime_ns": 1792688984000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ADAUSDT/ADAUSDT-15m-2024-11.zip": {
+        "reordered": false,
+        "bytes": 126997,
+        "mtime_ns": 1792688984000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ADAUSDT/ADAUSDT-15m-2026-01.zip": {
+        "reordered": false,
+        "bytes": 123394,
+        "mtime_ns": 1792688987000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ADAUSDT/ADAUSDT-15m-2026-02.zip": {
+        "reordered": false,
+        "bytes": 111286,
+        "mtime_ns": 1792688987000000000,
+        "rows": 2688
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ADAUSDT/ADAUSDT-15m-2026-07.zip": {
+        "reordered": false,
+        "bytes": 119122,
+        "mtime_ns": 1792688987000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ADAUSDT/ADAUSDT-15m-2026-08.zip": {
+        "reordered": false,
+        "bytes": 120114,
+        "mtime_ns": 1792688987000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ADAUSDT/ADAUSDT-15m-2026-09.zip": {
+        "reordered": false,
+        "bytes": 118385,
+        "mtime_ns": 1792688988000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2022-09.zip": {
+        "reordered": false,
+        "bytes": 103413,
+        "mtime_ns": 1792689068000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2022-11.zip": {
+        "reordered": false,
+        "bytes": 113857,
+        "mtime_ns": 1792689067000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2023-04.zip": {
+        "reordered": false,
+        "bytes": 112468,
+        "mtime_ns": 1792689068000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2024-02.zip": {
+        "reordered": false,
+        "bytes": 113518,
+        "mtime_ns": 1792689068000000000,
+        "rows": 2784
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2024-03.zip": {
+        "reordered": false,
+        "bytes": 124787,
+        "mtime_ns": 1792689068000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2024-05.zip": {
+        "reordered": false,
+        "bytes": 119243,
+        "mtime_ns": 1792689068000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2024-09.zip": {
+        "reordered": false,
+        "bytes": 114223,
+        "mtime_ns": 1792689070000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2025-01.zip": {
+        "reordered": false,
+        "bytes": 121192,
+        "mtime_ns": 1792689069000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2025-04.zip": {
+        "reordered": false,
+        "bytes": 115420,
+        "mtime_ns": 1792689069000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2026-01.zip": {
+        "reordered": false,
+        "bytes": 116072,
+        "mtime_ns": 1792689071000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2026-02.zip": {
+        "reordered": false,
+        "bytes": 104879,
+        "mtime_ns": 1792689071000000000,
+        "rows": 2688
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2026-05.zip": {
+        "reordered": false,
+        "bytes": 112916,
+        "mtime_ns": 1792689072000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/AVAXUSDT/AVAXUSDT-15m-2026-07.zip": {
+        "reordered": false,
+        "bytes": 110851,
+        "mtime_ns": 1792689072000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2022-09.zip": {
+        "reordered": false,
+        "bytes": 124684,
+        "mtime_ns": 1792688710000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2022-10.zip": {
+        "reordered": false,
+        "bytes": 126778,
+        "mtime_ns": 1792688710000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2023-07.zip": {
+        "reordered": false,
+        "bytes": 126440,
+        "mtime_ns": 1792688712000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2023-09.zip": {
+        "reordered": false,
+        "bytes": 118609,
+        "mtime_ns": 1792688712000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2023-12.zip": {
+        "reordered": false,
+        "bytes": 129464,
+        "mtime_ns": 1792688714000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2024-03.zip": {
+        "reordered": false,
+        "bytes": 134639,
+        "mtime_ns": 1792688713000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2024-04.zip": {
+        "reordered": false,
+        "bytes": 128576,
+        "mtime_ns": 1792688713000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2024-08.zip": {
+        "reordered": false,
+        "bytes": 130485,
+        "mtime_ns": 1792688714000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2024-09.zip": {
+        "reordered": false,
+        "bytes": 125310,
+        "mtime_ns": 1792688715000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2025-01.zip": {
+        "reordered": false,
+        "bytes": 129932,
+        "mtime_ns": 1792688715000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2025-02.zip": {
+        "reordered": false,
+        "bytes": 120510,
+        "mtime_ns": 1792688715000000000,
+        "rows": 2688
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2025-05.zip": {
+        "reordered": false,
+        "bytes": 129270,
+        "mtime_ns": 1792688715000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2025-07.zip": {
+        "reordered": false,
+        "bytes": 129975,
+        "mtime_ns": 1792688715000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2025-08.zip": {
+        "reordered": false,
+        "bytes": 131504,
+        "mtime_ns": 1792688715000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2025-09.zip": {
+        "reordered": false,
+        "bytes": 128001,
+        "mtime_ns": 1792688717000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BNBUSDT/BNBUSDT-15m-2026-07.zip": {
+        "reordered": false,
+        "bytes": 126356,
+        "mtime_ns": 1792688717000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2023-09.zip": {
+        "reordered": false,
+        "bytes": 134048,
+        "mtime_ns": 1792688416000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2023-11.zip": {
+        "reordered": false,
+        "bytes": 136797,
+        "mtime_ns": 1792688416000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2023-12.zip": {
+        "reordered": false,
+        "bytes": 143554,
+        "mtime_ns": 1792688418000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2024-02.zip": {
+        "reordered": false,
+        "bytes": 135641,
+        "mtime_ns": 1792688416000000000,
+        "rows": 2784
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2024-07.zip": {
+        "reordered": false,
+        "bytes": 145340,
+        "mtime_ns": 1792688418000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2024-11.zip": {
+        "reordered": false,
+        "bytes": 141946,
+        "mtime_ns": 1792688417000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2025-08.zip": {
+        "reordered": false,
+        "bytes": 144410,
+        "mtime_ns": 1792688420000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2025-11.zip": {
+        "reordered": false,
+        "bytes": 140773,
+        "mtime_ns": 1792688422000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2026-03.zip": {
+        "reordered": false,
+        "bytes": 145250,
+        "mtime_ns": 1792688421000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2026-04.zip": {
+        "reordered": false,
+        "bytes": 138462,
+        "mtime_ns": 1792688420000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2026-07.zip": {
+        "reordered": false,
+        "bytes": 142057,
+        "mtime_ns": 1792688421000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2026-08.zip": {
+        "reordered": false,
+        "bytes": 141194,
+        "mtime_ns": 1792688422000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/BTCUSDT/BTCUSDT-15m-2026-09.zip": {
+        "reordered": false,
+        "bytes": 138273,
+        "mtime_ns": 1792688421000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOGEUSDT/DOGEUSDT-15m-2022-11.zip": {
+        "reordered": false,
+        "bytes": 136444,
+        "mtime_ns": 1792688891000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOGEUSDT/DOGEUSDT-15m-2024-02.zip": {
+        "reordered": false,
+        "bytes": 123926,
+        "mtime_ns": 1792688893000000000,
+        "rows": 2784
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOGEUSDT/DOGEUSDT-15m-2025-04.zip": {
+        "reordered": false,
+        "bytes": 134442,
+        "mtime_ns": 1792688895000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOGEUSDT/DOGEUSDT-15m-2026-03.zip": {
+        "reordered": false,
+        "bytes": 135393,
+        "mtime_ns": 1792688895000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOGEUSDT/DOGEUSDT-15m-2026-04.zip": {
+        "reordered": false,
+        "bytes": 129892,
+        "mtime_ns": 1792688895000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOGEUSDT/DOGEUSDT-15m-2026-08.zip": {
+        "reordered": false,
+        "bytes": 131405,
+        "mtime_ns": 1792688898000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOGEUSDT/DOGEUSDT-15m-2026-09.zip": {
+        "reordered": false,
+        "bytes": 131281,
+        "mtime_ns": 1792688897000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2022-11.zip": {
+        "reordered": false,
+        "bytes": 117213,
+        "mtime_ns": 1792689312000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2023-01.zip": {
+        "reordered": false,
+        "bytes": 120184,
+        "mtime_ns": 1792689312000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2023-03.zip": {
+        "reordered": false,
+        "bytes": 121022,
+        "mtime_ns": 1792689312000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2023-04.zip": {
+        "reordered": false,
+        "bytes": 114803,
+        "mtime_ns": 1792689312000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2023-07.zip": {
+        "reordered": false,
+        "bytes": 117796,
+        "mtime_ns": 1792689313000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2023-12.zip": {
+        "reordered": false,
+        "bytes": 124387,
+        "mtime_ns": 1792689313000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2024-02.zip": {
+        "reordered": false,
+        "bytes": 113194,
+        "mtime_ns": 1792689314000000000,
+        "rows": 2784
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2024-09.zip": {
+        "reordered": false,
+        "bytes": 113419,
+        "mtime_ns": 1792689314000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2025-01.zip": {
+        "reordered": false,
+        "bytes": 122567,
+        "mtime_ns": 1792689314000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2025-04.zip": {
+        "reordered": false,
+        "bytes": 115610,
+        "mtime_ns": 1792689315000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2026-01.zip": {
+        "reordered": false,
+        "bytes": 116339,
+        "mtime_ns": 1792689316000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2026-05.zip": {
+        "reordered": false,
+        "bytes": 113059,
+        "mtime_ns": 1792689316000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2026-07.zip": {
+        "reordered": false,
+        "bytes": 116596,
+        "mtime_ns": 1792689316000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/DOTUSDT/DOTUSDT-15m-2026-09.zip": {
+        "reordered": false,
+        "bytes": 129290,
+        "mtime_ns": 1792689317000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2022-11.zip": {
+        "reordered": false,
+        "bytes": 142474,
+        "mtime_ns": 1792688513000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2023-03.zip": {
+        "reordered": false,
+        "bytes": 146259,
+        "mtime_ns": 1792688515000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2023-05.zip": {
+        "reordered": false,
+        "bytes": 143791,
+        "mtime_ns": 1792688515000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2023-08.zip": {
+        "reordered": false,
+        "bytes": 139636,
+        "mtime_ns": 1792688515000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2023-12.zip": {
+        "reordered": false,
+        "bytes": 145642,
+        "mtime_ns": 1792688514000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2024-03.zip": {
+        "reordered": false,
+        "bytes": 148814,
+        "mtime_ns": 1792688516000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2024-08.zip": {
+        "reordered": false,
+        "bytes": 147025,
+        "mtime_ns": 1792688515000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2024-11.zip": {
+        "reordered": false,
+        "bytes": 144492,
+        "mtime_ns": 1792688515000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2025-04.zip": {
+        "reordered": false,
+        "bytes": 143377,
+        "mtime_ns": 1792688519000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2025-05.zip": {
+        "reordered": false,
+        "bytes": 149665,
+        "mtime_ns": 1792688519000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2025-08.zip": {
+        "reordered": false,
+        "bytes": 151325,
+        "mtime_ns": 1792688519000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2026-01.zip": {
+        "reordered": false,
+        "bytes": 147313,
+        "mtime_ns": 1792688519000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/ETHUSDT/ETHUSDT-15m-2026-02.zip": {
+        "reordered": false,
+        "bytes": 135346,
+        "mtime_ns": 1792688519000000000,
+        "rows": 2688
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2022-09.zip": {
+        "reordered": false,
+        "bytes": 126564,
+        "mtime_ns": 1792689151000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2022-11.zip": {
+        "reordered": false,
+        "bytes": 128368,
+        "mtime_ns": 1792689152000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2023-02.zip": {
+        "reordered": false,
+        "bytes": 117585,
+        "mtime_ns": 1792689153000000000,
+        "rows": 2688
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2023-03.zip": {
+        "reordered": false,
+        "bytes": 129649,
+        "mtime_ns": 1792689152000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2023-07.zip": {
+        "reordered": false,
+        "bytes": 129303,
+        "mtime_ns": 1792689152000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2023-09.zip": {
+        "reordered": false,
+        "bytes": 123824,
+        "mtime_ns": 1792689153000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2023-12.zip": {
+        "reordered": false,
+        "bytes": 134770,
+        "mtime_ns": 1792689153000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2024-01.zip": {
+        "reordered": false,
+        "bytes": 133889,
+        "mtime_ns": 1792689152000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2024-02.zip": {
+        "reordered": false,
+        "bytes": 126134,
+        "mtime_ns": 1792689152000000000,
+        "rows": 2784
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2024-09.zip": {
+        "reordered": false,
+        "bytes": 124633,
+        "mtime_ns": 1792689154000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2024-10.zip": {
+        "reordered": false,
+        "bytes": 129297,
+        "mtime_ns": 1792689153000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2025-04.zip": {
+        "reordered": false,
+        "bytes": 128460,
+        "mtime_ns": 1792689154000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2025-10.zip": {
+        "reordered": false,
+        "bytes": 135236,
+        "mtime_ns": 1792689156000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2026-01.zip": {
+        "reordered": false,
+        "bytes": 129456,
+        "mtime_ns": 1792689156000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LINKUSDT/LINKUSDT-15m-2026-09.zip": {
+        "reordered": false,
+        "bytes": 127452,
+        "mtime_ns": 1792689157000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LTCUSDT/LTCUSDT-15m-2022-11.zip": {
+        "reordered": false,
+        "bytes": 128638,
+        "mtime_ns": 1792689234000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LTCUSDT/LTCUSDT-15m-2023-05.zip": {
+        "reordered": false,
+        "bytes": 130101,
+        "mtime_ns": 1792689235000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LTCUSDT/LTCUSDT-15m-2023-12.zip": {
+        "reordered": false,
+        "bytes": 127800,
+        "mtime_ns": 1792689237000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LTCUSDT/LTCUSDT-15m-2024-03.zip": {
+        "reordered": false,
+        "bytes": 133160,
+        "mtime_ns": 1792689236000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LTCUSDT/LTCUSDT-15m-2024-08.zip": {
+        "reordered": false,
+        "bytes": 126428,
+        "mtime_ns": 1792689236000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LTCUSDT/LTCUSDT-15m-2024-11.zip": {
+        "reordered": false,
+        "bytes": 126974,
+        "mtime_ns": 1792689236000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LTCUSDT/LTCUSDT-15m-2025-02.zip": {
+        "reordered": false,
+        "bytes": 124270,
+        "mtime_ns": 1792689237000000000,
+        "rows": 2688
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LTCUSDT/LTCUSDT-15m-2025-04.zip": {
+        "reordered": false,
+        "bytes": 124710,
+        "mtime_ns": 1792689238000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LTCUSDT/LTCUSDT-15m-2026-02.zip": {
+        "reordered": false,
+        "bytes": 114395,
+        "mtime_ns": 1792689238000000000,
+        "rows": 2688
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LTCUSDT/LTCUSDT-15m-2026-04.zip": {
+        "reordered": false,
+        "bytes": 117405,
+        "mtime_ns": 1792689239000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/LTCUSDT/LTCUSDT-15m-2026-07.zip": {
+        "reordered": false,
+        "bytes": 121589,
+        "mtime_ns": 1792689239000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2022-09.zip": {
+        "reordered": false,
+        "bytes": 108397,
+        "mtime_ns": 1792688616000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2022-10.zip": {
+        "reordered": false,
+        "bytes": 109553,
+        "mtime_ns": 1792688613000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2023-01.zip": {
+        "reordered": false,
+        "bytes": 124608,
+        "mtime_ns": 1792688612000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2023-06.zip": {
+        "reordered": false,
+        "bytes": 117267,
+        "mtime_ns": 1792688614000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2023-12.zip": {
+        "reordered": false,
+        "bytes": 130740,
+        "mtime_ns": 1792688616000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2024-05.zip": {
+        "reordered": false,
+        "bytes": 129481,
+        "mtime_ns": 1792688614000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2024-06.zip": {
+        "reordered": false,
+        "bytes": 123267,
+        "mtime_ns": 1792688614000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2025-04.zip": {
+        "reordered": false,
+        "bytes": 130028,
+        "mtime_ns": 1792688620000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2025-05.zip": {
+        "reordered": false,
+        "bytes": 139354,
+        "mtime_ns": 1792688616000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2025-06.zip": {
+        "reordered": false,
+        "bytes": 134209,
+        "mtime_ns": 1792688618000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2026-03.zip": {
+        "reordered": false,
+        "bytes": 135239,
+        "mtime_ns": 1792688617000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/SOLUSDT/SOLUSDT-15m-2026-08.zip": {
+        "reordered": false,
+        "bytes": 132396,
+        "mtime_ns": 1792688618000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2022-09.zip": {
+        "reordered": false,
+        "bytes": 116849,
+        "mtime_ns": 1792689394000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2022-10.zip": {
+        "reordered": false,
+        "bytes": 121290,
+        "mtime_ns": 1792689393000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2022-11.zip": {
+        "reordered": false,
+        "bytes": 120685,
+        "mtime_ns": 1792689393000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2023-01.zip": {
+        "reordered": false,
+        "bytes": 123258,
+        "mtime_ns": 1792689393000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2023-06.zip": {
+        "reordered": false,
+        "bytes": 120072,
+        "mtime_ns": 1792689394000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2023-09.zip": {
+        "reordered": false,
+        "bytes": 115499,
+        "mtime_ns": 1792689393000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2024-04.zip": {
+        "reordered": false,
+        "bytes": 119761,
+        "mtime_ns": 1792689397000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2025-03.zip": {
+        "reordered": false,
+        "bytes": 127543,
+        "mtime_ns": 1792689397000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2025-04.zip": {
+        "reordered": false,
+        "bytes": 123052,
+        "mtime_ns": 1792689396000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2025-05.zip": {
+        "reordered": false,
+        "bytes": 127551,
+        "mtime_ns": 1792689398000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2025-08.zip": {
+        "reordered": false,
+        "bytes": 128352,
+        "mtime_ns": 1792689397000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2025-11.zip": {
+        "reordered": false,
+        "bytes": 121413,
+        "mtime_ns": 1792689397000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2026-01.zip": {
+        "reordered": false,
+        "bytes": 124003,
+        "mtime_ns": 1792689397000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2026-03.zip": {
+        "reordered": false,
+        "bytes": 123812,
+        "mtime_ns": 1792689397000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2026-05.zip": {
+        "reordered": false,
+        "bytes": 123557,
+        "mtime_ns": 1792689397000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/TRXUSDT/TRXUSDT-15m-2026-07.zip": {
+        "reordered": false,
+        "bytes": 119869,
+        "mtime_ns": 1792689397000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/XRPUSDT/XRPUSDT-15m-2022-09.zip": {
+        "reordered": false,
+        "bytes": 128965,
+        "mtime_ns": 1792688801000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/XRPUSDT/XRPUSDT-15m-2022-10.zip": {
+        "reordered": false,
+        "bytes": 133954,
+        "mtime_ns": 1792688801000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/XRPUSDT/XRPUSDT-15m-2023-03.zip": {
+        "reordered": false,
+        "bytes": 134110,
+        "mtime_ns": 1792688801000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/XRPUSDT/XRPUSDT-15m-2023-05.zip": {
+        "reordered": false,
+        "bytes": 129513,
+        "mtime_ns": 1792688801000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/XRPUSDT/XRPUSDT-15m-2023-11.zip": {
+        "reordered": false,
+        "bytes": 128086,
+        "mtime_ns": 1792688802000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/XRPUSDT/XRPUSDT-15m-2023-12.zip": {
+        "reordered": false,
+        "bytes": 130816,
+        "mtime_ns": 1792688803000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/XRPUSDT/XRPUSDT-15m-2024-02.zip": {
+        "reordered": false,
+        "bytes": 122236,
+        "mtime_ns": 1792688802000000000,
+        "rows": 2784
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/XRPUSDT/XRPUSDT-15m-2025-04.zip": {
+        "reordered": false,
+        "bytes": 134306,
+        "mtime_ns": 1792688804000000000,
+        "rows": 2880
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/XRPUSDT/XRPUSDT-15m-2025-10.zip": {
+        "reordered": false,
+        "bytes": 139258,
+        "mtime_ns": 1792688805000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/XRPUSDT/XRPUSDT-15m-2026-01.zip": {
+        "reordered": false,
+        "bytes": 136306,
+        "mtime_ns": 1792688806000000000,
+        "rows": 2976
+      },
+      "experiments/active/exp-monday-1618-flow-20261023-v1/inputs/klines15m/XRPUSDT/XRPUSDT-15m-2026-07.zip": {
+        "reordered": false,
+        "bytes": 131055,
+        "mtime_ns": 1792688805000000000,
+        "rows": 2976
+      }
+    },
+    "standard_um632": 6111,
+    "panel_symbols": 327,
+    "in_archive_time": 186,
+    "unavailable_time": 141
+  }
+}
