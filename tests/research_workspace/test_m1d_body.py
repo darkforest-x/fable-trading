@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from yoyo.research_workspace.m1d_body import breaks_low, scan_week, volatility_bins
+from yoyo.research_workspace.m1d_body import breaks_low, sample_indices, scan_week, volatility_bins
 
 
 @pytest.mark.parametrize("op,cl,expected", [
@@ -60,3 +60,22 @@ def test_volatility_bucket_uses_closed_history_and_resets_on_gap():
     assert (bins[300:588] == -1).all() and bins[588] == 0
     close[589:] *= 10
     assert (bins[:589] == volatility_bins(close, ts, 300000, [.02, .04])[:589]).all()
+
+
+def test_controls_enforce_horizon_split_block_clock_volatility_and_guard():
+    hour = 3_600_000
+    cm = np.arange(12 * 24 * 10) * 300_000
+    blk = np.zeros(len(cm), dtype=int)
+    vol = np.full(len(cm), 2)
+    blocked = np.ones(len(cm), dtype=bool)
+    # Hours 0, 24, 48 have the same UTC bin. Only 0 and 24 qualify.
+    blocked[np.array([0, 24, 48, 72, 96, 120, 144, 153]) * 12] = False
+    blocked[9] = False
+    vol[48 * 12] = 3
+    blk[72 * 12 + 6] = 1
+    chosen = sample_indices(cm, blk, vol, blocked, 12, 6, np.random.default_rng(1),
+                            window=(0, 96 * hour, 200 * hour))
+    assert set(chosen) == {0, 24 * 12}
+    vol[12] = -1
+    assert not sample_indices(cm, blk, vol, blocked, 12, 6, np.random.default_rng(1),
+                              window=(0, 96 * hour, 200 * hour))

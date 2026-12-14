@@ -77,3 +77,23 @@ def volatility_bins(close, times, step_ms, edges):
     rv = np.sqrt(np.maximum(0., sums[288:] - sums[:-288]))
     out[288:] = np.where(contiguous, np.searchsorted(edges, rv, side="right"), -1)
     return out
+
+
+def sample_indices(cm, blk, vol, blocked, start, horizon, rng, *, window):
+    """Filter on past volatility, split, exact phase, ±30 days and complete horizon."""
+    begin, cut, end = window
+    hour = 3_600_000
+    if vol[start] < 0:
+        return []
+    when = cm[start]
+    bound = cut if when < cut else end
+    lo, hi = cm.searchsorted([max(begin if when < cut else cut, when - 720*hour),
+                              min(bound, when + 720*hour + 1)])
+    indices = np.arange(lo, min(hi, len(cm)-horizon))
+    times = cm[indices]
+    keep = ((times % hour == when % hour) & (times // (6*hour) % 4 == when // (6*hour) % 4)
+            & (vol[indices] == vol[start]) & (~blocked[indices])
+            & (blk[indices] == blk[start]) & (blk[indices+horizon] == blk[start])
+            & (cm[indices+horizon] <= bound))
+    options = indices[keep]
+    return rng.choice(options, size=min(len(options), 2), replace=False)
