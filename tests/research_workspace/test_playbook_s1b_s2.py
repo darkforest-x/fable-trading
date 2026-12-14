@@ -54,3 +54,11 @@ def test_native_clock_converts_close_to_open_and_rejects_shift():
     event.msb_open_ms += 1
     with pytest.raises(ValueError):
         request(event,ts)
+
+
+def test_ny_week_clocks_preserve_dst():
+    from yoyo.research_workspace.playbook_s1b_s2_native import weekly_clocks
+    weeks = {w:(b-a)//3600 for w,a,b in weekly_clocks()}
+    assert weeks["2026-10-26"] == 169
+    assert weeks["2026-11-02"] == 168
+    assert weeks["2026-03-02"] == 167

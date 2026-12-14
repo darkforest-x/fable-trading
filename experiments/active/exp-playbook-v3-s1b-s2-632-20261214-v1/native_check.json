@@ -1,0 +1,10 @@
+{
+  "parent": "exp-playbook-v3-s1b-s2-632-20261214-v1",
+  "question": "Does the S1-B timing result survive an independent rebuild of weekly bearish waves using the current Swift M1 tracker?",
+  "only_change": "Replace legacy first weekly short event extraction with the first native confirmed short wave on raw hourly data. Keep S1 filters, geometry eligibility, rejection trigger, horizon and fees. Gate on native M1-B. No threshold search. No selection by eventual wave outcome.",
+  "extension": "Separate timestamp slice from parent numeric end 2026-10-29T00:00Z through manifest cutoff 2026-11-08T12:00Z. Incomplete weeks, no extrapolation. Classify by first confirmation. Not an unseen market or proof of forward performance.",
+  "end_exclusive": 1794139200000,
+  "control": "Two new same-symbol time- and RV-matched native draws per distinct order where feasible. Same fees, stop, Mid target and remaining horizon. Freeze actual bracket and reuse identical parent native fills. No lookahead for selection.",
+  "training_eligible": false,
+  "production_eligible": false
+}
