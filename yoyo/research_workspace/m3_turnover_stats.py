@@ -161,6 +161,17 @@ def summarize(events, keys):
         # A missing future must never promote a lower-ranked candidate.
         missing = crowded.groupby("decision_ms").hit.transform("count") != crowded.n
         x = crowded[~missing]
+        # Descriptive checks requested by the launch question. Neither
+        # subgroup changes the frozen choices, control clocks or trade tape.
+        sparse = eligible[eligible.n.lt(5) & eligible.hit.notna()]
+        btc = x.day - x.strength
+        per_hour = btc.groupby(x.decision_ms)
+        if (per_hour.max() - per_hour.min()).max() > 1e-12:
+            raise ValueError("BTC benchmarks disagree within an hour")
+        weak = x[btc < -1e-12]
+        picked = x[x.surge_rank <= x.k]
+        if len(x) + len(sparse) + int(missing.sum()) != len(eligible):
+            raise ValueError("Missing sparse-hour outcome")
         out[seg] = {
             "raw": len(g),
             "reasons": g.reason.value_counts().to_dict(),
@@ -170,6 +181,22 @@ def summarize(events, keys):
             "all_eligible": summary(eligible.dropna(subset=["hit"]), keys),
             "rankable": summary(x, keys),
             **{k: compare(x, k, keys) for k in KEYS},
+            "posthoc_diagnostics": {
+                "sparse_hours": summary(sparse, keys),
+                "btc_negative_24h_rankable": summary(weak, keys),
+                "btc_negative_24h_strength": compare(weak, "strength", keys)
+                if len(weak)
+                else None,
+                "hits_at_or_before_delayed_entry": int(picked.lead_hours.eq(1).sum()),
+                "all_hits_recalled": rnd(picked.hit.sum() / eligible.hit.sum())
+                if eligible.hit.sum()
+                else None,
+                "nonpositive_after_hit": int(
+                    (picked.hit.eq(1) & picked.net_bp.le(0)).sum()
+                )
+                if "net_bp" in keys
+                else None,
+            },
         }
     return out
 

@@ -43,3 +43,36 @@ def test_top_and_hour_expectation():
 
 def test_single_week_has_no_cluster_interval():
     assert interval([0, 0], [1, 0], [1, 1]) is None
+
+
+def test_unranked_hours_participate_only_in_the_recall_denominator():
+    from yoyo.research_workspace.m3_turnover_stats import summarize
+
+    rows = []
+    for j, segment in enumerate(("early", "validation", "recent")):
+        for i in range(6):
+            row = {
+                "source": "quote" if segment == "recent" else "archive",
+                "segment": segment,
+                "week_ms": j,
+                "decision_ms": 10 * j + (i == 5),
+                "symbol": str(i),
+                "n": 5 if i < 5 else 1,
+                "k": 1,
+                "reason": "eligible",
+                "day": 0.02,
+                "lead_hours": 1,
+            }
+            for key in ("strength", "compact", "surge"):
+                row[key + "_rank"] = i % 5 + 1
+                row[key] = 0.03
+            for k in MEASURES:
+                row[k] = int(k == "hit" and i in (0, 5))
+                row["ctrl_" + k] = 0
+            rows.append(row)
+    result = summarize(pd.DataFrame(rows), MEASURES)["recent"]
+    d = result["posthoc_diagnostics"]
+    assert result["rankable"]["hits"] == 1
+    assert d["sparse_hours"]["hits"] == 1
+    assert d["all_hits_recalled"] == 0.5
+    assert d["btc_negative_24h_strength"]["hits"] == 1
