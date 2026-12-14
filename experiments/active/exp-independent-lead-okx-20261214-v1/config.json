@@ -1,0 +1,23 @@
+{
+  "id": "exp-independent-lead-okx-20261214-v1",
+  "parent": "exp-m3-turnover-okx-20261214-v1",
+  "version": "1.0",
+  "clock": "OKX hourly UTC close. Use the exact parent roster, non-BTC symbols and input fingerprints. Calendar and all three parent splits retained, no pooling of 15m proxy and actual 1H quote. Fixed Dec 14 roster has survivorship bias. Last 25h excluded for complete outcomes. First 24h and last 25h excluded for two-sided event coverage. Dec 7 through Dec 9 04:00 UTC is inspection only.",
+  "market": "Per hour require >=100 active non-BTC names with preceding 24h data. Median of rolling 24h returns and fraction of closes above preceding 6h high include subject. Separate 3h median over same names. No interpolation or history across gaps.",
+  "launch": "First hourly close through previous 24 highs with trailing 24h close gain >=10% and market median trailing day <=2%. Suppress for 24h after ANY qualifying close. This is a mechanical independent launch proxy, not news or causality. Population does not depend on any detector.",
+  "setup": "At a close above previous six highs, current bar high <= previous 24h high, trailing 24h close gain <5%, <=10% of market concurrently through previous six highs. No qualifying launch bar in past 24h. Require three finite scores with 168 prior hours. First qualifying setup per coin, refractory 24h from that kept setup applied BEFORE any scoring. No M3 or weekday requirement. One-way, no hindsight.",
+  "scores": {
+    "pre": "Primary. Mean turnover of three completed hours BEFORE the setup hour divided by median turnover in prior 24 hours before those three.",
+    "pulse": "Reference. Current hour turnover over preceding 24h median.",
+    "relative": "Reference. Coin 3h return minus contemporaneous median 3h return."
+  },
+  "rule": "Only score varies. Alert where score strictly exceeds at least 152 of its own preceding 168 hourly values (causal top decile). No fitting, conjunctive scoring, parameter sweep or top-k requirement. Record reference arms independently. Directional economic evaluation for alerts and their matched controls only.",
+  "target": "Primary alert hit requires an independent launch in 1..24 hours AND >=5% close appreciation from the alert to that first launch. Coverage counts each independent launch once. Also record prior 24h high breakout lead, raw launch, future high +10%, low -5% and direct overlap with the previous sparse M3 hits. Price extrema are not fills.",
+  "controls": "One deterministic random clock per selected setup where possible. Same coin, split, UTC 6h block, +/-30 days, >25h apart, same prior 24h log RV bucket, same calm-market, early price, valid scores and no recent launch conditions. No new six-hour close breakout. Do not condition on future outcomes. Complete 25h settlement window. Common draw across arms. Rankings tested against random setup selection conditional on coin and volatility bucket within split, distinct from matched timing.",
+  "statistics": "Compare each causal flag with all frozen setups. AUC on the live percentile. One-sided hypergeometric permutations conditional on per-coin x RV bucket counts. Bootstrap NY alert weeks for paired differences and alert rates. Primary test = pre on recent. Remaining comparisons exploratory. Historical, overlapping weeks and coin histories. Report launch coverage using full and common observable clocks, no search.",
+  "seed": 20261215,
+  "replicates": 4999,
+  "execution": "Reuse parent identical fills. New +1h market entry, timed +24h market exit via NautilusTrader 1.231.0. OKX Lv1 2026-10-23 taker 5bp each fill, 10bp per side additional slippage stress. Funding not covered. Independent trades only. No barriers, no production change.",
+  "training_eligible": false,
+  "production_eligible": false
+}

@@ -58,6 +58,20 @@ experiments:
     reuse_allowed: false
     artifacts: [m1-touch24-okx26-um632-20261214-v1]
 
+  - experiment_id: exp-independent-lead-okx-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ee975de9fc834d975b602dd4fe5e268f2d3e8fd2
+    status: active
+    question: "Can unusual turnover before a local breakout warn of independent OKX launches before the coin has risen 5% on the day?"
+    single_variable: "One trailing percentile score at a time. Prior turnover is primary, current turnover and relative strength are references."
+    result: "Registered before measuring the independent launch census and alerts."
+    notes: "Fixed parent universe, data, costs and splits. No M3 dependency. Historical comparison only, no training or forward use."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-m3-turnover-okx-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6dd0270ab0
