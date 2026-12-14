@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: btc-month-tpo-magnet-20261215-v1
+    artifact_type: dataset
+    role: okx_btc_prior_calendar_month_tpo_path_and_symmetric_ticks
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6204111d1fe5a508be6e6cf2b15d73f4276e54d9
+    generator_commit: 6204111d1fe5a508be6e6cf2b15d73f4276e54d9
+    source_path: experiments/active/exp-btc-month-tpo-magnet-20261215-v1/results_okx_btc/receipt.json
+    storage_uri: repo://experiments/active/exp-btc-month-tpo-magnet-20261215-v1/results_okx_btc/receipt.json
+    sha256: 020b7ad8f608c939583f89baed3df2d2f3ecb37b86c82c190bf34e671b08a631
+    size_bytes: 643
+    config_hash: 0914d2708fa04468ab63809f73ca94d338d702a3b53a1f246c70fe01ad740abd
+    data_cutoff: "2026-10-13T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Receipt covers 54 complete NY month pairs and 1960 matched controls. Calendar-quarter bootstrap independently verified. No orders or cost claims."
+
   - artifact_id: m1d-value-reject-okx26-um632-20261215-v1
     artifact_type: dataset
     role: native_m1d_prior_tpo_value_area_rejection

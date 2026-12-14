@@ -1,0 +1,654 @@
+{
+  "experiment_id": "exp-btc-month-tpo-magnet-20261215-v1",
+  "decision": "inconclusive",
+  "excluded": [
+    {
+      "week": "2022-10-01",
+      "reason": "observation_gap"
+    },
+    {
+      "week": "2022-11-01",
+      "reason": "profile_gap"
+    },
+    {
+      "week": "2023-06-01",
+      "reason": "observation_gap"
+    },
+    {
+      "week": "2023-07-01",
+      "reason": "profile_gap"
+    },
+    {
+      "week": "2024-10-01",
+      "reason": "split"
+    }
+  ],
+  "source": {
+    "inputs": [
+      {
+        "path": "data/research/spike_v1_okx_30m_5y_20261013/okx_BTC_USDT_SWAP_1m_2672637.csv",
+        "bytes": 213251340,
+        "rows": 2672637,
+        "first_ms": 1630425600000,
+        "last_ms": 1790783940000
+      },
+      {
+        "path": "data/research/spike_v1_okx_30m_5y_20261013/okx_api_BTC_USDT_SWAP_1m_20260930T1600_20261013T0000.csv",
+        "bytes": 1415272,
+        "rows": 17760,
+        "first_ms": 1790784000000,
+        "last_ms": 1791849540000
+      }
+    ],
+    "gaps": [
+      {
+        "before_ms": 1666753200000,
+        "after_ms": 1666753320000,
+        "minutes": 1
+      },
+      {
+        "before_ms": 1687472160000,
+        "after_ms": 1687472340000,
+        "minutes": 2
+      }
+    ]
+  },
+  "periods": {
+    "early": {
+      "weeks": 31,
+      "hits": 23,
+      "tied_peaks": 0,
+      "poc_above": 16,
+      "poc_below": 15,
+      "absolute_distance_bp": {
+        "p25": 168.28290692252742,
+        "p50": 350.996971447578,
+        "p75": 864.3772280772763,
+        "p90": 1573.7855544902525
+      },
+      "all_targets": {
+        "hit_rate": 0.7419354838709677,
+        "hit_time_minutes": {
+          "p25": 604.0,
+          "p50": 2465.0,
+          "p75": 10255.0,
+          "p90": 22711.0
+        },
+        "adverse_before_hit_bp": {
+          "p25": 52.264015542681115,
+          "p50": 111.53085502373463,
+          "p75": 595.3733829412955,
+          "p90": 642.7418269877573
+        },
+        "adverse_through_hit_bp": {
+          "p25": 52.264015542681115,
+          "p50": 111.53085502373463,
+          "p75": 595.3733829412955,
+          "p90": 642.7418269877573
+        },
+        "adverse_misses_full_week_bp": {
+          "p25": 958.4232182806008,
+          "p50": 1643.1667649200679,
+          "p75": 1993.5238608701866,
+          "p90": 2995.475303464903
+        },
+        "adverse_until_hit_or_expiry_bp": {
+          "p25": 67.73353703619347,
+          "p50": 484.5640848924655,
+          "p75": 958.4232182806008,
+          "p90": 1716.6348092482522
+        }
+      },
+      "local": {
+        "n": 28,
+        "actual": 0.7142857142857143,
+        "control": 0.7276785714285714,
+        "excess": -0.013392857142857142,
+        "ci": [
+          -0.07407407407407407,
+          0.03704861111111094
+        ],
+        "centered_p": 0.6687331266873313,
+        "groups": 12,
+        "nonzero_groups": 5,
+        "better": 2,
+        "worse": 3
+      },
+      "random_levels": 1120,
+      "local_targets": {
+        "hit_rate": 0.7142857142857143,
+        "hit_time_minutes": {
+          "p25": 890.0,
+          "p50": 4208.0,
+          "p75": 10255.0,
+          "p90": 22711.0
+        },
+        "adverse_before_hit_bp": {
+          "p25": 54.652023633817294,
+          "p50": 242.37308985538942,
+          "p75": 595.3733829412955,
+          "p90": 642.7418269877573
+        },
+        "adverse_through_hit_bp": {
+          "p25": 54.652023633817294,
+          "p50": 242.37308985538942,
+          "p75": 595.3733829412955,
+          "p90": 642.7418269877573
+        },
+        "adverse_misses_full_week_bp": {
+          "p25": 958.4232182806008,
+          "p50": 1643.1667649200679,
+          "p75": 1993.5238608701866,
+          "p90": 2995.475303464903
+        },
+        "adverse_until_hit_or_expiry_bp": {
+          "p25": 88.08564429430457,
+          "p50": 577.8908407869876,
+          "p75": 958.4232182806008,
+          "p90": 1993.5238608701866
+        }
+      },
+      "local_controls": {
+        "hit_rate": 0.7276785714285715,
+        "hit_time_minutes": {
+          "p25": 913.0,
+          "p50": 4726.0,
+          "p75": 13708.0,
+          "p90": 22682.0
+        },
+        "adverse_before_hit_bp": {
+          "p25": 86.13958722542019,
+          "p50": 242.37308985538942,
+          "p75": 616.9568948489269,
+          "p90": 728.8366040532418
+        },
+        "adverse_through_hit_bp": {
+          "p25": 86.13958722542019,
+          "p50": 242.37308985538942,
+          "p75": 616.9568948489269,
+          "p90": 728.8366040532418
+        },
+        "adverse_misses_full_week_bp": {
+          "p25": 1185.0571540617873,
+          "p50": 1716.6348092482522,
+          "p75": 2952.9406727043056,
+          "p90": 2995.475303464903
+        },
+        "adverse_until_hit_or_expiry_bp": {
+          "p25": 88.08564429430457,
+          "p50": 577.8908407869876,
+          "p75": 958.4232182806008,
+          "p90": 1993.5238608701866
+        }
+      },
+      "race_counts": {
+        "poc": 16,
+        "opposite": 12,
+        "ambiguous": 0,
+        "neither": 3,
+        "at_open": 0
+      },
+      "hit_vs_coin": {
+        "n": 31,
+        "actual": 0.7419354838709677,
+        "control": 0.7096774193548387,
+        "excess": 0.03225806451612903,
+        "ci": [
+          -0.058823529411764705,
+          0.11290322580645161
+        ],
+        "centered_p": 0.5357464253574643,
+        "groups": 12,
+        "nonzero_groups": 8,
+        "better": 7,
+        "worse": 5
+      },
+      "first_unconditional": {
+        "n": 31,
+        "actual": 0.5161290322580645,
+        "control": 0.45161290322580644,
+        "excess": 0.06451612903225806,
+        "ci": [
+          -0.08571428571428572,
+          0.22058823529411764
+        ],
+        "centered_p": 0.4443555644435556,
+        "groups": 12,
+        "nonzero_groups": 10,
+        "better": 16,
+        "worse": 12
+      },
+      "first_resolved": {
+        "n": 28,
+        "actual": 0.5714285714285714,
+        "control": 0.5,
+        "excess": 0.07142857142857142,
+        "ci": [
+          -0.1,
+          0.24074074074074073
+        ],
+        "centered_p": 0.44455554444555545,
+        "groups": 12,
+        "nonzero_groups": 10,
+        "better": 16,
+        "worse": 12
+      },
+      "first_vs_midpoint_direction": {
+        "n": 28,
+        "actual": 0.5714285714285714,
+        "control": 0.4642857142857143,
+        "excess": 0.10714285714285714,
+        "ci": [
+          -0.1111111111111111,
+          0.30434782608695654
+        ],
+        "centered_p": 0.3501649835016498,
+        "groups": 12,
+        "nonzero_groups": 9,
+        "better": 6,
+        "worse": 3
+      }
+    },
+    "late": {
+      "weeks": 23,
+      "hits": 16,
+      "tied_peaks": 1,
+      "poc_above": 16,
+      "poc_below": 7,
+      "absolute_distance_bp": {
+        "p25": 134.41922362231904,
+        "p50": 251.925729069639,
+        "p75": 760.5410996410246,
+        "p90": 1180.3276025512946
+      },
+      "all_targets": {
+        "hit_rate": 0.6956521739130435,
+        "hit_time_minutes": {
+          "p25": 497.0,
+          "p50": 2091.0,
+          "p75": 6860.0,
+          "p90": 15504.0
+        },
+        "adverse_before_hit_bp": {
+          "p25": 33.70200577526288,
+          "p50": 118.93419715447155,
+          "p75": 327.3147133779997,
+          "p90": 831.7533335405465
+        },
+        "adverse_through_hit_bp": {
+          "p25": 33.70200577526288,
+          "p50": 118.93419715447155,
+          "p75": 327.3147133779997,
+          "p90": 831.7533335405465
+        },
+        "adverse_misses_full_week_bp": {
+          "p25": 1112.008419225445,
+          "p50": 2166.5493344618926,
+          "p75": 2409.789520494924,
+          "p90": 2684.0749034027117
+        },
+        "adverse_until_hit_or_expiry_bp": {
+          "p25": 37.37470136015292,
+          "p50": 327.3147133779997,
+          "p75": 1182.168838185222,
+          "p90": 2353.382157891702
+        }
+      },
+      "local": {
+        "n": 21,
+        "actual": 0.6666666666666666,
+        "control": 0.7011904761904761,
+        "excess": -0.034523809523809526,
+        "ci": [
+          -0.08369565217391305,
+          0.007499999999999995
+        ],
+        "centered_p": 0.18348165183481652,
+        "groups": 8,
+        "nonzero_groups": 3,
+        "better": 1,
+        "worse": 2
+      },
+      "random_levels": 840,
+      "local_targets": {
+        "hit_rate": 0.6666666666666666,
+        "hit_time_minutes": {
+          "p25": 497.0,
+          "p50": 2091.0,
+          "p75": 6860.0,
+          "p90": 12923.0
+        },
+        "adverse_before_hit_bp": {
+          "p25": 33.70200577526288,
+          "p50": 70.38444765577569,
+          "p75": 323.9508385765091,
+          "p90": 363.6120786199386
+        },
+        "adverse_through_hit_bp": {
+          "p25": 33.70200577526288,
+          "p50": 70.38444765577569,
+          "p75": 323.9508385765091,
+          "p90": 363.6120786199386
+        },
+        "adverse_misses_full_week_bp": {
+          "p25": 1112.008419225445,
+          "p50": 2166.5493344618926,
+          "p75": 2409.789520494924,
+          "p90": 2684.0749034027117
+        },
+        "adverse_until_hit_or_expiry_bp": {
+          "p25": 37.37470136015292,
+          "p50": 323.9508385765091,
+          "p75": 1112.008419225445,
+          "p90": 2353.382157891702
+        }
+      },
+      "local_controls": {
+        "hit_rate": 0.7011904761904761,
+        "hit_time_minutes": {
+          "p25": 673.0,
+          "p50": 2531.0,
+          "p75": 6808.0,
+          "p90": 12926.0
+        },
+        "adverse_before_hit_bp": {
+          "p25": 33.70200577526288,
+          "p50": 118.93419715447155,
+          "p75": 323.9508385765091,
+          "p90": 363.6120786199386
+        },
+        "adverse_through_hit_bp": {
+          "p25": 33.70200577526288,
+          "p50": 118.93419715447155,
+          "p75": 323.9508385765091,
+          "p90": 363.6120786199386
+        },
+        "adverse_misses_full_week_bp": {
+          "p25": 1112.008419225445,
+          "p50": 2166.5493344618926,
+          "p75": 2409.789520494924,
+          "p90": 2409.789520494924
+        },
+        "adverse_until_hit_or_expiry_bp": {
+          "p25": 37.37470136015292,
+          "p50": 233.04298814943047,
+          "p75": 1112.008419225445,
+          "p90": 2353.382157891702
+        }
+      },
+      "race_counts": {
+        "poc": 11,
+        "opposite": 10,
+        "ambiguous": 0,
+        "neither": 2,
+        "at_open": 0
+      },
+      "hit_vs_coin": {
+        "n": 23,
+        "actual": 0.6956521739130435,
+        "control": 0.6956521739130435,
+        "excess": 0.0,
+        "ci": [
+          -0.10869565217391304,
+          0.13043478260869565
+        ],
+        "centered_p": 1.0,
+        "groups": 8,
+        "nonzero_groups": 5,
+        "better": 5,
+        "worse": 5
+      },
+      "first_unconditional": {
+        "n": 23,
+        "actual": 0.4782608695652174,
+        "control": 0.45652173913043476,
+        "excess": 0.021739130434782608,
+        "ci": [
+          -0.1956521739130435,
+          0.1875
+        ],
+        "centered_p": 0.8899110088991101,
+        "groups": 8,
+        "nonzero_groups": 7,
+        "better": 11,
+        "worse": 10
+      },
+      "first_resolved": {
+        "n": 21,
+        "actual": 0.5238095238095238,
+        "control": 0.5,
+        "excess": 0.023809523809523808,
+        "ci": [
+          -0.21428571428571427,
+          0.21428571428571427
+        ],
+        "centered_p": 0.8688131186881312,
+        "groups": 8,
+        "nonzero_groups": 7,
+        "better": 11,
+        "worse": 10
+      },
+      "first_vs_midpoint_direction": {
+        "n": 21,
+        "actual": 0.5238095238095238,
+        "control": 0.5238095238095238,
+        "excess": 0.0,
+        "ci": [
+          -0.22727272727272727,
+          0.23809523809523808
+        ],
+        "centered_p": 1.0,
+        "groups": 8,
+        "nonzero_groups": 6,
+        "better": 3,
+        "worse": 3
+      }
+    },
+    "full": {
+      "weeks": 54,
+      "hits": 39,
+      "tied_peaks": 1,
+      "poc_above": 32,
+      "poc_below": 22,
+      "absolute_distance_bp": {
+        "p25": 157.55180965992685,
+        "p50": 304.54710495169024,
+        "p75": 760.5410996410246,
+        "p90": 1329.1515318139145
+      },
+      "all_targets": {
+        "hit_rate": 0.7222222222222222,
+        "hit_time_minutes": {
+          "p25": 604.0,
+          "p50": 2465.0,
+          "p75": 9752.0,
+          "p90": 22711.0
+        },
+        "adverse_before_hit_bp": {
+          "p25": 34.7474840425175,
+          "p50": 118.93419715447155,
+          "p75": 484.5640848924655,
+          "p90": 728.8366040532418
+        },
+        "adverse_through_hit_bp": {
+          "p25": 34.7474840425175,
+          "p50": 118.93419715447155,
+          "p75": 484.5640848924655,
+          "p90": 728.8366040532418
+        },
+        "adverse_misses_full_week_bp": {
+          "p25": 1112.008419225445,
+          "p50": 1821.9533823156828,
+          "p75": 2409.789520494924,
+          "p90": 2952.9406727043056
+        },
+        "adverse_until_hit_or_expiry_bp": {
+          "p25": 67.73353703619347,
+          "p50": 342.1143729042208,
+          "p75": 1112.008419225445,
+          "p90": 2166.5493344618926
+        }
+      },
+      "local": {
+        "n": 49,
+        "actual": 0.6938775510204082,
+        "control": 0.7163265306122449,
+        "excess": -0.022448979591836737,
+        "ci": [
+          -0.0635,
+          0.014423076923076924
+        ],
+        "centered_p": 0.26077392260773924,
+        "groups": 20,
+        "nonzero_groups": 8,
+        "better": 3,
+        "worse": 5
+      },
+      "random_levels": 1960,
+      "local_targets": {
+        "hit_rate": 0.6938775510204082,
+        "hit_time_minutes": {
+          "p25": 890.0,
+          "p50": 3539.0,
+          "p75": 9752.0,
+          "p90": 15504.0
+        },
+        "adverse_before_hit_bp": {
+          "p25": 37.37470136015292,
+          "p50": 118.93419715447155,
+          "p75": 484.5640848924655,
+          "p90": 642.7418269877573
+        },
+        "adverse_through_hit_bp": {
+          "p25": 37.37470136015292,
+          "p50": 118.93419715447155,
+          "p75": 484.5640848924655,
+          "p90": 642.7418269877573
+        },
+        "adverse_misses_full_week_bp": {
+          "p25": 1112.008419225445,
+          "p50": 1821.9533823156828,
+          "p75": 2409.789520494924,
+          "p90": 2952.9406727043056
+        },
+        "adverse_until_hit_or_expiry_bp": {
+          "p25": 86.13958722542019,
+          "p50": 432.6846984040073,
+          "p75": 1112.008419225445,
+          "p90": 2353.382157891702
+        }
+      },
+      "local_controls": {
+        "hit_rate": 0.7163265306122447,
+        "hit_time_minutes": {
+          "p25": 900.0,
+          "p50": 4169.0,
+          "p75": 9752.0,
+          "p90": 15327.0
+        },
+        "adverse_before_hit_bp": {
+          "p25": 47.270723828420344,
+          "p50": 137.1606148960056,
+          "p75": 432.6846984040073,
+          "p90": 642.7418269877573
+        },
+        "adverse_through_hit_bp": {
+          "p25": 47.270723828420344,
+          "p50": 137.1606148960056,
+          "p75": 432.6846984040073,
+          "p90": 642.7418269877573
+        },
+        "adverse_misses_full_week_bp": {
+          "p25": 1185.0571540617873,
+          "p50": 1821.9533823156828,
+          "p75": 2409.789520494924,
+          "p90": 2952.9406727043056
+        },
+        "adverse_until_hit_or_expiry_bp": {
+          "p25": 86.13958722542019,
+          "p50": 363.6120786199386,
+          "p75": 1108.592366381157,
+          "p90": 2166.5493344618926
+        }
+      },
+      "race_counts": {
+        "poc": 27,
+        "opposite": 22,
+        "ambiguous": 0,
+        "neither": 5,
+        "at_open": 0
+      },
+      "hit_vs_coin": {
+        "n": 54,
+        "actual": 0.7222222222222222,
+        "control": 0.7037037037037037,
+        "excess": 0.018518518518518517,
+        "ci": [
+          -0.05357142857142857,
+          0.09090909090909091
+        ],
+        "centered_p": 0.6684331566843316,
+        "groups": 20,
+        "nonzero_groups": 13,
+        "better": 12,
+        "worse": 10
+      },
+      "first_unconditional": {
+        "n": 54,
+        "actual": 0.5,
+        "control": 0.4537037037037037,
+        "excess": 0.046296296296296294,
+        "ci": [
+          -0.0784313725490196,
+          0.16037735849056603
+        ],
+        "centered_p": 0.47095290470952905,
+        "groups": 20,
+        "nonzero_groups": 17,
+        "better": 27,
+        "worse": 22
+      },
+      "first_resolved": {
+        "n": 49,
+        "actual": 0.5510204081632653,
+        "control": 0.5,
+        "excess": 0.05102040816326531,
+        "ci": [
+          -0.08695652173913043,
+          0.17391304347826086
+        ],
+        "centered_p": 0.46755324467553244,
+        "groups": 20,
+        "nonzero_groups": 17,
+        "better": 27,
+        "worse": 22
+      },
+      "first_vs_midpoint_direction": {
+        "n": 49,
+        "actual": 0.5510204081632653,
+        "control": 0.4897959183673469,
+        "excess": 0.061224489795918366,
+        "ci": [
+          -0.09302325581395349,
+          0.21572890025575386
+        ],
+        "centered_p": 0.48725127487251274,
+        "groups": 20,
+        "nonzero_groups": 15,
+        "better": 9,
+        "worse": 6
+      }
+    }
+  },
+  "sample_utc": {
+    "start_inclusive": "2021-10-13T00:00:00Z",
+    "split": "2024-10-13T00:00:00Z",
+    "end_exclusive": "2026-10-13T00:00:00Z"
+  },
+  "clock": "New York natural month from local midnight on the first through the next month's first midnight, end exclusive. Form each profile from the immediately preceding complete natural month and observe only the next complete natural month. Keep only full observations inside the same UTC start/split/end envelope as the three-day and weekly studies; exclude if either month is incomplete or the observation crosses the split. First observation open is the decision origin.",
+  "week_column_semantics": "The legacy CSV column name week is retained for schema parity. Each value is the true New York local calendar date of the observation-month start (YYYY-MM-01); it is not an ISO week or a week-ending date. Proxy dates are used only inside summary bootstrap grouping and never replace the event or control dates.",
+  "cluster_unit": "Disjoint New York calendar-quarter clusters of monthly observations (January-March, April-June, July-September, October-December). For compatibility with weekly.summarize, each true month-start date maps to one ordered proxy Monday; exactly three proxy weeks form each quarter. Resample calendar-quarter clusters with replacement within period, ratio of sums. Percentile interval; two-sided centered bootstrap p, invalid for zero variation. Partial quarters remain partial and no independent control replicates are drawn.",
+  "small_sample_note": "The fixed late sample contains at most eight complete New York calendar-quarter clusters of monthly observations after the shared 2024-10-13 UTC split; the first post-split observation month also has an incomplete October 2024 profile. The required 10 nonzero-cluster gate therefore cannot be met for a positive decision. Quarter-level bootstrap intervals and all hit-rate summaries remain descriptive and low-powered.",
+  "training_eligible": false,
+  "production_eligible": false
+}
