@@ -15,6 +15,32 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-btc-3d-tpo-magnet-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0f335ff757fda81c622ad8de234531607dabdcb6
+    status: active
+    question: "Does the previous three-day BTC TPO POC attract the next three days more than matched ordinary ticks?"
+    single_variable: "Target identity. Non-overlapping three-day NY windows anchored 2021-10-13, 30m TPO, 80 rows. Same mean distance, side, direction and adverse-path checks as the weekly study."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m1d-weekly-npoc-okx26-um632-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0f335ff757fda81c622ad8de234531607dabdcb6
+    status: active
+    question: "Does an untouched previous-week TPO POC below the bearish MSB close improve ordinary M1-D?"
+    single_variable: "Only membership at the closed 1h MSB. Frozen Deep executions and matched random controls, separate outside review. Later OKX primary and independent calculation on Binance."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-btc-weekly-tpo-magnet-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 47a2d42aa661c81951b30c80e5f86febafad945c

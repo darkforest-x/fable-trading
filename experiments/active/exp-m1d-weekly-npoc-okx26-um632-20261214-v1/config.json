@@ -1,0 +1,23 @@
+{
+  "experiment_id": "exp-m1d-weekly-npoc-okx26-um632-20261214-v1",
+  "question": "Does a lower, untouched prior NY week TPO POC at the bearish MSB improve M1-D versus the unfiltered setup?",
+  "single_variable": "Boolean at the closed 1h MSB. No other screen or optimization. Do not refresh at the later Deep decision. No alternate exits or added trades.",
+  "parent": "exp-m1-touch24-okx26-um632-20261214-v1",
+  "start": "2020-03-01T00:00:00Z",
+  "split": "2025-07-01T00:00:00Z",
+  "end": {"okx26": "2026-12-14T05:00:00Z", "um632": "2026-11-02T05:00:00Z"},
+  "universe": "Same 26 OKX local contracts (primary), Binance USD-M main632 separately (replication), historical selection bias. Complete NY weeks in each period. No prior week across the split used for training; a closed prior week remains observable history.",
+  "base": "All native short M1-D waves, including rearmed waves. Sweep above NY Monday high, 1h MSB then first confirmed 15m Deep retest (30%, 36h). Ignore the 24h list. Separate outside review per exp-playbook-m1d-ote-632-20261214-v1: at least two consecutive prior 1h closes above Monday high from Tuesday before sweep, with sweep not strictly beyond 1.618. Mechanical proxy only.",
+  "profile": "Previous full NY Monday to Monday, DST-aware. Same source 5m OHLC as signal. 80 equal rows, one vote per 30m range per row. Max TPO then nearest midpoint then lower. Compute in 1e-10 price units and round center half-up to parent execution tick. Exclude gaps and ranges narrower than 80 ticks as unknown. No carryover of older POCs.",
+  "condition": "Strictly below the raw 1h MSB close AND no closed 5m bar whose low <= price <= high from NY Monday 00:00 through that close inclusive. Subsequent path through Deep close is diagnostic only. Unknown excluded from both sides.",
+  "execution": "Frozen NautilusTrader 1.231.0 independent-R fills, market at Deep close, static stop, opposite Monday bound, expiry next NY week or last contiguous close. OKX Lv1 (2026-10-23) taker 5bp on market, stop and expiry, maker 2bp on TP. Same fee assumption on Binance. Net excludes funding and slippage. Separate inherited 10bp/taker stress and covered funding diagnostics. No equity curve or portfolio assumptions.",
+  "controls": "Reuse up to two parent random entries per order, same contract, side, period, +/-30 days, UTC 6h bin and minute, trailing 24h volatility bucket, continuous block, relative barriers, horizon and fees, +/-24h real-entry blackout. Average within order. Keep unmatched for coverage only in matched comparisons.",
+  "primary": "Later OKX standard paired fills: filtered minus all mean (fee-net R minus matched random fee-net R). Same row weights. Also show unadjusted net, complement, coverage, per-wave yield, review group, early/full and separate replication. All alternatives descriptive.",
+  "interval": "Joint NY signal-week bootstrap, 10000 draws with replacement within period over weeks with paired fills. Recompute both means on identical draws, percentile 95%, omit and count empty resamples. Independent venue intervals, no pooled estimate.",
+  "decision": "Historical support only if both later lower bounds for the primary contrast are positive. Both upper bounds below zero imply adverse evidence, otherwise inconclusive. Reused dates, no untouched confirmation.",
+  "seed": 20261214,
+  "draws": 10000,
+  "reproduce": ".venv/bin/python -m yoyo.evaluation.m1d_weekly_npoc --output experiments/active/exp-m1d-weekly-npoc-okx26-um632-20261214-v1/recheck",
+  "training_eligible": false,
+  "production_eligible": false
+}
