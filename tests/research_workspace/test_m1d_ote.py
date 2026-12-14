@@ -41,3 +41,14 @@ def test_zone_touch_waits_for_completed_red_close():
     assert a.tolist() == d.tolist() == [[False, False, True]]
     assert streak(np.array([True, True, False, True])) == 2
     assert streak(np.array([], bool)) == 0
+
+
+def test_independent_raw_prefix_excludes_post_anchor_low():
+    import pytest
+    from yoyo.research_workspace.audit_m1d_ote import before_touch
+
+    lows = np.array([120.0, 103.0, 99.0, 98.0, 93.0, 90.0, 86.0, 70.0])
+    assert before_touch(lows, 1, 1, 0.01, 102.0) == 10200
+    assert before_touch(lows, 1, 4, 0.01, 102.0) == 9300
+    with pytest.raises(ValueError):
+        before_touch(lows, 1, 3, 0.01, 102.0)
