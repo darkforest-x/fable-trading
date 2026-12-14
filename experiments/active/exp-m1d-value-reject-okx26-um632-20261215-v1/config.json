@@ -1,0 +1,27 @@
+{
+  "experiment_id": "exp-m1d-value-reject-okx26-um632-20261215-v1",
+  "feature": "value",
+  "question": "Does rejecting a prior-week TPO value area edge by bearish MSB improve standard M1-D Deep entries?",
+  "single_variable": "Only whether a VAH or VAL rejection is visible by MSB. Compare selected versus all evaluable standard M1-D. Separate edge counts are descriptive.",
+  "definition": "Prior full NY calendar week, same 30m TPO 80 rows and exclusions as weekly labels. Start at its winning row. Expand one row at a time toward the larger adjacent count (up on ties) to at least 70% of all row votes. VAH and VAL are the unrounded outer edges. Sweep-hour low <= edge < high and 1h MSB close strictly below it. Count either edge once. No tolerance.",
+  "labels": "exp-m1d-weekly-npoc-okx26-um632-20261214-v1",
+  "parent": "exp-m1-touch24-okx26-um632-20261214-v1",
+  "start": "2020-03-01T00:00:00Z",
+  "split": "2025-07-01T00:00:00Z",
+  "end": {
+    "okx26": "2026-12-14T05:00:00Z",
+    "um632": "2026-11-02T05:00:00Z"
+  },
+  "base": "All native short M1-D waves, including rearmed waves. Sweep above NY Monday high, 1h MSB then first confirmed 15m Deep retest (30%, 36h). Ignore the 24h list. Separate outside review per exp-playbook-m1d-ote-632-20261214-v1: at least two consecutive prior 1h closes above Monday high from Tuesday before sweep, with sweep not strictly beyond 1.618. Mechanical proxy only.",
+  "execution": "Frozen NautilusTrader 1.231.0 independent-R fills, market at Deep close, static stop, opposite Monday bound, expiry next NY week or last contiguous close. OKX Lv1 (2026-10-23) taker 5bp on market, stop and expiry, maker 2bp on TP. Same fee assumption on Binance. Net excludes funding and slippage. Separate inherited 10bp/taker stress and covered funding diagnostics. No equity curve or portfolio assumptions.",
+  "controls": "Reuse up to two parent random entries per order, same contract, side, period, +/-30 days, UTC 6h bin and minute, trailing 24h volatility bucket, continuous block, relative barriers, horizon and fees, +/-24h real-entry blackout. Average within order. Keep unmatched for coverage only in matched comparisons.",
+  "population": "Original native short fills, exclude outside-review only. Missing feature data excluded from both means and counted. Ignore 24h membership and nPOC direction. No new execution. No change to the Monday-low exit.",
+  "primary": "Later OKX mean fee-net R minus same-entry matched random average, selected minus all paired orders. Binance computed separately. Raw net, gross, stress, funding coverage, win rate, risk, complement and early/full descriptive. No joint screen.",
+  "interval": "10000 joint NY signal-week draws across matched weeks, ratios of sums, 95% percentiles, count empty draws. These are exploratory marginal intervals, not multiplicity adjusted. No untouched confirmation.",
+  "decision": "Historical support only if raw and adjusted improvements have positive lower bounds in both later pools. Inconclusive if mixed or insufficient. No production eligibility.",
+  "seed": 20261215,
+  "draws": 10000,
+  "training_eligible": false,
+  "production_eligible": false,
+  "reproduce": ".venv/bin/python -m yoyo.evaluation.m1d_structure_filters"
+}

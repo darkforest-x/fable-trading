@@ -15,6 +15,32 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-m1d-value-reject-okx26-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7aa7932e95f99d5573e798edb4de382ac816b96d
+    status: active
+    question: "Does rejecting a prior-week TPO value area edge by bearish MSB improve standard M1-D Deep entries?"
+    single_variable: "Only whether a VAH or VAL rejection is visible by MSB. Compare selected versus all evaluable standard M1-D. Separate edge counts are descriptive."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m1d-fvg-retest-okx26-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7aa7932e95f99d5573e798edb4de382ac816b96d
+    status: active
+    question: "Does a Deep confirmation bar revisiting a bearish hourly imbalance already visible at MSB improve standard M1-D?"
+    single_variable: "Only intersection of the closed 15m Deep signal range with a qualifying bearish FVG. No other confluence. Compare selected versus all standard M1-D, regardless of nPOC."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-m1d-extend-npoc-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 0d6a33b0b992bdfb15280ca8394748f1e18a8867
