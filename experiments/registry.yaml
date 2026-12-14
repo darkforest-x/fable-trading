@@ -32,17 +32,17 @@ experiments:
 
   - experiment_id: exp-playbook-m1d-ote-632-20261214-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: b2ae2c0375
-    status: active
+    source_commit: f315f799fd1d33a10e12305f064bf791bada4a7b
+    status: inconclusive
     question: "On the 632-contract native M1-D cohort, which of four causal entries gives the highest later fee-net R per opportunity?"
     single_variable: "Entry only. Supply rejection A vs 62% B or 70.5% C resting limits vs 62-79% rejection D. Same NY range, MSB, T2 split, original stop, fees and horizon."
-    result: "Registered before execution. Paired chronological comparison with conditional matched random entries."
+    result: "7367 main opportunities, 3626 outside-review. Later 2841 events: A -0.017243, B +0.001532, C +0.004030, D +0.001206 fee-net R per opportunity. All six familywise intervals and all four matched excess intervals span zero. All later arms negative with 10bp taker stress. Full-period B leads. All 9157 OTE fills passed raw prefix checks."
     notes: "Separate outside consolidation review group. Closed 15m anchor amendments apply prospectively only. Historical evidence, no production change."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [playbook-m1d-ote-632-20261214-v1]
 
   - experiment_id: exp-m1-touch24-okx26-um632-20261214-v1
     source_repo: darkforest-x/fable-trading

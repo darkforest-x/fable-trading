@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-m1d-ote-632-20261214-v1
+    artifact_type: dataset
+    role: native_m1d_ote_replay_and_paired_control_receipts
+    source_repo: darkforest-x/fable-trading
+    source_commit: f315f799fd1d33a10e12305f064bf791bada4a7b
+    generator_commit: f315f799fd1d33a10e12305f064bf791bada4a7b
+    source_path: experiments/active/exp-playbook-m1d-ote-632-20261214-v1/provenance.json
+    storage_uri: repo://experiments/active/exp-playbook-m1d-ote-632-20261214-v1/provenance.json
+    sha256: a29f8e5a4e7703fe1462875cb6af4da829240b0c7222fcffa6878bf5e924f75e
+    size_bytes: 4822
+    config_hash: 1a4d4958e9206ab0df7e436b78bed01d0984fcbb4c189fe2ec981c74d22c92cf
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Local 632 source and ledgers pinned. 15m-lagged OTE levels, weekly split exits. Reused history and independent R only."
+
   - artifact_id: playbook-s2-fvg-time-632-20261214-v1
     artifact_type: dataset
     role: frozen_s2_timing_and_native_visual_parity

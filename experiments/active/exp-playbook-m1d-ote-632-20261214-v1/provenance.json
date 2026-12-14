@@ -1,0 +1,76 @@
+{
+  "generator": "f315f799fd1d33a10e12305f064bf791bada4a7b",
+  "generated_at": "2026-12-14T15:15:31.440450+00:00",
+  "experiment_id": "exp-playbook-m1d-ote-632-20261214-v1",
+  "commands": [
+    "~/.local/bin/vectorbt-python -m yoyo.research_workspace.m1d_ote",
+    "OTE_WORKERS=4 ~/.local/bin/nautilus-python -m yoyo.research_workspace.execute_m1d_ote",
+    ".venv/bin/python -m yoyo.research_workspace.m1d_ote_stats",
+    ".venv/bin/python -m yoyo.research_workspace.audit_m1d_ote"
+  ],
+  "engines": {
+    "vectorbt": "1.2.0",
+    "nautilus_trader": "1.231.0"
+  },
+  "stages": {
+    "schedule": "71846a73305ec46e56d5e84fe1e6ee6874980635",
+    "full": "cf840d622bb7df119875be395c887c021db1b3b4",
+    "compact": "73cf5effce4feed8e988fc184978a332c1cf99cd",
+    "stats": "f315f799fd1d33a10e12305f064bf791bada4a7b"
+  },
+  "execution": "Resumed after deliberate worker shutdown to reduce memory pressure. Preserved completed native fills. Compact mode retains every pending bar, every first possible static bracket touch with adjacent bars and terminal close. Synthetic full tape parity checked. No PnL or price is computed by tape projection.",
+  "full_tape_symbols": [
+    "1INCHUSDT",
+    "ALGOUSDT",
+    "BNBUSDT",
+    "IOTAUSDT",
+    "KAVAUSDT",
+    "KNCUSDT",
+    "NEARUSDT",
+    "QTUMUSDT",
+    "RLCUSDT",
+    "THETAUSDT",
+    "XMRUSDT"
+  ],
+  "checks": {
+    "old_632_A_join": [
+      "symbol",
+      "week_key",
+      "confirm_close_ms",
+      "entry_ms",
+      "entry",
+      "stop"
+    ],
+    "old_632_A_overlap": 1824,
+    "identical_targets_and_calendar_expiry": 1690,
+    "identical_outcome_tolerance_R": 1e-06,
+    "identical_input_mismatches": 0,
+    "dst_hour_change_count": 123,
+    "dst_pnl_difference_count": 16,
+    "grid_target_change_count": 11,
+    "grid_pnl_difference_count": 3,
+    "calendar": "V3 NY-local Monday boundary, not the historical 168h approximation. V3 ranges use raw hourly candles before aligning targets.",
+    "matched_rv": "At completed market entry, or prior completed 5m close for intrabar limit fills. Fill time recorded at containing bar close.",
+    "familywise": "Six paired contrasts with a common 10000-draw weekly cluster bootstrap max absolute standardized deviation per split. Matched excess intervals marginal.",
+    "scope": "Four fixed arms, one native first short per NY week and asset. OHLC is a path assumption. Independent R only. Not a funded account or untouched forward test."
+  },
+  "training_eligible": false,
+  "production_eligible": false,
+  "sha256": {
+    "experiments/active/exp-playbook-m1-retest-refinement-20261206-v2/results_v2_632_5m.parquet": "997a69ac9674aec2ee8cf8cf99774d184fc11490a0b1e7bc2d90d127d6fd26aa",
+    "experiments/active/exp-playbook-m1-swing-msb-sd-20261206-v1/all_opportunities.parquet": "0c67d9db1e4ff3aa422e8fe35412c4dc3348925c4c6248fdd809e14d81cf901c",
+    "experiments/active/exp-playbook-m1d-ote-632-20261214-v1/audit_632.json": "0096ac386142f1d4038865dcaeec9ffb6c167aac5b4c3393db0a8170e4e96379",
+    "experiments/active/exp-playbook-m1d-ote-632-20261214-v1/config.json": "1a4d4958e9206ab0df7e436b78bed01d0984fcbb4c189fe2ec981c74d22c92cf",
+    "experiments/active/exp-playbook-m1d-ote-632-20261214-v1/gates_632.parquet": "6c60e76875b7e27b28c018a82b516744c4203615f00633bf180667614a6b24bf",
+    "experiments/active/exp-playbook-m1d-ote-632-20261214-v1/ledger_632.parquet": "01b9a16c8f8b064a5dc04a7e7f333a938f81a24ebcca5c5f5497ed531d9f2d97",
+    "experiments/active/exp-playbook-m1d-ote-632-20261214-v1/opportunities_632.parquet": "dab12ee3f480e99e813550d1d199c77993557c7b92d62025cddbc14b1a3b5295",
+    "experiments/active/exp-playbook-m1d-ote-632-20261214-v1/paired_632.csv": "8254de5969497860060bfa523b6412dcff417ed48f7d4d2ff925b59e6e955d36",
+    "experiments/active/exp-playbook-m1d-ote-632-20261214-v1/schedule_632.parquet": "99aaa27914cf6e124c1f0595aa2aa866568b380418efe001c2d87e4794b283c5",
+    "experiments/active/exp-playbook-m1d-ote-632-20261214-v1/sensitivity_632.csv": "7158e7480776fa615e1b063a9cde8ea85ff8ee05730522f17cac587dc66c5f49",
+    "experiments/active/exp-playbook-m1d-ote-632-20261214-v1/summary_632.csv": "fff20ff7ab0280a8e270720bf2cdedb560814a42fa423d74975922c87e5b8a0c",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/native_waves_632.parquet": "8c1fb59eae6ec852aa2e9b8bb7145614b857a0f581524780eb1e03d67c70de72",
+    "experiments/active/exp-trendline4h-fullmarket-20261124-shared/funding_coverage.json": "f8b89c76af8b7e8c9e81d37fcb37829cc6301d0f71985acbc77a71ce06c454b3",
+    "experiments/active/exp-trendline4h-fullmarket-20261124-shared/lib_trendline.py": "984a325b199824b98b5ebbd53ff17fa199baf1f87f906aeb052177b72d28826a",
+    "experiments/active/exp-trendline4h-fullmarket-20261124-shared/universe_manifest.csv": "6162802002f3c8659cdca652a36b4f2ee002973ce6e14ff2a0c649c93bd1e285"
+  }
+}
