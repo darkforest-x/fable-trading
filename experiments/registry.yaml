@@ -17,17 +17,18 @@ experiments:
 
   - experiment_id: exp-playbook-s2-fvg-time-632-20261214-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: b2ae2c0375
-    status: active
+    source_commit: 73cf5effce4feed8e988fc184978a332c1cf99cd
+    status: inconclusive
     question: "When does the S2 gap first exist relative to the sweep, and do the historical results survive week, direction and native wave checks?"
     single_variable: "First 1h FVG completion time only. Fixed 5-14 and unchanged native order outcomes. Other attributions are separate descriptive checks."
-    result: "Locked conditional comparison and two reference weeks before disaggregation."
+    result: "Reused 224 later S2 fills. First gap before/on/next: 152/59/13, fee-net +0.102/+0.792/+1.051R vs -0.157/-0.232/-0.194R matched. Both 97.5% contrasts span zero. Three same-hour longs supplied 42.35R. Only 20 of 72 late gaps clear the native visual filter."
     notes: "Same 632 historical parent plus matched controls. No fresh OOS or changes to production."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [playbook-s2-fvg-time-632-20261214-v1]
+    canonical_report: experiments/active/exp-playbook-s2-fvg-time-632-20261214-v1/summary.json
 
   - experiment_id: exp-playbook-m1d-ote-632-20261214-v1
     source_repo: darkforest-x/fable-trading

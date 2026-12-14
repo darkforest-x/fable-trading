@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-s2-fvg-time-632-20261214-v1
+    artifact_type: dataset
+    role: frozen_s2_timing_and_native_visual_parity
+    source_repo: darkforest-x/fable-trading
+    source_commit: 73cf5effce4feed8e988fc184978a332c1cf99cd
+    generator_commit: 73cf5effce4feed8e988fc184978a332c1cf99cd
+    source_path: experiments/active/exp-playbook-s2-fvg-time-632-20261214-v1/summary.json
+    storage_uri: repo://experiments/active/exp-playbook-s2-fvg-time-632-20261214-v1/summary.json
+    sha256: b79c5a5a644190594a61ce3daf98d93d8d85e826b727839565fe9b6e38b2bb3d
+    size_bytes: 2473
+    config_hash: e692278793737f6d533be9b30c3072117154f1968a78a454b90d78cff1cde008
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Fixed entries and controls. Retrospective. Swift visual eligibility on raw sweeps differs from scoring."
+
   - artifact_id: playbook-v3-s1b-s2-632-20261214-v1
     artifact_type: dataset
     role: v3_classification_native_s1b_and_fixed_s2_attribution_manifest
