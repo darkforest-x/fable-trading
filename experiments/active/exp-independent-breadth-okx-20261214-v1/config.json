@@ -1,0 +1,12 @@
+{
+  "id": "exp-independent-breadth-okx-20261214-v1",
+  "parent": "exp-independent-lead-okx-20261214-v1",
+  "scope": "Predeclared follow-up after seeing V1 score results. Exploratory, no fitting. Same hourly panel, fixed splits, setup and independent close target. No score filter.",
+  "contrast": "Only market participation changes. Compare the first quiet six-hour breakout (<=10% of names breaking) with the same local rule on broad hours (>10%), including current candle high <= prior 24h high, rolling day <5%, no recent launch and identical 24h lockout applied in each arm separately.",
+  "matching": "For each fully observed quiet setup, randomly choose one broad setup of same coin, split, RV bucket, 6h UTC block, rolling coin return sign and market day regime (median <=2% or above), +/-30d and strictly >25h apart. Permit reuse, disclose it. No later-price conditioning. Week bootstrap by NY quiet clock. No matched draw means omit from paired comparison only.",
+  "outcomes": "Reuse the parent independent close +5% from alert target and also compare the next 24h +10% high regardless of market. Distinguish breadth's relationship with both outcomes. Independent Nautilus economics and costs identical to parent for all paired clocks, reuse identical previous native trades.",
+  "seed": 20261216,
+  "replicates": 4999,
+  "training_eligible": false,
+  "production_eligible": false
+}

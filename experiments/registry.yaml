@@ -72,6 +72,20 @@ experiments:
     reuse_allowed: false
     artifacts: [m1-touch24-okx26-um632-20261214-v1]
 
+  - experiment_id: exp-independent-breadth-okx-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ac406b6787822d59ea0b26e41bc045884cd02644
+    status: active
+    question: "Does low market participation at a local breakout distinguish independent launches from the same early breakout in a broad rally?"
+    single_variable: "Market breadth at decision only. No volume or relative strength selection."
+    result: "Follow-up fixed after observing the lead study and before generating broad-breakout matches."
+    notes: "Same local rule and economics as the independent lead study. Matched regime, sign, clock, recent volatility and coin. Exploratory."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-independent-lead-okx-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ee975de9fc834d975b602dd4fe5e268f2d3e8fd2
