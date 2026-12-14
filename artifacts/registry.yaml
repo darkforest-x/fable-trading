@@ -19,6 +19,40 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: btc-3d-tpo-magnet-20261214-v1
+    artifact_type: dataset
+    role: okx_btc_fixed_three_day_tpo_local_controls
+    source_repo: darkforest-x/fable-trading
+    source_commit: df482eca6293a28c6144b4f84dfb1d753d7e6d10
+    generator_commit: df482eca6293a28c6144b4f84dfb1d753d7e6d10
+    source_path: experiments/active/exp-btc-3d-tpo-magnet-20261214-v1/results_okx_btc/receipt.json
+    storage_uri: repo://experiments/active/exp-btc-3d-tpo-magnet-20261214-v1/results_okx_btc/receipt.json
+    sha256: 7a60fbdf452ee7fb637993c1f82b8e262573f7b5a2b0667c31fe48cd3d3829f4
+    size_bytes: 643
+    config_hash: 5fa4178d3cc0ade74bc1cf587c6478b520f6d6c1f62fbe67cc67b31a35824ac9
+    data_cutoff: "2026-10-13T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Receipt covers 603 windows, 19622 control ticks in 496 windows and summary. Control means get one vote per window. Local NY date in week identifies the observation start."
+
+  - artifact_id: m1d-weekly-npoc-okx26-um632-20261214-v1
+    artifact_type: dataset
+    role: native_m1d_bearish_msb_prior_week_tpo_attribution
+    source_repo: darkforest-x/fable-trading
+    source_commit: ec12bd1b45f5a1622dcc553c77b3a779fb89eeef
+    generator_commit: ec12bd1b45f5a1622dcc553c77b3a779fb89eeef
+    source_path: experiments/active/exp-m1d-weekly-npoc-okx26-um632-20261214-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-weekly-npoc-okx26-um632-20261214-v1/results/receipt.json
+    sha256: e0ba20df80e64f2e22f5db0a45ba1654266802e761dae51226bce412686b815c
+    size_bytes: 754
+    config_hash: 4ea76a91f0e349ba36d1cf9b86ea67ec58d9d37742371162065b7f75feb88036
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Receipt covers 2126 and 31101 M1-D waves and summaries, joined to 545 and 7615 frozen native short fills. Previous local week only. Parent execution data and raw 5m sources required for audit."
+
   - artifact_id: btc-weekly-tpo-magnet-20261214-v1
     artifact_type: dataset
     role: okx_btc_weekly_tpo_new_poc_matched_path_labels

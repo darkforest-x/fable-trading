@@ -17,29 +17,31 @@ experiments:
 
   - experiment_id: exp-btc-3d-tpo-magnet-20261214-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 0f335ff757fda81c622ad8de234531607dabdcb6
-    status: active
+    source_commit: df482eca6293a28c6144b4f84dfb1d753d7e6d10
+    status: inconclusive
     question: "Does the previous three-day BTC TPO POC attract the next three days more than matched ordinary ticks?"
     single_variable: "Target identity. Non-overlapping three-day NY windows anchored 2021-10-13, 30m TPO, 80 rows. Same mean distance, side, direction and adverse-path checks as the weekly study."
-    result: "Pending. Protocol frozen before measurement."
+    result: "425/603 hits. On 496 matched windows 64.31% vs 64.26%, paired +0.055pp [−0.91,+1.08]. Early 292 +0.29pp, late 204 −0.28pp, both intervals span zero. Direction 270/533 resolved vs 50%, three ties, 67 neither. Of 425 hits, 152 followed an opposite hit."
+    notes: "OKX BTC-USDT-SWAP, UTC 2021-10-13 to 2026-10-13, split 2024-10-13. Three missing minutes exclude four windows, one spans the split. NY midnight calendar anchor is a research choice. Four-week calendar block bootstrap. No trades or volume inference."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [btc-3d-tpo-magnet-20261214-v1]
 
   - experiment_id: exp-m1d-weekly-npoc-okx26-um632-20261214-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 0f335ff757fda81c622ad8de234531607dabdcb6
-    status: active
+    source_commit: ec12bd1b45f5a1622dcc553c77b3a779fb89eeef
+    status: inconclusive
     question: "Does an untouched previous-week TPO POC below the bearish MSB close improve ordinary M1-D?"
     single_variable: "Only membership at the closed 1h MSB. Frozen Deep executions and matched random controls, separate outside review. Later OKX primary and independent calculation on Binance."
-    result: "Pending. Protocol frozen before measurement."
+    result: "Later standard fee-net R, below vs all: OKX 25/119 −0.264 vs −0.241, Binance 426/2423 −0.147 vs −0.079. Change in excess over matched random timing: OKX +0.128R [−0.290,+0.584], Binance +0.060R [−0.103,+0.252] on 425/2421 matched. Early changes −0.122R and −0.152R. All 106 OKX and 1347 Binance selected standard fills had the POC below Monday low."
+    notes: "Frozen exp-m1-touch24-okx26-um632-20261214-v1 short ledger. NY week bootstrap, split 2025-07-01. Historical OKX through Dec 14 and Binance through Nov 2, 2026. Outside consolidations and missing or narrow profiles separate. Fee-net excludes slippage and funding. Original TP unchanged. No forward validation."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-weekly-npoc-okx26-um632-20261214-v1]
 
   - experiment_id: exp-btc-weekly-tpo-magnet-20261214-v1
     source_repo: darkforest-x/fable-trading
