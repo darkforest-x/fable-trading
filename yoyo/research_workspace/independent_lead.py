@@ -233,13 +233,20 @@ def sample(b, d, begin, end, rng):
     valid = (t >= begin) & (t < end - 25 * H)
     i = np.flatnonzero(valid & d.setup.to_numpy())
     on = np.logical_or.reduce([flagged(d, k).to_numpy() for k in SCORES])
-    pair = matches(d, i[on[i]], valid, rng)
+    # A truncated symbol must never rewrite its setup tape or promote a later pick.
+    complete = np.arange(len(d)) + 25 < len(d)
+    pair = matches(d, i[on[i] & complete[i]], valid & complete, rng)
     ix = np.r_[i, pair[:, 1]]
     a = d.iloc[ix][METRICS].copy()
     a["origin_ms"] = t[np.r_[i, pair[:, 0]]]
     a["control"] = np.arange(len(a)) >= len(i)
-    for k, v in forward(b, d, ix).items():
-        a[k] = v
+    a["complete"] = complete[ix]
+    for k, v in forward(b, d, ix[complete[ix]]).items():
+        a[k] = (
+            pd.Series(v, index=np.flatnonzero(complete[ix]), dtype=float)
+            .reindex(range(len(ix)))
+            .to_numpy()
+        )
     return a.reset_index()
 
 
@@ -293,7 +300,7 @@ def build():
 
 def required(events):
     flags = np.logical_or.reduce([flagged(events, k) for k in SCORES])
-    return events.loc[events.control | flags, KEY].drop_duplicates()
+    return events.loc[events.complete & (events.control | flags), KEY].drop_duplicates()
 
 
 def fill():

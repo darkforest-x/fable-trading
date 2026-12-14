@@ -111,3 +111,14 @@ def test_match_constraints_and_no_outcome_filtering():
     assert len(required(picks)) == 2
     empty = sample(b, d, 300 * H, 400 * H, np.random.default_rng(4))
     assert empty.empty
+
+
+def test_right_censored_alert_stays_visible_without_invented_outcome():
+    b, m = panel(260)
+    d = decisions(b, m)
+    x = sample(b, d, 200 * H, 330 * H, np.random.default_rng(1)).assign(
+        source="quote", symbol="TEST"
+    )
+    assert len(x) == 1 and not x.complete.any()
+    assert x.target.isna().all() and required(x).empty
+    assert x.pre_count.iloc[0] == 168
