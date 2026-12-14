@@ -15,6 +15,32 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-m1d-sweep-divergence-um12-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1fadc486a47b60f4f97b70a90fa69ef4247c398a
+    status: active
+    question: "Among frozen native M1-D short fills on the 12 Binance USD-M contracts, does a strictly negative CVD change after a confirmed lower swing high improve sweep-reversal selection?"
+    single_variable: "Find the latest confirmed 1H 2/2 swing high whose pivot hour is in the 20 completed hours before the sweep hour and whose two right bars closed before sweep-hour open. Evaluate only if this latest confirmed high is strictly below the sweep-hour peak; do not skip a newer pivot to select an older lower one. Select only if closed 15m net taker base quantity from that pivot-hour close through sweep-hour close is strictly negative. Higher-high candidates with complete inputs form the evaluated denominator; no pivot, no higher high, incomplete bars, or a sweep hour not closed by MSB are separately marked missing and excluded from both means."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m1d-sweep-absorption-um12-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1fadc486a47b60f4f97b70a90fa69ef4247c398a
+    status: active
+    question: "Among frozen native M1-D short fills on the 12 Binance USD-M contracts, does positive net taker buying during a red sweep hour improve sweep-reversal selection?"
+    single_variable: "At the closed sweep-hour candle, select when the exact hour's net taker buy quantity is strictly positive and its close is strictly below its open. The 15m and 5m inputs must be complete and consistent. Samples whose sweep hour had not closed by the MSB are separately marked missing and excluded from both means."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-m1d-va-edge-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 993256d2110dc33a5aa876b289232c6637d11870
