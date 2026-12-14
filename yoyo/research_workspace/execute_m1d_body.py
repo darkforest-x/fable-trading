@@ -20,8 +20,9 @@ from yoyo.research_workspace.run_m1d_body import (
 )
 
 
-def execute_symbol(sym, tick, decimals, seed, events, historical, months):
-    path = CACHE / f"{sym}.parquet"
+def execute_symbol(sym, tick, decimals, seed, events, historical, months, cache=CACHE, replay=None):
+    """Use an optional exact-order archive for subsequent retest studies."""
+    path = cache / f"{sym}.parquet"
     if path.exists():
         return
     t5, prices = bars(sym, "5m", M5, tick, decimals)
@@ -54,7 +55,10 @@ def execute_symbol(sym, tick, decimals, seed, events, historical, months):
             metadata[key] = dict(symbol=sym, pair=group, draw=n, order_id=key,
                                  entry_ms=int(cm[j]), end_ms=int(cm[j+end-i]), vol_bin=buckets[j],
                                  entry=entry, stop=stop, target=target, risk=stop-entry)
-            if n == 0 and e["uses_parent"]:
+            signature = (int(cm[j]), int(cm[j+end-i]), entry, stop, target)
+            if replay is not None and signature in replay:
+                results[key] = replay[signature]
+            elif n == 0 and e["uses_parent"]:
                 old = historical[e["week_key"]]
                 if (old["entry_ms"], old["stop"], old["entry"]) != (cm[j], stop, entry):
                     raise ValueError(f"Cache mismatch {key}")
@@ -86,7 +90,7 @@ def execute_symbol(sym, tick, decimals, seed, events, historical, months):
         row["funding_covered"] = cov
         row["fund_r"] = cost * row["entry"] / 10000 / row["risk"] if cov else np.nan
         row["slip10_r"] = .001 * (1 + int(row["reason"] != 4)) * row["entry"] / row["risk"]
-        row["native_source"] = "V2" if "exit_arm" in r else "current"
+        row["native_source"] = r.get("archive", "V2" if "exit_arm" in r else "current")
     atomic_frame(pd.DataFrame(list(metadata.values())), path)
 
 
