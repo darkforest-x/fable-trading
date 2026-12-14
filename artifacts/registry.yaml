@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m1d-va-poc-okx26-um632-20261215-v1
+    artifact_type: dataset
+    role: native_m1d_reentered_value_area_poc_vs_monday_low
+    source_repo: darkforest-x/fable-trading
+    source_commit: 609903a0d9cb754ce467a289977d63a02b044057
+    generator_commit: 609903a0d9cb754ce467a289977d63a02b044057
+    source_path: experiments/active/exp-m1d-va-poc-okx26-um632-20261215-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-va-poc-okx26-um632-20261215-v1/results/receipt.json
+    sha256: cd806dc53e2e0b199b1eaaa5955c52dcb31a4bbd27802edea93a384b8309469e
+    size_bytes: 967
+    config_hash: 63af039c33e30f7e82f9fd8b3c4274cc99d88c48f4513938c48d537875a4df0d
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "609 orders, 1218 matched controls, 81 identical alternatives reused, 1746 native executions. No ambiguous exits. Paired cashflows and joint week bootstrap reconciled."
+
   - artifact_id: m1d-va-edge-okx26-um632-20261215-v1
     artifact_type: dataset
     role: native_m1d_weekly_tpo_disjoint_edge_attribution

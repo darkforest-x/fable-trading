@@ -31,16 +31,17 @@ experiments:
 
   - experiment_id: exp-m1d-va-poc-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: feb032e4823f54131c67c8d0936f793b97aaef4d
-    status: active
+    source_commit: 609903a0d9cb754ce467a289977d63a02b044057
+    status: inconclusive
     question: "After rejection of VAH back into the previous value area, does a full take-profit at its TPO POC improve on Monday low?"
     single_variable: "Change only the resting take-profit from the original Monday low to the prior NY week TPO POC. Same orders in both arms."
-    result: "Pending. Protocol frozen before measurement."
+    result: "Later Binance 230 paired, net +0.073 to +0.078R, delta +0.006R [−0.159,+0.151], adjusted +0.056R [−0.137,+0.220]. Win 37.39% to 55.22%, average winner 1.608 to 0.863R. OKX 9 paired +0.593 to +0.218R, delta −0.375R [−1.199,+0.344]. Full deltas −0.020R and −0.387R respectively."
+    notes: "VAH-only shorts back inside the prior TPO area by MSB. Of 690 candidates, 19 MSB closes below VAL and 62 non-lower targets omitted. No untouched filter. Native 5m horizon and fee policy unchanged. Historical dates reused, Binance cutoff Nov 2 2026."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-va-poc-okx26-um632-20261215-v1]
 
   - experiment_id: exp-m1d-cvd-um12-20261215-v1
     source_repo: darkforest-x/fable-trading
