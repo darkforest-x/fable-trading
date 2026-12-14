@@ -62,3 +62,13 @@ def test_ny_week_clocks_preserve_dst():
     assert weeks["2026-10-26"] == 169
     assert weeks["2026-11-02"] == 168
     assert weeks["2026-03-02"] == 167
+
+
+def test_native_btc_requires_known_last_closed_bar():
+    from yoyo.research_workspace.playbook_s1b_s2_rebuild import gates, END
+    h = END//(4*H)*(4*H)
+    times=[h+H,h+5*H,h+9*H]
+    waves = pd.DataFrame(dict(confirm_close_ms=times,symbol="BTC",sweep_open_ms=h-H,
+                              sweep_extreme=10,confirm_close=9,v3_kind="M1-B"))
+    a = gates(waves, {h:True,h+8*H:False},{"BTC":None},lambda *args:True)
+    assert a.btc_red.tolist()==[True,False,False]
