@@ -1,0 +1,17 @@
+{
+  "experiment_id": "exp-playbook-v3-s1b-s2-632-20261214-v1",
+  "date": "2026-12-14",
+  "parents": ["exp-playbook-m1-swing-msb-sd-20261206-v1","exp-playbook-m1-retest-refinement-20261206-v2","exp-trendline4h-fullmarket-20261124-shared"],
+  "scope": "Attribution of existing Binance USD-M events. Not a new V3 detector or live account. Freeze brackets, time, fees, path, split, original cohort, risk and outcomes. P0 changes labels only. P1 evaluates S1-B vs matched timing and keeps S1-D separate. P2 contrasts one filter at a time holding the other on.",
+  "p0": "Use the live V3 Python mirror on the original raw 1h sweep and NY range. Preserve old tags, clocks, and continuous prior closes outside. Long consolidations below extension remain review-only, no new cutoff or certified M1-D set.",
+  "p1": "Original S1 15m rejection in 12h, TL4H and BTC 4H red, 100% Mid. V3 B only. Report historical before/after split separately, active weeks, paired CI and leave-one-week-out.",
+  "p2": "Original 12h maker edge to opposite. Within breadth 5..14 compare FVG vs absent. Within FVG compare breadth 5..14 vs outside. Diagnose FVG window, concentration, calendar robustness and filled vs unfilled. No joint retuning.",
+  "clock_ms": [1583020800000,1751328000000,1793232000000],
+  "controls": "Re-match each frozen fill within same instrument, contiguous block, period, UTC six-hour block, minute, 24h realized vol band, +/-30 days. Exclude +/-24h around all reference fills. Same direction, proportional barriers rounded outward and remaining horizon. Conditional on entry, not a resting fill probability test. Native market controls with V1 maker-equivalent fee for S2 only. Exclude cross-cut or unmatched trades from paired inference and record attrition.",
+  "vol_edges": [0.02,0.04,0.08,0.16],
+  "fee": "Parent OKX Lv1 2026-10-23 taker 0.0005 maker 0.0002. Fee-only primary, no imputed funding. Covered-pair funding separate. No change in OHLC priority.",
+  "interval": "10000 joint NY Monday week cluster resamples. Two-sided 95% for cell excess. Two S2 associations use 97.5% intervals. Post hoc, no untouched OOS.",
+  "seed": 20261214,
+  "training_eligible": false,
+  "production_eligible": false
+}

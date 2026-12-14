@@ -1,0 +1,43 @@
+"""Clock, filter and order invariants for the historical V3 attribution."""
+import numpy as np
+import pandas as pd
+
+from yoyo.research_workspace.playbook_s1b_s2 import H, breadth, bracket, classify_points, fvg_end
+
+
+def test_breadth_tie_is_visible_and_future_is_not():
+    p = pd.DataFrame(dict(symbol=list("ABCDE"),side=[1,1,1,-1,1],week_key=["w"]*5,
+                          confirm_close_ms=[1,2,2,2,3]))
+    assert breadth(p).tolist()==[1,3,3,1,4]
+
+
+def test_three_bar_completion_can_follow_the_sweep():
+    ts = np.arange(10)*H
+    hi = np.ones(10)*11
+    lo = np.ones(10)*10
+    lo[8] = 12
+    assert fvg_end(hi,lo,ts,7,0,-1)==1
+    ts[8] += H
+    assert fvg_end(hi,lo,ts,7,0,-1) is None
+
+
+def test_preserve_side_relative_geometry():
+    def align(px,*args):
+        return round(px,6)
+    assert bracket(-1,100,200,105,90,.1,1,align)==(210,180)
+    assert bracket(1,100,200,95,110,.1,1,align)==(190,220)
+
+
+def test_classifier_uses_context_at_sweep_only():
+    from yoyo.monitor.playbook_v3_alerts import _classify_m1_kind, _compute_ema20_50
+    t = np.arange(32)*H
+    p = pd.DataFrame([dict(mon_start=0,sweep_open_ms=26*H,side=-1,sig_key="test")])
+    hi,lo,cl = np.full(32,110.),np.full(32,100.),np.full(32,105.)
+    hi[26] = 111
+    def point():
+        return next(classify_points(p,t,hi,lo,cl,_classify_m1_kind,_compute_ema20_50))
+    assert point()["v3_kind"]=="M1-B"
+    lo[27:] = cl[27:] = 80
+    assert point()["v3_kind"]=="M1-B"
+    hi[26] = 117
+    assert point()["v3_kind"]=="M1-D"

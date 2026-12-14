@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-playbook-v3-s1b-s2-632-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: dd1bba93a9
+    status: active
+    question: "How do the old sweep labels translate to V3, does S1-B beat matched timing, and what does each S2 filter add with the other held fixed?"
+    single_variable: "Separate attribution only. Label at fixed sweep, timing within B, then FVG inside breadth or breadth inside FVG. Reuse identical original orders."
+    result: "Registered for retrospective attribution. No selection of thresholds or changes to execution."
+    notes: "Binance USD-M 632, OKX Lv1 fee model. Preserve failed and unmatched rows. Reused periods are not forward evidence."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-playbook-track-okx5-10w-20261214-v3
     source_repo: darkforest-x/fable-trading
     source_commit: b4759c20c7
