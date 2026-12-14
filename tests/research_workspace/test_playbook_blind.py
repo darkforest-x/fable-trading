@@ -40,3 +40,15 @@ def test_lock_and_clock(tmp_path):
     path.write_text(path.read_text().replace("hold", "edit"))
     with pytest.raises(ValueError):
         ledger(tmp_path, state)
+
+
+def test_funding_uses_time_index_and_excludes_entry_tick():
+    import pandas as pd
+    from yoyo.research_workspace.playbook_blind import funding_cost
+
+    times = pd.date_range("2026-01-01", periods=4, freq="8h", tz="UTC")
+    cash = pd.Series([5., .1, .2, np.nan], index=times)
+    assert funding_cost(cash, times[0], times[2], -1, 2.) == pytest.approx(-.15)
+    assert funding_cost(cash, times[0], times[0], 1, 2.) == 0
+    with pytest.raises(ValueError, match="Unknown funding"):
+        funding_cost(cash, times[2], times[3], 1, 2.)

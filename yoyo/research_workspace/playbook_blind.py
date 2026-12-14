@@ -105,6 +105,14 @@ def ledger(root, state):
     return trades
 
 
+def funding_cost(cash, entry_time, exit_time, side, risk):
+    """Apply actual funding at each settlement after entry through exit."""
+    ticks = cash[(cash.index > entry_time) & (cash.index <= exit_time)]
+    if ticks.isna().any():
+        raise ValueError("Unknown funding tick")
+    return side*ticks.sum()/risk
+
+
 def score(root):
     import pandas as pd
     from yoyo.layers.l3_backtest.nautilus_independent import ExitPolicy, run_native
@@ -151,19 +159,15 @@ def score(root):
         out["entry_time"] = bars.index.take(out.entry_i)
         out["slip_r"] = .0005*(out.entry + out.exit_price*(out.reason != 4))/out.risk
         rates = pd.read_csv(Path("data/funding") / (sym.replace("-", "_")+".csv"))
-        funding = pd.to_datetime(rates.funding_time_ms, unit="ms", utc=True)
+        funding = pd.DatetimeIndex(pd.to_datetime(rates.funding_time_ms, unit="ms", utc=True))
         if not (funding.is_monotonic_increasing and funding.is_unique and
                 funding.min() <= bars.index[i] and funding.max() >= bars.index[-1] and
                 funding.diff().max() <= pd.Timedelta(hours=8)):
             raise ValueError("Audit funding coverage")
         rates.index = funding
         cash = rates.realized_rate * bars.close.reindex(funding)
-        def cost(r):
-            ticks = cash[(funding > r.entry_time) & (funding <= pd.Timestamp(r.exit_time))]
-            if ticks.isna().any():
-                raise ValueError("Unknown funding tick")
-            return r.side*ticks.sum()/r.risk
-        out["fund_r"] = out.apply(cost, axis=1)
+        out["fund_r"] = [funding_cost(cash, r.entry_time, pd.Timestamp(r.exit_time),
+                                      r.side, r.risk) for r in out.itertuples()]
         out["after_cost_r"] = out.net_r - out.slip_r - out.fund_r
         frames.append(out)
     if frames:
