@@ -67,7 +67,7 @@ def classify_points(p, ts, hi, lo, cl, classify, ema):
     Monday ends at Tuesday 00:00 NY. V3 uses strict extension penetration,
     pre-sweep visits and EMA at first post-lock 1h, never the confirmation bar.
     """
-    bars = [dict(high=h, low=l, close=c) for h, l, c in zip(hi, lo, cl)]
+    bars = [{"high": h, "low": l, "close": c} for h, l, c in zip(hi, lo, cl)]
     e20, e50 = ema(bars)
     for r in p.itertuples():
         lock = r.mon_start + 24 * H
@@ -97,15 +97,15 @@ def classify_points(p, ts, hi, lo, cl, classify, ema):
             if ts[k + 1] - ts[k] != H or (cl[k] >= bot if long else cl[k] <= top):
                 break
             n += 1
-        yield dict(
-            sig_key=r.sig_key,
-            v3_kind=kind,
-            prior_outside_closes=n,
-            raw_extreme=ext,
-            swept_1618=hit,
-            monday_bars=first - m,
-            review_outside=not long and not hit and n > 0,
-        )
+        yield {
+            "sig_key": r.sig_key,
+            "v3_kind": kind,
+            "prior_outside_closes": n,
+            "raw_extreme": ext,
+            "swept_1618": hit,
+            "monday_bars": first - m,
+            "review_outside": not long and not hit and n > 0,
+        }
 
 
 def fvg_end(hi, lo, ts, i, first, side):
@@ -132,8 +132,9 @@ def breadth(p):
 
 
 def build_labels():
-    from yoyo.monitor.playbook_v3_alerts import _classify_m1_kind, _compute_ema20_50
     import importlib.util
+
+    from yoyo.monitor.playbook_v3_alerts import _classify_m1_kind, _compute_ema20_50
 
     spec = importlib.util.spec_from_file_location("shared_tl", D / "lib_trendline.py")
     shared = importlib.util.module_from_spec(spec)
@@ -279,15 +280,15 @@ def control_batch(task):
             else []
         )
         meta.append(
-            dict(
-                trade_id=key,
-                draw=0,
-                ref=key,
-                entry_ms=cm[i],
-                end_ms=cm[last],
-                vol_bin=vol[i],
-                match=status if status != "eligible" or len(picks) else "no_draw",
-            )
+            {
+                "trade_id": key,
+                "draw": 0,
+                "ref": key,
+                "entry_ms": cm[i],
+                "end_ms": cm[last],
+                "vol_bin": vol[i],
+                "match": status if status != "eligible" or len(picks) else "no_draw",
+            }
         )
         for n, j in enumerate(picks, 1):
             px = float(close[j])
@@ -304,31 +305,31 @@ def control_batch(task):
             )
             tag = key + f"/{n}"
             orders.append(
-                dict(
-                    trade_id=tag,
-                    entry_i=j,
-                    end_i=j + horizon,
-                    block=int(block[j]),
-                    entry=px,
-                    stop=st,
-                    target_price=tp,
-                    risk=abs(px - st),
-                    side=side,
-                )
+                {
+                    "trade_id": tag,
+                    "entry_i": j,
+                    "end_i": j + horizon,
+                    "block": int(block[j]),
+                    "entry": px,
+                    "stop": st,
+                    "target_price": tp,
+                    "risk": abs(px - st),
+                    "side": side,
+                }
             )
             meta.append(
-                dict(
-                    trade_id=tag,
-                    draw=n,
-                    ref=key,
-                    entry_ms=cm[j],
-                    end_ms=cm[j + horizon],
-                    vol_bin=vol[j],
-                    side=side,
-                    stop=st,
-                    target=tp,
-                    maker_eq=r["track"] == 2,
-                )
+                {
+                    "trade_id": tag,
+                    "draw": n,
+                    "ref": key,
+                    "entry_ms": cm[j],
+                    "end_ms": cm[j + horizon],
+                    "vol_bin": vol[j],
+                    "side": side,
+                    "stop": st,
+                    "target": tp,
+                    "maker_eq": r["track"] == 2,
+                }
             )
     if orders:
         x = v2._run_nautilus_market_legs(

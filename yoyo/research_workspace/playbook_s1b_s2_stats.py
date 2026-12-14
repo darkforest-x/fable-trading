@@ -11,10 +11,11 @@ import hashlib
 import json
 import subprocess
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
-from yoyo.research_workspace.playbook_s1b_s2 import CFG, D, H, OUT, U, V, breadth
+from yoyo.research_workspace.playbook_s1b_s2 import BASE, CFG, OUT, D, H, U, V, breadth
 
 
 def paired(rows, draws):
@@ -53,7 +54,14 @@ def intervals(x, y=None):
         )
     weeks = sorted(set().union(*(set(w.index) for w in weekly)))
     if len(weeks) < 3 or any(len(w) < 2 for w in weekly):
-        return {}
+        return (
+            {
+                "paired_net": x.dropna(subset=["ctrl"]).net_r.mean(),
+                "paired_excess": x.excess.mean(),
+            }
+            if y is None
+            else {}
+        )
     arrays = [w.reindex(weeks, fill_value=0).to_numpy() for w in weekly]
     rng = np.random.default_rng(CFG["seed"])
     weights = rng.multinomial(
@@ -63,19 +71,21 @@ def intervals(x, y=None):
     sims = np.zeros((len(weights), 2))
     for sign, w in zip([1, -1], arrays):
         obs += sign * w[:, 1:].sum(0) / w[:, 0].sum()
-        b = weights @ w
+        b = np.einsum("ij,jk->ik", weights, w, optimize=False)
+        if not np.isfinite(b).all():
+            raise ValueError("Non-finite bootstrap sum")
         sims += sign * b[:, 1:] / np.where(b[:, 0:1] > 0, b[:, 0:1], np.nan)
     q = 0.025 if y is None else 0.0125
     lo, hi = np.nanquantile(sims, [q, 1 - q], axis=0)
-    return dict(
-        paired_net=obs[0],
-        net_lo=lo[0],
-        net_hi=hi[0],
-        paired_excess=obs[1],
-        excess_lo=lo[1],
-        excess_hi=hi[1],
-        confidence=1 - 2 * q,
-    )
+    return {
+        "paired_net": obs[0],
+        "net_lo": lo[0],
+        "net_hi": hi[0],
+        "paired_excess": obs[1],
+        "excess_lo": lo[1],
+        "excess_hi": hi[1],
+        "confidence": 1 - 2 * q,
+    }
 
 
 def stats(label, g):
@@ -128,9 +138,57 @@ def run():
     a["fund_r"] = a.real_funding_cost_bp / 10000 * a.entry / a.risk
     c = pd.read_parquet(OUT / "matched_632.parquet")
     legacy = paired(a[a.track != 3], c)
+    unified = p.merge(s, on=["sig_key", "confirm_close_ms", "v3_kind"], validate="1:1")
+    assert len(unified) == len(p) == len(s)
+    assert unified.native_close_ms.eq(unified.confirm_close_ms).equals(
+        unified.wave.eq("exact")
+    )
+    unified["legacy_model"] = unified.model
+    unified["model"] = unified.swift_kind
+    unified["needs_review"] = unified.model.eq("M1-D") & unified.review_outside
+    unified.to_parquet(OUT / "unified_632.parquet", index=False)
+    card_rows = a[a.book_pnl.notna()].copy()
+    card_rows["risk_review"] = card_rows.v3_kind.eq("M1-D") & card_rows.review_outside
+    for col in ["sweep_open_ms", "msb_open_ms", "confirm_close_ms", "entry_ms"]:
+        card_rows[col[:-3] + "_utc8"] = pd.to_datetime(
+            card_rows[col], unit="ms", utc=True
+        ).dt.tz_convert("Asia/Shanghai")
+    card_rows[
+        [
+            "track",
+            "trade_id",
+            "symbol",
+            "week_key",
+            "split",
+            "model",
+            "v3_kind",
+            "wave",
+            "risk_review",
+            "prior_outside_closes",
+            "swept_1618",
+            "sweep_open_utc8",
+            "msb_open_utc8",
+            "confirm_close_utc8",
+            "entry_utc8",
+            "fvg_end_offset",
+            "causal_week_breadth",
+            "net_r",
+            "book_pnl",
+        ]
+    ].rename(columns={"model": "legacy_model"}).to_csv(
+        OUT / "card_crosswalk_632.csv", index=False
+    )
+    assert np.isfinite(legacy.net_r).all()
+    assert np.allclose(legacy.net_r, legacy.gross_r - legacy.fee_r)
+    assert np.allclose(
+        c.loc[c.draw > 0, "gross_r"] - c.loc[c.draw > 0, "fee_r"],
+        c.loc[c.draw > 0, "net_r"],
+    )
+
     # A collapsed native ledger has identical keys for draw zero and its reference.
     b = pd.read_csv(OUT / "s1b_validation_632.csv")
     b["matched_net"] = b.net_r
+    assert np.allclose(b.net_r, b.gross_r - b.fee_r)
     z = b[b.draw == 0].copy()
     z["trade_id"] = z.ref
     native = paired(z, b)
@@ -161,34 +219,36 @@ def run():
             results.append(dict(split=split, **stats(name, g)))
         for (split, yr), g in df.groupby(["split", df.week_key.str[:4]]):
             years.append(
-                dict(
-                    group=name,
-                    split=split,
-                    year=yr,
-                    n=len(g),
-                    net=g.net_r.mean(),
-                    ctrl=g.ctrl.mean(),
-                    paired=g.ctrl.count(),
-                    excess=g.excess.mean(),
-                )
+                {
+                    "group": name,
+                    "split": split,
+                    "year": yr,
+                    "n": len(g),
+                    "net": g.net_r.mean(),
+                    "ctrl": g.ctrl.mean(),
+                    "paired": g.ctrl.count(),
+                    "excess": g.excess.mean(),
+                }
             )
         for (split, w), g in df.groupby(["split", "week_key"]):
             contributions.append(
-                dict(
-                    group=name,
-                    split=split,
-                    week=w,
-                    n=len(g),
-                    net=g.net_r.sum(),
-                    ctrl=g.ctrl.sum(min_count=1),
-                    excess=g.excess.sum(min_count=1),
-                )
+                {
+                    "group": name,
+                    "split": split,
+                    "week": w,
+                    "n": len(g),
+                    "net": g.net_r.sum(),
+                    "ctrl": g.ctrl.sum(min_count=1),
+                    "excess": g.excess.sum(min_count=1),
+                }
             )
 
     record("S1_original", s1)
     record("S1_B_fixed", s1[s1.v3_kind == "M1-B"])
     record("S1_B_exact", s1[(s1.v3_kind == "M1-B") & s1.exact])
     record("S1_B_rebuilt", native)
+    for source, cohort in native.groupby("source"):
+        record("S1_B_rebuilt_" + source, cohort)
     record("S1_D_label_only", s1[s1.v3_kind == "M1-D"])
     for label, df in [("all", s2), ("exact", s2[s2.exact])]:
         for (f, band), g in df.groupby(["fvg", "band"]):
@@ -240,30 +300,30 @@ def run():
         ["size", "sum", "mean"]
     ).to_csv(OUT / "s2_funnel_632.csv")
     count = lambda obj: {str(k): int(v) for k, v in obj.value_counts().items()}
-    summary = dict(
-        event_count=len(p),
-        classification_matches=int(s.same_kind.sum()),
-        wave=count(s.wave),
-        legacy_orders=count(a[a.card].track),
-        funded_orders=count(a[a.book].track),
-        new_control_counts=count(c[c.draw == 0].match),
-        n_controls=int((c.draw > 0).sum()),
-        ambiguous_controls=int(c.ambiguous.sum()),
-        native_b=count(gate.split),
-        native_b_with_tl_and_red=count(candidates.split),
-        native_b_fills=count(native.split),
-        native_b_reused=count(native[native.source == "parent"].split),
-        original_breadth_population=len(union),
-        e1_breadth_differences=int((p.breadth_e1 != p.causal_week_breadth).sum()),
-        band_removed_if_e1_only=count(band[~band.breadth_e1.between(5, 14)].split),
-        band_added_if_e1_only=count(
+    summary = {
+        "event_count": len(p),
+        "classification_matches": int(s.same_kind.sum()),
+        "wave": count(s.wave),
+        "legacy_orders": count(a[a.card].track),
+        "funded_orders": count(a[a.book].track),
+        "new_control_counts": count(c[c.draw == 0].match),
+        "n_controls": int((c.draw > 0).sum()),
+        "ambiguous_controls": int(c.ambiguous.sum()),
+        "native_b": count(gate.split),
+        "native_b_with_tl_and_red": count(candidates.split),
+        "native_b_fills": count(native.split),
+        "native_b_reused": count(native[native.source == "parent"].split),
+        "original_breadth_population": len(union),
+        "e1_breadth_differences": int((p.breadth_e1 != p.causal_week_breadth).sum()),
+        "band_removed_if_e1_only": count(band[~band.breadth_e1.between(5, 14)].split),
+        "band_added_if_e1_only": count(
             s2[s2.fvg & ~s2.band & s2.breadth_e1.between(5, 14)].split
         ),
-        complete_after_sweep=count(band[band.fvg_end_offset > 0].split),
-        training_eligible=False,
-        production_eligible=False,
-        forward=False,
-    )
+        "complete_after_sweep": count(band[band.fvg_end_offset > 0].split),
+        "training_eligible": False,
+        "production_eligible": False,
+        "forward": False,
+    }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     files = [
         *sorted(
@@ -281,11 +341,11 @@ def run():
             "yoyo/discipline_app/native/SpikeDesktop/SpikeDesktop/Core/PlaybookModelV3Engine.swift"
         ),
     ]
-    prov = dict(
-        generator=subprocess.check_output(
+    prov = {
+        "generator": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True
         ).strip(),
-        commands=[
+        "commands": [
             ".venv/bin/python -m yoyo.research_workspace.playbook_s1b_s2 labels",
             "~/.local/bin/nautilus-python -m yoyo.research_workspace.playbook_s1b_s2 controls --workers 7",
             ".venv/bin/python -m yoyo.research_workspace.playbook_s1b_s2_native",
@@ -293,13 +353,13 @@ def run():
             "~/.local/bin/nautilus-python -m yoyo.research_workspace.playbook_s1b_s2_rebuild",
             ".venv/bin/python -m yoyo.research_workspace.playbook_s1b_s2_stats",
         ],
-        sha256={
+        "sha256": {
             str(f.resolve().relative_to(BASE.parents[1])): hashlib.sha256(
                 f.read_bytes()
             ).hexdigest()
             for f in files
         },
-    )
+    }
     (OUT / "provenance.json").write_text(json.dumps(prov, indent=2) + "\n")
 
 

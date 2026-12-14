@@ -5,8 +5,8 @@ import pandas as pd
 
 from yoyo.research_workspace.playbook_s1b_s2 import (
     H,
-    breadth,
     bracket,
+    breadth,
     classify_points,
     fvg_end,
 )
@@ -14,12 +14,12 @@ from yoyo.research_workspace.playbook_s1b_s2 import (
 
 def test_breadth_tie_is_visible_and_future_is_not():
     p = pd.DataFrame(
-        dict(
-            symbol=list("ABCDE"),
-            side=[1, 1, 1, -1, 1],
-            week_key=["w"] * 5,
-            confirm_close_ms=[1, 2, 2, 2, 3],
-        )
+        {
+            "symbol": list("ABCDE"),
+            "side": [1, 1, 1, -1, 1],
+            "week_key": ["w"] * 5,
+            "confirm_close_ms": [1, 2, 2, 2, 3],
+        }
     )
     assert breadth(p).tolist() == [1, 3, 3, 1, 4]
 
@@ -46,7 +46,9 @@ def test_classifier_uses_context_at_sweep_only():
     from yoyo.monitor.playbook_v3_alerts import _classify_m1_kind, _compute_ema20_50
 
     t = np.arange(32) * H
-    p = pd.DataFrame([dict(mon_start=0, sweep_open_ms=26 * H, side=-1, sig_key="test")])
+    p = pd.DataFrame(
+        [{"mon_start": 0, "sweep_open_ms": 26 * H, "side": -1, "sig_key": "test"}]
+    )
     hi, lo, cl = np.full(32, 110.0), np.full(32, 100.0), np.full(32, 105.0)
     hi[26] = 111
 
@@ -63,8 +65,10 @@ def test_classifier_uses_context_at_sweep_only():
 
 
 def test_native_clock_converts_close_to_open_and_rejects_shift():
-    import pytest
     from types import SimpleNamespace
+
+    import pytest
+
     from yoyo.research_workspace.playbook_s1b_s2_native import request
 
     event = SimpleNamespace(
@@ -93,19 +97,19 @@ def test_ny_week_clocks_preserve_dst():
 
 
 def test_native_btc_requires_known_last_closed_bar():
-    from yoyo.research_workspace.playbook_s1b_s2_rebuild import gates, END
+    from yoyo.research_workspace.playbook_s1b_s2_rebuild import END, gates
 
     h = END // (4 * H) * (4 * H)
     times = [h + H, h + 5 * H, h + 9 * H]
     waves = pd.DataFrame(
-        dict(
-            confirm_close_ms=times,
-            symbol="BTC",
-            sweep_open_ms=h - H,
-            sweep_extreme=10,
-            confirm_close=9,
-            v3_kind="M1-B",
-        )
+        {
+            "confirm_close_ms": times,
+            "symbol": "BTC",
+            "sweep_open_ms": h - H,
+            "sweep_extreme": 10,
+            "confirm_close": 9,
+            "v3_kind": "M1-B",
+        }
     )
     a = gates(waves, {h: True, h + 8 * H: False}, {"BTC": None}, lambda *args: True)
     assert a.btc_red.tolist() == [True, False, False]
@@ -115,7 +119,11 @@ def test_joint_week_resampling_and_partial_control_pairs():
     from yoyo.research_workspace.playbook_s1b_s2_stats import intervals
 
     x = pd.DataFrame(
-        dict(week_key=list("aaabbc"), net_r=[1.0, 1.0, 1.0, 2.0, 2.0, 3.0], ctrl=0.0)
+        {
+            "week_key": list("aaabbc"),
+            "net_r": [1.0, 1.0, 1.0, 2.0, 2.0, 3.0],
+            "ctrl": 0.0,
+        }
     )
     x["excess"] = x.net_r
     y = x.copy()

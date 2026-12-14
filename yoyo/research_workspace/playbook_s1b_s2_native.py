@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from yoyo.research_workspace.playbook_s1b_s2 import D, H, OUT
+from yoyo.research_workspace.playbook_s1b_s2 import OUT, D, H
 
 BRIDGE = r"""
 extension PlaybookModelV3Engine {
@@ -168,7 +168,7 @@ def weekly_clocks():
     )
     return [
         (str(a.date()), int(a.timestamp()), int(b.timestamp()))
-        for a, b in zip(starts, starts[1:])
+        for a, b in zip(starts, starts[1:])  # noqa: RUF007 -- app uses Python 3.9
     ]
 
 

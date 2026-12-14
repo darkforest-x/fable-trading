@@ -7,6 +7,7 @@ to a new wave. Prices and results are reused only for identical order signatures
 from __future__ import annotations
 
 import json
+
 import numpy as np
 import pandas as pd
 
@@ -14,12 +15,12 @@ from yoyo.research_workspace.m1d_body import sample_indices, volatility_bins
 from yoyo.research_workspace.playbook_s1b_s2 import (
     CFG,
     CUT,
-    D,
     END,
-    H,
     OUT,
     START,
     STEP,
+    D,
+    H,
     V,
     bracket,
 )
@@ -68,16 +69,16 @@ def execute(sym, group, tick, dec, archive, months):
     eps = tick * (1 - 1e-7)
     audit, actual = [], []
     for r in group.itertuples():
-        e = dict(
-            symbol=sym,
-            week_key=r.week_key,
-            split=r.split,
-            confirm_close_ms=r.confirm_close_ms,
-            sweep_open_ms=r.sweep_open_ms,
-            msb_open_ms=r.msb_open_ms,
-            msb_source=r.msb_source,
-            status="geometry",
-        )
+        e = {
+            "symbol": sym,
+            "week_key": r.week_key,
+            "split": r.split,
+            "confirm_close_ms": r.confirm_close_ms,
+            "sweep_open_ms": r.sweep_open_ms,
+            "msb_open_ms": r.msb_open_ms,
+            "msb_source": r.msb_source,
+            "status": "geometry",
+        }
         audit.append(e)
         stop = lt.align_tick(r.sweep_extreme * 1.0015, tick, dec, "ceil")
         edge = lt.align_tick(r.mon_h, tick, dec, "floor")
@@ -105,14 +106,14 @@ def execute(sym, group, tick, dec, archive, months):
             or min(edge - prices[3][start], prices[3][start] - mid) < eps
         ):
             continue
-        ev = dict(
-            side=-1,
-            mon_h=r.mon_h,
-            mon_l=r.mon_l,
-            mid=mid,
-            stop=stop,
-            sweep_extreme=r.sweep_extreme,
-        )
+        ev = {
+            "side": -1,
+            "mon_h": r.mon_h,
+            "mon_l": r.mon_l,
+            "mid": mid,
+            "stop": stop,
+            "sweep_extreme": r.sweep_extreme,
+        }
         e["status"] = "no_rejection"
         for name, j, px in v2._scan_right_side_triggers(
             ev, start, last, ts, cm, *prices, block, tick
@@ -163,21 +164,21 @@ def execute(sym, group, tick, dec, archive, months):
                 st, tp = bracket(-1, e["entry"], px, st, tp, tick, dec, lt.align_tick)
             key = e["trade_id"] + f"/{n}"
             end = j + last - i
-            rec = dict(
-                trade_id=key,
-                ref=e["trade_id"],
-                draw=n,
-                symbol=sym,
-                week_key=e["week_key"],
-                split=e["split"],
-                entry=px,
-                entry_ms=cm[j],
-                end_ms=cm[end],
-                vol_bin=edges[j],
-                stop=st,
-                target=tp,
-                source="native",
-            )
+            rec = {
+                "trade_id": key,
+                "ref": e["trade_id"],
+                "draw": n,
+                "symbol": sym,
+                "week_key": e["week_key"],
+                "split": e["split"],
+                "entry": px,
+                "entry_ms": cm[j],
+                "end_ms": cm[end],
+                "vol_bin": edges[j],
+                "stop": st,
+                "target": tp,
+                "source": "native",
+            }
             meta.append(rec)
             sig = (int(cm[j]), px, st, tp)
             if not n and sig in archive and e["split"] != "tail":
@@ -188,17 +189,17 @@ def execute(sym, group, tick, dec, archive, months):
                 rec["source"] = "parent"
             else:
                 orders.append(
-                    dict(
-                        trade_id=key,
-                        entry_i=j,
-                        end_i=end,
-                        side=-1,
-                        block=block[j],
-                        entry=px,
-                        stop=st,
-                        risk=st - px,
-                        target_price=tp,
-                    )
+                    {
+                        "trade_id": key,
+                        "entry_i": j,
+                        "end_i": end,
+                        "side": -1,
+                        "block": block[j],
+                        "entry": px,
+                        "stop": st,
+                        "risk": st - px,
+                        "target_price": tp,
+                    }
                 )
     if orders:
         res = v2._run_nautilus_market_legs(
