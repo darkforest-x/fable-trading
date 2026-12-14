@@ -121,3 +121,15 @@ def test_matching_keeps_unmatched_and_weights_each_reference_once():
     m = metrics(paired(pd.DataFrame(rows)))
     assert (m["n"], m["matched"], m["controls"]) == (3, 2, 3)
     assert m["control_r"] == 0 and m["excess_r"] == 1.5
+
+
+def test_attention_counts_a_repeat_only_once_and_omits_data_gaps():
+    from yoyo.research_workspace.m1_touch_coverage import observed_rows
+
+    ts = np.arange(7 * 288) * STEP
+    h, l = np.full(len(ts), 110.0), np.full(len(ts), 100.0)
+    h[290:302], l[586] = 120.0, 90.0
+    cal = [(0, 7 * DAY, "week")]
+    rows = list(observed_rows("X", ts, h, l, cal))
+    assert [r["first_ms"] for r in rows] == [ts[290], ts[586]]
+    assert not list(observed_rows("X", ts[:-1], h[:-1], l[:-1], cal))

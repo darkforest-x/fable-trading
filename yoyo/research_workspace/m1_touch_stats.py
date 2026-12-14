@@ -99,7 +99,7 @@ def contrast(g, calendar):
             with np.errstate(invalid="ignore", divide="ignore"):
                 return x[:, 2] / x[:, 3] - x[:, 0] / x[:, 1]
 
-        diffs = changes(w @ data)
+        diffs = changes(np.einsum("ij,jk->ik", w, data, optimize=False))
         actual = changes(data.sum(axis=0, keepdims=True))[0]
         if not np.isfinite(actual):
             continue
