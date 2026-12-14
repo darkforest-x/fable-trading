@@ -125,3 +125,38 @@ def test_m1d_preserve_outside_history():
         [bar(160)],
     )
     assert z.start == 40 * HOUR and "pre=14h" in z.detail and "fib=False" in z.detail
+
+
+def test_fib_reclaim_after_origin_must_have_distinct_subsequent_retest():
+    m = Monitor({"high": 100, "mid": 95, "u1618": 110})
+    h = [
+        dict(bar(100, h=115, c=103), t=24 * HOUR, end=25 * HOUR),
+        dict(bar(104, h=108, c=104), t=25 * HOUR, end=26 * HOUR),
+    ]
+    event = {
+        "key": "B-M1-D-1440",
+        "model": "M1-D",
+        "type": "watch",
+        "msb": 105,
+        "origin": 115,
+        "dir": "short",
+        "until": 1800,
+    }
+    got = m.step(h, h, [bar(104, h=108, c=104)], [], [event])
+    assert stages(got) == ["outside"]
+    deep = dict(event, type="deep")
+    assert not m.step(h, h, [bar(105, h=111, l=102, c=103, o=108)], [], [deep])
+    assert not m.step(h, h, [bar(106)], [], [])
+    assert not m.step(h, h, [bar(107)], [], [])
+    back = bar(108, l=97, h=104, c=99, o=101)
+    assert stages(m.step(h, h, [back], [], [])) == ["reclaim"]
+    assert stages(m.step(h, h, [bar(109, l=97, h=102, c=98, o=101)], [], [])) == [
+        "retest",
+        "review",
+    ]
+
+
+def test_midpoint_cancels_before_late_reclaim():
+    s = Setup("z", "M1-D", -1, Q, 100, 112, 95, stage="outside", pivot=104)
+    assert stages(s.follow([], [], [bar(4, l=94, c=96)])) == ["cancel"]
+    assert not s.follow([], [], [bar(5, l=98, c=99)])

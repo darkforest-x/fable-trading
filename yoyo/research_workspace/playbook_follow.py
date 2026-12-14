@@ -26,6 +26,8 @@ def pivot(rows, side, since=None):
 
 def expands(rows, side):
     """Direction, 20 EMA slope and widening 20/50 cloud from closed bars."""
+    if len(rows) < 4:
+        return False
     last, prior = rows[-1], rows[-4]
     gap = side * (last[20] - last[50])
     return (
@@ -113,6 +115,21 @@ class Setup:
         if self.target and s * (high - self.target) >= 0:
             return [self.event("cancel", "target before entry")]
         if self.model.startswith("M1"):
+            if self.stage == "outside":
+                if (
+                    t % HOUR == 0
+                    and s * (c - self.level) > 0
+                    and s * (c - self.pivot) > 0
+                ):
+                    self.stage = "watch"
+                    self.msb_at = t
+                    self.detail += f" reclaimed={t // 60000}"
+                    return [
+                        self.event(
+                            "reclaim", "confirmed 1H return; require later retest"
+                        )
+                    ]
+                return []
             return self.m1(u, low)
         if self.model.startswith("M3"):
             return self.m3(u, q, h, h4, low, high)
@@ -252,7 +269,13 @@ class Monitor:
                 deep.add(k)
         for k, setup in list(self.live.items()):
             alerts = setup.follow(h4, h, q)
-            if k in deep and setup.stage != "cancel":
+            if (
+                k in deep
+                and setup.stage not in ("cancel", "outside")
+                and setup.msb_at != t
+                and setup.touches > 0
+                and setup.side * (q[-1]["c"] - setup.level) > 0
+            ):
                 alerts = [v for v in alerts if v["stage"] != "review"]
                 setup.deep = True
                 if setup.model == "M1-A" and setup.touches < 3:
@@ -285,7 +308,7 @@ class Monitor:
                     )
                     continue
                 self.live[k] = setup
-                out.append(setup.event("watch", "frozen Monday range and origin"))
+                out.append(setup.event(setup.stage, "frozen Monday range and origin"))
                 if setup.start < t:
                     for u in q:
                         if setup.start < u["end"] <= t:
@@ -324,7 +347,7 @@ class Monitor:
         if conf <= a or conf > q[-1]["end"]:
             return None
         u = next((v for v in h if v["end"] == conf), None)
-        if u is None or s * (u["c"] - e["msb"]) <= 0 or s * (u["c"] - edge) <= 0:
+        if u is None or s * (u["c"] - e["msb"]) <= 0:
             return None
         setup = Setup(
             e["key"],
@@ -335,6 +358,7 @@ class Monitor:
             tip,
             m["mid"],
             pivot=e["msb"],
+            stage="outside" if s * (u["c"] - edge) <= 0 else "watch",
             until=e.get("until", 0) * 60000,
         )
         field = "l" if s > 0 else "h"
