@@ -17,29 +17,31 @@ experiments:
 
   - experiment_id: exp-m1d-value-reject-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 7aa7932e95f99d5573e798edb4de382ac816b96d
-    status: active
+    source_commit: 27d1f5c5f02e6447f614a75f118058b36f3f7fe9
+    status: inconclusive
     question: "Does rejecting a prior-week TPO value area edge by bearish MSB improve standard M1-D Deep entries?"
     single_variable: "Only whether a VAH or VAL rejection is visible by MSB. Compare selected versus all evaluable standard M1-D. Separate edge counts are descriptive."
-    result: "Pending. Protocol frozen before measurement."
+    result: "Later OKX 13/119 selected, fee-net +0.288R vs −0.241R all, selected controls −0.414R. Removing the best order gives −0.028R. Binance 334/2423 +0.101R vs −0.079R, selected controls +0.001R, adjusted change +0.127R [−0.053,+0.319]. Binance early selected −0.149R, full −0.037R."
+    notes: "Prior NY week 70% TPO area. Sweep hour crosses edge and hourly MSB closes below it. Mechanical outside group excluded. No nPOC or FVG screen. Independent labels checked from 5m. Reused dates, Binance through 2026-11-02T05:00Z."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-value-reject-okx26-um632-20261215-v1]
 
   - experiment_id: exp-m1d-fvg-retest-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 7aa7932e95f99d5573e798edb4de382ac816b96d
-    status: active
+    source_commit: 27d1f5c5f02e6447f614a75f118058b36f3f7fe9
+    status: inconclusive
     question: "Does a Deep confirmation bar revisiting a bearish hourly imbalance already visible at MSB improve standard M1-D?"
     single_variable: "Only intersection of the closed 15m Deep signal range with a qualifying bearish FVG. No other confluence. Compare selected versus all standard M1-D, regardless of nPOC."
-    result: "Pending. Protocol frozen before measurement."
+    result: "Later OKX 35/119 +0.033R vs −0.241R all, selected controls +0.095R. Binance 606/2427 −0.088R vs −0.080R, selected controls −0.065R. Adjusted changes +0.094R [−0.422,+0.560] and +0.004R [−0.129,+0.132]. Early changes +0.147 and −0.004R."
+    notes: "Gap completed by MSB, 15m signal bar overlap only. Independent of pre-sweep bullish gaps, nPOC and VA. Reused dates, Binance through 2026-11-02T05:00Z."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-fvg-retest-okx26-um632-20261215-v1]
 
   - experiment_id: exp-m1d-extend-npoc-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading

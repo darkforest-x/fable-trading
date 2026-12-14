@@ -19,6 +19,40 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m1d-value-reject-okx26-um632-20261215-v1
+    artifact_type: dataset
+    role: native_m1d_prior_tpo_value_area_rejection
+    source_repo: darkforest-x/fable-trading
+    source_commit: 27d1f5c5f02e6447f614a75f118058b36f3f7fe9
+    generator_commit: 27d1f5c5f02e6447f614a75f118058b36f3f7fe9
+    source_path: experiments/active/exp-m1d-value-reject-okx26-um632-20261215-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-value-reject-okx26-um632-20261215-v1/results/receipt.json
+    sha256: 02b415beef42161b6ff1fc6467e4d612bd8e7c48ec5f0ff15ae68b2872e59dea
+    size_bytes: 931
+    config_hash: 3ec851ff66cea9136635ec2474452d194b90c918d07b7a4f7686d03779c8aa9a
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Parent joins on 430 and 6111 short fills. 2 and 19 incomplete or narrow profiles outside evaluation. Complete timing references and net outcomes in the parent."
+
+  - artifact_id: m1d-fvg-retest-okx26-um632-20261215-v1
+    artifact_type: dataset
+    role: native_m1d_deep_overlap_with_closed_hourly_bearish_fvg
+    source_repo: darkforest-x/fable-trading
+    source_commit: 27d1f5c5f02e6447f614a75f118058b36f3f7fe9
+    generator_commit: 27d1f5c5f02e6447f614a75f118058b36f3f7fe9
+    source_path: experiments/active/exp-m1d-fvg-retest-okx26-um632-20261215-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-fvg-retest-okx26-um632-20261215-v1/results/receipt.json
+    sha256: 423a9d5717372e12a8e0ff4284608871248f38d9d5868593ba1e5b35fa1bddbe
+    size_bytes: 931
+    config_hash: 4abd4f06b10363b65c1404a13f16307120d2219cba0ab7df1dca620fff65ccb9
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Native parent standard 430 and 6111 fills. Gap membership checked against raw 5m prefixes. Full fee and random-control regime inherited."
+
   - artifact_id: m1d-extend-npoc-okx26-um632-20261215-v1
     artifact_type: dataset
     role: m1d_native_full_target_change_vs_original_and_same_control_draws
