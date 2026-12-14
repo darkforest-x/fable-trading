@@ -1,0 +1,12 @@
+{
+  "id": "exp-playbook-s2-fvg-time-632-20261214-v1",
+  "parent": "exp-playbook-v3-s1b-s2-632-20261214-v1",
+  "scope": "Retrospective attribution only. Binance USD-M, original OKX Lv1 maker 2bp / taker 5bp schedule. No scans, changes to entries, exits or risk. Reuse original Nautilus fills and 24h-RV matched controls. No fresh holdout.",
+  "primary": "Timing only. Within the original same-side breadth 5 through 14, compare the first 1H FVG completed on the final sweep with strictly before, and at +1 with strictly before. Group by the first qualifying gap. Distinguish a gap ending on the sweep from one whose central bar is the sweep. Confirm availability by the 1H MSB close.",
+  "statistics": "Whole NY-week bootstrap using the parent seed, 10000 joint draws. 97.5% two-sided intervals for the two primary contrasts. Also report conditional per-fill R, per-candidate R with unfilled orders at zero, no tuning. Check original early and later periods separately.",
+  "diagnostics": "Native FVG score vs drawable zone on fixed raw sweeps, exact Swift confirmation subset, coincident pre-existing gaps, per-symbol and week concentration, single-week and top-two deletions, synchronized entries and controls. Describe original breadth as share of NY Monday-qualified names with 1h data visible at decision. No new cutoff. Report the parent S1-B native pivot sources separately, no causal switch.",
+  "dates_ms": [1583020800000,1751328000000,1793232000000],
+  "frozen_prior_weeks": ["2025-08-11","2026-02-23"],
+  "production_eligible": false,
+  "training_eligible": false
+}
