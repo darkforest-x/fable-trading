@@ -36,6 +36,23 @@ artifacts:
     production_eligible: false
     notes: "End exclusive. Draw 0 discretionary, draws 1/2 random earlier NY-day times. Positive fund_r is a cost. Recreate receipts from legs.csv, decisions.jsonl and reveal.json via playbook_blind receipts on a fresh output path. Replay depends on local FullHistoryStore, blind CLI and playbook versions in inputs.json."
 
+  - artifact_id: playbook-m1d-depth-632-20261214-v1
+    artifact_type: manifest
+    role: strict_m1d_retest_depth_sweep_and_tick_audit
+    source_repo: darkforest-x/fable-trading
+    source_commit: a664907c25
+    generator_commit: a664907c25
+    source_path: experiments/active/exp-playbook-m1d-depth-632-20261214-v1/ticks_summary.json
+    storage_uri: repo://experiments/active/exp-playbook-m1d-depth-632-20261214-v1/ticks_summary.json
+    sha256: 2ea5880818dab534392f85955968a704bbedf36c8935e962fc4cb1476395e111
+    size_bytes: 16411
+    config_hash: 13538f7722d58f95bf2197ebb281ccd16a4900d7379f980d7b9e217c668f3b9b
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Historical reuse, end exclusive. Sibling summary.json records frozen v0.1 semantics. Only ticks_ files use integer depth equality. See provenance.json for local inputs."
+
   - artifact_id: playbook-m1d-body-632-20261214-v1
     artifact_type: manifest
     role: independent_m1d_whole_body_comparison_and_week_intervals

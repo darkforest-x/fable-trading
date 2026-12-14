@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-14T12:23:19+08:00",
+  "generator_commit": "a664907c25",
+  "inputs": "Uses prior local study archives as identified in ../exp-playbook-m1d-body-632-20261214-v1/provenance.json plus its immutable structures, fills and controls. Files checked against the parent's summary. Local Binance 5m bars required. No OKX SPACE trade PnL.",
+  "engines": "VectorBT 1.2.0, pandas 3.1.0, numpy 2.5.4 (signals). NautilusTrader 1.231.0, pandas 3.0.5, numpy 2.5.3 (execution). Python 3.12.12.",
+  "commands": [
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ~/.local/bin/vectorbt-python -B -m yoyo.research_workspace.m1d_depth",
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ~/.local/bin/nautilus-python -B -m yoyo.research_workspace.execute_m1d_depth",
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ~/.local/bin/vectorbt-python -B -m yoyo.research_workspace.m1d_depth --exact-ticks",
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ~/.local/bin/nautilus-python -B -m yoyo.research_workspace.execute_m1d_depth --exact-ticks",
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ~/.local/bin/nautilus-python -B -m yoyo.research_workspace.summarize_m1d_depth"
+  ],
+  "comparison": "Unprefixed output retains the original float threshold. ticks_ uses exact integer price ticks. Post-scan audit shifted three entries and added four. Six orders reused from another depth, one new order. Matching retained on identical orders, 24h exclusion verified against the complete new schedule.",
+  "note": "The initial native replay failed on a missing archived entry_ms key. After retaining the key, 13 completed symbol batches were reused, incomplete batches retried. All original 1832 strict fills reconciled before the exact-tick audit.",
+  "audit": "ticks_first_close_632.csv is exploratory: penetration reached by the first edge rejection time, inferred from identical orders at the three prespecified depths."
+}

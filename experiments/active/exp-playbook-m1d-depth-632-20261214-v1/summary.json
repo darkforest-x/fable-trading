@@ -1,0 +1,582 @@
+{
+  "experiment_id": "exp-playbook-m1d-depth-632-20261214-v1",
+  "config": "config.json",
+  "touch": "Frozen v0.1 float comparison",
+  "parent": "exp-playbook-m1d-body-632-20261214-v1",
+  "units": "Independent initial risk units. Fees included. No portfolio.",
+  "intervals": "Paired NY weeks with eligible events. Differences are alternative minus 30 percent. 10000 draws.",
+  "controls": "Two matched draws if available, equal weight per observed order. Unmatched excluded from excess only.",
+  "sha256": {
+    "signals_632.parquet": "43289043838d93f751d2bbbfa2856d408ec8ee13194be5785f581e4e0c2271d5",
+    "fills_632.parquet": "115eea5425fbae1ca8386142b866b89640da48fe059d9837e8c9391be453794a",
+    "controls_632.parquet": "0aa200b355472bd4c402313cc1ccc3957f975c433093e27e4a6049b4195047fa"
+  },
+  "archive": {
+    "V2": 3866,
+    "current": 2666,
+    "body": 1833
+  },
+  "distinct_orders": 8365,
+  "control_draws": 16709,
+  "unmatched": 9,
+  "single_draw": 3,
+  "splits": {
+    "IS": {
+      "eligible_weeks": 277,
+      "bootstrap": {
+        "0": {
+          "net95": [
+            -0.2107525554272256,
+            0.07370430027144291
+          ],
+          "excess95": [
+            -0.26596166981763236,
+            0.04695177491219739
+          ],
+          "delta_net95": [
+            -0.10759279970318296,
+            0.10215042043550986
+          ],
+          "delta_net975": [
+            -0.12867639803558767,
+            0.11254800486576447
+          ],
+          "delta_week95": [
+            -1.9858889349149318,
+            0.6308458461801795
+          ],
+          "delta_excess95": [
+            -0.07861272991420809,
+            0.16503369905602175
+          ]
+        },
+        "10": {
+          "net95": [
+            -0.2088539959370856,
+            0.0951715115257878
+          ],
+          "excess95": [
+            -0.2922337536397266,
+            0.041257412044495345
+          ],
+          "delta_net95": [
+            -0.07919940836327746,
+            0.0963006520565195
+          ],
+          "delta_net975": [
+            -0.09641020422618579,
+            0.10437011660232479
+          ],
+          "delta_week95": [
+            -1.0378057342738378,
+            0.4947814711466735
+          ],
+          "delta_excess95": [
+            -0.07370842623055038,
+            0.12985347558984364
+          ]
+        },
+        "30": {
+          "net95": [
+            -0.26432565404184905,
+            0.13722047158995246
+          ],
+          "excess95": [
+            -0.378285181879316,
+            0.06947341111322236
+          ],
+          "delta_net95": [
+            0.0,
+            0.0
+          ],
+          "delta_net975": [
+            0.0,
+            0.0
+          ],
+          "delta_week95": [
+            0.0,
+            0.0
+          ],
+          "delta_excess95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "OOS": {
+      "eligible_weeks": 70,
+      "bootstrap": {
+        "0": {
+          "net95": [
+            -0.13186796188015498,
+            0.15572801688102642
+          ],
+          "excess95": [
+            -0.09747728555105846,
+            0.19121076618623298
+          ],
+          "delta_net95": [
+            -0.19476855475653873,
+            0.04246573589206035
+          ],
+          "delta_net975": [
+            -0.21370655806575192,
+            0.0587170368527438
+          ],
+          "delta_week95": [
+            -3.6555897044311676,
+            3.4351585798997823
+          ],
+          "delta_excess95": [
+            -0.19557998514600816,
+            0.06445869135876195
+          ]
+        },
+        "10": {
+          "net95": [
+            -0.17292864011158404,
+            0.14865300328223427
+          ],
+          "excess95": [
+            -0.09861210018085816,
+            0.20587948049671234
+          ],
+          "delta_net95": [
+            -0.1982878651344758,
+            -0.009989257640294808
+          ],
+          "delta_net975": [
+            -0.21172690743436828,
+            0.0035373680288516124
+          ],
+          "delta_week95": [
+            -2.8469722128256896,
+            0.9847700846097547
+          ],
+          "delta_excess95": [
+            -0.16543399803220454,
+            0.04105620232691046
+          ]
+        },
+        "30": {
+          "net95": [
+            -0.12357655234321448,
+            0.29349701331583505
+          ],
+          "excess95": [
+            -0.09276544339054181,
+            0.3117722645945632
+          ],
+          "delta_net95": [
+            0.0,
+            0.0
+          ],
+          "delta_net975": [
+            0.0,
+            0.0
+          ],
+          "delta_week95": [
+            0.0,
+            0.0
+          ],
+          "delta_excess95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "FULL": {
+      "eligible_weeks": 347,
+      "bootstrap": {
+        "0": {
+          "net95": [
+            -0.14701075856268028,
+            0.061768815170456334
+          ],
+          "excess95": [
+            -0.16983872286456805,
+            0.05706744218642697
+          ],
+          "delta_net95": [
+            -0.10371680676614256,
+            0.06409248951703087
+          ],
+          "delta_net975": [
+            -0.11876902710484512,
+            0.07253375642681607
+          ],
+          "delta_week95": [
+            -1.877435896329265,
+            0.6449445581396243
+          ],
+          "delta_excess95": [
+            -0.07238835294438939,
+            0.11837345133626918
+          ]
+        },
+        "10": {
+          "net95": [
+            -0.1618990733467564,
+            0.06747930236181125
+          ],
+          "excess95": [
+            -0.19164185330185893,
+            0.05677689215685202
+          ],
+          "delta_net95": [
+            -0.09221777938280101,
+            0.04601448109729397
+          ],
+          "delta_net975": [
+            -0.10420338627328234,
+            0.05402827720446075
+          ],
+          "delta_week95": [
+            -1.1449861397563186,
+            0.3001308113480597
+          ],
+          "delta_excess95": [
+            -0.06822861733368865,
+            0.08768529092735652
+          ]
+        },
+        "30": {
+          "net95": [
+            -0.17449182795306148,
+            0.13407199285677712
+          ],
+          "excess95": [
+            -0.24877313682387,
+            0.09155828096753625
+          ],
+          "delta_net95": [
+            0.0,
+            0.0
+          ],
+          "delta_net975": [
+            0.0,
+            0.0
+          ],
+          "delta_week95": [
+            0.0,
+            0.0
+          ],
+          "delta_excess95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "comparison": [
+    {
+      "split": "IS",
+      "depth": 0,
+      "candidates": 10269,
+      "touched": 4834,
+      "rejected": 4027,
+      "risk_rejects": 89,
+      "r_per_week": -1.115199339297509,
+      "n": 3938,
+      "weeks": 255,
+      "symbols": 390,
+      "gross_r": -0.05400875145727071,
+      "mean_r": -0.07844342737059674,
+      "total_r": -308.91021698541,
+      "win": 0.38699847638395124,
+      "pf": 0.8495630713228595,
+      "stop": 1818,
+      "target": 904,
+      "expiry": 1216,
+      "expiry_total_r": 144.1738219722057,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 607.4303748984635,
+      "mean_control_r": 0.03970429226644362,
+      "excess_r": -0.11823995817093924,
+      "mean_stress_r": -0.1248825308882063,
+      "mean_control_stress_r": -0.005192354666873081,
+      "funding_n": 2506,
+      "covered_base_r": -0.1401405479820651,
+      "covered_stress_funding_r": -0.1797933298501907,
+      "best_trade_r": 12.144705976421058,
+      "mean_ex_best_r": -0.08154811352853214,
+      "matched_n": 3935,
+      "median_minutes": 135.0
+    },
+    {
+      "split": "IS",
+      "depth": 10,
+      "candidates": 10269,
+      "touched": 4001,
+      "rejected": 2762,
+      "risk_rejects": 39,
+      "r_per_week": -0.6769327385303503,
+      "n": 2723,
+      "weeks": 241,
+      "symbols": 372,
+      "gross_r": -0.04146677547553233,
+      "mean_r": -0.06886168511674881,
+      "total_r": -187.51036857290703,
+      "win": 0.3760558207858979,
+      "pf": 0.8763839492442745,
+      "stop": 1357,
+      "target": 609,
+      "expiry": 757,
+      "expiry_total_r": 129.37425218734856,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 438.18785517884595,
+      "mean_control_r": 0.06610603570641221,
+      "excess_r": -0.13459463213624248,
+      "mean_stress_r": -0.12102766177768716,
+      "mean_control_stress_r": 0.01566348892318192,
+      "funding_n": 1709,
+      "covered_base_r": -0.14222753700422247,
+      "covered_stress_funding_r": -0.18704339543103835,
+      "best_trade_r": 12.144705976421058,
+      "mean_ex_best_r": -0.0733486680930669,
+      "matched_n": 2722,
+      "median_minutes": 255.0
+    },
+    {
+      "split": "IS",
+      "depth": 30,
+      "candidates": 10269,
+      "touched": 2805,
+      "rejected": 1275,
+      "risk_rejects": 11,
+      "r_per_week": -0.37259759694555505,
+      "n": 1264,
+      "weeks": 212,
+      "symbols": 319,
+      "gross_r": -0.047074530674183934,
+      "mean_r": -0.08165311262177116,
+      "total_r": -103.20953435391876,
+      "win": 0.3346518987341772,
+      "pf": 0.8706806391033906,
+      "stop": 725,
+      "target": 269,
+      "expiry": 270,
+      "expiry_total_r": 78.16550476793738,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 273.9371576663146,
+      "mean_control_r": 0.08479373965424979,
+      "excess_r": -0.16644685227602093,
+      "mean_stress_r": -0.14786916962023489,
+      "mean_control_stress_r": 0.020519301062772353,
+      "funding_n": 787,
+      "covered_base_r": -0.17514731624813426,
+      "covered_stress_funding_r": -0.23390952842855253,
+      "best_trade_r": 12.144705976421058,
+      "mean_ex_best_r": -0.09133352361863802,
+      "matched_n": 1264,
+      "median_minutes": 345.0
+    },
+    {
+      "split": "OOS",
+      "depth": 0,
+      "candidates": 5669,
+      "touched": 2804,
+      "rejected": 2436,
+      "risk_rejects": 49,
+      "r_per_week": 0.4901848829862213,
+      "n": 2387,
+      "weeks": 70,
+      "symbols": 562,
+      "gross_r": 0.03535553201806242,
+      "mean_r": 0.014374923254727898,
+      "total_r": 34.31294180903549,
+      "win": 0.47130289065772935,
+      "pf": 1.03574512450025,
+      "stop": 791,
+      "target": 787,
+      "expiry": 809,
+      "expiry_total_r": -3.5897866748922302,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 110.42561775799247,
+      "mean_control_r": -0.031731954673391835,
+      "excess_r": 0.04541921679589231,
+      "mean_stress_r": -0.024554644338122288,
+      "mean_control_stress_r": -0.07072855264689577,
+      "funding_n": 954,
+      "covered_base_r": 0.053813669593120686,
+      "covered_stress_funding_r": 0.020125687162115716,
+      "best_trade_r": 10.194469696969792,
+      "mean_ex_best_r": 0.010108328630371208,
+      "matched_n": 2384,
+      "median_minutes": 105.0
+    },
+    {
+      "split": "OOS",
+      "depth": 10,
+      "candidates": 5669,
+      "touched": 2173,
+      "rejected": 1507,
+      "risk_rejects": 22,
+      "r_per_week": -0.22846030261650704,
+      "n": 1485,
+      "weeks": 70,
+      "symbols": 523,
+      "gross_r": 0.01339198497726362,
+      "mean_r": -0.010769172513909422,
+      "total_r": -15.992221183155493,
+      "win": 0.43636363636363634,
+      "pf": 0.9765114715001099,
+      "stop": 585,
+      "target": 439,
+      "expiry": 461,
+      "expiry_total_r": 16.67223473616637,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 87.87257668478415,
+      "mean_control_r": -0.06085075656332947,
+      "excess_r": 0.04938301717202816,
+      "mean_stress_r": -0.05593158444070295,
+      "mean_control_stress_r": -0.10645022473247219,
+      "funding_n": 602,
+      "covered_base_r": 0.028534168545198996,
+      "covered_stress_funding_r": -0.009732310391174944,
+      "best_trade_r": 10.194469696969792,
+      "mean_ex_best_r": -0.01764601811329197,
+      "matched_n": 1483,
+      "median_minutes": 255.0
+    },
+    {
+      "split": "OOS",
+      "depth": 30,
+      "candidates": 5669,
+      "touched": 1354,
+      "rejected": 574,
+      "risk_rejects": 6,
+      "r_per_week": 0.7314398364785,
+      "n": 568,
+      "weeks": 68,
+      "symbols": 357,
+      "gross_r": 0.12187787817274218,
+      "mean_r": 0.09014223336882922,
+      "total_r": 51.200788553494995,
+      "win": 0.4295774647887324,
+      "pf": 1.1721836867365782,
+      "stop": 268,
+      "target": 181,
+      "expiry": 119,
+      "expiry_total_r": 21.388416923185968,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 39.26255648562502,
+      "mean_control_r": -0.01317209374041852,
+      "excess_r": 0.10331432710924773,
+      "mean_stress_r": 0.03080806048113816,
+      "mean_control_stress_r": -0.07336656679224682,
+      "funding_n": 232,
+      "covered_base_r": 0.11014777911150969,
+      "covered_stress_funding_r": 0.06138493773199171,
+      "best_trade_r": 7.362167532389126,
+      "mean_ex_best_r": 0.07731679192434897,
+      "matched_n": 568,
+      "median_minutes": 405.0
+    },
+    {
+      "split": "FULL",
+      "depth": 0,
+      "candidates": 15938,
+      "touched": 7638,
+      "rejected": 6463,
+      "risk_rejects": 138,
+      "r_per_week": -0.791346614341137,
+      "n": 6325,
+      "weeks": 325,
+      "symbols": 608,
+      "gross_r": -0.02028344795440585,
+      "mean_r": -0.04341458896069163,
+      "total_r": -274.5972751763745,
+      "win": 0.41881422924901185,
+      "pf": 0.9088731987764873,
+      "stop": 2609,
+      "target": 1691,
+      "expiry": 2025,
+      "expiry_total_r": 140.58403529731345,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 607.4303748984635,
+      "mean_control_r": 0.012753190398336691,
+      "excess_r": -0.05649546171249226,
+      "mean_stress_r": -0.08701965892060938,
+      "mean_control_stress_r": -0.029917516240599004,
+      "funding_n": 3460,
+      "covered_base_r": -0.08666299781827108,
+      "covered_stress_funding_r": -0.12467115001500563,
+      "best_trade_r": 12.144705976421058,
+      "mean_ex_best_r": -0.04534186925249772,
+      "matched_n": 6319,
+      "median_minutes": 120.0
+    },
+    {
+      "split": "FULL",
+      "depth": 10,
+      "candidates": 15938,
+      "touched": 6174,
+      "rejected": 4269,
+      "risk_rejects": 61,
+      "r_per_week": -0.5864627946860592,
+      "n": 4208,
+      "weeks": 311,
+      "symbols": 589,
+      "gross_r": -0.022107160629429197,
+      "mean_r": -0.04836088159602247,
+      "total_r": -203.50258975606255,
+      "win": 0.3973384030418251,
+      "pf": 0.9074032632042498,
+      "stop": 1942,
+      "target": 1048,
+      "expiry": 1218,
+      "expiry_total_r": 146.04648692351492,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 438.18785517884595,
+      "mean_control_r": 0.021331499930900465,
+      "excess_r": -0.06971024356925903,
+      "mean_stress_r": -0.09805530558818584,
+      "mean_control_stress_r": -0.0274030122305244,
+      "funding_n": 2311,
+      "covered_base_r": -0.09774525801644585,
+      "covered_stress_funding_r": -0.14085504701303841,
+      "best_trade_r": 12.144705976421058,
+      "mean_ex_best_r": -0.05125916228487844,
+      "matched_n": 4205,
+      "median_minutes": 255.0
+    },
+    {
+      "split": "FULL",
+      "depth": 30,
+      "candidates": 15938,
+      "touched": 4159,
+      "rejected": 1849,
+      "risk_rejects": 17,
+      "r_per_week": -0.14988111181678318,
+      "n": 1832,
+      "weeks": 280,
+      "symbols": 487,
+      "gross_r": 0.00530809390281062,
+      "mean_r": -0.02838905338451079,
+      "total_r": -52.00874580042377,
+      "win": 0.3640829694323144,
+      "pf": 0.9525233523281459,
+      "stop": 993,
+      "target": 450,
+      "expiry": 389,
+      "expiry_total_r": 99.55392169112336,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 273.9371576663146,
+      "mean_control_r": 0.05442005331791157,
+      "excess_r": -0.08280910670242235,
+      "mean_stress_r": -0.09247142578967818,
+      "mean_control_stress_r": -0.008589417791840576,
+      "funding_n": 1019,
+      "covered_base_r": -0.1101929863919641,
+      "covered_stress_funding_r": -0.1666785999209507,
+      "best_trade_r": 12.144705976421058,
+      "mean_ex_best_r": -0.03503738491362361,
+      "matched_n": 1832,
+      "median_minutes": 375.0
+    }
+  ]
+}
