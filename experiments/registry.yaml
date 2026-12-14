@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-btc-weekly-tpo-magnet-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ee975de9fc834d975b602dd4fe5e268f2d3e8fd2
+    status: active
+    question: "Does the newest BTC weekly TPO POC receive more next-week touches than matched ordinary prices?"
+    single_variable: "Target identity. Prior NY week, 30m TPO, 80 rows. Random same-side flanks at equal mean distance. Secondary equal-distance race and adverse path."
+    result: "Registered before measuring. Frozen protocol in experiments/active/exp-btc-weekly-tpo-magnet-20261214-v1/config.json."
+    notes: "OKX BTC-USDT-SWAP. Price paths only, no fills, no PnL, no promotion."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-playbook-s2-fvg-time-632-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 73cf5effce4feed8e988fc184978a332c1cf99cd

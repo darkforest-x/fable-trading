@@ -1,0 +1,32 @@
+{
+  "experiment_id": "exp-btc-weekly-tpo-magnet-20261214-v1",
+  "question": "Does a newly completed weekly TPO point of control attract the next week's price beyond matched ordinary targets?",
+  "single_variable": "Target identity. One POC definition, one horizon, no search. Descriptive path study only.",
+  "venue": "OKX",
+  "symbol": "BTC-USDT-SWAP",
+  "inputs": [
+    {"path": "data/research/spike_v1_okx_30m_5y_20261013/okx_BTC_USDT_SWAP_1m_2672637.csv", "bytes": 213251340},
+    {"path": "data/research/spike_v1_okx_30m_5y_20261013/okx_api_BTC_USDT_SWAP_1m_20260930T1600_20261013T0000.csv", "bytes": 1415272}
+  ],
+  "source": "Same two local 1m archives as exp-btc-key-level-reactions-20261016-v1. No volume allocation, interpolation or exchange substitution.",
+  "timezone": "America/New_York",
+  "start": "2021-10-13T00:00:00Z",
+  "split": "2024-10-13T00:00:00Z",
+  "end": "2026-10-13T00:00:00Z",
+  "clock": "NY Monday 00 to Monday 00, end exclusive. Full observation weeks within each segment. One previous week of features allowed as warmup. Exclude if any minute missing in either week. First open is decision origin. Keep open=POC as immediate touch only, no direction.",
+  "rows": 80,
+  "minutes_per_block": 30,
+  "tick": 0.1,
+  "profile": "Prior week low to high, 80 equal rows, left closed, final high in last row. One count per row spanned by each block low-high. Max count, then nearest range center, then lower. Row center half-up rounded to tick. This estimates TPO, not trade prints. Only new POC; never carry older levels.",
+  "labels": "Touch iff minute low <= target <= high. Minute indices zero based, -1 never. Race vs reflected target about the open, first covered minute. Ties and neither remain separate. Adverse extrema as bp of open through previous minute and through touch minute (bounds), full week for misses. Time to hit in elapsed minute bins. No fees, PnL, leverage, training, AUC or execution: no positions.",
+  "control_pairs": 20,
+  "distance_band_pct": 20,
+  "seed": 20261214,
+  "primary": "Weekly hit indicator minus equal-week-weighted random control mean. Random same-side tick offsets paired nearer/farther by identical ticks, within 20% of opening distance, inside prior range, neither row tied for max. Uniform without replacement up to 20 pairs, exclude weeks without any pair only from local comparisons. Exact mean distance, same symbol, path, volatility, clock and horizon. Measures a local excess over flanks, not broad regional effects.",
+  "secondary": "Race against same-week equal-distance opposite level. Random-direction null integrates both coin outcomes exactly. Report resolved-only and unconditional win rates, touch count and adverse paths. Also benchmark same-distance direction toward prior range midpoint to diagnose generic reversion. No extra pass criteria.",
+  "bootstrap": {"draws": 10000, "weeks": 4, "confidence": 0.95, "unit": "Disjoint contiguous calendar-week clusters from first Monday; resample clusters with replacement within period, ratio of sums. Percentile interval; two-sided centered bootstrap p, invalid for zero variation. No independent control replicates."},
+  "decision": "Promising only if primary 95% lower bound positive in both early and late, with at least 10 nonzero-effect clusters per segment. Otherwise inconclusive unless both upper bounds below zero. Reused history, no live inference.",
+  "reproduce": ".venv/bin/python -m yoyo.evaluation.btc_weekly_tpo_magnet --output experiments/active/exp-btc-weekly-tpo-magnet-20261214-v1/recheck_okx_btc",
+  "training_eligible": false,
+  "production_eligible": false
+}
