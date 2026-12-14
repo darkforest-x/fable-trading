@@ -79,3 +79,32 @@ def test_controls_enforce_horizon_split_block_clock_volatility_and_guard():
     vol[12] = -1
     assert not sample_indices(cm, blk, vol, blocked, 12, 6, np.random.default_rng(1),
                               window=(0, 96 * hour, 200 * hour))
+
+
+def test_joint_resampling_preserves_shared_orders_and_per_entry_weights():
+    import pandas as pd
+    from yoyo.research_workspace.summarize_m1d_body import paired_ci
+
+    given = pd.DataFrame({"week_key": ["a", "a", "b"], "net_r": [1., 2., -1.],
+                          "excess": [0., .5, 1.]})
+    data = pd.concat([given.assign(mode="original"),
+                      given.assign(mode="strict", net_r=given.net_r + .25)])
+    result = paired_ci(data, ["a", "b"], 41, n=1000)
+    np.testing.assert_allclose(result["delta_mean_r"], [.25, .25])
+    np.testing.assert_allclose(result["delta_total_r_per_week"], [.25, .5])
+    np.testing.assert_allclose(result["delta_excess_r"], [0., 0.])
+
+
+def test_transitions_separate_new_high_from_delayed_same_sweep():
+    import pandas as pd
+    from yoyo.research_workspace.summarize_m1d_body import transitions
+
+    base = pd.DataFrame({"symbol": list("ABCD"), "week_key": ["w"]*4,
+                         "sweep_open_ms": [1]*4, "msb_price": [10]*4,
+                         "confirm_close_ms": [3600000]*4, "mode": ["original"]*4})
+    treatment = base.assign(symbol=list("ABCE"), mode="strict", sweep_open_ms=[1, 1, 2, 1],
+                            msb_price=[10, 10, 11, 10],
+                            confirm_close_ms=[3600000, 7200000, 10800000, 3600000])
+    assert transitions(pd.concat([base, treatment])) == {
+        "original_only": 1, "strict_only": 1, "same_time": 1, "new_sweep": 1,
+        "same_sweep_later": 1, "same_sweep_one_hour": 1}
