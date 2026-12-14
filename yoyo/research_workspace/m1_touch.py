@@ -425,7 +425,7 @@ def run(venue):
         (venue, s, *td, archive.get(s, {}), months.get(s, []))
         for s, td in sorted(pool.items())
     ]
-    with ProcessPoolExecutor(max_workers=5) as executor:
+    with ProcessPoolExecutor(max_workers=2 if venue == "okx26" else 5) as executor:
         jobs = {executor.submit(batch, t): t[1] for t in tasks}
         for i, job in enumerate(as_completed(jobs), 1):
             if job.exception():

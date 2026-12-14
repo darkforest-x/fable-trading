@@ -63,3 +63,61 @@ def test_order_geometry_does_not_use_membership():
         fills = prepare(rows, [STEP], [100.0], 1, 0, align)
         assert len(fills) == 1 and fills[0]["stop"] == 111.0
         assert rows[1]["status"] == "duplicate"
+
+
+def test_nested_contrast_counts_shared_rows_once():
+    import pandas as pd
+
+    from yoyo.research_workspace.m1_touch_stats import contrast
+
+    frame = pd.DataFrame(
+        {
+            "week": ["A", "A", "B", "B", "B"],
+            "on_list": [True, False, True, False, True],
+            "net_r": [3.0, -1.0, 1.0, 2.0, -1.0],
+            "excess": [3.0, 2.0, 1.0, 3.0, -1.0],
+        }
+    )
+    d = contrast(frame, ["A", "B", "C"])
+    assert d["net_r_delta"] == pytest.approx(1 - 4 / 5)
+    assert d["excess_delta"] == pytest.approx(1 - 8 / 5)
+    assert d["net_r_loo_min"] < 0 < d["net_r_loo_max"]
+
+
+def test_matching_keeps_unmatched_and_weights_each_reference_once():
+    import pandas as pd
+
+    from yoyo.research_workspace.m1_touch_stats import metrics, paired
+
+    rows = []
+    for ref, draws in [("a", [2.0, 3.0, -1.0]), ("b", [1.0, -1.0]), ("c", [-1.0])]:
+        for draw, pnl in enumerate(draws):
+            t = CUT + DAY * (1 + draw)
+            rows.append(
+                {
+                    "trade_id": ref + str(draw),
+                    "ref": ref,
+                    "draw": draw,
+                    "side": -1,
+                    "entry_ms": t,
+                    "exit_ms": t + H,
+                    "end_ms": t + 2 * H,
+                    "on_list": True,
+                    "net_r": pnl,
+                    "gross_r": pnl + 0.1,
+                    "fee_r": 0.1,
+                    "vol_bin": 1,
+                    "week": "B",
+                    "reason": 1,
+                    "ambiguous": 0,
+                    "interrupted": False,
+                    "source": "native",
+                    "stress_r": pnl - 0.1,
+                    "fund_r": np.nan,
+                    "symbol": ref,
+                    "split": "OOS",
+                }
+            )
+    m = metrics(paired(pd.DataFrame(rows)))
+    assert (m["n"], m["matched"], m["controls"]) == (3, 2, 3)
+    assert m["control_r"] == 0 and m["excess_r"] == 1.5
