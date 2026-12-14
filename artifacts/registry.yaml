@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: btc-weekly-tpo-magnet-20261214-v1
+    artifact_type: dataset
+    role: okx_btc_weekly_tpo_new_poc_matched_path_labels
+    source_repo: darkforest-x/fable-trading
+    source_commit: 47a2d42aa661c81951b30c80e5f86febafad945c
+    generator_commit: 47a2d42aa661c81951b30c80e5f86febafad945c
+    source_path: experiments/active/exp-btc-weekly-tpo-magnet-20261214-v1/results_okx_btc/receipt.json
+    storage_uri: repo://experiments/active/exp-btc-weekly-tpo-magnet-20261214-v1/results_okx_btc/receipt.json
+    sha256: e37505608eddb3fb93ac0085d7ccb893631a8ee5fe1b6168dff005ed272493fa
+    size_bytes: 643
+    config_hash: 8080c1cfce43eec10e32ab1f1b8c5a6b788ea39f20bb6ceeeba4d2fa2395565a
+    data_cutoff: "2026-10-13T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Receipt covers 255 NY observation weeks, 8412 ordinary ticks within 212 matched weeks and summary. Fixed 80-row TPO from 30m blocks, first coverage from 1m bars."
+
   - artifact_id: m1-touch24-okx26-um632-20261214-v1
     artifact_type: dataset
     role: native_m1_decision_time_24h_visibility_and_matched_timing

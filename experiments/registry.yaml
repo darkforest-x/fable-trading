@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-btc-weekly-tpo-magnet-20261214-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ee975de9fc834d975b602dd4fe5e268f2d3e8fd2
-    status: active
+    source_commit: 47a2d42aa661c81951b30c80e5f86febafad945c
+    status: inconclusive
     question: "Does the newest BTC weekly TPO POC receive more next-week touches than matched ordinary prices?"
     single_variable: "Target identity. Prior NY week, 30m TPO, 80 rows. Random same-side flanks at equal mean distance. Secondary equal-distance race and adverse path."
-    result: "Registered before measuring. Frozen protocol in experiments/active/exp-btc-weekly-tpo-magnet-20261214-v1/config.json."
-    notes: "OKX BTC-USDT-SWAP. Price paths only, no fills, no PnL, no promotion."
+    result: "193/255 touched vs 72.35% random sign. On 212 locally matched weeks 71.23% vs 70.55%, paired +0.67pp [−0.70,+2.00]. Early 125 +0.50pp, late 87 +0.92pp, both intervals span zero. Direction 129/235 resolved vs 50%, early 69/136, late 60/99. Two ties and 18 neither. Of 193 hits, 62 followed an opposite hit."
+    notes: "OKX BTC-USDT-SWAP, 2021-10-13 to 2026-10-13 UTC. Three missing minutes remove four week pairs. One straddling cutoff excluded. Four-week cluster bootstrap. No positions or fees. No inference about older POCs, volume profiles or live trading."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [btc-weekly-tpo-magnet-20261214-v1]
 
   - experiment_id: exp-playbook-s2-fvg-time-632-20261214-v1
     source_repo: darkforest-x/fable-trading
