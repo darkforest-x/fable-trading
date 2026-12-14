@@ -1,0 +1,93 @@
+{
+  "experiment_id": "exp-playbook-m1d-realized-2r-632-20261214-v1",
+  "parent": "exp-playbook-m1d-displacement-632-20261214-v1",
+  "generated_utc": "2026-12-14T14:06:02.144991+00:00",
+  "selection": [
+    0.1506261180679785,
+    "pullback",
+    true
+  ],
+  "interpretation": "Historical attribution only. Rates as fractions. No forward claim.",
+  "missing": {
+    "body_atr": 0,
+    "sweep_back": 0,
+    "clean_low": 0,
+    "msb_hours": 0,
+    "lower_wick": 0,
+    "confirm_body": 0,
+    "entry_hours": 0,
+    "pullback": 0,
+    "first_reject": 0,
+    "entry_gap": 0,
+    "reject_wick": 0,
+    "hours_to_monday": 0
+  },
+  "intervals": {
+    "IS": {
+      "weeks": 93,
+      "valid": 10000,
+      "delta_r": [
+        -0.02214382701394433,
+        0.35741589582408645
+      ],
+      "delta_hit2": [
+        -0.002534051920660967,
+        0.08207075314710735
+      ],
+      "excess_r": [
+        -0.33838268610029854,
+        0.9925999081653286
+      ],
+      "excess_hit2": [
+        -0.056497789240972714,
+        0.21591184907325683
+      ]
+    },
+    "OOS": {
+      "weeks": 33,
+      "valid": 10000,
+      "delta_r": [
+        -0.9094922628384076,
+        -0.015723454700479506
+      ],
+      "delta_hit2": [
+        -0.20535759562445668,
+        0.0
+      ],
+      "excess_r": [
+        -0.4549517367230464,
+        0.8988983808654126
+      ],
+      "excess_hit2": [
+        -0.07575757575757575,
+        0.21428571428571427
+      ]
+    },
+    "FULL": {
+      "weeks": 126,
+      "valid": 10000,
+      "delta_r": [
+        -0.12297848337701281,
+        0.264146146667667
+      ],
+      "delta_hit2": [
+        -0.027783712600676136,
+        0.06078836928898504
+      ],
+      "excess_r": [
+        -0.29065800030454775,
+        0.8825043056263993
+      ],
+      "excess_hit2": [
+        -0.04500059241706162,
+        0.1948836957306942
+      ]
+    }
+  },
+  "files": {
+    "cases_632.parquet": "32571a40ab57a78336d40e9b544b6c352a0433f6e1dea1b860a1bede3dc27674",
+    "comparisons_632.csv": "ea5bb1bc15c8fc7f77b7ad528bf8b1320fc941a3f38ae236945b3414b289b6f2",
+    "groups_632.csv": "384bd9a80b76ff8464f084012bdb0766b17b3e528911765150beddf6854bfa31",
+    "profiles_632.csv": "2275c7b846ac29109c0005c8459be62e39661d9d5c838aae07c8d78912d43829"
+  }
+}

@@ -104,6 +104,23 @@ artifacts:
     production_eligible: false
     notes: "End exclusive. Historical screening only. Uses v0.4 fills, paired controls and archived 1H OHLC. Sibling CSVs include removed trades, annual and crowded-hour sensitivities."
 
+  - artifact_id: playbook-m1d-realized-2r-632-20261214-v1
+    artifact_type: manifest
+    role: realized_2r_winners_against_feasible_m1d_losses
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7eca83f30d
+    generator_commit: 7eca83f30d
+    source_path: experiments/active/exp-playbook-m1d-realized-2r-632-20261214-v1/summary.json
+    storage_uri: repo://experiments/active/exp-playbook-m1d-realized-2r-632-20261214-v1/summary.json
+    sha256: ec78d098e0c63211d4e6e68ad2da5e7bab1fd6fc39eea1136971b8c502c0030f
+    size_bytes: 2248
+    config_hash: 31bb5bcdafe7b39d9e0247dedfb4e19d9a15d249d10889bb191cdad1bbb62e25
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "End exclusive. Historical attribution on unchanged 30% orders, controls and archived 1H/5m quotes. No live or forward claim. Groups, contrasts and profiles in sibling CSVs."
+
   - artifact_id: playbook-m1d-cross-leg-632-20261214-v1
     artifact_type: manifest
     role: first_cross_and_leg_displacement_at_fixed_30pct_retest

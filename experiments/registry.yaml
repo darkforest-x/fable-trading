@@ -88,17 +88,17 @@ experiments:
 
   - experiment_id: exp-playbook-m1d-realized-2r-632-20261214-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 7df1d9f840
-    status: active
+    source_commit: 7eca83f30d
+    status: inconclusive
     question: "Which entry-time M1-D feature distinguishes realized fee-net 2R winners from losses when the target could pay 2R?"
     single_variable: "One prespecified binary feature at a time. Reclassify previous sweep anchors, keep the 30% ledger and all controls fixed. No joint screens."
-    result: "Registered before profile extraction. Select one side on early history only. Check later history without reselection."
+    result: "Reclassified M1-D: 94 of 391 fee-net 2R feasible trades realized 2R. Strict 1 ATR: 7 of 18 across four winning weeks. IS-selected >=50% penetration failed to improve later net R (-0.275 vs +0.232). No adoption."
     notes: "Prior UTC splits reused, no fresh validation. Descriptive trade attribution. Existing v0.4 subset reported separately."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [playbook-m1d-realized-2r-632-20261214-v1]
     canonical_report: experiments/active/exp-playbook-m1d-realized-2r-632-20261214-v1/summary.json
 
   - experiment_id: exp-playbook-m1d-cross-leg-632-20261214-v1
