@@ -1,0 +1,208 @@
+{
+  "commands": [
+    ".venv/bin/python -m yoyo.research_workspace.independent_breadth build",
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ~/.local/bin/nautilus-python -m yoyo.research_workspace.independent_breadth fill",
+    ".venv/bin/python -m yoyo.research_workspace.independent_lead_stats"
+  ],
+  "digests": {
+    "config.json": "c690fecb08ae7a626a96ca5813404a57b55c60434bef2dbf8cc96f3601ad3e09",
+    "coverage.csv": "76aeb78bb86fee59ed07c85ed7c2e96c3cad09d1e3d1ac41c397096da164b9c0",
+    "events.parquet": "fe9822a281c1273405757a5027e773fda77f52e481f36a54476c52e73f37a869",
+    "fills.parquet": "385fde79a8a54a63103b2a858d6e407858685fd2715c80cbed3660e7f02dda63"
+  },
+  "early": {
+    "adverse_delta": -0.0217114,
+    "adverse_delta_ci95": [
+      -0.0746762,
+      0.0324639
+    ],
+    "control": {
+      "adverse": 0.3512133,
+      "down_5": 1100,
+      "false_alerts": 3048,
+      "fee_bp": 9.9648574,
+      "gross_bp": -70.2852386,
+      "high_hits": 275,
+      "hit": 0.0878033,
+      "median_bp": -78.0465551,
+      "n": 3132,
+      "net_bp": -80.250096,
+      "slip10_bp": -100.1798108,
+      "successes": 84,
+      "target": 0.0268199,
+      "win": 0.4182631,
+      "worst_bp": -4131.2524085
+    },
+    "distinct_controls": 2661,
+    "eligible_broad": 15110,
+    "eligible_quiet": 5635,
+    "hit_delta": 0.0201149,
+    "hit_delta_ci95": [
+      -0.0034267,
+      0.0424479
+    ],
+    "net_bp_delta": 23.9198145,
+    "net_bp_delta_ci95": [
+      -57.5345351,
+      109.6536202
+    ],
+    "paired": {
+      "adverse": 0.3295019,
+      "down_5": 1032,
+      "false_alerts": 2976,
+      "fee_bp": 9.9768233,
+      "gross_bp": -46.3534582,
+      "high_hits": 338,
+      "hit": 0.1079183,
+      "median_bp": -40.6065396,
+      "n": 3132,
+      "net_bp": -56.3302815,
+      "slip10_bp": -76.2839281,
+      "successes": 156,
+      "target": 0.0498084,
+      "win": 0.4508301,
+      "worst_bp": -4260.3654485
+    },
+    "target_delta": 0.0229885,
+    "target_delta_ci95": [
+      0.012552,
+      0.0344598
+    ],
+    "unmatched": 2503,
+    "weeks": 26
+  },
+  "environment": {
+    "native": "NautilusTrader 1.231.0",
+    "numpy": "2.0.2",
+    "pandas": "2.3.3",
+    "python": "3.9.6"
+  },
+  "native": {
+    "new": 14411,
+    "reused": 6778,
+    "unique_clocks": 21189
+  },
+  "parent_summary_sha256": "198b06c0d5cf93d80a87e8556427dc5672944b39714f5de8800cfa5c098c83a5",
+  "recent": {
+    "adverse_delta": 0.0702918,
+    "adverse_delta_ci95": [
+      0.0122474,
+      0.1420459
+    ],
+    "control": {
+      "adverse": 0.2687887,
+      "down_5": 608,
+      "false_alerts": 2159,
+      "fee_bp": 9.9725746,
+      "gross_bp": -54.8507401,
+      "high_hits": 171,
+      "hit": 0.0755968,
+      "median_bp": -72.6171959,
+      "n": 2262,
+      "net_bp": -64.8233148,
+      "slip10_bp": -84.768464,
+      "successes": 103,
+      "target": 0.0455349,
+      "win": 0.4000884,
+      "worst_bp": -4881.2630015
+    },
+    "distinct_controls": 1879,
+    "eligible_broad": 9294,
+    "eligible_quiet": 4552,
+    "hit_delta": 0.0128205,
+    "hit_delta_ci95": [
+      -0.0055509,
+      0.0323184
+    ],
+    "net_bp_delta": -0.7847534,
+    "net_bp_delta_ci95": [
+      -48.8761139,
+      43.4197625
+    ],
+    "paired": {
+      "adverse": 0.3390805,
+      "down_5": 767,
+      "false_alerts": 2150,
+      "fee_bp": 9.9721821,
+      "gross_bp": -55.6358861,
+      "high_hits": 200,
+      "hit": 0.0884173,
+      "median_bp": -67.236151,
+      "n": 2262,
+      "net_bp": -65.6080681,
+      "slip10_bp": -85.5524323,
+      "successes": 112,
+      "target": 0.0495137,
+      "win": 0.4102564,
+      "worst_bp": -3548.3759124
+    },
+    "target_delta": 0.0039788,
+    "target_delta_ci95": [
+      -0.0087999,
+      0.0174349
+    ],
+    "unmatched": 2290,
+    "weeks": 14
+  },
+  "validation": {
+    "adverse_delta": 0.0320451,
+    "adverse_delta_ci95": [
+      -0.0031551,
+      0.0705369
+    ],
+    "control": {
+      "adverse": 0.2289855,
+      "down_5": 1422,
+      "false_alerts": 5937,
+      "fee_bp": 9.9869152,
+      "gross_bp": -26.1696656,
+      "high_hits": 471,
+      "hit": 0.0758454,
+      "median_bp": -56.4334387,
+      "n": 6210,
+      "net_bp": -36.1565808,
+      "slip10_bp": -56.1304111,
+      "successes": 273,
+      "target": 0.0439614,
+      "win": 0.4217391,
+      "worst_bp": -4893.6329114
+    },
+    "distinct_controls": 5045,
+    "eligible_broad": 20912,
+    "eligible_quiet": 11555,
+    "hit_delta": 0.0120773,
+    "hit_delta_ci95": [
+      -0.0006338,
+      0.0261784
+    ],
+    "net_bp_delta": 0.9650159,
+    "net_bp_delta_ci95": [
+      -43.3235693,
+      44.4303469
+    ],
+    "paired": {
+      "adverse": 0.2610306,
+      "down_5": 1621,
+      "false_alerts": 5855,
+      "fee_bp": 9.9873979,
+      "gross_bp": -25.2041669,
+      "high_hits": 546,
+      "hit": 0.0879227,
+      "median_bp": -58.8146012,
+      "n": 6210,
+      "net_bp": -35.1915649,
+      "slip10_bp": -55.1663607,
+      "successes": 355,
+      "target": 0.0571659,
+      "win": 0.4181965,
+      "worst_bp": -3602.8287316
+    },
+    "target_delta": 0.0132045,
+    "target_delta_ci95": [
+      0.0064825,
+      0.019997
+    ],
+    "unmatched": 5345,
+    "weeks": 31
+  }
+}

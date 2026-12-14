@@ -75,30 +75,30 @@ experiments:
   - experiment_id: exp-independent-breadth-okx-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ac406b6787822d59ea0b26e41bc045884cd02644
-    status: active
+    status: inconclusive
     question: "Does low market participation at a local breakout distinguish independent launches from the same early breakout in a broad rally?"
     single_variable: "Market breadth at decision only. No volume or relative strength selection."
-    result: "Follow-up fixed after observing the lead study and before generating broad-breakout matches."
+    result: "Only 2262 of 4552 recent quiet local breakouts matched. 112 vs 103 targets, delta +0.40pp (95% week interval -0.88 to +1.74pp). Future 5% drawdown incidence 33.91% vs 26.88%. Mean fee-net -65.61 vs -64.82 bp. Earlier target separation weakened and recent interval straddles zero. Historical post hoc contrast only."
     notes: "Same local rule and economics as the independent lead study. Matched regime, sign, clock, recent volatility and coin. Exploratory."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [independent-breadth-okx-20261214-v1]
 
   - experiment_id: exp-independent-lead-okx-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ee975de9fc834d975b602dd4fe5e268f2d3e8fd2
-    status: active
+    status: rejected
     question: "Can unusual turnover before a local breakout warn of independent OKX launches before the coin has risen 5% on the day?"
     single_variable: "One trailing percentile score at a time. Prior turnover is primary, current turnover and relative strength are references."
-    result: "Registered before measuring the independent launch census and alerts."
+    result: "Prior turnover only warned 9 of 774 common recent launches with 9/147 successful alerts vs 6.92% conditional rank null (p=0.7478). Current-hour turnover found 45/774, 45/636 vs 6.21% null (p=0.1536), median 8h to confirmation. Matched 45/629 vs 14/629 calm nonbreak clocks. Net -60.97 bp overall. All three arms negative after fees recently. No training or deployment."
     notes: "Fixed parent universe, data, costs and splits. No M3 dependency. Historical comparison only, no training or forward use."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [independent-lead-okx-20261214-v1]
 
   - experiment_id: exp-m3-turnover-okx-20261214-v1
     source_repo: darkforest-x/fable-trading

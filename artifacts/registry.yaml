@@ -87,6 +87,40 @@ artifacts:
     production_eligible: false
     notes: "Fixed entries and controls. Retrospective. Swift visual eligibility on raw sweeps differs from scoring."
 
+  - artifact_id: independent-breadth-okx-20261214-v1
+    artifact_type: dataset
+    role: okx_peer_participation_matched_timing_diagnostic
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9b6e36a6a05149dbf63dfae61420022ebaddfd10
+    generator_commit: 9b6e36a6a05149dbf63dfae61420022ebaddfd10
+    source_path: experiments/active/exp-independent-breadth-okx-20261214-v1/summary.json
+    storage_uri: repo://experiments/active/exp-independent-breadth-okx-20261214-v1/summary.json
+    sha256: 942b68731c9955b183900e7d18e5f5bf7cc6bd53439ce8bf58b5a13a093a3639
+    size_bytes: 5150
+    config_hash: c690fecb08ae7a626a96ca5813404a57b55c60434bef2dbf8cc96f3601ad3e09
+    data_cutoff: "2026-12-07T05:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Generated 2026-12-14T23:46:58+08:00. Build and native fill 12ef86f97e. Exploratory breadth contrast with 11604 matched pairs. 21189 distinct native clocks incl 6778 reused. Same splits as independent-lead-okx-20261214-v1. Roster fixed Dec 14. Same input snapshots and native costs as m3-turnover-okx-20261214-v1. Funding unavailable. Digests, commands and versions in summary."
+
+  - artifact_id: independent-lead-okx-20261214-v1
+    artifact_type: dataset
+    role: causal_okx_launch_census_and_early_warning_controls
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9b6e36a6a05149dbf63dfae61420022ebaddfd10
+    generator_commit: 9b6e36a6a05149dbf63dfae61420022ebaddfd10
+    source_path: experiments/active/exp-independent-lead-okx-20261214-v1/summary.json
+    storage_uri: repo://experiments/active/exp-independent-lead-okx-20261214-v1/summary.json
+    sha256: 198b06c0d5cf93d80a87e8556427dc5672944b39714f5de8800cfa5c098c83a5
+    size_bytes: 27889
+    config_hash: 3f20b1904cc86355af44d0ca6574d63d56725959898b2130de22d2c6bb141ddd
+    data_cutoff: "2026-12-09T04:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Generated 2026-12-14T23:46:58+08:00. Build and native fill ac406b6787. Archive proxy and confirmed hourly quote separate, outcomes before Dec 7 NY. One right-censored SOPH setup. Dec 9 inspection only. 24186 distinct native clocks incl 184 reused. Roster fixed Dec 14. Same input snapshots and native costs as m3-turnover-okx-20261214-v1. Funding unavailable. Digests, commands and versions in summary."
+
   - artifact_id: m3-turnover-okx-20261214-v1
     artifact_type: dataset
     role: m3_turnover_rank_and_matched_nautilus_outcome_manifest
