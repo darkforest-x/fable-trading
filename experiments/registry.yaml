@@ -17,29 +17,31 @@ experiments:
 
   - experiment_id: exp-m1d-sweep-divergence-um12-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1fadc486a47b60f4f97b70a90fa69ef4247c398a
-    status: active
+    source_commit: ece29f3831011ca15a82e08ca106c9cf9dfe8619
+    status: inconclusive
     question: "Among frozen native M1-D short fills on the 12 Binance USD-M contracts, does a strictly negative CVD change after a confirmed lower swing high improve sweep-reversal selection?"
     single_variable: "Find the latest confirmed 1H 2/2 swing high whose pivot hour is in the 20 completed hours before the sweep hour and whose two right bars closed before sweep-hour open. Evaluate only if this latest confirmed high is strictly below the sweep-hour peak; do not skip a newer pivot to select an older lower one. Select only if closed 15m net taker base quantity from that pivot-hour close through sweep-hour close is strictly negative. Higher-high candidates with complete inputs form the evaluated denominator; no pivot, no higher high, incomplete bars, or a sweep hour not closed by MSB are separately marked missing and excluded from both means."
-    result: "Pending. Protocol frozen before measurement."
+    result: "Binance later 20/55 selected, 10 wins, +0.016R net vs −0.248R evaluable, selected control −0.244R. Increment above controls +0.357R [−0.112,+0.817]. Removing best order gives −0.103R. Early selected −0.165R, full −0.122R."
+    notes: "Latest fully confirmed 2/2 high in prior 20 hours fixed before the sweep. Negative 15m taker base delta from pivot close to sweep close with higher price high. Exclude three unconfirmed references across 186 fills. No value-area or other screens."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-sweep-divergence-um12-20261215-v1]
 
   - experiment_id: exp-m1d-sweep-absorption-um12-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1fadc486a47b60f4f97b70a90fa69ef4247c398a
-    status: active
+    source_commit: ece29f3831011ca15a82e08ca106c9cf9dfe8619
+    status: inconclusive
     question: "Among frozen native M1-D short fills on the 12 Binance USD-M contracts, does positive net taker buying during a red sweep hour improve sweep-reversal selection?"
     single_variable: "At the closed sweep-hour candle, select when the exact hour's net taker buy quantity is strictly positive and its close is strictly below its open. The 15m and 5m inputs must be complete and consistent. Samples whose sweep hour had not closed by the MSB are separately marked missing and excluded from both means."
-    result: "Pending. Protocol frozen before measurement."
+    result: "Binance later 10/57 selected, one win, −0.252R net vs −0.277R all, selected control −0.220R. Increment above controls +0.075R [−1.116,+1.615]. Early selected +0.069R, full −0.084R."
+    notes: "Positive net taker quantity during a red sweep hour is an indirect proxy. No resting queue or passive fills identified. No value-area or other screens."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-sweep-absorption-um12-20261215-v1]
 
   - experiment_id: exp-m1d-va-edge-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
