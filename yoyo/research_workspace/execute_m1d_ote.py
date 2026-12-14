@@ -115,19 +115,44 @@ def prepare(row, arm, cm, close):
     )
 
 
-def replay(orders, cm, prices, tick):
-    """Replay just the union of full submission-to-expiry windows. No exit forecasts."""
+def tape_indices(orders, cm, prices, *, compact=True):
+    """Keep every pending print and every possible static order event.
+
+    After the last possible submission or edit, a leg only has a fixed stop,
+    a fixed target and an expiry. Each price can trigger at most once. Keep
+    the first possible print for EACH level independently, plus its neighbors
+    and the terminal bar. No ordering, fills or prices are inferred here.
+    Do not use for trails, break-even, MFE or any path-dependent features.
+    """
+    keep = np.zeros(len(cm), dtype=bool)
+    for o in orders:
+        a, b = o["entry_i"], o["end_i"]
+        if cm[b] - cm[a] != (b - a) * M5:
+            raise ValueError("Gap inside order")
+        fixed = o["expire_i"] if o["order_mode"] == "limit" else a
+        if not compact:
+            fixed = b
+        keep[a : fixed + 1] = True
+        keep[b - 1 : b + 1] = True
+        sl = slice(fixed + 1, b + 1)
+        for possible in (
+            prices[1][sl] >= o["stop"],
+            prices[2][sl] <= o["mid"],
+            prices[2][sl] <= o["opp"],
+        ):
+            if possible.any():
+                j = fixed + 1 + int(possible.argmax())
+                keep[j - 1 : j + 2] = True
+    return np.flatnonzero(keep)
+
+
+def replay(orders, cm, prices, tick, *, compact=True):
+    """Send complete pending windows and static bracket events to Nautilus."""
     from yoyo.layers.l3_backtest.nautilus_independent import ExitPolicy, run_native
 
     if not orders:
         return {}, {}
-    # Intervals with no possible live order can be omitted, preserving every
-    # 5m print and all native intrabar phases within any order's horizon.
-    marks = np.zeros(len(cm) + 1, dtype=np.int32)
-    for o in orders:
-        marks[o["entry_i"]] += 1
-        marks[o["end_i"] + 1] -= 1
-    ix = np.flatnonzero(np.cumsum(marks)[:-1] > 0)
+    ix = tape_indices(orders, cm, prices, compact=compact)
 
     def local(i):
         j = int(ix.searchsorted(i))
@@ -138,8 +163,6 @@ def replay(orders, cm, prices, tick):
     entries, edits = [], []
     for n, o in enumerate(orders):
         a, b = local(o["entry_i"]), local(o["end_i"])
-        if cm[ix[b]] - cm[ix[a]] != (b - a) * M5:
-            raise ValueError("Gap inside order")
         for leg in ("mid", "opp"):
             key = f"t{n}_{leg}"
             entries.append(
@@ -343,7 +366,7 @@ def worker(job):
             audit.update(
                 anchor_ms=cm[o["entry_i"] + 3 * q], anchor_low=r.bases[q] * tick
             )
-            if row["entry"] != px or audit["anchor_ms"] >= cm[i]:
+            if abs(row["entry"] - px) > tick * 1e-7 or audit["anchor_ms"] >= cm[i]:
                 raise ValueError(
                     ("Noncausal entry", sym, r.event, o["arm"], cm[i], px, row["entry"])
                 )

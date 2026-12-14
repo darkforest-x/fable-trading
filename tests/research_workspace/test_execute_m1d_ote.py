@@ -77,3 +77,50 @@ def test_stop_first_when_both_prices_crossed():
     assert all(
         r.reason == 1 and r.exit_price == 111 and r.ambiguous for r, i, j in rows[0]
     )
+
+
+def test_static_projection_matches_full_native_tape():
+    pytest.importorskip("nautilus_trader")
+    from yoyo.research_workspace.execute_m1d_ote import tape_indices
+
+    rng = np.random.default_rng(20261214)
+    c = 1000 + np.cumsum(rng.integers(-5, 6, 500))
+    o = np.r_[c[0], c[:-1]]
+    prices = np.array([o, np.maximum(o, c) + 2, np.minimum(o, c) - 2, c], float)
+    cm = 1700000100000 + np.arange(len(c)) * M5
+    orders = []
+    for j in range(24):
+        i = 10 * j
+        limit = j % 2 == 0
+        px = float(c[i])
+        orders.append(
+            dict(
+                event=j,
+                arm="B" if limit else "A",
+                draw=0,
+                entry_i=i,
+                end_i=i + 235,
+                expire_i=i + 9,
+                order_mode="limit" if limit else "market",
+                entry=px + 4 if limit else px,
+                stop=px + 20,
+                mid=px - 17,
+                opp=px - 38,
+                changes=[dict(bar_i=i + 3, action="modify", entry=px + 3, stop=px + 20)]
+                if limit
+                else [],
+            )
+        )
+    assert len(tape_indices(orders, cm, prices)) < len(
+        tape_indices(orders, cm, prices, compact=False)
+    )
+
+    def check(compact):
+        status, rows = replay(orders, cm, prices, 1.0, compact=compact)
+        return status, [
+            (k, i, j, r.entry, r.exit_price, r.reason, r.net_r)
+            for k, pair in rows.items()
+            for r, i, j in pair
+        ]
+
+    assert check(True) == check(False)
