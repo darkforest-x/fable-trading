@@ -41,3 +41,16 @@ def test_classifier_uses_context_at_sweep_only():
     assert point()["v3_kind"]=="M1-B"
     hi[26] = 117
     assert point()["v3_kind"]=="M1-D"
+
+
+def test_native_clock_converts_close_to_open_and_rejects_shift():
+    import pytest
+    from types import SimpleNamespace
+    from yoyo.research_workspace.playbook_s1b_s2_native import request
+    event = SimpleNamespace(Index=2, mon_start=0, expires_ms=168*H, side=-1,
+                            sweep_open_ms=27*H, msb_open_ms=24*H, confirm_close_ms=29*H)
+    ts = np.arange(30)*H
+    assert request(event, ts)[-3:]==[27,24,28]
+    event.msb_open_ms += 1
+    with pytest.raises(ValueError):
+        request(event,ts)
