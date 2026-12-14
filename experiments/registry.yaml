@@ -15,6 +15,45 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-m1d-cvd-um12-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 48ec441f86f27ae7f962eb72e8678e95abde27d0
+    status: active
+    question: "Does a falling cumulative volume delta from the sweep open through the hourly MSB improve M1-D short selection?"
+    single_variable: "Sum signed base quantity 2 * taker_buy_volume minus volume for closed 15m bars from sweep-hour open inclusive to 1h MSB close exclusive by bar open. Select strictly negative change. Require every bar in the interval."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m1d-oi-um12-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 48ec441f86f27ae7f962eb72e8678e95abde27d0
+    status: active
+    question: "Does rising open contract quantity between the sweep and hourly MSB improve M1-D short selection?"
+    single_variable: "Select if Binance sum_open_interest at MSB minus 5 minutes is strictly above the value at sweep-hour open minus 5 minutes. Exact UTC snapshots, no filling. Five-minute publication lag proxy, actual availability unobserved. OI alone does not identify buyer or seller."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m1d-taker-um12-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 48ec441f86f27ae7f962eb72e8678e95abde27d0
+    status: active
+    question: "Does aggressive sell volume exceeding buy volume during the single MSB hour improve M1-D short selection?"
+    single_variable: "Use only the four closed 15m bars in the confirming 1h MSB. Select if taker_buy_volume is strictly below half of total base quantity. Same source as CVD but a different interval. Require all four bars."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-btc-month-tpo-magnet-20261215-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6204111d1fe5a508be6e6cf2b15d73f4276e54d9
