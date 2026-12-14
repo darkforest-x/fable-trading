@@ -57,8 +57,12 @@ def run(workers=6):
     unique = f.drop_duplicates("pair")
     indexed = {sym:g.to_dict("records") for sym,g in unique.groupby("symbol")}
     known = native_archive()
-    history = {sym:g.set_index(SIGNATURE)[OUTCOMES+["archive"]].to_dict("index")
+    history = {sym:g.set_index(SIGNATURE, drop=False)[OUTCOMES+["entry_ms", "archive"]].to_dict("index")
                for sym,g in known.groupby("symbol")}
+    for records in history.values():
+        for (start, end, *_), record in records.items():
+            if start != record["entry_ms"] or not start <= record["exit_ms"] <= end:
+                raise ValueError("Archive lost its entry clock")
     months = json.loads((SHARED/"funding_coverage.json").read_text())
     cache = OUT/"batches"
     cache.mkdir(exist_ok=True)
