@@ -1,0 +1,36 @@
+{
+  "id": "exp-m3-turnover-okx-20261214-v1",
+  "source": "OKX USDT swaps. Roster frozen on 2026-12-14 from local watchlist-screener cat=1. Exclude BTC benchmark from ranks. Survivorship bias. No synthetic candles.",
+  "calendar": "Monday 00:00 to Tuesday 00:00 America/New_York. First hourly close over Monday high with EMA20>=EMA50 and Monday span/low >=0.004, once per symbol per NY week. Causal M3-A condition, not retrospective annotation or priority among models.",
+  "is_start": "2025-07-07",
+  "split": "2026-01-05",
+  "archive_end": "2026-08-10",
+  "recent_start": "2026-08-31",
+  "recent_end": "2026-12-07",
+  "case_end_utc": "2026-12-09T04:00:00Z",
+  "sources": [
+    "data/kline_fetched/okx_*_USDT_SWAP_15m_*.csv: sum of 4 * (individual volume times its own close) per complete hour, within-symbol proxy only",
+    "ImpulseMonitor/shared-candles/cache.sqlite3: OKX confirmed 1H raw[7] quote turnover, 2026-08-19T00:00Z onward, not stitched; keep screenshot week separate"
+  ],
+  "eligibility": "Require a 200-hour contiguous warmup before Monday, no missing bar through decision, positive prior turnover median and BTC coverage. Require prior 24h change <10% at first signal. No later re-entry. At least 5 eligible coins per decision hour. Exclude last 25h at each split by calendar. Rank before any outcome or control checks.",
+  "ranks": [
+    "surge: latest confirmed 1h turnover / median of preceding 24 closed hours (primary)",
+    "strength: 24h coin return minus BTC return at the same close (equivalent to momentum within an hour)",
+    "compact: negative range high/low minus one over 24 bars excluding breakout"
+  ],
+  "selection": "Descending one key at a time with symbol ascending tie break. Top ceil(n/10) versus uniform choice of the same count per hour. Also show unranked eligible. No fit. Dec 9 list used only for inspection.",
+  "outcome": "High in following 24h >= 1.10 times decision close. Adverse low <=0.95 times decision close independently. No barrier orders. Report hit rate, false positives, occurrence of both, recall, elapsed to first hit, AUC and quantiles.",
+  "controls": "Two random distinct times where possible; same coin, data source, split, UTC 6h clock bin, +/-30 days but >25h away, same 24h log realized volatility bucket, complete horizon, omit exact M3 decision times. At least one for paired comparison only. Counts preserved if unmatched. Other draws may overlap.",
+  "rv_edges": [
+    0.02,
+    0.04,
+    0.08,
+    0.16
+  ],
+  "seed": 20261214,
+  "replicates": 4999,
+  "inference": "One-sided within-hour randomization of rank against uniform picks (exact hypergeometric sampling); bootstrapped NY signal weeks for paired difference in hit rates. Primary test: recent actual turnover vs same-hour uniform. Secondary exploratory keys. No tuning on history. Show both earlier proxy periods separately. No promotion.",
+  "execution": "NautilusTrader 1.231.0 independent 1H market entry one full hour after decision, market time exit 24h after entry, same for controls. No stop, no profit target. Each fill charged OKX Lv1 taker 5bp per notional (2026-10-23). Additional 10bp per fill slippage sensitivity, funding unavailable in both complete panels and omitted. No portfolio, capital or forward claim.",
+  "training_eligible": false,
+  "production_eligible": false
+}
