@@ -1,0 +1,626 @@
+{
+  "experiment_id": "exp-playbook-m1d-shape-632-20261214-v1",
+  "parent": "exp-playbook-m1d-displacement-632-20261214-v1",
+  "config": "config.json",
+  "generated_utc": "2026-12-14T13:38:02.432653+00:00",
+  "units": "Independent net R, fractional rates",
+  "missing": 0,
+  "splits": {
+    "IS": {
+      "weeks": 277,
+      "baseline": 105,
+      "shared_orders": 56,
+      "bootstrap": {
+        "v0.4": {
+          "net95": [
+            -0.2156528080821542,
+            0.3999831041790507
+          ],
+          "excess95": [
+            -0.31491100660073496,
+            0.28524803256998893
+          ],
+          "delta95": [
+            0.0,
+            0.0
+          ],
+          "delta_adjusted": [
+            0.0,
+            0.0
+          ],
+          "delta_per_week95": [
+            0.0,
+            0.0
+          ],
+          "delta_excess95": [
+            0.0,
+            0.0
+          ],
+          "valid": 10000
+        },
+        "v0.8": {
+          "net95": [
+            -0.21900771055117155,
+            0.5694437497903908
+          ],
+          "excess95": [
+            -0.2247320516192972,
+            0.46649639494981626
+          ],
+          "delta95": [
+            -0.07239251653758692,
+            0.251151016453803
+          ],
+          "delta_adjusted": [
+            -0.0971228040972493,
+            0.2801172094135632
+          ],
+          "delta_per_week95": [
+            -0.02879010259196514,
+            0.05787373048053045
+          ],
+          "delta_excess95": [
+            -0.06710250909642176,
+            0.3511882113685382
+          ],
+          "valid": 10000
+        },
+        "v0.9": {
+          "net95": [
+            -0.13043934471176957,
+            0.4753261322959266
+          ],
+          "excess95": [
+            -0.005324660874312922,
+            0.5353187516526445
+          ],
+          "delta95": [
+            -0.05221971417858035,
+            0.236709452042702
+          ],
+          "delta_adjusted": [
+            -0.07311565058095315,
+            0.26553486502464235
+          ],
+          "delta_per_week95": [
+            -0.04512449788830171,
+            0.06367210312958989
+          ],
+          "delta_excess95": [
+            0.08459870510274156,
+            0.5070909316464307
+          ],
+          "valid": 10000
+        }
+      }
+    },
+    "OOS": {
+      "weeks": 70,
+      "baseline": 40,
+      "shared_orders": 23,
+      "bootstrap": {
+        "v0.4": {
+          "net95": [
+            -0.1075954130488133,
+            0.8823945908177127
+          ],
+          "excess95": [
+            -0.17167206986883557,
+            1.1214337504342684
+          ],
+          "delta95": [
+            0.0,
+            0.0
+          ],
+          "delta_adjusted": [
+            0.0,
+            0.0
+          ],
+          "delta_per_week95": [
+            0.0,
+            0.0
+          ],
+          "delta_excess95": [
+            0.0,
+            0.0
+          ],
+          "valid": 10000
+        },
+        "v0.8": {
+          "net95": [
+            -0.17271041070671567,
+            1.0572093144812478
+          ],
+          "excess95": [
+            -0.2838491319553187,
+            1.2267133273171371
+          ],
+          "delta95": [
+            -0.34279886993543385,
+            0.3913826286024083
+          ],
+          "delta_adjusted": [
+            -0.44095311300765727,
+            0.4677430116310436
+          ],
+          "delta_per_week95": [
+            -0.22737640771656267,
+            0.06212911781529236
+          ],
+          "delta_excess95": [
+            -0.4845997503882993,
+            0.40905302526735615
+          ],
+          "valid": 10000
+        },
+        "v0.9": {
+          "net95": [
+            -0.1463135191311016,
+            1.0154784639200762
+          ],
+          "excess95": [
+            -0.23168289604025205,
+            1.2481763939580068
+          ],
+          "delta95": [
+            -0.10100110705160259,
+            0.21889756835759897
+          ],
+          "delta_adjusted": [
+            -0.11015353086607385,
+            0.27676072422184406
+          ],
+          "delta_per_week95": [
+            -0.10766955305623385,
+            0.03062414965986396
+          ],
+          "delta_excess95": [
+            -0.08834474545656255,
+            0.14949512184813876
+          ],
+          "valid": 10000
+        }
+      }
+    },
+    "FULL": {
+      "weeks": 347,
+      "baseline": 145,
+      "shared_orders": 79,
+      "bootstrap": {
+        "v0.4": {
+          "net95": [
+            -0.09863957746010814,
+            0.38826284126362864
+          ],
+          "excess95": [
+            -0.18211763289132762,
+            0.3243823302860933
+          ],
+          "delta95": [
+            0.0,
+            0.0
+          ],
+          "delta_adjusted": [
+            0.0,
+            0.0
+          ],
+          "delta_per_week95": [
+            0.0,
+            0.0
+          ],
+          "delta_excess95": [
+            0.0,
+            0.0
+          ],
+          "valid": 10000
+        },
+        "v0.8": {
+          "net95": [
+            -0.10360282859513631,
+            0.5050771280919414
+          ],
+          "excess95": [
+            -0.15025909250711128,
+            0.44228758381128
+          ],
+          "delta95": [
+            -0.08998727903572616,
+            0.2056484498924651
+          ],
+          "delta_adjusted": [
+            -0.10956421636037161,
+            0.2302576161639549
+          ],
+          "delta_per_week95": [
+            -0.04992528182882096,
+            0.04027221127056425
+          ],
+          "delta_excess95": [
+            -0.09985927693635889,
+            0.2627135380143254
+          ],
+          "valid": 10000
+        },
+        "v0.9": {
+          "net95": [
+            -0.03589029132783503,
+            0.45884064330703445
+          ],
+          "excess95": [
+            0.01591810185264383,
+            0.5448346099143364
+          ],
+          "delta95": [
+            -0.045199809470500556,
+            0.1915199203129669
+          ],
+          "delta_adjusted": [
+            -0.05882830813947476,
+            0.21564886448600762
+          ],
+          "delta_per_week95": [
+            -0.04230592865250104,
+            0.04731613398413608
+          ],
+          "delta_excess95": [
+            0.056552367705252383,
+            0.39237016652774886
+          ],
+          "valid": 10000
+        }
+      }
+    }
+  },
+  "primary": [
+    {
+      "split": "IS",
+      "version": "v0.4",
+      "cutoff": null,
+      "primary": true,
+      "candidates": 1185,
+      "retained": 1.0,
+      "r_per_week": 0.0342220284,
+      "delta_mean_r": 0.0,
+      "n": 105,
+      "weeks": 59,
+      "symbols": 81,
+      "gross_r": 0.1134379934,
+      "mean_r": 0.0902809703,
+      "total_r": 9.4795018791,
+      "win": 0.4761904762,
+      "pf": 1.2112581397,
+      "stop": 37,
+      "target": 29,
+      "expiry": 39,
+      "expiry_total_r": 5.9575248584,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 10.5621428285,
+      "mean_control_r": 0.1001132088,
+      "excess_r": -0.0098322385,
+      "mean_stress_r": 0.0464962471,
+      "mean_control_stress_r": 0.0569042321,
+      "funding_n": 67,
+      "covered_base_r": -0.0345931765,
+      "covered_stress_funding_r": -0.0775053686,
+      "best_trade_r": 3.2921373938,
+      "mean_ex_best_r": 0.0594938893,
+      "hours": 75,
+      "peak_hour_n": 5,
+      "ex_best_week_total_r": 0.1503889634,
+      "matched_n": 105,
+      "control_draws": 210
+    },
+    {
+      "split": "IS",
+      "version": "v0.8",
+      "cutoff": 0.7,
+      "primary": true,
+      "candidates": 760,
+      "retained": 0.6952380952,
+      "r_per_week": 0.0475013668,
+      "delta_mean_r": 0.0899639419,
+      "n": 73,
+      "weeks": 43,
+      "symbols": 60,
+      "gross_r": 0.202565385,
+      "mean_r": 0.1802449122,
+      "total_r": 13.1578785923,
+      "win": 0.4931506849,
+      "pf": 1.4465494768,
+      "stop": 24,
+      "target": 19,
+      "expiry": 30,
+      "expiry_total_r": 6.5933725496,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 7.9316005467,
+      "mean_control_r": 0.0603249262,
+      "excess_r": 0.1199199861,
+      "mean_stress_r": 0.1380459923,
+      "mean_control_stress_r": 0.0179124517,
+      "funding_n": 48,
+      "covered_base_r": 0.0899825093,
+      "covered_stress_funding_r": 0.050248013,
+      "best_trade_r": 3.2921373938,
+      "mean_ex_best_r": 0.1370241833,
+      "hours": 54,
+      "peak_hour_n": 5,
+      "ex_best_week_total_r": 3.8287656766,
+      "matched_n": 73,
+      "control_draws": 146
+    },
+    {
+      "split": "IS",
+      "version": "v0.9",
+      "cutoff": 1.5,
+      "primary": true,
+      "candidates": 955,
+      "retained": 0.7238095238,
+      "r_per_week": 0.0465045574,
+      "delta_mean_r": 0.0792159036,
+      "n": 76,
+      "weeks": 46,
+      "symbols": 63,
+      "gross_r": 0.1899673052,
+      "mean_r": 0.1694968738,
+      "total_r": 12.8817624119,
+      "win": 0.5263157895,
+      "pf": 1.492664059,
+      "stop": 19,
+      "target": 23,
+      "expiry": 34,
+      "expiry_total_r": 3.6005623418,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 6.3787106872,
+      "mean_control_r": -0.0866402683,
+      "excess_r": 0.2561371421,
+      "mean_stress_r": 0.1311184577,
+      "mean_control_stress_r": -0.1263454976,
+      "funding_n": 45,
+      "covered_base_r": 0.1371431692,
+      "covered_stress_funding_r": 0.1049440202,
+      "best_trade_r": 2.7251077302,
+      "mean_ex_best_r": 0.1354220624,
+      "hours": 56,
+      "peak_hour_n": 5,
+      "ex_best_week_total_r": 7.7768491712,
+      "matched_n": 76,
+      "control_draws": 152
+    },
+    {
+      "split": "OOS",
+      "version": "v0.4",
+      "cutoff": null,
+      "primary": true,
+      "candidates": 740,
+      "retained": 1.0,
+      "r_per_week": 0.1628470094,
+      "delta_mean_r": 0.0,
+      "n": 40,
+      "weeks": 20,
+      "symbols": 40,
+      "gross_r": 0.307583481,
+      "mean_r": 0.2849822664,
+      "total_r": 11.3992906564,
+      "win": 0.6,
+      "pf": 1.7866524872,
+      "stop": 13,
+      "target": 21,
+      "expiry": 6,
+      "expiry_total_r": 0.5457125158,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 5.5134288861,
+      "mean_control_r": 0.0397185366,
+      "excess_r": 0.2452637298,
+      "mean_stress_r": 0.2444660893,
+      "mean_control_stress_r": -0.0038661083,
+      "funding_n": 13,
+      "covered_base_r": 0.4353051973,
+      "covered_stress_funding_r": 0.3925366435,
+      "best_trade_r": 4.0000467626,
+      "mean_ex_best_r": 0.1897242024,
+      "hours": 23,
+      "peak_hour_n": 15,
+      "ex_best_week_total_r": 7.3992438938,
+      "matched_n": 40,
+      "control_draws": 80
+    },
+    {
+      "split": "OOS",
+      "version": "v0.8",
+      "cutoff": 0.7,
+      "primary": true,
+      "candidates": 458,
+      "retained": 0.675,
+      "r_per_week": 0.0894165449,
+      "delta_mean_r": -0.0531615943,
+      "n": 27,
+      "weeks": 13,
+      "symbols": 27,
+      "gross_r": 0.2516622661,
+      "mean_r": 0.2318206721,
+      "total_r": 6.259158146,
+      "win": 0.5925925926,
+      "pf": 1.623299166,
+      "stop": 9,
+      "target": 14,
+      "expiry": 4,
+      "expiry_total_r": -0.6954955389,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 5.6402084907,
+      "mean_control_r": 0.0778458289,
+      "excess_r": 0.1539748432,
+      "mean_stress_r": 0.1968370881,
+      "mean_control_stress_r": 0.0395480611,
+      "funding_n": 10,
+      "covered_base_r": 0.6287253069,
+      "covered_stress_funding_r": 0.5983241663,
+      "best_trade_r": 4.0000467626,
+      "mean_ex_best_r": 0.0868888994,
+      "hours": 14,
+      "peak_hour_n": 13,
+      "ex_best_week_total_r": 2.2591113834,
+      "matched_n": 27,
+      "control_draws": 54
+    },
+    {
+      "split": "OOS",
+      "version": "v0.9",
+      "cutoff": 1.5,
+      "primary": true,
+      "candidates": 589,
+      "retained": 0.85,
+      "r_per_week": 0.1336731392,
+      "delta_mean_r": -0.0097728623,
+      "n": 34,
+      "weeks": 17,
+      "symbols": 34,
+      "gross_r": 0.2978454151,
+      "mean_r": 0.2752094041,
+      "total_r": 9.3571197411,
+      "win": 0.5588235294,
+      "pf": 1.6973017421,
+      "stop": 12,
+      "target": 17,
+      "expiry": 5,
+      "expiry_total_r": 0.487965988,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 6.3561224877,
+      "mean_control_r": 0.0249944382,
+      "excess_r": 0.2502149659,
+      "mean_stress_r": 0.2347110768,
+      "mean_control_stress_r": -0.018439524,
+      "funding_n": 10,
+      "covered_base_r": 0.6025989471,
+      "covered_stress_funding_r": 0.5637081594,
+      "best_trade_r": 4.0000467626,
+      "mean_ex_best_r": 0.1623355448,
+      "hours": 19,
+      "peak_hour_n": 13,
+      "ex_best_week_total_r": 5.3570729785,
+      "matched_n": 34,
+      "control_draws": 68
+    },
+    {
+      "split": "FULL",
+      "version": "v0.4",
+      "cutoff": null,
+      "primary": true,
+      "candidates": 1925,
+      "retained": 1.0,
+      "r_per_week": 0.0601694309,
+      "delta_mean_r": 0.0,
+      "n": 145,
+      "weeks": 79,
+      "symbols": 117,
+      "gross_r": 0.1669953693,
+      "mean_r": 0.1439916727,
+      "total_r": 20.8787925354,
+      "win": 0.5103448276,
+      "pf": 1.3517166444,
+      "stop": 50,
+      "target": 50,
+      "expiry": 45,
+      "expiry_total_r": 6.5032373741,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 10.5621428285,
+      "mean_control_r": 0.0834526096,
+      "excess_r": 0.0605390631,
+      "mean_stress_r": 0.1011086173,
+      "mean_control_stress_r": 0.0401400003,
+      "funding_n": 80,
+      "covered_base_r": 0.0417653092,
+      "covered_stress_funding_r": -0.0011235416,
+      "best_trade_r": 4.0000467626,
+      "mean_ex_best_r": 0.1172135123,
+      "hours": 98,
+      "peak_hour_n": 15,
+      "ex_best_week_total_r": 11.5496796198,
+      "matched_n": 145,
+      "control_draws": 290
+    },
+    {
+      "split": "FULL",
+      "version": "v0.8",
+      "cutoff": 0.7,
+      "primary": true,
+      "candidates": 1218,
+      "retained": 0.6896551724,
+      "r_per_week": 0.0559568782,
+      "delta_mean_r": 0.0501786947,
+      "n": 100,
+      "weeks": 56,
+      "symbols": 84,
+      "gross_r": 0.2158215429,
+      "mean_r": 0.1941703674,
+      "total_r": 19.4170367383,
+      "win": 0.52,
+      "pf": 1.4914753841,
+      "stop": 33,
+      "target": 33,
+      "expiry": 34,
+      "expiry_total_r": 5.8978770107,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 7.9316005467,
+      "mean_control_r": 0.0650555699,
+      "excess_r": 0.1291147975,
+      "mean_stress_r": 0.1539195882,
+      "mean_control_stress_r": 0.0237540662,
+      "funding_n": 58,
+      "covered_base_r": 0.1828691986,
+      "covered_stress_funding_r": 0.1447439015,
+      "best_trade_r": 4.0000467626,
+      "mean_ex_best_r": 0.1557271715,
+      "hours": 68,
+      "peak_hour_n": 13,
+      "ex_best_week_total_r": 10.0879238226,
+      "matched_n": 100,
+      "control_draws": 200
+    },
+    {
+      "split": "FULL",
+      "version": "v0.9",
+      "cutoff": 1.5,
+      "primary": true,
+      "candidates": 1544,
+      "retained": 0.7586206897,
+      "r_per_week": 0.0640889976,
+      "delta_mean_r": 0.0581799833,
+      "n": 110,
+      "weeks": 63,
+      "symbols": 94,
+      "gross_r": 0.2233114483,
+      "mean_r": 0.2021716559,
+      "total_r": 22.2388821529,
+      "win": 0.5363636364,
+      "pf": 1.5620677853,
+      "stop": 31,
+      "target": 40,
+      "expiry": 39,
+      "expiry_total_r": 4.0885283298,
+      "ambiguous": 0,
+      "max_closed_drawdown_r": 6.3787106872,
+      "mean_control_r": -0.0521349954,
+      "excess_r": 0.2543066513,
+      "mean_stress_r": 0.1631379945,
+      "mean_control_stress_r": -0.0929927421,
+      "funding_n": 55,
+      "covered_base_r": 0.2217714925,
+      "covered_stress_funding_r": 0.1883556819,
+      "best_trade_r": 4.0000467626,
+      "mean_ex_best_r": 0.167328765,
+      "hours": 75,
+      "peak_hour_n": 13,
+      "ex_best_week_total_r": 17.1339689122,
+      "matched_n": 110,
+      "control_draws": 220
+    }
+  ],
+  "files": {
+    "events_632.parquet": "d939fd3ff29272c88236e8f6f4b5a62cfaaf0d4b8505350f0d5da6f52ae54341",
+    "ex_crowded_hour_632.csv": "731c33b0866f30da21ca7d84367c6deafff2b27d5beb312e050d61159f94f0dc",
+    "orders_632.parquet": "7f5d38f6eddb0e0aed923d23f4bcf4f590cdbf0c9d45e98ae35db6aadbca17e3",
+    "removed_632.csv": "7e90dfd269fca57ab14b44151aa6ce2cf85832a4e75cca01521635664b02364c",
+    "thresholds_632.csv": "5b5ecb5183e8db07d22692e551f2d13a32dd514b13042a63e67e75896a70134f",
+    "yearly_632.csv": "079aea21de2bc10a1955c13e52d1a6e04b12d599bc699377c36eba166d0bc0da"
+  }
+}

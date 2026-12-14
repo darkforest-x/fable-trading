@@ -70,6 +70,23 @@ artifacts:
     production_eligible: false
     notes: "End exclusive. Draw 0 discretionary, draws 1/2 random earlier NY-day times. Positive fund_r is a cost. Recreate receipts from legs.csv, decisions.jsonl and reveal.json via playbook_blind receipts on a fresh output path. Replay depends on local FullHistoryStore, blind CLI and playbook versions in inputs.json."
 
+  - artifact_id: playbook-m1d-shape-632-20261214-v1
+    artifact_type: manifest
+    role: independent_body_fraction_and_close_depth_on_m1d_v04
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5af5d50187
+    generator_commit: 5af5d50187
+    source_path: experiments/active/exp-playbook-m1d-shape-632-20261214-v1/summary.json
+    storage_uri: repo://experiments/active/exp-playbook-m1d-shape-632-20261214-v1/summary.json
+    sha256: 6eff75d143836e78738dbfcb20c3225a9df73f9b2ced2daf924f465b5c371de5
+    size_bytes: 16539
+    config_hash: 803a7447270e3bcc8641407c84f699edb2ac57ffc04199fe3c4ab154f90536c3
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "End exclusive. Historical screening only. Uses v0.4 fills, paired controls and archived 1H OHLC. Sibling CSVs include removed trades, annual and crowded-hour sensitivities."
+
   - artifact_id: playbook-m1d-cross-leg-632-20261214-v1
     artifact_type: manifest
     role: first_cross_and_leg_displacement_at_fixed_30pct_retest

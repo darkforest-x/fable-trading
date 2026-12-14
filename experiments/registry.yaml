@@ -59,17 +59,17 @@ experiments:
 
   - experiment_id: exp-playbook-m1d-shape-632-20261214-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 77f9ed0b5f
-    status: active
+    source_commit: 5af5d50187
+    status: inconclusive
     question: "With 30% retest and v0.4 confirmation body at least 1 ATR, does either a larger body fraction or a deeper close improve the baseline independently?"
     single_variable: "Each arm changes one gate vs v0.4. v0.8 body/range >= 70% or separately v0.9 close clearance >= 1.5 prior ATR. Five cuts per arm. No joint filters."
-    result: "Preregistered standalone screens, paired week intervals, signal overlap and matched controls."
+    result: "v0.4/v0.8/v0.9 after-fee full means +0.1440/+0.1942/+0.2022 R (145/100/110), later +0.2850/+0.2318/+0.2752 (40/27/34). Both adjusted differences vs baseline include zero."
     notes: "Reused historical partitions from exp-playbook-m1d-displacement-632-20261214-v1. Native execution and matching fixed. No forward claim or live rule change."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [playbook-m1d-shape-632-20261214-v1]
     canonical_report: experiments/active/exp-playbook-m1d-shape-632-20261214-v1/summary.json
 
   - experiment_id: exp-playbook-m1d-cross-leg-632-20261214-v1
