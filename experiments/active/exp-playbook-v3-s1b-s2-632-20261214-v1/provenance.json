@@ -1,0 +1,42 @@
+{
+  "generator": "14b6e27be27a1cba867bc4168e3630f41e6d9e91",
+  "commands": [
+    ".venv/bin/python -m yoyo.research_workspace.playbook_s1b_s2 labels",
+    "~/.local/bin/nautilus-python -m yoyo.research_workspace.playbook_s1b_s2 controls --workers 7",
+    ".venv/bin/python -m yoyo.research_workspace.playbook_s1b_s2_native",
+    ".venv/bin/python -c 'from yoyo.research_workspace.playbook_s1b_s2_native import rebuild; rebuild()'",
+    "~/.local/bin/nautilus-python -m yoyo.research_workspace.playbook_s1b_s2_rebuild",
+    ".venv/bin/python -m yoyo.research_workspace.playbook_s1b_s2_stats"
+  ],
+  "sha256": {
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/card_crosswalk_632.csv": "8c0a19e916d4677eb9459f389042f4cb77a161f3f51958e9743fd58072c8c395",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/comparisons_632.csv": "049b1e8431a4520226f7ff2e297d1f91d1007d3d73123446fa5d7124d9874609",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/config.json": "59148b302cd9275f15dfb8507d80338123912631fa55250f5535239eef720d8e",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/factor_deltas_632.csv": "7128c1099ab75b748f231b5a408ee610ef1fa82fff6242affad9bbdce6cdd93d",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/labels_632.parquet": "6e9669615fd2d6a5cd6c4e0e4535b3fe654828a662f3ed1967b2e58c0d4c32bc",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/mapping_632.csv": "47ac7de2cfd441e0a95ce923f6668960a55713bce1950df951976699ef42c866",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/matched_632.parquet": "6dfde179ddb3a9eda1863c104645736562c426d517ad9ba2dfaf66007c19288b",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/native_check.json": "55138dd857cfb1d14ac46bb46af9c0a0b5d1126311322b2c607a0d6e2758f2ae",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/native_waves_632.parquet": "8c1fb59eae6ec852aa2e9b8bb7145614b857a0f581524780eb1e03d67c70de72",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/orders_632.parquet": "4de899cdb8be7c8e44f0390fe32dbe7684a2b80faf74ec1838a18bd08ce28f82",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/s1b_candidates_632.csv": "8eaee3f92ec0d43baed8122e7ebff59fa9d22bd20708b72e89085ac20297ed3f",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/s1b_gates_632.parquet": "f247858ae41d9cc1ed8ac667af2879867ee2f6754a6e7dc2598cd9986ad06745",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/s1b_paired_632.csv": "3d42be30ea2e20833ea48a44ffbc24d6473fe231dd848e2871980611f09ab300",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/s1b_validation_632.csv": "9f94a87a874c3a36cd466ac6bc61f8aa12dbcdad6428808a867ff8244a117bb3",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/s2_funnel_632.csv": "3c1d56d0c59d981d95c6c8b1a1ca02a0f3e4ede3c447a52a9a027267d35a620f",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/summary.json": "02672c626ee468aca10f40a8d4ffe3ca605548a98f62490bdb9c635716d479c7",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/swift_632.parquet": "e803970eeaf31098000825d155b261d1295e9530c9da2d244fe36288df9bfa46",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/unified_632.parquet": "cad12c2fca5d7024d4d14c7462b40fc5d980d787f343e39e7e6ec69636bdda66",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/weekly_632.csv": "3866048f3ac9ccb3a5075a4a50ace6d093694f4f4cdc82db4be55d4a3022dd89",
+    "experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/yearly_632.csv": "01a4065a523236f773091c1b44338c3d2c4faa4a265fb66112cf971ffe97671d",
+    "experiments/active/exp-playbook-m1-retest-refinement-20261206-v2/results_v2_632_5m.parquet": "997a69ac9674aec2ee8cf8cf99774d184fc11490a0b1e7bc2d90d127d6fd26aa",
+    "experiments/active/exp-playbook-m1-retest-refinement-20261206-v2/booklet_m1_ledgers.json.gz": "a7c5281d1d3963700b8612da922ed08a8ac31898866027f2ec3257ee1438d9b3",
+    "experiments/active/exp-playbook-m1-swing-msb-sd-20261206-v1/all_opportunities.parquet": "0c67d9db1e4ff3aa422e8fe35412c4dc3348925c4c6248fdd809e14d81cf901c",
+    "experiments/active/exp-playbook-m1-retest-refinement-20261206-v2/run_v2_refinement.py": "e106f68ccf502fa9327969a61f6b098cd06f8267fe98c7ecf517d938fd99e1a2",
+    "experiments/active/exp-playbook-m1-swing-msb-sd-20261206-v1/run_backtest.py": "e6fe363943ccbcebea19336a6dfb407477d215b4aa42c37747e4938784082262",
+    "experiments/active/exp-trendline4h-fullmarket-20261124-shared/lib_trendline.py": "984a325b199824b98b5ebbd53ff17fa199baf1f87f906aeb052177b72d28826a",
+    "experiments/active/exp-trendline4h-fullmarket-20261124-shared/config.json": "4042554d32e3e52f7cff8c69fda0ec739b91e6f54f87e2a5b55f3d15e16a2457",
+    "yoyo/monitor/playbook_v3_alerts.py": "e9fcfd9e6260cca22bfad5650ab790deac58713b2827112a37fca3a94666a9a8",
+    "yoyo/discipline_app/native/SpikeDesktop/SpikeDesktop/Core/PlaybookModelV3Engine.swift": "3c7183ba95637e41e86d3c7f0b40b77b2d0f28fd92777130a08939a4ad48c056"
+  }
+}

@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-v3-s1b-s2-632-20261214-v1
+    artifact_type: dataset
+    role: v3_classification_native_s1b_and_fixed_s2_attribution_manifest
+    source_repo: darkforest-x/fable-trading
+    source_commit: 14b6e27be27a1cba867bc4168e3630f41e6d9e91
+    generator_commit: 14b6e27be27a1cba867bc4168e3630f41e6d9e91
+    source_path: experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/provenance.json
+    storage_uri: repo://experiments/active/exp-playbook-v3-s1b-s2-632-20261214-v1/provenance.json
+    sha256: 03ca8ee9ac0fe2ea68f456fe94d1a671011937a2346768a8da1f3199b56ecf80
+    size_bytes: 5035
+    config_hash: 59148b302cd9275f15dfb8507d80338123912631fa55250f5535239eef720d8e
+    data_cutoff: "2026-11-08T12:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "Legacy local Dec 6 inputs pinned by hash. Native V3 fixed sweep checks, rebuilt first-wave timing and paired S2 filter comparisons. Incomplete extension window separate. No live inference."
+
   - artifact_id: playbook-track-okx5-10w-20261214-v3
     artifact_type: dataset
     role: blind_okx5_trade_and_matched_control_receipts
