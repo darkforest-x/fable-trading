@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-m1d-body-632-20261214-v1
+    artifact_type: manifest
+    role: independent_m1d_whole_body_comparison_and_week_intervals
+    source_repo: darkforest-x/fable-trading
+    source_commit: 752ad3d00e
+    generator_commit: 752ad3d00e
+    source_path: experiments/active/exp-playbook-m1d-body-632-20261214-v1/summary.json
+    storage_uri: repo://experiments/active/exp-playbook-m1d-body-632-20261214-v1/summary.json
+    sha256: 0afadf4ae40e2bf399533b6f7e1c852b2d9c45e9374f1e0b6348ee7f50b8c67c
+    size_bytes: 9927
+    config_hash: 1c5a351ad186a1d04df5814b0bc2001fba3eff9255beeca4d7d895ff4157c179
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "End exclusive. Reused historical partitions, not forward. Includes raw ledger digests. Sibling comparison, changes and yearly CSVs. Local archived Dec 6 study inputs required."
+
   - artifact_id: cloud-pretouch-and-early-stop-paths-20261108-v1
     artifact_type: manifest
     role: historical_first_day_stop_path_labels

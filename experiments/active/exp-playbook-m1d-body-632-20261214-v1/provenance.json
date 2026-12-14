@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-12-14T12:03:15+08:00",
+  "generator_commit": "752ad3d00e",
+  "environment": {
+    "python": "3.12.12",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "pyarrow": "25.0.1",
+    "nautilus_trader": "1.231.0"
+  },
+  "inputs": "Local archived Dec 6 studies and shared data_1h, data_5m, funding_index. Parent scripts and raw data are outside the tracked result. Run at repository root. Commands reuse cached native fills.",
+  "sha256": {
+    "experiments/active/exp-playbook-m1-swing-msb-sd-20261206-v1/config.json": "eab0653cb03c3c4815fd2f29c97c2b7dbb3a8ca15468939db160fa979c93409a",
+    "experiments/active/exp-playbook-m1-swing-msb-sd-20261206-v1/run_backtest.py": "e6fe363943ccbcebea19336a6dfb407477d215b4aa42c37747e4938784082262",
+    "experiments/active/exp-playbook-m1-swing-msb-sd-20261206-v1/all_opportunities.parquet": "0c67d9db1e4ff3aa422e8fe35412c4dc3348925c4c6248fdd809e14d81cf901c",
+    "experiments/active/exp-playbook-m1-retest-refinement-20261206-v2/config.json": "68b432dbe156280e6052a5dcaf75b1b6f44e23ecf87c13a65ea8bc1c4ba87f1f",
+    "experiments/active/exp-playbook-m1-retest-refinement-20261206-v2/run_v2_refinement.py": "e106f68ccf502fa9327969a61f6b098cd06f8267fe98c7ecf517d938fd99e1a2",
+    "experiments/active/exp-playbook-m1-retest-refinement-20261206-v2/results_v2_632_5m.parquet": "997a69ac9674aec2ee8cf8cf99774d184fc11490a0b1e7bc2d90d127d6fd26aa",
+    "experiments/active/exp-trendline4h-fullmarket-20261124-shared/universe_manifest.csv": "6162802002f3c8659cdca652a36b4f2ee002973ce6e14ff2a0c649c93bd1e285",
+    "experiments/active/exp-trendline4h-fullmarket-20261124-shared/lib_trendline.py": "984a325b199824b98b5ebbd53ff17fa199baf1f87f906aeb052177b72d28826a",
+    "experiments/active/exp-trendline4h-fullmarket-20261124-shared/funding_coverage.json": "f8b89c76af8b7e8c9e81d37fcb37829cc6301d0f71985acbc77a71ce06c454b3"
+  },
+  "commands": [
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ~/.local/bin/nautilus-python -B -m yoyo.research_workspace.run_m1d_body --workers 6",
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ~/.local/bin/nautilus-python -B -m yoyo.research_workspace.execute_m1d_body --workers 6",
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ~/.local/bin/nautilus-python -B -m yoyo.research_workspace.summarize_m1d_body"
+  ]
+}

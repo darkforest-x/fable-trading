@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-playbook-m1d-body-632-20261214-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 5647132a94
-    status: active
+    source_commit: 752ad3d00e
+    status: inconclusive
     question: "On the original 632-symbol M1-D universe, does a whole 1H body below the known swing low improve the deep 15m rejection with T3 exit?"
     single_variable: "Require open < swing low as well as close < swing low. Rebuild confirmation time, retaining the same V1 sweeps, V2 entry, costs and exits in both arms."
-    result: "Registered before execution. Paired by symbol and NY week, short only."
+    result: "Original vs strict, after fees: IS -0.034 vs -0.082 R per entry, OOS +0.053 vs +0.090 (delta 95% NY-week CI -0.081 to +0.155). Full sample 2516 vs 1832 entries, -16.52 vs -52.01 R total. No stable improvement."
     notes: "Inputs are the archived Binance USD-M candles and OKX Lv1 fee schedule. SPACE OKX is a separate definition example outside the study. All historical dates reused under the current historical-data rule, no fresh holdout claim."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [playbook-m1d-body-632-20261214-v1]
     canonical_report: experiments/active/exp-playbook-m1d-body-632-20261214-v1/summary.json
 
   - experiment_id: exp-trendline4h-breadth-top-short-20261124-v1
