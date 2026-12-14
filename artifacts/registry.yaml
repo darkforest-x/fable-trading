@@ -19,6 +19,40 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-track-okx5-10w-20261214-v2
+    artifact_type: dataset
+    role: blind_okx5_trade_and_matched_control_receipts
+    source_repo: darkforest-x/fable-trading
+    source_commit: e46480ed97
+    generator_commit: e46480ed97
+    source_path: experiments/active/exp-playbook-track-okx5-10w-20261214-v2/trades.csv
+    storage_uri: repo://experiments/active/exp-playbook-track-okx5-10w-20261214-v2/trades.csv
+    sha256: 0ef9f8fa7448ef9d7c935ff371311d0bd8e54c974c6ecf20c8afe120e695be1a
+    size_bytes: 2576
+    config_hash: a16bae5cf4ac53264359bd824356d3f7c397af5babc8dc9614736e199941b494
+    data_cutoff: "2026-01-26T05:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "End exclusive. Draw 0 is discretionary and 1/2 are earlier matched controls. See reviews.csv for masked reasons and week folders for sealed evidence. Disjoint replacement block after delayed M1 reclaim fix."
+
+  - artifact_id: playbook-track-okx5-10w-20261214-v1
+    artifact_type: dataset
+    role: blind_okx5_trade_and_matched_control_receipts
+    source_repo: darkforest-x/fable-trading
+    source_commit: 52c48eb799
+    generator_commit: 52c48eb799
+    source_path: experiments/active/exp-playbook-track-okx5-10w-20261214-v1/trades.csv
+    storage_uri: repo://experiments/active/exp-playbook-track-okx5-10w-20261214-v1/trades.csv
+    sha256: bc3bcfb860f0314774cc9bbcf3501316e7b3fc7664fa9341c36b4349b6c41ff7
+    size_bytes: 977
+    config_hash: 66b90cddf8530bc47f0c46623f9d9fb03119406588c51bd3a86809295ea6bc0a
+    data_cutoff: "2025-09-15T04:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "End exclusive. Draw 0 is discretionary and 1/2 are earlier matched controls. See reviews.csv for masked reasons and week folders for sealed evidence. Defect retained, see late_reclaim_audit.json."
+
   - artifact_id: playbook-blind-okx5-20261214-v1
     artifact_type: dataset
     role: blind_okx5_trade_and_matched_control_receipts

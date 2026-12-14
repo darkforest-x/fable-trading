@@ -1,0 +1,57 @@
+{
+  "id": "exp-playbook-track-okx5-10w-20261214-v1",
+  "source": "Offline OKX USDT perpetuals, local FullHistoryStore, complete 5m bars. Read data/funding realized rates after finish only.",
+  "sampling": "One uniform random consecutive 10-week block from NY Mondays with complete local 5m coverage, no prior replay weeks and no DST transition week. No redraw. BTC reference, ETH SOL XRP DOGE SUI candidates. Mask date and symbols and normalize prices separately each week. Monday observation, Tue-Sun decisions, flatten at end, no carry between weeks.",
+  "decision": "Use confirmed bars only. Trade the owner Playbook, resolve discretionary conditions before advancing and require structural room to the model-specific target. No universal 2R. Closed 15m market entry only, no retrospective limits. Journal before every advance. BTC reference only. No re-draw.",
+  "management": "Independent original price-risk R. Up to two concurrent, no averaging. Stop beyond structure. Half at Mid (M1), 2R (M2), prior extreme (M3), both legs at origin shelf (M4). Remaining half to predeclared structural extension/opposite boundary or week end with immediate fee BE after TP1. No discretionary early exits. No funded account.",
+  "costs": "NautilusTrader 1.231.0 run_native explicit OHLC 5m monotone. Lv1 2026-10-23: market/stop/end 5bp, resting TP 2bp. 5bp market friction separately per market fill. Funding at realized rate times last 5m close proxy, (entry,exit].",
+  "control": "Only vary entry time. Two earlier random complete 15m closes without replacement per trade from same NY day and trailing 24h RV bucket, identical asset, side, proportional bracket, max duration and costs. Report unmatched. Overlap possible. One week is one cluster.",
+  "vol_edges": [
+    0.02,
+    0.04,
+    0.08,
+    0.16
+  ],
+  "control_seed": 20261214,
+  "commands": [
+    ".venv/bin/python -m yoyo.research_workspace.playbook_window build <root>/build",
+    ".venv/bin/python -m yoyo.research_workspace.playbook_window sample|prepare|run <root>",
+    "~/.local/bin/nautilus-python -m yoyo.research_workspace.playbook_settle <root>"
+  ],
+  "training_eligible": false,
+  "production_eligible": false,
+  "gates": {
+    "M1": "Clean range or Monday edge, sweep and reclaim, actual origin MSB on structural timeframe, distinct retest of full demand/supply and 15m directional confirmation. Respect variant, midpoint and used-zone vetoes. No automatic 30% or 1.618 requirement for every variant.",
+    "M2": "Established 4H trendline (support for short), actual break, no chase, controlled low-volume retest holding the line, tight base then volume expansion through the real base extreme. Veto fakeouts, overhead supply or inadequate space.",
+    "M3": "4H and 1H both sloping and expanding in a clear directional impulse, volume break of prior neckline, first or second orderly lower-volume pullback into 1H cloud plus actual S/R flip. Internal swing MSB then separate retest of Demand/Supply. No flat, contracting or tangled clouds, climax, violent through-cloud reversals or range microbreaks.",
+    "M4": "Broad panic first. BTC retest and relative higher low or clear early leader reclaim of resistance/cloud versus a basing market. Only top 1-2 leaders after stabilization, first MSB plus demand retest. No falling knives. For M4-A compare the first fall over identical time windows: leader must clearly fall less than BTC, hold a clear higher low on the retest, then lead the break, then retest. No marginal divergences.",
+    "room": "Use each model's explicit vetoes and TP1, stop beyond the invalidation. M2 must have room for 2R. No clipping stops or chasing non-M2 retests. OTE is a watch zone only."
+  },
+  "monitor": "Closed 15m clock, closed 1H native V3 alerts and pending cancellations. Independently follow armed conditions across subsequent candles. Show charts for eligible review events, record decisions before advancing. Strict chart review, hard exclusions and observations never filled. No trading quota. M1 frozen Monday ranges only. M2 follow confirmed 4H trendlines in both directions. M3 follow 1H swings and Monday levels, require 4H and 1H cloud expansion, ordered retest, MSB and distinct return. M4 follow native flush structures, BTC reference and actual retest; M4-B requires cloud hold then breakout. Bounded to these detectors and the five coin pool. No live trading.",
+  "range_lock": "Log all Monday boundaries before stepping; for a local M1 range require low, high, midpoint, thesis and veto before the sweep. No widening or switch after invalidation. Record the origin before the retest. Cancel after midpoint is reached before entry. Record separate relative strength evidence before M4-A. No signal is a valid result.",
+  "first": "2025-05-05",
+  "last": "2026-04-20",
+  "excluded": [
+    "2024-12-23",
+    "2025-02-17",
+    "2025-04-28",
+    "2025-10-20",
+    "2026-04-27",
+    "2026-06-15",
+    "2026-07-06",
+    "2026-07-20",
+    "2026-07-27",
+    "2026-08-17",
+    "2026-08-24",
+    "2026-08-31",
+    "2026-09-14",
+    "2026-09-21",
+    "2026-10-05",
+    "2026-10-12",
+    "2026-10-26",
+    "2026-11-02",
+    "2026-11-09",
+    "2026-11-23"
+  ],
+  "audit": "This is a blind replay of the fixed playbook, not a threshold comparison. Owner 2026-12-14: extended consolidation above Monday high then new high short of 1.618 is observation-only, no numerical duration preset. M1-A requires explicit evidence of tight three tests. A hard-pass but discretionary veto must retain its hypothetical plan for a separate, non-funded receipt. No historical signal anchor fills. See decision chain, review receipts and tick events. Keep empty weeks."
+}
