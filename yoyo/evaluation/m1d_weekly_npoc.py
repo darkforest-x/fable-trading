@@ -102,6 +102,20 @@ def classify(prefix, sweep_index, poc, exclusion):
     }
 
 
+def verify_anchor(w, row):
+    """Swift stores the active supply edge in anchor, and Monday low in raw_target."""
+    high, low, peak = row["mon_high"], row["mon_low"], row["sweep_high"]
+    extension = high + 0.618 * (high - low)
+    expected = extension if peak > extension else high
+    if not np.allclose(
+        [w.anchor, w.raw_target, w.raw_stop],
+        [expected, low, peak * 1.0015],
+        rtol=1e-12,
+        atol=1e-13,
+    ):
+        raise ValueError((w.symbol, w.confirm_ms, "Parent sweep or bound drift"))
+
+
 def label_symbol(job):
     venue, symbol, waves, cov = job
     t, raw = parent.load_data(venue, symbol, parent.ms(CFG["end"][venue]))
@@ -127,11 +141,7 @@ def label_symbol(job):
             cache[start] = previous(t[a:b], bars[a:b], prior, start, cov.tick)
         poc, exclusion = cache[start]
         row = classify(bars[b:k], sw - b, poc, exclusion)
-        if (
-            abs(w.anchor - row["mon_high"]) > 1e-10
-            or abs(w.raw_target - row["mon_low"]) > 1e-10
-        ):
-            raise ValueError((symbol, w.confirm_ms, "Monday drift"))
+        verify_anchor(w, row)
         row["index"] = w.Index
         # Post-decision diagnostics are never used for group assignment.
         if w.status == "fill":

@@ -75,6 +75,7 @@ def test_after_msb_hit_does_not_revive_or_remove_the_signal(monkeypatch):
                 "confirm_ms": b + 336 * m.STEP,
                 "anchor": 110,
                 "raw_target": 100,
+                "raw_stop": 111 * 1.0015,
                 "status": "fill",
                 "entry_i": len(t) - 1,
                 "entry_ms": t[-1] + m.STEP,
@@ -108,3 +109,20 @@ def test_matched_contrast_is_nested_and_order_weighted():
     assert result["excess_delta"] == pytest.approx(1.0)
     assert result["excess_lo"] == pytest.approx(0.5)
     assert result["excess_hi"] == pytest.approx(4 / 3)
+
+
+def test_parent_anchor_tracks_the_active_outer_supply_edge():
+    x = prefix()
+    x[312, 1] = 117 * m.SCALE
+    row = m.classify(x, 312, None, "missing_prior")
+    w = SimpleNamespace(
+        symbol="TEST",
+        confirm_ms=0,
+        anchor=116.18,
+        raw_stop=117 * 1.0015,
+        raw_target=100,
+    )
+    m.verify_anchor(w, row)
+    w.anchor = 110
+    with pytest.raises(ValueError, match="bound drift"):
+        m.verify_anchor(w, row)
