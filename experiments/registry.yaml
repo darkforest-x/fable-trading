@@ -29,6 +29,21 @@ experiments:
     reuse_allowed: false
     artifacts: []
 
+  - experiment_id: exp-playbook-m1d-depth-632-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 30a10e42bf
+    status: active
+    question: "On unchanged strict M1-D structures, does edge or 10 percent rejection improve net R versus 30 percent?"
+    single_variable: "Minimum supply penetration after a completed whole-body MSB: 0%, 10%, 30%. Hold 12h, 15m rejection, T3, fees and timing fixed."
+    result: "Registered before the depth scan. Compare both alternatives to 30%, including incremental and retimed orders."
+    notes: "Same historical Binance USD-M pool, reused dates and OKX Lv1 assumptions as exp-playbook-m1d-body-632-20261214-v1. SPACE OKX is a definition example outside the sample."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+    canonical_report: experiments/active/exp-playbook-m1d-depth-632-20261214-v1/summary.json
+
   - experiment_id: exp-playbook-m1d-body-632-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 752ad3d00e

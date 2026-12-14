@@ -1,0 +1,29 @@
+{
+  "experiment_id": "exp-playbook-m1d-depth-632-20261214-v1",
+  "registered": "2026-12-14",
+  "parent": "exp-playbook-m1d-body-632-20261214-v1",
+  "depths_pct": [
+    0,
+    10,
+    30
+  ],
+  "baseline": 30,
+  "variants": {
+    "0": "v0.2",
+    "10": "v0.3",
+    "30": "v0.1"
+  },
+  "source_time_ms": [
+    1583020800000,
+    1751328000000,
+    1793232000000
+  ],
+  "wait": "12h from closed 1H strict MSB. First subsequent UTC 15m red rejection under MonH, above Mid, following or including touch. Mid and stop invalidate first. Original entry geometry.",
+  "exit": "T3_opp. Independent short R, 5m OHLC. OKX Lv1 2026-10-23: taker 5bp per entry, stop or expiry, maker 2bp target. Stress 10bp per taker, real funding on covered only.",
+  "engines": "Isolated VectorBT 1.2.0 first-signal depth sweep. Only NautilusTrader 1.231.0 executes orders. Reuse exact archived fills.",
+  "controls": "Same as parent with the exclusion window around the union of these 3 arms. Two samples when available per unique entry, same matched reference across arms. Report unmatched.",
+  "seed": 20261214,
+  "statistics": "10000 paired NY-week bootstrap draws across eligible weeks. Two comparisons to 30%, 95% marginal and 97.5% Bonferroni intervals on per-trade mean differences. Show weekly total, control excess and incremental events. Reused historical splits, exploratory.",
+  "training_eligible": false,
+  "production_eligible": false
+}
