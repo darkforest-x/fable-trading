@@ -62,7 +62,7 @@ def windows(job):
         return np.where(active[None, :, :], np.stack(prices), np.nan)
 
 
-def rejection_masks(ohlc, edge, sweep, mid, stop, percent):
+def rejection_masks(ohlc, edge, sweep, mid, stop, percent, *, tick=None):
     """Return valid touch and rejection masks per completed 15m block.
 
     A touch remains armed through later red closes. A stop or mid touch
@@ -70,15 +70,27 @@ def rejection_masks(ohlc, edge, sweep, mid, stop, percent):
     """
     o, h, l, c = ohlc
     live = np.logical_and.accumulate((l > mid) & (h < stop), axis=1)
-    level = edge + (percent / 100.) * (sweep - edge)
-    touched = np.logical_or.accumulate((h >= level) & live, axis=1)
+    if tick is None:
+        # Keep the exact legacy float comparison for v0.1 parity.
+        hit = h >= edge + (percent / 100.) * (sweep - edge)
+    else:
+        # Compare scaled integer ticks without rounding the threshold to a price.
+        def ticks(x):
+            q = np.where(np.isfinite(x), x, 0.) / tick
+            if np.any(np.abs(q-np.rint(q)) > 1e-6) or np.max(np.abs(q)) > 1e15:
+                raise ValueError("Price not representable on the instrument grid")
+            return np.rint(q).astype(np.int64)
+
+        top, bottom = ticks(sweep), ticks(edge)
+        hit = 100 * (ticks(h)-bottom) >= percent * (top-bottom)
+    touched = np.logical_or.accumulate(hit & live, axis=1)
     last = c[:, 2::3]
     reject = (touched[:, 2::3] & live[:, 2::3] & (last < o[:, ::3])
               & (last < edge) & (last > mid))
     return touched, reject
 
 
-def scan():
+def scan(exact_ticks=False):
     import vectorbt as vbt
 
     if (vbt.__version__ != "1.2.0" or CFG["source_time_ms"] != BASE["source_time_ms"]
@@ -103,7 +115,8 @@ def scan():
     edge, sweep, mid, stop = (s[[k]].to_numpy() for k in ("mon_h","sweep_extreme","mid","stop"))
     frames = []
     for pct in CFG["depths_pct"]:
-        touched, rejected = rejection_masks(bars, edge, sweep, mid, stop, pct)
+        touched, rejected = rejection_masks(bars, edge, sweep, mid, stop, pct,
+                                            tick=s[["tick"]].to_numpy() if exact_ticks else None)
         first = pd.DataFrame(rejected.T).vbt.signals.first().to_numpy().T
         mask = first.any(axis=1)
         col = first.argmax(axis=1)*3 + 2
@@ -121,7 +134,7 @@ def scan():
         g["entry_ms"] = np.where(valid, g.confirm_close_ms + (col+1)*M5, np.nan)
         g["entry"] = np.where(valid, px, np.nan)
         g["risk"] = np.where(valid, risk, np.nan)
-        if pct == CFG["baseline"]:
+        if pct == CFG["baseline"] and not exact_ticks:
             fields = ["status","entry_ms","entry","risk"]
             pd.testing.assert_frame_equal(g.loc[valid, fields], s.loc[s.status=="fill", fields],
                                           check_exact=True, check_dtype=False)
@@ -130,10 +143,15 @@ def scan():
         frames.append(g)
         print(pct, g.status.value_counts().to_dict(), flush=True)
     all_rows = pd.concat(frames, ignore_index=True)
-    temp = OUT/"signals_632.partial"
+    stem = "ticks_signals_632" if exact_ticks else "signals_632"
+    temp = OUT/(stem+".partial")
     all_rows.to_parquet(temp, index=False)
-    temp.replace(OUT/"signals_632.parquet")
+    temp.replace(OUT/(stem+".parquet"))
 
 
 if __name__ == "__main__":
-    scan()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--exact-ticks", action="store_true")
+    scan(parser.parse_args().exact_ticks)

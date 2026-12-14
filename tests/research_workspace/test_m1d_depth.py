@@ -16,6 +16,17 @@ def test_depth_is_inclusive_and_uses_the_same_sweep(high, counts):
     assert [reject(bars, p)[0] for p in (0, 10, 30)] == counts
 
 
+@pytest.mark.parametrize("edge,high,depth", [(.017, .018, 10), (.006, .009, 30)])
+def test_decimal_equality_is_a_touch_without_promoting_near_misses(edge, high, depth):
+    sweep = round(edge+.010, 3)
+    data = np.array([(edge, high, edge-.001, edge-.001)]*3).T[:,None,:]
+    params = (edge, sweep, .001, .030, depth)
+    assert not rejection_masks(data, *params)[1].item()
+    assert rejection_masks(data, *params, tick=.001)[1].item()
+    data[1] -= .001
+    assert not rejection_masks(data, *params, tick=.001)[1].item()
+
+
 def test_first_touch_survives_until_rejection_without_looking_forward():
     rows = [(99, 103, 98, 102)]*3 + [(99, 99, 97, 98)]*3
     assert reject(rows, 30).tolist() == [False, True]

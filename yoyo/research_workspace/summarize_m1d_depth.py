@@ -49,8 +49,10 @@ def intervals(frame, weeks, seed, draws=10000):
 
 def attribute(frame, alternative):
     """Partition a paired change into new, lost, retimed and identical entries."""
-    a, b = [frame[frame.depth == d].set_index(KEY, verify_integrity=True)
+    a, b = [frame[frame.depth == d].set_index(KEY)
             for d in (alternative, BASE)]
+    if not a.index.is_unique or not b.index.is_unique:
+        raise ValueError("Duplicate symbol/week for one retest depth")
     both = a.index.intersection(b.index)
     same = a.loc[both].pair == b.loc[both].pair
     shifted = both[~same]
