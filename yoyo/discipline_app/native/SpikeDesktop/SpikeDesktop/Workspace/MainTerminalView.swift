@@ -14,6 +14,7 @@ struct MainTerminalView: View {
 
     var body: some View {
         let tab = store.activeTab
+        let showRadarButton = !radar.visible && !tab.blocksMarketRadar
         ZStack {
             WindowGlassBackdrop(mode: store.glassMode, palette: palette)
 
@@ -23,13 +24,8 @@ struct MainTerminalView: View {
                     .padding(.top, 2)
 
                 HStack(spacing: 4) {
-                    DrawingRail(store: store, palette: palette, radar: radar)
+                    DrawingRail(store: store, palette: palette)
                         .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: AppRadius.panel)
-
-                    if radar.visible && !tab.blocksMarketRadar {
-                        MarketRadarPanel(radar: radar, store: store, palette: palette)
-                            .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: AppRadius.panel)
-                    }
 
                     VStack(spacing: 4) {
                         ZStack(alignment: .bottom) {
@@ -221,8 +217,16 @@ struct MainTerminalView: View {
                                     },
                                     onBarReplayStepForward: {
                                         tab.stepBarReplay(by: 1, pineScripts: store.pineScripts)
-                                    }
+                                    },
+                                    hudTrailingInset: showRadarButton ? MarketRadarToggle.size + 7 : 0
                                 )
+                                .overlay(alignment: .topTrailing) {
+                                    if showRadarButton {
+                                        MarketRadarToggle(radar: radar, store: store, palette: palette)
+                                            .padding(.top, 9)
+                                            .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10)
+                                    }
+                                }
                                 .onAppear { plotWidth = geo.size.width }
                                 .onChange(of: geo.size.width) { _, w in plotWidth = w }
                             }
@@ -305,8 +309,13 @@ struct MainTerminalView: View {
                         tab.recomputePineScripts(store.pineScripts)
                     }
 
+                    if radar.visible && !tab.blocksMarketRadar {
+                        MarketRadarPanel(radar: radar, store: store, palette: palette)
+                            .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: AppRadius.panel)
+                    }
+
                     // Keep the saved right dock state intact on narrow windows.
-                    if !radar.visible || !store.rightSidebarVisible || workspaceWidth >= store.rightSidebarWidth + 850 {
+                    if !radar.visible || !store.rightSidebarVisible || workspaceWidth >= store.rightSidebarWidth + MarketRadarPanel.width + 546 {
                         SignalSidebar(store: store, palette: palette)
                     }
                 }

@@ -35,17 +35,24 @@ struct RadarObservation: Identifiable, Equatable {
     }
 }
 
+/// A successful evaluation can have no observation. Keep the directions for pinned symbols.
+struct RadarInspection {
+    let rows: [RadarObservation]
+    let clouds: [Int]
+}
+
 enum MarketRadar {
     static let periods: [CandlePeriod] = [.h12, .h4, .h1, .m15]
-    // Limit cold history reads per click. Additional batches remain accessible.
-    static let batchSize = 12
+    static let pinned = ["BTC-USDT-SWAP", "ETH-USDT-SWAP"]
 
+    /// Priority affects latency only. Even a symbol absent from the screener gets a candle check.
     static func ranking(_ symbols: [String], entries: [String: WatchlistScreenerEntry],
                         quotes: [String: Double], building: Bool) -> [String] {
-        var seen = Set<String>()
+        var seen = Set(pinned)
         let rows = symbols.compactMap { raw -> (String, Int, Int, Int)? in
             let symbol = raw.uppercased()
-            guard seen.insert(symbol).inserted, let e = entries[symbol] else { return nil }
+            guard !symbol.isEmpty, seen.insert(symbol).inserted else { return nil }
+            guard let e = entries[symbol] else { return (symbol, -1, 0, 0) }
             let aligned = e.c12 != 0 && e.c12 == e.c4
             // The server summary is only a work queue. It can include last week's trigger.
             guard let setup = building ? nil : e.pv3 else {
@@ -58,7 +65,7 @@ enum MarketRadar {
             let state = setup.stage == "msb_wait" ? (inZone ? 4 : 3) : setup.stage == "watching" ? 2 : 1
             return (symbol, state, aligned && (setup.isLong ? 1 : -1) == e.c4 ? 1 : 0, setup.score)
         }
-        return rows.sorted { ($0.1, $0.2, $0.3) > ($1.1, $1.2, $1.3) }.map(\.0)
+        return pinned + rows.sorted { ($0.1, $0.2, $0.3) > ($1.1, $1.2, $1.3) }.map(\.0)
     }
 
     /// Reject an incomplete latest bucket, bad OHLC or a gap inside the required warm-up.
@@ -113,7 +120,7 @@ enum MarketRadar {
     /// separate 12H monthly playbook can supply a setup. Never carry a previous week across.
     static func evaluate(symbol: String, frames: [[Candle]], btc: [Candle],
                          months: [MonthFirstWeekRange], settings: IndicatorSettings,
-                         cut: Double) -> [RadarObservation]? {
+                         cut: Double) -> RadarInspection? {
         guard frames.count == periods.count, frames.allSatisfy({ $0.count >= 50 }),
               let last = frames[3].last else { return nil }
         let bounds = SpikeCloudV19Engine.nyMondayBounds(for: cut)
@@ -166,7 +173,7 @@ enum MarketRadar {
                 zoneLow: band.low, zoneHigh: band.high, lastClose: last.close, movesBP: moves,
                 time: hour.time, expires: nil, hasGap: false, hasTrendline: false))
         }
-        return observations
+        return RadarInspection(rows: observations, clouds: directions)
     }
 }
 
@@ -227,7 +234,7 @@ enum RadarFeed {
     }
 
     static func inspect(_ symbol: String, btc: [Candle], settings: IndicatorSettings,
-                        cut: Double) async -> [RadarObservation]? {
+                        cut: Double) async -> RadarInspection? {
         async let h12 = candles(symbol, .h12, cut)
         async let h4 = candles(symbol, .h4, cut)
         async let h1 = symbol == "BTC-USDT-SWAP" ? btc : candles(symbol, .h1, cut)

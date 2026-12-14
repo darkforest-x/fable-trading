@@ -46,7 +46,7 @@ final class MarketRadarTests: XCTestCase {
         XCTAssertTrue(RadarReview.shortlist([observation("OLD", stage: .active)]).isEmpty)
     }
 
-    func testOnlyLocalWatchlistRowsAndNoStaleWeeklyRankingOnMonday() {
+    func testPriorityKeepsUnrankedSymbolsAndIgnoresStaleWeeklySummaryOnMonday() {
         let setup = WatchlistScreenerPlaybookV3(kind: "M1-D", side: "short", stage: "msb_wait",
                                                 score: 60, timeframe: "1H", zoneLow: 1, zoneHigh: 2)
         let a = WatchlistScreenerEntry(cat: "1", rule: nil, c12: 1, c4: 1, c1: 1, tl: nil, mr: nil, pv3: nil)
@@ -55,8 +55,59 @@ final class MarketRadarTests: XCTestCase {
         func ranked(_ building: Bool) -> [String] {
             MarketRadar.ranking(["a", "B", "B", "D"], entries: entries, quotes: ["B": 1.1], building: building)
         }
-        XCTAssertEqual(ranked(true), ["A", "B"])
-        XCTAssertEqual(ranked(false), ["B", "A"])
+        XCTAssertEqual(ranked(true), MarketRadar.pinned + ["A", "B", "D"])
+        XCTAssertEqual(ranked(false), MarketRadar.pinned + ["B", "A", "D"])
+    }
+
+    func testPinnedSymbolsAreAlwaysFirstOnceEvenWithEmptyFiltersOrMissingSummaries() {
+        let pins = ["BTC-USDT-SWAP", "ETH-USDT-SWAP"]
+        func ranked(_ symbols: [String]) -> [String] {
+            MarketRadar.ranking(symbols, entries: [:], quotes: [:], building: false)
+        }
+        XCTAssertEqual(ranked([]), pins)
+        XCTAssertEqual(ranked(["SOL-USDT-SWAP"]), pins + ["SOL-USDT-SWAP"])
+        XCTAssertEqual(ranked(["eth-usdt-swap", "A", "a", "btc-usdt-swap"] + pins), pins + ["A"])
+    }
+
+    @MainActor
+    func testSweepIncludesLastOf281BeforeOneBoundedReview() async {
+        let symbols = MarketRadar.pinned + (1...279).map { "TEST-\($0)" }
+        let samples = (1...10).map { observation("TEST-\($0)", stage: .watching) }
+            + [observation("TEST-279")]
+        let session = MarketRadarSession()
+        var calls = 0
+        await session.scan(symbols, cut: monday, spacing: .zero, inspect: { symbol in
+            if symbol == "TEST-230" { return nil }
+            return RadarInspection(rows: samples.filter { $0.symbol == symbol }, clouds: [1,1,1,-1])
+        }, review: { rows in
+            calls += 1
+            XCTAssertEqual(session.processed, 281)
+            XCTAssertEqual(rows.count, 6)
+            XCTAssertEqual(rows.first?.symbol, "TEST-279")
+            return [rows[0].id]
+        })
+        XCTAssertEqual(calls, 1)
+        XCTAssertEqual(session.checked, 280)
+        XCTAssertEqual(session.unavailable, ["TEST-230"])
+        XCTAssertEqual(session.pinnedResults.count, 2)
+        XCTAssertEqual(session.rows.count, 11)
+        XCTAssertEqual(session.selected.first?.symbol, "TEST-279")
+        XCTAssertEqual(session.reviewed.count, 6)
+        XCTAssertNil(session.phase)
+        session.close()
+        XCTAssertTrue(session.rows.isEmpty && session.pinnedResults.isEmpty && session.unavailable.isEmpty)
+    }
+
+    @MainActor
+    func testNoSignalAndMissingPinAreDistinctAndDoNotInvokeReview() async {
+        let session = MarketRadarSession()
+        await session.scan(MarketRadar.pinned, cut: monday, spacing: .zero, inspect: { symbol in
+            symbol == "BTC-USDT-SWAP" ? RadarInspection(rows: [], clouds: [1,-1,1,1]) : nil
+        }, review: { _ in XCTFail("No candidates should leave the app"); return [] })
+        XCTAssertEqual(session.checked, 1)
+        XCTAssertEqual(session.unavailable, ["ETH-USDT-SWAP"])
+        XCTAssertEqual(session.pinnedResults["BTC-USDT-SWAP"]?.clouds, [1,-1,1,1])
+        XCTAssertTrue(session.rows.isEmpty)
     }
 
     func testAnonymousBoundedReviewAndUntrustedAnswerValidation() throws {
@@ -101,7 +152,7 @@ final class MarketRadarTests: XCTestCase {
         let frames = [series(.h12, 100), series(.h4, 100), h1, series(.m15, 144)]
         func scan(_ config: IndicatorSettings) throws -> [RadarObservation] {
             try XCTUnwrap(MarketRadar.evaluate(symbol: "SOL-USDT-SWAP", frames: frames,
-                btc: [], months: [], settings: config, cut: cut))
+                btc: [], months: [], settings: config, cut: cut)).rows
         }
         let hit = try XCTUnwrap(try scan(.default).first { $0.kind == .m1c })
         XCTAssertEqual(hit.stage, .msbConfirmed)
@@ -135,7 +186,7 @@ final class MarketRadarTests: XCTestCase {
         let config = IndicatorSettings.default
         let observed = try XCTUnwrap(MarketRadar.evaluate(symbol: "X", frames: frames,
             btc: [], months: [range], settings: config, cut: cut))
-        let watch = try XCTUnwrap(observed.first)
+        let watch = try XCTUnwrap(observed.rows.first)
         XCTAssertTrue(watch.cloudOnly)
         XCTAssertEqual(watch.stage, .watching)
         XCTAssertFalse(RadarFeatures(watch, id: 1).confirmed)

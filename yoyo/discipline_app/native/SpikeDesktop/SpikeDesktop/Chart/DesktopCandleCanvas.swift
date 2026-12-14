@@ -371,6 +371,7 @@ struct DesktopCandleCanvas: View {
     var onPickReplayCutIndex: (Int) -> Void
     var onBarReplayTogglePlay: () -> Void
     var onBarReplayStepForward: () -> Void
+    var hudTrailingInset: CGFloat = 0
 
     @State var lastPlotSize: CGSize = .zero
 
@@ -446,19 +447,19 @@ struct DesktopCandleCanvas: View {
                     )
                         .frame(maxWidth: .infinity, alignment: .topTrailing)
                         .padding(.top, 10)
-                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10)
+                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10 + hudTrailingInset)
                         .transition(.opacity)
                 } else if config.wrappedValue.showPlaybookModels, let radar = playbookModels.liveRadar {
                     playbookLiveRadarHUD(radar: radar, versionTag: "V2.0")
                         .frame(maxWidth: .infinity, alignment: .topTrailing)
                         .padding(.top, 10)
-                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10)
+                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10 + hudTrailingInset)
                         .transition(.opacity)
                 } else if config.wrappedValue.showPlaybookModelsV1, let radarV1 = playbookModelsV1.liveRadar {
                     playbookLiveRadarHUD(radar: radarV1, versionTag: "V1.0")
                         .frame(maxWidth: .infinity, alignment: .topTrailing)
                         .padding(.top, 10)
-                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10)
+                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10 + hudTrailingInset)
                         .transition(.opacity)
                 }
 
