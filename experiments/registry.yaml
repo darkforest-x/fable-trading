@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-playbook-m1d-ote-632-20261214-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b2ae2c0375
+    status: active
+    question: "On the 632-contract native M1-D cohort, which of four causal entries gives the highest later fee-net R per opportunity?"
+    single_variable: "Entry only. Supply rejection A vs 62% B or 70.5% C resting limits vs 62-79% rejection D. Same NY range, MSB, T2 split, original stop, fees and horizon."
+    result: "Registered before execution. Paired chronological comparison with conditional matched random entries."
+    notes: "Separate outside consolidation review group. Closed 15m anchor amendments apply prospectively only. Historical evidence, no production change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-playbook-v3-s1b-s2-632-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 14b6e27be27a1cba867bc4168e3630f41e6d9e91

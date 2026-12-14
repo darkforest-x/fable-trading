@@ -1,0 +1,21 @@
+{
+  "experiment_id":"exp-playbook-m1d-ote-632-20261214-v1",
+  "date":"2026-12-14",
+  "source":"exp-trendline4h-fullmarket-20261124-shared",
+  "waves":"exp-playbook-v3-s1b-s2-632-20261214-v1",
+  "rules":["exp-playbook-m1-swing-msb-sd-20261206-v1","exp-playbook-m1-retest-refinement-20261206-v2","exp-playbook-m1d-realized-2r-632-20261214-v1"],
+  "clock":[1583020800000,1751328000000,1793232000000],
+  "sample":"Binance USD-M main632. First confirmed Swift V3 1H short per NY week, native M1-D only, no outcome filters. As in M1-D realized, report separately when no strict +1.618 extension and longest pre-sweep run above MonH from Tuesday is >=2 hourly closes. Research partition only. Retain E1 common geometry and individual 0.4%-12% entry risk. Split by confirmation, stop at segment/time cutoff.",
+  "variable":"Entry policy only. Start after MSB close. Mid or stop before an entry invalidates. No new entries after 12h or on the last available close. No hindsight amendment or chase.",
+  "A":"R15m_reject_12h. Touch Monday high then first complete UTC 15m red close back below Monday high and above Mid, including touch candle.",
+  "anchor":"Known sweep high, initially low of completed 1H MSB bar per V3. Lowest of that and subsequent completed 15m lows. Each close sets next bar levels only. Never use the eventual low or amend after fill. Prices in integer ticks.",
+  "B_C":"VectorBT 620/1000 and 705/1000 short limits rounded up to next tradable tick. Rest from confirmation close. Amend on new closed lows only. Cancel non-resting or out-of-risk changes. No resubmission.",
+  "D":"Overlap with pre-bar [62%,79%] then first complete bearish 15m close below that first touched lower edge, including touch bar. No retroactive limit fill. Updated levels before first touch only.",
+  "management":"Original 632 T2_split_mid_opp: 50% Mid / 50% Monday low, original sweep high +0.15% stop for both, no BE. NY week end or last contiguous 5m print. Independent R, no portfolio. Native 5m monotone OHLC stop first if double touch for shorts. Entry-bar matching before close edits. Report path ambiguity.",
+  "fees":"OKX Lv1 2026-10-23. Maker 2bp limits/targets, taker 5bp market/stop/expiry. 10bp per taker fill stress and covered historical funding separately. No missing funding imputation.",
+  "controls":"Up to 2 random entries per fill, same instrument, side, continuous block, period, UTC 6h bucket, minute, trailing 24h vol bucket, +/-30 days excluding +/-24h around actual entries, same remaining horizon, tick-outward scaled barriers and fees. Native close entries adjusted to maker entry fee for B/C. Conditional on fill. Not a test of random order fill rates.",
+  "vol_edges":[0.02,0.04,0.08,0.16],
+  "seed":20261214,
+  "ranking":"Later segment fee-net R per eligible event with no fills scored zero. Report all periods, six paired arm contrasts with NY-week cluster bootstrap 10000, familywise 95% intervals. Four prespecified arms, reused history; no fresh forward validation.",
+  "training_eligible":false,"production_eligible":false
+}
