@@ -87,10 +87,25 @@ class ExitPolicy:
     wick_failure_next_open: bool = False
     # Owner 2026-11-09 trendline/cloud rule: the confirmed hourly direction
     # exit is live from entry instead of waiting for the trail arm. With
-    # market close entries this is the only mode that may run on 1H bars.
+    # market close entries this is also supported on 1H bars.
     hour_exit_from_entry: bool = False
+    # Standalone close-to-close research mode with no protective orders or
+    # price-based exits. run_native additionally restricts this to H1 market
+    # entries and validates the entry-notional normalization contract.
+    pure_timed_exit: bool = False
 
     def __post_init__(self):
+        if self.pure_timed_exit and (
+                self.opposite_hour_exit or self.hour_exit_from_entry
+                or self.breakeven_r is not None or self.partial_close_r is not None
+                or self.fixed_target_r is not None or self.time_breakeven_minutes is not None
+                or self.rsi_scaleout or self.rsi_skip_events
+                or self.confirmed_pivot_exit or self.structural_pivot_stop
+                or self.target_from_entry or self.target_breakeven or self.breakeven_on_touch
+                or self.intrabar_path is not None or self.monotone_segments
+                or self.reclaim_next_bar or self.reclaim_backstop
+                or self.wick_failure_next_open or self.round_trip_cost != 0):
+            raise ValueError("Pure timed exits cannot combine with price-based management or legacy costs")
         if self.hour_exit_from_entry and not self.opposite_hour_exit:
             raise ValueError("hour_exit_from_entry requires the opposite-hour exit")
         actual = (self.fill_maker_fee, self.fill_taker_fee)
@@ -629,7 +644,7 @@ class IndependentCloseStrategy(Strategy):
                     self.entering_limit_i = i if self._rests(state.source) else None
                     self._submit_protective_stop(state)
                     self.entering_limit_i = None
-            else:
+            elif not self.policy.pure_timed_exit:
                 self.entering_limit_i = i if self._rests(state.source) else None
                 self._submit_protective_stop(state)
                 self.entering_limit_i = None
@@ -882,6 +897,10 @@ class IndependentCloseStrategy(Strategy):
         # this bar's favorable extreme and then update close-derived protection.
         for state in list(self.active.values()):
             row = state.source
+            if p.pure_timed_exit:
+                if i == int(row["end_i"]):
+                    self._market(state, reason=0)
+                continue
             entry, side, risk = row["entry"], row["side"], row["risk"]
             if i > int(row["entry_i"]) or (self.market_open and i == int(row["entry_i"])):
                 state.peak = max(state.peak, side*((high if side > 0 else low)-entry)/risk)
@@ -1129,6 +1148,27 @@ def run_native(frame, atr, hour, entries, policy, tick=1e-9, symbol="PEPE", mark
         raise ValueError("Unknown entry order mode")
     limit_entry = entry_order_mode == "limit"
     market_open = entry_order_mode == "market_open"
+    if policy.pure_timed_exit:
+        if execution_minutes != 60 or entry_order_mode != "market":
+            raise ValueError("Pure timed exits require 60m completed-close market entries")
+        if policy.fill_taker_fee is None:
+            raise ValueError("Pure timed exits require actual per-fill market fees")
+        if entry_updates is not None and len(entry_updates):
+            raise ValueError("Pure timed exits do not accept pending amendments")
+        required = {"trade_id", "entry_i", "side", "entry", "stop", "risk", "end_i"}
+        if not required.issubset(entries.columns):
+            raise ValueError("Pure timed entries are missing required columns")
+        entry_prices = entries.entry.to_numpy(float)
+        risks = entries.risk.to_numpy(float)
+        if (not entries.stop.isna().all() or not np.isfinite(entry_prices).all()
+                or (entry_prices <= 0).any() or not np.isfinite(risks).all()
+                or not np.allclose(risks, entry_prices, rtol=0, atol=1e-15)):
+            raise ValueError("Pure timed entries require NaN stops and entry-notional normalization")
+        forbidden_columns = {"order_mode", "fill_close_exit", "parent", "pyramid_parent",
+                             "stop_update_i", "target_price", "cancel_boundary",
+                             "reclaim_ref", "reclaim_minutes", "be_offset_bp"}
+        if forbidden_columns.intersection(entries.columns):
+            raise ValueError("Pure timed entries cannot carry order or price-management metadata")
     if policy.wick_failure_next_open:
         close_market = (entry_order_mode == "market" or
                         (limit_entry and "order_mode" in entries
@@ -1226,9 +1266,11 @@ def run_native(frame, atr, hour, entries, policy, tick=1e-9, symbol="PEPE", mark
                          and not policy.confirmed_pivot_exit and not policy.structural_pivot_stop
                          and policy.time_breakeven_minutes is None and not policy.reclaim_next_bar
                          and batch_bars is None)
-    if execution_minutes not in (1, 5, 60) or (execution_minutes == 60 and not (market_open or hourly_close_mode)):
+    pure_timed_close_mode = policy.pure_timed_exit and entry_order_mode == "market"
+    if execution_minutes not in (1, 5, 60) or (execution_minutes == 60 and not (
+            market_open or hourly_close_mode or pure_timed_close_mode)):
         raise ValueError("Execution resolution must be 1m or 5m, or 60m for market_open static brackets "
-                         "or close-market entries with the from-entry hourly exit")
+                         "close-market entries with the from-entry hourly exit or a pure timed exit")
     if batch_bars is not None and (not isinstance(batch_bars, int) or batch_bars < 2):
         raise ValueError("Streaming batch size must be an integer of at least two bars")
     if policy.rsi_scaleout:
@@ -1323,6 +1365,10 @@ def run_native(frame, atr, hour, entries, policy, tick=1e-9, symbol="PEPE", mark
                     or abs(r.risk-r.entry) > tick*1e-7):
                 raise ValueError("Reclaim needs whole aligned minutes, an initial stop only as a backstop, "
                                  "and entry-notional normalization")
+        elif policy.pure_timed_exit:
+            if not (np.isnan(r.stop) and r.risk >= tick-tick*1e-7
+                    and abs(r.risk-r.entry) <= max(tick*1e-7, 1e-15)):
+                raise ValueError("Pure timed entries require no stop and risk equal to entry notional")
         elif r.stop <= 0 or r.risk < tick-tick*1e-7 or abs(r.side*(r.entry-r.stop)-r.risk) > tick*1e-7:
             raise ValueError("Invalid initial risk")
         if market_open and abs(r.stop/tick-round(r.stop/tick)) > 1e-5:
@@ -1418,10 +1464,11 @@ def run_native(frame, atr, hour, entries, policy, tick=1e-9, symbol="PEPE", mark
         positions = engine.cache.positions()
         if len(positions) != expected_positions or any(p.is_open for p in positions):
             raise RuntimeError("Native position count/closure mismatch")
-        if (has_targets or limit_entry) and engine.cache.orders_open():
+        if (has_targets or limit_entry or policy.pure_timed_exit) and engine.cache.orders_open():
             raise RuntimeError("Fixed target left an orphaned protective order")
         rows, fills = pd.DataFrame(strategy.rows), pd.DataFrame(strategy.fill_rows)
-        if len(rows) and (policy.partial_close_r is not None or has_targets or policy.rsi_scaleout or policy.confirmed_pivot_exit or policy.structural_pivot_stop):
+        if len(rows) and (policy.pure_timed_exit or policy.partial_close_r is not None or has_targets
+                          or policy.rsi_scaleout or policy.confirmed_pivot_exit or policy.structural_pivot_stop):
             realized = {str(p.id): float(p.realized_pnl) for p in positions}
             native_pnl = rows.framework_position_id.map(realized).to_numpy()
             expected_pnl = (rows.net_r*rows.risk*rows.quantity).to_numpy()
@@ -1464,6 +1511,12 @@ def run_native(frame, atr, hour, entries, policy, tick=1e-9, symbol="PEPE", mark
             accounting=("independent entry-notional fractions; no initial risk stop; not R or portfolio returns"
                         if policy.reclaim_next_bar else "independent original-risk R; frozen account; not portfolio returns"),
         )
+        if policy.pure_timed_exit:
+            audit.update(
+                pure_timed_exit=True,
+                timed_exit_execution="Market close at end_i without protective orders or price exits",
+                accounting="Independent entry-notional fractions with per-fill charges",
+            )
         if market_open:
             audit.update(
                 entry_order_mode="market_open",

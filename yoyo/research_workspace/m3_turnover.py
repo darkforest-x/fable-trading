@@ -368,7 +368,10 @@ def build():
 def execute_one(payload):
     from yoyo.research_workspace.m3_turnover_fills import execute
 
-    src, sym, digest, times = payload
+    src, sym, digest, times, folder = payload
+    part = folder / f"{src}_{sym}.parquet"
+    if part.exists():
+        return pd.read_parquet(part)
     b, meta = load(src, sym)
     if digest != meta.get("digest"):
         raise ValueError(f"Source changed for {sym}")
@@ -377,16 +380,33 @@ def execute_one(payload):
         raise ValueError(f"Incomplete fills: {sym}")
     trades["source"] = src
     trades["symbol"] = sym
+    temp = part.with_suffix(".tmp")
+    trades.to_parquet(temp, index=False)
+    temp.replace(part)
     return trades
 
 
 def fill():
+    # Keep completed native jobs on interrupt. Changes in data or code
+    # invalidate checkpoints, never mixing different runs in one result.
+    stamp = hashlib.sha256()
+    for file in [
+        OUT / "paths.parquet",
+        OUT / "inputs.json",
+        OUT / "config.json",
+        Path(__file__),
+        Path(__file__).with_name("m3_turnover_fills.py"),
+        ROOT / "yoyo/layers/l3_backtest/nautilus_independent.py",
+    ]:
+        stamp.update(file.read_bytes())
+    folder = OUT / ("parts-" + stamp.hexdigest()[:16])
+    folder.mkdir(exist_ok=True)
     manifest = {
         (x["source"], x["symbol"]): x.get("digest")
         for x in json.loads((OUT / "inputs.json").read_text())
     }
     jobs = [
-        (s, k, manifest[s, k], v.decision_ms.tolist())
+        (s, k, manifest[s, k], v.decision_ms.tolist(), folder)
         for (s, k), v in pd.read_parquet(OUT / "paths.parquet").groupby(
             ["source", "symbol"]
         )
@@ -396,6 +416,9 @@ def fill():
     trades = pd.concat(frames, ignore_index=True)
     trades.to_parquet(OUT / "fills.parquet", index=False)
     print(len(trades), "unique native trades")
+    for s, k, *_ in jobs:
+        (folder / f"{s}_{k}.parquet").unlink()
+    folder.rmdir()
 
 
 if __name__ == "__main__":
