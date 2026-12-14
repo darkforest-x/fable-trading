@@ -1,0 +1,22 @@
+{
+  "experiment_id": "exp-m1d-extend-npoc-okx26-um632-20261215-v1",
+  "question": "Does moving the entire short M1-D take-profit from Monday low to the untouched prior-week TPO POC improve fee-net R?",
+  "single_variable": "Only the full resting take-profit. Freeze the same standard 106 OKX and 1347 Binance orders selected before outcomes. No partial, break-even or duration change.",
+  "labels": "exp-m1d-weekly-npoc-okx26-um632-20261214-v1",
+  "ledger": "exp-m1-touch24-okx26-um632-20261214-v1",
+  "population": "All standard filled M1-D shorts with state below at closed bearish MSB, before first 15m Deep retest. Outside consolidation review excluded per parent. Previous complete NY week, 30m TPO on 80 rows, no coverage from Monday through MSB. No subsequent screen.",
+  "counts": {"okx26":106,"um632":1347},
+  "start": "2020-03-01T00:00:00Z",
+  "split": "2025-07-01T00:00:00Z",
+  "end": {"okx26":"2026-12-14T05:00:00Z","um632":"2026-11-02T05:00:00Z"},
+  "execution": "Baseline exact parent native fills. New target only via NautilusTrader 1.231.0 run_native with identical market close, fixed original protective stop, NY week expiry or last contiguous close, 5m OHLC. Short stop first on double touches after open. Report ambiguous and stop-first check. No simulated portfolio.",
+  "fees": "OKX USDT perpetual Lv1 2026-10-23 snapshot applied to both pools as in the parent. Taker 5bp entry, stop or expiry, maker 2bp TP. Net excludes funding and slippage. Report 10bp per taker stress and available Binance funding separately.",
+  "controls": "Reuse identical parent draws, same symbol, short, segment, +/-30d, 6h UTC bin and minute, trailing volatility bin, continuous horizon, fees and relative stops. Change only target ratio to POC/real entry rounded down to tick. Equal weight per real order after averaging up to two draws. Unmatched retained outside adjusted contrasts.",
+  "primary": "Mean within-order change in fee-net R for all later standard OKX orders. Binance separate replication. Report matched random change and difference-in-differences, early and full, and decomposition by original TP outcome. Never condition the primary on original TP.",
+  "inference": "10000 joint NY signal-week bootstrap draws over represented weeks, ratio of sums, 95% percentiles. Historical support requires positive lower bounds for both later raw and adjusted deltas in both pools. Both later raw upper bounds below zero imply adverse evidence, otherwise inconclusive.",
+  "seed": 20261215,
+  "draws": 10000,
+  "reproduce": "/Users/zhangzc/.local/bin/nautilus-python -m yoyo.research_workspace.m1d_extend_npoc",
+  "training_eligible": false,
+  "production_eligible": false
+}

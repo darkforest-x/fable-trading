@@ -15,6 +15,19 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-m1d-extend-npoc-okx26-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f8602a6c682663c114e32bd1a0237a054f2de0ac
+    status: active
+    question: "Does moving the entire short M1-D take-profit from Monday low to the untouched prior-week TPO POC improve fee-net R?"
+    single_variable: "Only the full resting take-profit. Freeze the same standard 106 OKX and 1347 Binance orders selected before outcomes. No partial, break-even or duration change."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-btc-3d-tpo-magnet-20261214-v1
     source_repo: darkforest-x/fable-trading
     source_commit: df482eca6293a28c6144b4f84dfb1d753d7e6d10
