@@ -72,7 +72,7 @@ struct MarketRadarPanel: View {
             .padding(12).frame(maxWidth: .infinity, alignment: .leading)
             line
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     if !radar.selected.isEmpty {
                         section("Codex 优先复核", radar.selected, highlighted: true)
                     } else if !radar.reviewed.isEmpty {
@@ -136,10 +136,14 @@ struct MarketRadarPanel: View {
             .foregroundStyle(highlighted ? accent : palette.textSecondary)
             .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
             .background(palette.textMuted.opacity(0.065))
-        ForEach(items) { item in row(item) }
+        // A moving row must not keep the pre-review label of its earlier section.
+        ForEach(items) { item in
+            row(item, priority: highlighted)
+                .id((highlighted ? "priority:" : radar.reviewed.contains(item.id) ? "reviewed:" : "local:") + item.id)
+        }
     }
 
-    private func row(_ item: RadarObservation) -> some View {
+    private func row(_ item: RadarObservation, priority: Bool = false) -> some View {
         let selected = store.activeTab.symbol == item.symbol && store.activeTab.period == item.period
         return Button {
             radar.open(item, store: store)
@@ -158,7 +162,9 @@ struct MarketRadarPanel: View {
                     Text(item.cloudOnly ? "1H 回踩 · 无 V3 入场确认" : "\(item.period.label) · \(item.stage.rawValue)  \(item.score.map { "\($0) 分" } ?? "")")
                         .foregroundStyle(palette.textSecondary)
                     Spacer(minLength: 0)
-                    if item.reviewable && !radar.picks.contains(item.id) {
+                    if priority {
+                        Text("AI 优先").font(.system(size: 10, weight: .semibold)).foregroundStyle(accent)
+                    } else if item.reviewable {
                         Text(radar.reviewed.contains(item.id) ? "已复核" : "本地")
                             .font(.system(size: 10)).foregroundStyle(palette.textMuted)
                     }
@@ -176,7 +182,7 @@ struct MarketRadarPanel: View {
                             .foregroundStyle(up ? palette.bull : palette.bear)
                     }
                 }.font(.system(size: 11, weight: .medium, design: .monospaced))
-                if radar.picks.contains(item.id) {
+                if priority {
                     Text("同向 \(item.alignment)/4 · 15m 收 \(PriceFormatter.format(item.lastClose))" + (item.hasGap ? " · FVG 评分命中" : "") +
                          (item.hasTrendline ? " · 4H 趋势线" : ""))
                         .font(.system(size: 11)).foregroundStyle(accent)
