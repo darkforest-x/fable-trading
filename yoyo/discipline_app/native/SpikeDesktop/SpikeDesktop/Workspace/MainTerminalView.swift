@@ -4,6 +4,8 @@ struct MainTerminalView: View {
     @Environment(\.colorScheme) private var systemScheme
     var store: WorkspaceStore
 
+    @State private var radar = MarketRadarSession()
+    @State private var workspaceWidth: CGFloat = 1400
     @State private var plotWidth: CGFloat = 1000
 
     private var palette: TerminalPalette {
@@ -21,8 +23,13 @@ struct MainTerminalView: View {
                     .padding(.top, 2)
 
                 HStack(spacing: 4) {
-                    DrawingRail(store: store, palette: palette)
+                    DrawingRail(store: store, palette: palette, radar: radar)
                         .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: AppRadius.panel)
+
+                    if radar.visible && !tab.blocksMarketRadar {
+                        MarketRadarPanel(radar: radar, store: store, palette: palette)
+                            .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: AppRadius.panel)
+                    }
 
                     VStack(spacing: 4) {
                         ZStack(alignment: .bottom) {
@@ -298,8 +305,16 @@ struct MainTerminalView: View {
                         tab.recomputePineScripts(store.pineScripts)
                     }
 
-                    SignalSidebar(store: store, palette: palette)
+                    // Keep the saved right dock state intact on narrow windows.
+                    if !radar.visible || !store.rightSidebarVisible || workspaceWidth >= store.rightSidebarWidth + 850 {
+                        SignalSidebar(store: store, palette: palette)
+                    }
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { workspaceWidth = $0 }
+                .onChange(of: tab.blocksMarketRadar) { _, blocked in
+                    if blocked { radar.close() }
+                }
+                .onDisappear { radar.close() }
                 .padding(.horizontal, 4)
                 .padding(.bottom, 4)
             }

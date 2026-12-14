@@ -9,6 +9,7 @@ import SwiftUI
 struct DrawingRail: View {
     var store: WorkspaceStore
     let palette: TerminalPalette
+    let radar: MarketRadarSession
 
     @State private var hoveredKey: String?
     @State private var openPopoverKey: String?
@@ -77,6 +78,23 @@ struct DrawingRail: View {
 
             // 13. Remove Drawings / Indicators (Trash)
             trashButton(tab: tab)
+
+            Button {
+                if radar.visible { radar.close() } else { radar.start(store: store) }
+            } label: {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(radar.visible ? (palette.darkChrome ? Color.cyan : palette.accent) : palette.textSecondary)
+                    .frame(width: 38, height: 38)
+                    .background(radar.visible ? palette.accentSoft : hoveredKey == "ai-radar" ? palette.rowHoverBg : .clear,
+                                in: RoundedRectangle(cornerRadius: 8))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .onHover { hoveredKey = $0 ? "ai-radar" : nil }
+            .help(tab.blocksMarketRadar ? "回放中不读取实时行情" : radar.visible ? "关闭 AI 看盘" : "AI 看盘 · 扫描当前自选")
+            .accessibilityLabel("AI 看盘")
+            .disabled(tab.blocksMarketRadar)
 
             Spacer(minLength: 4)
 

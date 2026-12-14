@@ -866,7 +866,7 @@ final class WorkspaceStore {
         let fetched = await MonitorAPI.shared.fetchOkxHistoricalCandles(
             instId: "BTC-USDT-SWAP", period: .h1, startMs: startMs, endMs: endMs, maxPages: 8
         )
-        guard !fetched.isEmpty else { return }
+        guard fetched.contains(where: { $0.close.isFinite && $0.close > 0 }) else { return }
         btcBenchmarkFetchedAt = Date()
         applyBtcBenchmarkH1(fetched)
     }
