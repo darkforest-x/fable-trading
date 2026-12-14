@@ -15,6 +15,32 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-m1d-va-edge-okx26-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: feb032e4823f54131c67c8d0936f793b97aaef4d
+    status: active
+    question: "Which prior-week value edge contributes the M1-D rejection group's fee-net R and how do the per-order means compare?"
+    single_variable: "Identity of the previously frozen TPO rejection at MSB. Mutually exclusive VAH-only, VAL-only and both. No new threshold or order."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m1d-va-poc-okx26-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: feb032e4823f54131c67c8d0936f793b97aaef4d
+    status: active
+    question: "After rejection of VAH back into the previous value area, does a full take-profit at its TPO POC improve on Monday low?"
+    single_variable: "Change only the resting take-profit from the original Monday low to the prior NY week TPO POC. Same orders in both arms."
+    result: "Pending. Protocol frozen before measurement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-m1d-cvd-um12-20261215-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 89c0d1629c58a62888aa1add36034eb505962353

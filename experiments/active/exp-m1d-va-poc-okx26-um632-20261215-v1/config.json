@@ -1,0 +1,30 @@
+{
+  "experiment_id": "exp-m1d-va-poc-okx26-um632-20261215-v1",
+  "source": "exp-m1d-value-reject-okx26-um632-20261215-v1",
+  "question": "After rejection of VAH back into the previous value area, does a full take-profit at its TPO POC improve on Monday low?",
+  "single_variable": "Change only the resting take-profit from the original Monday low to the prior NY week TPO POC. Same orders in both arms.",
+  "entry_population": "Frozen standard M1-D VAH rejection, MSB close inside [VAL, VAH), existing Deep fill. POC must be strictly below the actual short entry. No fresh or untouched requirement. Prior contacts allowed. Report unreachable or invalid target counts. A close below VAL is outside the value area. No selection on prior exit.",
+  "exit_parent": "exp-m1d-extend-npoc-okx26-um632-20261215-v1",
+  "fees": "OKX USDT perpetual Lv1 2026-10-23 snapshot applied to both pools as in the parent. Taker 5bp entry, stop or expiry, maker 2bp TP. Net excludes funding and slippage. Report 10bp per taker stress and available Binance funding separately.",
+  "target_controls": "Reuse identical parent draws, same symbol, short, segment, +/-30d, 6h UTC bin and minute, trailing volatility bin, continuous horizon, fees and relative stops. Change only target ratio to POC/real entry rounded down to tick. Equal weight per real order after averaging up to two draws. Unmatched retained outside adjusted contrasts.",
+  "native": "Reuse exact parent Monday exits and any already executed identical alternative, including same control draw. Run other alternatives with NautilusTrader 1.231.0 via the same 5m OHLC adapter, short stop first on double touches after open. Keep clock and stop. No partial or break-even change.",
+  "primary": "Later OKX fee-net within-order change and same change above matched timing, separate Binance replication. Cluster jointly by NY week, 10000 ratio-of-sums resamples. Report gross, fees, stress, coverage and shifts in exit outcomes. Earlier/full and nearer/farther are descriptive.",
+  "decision": "Require positive lower bounds of both raw and adjusted later changes in both venues for historical support. No production inference.",
+  "reproduce": "/Users/zhangzc/.local/bin/nautilus-python -m yoyo.research_workspace.m1d_va_poc",
+  "definition": "Prior full NY calendar week, same 30m TPO 80 rows and exclusions as weekly labels. Start at its winning row. Expand one row at a time toward the larger adjacent count (up on ties) to at least 70% of all row votes. VAH and VAL are the unrounded outer edges. Sweep-hour low <= edge < high and 1h MSB close strictly below it. Count either edge once. No tolerance.",
+  "labels": "exp-m1d-weekly-npoc-okx26-um632-20261214-v1",
+  "parent": "exp-m1-touch24-okx26-um632-20261214-v1",
+  "start": "2020-03-01T00:00:00Z",
+  "split": "2025-07-01T00:00:00Z",
+  "end": {
+    "okx26": "2026-12-14T05:00:00Z",
+    "um632": "2026-11-02T05:00:00Z"
+  },
+  "base": "All native short M1-D waves, including rearmed waves. Sweep above NY Monday high, 1h MSB then first confirmed 15m Deep retest (30%, 36h). Ignore the 24h list. Separate outside review per exp-playbook-m1d-ote-632-20261214-v1: at least two consecutive prior 1h closes above Monday high from Tuesday before sweep, with sweep not strictly beyond 1.618. Mechanical proxy only.",
+  "execution": "Frozen NautilusTrader 1.231.0 independent-R fills, market at Deep close, static stop, opposite Monday bound, expiry next NY week or last contiguous close. OKX Lv1 (2026-10-23) taker 5bp on market, stop and expiry, maker 2bp on TP. Same fee assumption on Binance. Net excludes funding and slippage. Separate inherited 10bp/taker stress and covered funding diagnostics. No equity curve or portfolio assumptions.",
+  "controls": "Reuse up to two parent random entries per order, same contract, side, period, +/-30 days, UTC 6h bin and minute, trailing 24h volatility bucket, continuous block, relative barriers, horizon and fees, +/-24h real-entry blackout. Average within order. Keep unmatched for coverage only in matched comparisons.",
+  "seed": 20261215,
+  "draws": 10000,
+  "training_eligible": false,
+  "production_eligible": false
+}
