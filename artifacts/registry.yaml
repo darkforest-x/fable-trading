@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-blind-okx5-20261214-v1
+    artifact_type: dataset
+    role: blind_okx5_trade_and_matched_control_receipts
+    source_repo: darkforest-x/fable-trading
+    source_commit: c99a030404
+    generator_commit: 26129d6b6d
+    source_path: experiments/active/exp-playbook-blind-okx5-20261214-v1/trades.csv
+    storage_uri: repo://experiments/active/exp-playbook-blind-okx5-20261214-v1/trades.csv
+    sha256: 29dbb6ab70be9b3bf62867b23e95196747933a415191b0aa01486af8468c21e4
+    size_bytes: 3250
+    config_hash: 16c328b833bfaa4c377e6e2d60d7a11234cf75ea7f4097c9f494d62bd7730447
+    data_cutoff: "2026-05-04T04:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "End exclusive. Draw 0 discretionary, draws 1/2 random earlier NY-day times. Positive fund_r is a cost. Recreate receipts from legs.csv, decisions.jsonl and reveal.json via playbook_blind receipts on a fresh output path. Replay depends on local FullHistoryStore, blind CLI and playbook versions in inputs.json."
+
   - artifact_id: playbook-m1d-body-632-20261214-v1
     artifact_type: manifest
     role: independent_m1d_whole_body_comparison_and_week_intervals
