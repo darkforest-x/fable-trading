@@ -20,7 +20,8 @@ from yoyo.research_workspace.run_m1d_body import (
 )
 
 
-def execute_symbol(sym, tick, decimals, seed, events, historical, months, cache=CACHE, replay=None):
+def execute_symbol(sym, tick, decimals, seed, events, historical, months, cache=CACHE,
+                   replay=None, other_entry_times=()):
     """Use an optional exact-order archive for subsequent retest studies."""
     path = cache / f"{sym}.parquet"
     if path.exists():
@@ -31,8 +32,8 @@ def execute_symbol(sym, tick, decimals, seed, events, historical, months, cache=
     close = prices[3]
     buckets = volatility_bins(close, cm, M5, CFG["vol_edges"])
     blocked = np.zeros(len(cm), dtype=bool)
-    for e in events:
-        a, b = cm.searchsorted([e["entry_ms"] - 24*H, e["entry_ms"] + 24*H + 1])
+    for when in [e["entry_ms"] for e in events] + list(other_entry_times):
+        a, b = cm.searchsorted([when - 24*H, when + 24*H + 1])
         blocked[a:b] = True
     rng = np.random.default_rng(seed)
     orders, metadata, results = [], {}, {}

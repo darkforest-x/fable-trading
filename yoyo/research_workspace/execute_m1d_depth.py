@@ -94,5 +94,48 @@ def run(workers=6):
           "controls,", len(set(actual.pair)-set(controls.pair)), "unmatched")
 
 
+def tick_audit():
+    """Reuse all identical orders and controls. Execute only previously unseen entries."""
+    s = pd.read_parquet(OUT/"ticks_signals_632.parquet")
+    old = pd.read_parquet(OUT/"fills_632.parquet")
+    controls = pd.read_parquet(OUT/"controls_632.parquet")
+    groups = old.drop_duplicates("pair")
+    new = s[s.status == "fill"].merge(groups[ORDER+["pair"]], how="left", on=ORDER,
+                                     validate="many_to_one")
+    fresh = new[new.pair.isna()].drop_duplicates(ORDER).copy()
+    fresh["pair"] = [f"tick{i}" for i in range(len(fresh))]
+    fresh["uses_parent"] = False
+    native = ["symbol","pair"] + SIGNATURE + OUTCOMES + [
+        "risk","vol_bin","order_id","draw","funding_covered","fund_r","slip10_r","native_source"]
+    pieces = [groups[native], controls[native]]
+    if len(fresh):
+        meta = universe().set_index("symbol")
+        months = json.loads((SHARED/"funding_coverage.json").read_text())
+        cache = OUT/"batches"/"tick_audit"
+        cache.mkdir(exist_ok=True)
+        for sym, g in fresh.groupby("symbol"):
+            execute_symbol(sym, float(meta.at[sym,"tick"]), int(meta.at[sym,"dec"]),
+                           CFG["seed"]+len(meta)+meta.index.get_loc(sym), g.to_dict("records"),
+                           {}, months.get(sym, []), cache, None, new.loc[new.symbol==sym,"entry_ms"])
+            pieces.append(pd.read_parquet(cache/f"{sym}.parquet")[native])
+    ledger = pd.concat(pieces, ignore_index=True)
+    links = ["symbol","entry_ms","end_ms","entry","stop","risk","target"]
+    new["target"] = new.opp_target
+    fills = new.drop(columns="pair").merge(ledger[ledger.draw==0], on=links, validate="many_to_one")
+    if len(fills) != len(new):
+        raise ValueError("Missing tick-audit execution")
+    refs = ledger[(ledger.draw>0) & ledger.pair.isin(fills.pair)]
+    atomic_frame(fills, OUT/"ticks_fills_632.parquet")
+    atomic_frame(refs, OUT/"ticks_controls_632.parquet")
+    print(f"Tick audit: {len(fresh)} new native orders, {len(fills)} arm fills")
+
+
 if __name__ == "__main__":
-    run()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--exact-ticks", action="store_true")
+    if parser.parse_args().exact_ticks:
+        tick_audit()
+    else:
+        run()

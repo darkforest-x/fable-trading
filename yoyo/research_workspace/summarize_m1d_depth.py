@@ -71,8 +71,8 @@ def report(g):
     return dict(**metrics(g), matched_n=g.ctrl.count(), median_minutes=((g.entry_ms-g.confirm_close_ms)/60000).median())
 
 
-def summarize():
-    paths = [OUT/f"{name}_632.parquet" for name in ("signals","fills","controls")]
+def summarize(prefix=""):
+    paths = [OUT/f"{prefix}{name}_632.parquet" for name in ("signals","fills","controls")]
     s, f, c = map(pd.read_parquet, paths)
     if (len(s) != 3*15938 or s.duplicated(KEY+["depth"]).any()
             or len(f) != (s.status=="fill").sum() or f.duplicated(KEY+["depth"]).any()):
@@ -81,6 +81,7 @@ def summarize():
         raise ValueError("Unknown control pair")
     t = with_controls(f, c, CFG["source_time_ms"][1], allow_unmatched=True)
     summary = dict(experiment_id=CFG["experiment_id"], config="config.json",
+                   touch="Integer tick comparison" if prefix else "Frozen v0.1 float comparison",
                    parent=CFG["parent"], units="Independent initial risk units. Fees included. No portfolio.",
                    intervals="Paired NY weeks with eligible events. Differences are alternative minus 30 percent. 10000 draws.",
                    controls="Two matched draws if available, equal weight per observed order. Unmatched excluded from excess only.",
@@ -112,9 +113,11 @@ def summarize():
                 components.append(dict(split=part, depth=d, group=label, **values))
     summary["comparison"] = pd.DataFrame(rows).to_dict("records")
     for title, table in (("comparison",rows), ("attribution",components), ("yearly",yearly)):
-        pd.DataFrame(table).to_csv(OUT/f"{title}_632.csv", index=False, float_format="%.8f")
-    (OUT/"summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False)+"\n")
+        pd.DataFrame(table).to_csv(OUT/f"{prefix}{title}_632.csv", index=False, float_format="%.8f")
+    (OUT/f"{prefix}summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False)+"\n")
 
 
 if __name__ == "__main__":
     summarize()
+    if (OUT/"ticks_fills_632.parquet").exists():
+        summarize("ticks_")
