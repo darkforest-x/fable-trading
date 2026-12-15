@@ -272,6 +272,37 @@ struct MarketRadarPanel: View {
         }.fixedSize()
     }
 
+    // Use the watchlist's symbol key, even when multiple setups share the same coin.
+    private func flagButton(_ symbol: String, hovered: Bool) -> some View {
+        let flag = store.flagColor(for: symbol)
+        let action = flag.map { "移出\($0.title)" } ?? "加入\(store.lastUsedFlagColor.title)"
+        return Button { store.toggleFlag(for: symbol) } label: {
+            FlagRibbonShape()
+                .fill(flag.map { Color(hex: $0.hex) } ?? (hovered ? palette.textMuted.opacity(0.68) : .clear))
+                .frame(width: 11, height: 12)
+                .frame(width: 23, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(PriceFormatter.shortSymbol(symbol)) · \(action)")
+        .accessibilityIdentifier("radar.flag.\(symbol)")
+        .help("单击\(action) · 右键选择标签颜色")
+    }
+
+    @ViewBuilder private func flagMenu(_ symbol: String) -> some View {
+        let current = store.flagColor(for: symbol)
+        ForEach(SymbolFlagColor.allCases) { color in
+            Button { store.setFlag(color, for: symbol) } label: {
+                Label(color.title, systemImage: current == color ? "checkmark" : "flag.fill")
+                    .foregroundStyle(Color(hex: color.hex))
+            }
+        }
+        if current != nil {
+            Divider()
+            Button("取消标签") { store.setFlag(nil, for: symbol) }
+        }
+    }
+
     private func pinnedRow(_ symbol: String) -> some View {
         let result = radar.pinnedResults[symbol]
         let best = result?.rows.sorted(by: RadarObservation.ranked).first
@@ -283,24 +314,25 @@ struct MarketRadarPanel: View {
         else { status = radar.phase == nil ? "待分析" : "核对中" }
 
         return HStack(spacing: 2) {
+            flagButton(symbol, hovered: hovered == symbol).padding(.leading, 5)
             Button {
                 radar.open(symbol, store: store)
             } label: {
-                HStack(spacing: 7) {
+                HStack(spacing: 5) {
                     CoinAvatarView(symbol: symbol, size: 16)
-                    Text(PriceFormatter.shortSymbol(symbol)).font(AppFont.subhead())
-                    Spacer()
+                    Text(PriceFormatter.shortSymbol(symbol)).font(AppFont.subhead()).fixedSize()
+                    Spacer(minLength: 0)
                     if let result {
                         directions(result.clouds)
                     } else if let price = store.rawQuotesSnapshot[symbol] ?? store.okxTickers[symbol]?.last, price > 0 {
                         Text(PriceFormatter.format(price)).font(AppFont.monoCaption()).foregroundStyle(palette.textSecondary)
                     }
-                    Spacer()
-                    Text(status).font(AppFont.caption()).frame(width: 52, alignment: .trailing)
+                    Spacer(minLength: 0)
+                    Text(status).font(AppFont.caption()).lineLimit(1).minimumScaleFactor(0.84)
+                        .frame(width: 52, alignment: .trailing)
                         .foregroundStyle(radar.unavailable.contains(symbol) ? palette.warn : palette.textSecondary)
-                }.padding(.leading, 13).frame(height: 32)
-                    .background(hovered == symbol ? palette.rowHoverBg : .clear).contentShape(Rectangle())
-            }.buttonStyle(.plain).onHover { hovered = $0 ? symbol : nil }
+                }.frame(height: 32).contentShape(Rectangle())
+            }.buttonStyle(.plain)
             .help("切换币种 · 保持主图 \(store.activeTab.period.label)")
             Button { radar.previewSymbol(symbol, store: store) } label: {
                 Image(systemName: "sparkles").font(.system(size: 12, weight: .medium))
@@ -311,6 +343,10 @@ struct MarketRadarPanel: View {
                 .accessibilityLabel("\(PriceFormatter.shortSymbol(symbol)) · AI 分析")
                 .help("单币深度分析 · 先本地预览")
         }
+        .background(hovered == symbol ? palette.rowHoverBg : .clear)
+        .contentShape(Rectangle())
+        .onHover { hovered = $0 ? symbol : nil }
+        .contextMenu { flagMenu(symbol) }
     }
 
     private func tool(_ icon: String, _ title: String, action: @escaping () -> Void) -> some View {
@@ -362,18 +398,23 @@ struct MarketRadarPanel: View {
         let stage = !item.reviewable ? "已触发" : item.cloudOnly ? "无 V3 确认" :
             item.stage == .msbConfirmed ? "待回踩" : "酝酿"
         let side = item.isLong ? "观察多" : "观察空"
+        let inset: CGFloat = priority ? 10 : 13
         let shape = RoundedRectangle(cornerRadius: priority ? 7 : 0)
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
+                Color.clear.frame(width: 11, height: 12)
                 CoinAvatarView(symbol: item.symbol, size: 16)
-                Text(PriceFormatter.shortSymbol(item.symbol)).font(AppFont.subhead()).lineLimit(1)
+                Text(PriceFormatter.shortSymbol(item.symbol)).font(AppFont.subhead())
+                    .lineLimit(1).minimumScaleFactor(0.8)
                 Text(badge).font(AppFont.monoMicro()).foregroundStyle(palette.textSecondary)
                     .padding(.horizontal, 5).padding(.vertical, 2)
                     .background(palette.textMuted.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
-                // This space belongs to the independent source-timeframe button in the overlay.
-                Color.clear.frame(width: 47, height: 20)
+                    .fixedSize()
                 Spacer(minLength: 0)
+                // Keep both action targets clear even for long tickers.
+                Color.clear.frame(width: 43, height: 20)
                 Text(item.reviewable ? side : "回看").font(AppFont.body(.medium))
+                    .frame(width: 60 - inset, alignment: .trailing)
                     .foregroundStyle(item.isLong ? palette.bull : palette.bear)
             }
             HStack(spacing: 5) {
@@ -388,7 +429,7 @@ struct MarketRadarPanel: View {
                 .lineLimit(1).minimumScaleFactor(0.83)
                 .padding(.trailing, item.reviewable ? 72 : 0)
         }
-        .padding(.horizontal, priority ? 10 : 13).padding(.vertical, 9)
+        .padding(.horizontal, inset).padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(selected ? accent.opacity(0.12) : hovered == item.id ? palette.rowHoverBg :
                         priority ? accent.opacity(0.045) : Color.clear, in: shape)
@@ -399,6 +440,10 @@ struct MarketRadarPanel: View {
                 Color.clear.contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityLabel("查看 \(item.symbol) · \(stage)")
                 .help("切换币种 · 保持主图 \(store.activeTab.period.label)" + context(item))
+        }
+        .overlay(alignment: .topLeading) {
+            flagButton(item.symbol, hovered: hovered == item.id)
+                .padding(.leading, inset - 6).padding(.top, 5)
         }
         .overlay(alignment: .topTrailing) {
             Button { radar.open(item.symbol, period: item.period, store: store) } label: {
@@ -427,7 +472,9 @@ struct MarketRadarPanel: View {
                     .accessibilityLabel("深度分析 \(item.symbol)")
             }
         }
+        .contentShape(Rectangle())
         .onHover { hovered = $0 ? item.id : nil }
+        .contextMenu { flagMenu(item.symbol) }
         .padding(.horizontal, priority ? 11 : 0).padding(.bottom, priority ? 9 : 0)
     }
 }
