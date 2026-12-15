@@ -1,0 +1,18 @@
+{
+  "id": "exp-m2-r2-support-um632-20261215-v1",
+  "source": "experiments/active/exp-trendline4h-break-retest-20261202-v1/results_632_5m.parquet",
+  "shared": "experiments/active/exp-trendline4h-fullmarket-20261124-shared",
+  "population": "main632, R2_right_rebreak, btc_4h_green, tp3r_240h, OHLC, signal",
+  "variable": "Original has_support: positive-slope active 4H line below resistance, known at confirmation",
+  "matching": "same symbol, contiguous 5m block, IS/OOS, UTC 6h bin, BTC 4H green, 24h realized volatility bucket, +/-720h; exclude +/-12h of any R2 signal and +/-6h of selected controls; retain eligible original controls, otherwise draw one",
+  "vol_edges": [0.02, 0.04, 0.08, 0.16],
+  "vol_definition": "sqrt(sum of squared 288 completed 5m log returns); fixed edges from exp-m1-touch24-okx26-um632-20261214-v1",
+  "seed": 20261215,
+  "bootstrap_draws": 10000,
+  "slippage_bp": [0, 10, 15],
+  "cost": "Original OHLC fixed 3R, 240h, maker 2bp/taker 5bp; funding separately on fully covered pairs, slip per market fill",
+  "splits": "Original IS before 2025-07-01 UTC, OOS from 2025-07-01 UTC; full descriptive",
+  "inference": "Equal signal weights; control mean within group; weekly UTC signal-time cluster bootstrap of support minus no-support and difference in paired excess",
+  "training_eligible": false,
+  "production_eligible": false
+}
