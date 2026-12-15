@@ -17,115 +17,115 @@ experiments:
 
   - experiment_id: exp-m2-r2-break-volume-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
-    status: active
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    status: inconclusive
     question: "Does volume expand during the initial confirmed 4H breakout?"
     single_variable: "Mean hourly volume of both confirming 4H bars (8 hours) divided by that of the preceding nonoverlapping 24 hours. Above one vs at or below."
-    result: "Pending frozen single-variable comparison."
-    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    result: "Supported later n=50/18, net +0.992/+0.595R, controls +0.217/-0.027R. Adjusted +0.153R [95% -1.183,+1.791], early -0.103R, full +0.059R. Other R2 later n=355 adjusted -0.127R. No reliable incremental advantage."
+    notes: "Cut 1. Supported later 8-test Bonferroni interval [-1.724,+2.426]R. 10bp per market fill +0.153R. Funding-complete n=26 same rows before/after funding -0.247/-0.239R. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-r2-break-volume-um632-20261215-v1]
 
   - experiment_id: exp-m2-r2-retest-volume-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
-    status: active
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    status: inconclusive
     question: "Does the first pre-trigger retest work better on declining volume?"
     single_variable: "First post-break 1H low at or below resistance plus 0.50 break ATR, before trigger. Hourly volume divided by initial 8h hourly mean. Below one vs at or above. Trigger-only first retests are missing."
-    result: "Pending frozen single-variable comparison."
-    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    result: "Supported later n=35/33, net +0.689/+1.096R, controls +0.149/+0.157R. Adjusted -0.399R [95% -1.422,+0.801], early +0.002R, full -0.181R. Other R2 later n=355 adjusted +0.031R. No reliable incremental advantage."
+    notes: "Cut 1. Supported later 8-test Bonferroni interval [-1.879,+1.345]R. 10bp per market fill -0.404R. Funding-complete n=26 same rows before/after funding -0.752/-0.728R. No first retest occurred solely on the trigger. 706/1075 first retests were the first hourly bar after the initial confirmation. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-r2-retest-volume-um632-20261215-v1]
 
   - experiment_id: exp-m2-r2-trigger-volume-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
-    status: active
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    status: inconclusive
     question: "Does a volume expansion on the R2 trigger improve excess returns?"
     single_variable: "Trigger hour volume divided by mean hourly volume from initial confirmation through the hour preceding the trigger. Above one vs at or below."
-    result: "Pending frozen single-variable comparison."
-    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    result: "Supported later n=61/7, net +0.908/+0.696R, controls +0.075/+0.832R. Adjusted +0.970R [95% -1.104,+2.918], early +0.442R, full +0.656R. Other R2 later n=355 adjusted +0.291R. No reliable incremental advantage."
+    notes: "Cut 1. Supported later 8-test Bonferroni interval [-2.491,+4.119]R. 10bp per market fill +0.977R. Funding-complete n=26 same rows before/after funding +1.895/+1.867R. Only 7 signals in 6 reference weeks. 19964 of 20000 draws include both arms. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-r2-trigger-volume-um632-20261215-v1]
 
   - experiment_id: exp-m2-r2-vs-btc-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
-    status: active
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    status: inconclusive
     question: "Does pre-trigger 24h strength versus BTC improve excess returns?"
     single_variable: "Asset simple 24h return less BTC return ending at trigger open. Positive vs non-positive. BTC itself excluded."
-    result: "Pending frozen single-variable comparison."
-    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    result: "Supported later n=59/9, net +1.043/-0.136R, controls +0.197/-0.136R. Adjusted +0.846R [95% -0.693,+2.272], early -1.558R, full -0.730R. Other R2 later n=354 adjusted -0.515R. No reliable incremental advantage."
+    notes: "Cut 0. Supported later 8-test Bonferroni interval [-1.422,+3.040]R. 10bp per market fill +0.853R. Funding-complete n=26 same rows before/after funding +0.651/+0.674R. Exclude four BTC self-comparisons, one supported early and three other signals. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-r2-vs-btc-um632-20261215-v1]
 
   - experiment_id: exp-m2-r2-vs-market-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
-    status: active
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    status: inconclusive
     question: "Does pre-trigger 24h strength versus the contemporary main632 median improve excess returns?"
     single_variable: "Asset simple 24h return less the median of other main632 symbols with complete 25-close histories ending at trigger open. Positive vs non-positive."
-    result: "Pending frozen single-variable comparison."
-    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    result: "Supported later n=54/14, net +0.790/+1.257R, controls +0.237/-0.175R. Adjusted -0.879R [95% -2.956,+0.960], early -0.487R, full -0.529R. Other R2 later n=355 adjusted -0.015R. No reliable incremental advantage."
+    notes: "Cut 0. Supported later 8-test Bonferroni interval [-3.668,+1.298]R. 10bp per market fill -0.889R. Funding-complete n=26 same rows before/after funding +0.744/+0.772R. The later primary cohort has 437 to 538 contemporaneous main632 peers after excluding the target. Historical universe selection may bias this comparison. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-r2-vs-market-um632-20261215-v1]
 
   - experiment_id: exp-m2-r2-body-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
-    status: active
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    status: inconclusive
     question: "Does a larger bullish body fraction on the trigger improve excess returns?"
     single_variable: "Signed trigger body (close minus open) divided by high minus low. Above eligible supported IS median vs at or below."
-    result: "Pending frozen single-variable comparison."
-    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    result: "Supported later n=31/37, net +1.326/+0.518R, controls +0.274/+0.050R. Adjusted +0.584R [95% -0.804,+1.613], early +0.023R, full +0.241R. Other R2 later n=355 adjusted +0.221R. No reliable incremental advantage."
+    notes: "Cut 0.697305389. Supported later 8-test Bonferroni interval [-1.469,+2.037]R. 10bp per market fill +0.587R. Funding-complete n=26 same rows before/after funding +0.900/+0.915R. Reaggregated 162 supported trigger OHLC from 5m. The UTC week of 2025-07-07 contributes 26.833 of 41.107 net R in the later high-body group. Omitting it reduces adjusted difference to +0.259R. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-r2-body-um632-20261215-v1]
 
   - experiment_id: exp-m2-r2-close-location-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
-    status: active
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    status: inconclusive
     question: "Does a close nearer the trigger high improve excess returns?"
     single_variable: "Trigger close minus low divided by high minus low. Above eligible supported IS median vs at or below."
-    result: "Pending frozen single-variable comparison."
-    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    result: "Supported later n=37/31, net +1.052/+0.689R, controls +0.304/-0.028R. Adjusted +0.032R [95% -1.421,+1.041], early -0.745R, full -0.404R. Other R2 later n=355 adjusted +0.346R. No reliable incremental advantage."
+    notes: "Cut 0.822336967. Supported later 8-test Bonferroni interval [-2.092,+1.402]R. 10bp per market fill +0.031R. Funding-complete n=26 same rows before/after funding -0.158/-0.147R. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-r2-close-location-um632-20261215-v1]
 
   - experiment_id: exp-m2-r2-displacement-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
-    status: active
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    status: inconclusive
     question: "Does a larger confirmed clearance of the pre-trigger high improve excess returns?"
     single_variable: "Trigger close minus highest high from the start of both initial 4H breakout bars up to trigger open divided by break ATR. Above eligible supported IS median vs at or below."
-    result: "Pending frozen single-variable comparison."
-    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    result: "Supported later n=42/26, net +1.024/+0.664R, controls +0.125/+0.198R. Adjusted +0.433R [95% -0.854,+1.451], early -0.190R, full +0.104R. Other R2 later n=355 adjusted +0.074R. No reliable incremental advantage."
+    notes: "Cut 0.207771457. Supported later 8-test Bonferroni interval [-1.411,+1.820]R. 10bp per market fill +0.437R. Funding-complete n=26 same rows before/after funding +0.900/+0.916R. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-r2-displacement-um632-20261215-v1]
 
   - experiment_id: exp-m2-rebreak-slope-um632-20261215-v1
     source_repo: darkforest-x/fable-trading

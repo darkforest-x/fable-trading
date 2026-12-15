@@ -1,0 +1,38 @@
+{
+  "id": "exp-m2-r2-displacement-um632-20261215-v1",
+  "generated_utc": "2026-12-15T14:53:16.961051+00:00",
+  "python": "3.12.12",
+  "numpy": "2.5.3",
+  "pandas": "3.0.5",
+  "shared": "experiments/active/exp-trendline4h-fullmarket-20261124-shared",
+  "parent_checks": "e4503ac52381b353f54f6378f14cd57132e25da21ad859c9e0fc493fe9845855",
+  "builder_sha256": {
+    "rebreak_evidence.py": "6894bbc7ee99bd8d9178f0578f9c926a03830c07c7bbc1bae3eca5a1583860d2",
+    "rebreak_strength.py": "000ca3eb18061105ae81b7df463202f68ee863edb57046eca0fe11e3dfc55661",
+    "rebreak_structure.py": "1766787a130f2b9062520fe807efc3ebde7c855ce007d1a0135126068f277057"
+  },
+  "candidates": 1075,
+  "distinct_groups": 1075,
+  "hours_reconciled_including_overlaps": 46366,
+  "window_exclusions": {
+    "crosses_period_end": 30,
+    "incomplete_5m": 7,
+    "unmatched": 5,
+    "crosses_period_end,unmatched": 2
+  },
+  "feature_exclusions_after_window": {},
+  "time_range_ms": [
+    1585713600000,
+    1792623600000
+  ],
+  "supported_cohort_verified": true,
+  "cut": 0.20777145681666265,
+  "portfolio_orders": 0,
+  "training_eligible": false,
+  "production_eligible": false,
+  "sha256": {
+    "config.json": "5262cd598d86654eccfc0940653fa06a46536d09fa2357da6bbb13fe108f5dc9",
+    "features.parquet": "9ad15af02537d6d0f3b804cdfa8393b83c517951725fb6aa8064ae8325ceb74c",
+    "statistics.csv": "bacb73f4fa5befbdef72e162923c9d9b2c787c7ad90525a381d328965e67f428"
+  }
+}

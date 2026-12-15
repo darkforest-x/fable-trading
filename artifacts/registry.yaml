@@ -19,6 +19,142 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m2-r2-break-volume-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_single_feature_break_volume
+    source_repo: darkforest-x/fable-trading
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    generator_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    source_path: experiments/active/exp-m2-r2-break-volume-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-r2-break-volume-um632-20261215-v1/checks.json
+    sha256: 384dfbd263f2c33b24efa996705965f73f301868f0f8c15d05d3d6f5a51625e7
+    size_bytes: 1416
+    config_hash: e79d9fd34e7157ef8f7d885a294fb887a2fc4cae175cae96e66cb2ee623a3f3b
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Cut 1. Supported later 8-test Bonferroni interval [-1.724,+2.426]R. 10bp per market fill +0.153R. Funding-complete n=26 same rows before/after funding -0.247/-0.239R. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
+
+  - artifact_id: m2-r2-retest-volume-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_single_feature_retest_volume
+    source_repo: darkforest-x/fable-trading
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    generator_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    source_path: experiments/active/exp-m2-r2-retest-volume-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-r2-retest-volume-um632-20261215-v1/checks.json
+    sha256: 198d37534d83415230a8957ee632c82988689b790dd85766c49cd0a930856e5c
+    size_bytes: 1417
+    config_hash: fe92696ee0c6f51396755eca543684528f80257da37c31c63c393a340dfe3d9b
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Cut 1. Supported later 8-test Bonferroni interval [-1.879,+1.345]R. 10bp per market fill -0.404R. Funding-complete n=26 same rows before/after funding -0.752/-0.728R. No first retest occurred solely on the trigger. 706/1075 first retests were the first hourly bar after the initial confirmation. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
+
+  - artifact_id: m2-r2-trigger-volume-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_single_feature_trigger_volume
+    source_repo: darkforest-x/fable-trading
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    generator_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    source_path: experiments/active/exp-m2-r2-trigger-volume-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-r2-trigger-volume-um632-20261215-v1/checks.json
+    sha256: a8b92eded46af5c33fef1940cc7c9456d8c6fee11b878abe061502ad9d9f13f8
+    size_bytes: 1418
+    config_hash: 5266bd4037c00a75a46858500c2e458cf10e1536974c690f199862b97c028948
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Cut 1. Supported later 8-test Bonferroni interval [-2.491,+4.119]R. 10bp per market fill +0.977R. Funding-complete n=26 same rows before/after funding +1.895/+1.867R. Only 7 signals in 6 reference weeks. 19964 of 20000 draws include both arms. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
+
+  - artifact_id: m2-r2-vs-btc-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_single_feature_vs_btc
+    source_repo: darkforest-x/fable-trading
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    generator_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    source_path: experiments/active/exp-m2-r2-vs-btc-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-r2-vs-btc-um632-20261215-v1/checks.json
+    sha256: 0bd33f47931b53a21999f05d1465a048939dfc4da02955f18bb24aac7a67fccc
+    size_bytes: 1437
+    config_hash: 7142c5fbc4b1d45a3eb2cd41f75effccd0484d7fd1c8d17bb5314a238adaa08c
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Cut 0. Supported later 8-test Bonferroni interval [-1.422,+3.040]R. 10bp per market fill +0.853R. Funding-complete n=26 same rows before/after funding +0.651/+0.674R. Exclude four BTC self-comparisons, one supported early and three other signals. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
+
+  - artifact_id: m2-r2-vs-market-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_single_feature_vs_market
+    source_repo: darkforest-x/fable-trading
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    generator_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    source_path: experiments/active/exp-m2-r2-vs-market-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-r2-vs-market-um632-20261215-v1/checks.json
+    sha256: eec3e8c1924f77d0cce86238644e4beaa44500b8f5804dd77594abeccd02a9f3
+    size_bytes: 1413
+    config_hash: 6383803924aaafdd404e9325bae8706ecf06ecfbd4cd7b62cf5204cf3709d2e9
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Cut 0. Supported later 8-test Bonferroni interval [-3.668,+1.298]R. 10bp per market fill -0.889R. Funding-complete n=26 same rows before/after funding +0.744/+0.772R. The later primary cohort has 437 to 538 contemporaneous main632 peers after excluding the target. Historical universe selection may bias this comparison. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
+
+  - artifact_id: m2-r2-body-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_single_feature_body
+    source_repo: darkforest-x/fable-trading
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    generator_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    source_path: experiments/active/exp-m2-r2-body-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-r2-body-um632-20261215-v1/checks.json
+    sha256: 86a44d16d6528120bd82c2131eaff4439e98b60561595f828beb11a3849f3f4e
+    size_bytes: 1425
+    config_hash: f6af9900ba2721a7b49e7b8ff4ab2fbe1f86829efa78a349c2ae07adf44bbe8d
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Cut 0.697305389. Supported later 8-test Bonferroni interval [-1.469,+2.037]R. 10bp per market fill +0.587R. Funding-complete n=26 same rows before/after funding +0.900/+0.915R. Reaggregated 162 supported trigger OHLC from 5m. The UTC week of 2025-07-07 contributes 26.833 of 41.107 net R in the later high-body group. Omitting it reduces adjusted difference to +0.259R. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
+
+  - artifact_id: m2-r2-close-location-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_single_feature_close_location
+    source_repo: darkforest-x/fable-trading
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    generator_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    source_path: experiments/active/exp-m2-r2-close-location-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-r2-close-location-um632-20261215-v1/checks.json
+    sha256: 5239f7d7c411b4553b9cd931518d70b40f8bdfb95f005ad196a92ae430a3052d
+    size_bytes: 1435
+    config_hash: 3f9a342a9921e41f94bf7fc791937a60c3e53fe2b66838e9505385c58b7070f8
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Cut 0.822336967. Supported later 8-test Bonferroni interval [-2.092,+1.402]R. 10bp per market fill +0.031R. Funding-complete n=26 same rows before/after funding -0.158/-0.147R. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
+
+  - artifact_id: m2-r2-displacement-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_single_feature_displacement
+    source_repo: darkforest-x/fable-trading
+    source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    generator_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
+    source_path: experiments/active/exp-m2-r2-displacement-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-r2-displacement-um632-20261215-v1/checks.json
+    sha256: 24a495a1e362f5e81135e72836792119816bb3ae2f436c5c72dc10c5ad2d3f39
+    size_bytes: 1434
+    config_hash: 5262cd598d86654eccfc0940653fa06a46536d09fa2357da6bbb13fe108f5dc9
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Cut 0.207771457. Supported later 8-test Bonferroni interval [-1.411,+1.820]R. 10bp per market fill +0.437R. Funding-complete n=26 same rows before/after funding +0.900/+0.916R. Parent TP3R fills assumed at trigger close. 162 supported, 869 other groups before feature exclusions. Local shared data needed. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence."
+
   - artifact_id: m2-rebreak-slope-um632-20261215-v1
     artifact_type: dataset
     role: r2_supported_rebreak_slope
