@@ -1,0 +1,25 @@
+{
+  "id": "exp-m1d-confirm-atr-okx26-um632-20261215-v1",
+  "parent": "exp-m1d-reclaim-speed-okx26-um632-20261215-v1",
+  "variable": "atr",
+  "question": "Does at least one prior hourly ATR of downward MSB body improve native V3 M1-D Deep fills?",
+  "definition": "Signed confirming 1H open minus close divided by previous completed hourly Pine ATR14. At least 1 versus below 1 on the existing native V3 ledger, including rearmed waves. No threshold scan.",
+  "source": "Read-only OKX 26 local USDT perpetuals (selection bias), Binance USD-M main632 separately. Parent NautilusTrader 1.231.0 independent 5m ledger. No portfolio or new execution.",
+  "scope": "All native M1-D short waves, NY Monday, original 36h first 15m Deep entry at 30% with opposite Monday target. No list or outside-behavior filter. Disjoint comparisons, one feature per experiment.",
+  "method": "Use the final 1H sweep peak fixed-point parent classification. For ATR, aggregate complete UTC hours from the same 5m source, use the inherited tick grid and segmented prior ATR14 from the v0.4 displacement study. No later bar enters the label. Keep missing scores separate.",
+  "start": "2020-03-01T00:00:00Z",
+  "split": "2025-07-01T00:00:00Z",
+  "end": {
+    "okx26": "2026-12-14T05:00:00Z",
+    "um632": "2026-11-02T05:00:00Z"
+  },
+  "cost": "Inherited OKX Lv1 2026-10-23, both venues. 5bp market/stop/expiry, 2bp target. Separate 10bp per taker stress and covered funding.",
+  "controls": "Parent randomized times up to two per fill, same symbol, direction, split, continuous block, UTC 6h block, minute, 24h volatility bucket, relative brackets, horizon and fees. Within 30 days with a 24h blackout. One control mean per fill.",
+  "inference": "Later OKX primary, Binance replication separately. Equal matched-fill weights. Joint NY calendar week bootstrap of raw and paired-excess differences, nominal 95% and two-question Bonferroni intervals. Earlier, full and funding-covered subsets descriptive. No capital model.",
+  "seed": 20261215,
+  "draws": 10000,
+  "comparisons": 2,
+  "training_eligible": false,
+  "production_eligible": false,
+  "command": ".venv/bin/python -m yoyo.research_workspace.reclaim_location"
+}

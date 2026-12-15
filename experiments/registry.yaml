@@ -15,6 +15,62 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-m1d-sweep-rail-okx26-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6cd9496cf9bcb0ad8916d5ac923d338a2626e430
+    status: active
+    question: "Do M1-D final sweeps reaching the upper 1.618 extension add net excess over shallower sweeps?"
+    single_variable: "Final sweep peak at or above Monday high plus 0.618 Monday range vs strictly below. Use exact fixed-point sweep category at MSB, with no rolling 24h screen."
+    result: "Pending predeclared historical contrast."
+    notes: "Frozen parent Nautilus orders, matched timing controls. One variable only. No training or operational change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m1d-confirm-atr-okx26-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6cd9496cf9bcb0ad8916d5ac923d338a2626e430
+    status: active
+    question: "Does at least one prior hourly ATR of downward MSB body improve native V3 M1-D Deep fills?"
+    single_variable: "Signed confirming 1H open minus close divided by previous completed hourly Pine ATR14. At least 1 versus below 1 on the existing native V3 ledger, including rearmed waves. No threshold scan."
+    result: "Pending predeclared historical contrast."
+    notes: "Frozen parent Nautilus orders, matched timing controls. One variable only. No training or operational change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m3-rejection-volume-okx-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6cd9496cf9bcb0ad8916d5ac923d338a2626e430
+    status: active
+    question: "Does lower volume in the last completed hour before an M3 cloud rejection distinguish returns?"
+    single_variable: "Volume of the last pre-decision hour below the mean over the preceding non-overlapping 24 hours vs at or above. Keep all native M3 contact clocks and their controls fixed."
+    result: "Pending predeclared historical contrast."
+    notes: "Frozen parent Nautilus orders, matched timing controls. One variable only. No training or operational change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m4-rebound-lead-okx-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6cd9496cf9bcb0ad8916d5ac923d338a2626e430
+    status: active
+    question: "Does a positive coin return during confirmation of the second BTC low distinguish M4 returns?"
+    single_variable: "Asset close return from BTC second pivot close to the decision close two hours later above zero vs non-positive. Full original census, paired within each episode. No low-location or BTC-relative filter."
+    result: "Pending predeclared historical contrast."
+    notes: "Frozen parent Nautilus orders, matched timing controls. One variable only. No training or operational change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-m2-r2-break-volume-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ae3c59e6df0879bb9f94cd1d813752031aff7841
