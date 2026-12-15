@@ -186,7 +186,11 @@ def summarize():
                 ["net_bp", "gross_bp", "win"]].mean()
             p = paired[paired.group == label].groupby(["decision_ms", "week"], as_index=False)[
                 ["paired_net", "control_net"]].mean()
-            groups[label] = {"population": len(group), "native_signals": int(group.net_bp.notna().sum()),
+            descriptive = group.groupby("decision_ms")[[
+                "coin_change", "btc_change", "relative_btc", "market_percentile"
+            ]].mean().mean().to_dict()
+            groups[label] = {"population": len(group), "same_window_descriptive_episode_mean": descriptive,
+                             "native_signals": int(group.net_bp.notna().sum()),
                              "paired_signals": int(group.paired_net.notna().sum()), "episodes": len(v),
                              "weeks": int(v.week.nunique()), "gross_bp": float(v.gross_bp.mean()) if len(v) else None,
                              "net_bp": float(v.net_bp.mean()) if len(v) else None,
