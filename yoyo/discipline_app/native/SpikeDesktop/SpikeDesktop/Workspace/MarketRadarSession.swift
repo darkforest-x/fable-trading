@@ -21,10 +21,11 @@ final class MarketRadarSession {
     private(set) var rows: [RadarObservation] = []
     private(set) var picks: [String] = []
     private(set) var reviewed = Set<String>()
+    private(set) var tracking = Set<String>()
     private(set) var message: String?
     private(set) var phase: String?
     @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var cached: (String, [String], Double)?
+    @ObservationIgnored private var cached: (features: [String: RadarFeatures], result: RadarReview.Result, interval: Double)?
     @ObservationIgnored private var expiryTask: Task<Void, Never>?
     @ObservationIgnored private var scannedSettings: IndicatorSettings?
 
@@ -32,6 +33,7 @@ final class MarketRadarSession {
         guard let cut = asOf?.timeIntervalSince1970 else { return false }
         return cut < SpikeCloudV19Engine.nyMondayBounds(for: cut).ready
     }
+    var reviewableCount: Int { rows.filter(\.reviewable).count }
     var selected: [RadarObservation] { picks.compactMap { id in rows.first { $0.id == id } } }
 
     /// Collapsing a completed panel is a display change. Never keep a hidden scan running.
@@ -62,6 +64,7 @@ final class MarketRadarSession {
         rows = []
         picks = []
         reviewed = []
+        tracking = []
         asOf = nil
         processed = 0
         watchlistCount = 0
@@ -133,10 +136,10 @@ final class MarketRadarSession {
     }
 
     /// Two simultaneous cold reads, paced across the full queue. Publish local results
-    /// as each symbol completes and reserve a single review for the global shortlist.
+    /// as each symbol completes and reserve a single review for the full set of observations.
     func scan(_ ordered: [String], cut: Double, spacing: Duration = .milliseconds(550),
               inspect: @escaping @Sendable (String) async -> RadarInspection?,
-              review: ([RadarObservation]) async throws -> [String]) async {
+              review: ([RadarObservation]) async throws -> RadarReview.Result) async {
         guard !Task.isCancelled else { return }
         queue = ordered
         phase = "正在核对多周期"
@@ -166,26 +169,32 @@ final class MarketRadarSession {
                 catch { return }
             }
         }
-        let candidates = RadarReview.shortlist(rows)
+        let candidates = RadarReview.candidates(rows)
+        let historical = rows.filter { !$0.reviewable }
+        rows = candidates + historical
         guard !candidates.isEmpty else { phase = nil; return }
         phase = "Codex 正在复核 \(candidates.count) 个候选"
         do {
-            let key = try RadarReview.prompt(candidates)
+            let key = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, RadarFeatures($0)) })
             let interval = floor(cut / 900)
-            let result: [String]
-            if let cached, cached.0 == key, cached.2 == interval,
-               cached.1.allSatisfy({ id in candidates.contains { $0.id == id } }) {
-                result = cached.1
+            let result: RadarReview.Result
+            if let cached, cached.interval == interval, cached.features == key {
+                result = cached.result
             } else {
                 result = try await review(candidates)
                 try Task.checkCancellation()
-                cached = (key, result, interval)
             }
-            picks = result
-            reviewed.formUnion(candidates.map(\.id))
+            guard result.covers(candidates) else { throw RadarReview.Failure.invalid }
+            cached = (key, result, interval)
+            let byID = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, $0) })
+            rows = result.order.compactMap { byID[$0] } + historical
+            picks = result.picks
+            tracking = Set(result.watch)
+            reviewed = Set(result.order)
         } catch {
             guard !Task.isCancelled else { return }
             switch error {
+            case RadarReview.Failure.invalid: message = "复核结果不完整或无效，仅显示本地结果"
             case RadarReview.Failure.missingCLI: message = "未找到 Codex，仅显示本地结果"
             case RadarReview.Failure.timedOut: message = "Codex 复核超时，保留本地结果"
             default: message = "Codex 未完成复核，请检查登录或网络。仅显示本地结果"

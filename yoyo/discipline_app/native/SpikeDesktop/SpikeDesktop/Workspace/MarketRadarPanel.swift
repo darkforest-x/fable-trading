@@ -63,9 +63,11 @@ struct MarketRadarPanel: View {
                     } else if !radar.reviewed.isEmpty {
                         Text("AI 暂无优先项").padding(12).foregroundStyle(palette.textSecondary)
                     }
-                    let models = pending.filter { !$0.cloudOnly }
+                    let models = pending.filter { !$0.cloudOnly && !$0.evidence.manualOnly }
+                    let outside = pending.filter { $0.evidence.manualOnly }
                     let contacts = pending.filter(\.cloudOnly)
                     if !models.isEmpty { section("V3 待观察", models) }
+                    if !outside.isEmpty { section("区间外 · 单列待核", outside) }
                     if !contacts.isEmpty { section("云带观察 · 无 V3 入场确认", contacts) }
                     if radar.phase == nil && radar.rows.allSatisfy({ !$0.reviewable }) && radar.message == nil {
                         VStack(spacing: 9) {
@@ -110,7 +112,7 @@ struct MarketRadarPanel: View {
             Spacer()
             tool("info.circle", "扫描范围与隐私") { showInfo.toggle() }
                 .popover(isPresented: $showInfo) {
-                    Text("常驻 BTC、ETH 优先，随后核对右侧已筛选的全部自选，重复合约只算一次。快照仅决定先后。收起会停止进行中的扫描，扫描完成后可在同一根 15m 内重看。\n\n纽约周一区间未定型时核对 12H 月首周，其余时间核对 1H 周结构。云带回踩只供观察。箭头为各周期已收盘 EMA20/50 的方向。\n\n按结构阶段、同向周期数、分数和时间排序，每币最多一项。全池最多 6 项交给 Codex 匿名复核，消耗当前登录账号额度，最多选 3 项，可全部跳过。其余结果保留在本地列表。")
+                    Text("常驻 BTC、ETH 优先，随后核对右侧已筛选的全部自选，重复合约只算一次。快照仅决定先后。收起会停止进行中的扫描，扫描完成后可在同一根 15m 内重看。跟踪供手动查看，不自动轮询。\n\n纽约周一区间未定型时核对 12H 月首周，其余时间核对 1H 周结构。云带回踩只供观察。箭头为各周期已收盘 EMA20/50 的方向。\n\n所有待观察结构和云带回踩合并匿名复核一次，已触发的只回看。AI 逐项分为优先、跟踪和暂缓，组内按结构证据排序。最多 3 项优先观察，允许为空。云带优先需 4H 和 1H 同向发散、前两次缩量回踩与颈线互换、随后 15m 内部破位。\n\n使用当前 Codex 账号额度。相同 15m 时段且候选与特征未变时复用结果。")
                         .font(AppFont.body()).lineSpacing(4).padding(14).frame(width: 296)
                 }
             tool("arrow.clockwise", "重新扫描当前自选") { radar.start(store: store) }
@@ -145,7 +147,7 @@ struct MarketRadarPanel: View {
                         Text("· 剩 \(radar.queue.count - radar.processed)").monospacedDigit()
                     }
                 } else if radar.processed > 0 {
-                    Text("AI 已看 \(radar.reviewed.count) · 优先 \(radar.picks.count)")
+                    Text("AI 已看 \(radar.reviewed.count)/\(radar.reviewableCount) · 优先 \(radar.picks.count)")
                 }
                 Spacer(minLength: 0)
                 if !radar.unavailable.isEmpty {
@@ -153,7 +155,7 @@ struct MarketRadarPanel: View {
                         .buttonStyle(.plain).foregroundStyle(palette.warn)
                         .popover(isPresented: $showMissing) {
                             ScrollView {
-                                Text("未计入已核对\n" + radar.unavailable.sorted().map(PriceFormatter.shortSymbol).joined(separator: "、"))
+                                Text("未计入已核对\n" + radar.queue.filter { radar.unavailable.contains($0) }.map(PriceFormatter.shortSymbol).joined(separator: "、"))
                                     .frame(maxWidth: .infinity, alignment: .leading).padding()
                             }.frame(width: 244, height: 140)
                         }
@@ -183,7 +185,7 @@ struct MarketRadarPanel: View {
         let status: String
         if radar.unavailable.contains(symbol) { status = "数据不足" }
         else if let best {
-            status = !best.reviewable ? "已触发" : best.cloudOnly ? "云带观察" : best.kind.rawValue
+            status = !best.reviewable ? "已触发" : best.evidence.manualOnly ? "区间外待核" : best.cloudOnly ? "云带观察" : best.kind.rawValue
         } else if result != nil { status = "暂无信号" }
         else { status = radar.phase == nil ? "未核对" : "核对中" }
 
@@ -235,9 +237,20 @@ struct MarketRadarPanel: View {
         return item.level.map { "MSB \(PriceFormatter.format($0))" } ?? item.stage.rawValue
     }
 
+    private func context(_ item: RadarObservation) -> String {
+        let e = item.evidence
+        if e.manualOnly { return "\n创新高前连续 \(e.outsideRun) 根 1H 收在周一高点上方，暂不计标准 M1-D" }
+        guard item.cloudOnly || item.kind == .m3a || item.kind == .m3b else { return "" }
+        let fan = e.fan4 == 2 && e.fan1 == 2 ? "双周期发散" : "发散未确认"
+        let count = e.contacts.map { "破位后回踩 \($0) 次" } ?? "回踩次数待核"
+        let volume = e.returnVolumePct.map { "回踩量为突破量的 \($0)%" } ?? "量比待核"
+        return "\n\(fan) · \(count) · \(volume)\n" +
+            (e.flip ? "颈线互换" : "颈线互换待核") + (e.microBreak ? " · 15m 内部已破位" : " · 15m 内部破位待核")
+    }
+
     private func row(_ item: RadarObservation, priority: Bool = false) -> some View {
         let selected = store.activeTab.symbol == item.symbol && store.activeTab.period == item.period
-        let badge = item.cloudOnly ? "1H 云带" : item.kind.rawValue
+        let badge = item.evidence.manualOnly ? "区间外" : item.cloudOnly ? "1H 云带" : item.kind.rawValue
         let stage = item.cloudOnly ? "仅观察 · 无 V3 确认" : "\(item.period.label) · \(item.stage.rawValue)"
         let side = item.isLong ? "观察多" : "观察空"
         let info = "\(stage) · \(zone(item)) · 15m 收 \(PriceFormatter.format(item.lastClose))"
@@ -259,7 +272,8 @@ struct MarketRadarPanel: View {
                     if priority && item.cloudOnly {
                         Text("无 V3 确认").font(AppFont.caption()).foregroundStyle(palette.textSecondary)
                     } else if !priority && radar.reviewed.contains(item.id) {
-                        Text("已复核").font(AppFont.caption()).foregroundStyle(palette.textMuted)
+                        Text(radar.tracking.contains(item.id) ? "AI 跟踪" : "AI 暂缓")
+                            .font(AppFont.caption()).foregroundStyle(radar.tracking.contains(item.id) ? accent : palette.textMuted)
                     }
                     Text(item.reviewable ? side : "回看").font(AppFont.body(.medium))
                         .foregroundStyle(item.isLong ? palette.bull : palette.bear)
@@ -282,6 +296,6 @@ struct MarketRadarPanel: View {
             .overlay(alignment: .leading) { if selected { Rectangle().fill(accent).frame(width: 2) } }
             .overlay(alignment: .bottom) { line }.contentShape(Rectangle())
         }.buttonStyle(.plain).onHover { hovered = $0 ? item.id : nil }
-        .help("打开 \(item.period.label) 主图 · \(info)" + (item.score.map { " · \($0) 分" } ?? ""))
+        .help("打开 \(item.period.label) 主图 · \(info)" + (item.score.map { " · \($0) 分" } ?? "") + context(item))
     }
 }

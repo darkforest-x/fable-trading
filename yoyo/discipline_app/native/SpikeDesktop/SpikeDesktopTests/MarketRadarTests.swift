@@ -43,7 +43,7 @@ final class MarketRadarTests: XCTestCase {
         XCTAssertFalse(usable(.msbConfirmed, true, false, monday))
         XCTAssertFalse(usable(.active, true, false, nil, false))
         XCTAssertTrue(usable(.msbConfirmed, true, false, monday + 1))
-        XCTAssertTrue(RadarReview.shortlist([observation("OLD", stage: .active)]).isEmpty)
+        XCTAssertTrue(RadarReview.candidates([observation("OLD", stage: .active)]).isEmpty)
     }
 
     func testPriorityKeepsUnrankedSymbolsAndIgnoresStaleWeeklySummaryOnMonday() {
@@ -70,7 +70,7 @@ final class MarketRadarTests: XCTestCase {
     }
 
     @MainActor
-    func testSweepIncludesLastOf281BeforeOneBoundedReview() async {
+    func testSweepIncludesLastOf281BeforeOneFullReview() async {
         let symbols = MarketRadar.pinned + (1...279).map { "TEST-\($0)" }
         let samples = (1...10).map { observation("TEST-\($0)", stage: .watching) }
             + [observation("TEST-279")]
@@ -82,9 +82,9 @@ final class MarketRadarTests: XCTestCase {
         }, review: { rows in
             calls += 1
             XCTAssertEqual(session.processed, 281)
-            XCTAssertEqual(rows.count, 6)
+            XCTAssertEqual(rows.count, 11)
             XCTAssertEqual(rows.first?.symbol, "TEST-279")
-            return [rows[0].id]
+            return .init(picks: [rows[0].id], watch: rows.dropFirst().map(\.id), deferred: [])
         })
         XCTAssertEqual(calls, 1)
         XCTAssertEqual(session.checked, 280)
@@ -92,7 +92,7 @@ final class MarketRadarTests: XCTestCase {
         XCTAssertEqual(session.pinnedResults.count, 2)
         XCTAssertEqual(session.rows.count, 11)
         XCTAssertEqual(session.selected.first?.symbol, "TEST-279")
-        XCTAssertEqual(session.reviewed.count, 6)
+        XCTAssertEqual(session.reviewed.count, 11)
         XCTAssertNil(session.phase)
         session.close()
         XCTAssertTrue(session.rows.isEmpty && session.pinnedResults.isEmpty && session.unavailable.isEmpty)
@@ -103,33 +103,133 @@ final class MarketRadarTests: XCTestCase {
         let session = MarketRadarSession()
         await session.scan(MarketRadar.pinned, cut: monday, spacing: .zero, inspect: { symbol in
             symbol == "BTC-USDT-SWAP" ? RadarInspection(rows: [], clouds: [1,-1,1,1]) : nil
-        }, review: { _ in XCTFail("No candidates should leave the app"); return [] })
+        }, review: { _ in XCTFail("No candidates should leave the app"); return .init(picks: [], watch: [], deferred: []) })
         XCTAssertEqual(session.checked, 1)
         XCTAssertEqual(session.unavailable, ["ETH-USDT-SWAP"])
         XCTAssertEqual(session.pinnedResults["BTC-USDT-SWAP"]?.clouds, [1,-1,1,1])
         XCTAssertTrue(session.rows.isEmpty)
     }
 
-    func testAnonymousBoundedReviewAndUntrustedAnswerValidation() throws {
-        let raw = (0...9).map { observation("PRIVATE-\($0)-USDT-SWAP") }
-        let rows = RadarReview.shortlist(raw + raw)
-        XCTAssertEqual(rows.count, 6)
-        XCTAssertEqual(Set(rows.map(\.symbol)).count, 6)
+    func testAll35AndMultipleWavesWithoutSymbolTiebreakOrPrivateFields() throws {
+        let raw = (1...35).reversed().map { observation("PRIVATE-\($0)-USDT-SWAP") }
+        let rows = RadarReview.candidates(raw + raw)
+        XCTAssertEqual(rows, raw)
+        XCTAssertFalse(RadarObservation.ranked(observation("A"), observation("Z")))
+        XCTAssertFalse(RadarObservation.ranked(observation("Z"), observation("A")))
+        var second = raw[0]
+        second.sourceID = "PRIVATE-wave-2"
+        XCTAssertEqual(RadarReview.candidates(raw + [second]).count, 36)
         let request = try RadarReview.prompt(rows)
+        XCTAssertTrue(request.contains("\n35 B-"))
         for fragment in ["PRIVATE", "USDT", "91234", "91555", "91666", "91999", "1796014800", "M1-D"] {
             XCTAssertFalse(request.contains(fragment))
         }
         XCTAssertThrowsError(try RadarReview.prompt([]))
-        XCTAssertThrowsError(try RadarReview.prompt(raw))
+        XCTAssertThrowsError(try RadarReview.prompt(raw + raw))
         XCTAssertThrowsError(try RadarReview.prompt([observation("Z", stage: .active)]))
-        func read(_ list: String) throws -> [String] {
-            try RadarReview.validate(Data("{\"picks\":\(list)}".utf8), rows: rows)
+        func read(_ picks: String, _ order: [Int] = Array(1...35)) throws -> RadarReview.Result {
+            try RadarReview.validate(Data("{\"watch\":\(order),\"picks\":\(picks),\"deferIDs\":[]}".utf8), rows: rows)
         }
-        XCTAssertEqual(try read("[3,1]"), [rows[2].id, rows[0].id])
-        XCTAssertEqual(try read("[]"), [])
-        for list in ["[0]", "[-1]", "[7]", "[1,1]", "[1,2,3,4]", "[\"BTC\"]", "null"] {
+        XCTAssertEqual(try read("[35,1]", Array(2...34)).picks, [rows[0].id, rows[34].id])
+        XCTAssertThrowsError(try read("[1,2,3,4]", Array(5...35)))
+        let groups = try RadarReview.validate(Data("{\"picks\":[],\"watch\":[35],\"deferIDs\":\(Array(1...34))}".utf8), rows: rows)
+        XCTAssertEqual(groups.watch, [rows[34].id])
+        XCTAssertEqual(groups.deferred.count, 34)
+        XCTAssertEqual(try read("[]").picks, [])
+        for list in ["[0]", "[-1]", "[36]", "[1,1]", "[1,2,3,4]", "[\"BTC\"]", "null"] {
             XCTAssertThrowsError(try read(list))
         }
+        for order in [Array(1...34), Array(1...34) + [1], Array(1...34) + [36]] {
+            XCTAssertThrowsError(try read("[]", order))
+        }
+    }
+
+    @MainActor
+    func testReviewOrderIsAppliedAndCacheIsIndependentOfArrivalButBoundToIdentitiesAndFeatures() async {
+        let session = MarketRadarSession()
+        var calls = 0
+        let sample = (1...35).map { observation("X-\($0)") }
+        func scan(_ rows: [RadarObservation], _ cut: Double) async {
+            session.close()
+            await session.scan(rows.map(\.symbol), cut: cut, spacing: .zero, inspect: { symbol in
+                RadarInspection(rows: rows.filter { $0.symbol == symbol }, clouds: [])
+            }, review: { items in
+                calls += 1
+                XCTAssertEqual(items.count, 35)
+                return .init(picks: [], watch: sample.reversed().map(\.id), deferred: [])
+            })
+        }
+        await scan(sample, monday)
+        XCTAssertEqual(session.rows.map(\.id), sample.reversed().map(\.id))
+        XCTAssertEqual(session.reviewed.count, 35)
+        XCTAssertTrue(session.picks.isEmpty)
+        XCTAssertEqual(session.tracking.count, 35)
+        await scan(sample.reversed(), monday + 1)
+        XCTAssertEqual(calls, 1)
+        var changed = sample
+        changed[0].evidence.relativeBP = 12
+        await scan(changed, monday + 2)
+        XCTAssertEqual(calls, 2)
+        await scan(changed, monday + 900)
+        XCTAssertEqual(calls, 3)
+        changed[0] = observation("different")
+        await scan(changed, monday + 901)
+        XCTAssertEqual(calls, 4)
+        XCTAssertTrue(session.reviewed.isEmpty && session.picks.isEmpty && session.tracking.isEmpty)
+        XCTAssertNotNil(session.message)
+        XCTAssertEqual(session.reviewableCount, 35)
+    }
+
+    func testOnlyCausalSwingBreaksAndAlignedBenchmarkAreEvidence() {
+        var bars = [100.0,101,104,101,102,103].enumerated().map { bar(monday + Double($0.offset)*900, $0.element) }
+        XCTAssertNil(RadarEvidence.lastBreak(bars, long: true, period: .m15, before: 6, after: 0))
+        bars.append(Candle(time: monday + 6*900, open: 103, high: 108, low: 102, close: 106))
+        let level = RadarEvidence.lastBreak(bars, long: true, period: .m15, before: 7, after: 0)
+        XCTAssertEqual(level?.index, 6)
+        XCTAssertEqual(level?.level, 104.01)
+        XCTAssertNil(RadarEvidence.relativeMove(hours: bars, btc: Array(bars.dropLast())))
+        XCTAssertEqual(RadarEvidence.relativeMove(hours: bars, btc: bars), 0)
+    }
+
+    func testCloudRequiresAnActualPivotRetestAndLaterClosedInternalBreak() throws {
+        let base = (0..<64).map { 100 + Double($0) / 10 }
+        let closes = base + [107.0, 106.7, 106.6, 108.5, 112, 111.5, 110]
+        let hours = closes.enumerated().map { i, close in
+            Candle(time: monday + Double(i)*3600, open: closes[max(i-1, 0)],
+                   high: max(close, closes[max(i-1, 0)]) + (i == 68 || i == 64 ? 0.1 : 0.01),
+                   low: i == 70 ? 106.8 : min(close, closes[max(i-1, 0)]) - 0.03, close: close, volume: i == 67 ? 200 : 100)
+        }
+        let four = base.enumerated().map { bar(monday + Double($0.offset-47)*14400, $0.element) }
+        let prices = [111.6,111.7,111.8,111.6,110,107,109,110,112]
+        var small = prices.enumerated().map { bar(hours[69].time + Double($0.offset)*900, $0.element) }
+        small[8] = Candle(time: small[8].time, open: 110, high: 112.5, low: 109.9, close: 112)
+        let band = try XCTUnwrap(MarketRadar.cloudRetest(hours, directions: [1,1,1,1]))
+        func evidence(_ quarters: [Candle]) -> RadarEvidence {
+            RadarEvidence.cloud(hours: hours, four: four, quarters: quarters, long: true, band: band)
+        }
+        let e = evidence(small)
+        XCTAssertEqual(e.fan1, 2)
+        XCTAssertEqual(e.fan4, 2)
+        XCTAssertEqual(e.contacts, 1)
+        XCTAssertEqual(e.returnVolumePct, 50)
+        XCTAssertTrue(e.flip)
+        XCTAssertTrue(e.microBreak)
+        XCTAssertFalse(evidence(Array(small.dropLast())).microBreak)
+    }
+
+    func testOutsideConsolidationStaysSeparateAndCannotBePicked() throws {
+        let hours = (0..<13).map { bar(monday + Double($0)*3600, 101) }
+        func run(_ peak: Double) -> Int {
+            RadarEvidence.outsideCloses(hours: hours, ready: monday, high: 100,
+                upper: 110, origin: monday+13*3600, peak: peak)
+        }
+        XCTAssertEqual(run(111), 0)
+        XCTAssertEqual(run(101), 0)
+        var row = observation("OBS")
+        row.evidence.outsideRun = run(105)
+        XCTAssertEqual(row.evidence.outsideRun, 13)
+        XCTAssertFalse(row.canPrioritize)
+        XCTAssertThrowsError(try RadarReview.validate(Data(#"{"watch":[],"deferIDs":[],"picks":[1]}"#.utf8), rows: [row]))
     }
 
     func testWeeklyHourUsesNativeM1CPivotAndUserModelToggles() throws {
@@ -189,8 +289,21 @@ final class MarketRadarTests: XCTestCase {
         let watch = try XCTUnwrap(observed.rows.first)
         XCTAssertTrue(watch.cloudOnly)
         XCTAssertEqual(watch.stage, .watching)
-        XCTAssertFalse(RadarFeatures(watch, id: 1).confirmed)
-        XCTAssertTrue(RadarFeatures(watch, id: 1).cloudOnly)
+        XCTAssertTrue(RadarFeatures(watch).line.hasPrefix("C+"))
+        XCTAssertFalse(watch.canPrioritize)
+        var candidate = watch
+        candidate.evidence = RadarEvidence(fan4: 2, fan1: 2, contacts: 2, flip: true,
+                                            returnVolumePct: 65, microBreak: true)
+        XCTAssertTrue(candidate.canPrioritize)
+        XCTAssertTrue(candidate.cloudOnly)
+        candidate.evidence.contacts = 3
+        XCTAssertFalse(candidate.canPrioritize)
+        candidate.evidence.contacts = 1
+        candidate.evidence.microBreak = false
+        XCTAssertFalse(candidate.canPrioritize)
+        candidate.evidence.microBreak = true
+        candidate.evidence.returnVolumePct = nil
+        XCTAssertFalse(candidate.canPrioritize)
     }
 
     @MainActor

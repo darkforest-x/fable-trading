@@ -2,84 +2,126 @@ import Foundation
 
 /// The only data leaving the app for review. No symbol, absolute price, timestamp,
 /// account, free-form text, chart screenshot or settings are included.
-struct RadarFeatures: Codable, Equatable {
-    let id: Int
-    let side: Int
-    let cloudOnly: Bool
-    let confirmed: Bool
-    let hours: Int
-    let cloud: [Int]
-    let changeBP: [Int]
-    let zoneDistanceBP: Int?
-    let gap: Bool
-    let trendline: Bool
+struct RadarFeatures: Equatable {
+    let line: String
 
-    init(_ observation: RadarObservation, id: Int) {
-        self.id = id
-        side = observation.isLong ? 1 : -1
-        cloudOnly = observation.cloudOnly
-        confirmed = observation.stage == .msbConfirmed
-        hours = observation.period == .h12 ? 12 : 1
-        cloud = observation.clouds
-        changeBP = observation.movesBP
-        gap = observation.hasGap
-        trendline = observation.hasTrendline
-        if let low = observation.zoneLow, let high = observation.zoneHigh, low > 0,
-           high >= low, observation.lastClose > 0 {
-            let close = observation.lastClose
-            let edge = min(high, max(low, close))
-            zoneDistanceBP = Int(min(1_000_000, (abs(edge / close - 1) * 10000).rounded()))
-        } else {
-            zoneDistanceBP = nil
+    init(_ row: RadarObservation) {
+        let e = row.evidence
+        let stage = row.cloudOnly ? "C" : e.manualOnly ? "X" : row.stage == .msbConfirmed ? "B" : "W"
+        let side = row.isLong ? "+" : "-"
+        let clouds = row.clouds.map { $0 == 1 ? "U" : $0 == -1 ? "D" : "?" }.joined()
+        var distance: Int?
+        if let low = row.zoneLow, let high = row.zoneHigh, low > 0, high >= low, row.lastClose > 0 {
+            let edge = min(high, max(low, row.lastClose))
+            distance = Int(exactly: ((row.lastClose / edge - 1) * 10000).rounded())
+        }
+        var fields: [Int?] = row.movesBP.map { Optional($0) }
+        fields += [distance, e.relativeBP, e.rangePosition]
+        if !row.cloudOnly {
+            fields += [Self.modelCode(row.kind), row.period == .h12 ? 12 : 1, row.score,
+                       row.hasGap ? 1 : 0, row.hasTrendline ? 1 : 0, e.outsideRun]
+        }
+        if row.cloudOnly || row.kind == .m3a || row.kind == .m3b {
+            fields += [e.fan4, e.fan1, e.contacts, e.flip ? 1 : 0, e.breakVolumePct,
+                       e.returnVolumePct, e.microBreak ? 1 : 0]
+        }
+        let values = fields.map { $0.map(String.init) ?? "?" }.joined(separator: ",")
+        line = stage + side + clouds + (row.canPrioritize ? "* " : " ") + values
+    }
+
+    private static func modelCode(_ kind: PlaybookModelKind) -> Int {
+        switch kind {
+        case .m1a, .m1b: return 1
+        case .m1c, .m1d: return 2
+        case .m2a, .m2d: return 3
+        case .m3a, .m3b: return 4
+        case .m4a, .m4b: return 5
+        case .none: return 0
         }
     }
 }
 
 enum RadarReview {
-    static let maxRows = 6
     enum Failure: Error { case missingCLI, timedOut, unavailable, invalid }
-    struct Decision: Codable {
+    private struct Decision: Decodable {
         let picks: [Int]
+        let watch: [Int]
+        let deferIDs: [Int]
     }
 
-    static func shortlist(_ rows: [RadarObservation]) -> [RadarObservation] {
+    struct Result: Equatable {
+        let picks: [String]
+        let watch: [String]
+        let deferred: [String]
+        var order: [String] { picks + watch + deferred }
+
+        func covers(_ rows: [RadarObservation]) -> Bool {
+            let eligible = Set(rows.filter(\.canPrioritize).map(\.id))
+            return order.count == rows.count && Set(order).count == order.count &&
+                Set(order) == Set(rows.map(\.id)) && picks.count <= 3 &&
+                Set(picks).count == picks.count && Set(picks).isSubset(of: eligible)
+        }
+    }
+
+    static func candidates(_ rows: [RadarObservation]) -> [RadarObservation] {
         var seen = Set<String>()
-        return Array(rows.filter(\.reviewable).sorted(by: RadarObservation.ranked)
-            .filter { seen.insert($0.symbol).inserted }.prefix(maxRows))
+        return rows.filter(\.reviewable).sorted(by: RadarObservation.ranked)
+            .filter { seen.insert($0.id).inserted }
     }
 
     static func prompt(_ rows: [RadarObservation]) throws -> String {
-        guard !rows.isEmpty, rows.count <= maxRows, rows.allSatisfy(\.reviewable) else { throw Failure.invalid }
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
-        let data = try encoder.encode(rows.enumerated().map { RadarFeatures($0.element, id: $0.offset + 1) })
-        return """
-        Rank up to 3 anonymized market observations for manual chart inspection only. No tools.
-        Return only their integer ids, best first. An empty list is valid and preferred if weak.
-        side and EMA20/50 cloud use 1 up, -1 down. cloud and close-to-close changeBP arrays
-        are 12h,4h,1h,15m. hours is the setup timeframe. confirmed means a structure break,
-        still waiting for retest. cloudOnly means contact with an hourly EMA band only, no model signal.
-        Otherwise the structure is only developing. Prefer coherent
-        higher timeframes, price near zone, confirming lower timeframe, gap or trendline support.
-        Downrank chasing extended moves or conflict. Never infer fills or generate trade instructions.
-        \(String(decoding: data, as: UTF8.self))
+        guard !rows.isEmpty, rows.allSatisfy(\.reviewable), Set(rows.map(\.id)).count == rows.count
+        else { throw Failure.invalid }
+        let matrix = rows.enumerated().map { "\($0.offset + 1) \(RadarFeatures($0.element).line)" }
+        var rules = """
+        Classify each row independently for manual inspection in one pass. No tools, trades or explanations.
+        Put each id 1...\(rows.count) exactly once in picks (0-3 starred rows only; [] if weak), watch (developing
+        with supporting evidence) or deferIDs (weak/conflicted/insufficient). No sorting within groups.
+        id stage +/-side EMA20/50 trends U/D 12h,4h,1h,15m (* priority eligible). ? unknown.
+        Values: close changes bp same order, signed zone gap bp, 1h excess vs benchmark bp,
+        range position (0 low,1000 high,-618/1618 extensions).
         """
+        if rows.contains(where: { !$0.cloudOnly }) {
+            rules += """
+
+            W developing, B structure broken awaiting retest, X outside consolidation (never pick).
+            Non-C append model(1 continuation sweep,2 reversal sweep,3 trendline,4 cloud,5 divergence),
+            scope hours(1 weekly,12 monthly),V3 quality,pre-sweep gap,4h line,prior outside closes.
+            Prefer coherent confirmed structure near retest. Avoid chasing.
+            """
+        }
+        if rows.contains(where: { $0.cloudOnly || $0.kind == .m3a || $0.kind == .m3b }) {
+            rules += """
+
+            C is hourly contact ONLY, no entry. C and model 4 append: 4h and 1h slopes (2 expanding aligned,
+            1 aligned,-1 conflict,0 unknown),returns since break,held pivot flip,break/prior volume %,
+            return/break volume %,later 15m swing restart. Favor both expanding, first/second
+            lower-volume retest at flipped pivot then restart. Incomplete setups at most watch.
+            """
+        }
+        if !rows.contains(where: \.canPrioritize) { rules += "\nNo stars. picks must be empty." }
+        return rules + "\n" + matrix.joined(separator: "\n")
     }
 
-    static func validate(_ data: Data, rows: [RadarObservation]) throws -> [String] {
-        let picks = try JSONDecoder().decode(Decision.self, from: data).picks
-        guard picks.count <= 3, Set(picks).count == picks.count,
-              picks.allSatisfy({ $0 > 0 && $0 <= rows.count && rows[$0 - 1].reviewable })
-        else { throw Failure.invalid }
-        return picks.map { rows[$0 - 1].id }
+    static func validate(_ data: Data, rows: [RadarObservation]) throws -> Result {
+        guard let decision = try? JSONDecoder().decode(Decision.self, from: data),
+              rows.allSatisfy(\.reviewable), !rows.isEmpty else { throw Failure.invalid }
+        let all = decision.picks + decision.watch + decision.deferIDs
+        guard all.count == rows.count, Set(all) == Set(1...rows.count) else { throw Failure.invalid }
+        // Preserve the evidence-based input order within each group. Never sort by ticker.
+        func ids(_ indices: [Int]) -> [String] { indices.sorted().map { rows[$0 - 1].id } }
+        let result = Result(picks: ids(decision.picks), watch: ids(decision.watch), deferred: ids(decision.deferIDs))
+        guard result.covers(rows) else { throw Failure.invalid }
+        return result
     }
 
     private static let schema = """
-    {"type":"object","properties":{"picks":{"type":"array","items":{"type":"integer"}}},
-     "additionalProperties":false,"required":["picks"]}
+    {"type":"object","properties":{"picks":{"type":"array","items":{"type":"integer"}},
+     "watch":{"type":"array","items":{"type":"integer"}},"deferIDs":{"type":"array","items":{"type":"integer"}}},
+     "additionalProperties":false,"required":["picks","watch","deferIDs"]}
     """
 
-    static func review(_ rows: [RadarObservation]) async throws -> [String] {
+    static func review(_ rows: [RadarObservation]) async throws -> Result {
         try Task.checkCancellation()
         let input = try prompt(rows)
         let fs = FileManager.default
@@ -117,7 +159,8 @@ enum RadarReview {
         defer { if process.isRunning { process.terminate() } }
         try pipe.fileHandleForWriting.write(contentsOf: Data(input.utf8))
         try pipe.fileHandleForWriting.close()
-        let timeout = ContinuousClock.now.advanced(by: .seconds(60))
+        // Allow one larger batch. The session cancels earlier on close or the next 15m bar.
+        let timeout = ContinuousClock.now.advanced(by: .seconds(180))
         while process.isRunning {
             guard ContinuousClock.now < timeout else { throw Failure.timedOut }
             try await Task.sleep(for: .milliseconds(150))

@@ -19,19 +19,37 @@ struct RadarObservation: Identifiable, Equatable {
     let hasGap: Bool
     let hasTrendline: Bool
 
-    var id: String { "\(symbol)-\(period.rawValue)-\(kind.rawValue)-\(time)" }
+    var evidence = RadarEvidence()
+    var sourceID: String?
+
+    var id: String {
+        let origin = sourceID ?? "\(kind.rawValue)-\(time)"
+        return "\(symbol)-\(period.rawValue)-\(origin)"
+    }
     var alignment: Int { clouds.filter { $0 == (isLong ? 1 : -1) }.count }
     // Cloud contact is a separate observation, never inferred to be M3 or a confirmed setup.
     var cloudOnly: Bool { kind == .none }
     var reviewable: Bool { stage == .watching || stage == .msbConfirmed }
 
+    // Only a priority for manual inspection. No cloud contact can qualify as a V3 signal.
+    var canPrioritize: Bool {
+        guard reviewable, !evidence.manualOnly else { return false }
+        guard cloudOnly || kind == .m3a || kind == .m3b else { return true }
+        return evidence.fan4 == 2 && evidence.fan1 == 2 && evidence.flip &&
+            (1...2).contains(evidence.contacts ?? 0) && (evidence.returnVolumePct ?? 100) < 100 &&
+            evidence.microBreak
+    }
+
     static func ranked(_ lhs: Self, _ rhs: Self) -> Bool {
-        func priority(_ x: Self) -> (Int, Int, Int, Double) {
-            (x.stage == .msbConfirmed ? 2 : x.cloudOnly ? 0 : x.reviewable ? 1 : -1,
-             x.alignment, x.score ?? 0, x.time)
+        func priority(_ x: Self) -> (Int, Int, Int, Int, Int, Double) {
+            let stage = x.stage == .msbConfirmed ? 2 : x.cloudOnly ? 0 : x.reviewable ? 1 : -1
+            let e = x.evidence
+            let support = [e.fan4 == 2, e.fan1 == 2, e.flip, e.microBreak,
+                           (1...2).contains(e.contacts ?? 0), (e.returnVolumePct ?? 100) < 100]
+                .filter { $0 }.count
+            return (x.canPrioritize ? 1 : 0, stage, x.score ?? 0, support, x.alignment, x.time)
         }
-        if priority(lhs) != priority(rhs) { return priority(lhs) > priority(rhs) }
-        return lhs.id < rhs.id
+        return priority(lhs) > priority(rhs)
     }
 }
 
@@ -155,23 +173,45 @@ enum MarketRadar {
             let i = bars.count - 1
             return Int((10000 * (bars[i].close / bars[i - 1].close - 1)).rounded().clampedBP)
         }
+        let range = (weeks.map { PlaybookV3MotherRange(from: $0) } +
+                     ranges.map { PlaybookV3MotherRange(from: $0) })
+            .last { $0.readyTime <= cut && cut < $0.expiresTime && $0.span > 0 }
+        let relative = RadarEvidence.relativeMove(hours: frames[2], btc: btc)
+        let position = range.flatMap { Int(exactly: (1000 * (last.close - $0.low) / $0.span).rounded()) }
+        let contact = cloudRetest(frames[2], directions: directions)
+        var context = RadarEvidence()
+        if let contact {
+            context = RadarEvidence.cloud(hours: frames[2], four: h4, quarters: m15,
+                                          long: directions[0] == 1, band: contact)
+        }
+        context.relativeBP = relative
+        context.rangePosition = position
         var observations: [RadarObservation] = result.annotations.compactMap { a in
             guard useful(stage: a.stage, live: a.isLiveRange, expired: a.retestExpiredOrInvalidated,
                          deadline: a.retestExpiryTime, projected: a.isProjectedTarget, at: cut),
                   a.kind != .none, a.kind.isLong == a.isLong else { return nil }
+            var evidence = RadarEvidence(relativeBP: relative, rangePosition: position)
+            if (a.kind == .m3a || a.kind == .m3b) && a.isLong == (directions[0] == 1) {
+                evidence = context
+            }
+            if a.kind == .m1d, !monthly, let range {
+                evidence.outsideRun = RadarEvidence.outsideCloses(hours: eval, ready: range.readyTime,
+                    high: range.high, upper: range.upper1618, origin: a.originTime, peak: a.originPrice)
+            }
             return RadarObservation(symbol: symbol, period: period, kind: a.kind, stage: a.stage,
                 isLong: a.isLong, score: a.qualityScore?.score, clouds: directions,
                 level: a.msbPrice, zoneLow: a.zoneLow, zoneHigh: a.zoneHigh,
                 lastClose: last.close, movesBP: moves,
                 time: a.entryTime ?? a.msbConfirmedTime ?? a.originTime, expires: a.retestExpiryTime,
-                hasGap: a.hasPreSweepFVG, hasTrendline: a.has4HTrendlineConfluence)
+                hasGap: a.hasPreSweepFVG, hasTrendline: a.has4HTrendlineConfluence,
+                evidence: evidence, sourceID: a.id)
         }
-        if observations.isEmpty, let band = cloudRetest(frames[2], directions: directions),
+        if observations.isEmpty, let band = contact,
            let hour = frames[2].last {
             observations.append(RadarObservation(symbol: symbol, period: .h1, kind: .none, stage: .watching,
                 isLong: directions[0] == 1, score: nil, clouds: directions, level: nil,
                 zoneLow: band.low, zoneHigh: band.high, lastClose: last.close, movesBP: moves,
-                time: hour.time, expires: nil, hasGap: false, hasTrendline: false))
+                time: hour.time, expires: nil, hasGap: false, hasTrendline: false, evidence: context))
         }
         return RadarInspection(rows: observations, clouds: directions)
     }
