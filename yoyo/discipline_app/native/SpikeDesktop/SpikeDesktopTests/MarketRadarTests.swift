@@ -379,6 +379,42 @@ final class MarketRadarTests: XCTestCase {
     }
 
     @MainActor
+    func testTimeoutKeepsConfirmedGroupsAndManualResumeOnlySendsOutstandingRows() async {
+        let session = MarketRadarSession()
+        let sample = (1...163).map { observation("ITEM-\($0)") }
+        var attempts = [[String]]()
+        func reply(_ rows: [RadarObservation]) -> RadarReview.Result {
+            .init(picks: rows.prefix(2).map(\.id), watch: [], deferred: rows.dropFirst(2).map(\.id))
+        }
+        await session.scan(sample.map(\.symbol), cut: monday, spacing: .zero, inspect: { symbol in
+            RadarInspection(rows: sample.filter { $0.symbol == symbol }, clouds: [])
+        }, review: { rows in
+            attempts.append(rows.map(\.id))
+            if attempts.count == 2 { throw RadarReview.Failure.timedOut }
+            return reply(rows)
+        })
+        XCTAssertTrue(session.canResume)
+        XCTAssertEqual(session.reviewed, Set(attempts[0]))
+        XCTAssertEqual(session.foldedRows[.local]?.count, 121)
+        XCTAssertEqual(session.message?.contains("180 秒"), true)
+        session.close()
+        await session.reviewRemaining { rows in
+            attempts.append(rows.map(\.id))
+            return reply(rows)
+        }
+        XCTAssertEqual(attempts.map(\.count), [42,42,42,42,37])
+        XCTAssertEqual(attempts[1], attempts[2])
+        XCTAssertEqual(Set(attempts.dropFirst(2).flatMap { $0 }).intersection(attempts[0]).count, 0)
+        XCTAssertFalse(session.canResume)
+        XCTAssertNil(session.message)
+        XCTAssertEqual(session.reviewed, Set(sample.map(\.id)))
+        XCTAssertEqual(session.selected.count, 3)
+        XCTAssertEqual(session.tracking.count, 5)
+        XCTAssertEqual(session.foldedRows[.deferred]?.count, 155)
+        XCTAssertNil(session.foldedRows[.local])
+    }
+
+    @MainActor
     func testOnlyPicksAreExpandedAndTheFullBatchIsAccountedFor() async {
         let session = MarketRadarSession()
         let pending = (1...157).map { observation("ROW-\($0)", stage: .watching) }
@@ -387,9 +423,11 @@ final class MarketRadarTests: XCTestCase {
         await session.scan(sample.map(\.symbol), cut: monday, spacing: .zero, inspect: { symbol in
             RadarInspection(rows: sample.filter { $0.symbol == symbol }, clouds: [])
         }, review: { rows in
-            XCTAssertEqual(rows.count, 157)
-            return .init(picks: [rows[156].id], watch: rows.prefix(14).map(\.id),
-                         deferred: rows[14..<156].map(\.id))
+            XCTAssertLessThanOrEqual(rows.count, RadarReview.batchSize)
+            let picks = rows.filter { $0 == pending.last }
+            let watch = rows.filter { pending.prefix(14).contains($0) }
+            return .init(picks: picks.map(\.id), watch: watch.map(\.id),
+                         deferred: rows.filter { !picks.contains($0) && !watch.contains($0) }.map(\.id))
         })
         XCTAssertEqual(session.reviewed.count, 157)
         XCTAssertEqual(session.selected.count, 1)

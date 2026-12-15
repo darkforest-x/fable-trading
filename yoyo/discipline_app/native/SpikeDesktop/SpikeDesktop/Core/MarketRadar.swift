@@ -21,6 +21,10 @@ struct RadarObservation: Identifiable, Equatable {
 
     var evidence = RadarEvidence()
     var sourceID: String?
+    var range: PlaybookV3MotherRange?
+    var annotation: PlaybookV3Annotation?
+    // A free-standing market read has no directional signal and never joins the scan.
+    var overview = false
 
     var id: String {
         let origin = sourceID ?? "\(kind.rawValue)-\(time)"
@@ -28,8 +32,8 @@ struct RadarObservation: Identifiable, Equatable {
     }
     var alignment: Int { clouds.filter { $0 == (isLong ? 1 : -1) }.count }
     // Cloud contact is a separate observation, never inferred to be M3 or a confirmed setup.
-    var cloudOnly: Bool { kind == .none }
-    var reviewable: Bool { stage == .watching || stage == .msbConfirmed }
+    var cloudOnly: Bool { kind == .none && !overview }
+    var reviewable: Bool { !overview && (stage == .watching || stage == .msbConfirmed) }
 
     // Only a priority for manual inspection. No cloud contact can qualify as a V3 signal.
     var canPrioritize: Bool {
@@ -59,6 +63,21 @@ struct RadarInspection {
     let clouds: [Int]
     // Keep the exact closed candles used for the scan, in memory only.
     var frames: [[Candle]] = []
+    var range: PlaybookV3MotherRange?
+
+    func focus(_ symbol: String) -> RadarObservation? {
+        guard frames.count == MarketRadar.periods.count, frames.allSatisfy({ $0.count >= 2 }),
+              let last = frames.last?.last, rows.allSatisfy({ $0.symbol == symbol }) else { return nil }
+        if let row = RadarReview.candidates(rows).first { return row }
+        let moves = frames.map { bars in
+            let n = bars.count
+            return Int((10000 * (bars[n-1].close / bars[n-2].close - 1)).rounded().clampedBP)
+        }
+        return RadarObservation(symbol: symbol, period: range?.scope == .monthlyFirstWeek ? .h12 : .h1,
+            kind: .none, stage: .watching, isLong: false, score: nil, clouds: clouds, level: nil,
+            zoneLow: nil, zoneHigh: nil, lastClose: last.close, movesBP: moves, time: last.time,
+            expires: nil, hasGap: false, hasTrendline: false, range: range, overview: true)
+    }
 }
 
 enum MarketRadar {
@@ -206,17 +225,16 @@ enum MarketRadar {
                 lastClose: last.close, movesBP: moves,
                 time: a.entryTime ?? a.msbConfirmedTime ?? a.originTime, expires: a.retestExpiryTime,
                 hasGap: a.hasPreSweepFVG, hasTrendline: a.has4HTrendlineConfluence,
-                evidence: evidence, sourceID: a.id)
+                evidence: evidence, sourceID: a.id, range: range, annotation: a)
         }
         if observations.isEmpty, let band = contact,
            let hour = frames[2].last {
             observations.append(RadarObservation(symbol: symbol, period: .h1, kind: .none, stage: .watching,
                 isLong: directions[0] == 1, score: nil, clouds: directions, level: nil,
                 zoneLow: band.low, zoneHigh: band.high, lastClose: last.close, movesBP: moves,
-                time: hour.time, expires: nil, hasGap: false, hasTrendline: false, evidence: context))
+                time: hour.time, expires: nil, hasGap: false, hasTrendline: false, evidence: context, range: range))
         }
-        return RadarInspection(rows: observations, clouds: directions,
-                               frames: observations.contains(where: \.reviewable) ? frames : [])
+        return RadarInspection(rows: observations, clouds: directions, frames: frames, range: range)
     }
 }
 
@@ -274,6 +292,11 @@ enum RadarFeed {
             try? await Task.sleep(for: .milliseconds(300 * (attempt + 1)))
         }
         return nil
+    }
+
+    static func single(_ symbol: String, settings: IndicatorSettings, cut: Double) async -> RadarInspection? {
+        guard let btc = await candles("BTC-USDT-SWAP", .h1, cut) else { return nil }
+        return await inspect(symbol, btc: btc, settings: settings, cut: cut)
     }
 
     static func inspect(_ symbol: String, btc: [Candle], settings: IndicatorSettings,

@@ -77,12 +77,25 @@ struct MarketRadarPanel: View {
                 }
             }.font(AppFont.caption()).foregroundStyle(palette.textSecondary).padding(12)
         }
-        .opacity(radar.detail == nil ? 1 : 0)
-        .allowsHitTesting(radar.detail == nil)
-        .accessibilityHidden(radar.detail != nil)
+        .opacity(!radar.showingDetail ? 1 : 0)
+        .allowsHitTesting(!radar.showingDetail)
+        .accessibilityHidden(radar.showingDetail)
         .overlay {
             if let detail = radar.detail {
                 RadarDeepPanel(radar: radar, store: store, palette: palette, detail: detail)
+                    .id(detail.item.id)
+            } else if let symbol = radar.loadingSymbol {
+                VStack(spacing: 14) {
+                    Text("\(PriceFormatter.shortSymbol(symbol)) · 单币深度分析").font(AppFont.subhead())
+                    if let error = radar.loadingError {
+                        Text(error).foregroundStyle(palette.warn)
+                        Button("重新读取") { radar.previewSymbol(symbol, store: store) }
+                    } else {
+                        ProgressView().controlSize(.small)
+                        Text("读取四周期行情 · 未调用 AI").foregroundStyle(palette.textSecondary)
+                    }
+                    Button("返回列表") { radar.dismissDetail() }.buttonStyle(.plain).foregroundStyle(accent)
+                }.padding(16)
             }
         }
         .font(AppFont.body())
@@ -106,7 +119,7 @@ struct MarketRadarPanel: View {
                         Text("先看 BTC、ETH，再扫描当前自选。用已收盘的 12H、4H、1H、15m 核对 V3 结构和云带。纽约周一区间未定型时，结构来源为 12H 月首周，其他时间为 1H 周结构。")
                         Text("\(RadarReview.model) · \(RadarReview.effort)").font(AppFont.monoBody(.semibold))
                         Text("批量复核只发精简规则和匿名特征。单币深度分析另用 6.3 Astra Ultra，手动确认后才发四周期匿名 K 线图、对应规则与纠错摘要。两者都不继承聊天记录，不发币名、原价或账户信息。")
-                        Text("全部待观察项合并复核，最多选 3 项优先看图，允许为空。酝酿、待回踩和云带接触都不代表入场。已触发的只回看。")
+                        Text("全部候选每批最多 \(RadarReview.batchSize) 项。按本地结构排序保留最多 3 个优先项，其余提名仍在跟踪内。酝酿、待回踩和云带接触都不代表入场。已触发的只回看。")
                         Text("使用当前 Codex 账号额度。无候选不调用。收线只标记历史快照。手动模式下重新分析才更新列表，自动模式在打开时检查并复用有效结果。收起停止任务，不后台轮询。")
                     }
                     .font(AppFont.body()).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
@@ -160,7 +173,7 @@ struct MarketRadarPanel: View {
             Text("本地发现 \(radar.reviewableCount) 项待观察结构")
                 .foregroundStyle(palette.textSecondary).padding(13)
         } else if radar.processed == 0 {
-            messageBlock("scope", "核对当前自选", "本地筛选后，AI 一次复核全部候选。\n没有候选时不调用 AI。")
+            messageBlock("scope", "核对当前自选", "本地筛选后，AI 分批复核全部候选。\n没有候选时不调用 AI。")
         } else {
             if !radar.selected.isEmpty {
                 HStack(spacing: 7) {
@@ -168,7 +181,7 @@ struct MarketRadarPanel: View {
                     Text("\(radar.picks.count)").font(AppFont.monoCaption(.semibold)).foregroundStyle(accent)
                 }.font(AppFont.body(.medium)).padding(.horizontal, 13).frame(height: 35)
                 ForEach(radar.selected) { item in row(item, priority: true) }
-            } else if !radar.reviewed.isEmpty {
+            } else if !radar.reviewed.isEmpty && !radar.canResume {
                 messageBlock("checkmark.circle", "暂无优先观察项", "全部候选已复核，可展开查看分组。")
             } else if radar.reviewableCount == 0 && radar.message == nil {
                 messageBlock("scope", radar.checked == 0 ? "数据不完整" : "已核对合约暂无候选", "未调用 AI")
@@ -238,6 +251,12 @@ struct MarketRadarPanel: View {
             }
             if let message = radar.message {
                 Text(message).foregroundStyle(palette.warn).fixedSize(horizontal: false, vertical: true)
+                if radar.canResume {
+                    Button { radar.resume(store: store) } label: {
+                        Label("继续复核剩余候选", systemImage: "play.fill")
+                            .font(AppFont.body(.medium)).foregroundStyle(accent)
+                    }.buttonStyle(.plain).help("使用原快照，已完成的批次不再提交。会消耗 Codex 额度。")
+                }
             }
         }.padding(.horizontal, 13).padding(.vertical, 10)
     }
@@ -263,25 +282,35 @@ struct MarketRadarPanel: View {
         } else if result != nil { status = "暂无信号" }
         else { status = radar.phase == nil ? "待分析" : "核对中" }
 
-        return Button {
-            radar.open(symbol, store: store)
-        } label: {
-            HStack(spacing: 7) {
-                CoinAvatarView(symbol: symbol, size: 16)
-                Text(PriceFormatter.shortSymbol(symbol)).font(AppFont.subhead())
-                Spacer()
-                if let result {
-                    directions(result.clouds)
-                } else if let price = store.rawQuotesSnapshot[symbol] ?? store.okxTickers[symbol]?.last, price > 0 {
-                    Text(PriceFormatter.format(price)).font(AppFont.monoCaption()).foregroundStyle(palette.textSecondary)
-                }
-                Spacer()
-                Text(status).font(AppFont.caption()).frame(width: 52, alignment: .trailing)
-                    .foregroundStyle(radar.unavailable.contains(symbol) ? palette.warn : palette.textSecondary)
-            }.padding(.horizontal, 13).frame(height: 32)
-                .background(hovered == symbol ? palette.rowHoverBg : .clear).contentShape(Rectangle())
-        }.buttonStyle(.plain).onHover { hovered = $0 ? symbol : nil }
-        .help("切换币种 · 保持主图 \(store.activeTab.period.label)")
+        return HStack(spacing: 2) {
+            Button {
+                radar.open(symbol, store: store)
+            } label: {
+                HStack(spacing: 7) {
+                    CoinAvatarView(symbol: symbol, size: 16)
+                    Text(PriceFormatter.shortSymbol(symbol)).font(AppFont.subhead())
+                    Spacer()
+                    if let result {
+                        directions(result.clouds)
+                    } else if let price = store.rawQuotesSnapshot[symbol] ?? store.okxTickers[symbol]?.last, price > 0 {
+                        Text(PriceFormatter.format(price)).font(AppFont.monoCaption()).foregroundStyle(palette.textSecondary)
+                    }
+                    Spacer()
+                    Text(status).font(AppFont.caption()).frame(width: 52, alignment: .trailing)
+                        .foregroundStyle(radar.unavailable.contains(symbol) ? palette.warn : palette.textSecondary)
+                }.padding(.leading, 13).frame(height: 32)
+                    .background(hovered == symbol ? palette.rowHoverBg : .clear).contentShape(Rectangle())
+            }.buttonStyle(.plain).onHover { hovered = $0 ? symbol : nil }
+            .help("切换币种 · 保持主图 \(store.activeTab.period.label)")
+            Button { radar.previewSymbol(symbol, store: store) } label: {
+                Image(systemName: "sparkles").font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(accent).frame(width: 24, height: 22)
+                    .background(accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 5))
+                    .contentShape(Rectangle())
+            }.buttonStyle(.plain).padding(.trailing, 10)
+                .accessibilityLabel("\(PriceFormatter.shortSymbol(symbol)) · AI 分析")
+                .help("单币深度分析 · 先本地预览")
+        }
     }
 
     private func tool(_ icon: String, _ title: String, action: @escaping () -> Void) -> some View {

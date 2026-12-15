@@ -44,6 +44,18 @@ struct RadarFeatures: Equatable {
 enum RadarReview {
     static let model = "gpt-6-luna"
     static let effort = "max"
+    static let batchSize = 42
+
+    static func merge(_ parts: [Result], ranked: [RadarObservation]) -> Result {
+        // Additional nominations remain visible in tracking, never silently dropped.
+        if parts.count == 1 { return parts[0] }
+        let nominations = Set(parts.flatMap(\.picks))
+        let ids = ranked.map(\.id)
+        let picks = Array(ids.filter(nominations.contains).prefix(3))
+        let watch = Set(parts.flatMap(\.watch)).union(nominations).subtracting(picks)
+        let deferred = Set(parts.flatMap(\.deferred))
+        return Result(picks: picks, watch: ids.filter(watch.contains), deferred: ids.filter(deferred.contains))
+    }
 
     enum Failure: Error { case missingCLI, timedOut, unavailable, invalid }
     private struct Decision: Decodable {

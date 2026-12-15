@@ -8,7 +8,7 @@ struct RadarSnapshotTime: View {
 
     var body: some View {
         TimelineView(.everyMinute) { clock in
-            let old = radar.isHistorical(at: clock.date)
+            let old = floor(date.timeIntervalSince1970 / 900) != floor(clock.date.timeIntervalSince1970 / 900)
             HStack(spacing: 4) {
                 Text(old ? "历史快照" : "快照")
                 Text(date, format: .dateTime.month(.twoDigits).day(.twoDigits).hour().minute())
@@ -29,6 +29,7 @@ struct RadarDeepPanel: View {
     let palette: TerminalPalette
     let detail: MarketRadarSession.Detail
     @State private var enlarge = false
+    @State private var anonymous = false
     @State private var showRules = false
 
     private var accent: Color { palette.darkChrome ? .cyan : palette.accent }
@@ -44,7 +45,7 @@ struct RadarDeepPanel: View {
                         .frame(height: 34).contentShape(Rectangle())
                 }.buttonStyle(.plain).help(detail.running ? "停止复核并返回" : "返回分析列表")
                 Spacer(minLength: 0)
-                Text("\(PriceFormatter.shortSymbol(item.symbol)) · \(item.cloudOnly ? "云带" : item.kind.rawValue) · \(item.period.label)")
+                Text("\(PriceFormatter.shortSymbol(item.symbol)) · \(item.overview ? "结构观察" : (item.cloudOnly ? "云带" : item.kind.rawValue) + " · " + item.period.label)")
                     .font(AppFont.monoCaption()).lineLimit(1).minimumScaleFactor(0.8)
                     .padding(.horizontal, 6).padding(.vertical, 4)
                     .background(palette.textMuted.opacity(0.11), in: RoundedRectangle(cornerRadius: 4))
@@ -52,15 +53,28 @@ struct RadarDeepPanel: View {
             line
             ScrollView {
                 VStack(alignment: .leading, spacing: 11) {
-                    if let data = detail.image, let image = NSImage(data: data) {
+                    if let data = detail.localImage, let image = NSImage(data: data) {
                         Button { enlarge = true } label: {
                             Image(nsImage: image).resizable().scaledToFit()
                                 .clipShape(RoundedRectangle(cornerRadius: 7))
                         }
-                        .buttonStyle(.plain).help("放大查看将提交的四周期图")
+                        .buttonStyle(.plain).help("放大查看行情与 AI 匿名图")
                         .popover(isPresented: $enlarge, arrowEdge: .leading) {
-                            Image(nsImage: image).resizable().scaledToFit()
-                                .frame(width: min(900, (NSScreen.main?.visibleFrame.width ?? 1024) * 0.67))
+                            VStack(spacing: 6) {
+                                HStack {
+                                    Text(anonymous ? "AI 收到的图 · 相对 15m 收盘" : "\(PriceFormatter.shortSymbol(item.symbol)) · 右上收盘时间 · 横轴开盘时间 · UTC+8")
+                                    Spacer()
+                                    Picker("预览", selection: $anonymous) {
+                                        Text("本地图").tag(false)
+                                        Text("匿名图").tag(true)
+                                    }.labelsHidden().pickerStyle(.segmented).frame(width: 154)
+                                }.padding(.horizontal, 9)
+                                if let bytes = anonymous ? detail.image : detail.localImage, let sheet = NSImage(data: bytes) {
+                                    Image(nsImage: sheet).resizable().scaledToFit()
+                                }
+                            }.padding(8)
+                            .frame(width: min(1080, (NSScreen.main?.visibleFrame.width ?? 1024) * 0.66,
+                                              (NSScreen.main?.visibleFrame.height ?? 800) * 1.24))
                         }
                     } else if detail.error == nil {
                         ProgressView("正在生成快照图").frame(maxWidth: .infinity).frame(height: 160)
@@ -119,7 +133,7 @@ struct RadarDeepPanel: View {
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(accent.opacity(0.35)))
                 .contentShape(Rectangle())
             }.buttonStyle(.plain).disabled(detail.image == nil)
-            Text("只发本项匿名图、结构特征和规则摘要。开始复核会消耗 Codex 额度，不读取聊天记录。")
+            Text("仅发送匿名图、结构特征和规则摘要，本地价格与日期不发送。开始复核会消耗 Codex 额度，不读取聊天记录。")
                 .font(AppFont.caption()).foregroundStyle(palette.textSecondary).lineSpacing(3)
         }
     }

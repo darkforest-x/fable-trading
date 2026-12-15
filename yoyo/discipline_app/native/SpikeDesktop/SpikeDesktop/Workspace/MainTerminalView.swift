@@ -317,6 +317,7 @@ struct MainTerminalView: View {
                     // Keep the saved right dock state intact on narrow windows.
                     if !radar.visible || !store.rightSidebarVisible || workspaceWidth >= store.rightSidebarWidth + MarketRadarPanel.width + 546 {
                         SignalSidebar(store: store, palette: palette)
+                            .environment(radar)
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { workspaceWidth = $0 }

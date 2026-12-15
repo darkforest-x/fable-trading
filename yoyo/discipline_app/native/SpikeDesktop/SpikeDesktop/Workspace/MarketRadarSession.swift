@@ -7,7 +7,7 @@ extension ChartTabState {
     }
 }
 
-/// One explicit scan owns one snapshot and at most one anonymous review across the entire queue.
+/// One explicit scan owns one snapshot. Anonymous responses commit in bounded chunks.
 @MainActor @Observable
 final class MarketRadarSession {
     private static let autoKey = "marketRadar.analyzeOnOpen"
@@ -42,6 +42,7 @@ final class MarketRadarSession {
         var frames: [String: [[Candle]]] = [:]
         var answers: [String: RadarDeepReview.Answer] = [:]
         var failure: String?
+        var completed: [RadarReview.Result] = []
     }
     private var batch = Batch()
     @ObservationIgnored private var previous: Batch?
@@ -132,6 +133,10 @@ final class MarketRadarSession {
     func stop() {
         guard phase != nil else { return }
         task?.cancel()
+        if reviewInProgress, !batch.completed.isEmpty || previous == nil {
+            pauseReview("已停止，已提交的请求可能消耗额度")
+            return
+        }
         restore(reviewInProgress ? "已停止复核，已提交的请求可能消耗额度" : "分析已停止，未调用 AI")
     }
 
@@ -154,35 +159,98 @@ final class MarketRadarSession {
         let item: RadarObservation
         let cut: Date
         var image: Data?
+        var localImage: Data?
+        var independent = false
         var answer: RadarDeepReview.Answer?
         var running = false
         var error: String?
     }
     private(set) var detail: Detail?
+    private(set) var loadingSymbol: String?
+    private(set) var loadingError: String?
+    var showingDetail: Bool { loadingSymbol != nil || detail != nil }
+    private struct SingleRead {
+        let row: RadarObservation
+        let cut: Date
+        let frames: [[Candle]]
+        let settings: IndicatorSettings
+        var answer: RadarDeepReview.Answer?
+    }
+    @ObservationIgnored private var singles: [String: SingleRead] = [:]
     @ObservationIgnored private var detailTask: Task<Void, Never>?
+
+    private func matches(_ row: RadarObservation, cut: Date, frames: [[Candle]]) -> Bool {
+        guard let asOf, floor(asOf.timeIntervalSince1970 / 900) == floor(cut.timeIntervalSince1970 / 900)
+            else { return false }
+        return rows.contains(row) && batch.frames[row.symbol] == frames
+    }
 
     func hasAnswer(_ item: RadarObservation) -> Bool { batch.answers[item.id] != nil }
 
-    /// The preview uses the original scan, even after another candle closes.
-    /// Preview and model invocation are deliberately separate user actions.
+    /// Row actions bypass analyze-on-open. They fetch only this instrument and the BTC reference.
+    func previewSymbol(_ symbol: String, store: WorkspaceStore, now: Date = Date(),
+                       load: @escaping (String, IndicatorSettings, Double) async -> RadarInspection? = RadarFeed.single) {
+        guard !store.activeTab.blocksMarketRadar, !symbol.isEmpty, detail?.running != true else { return }
+        dismissDetail()
+        visible = true
+        let settings = store.indicatorSettings
+        let slot = floor(now.timeIntervalSince1970 / 900)
+        singles = singles.filter { floor($0.value.cut.timeIntervalSince1970 / 900) == slot }
+        if phase == nil, asOf != nil, !isHistorical(at: now), batch.settings == settings,
+           let row = rows.first(where: { $0.symbol == symbol && $0.reviewable }) {
+            preview(row, store: store)
+            return
+        }
+        if let saved = singles[symbol], saved.settings == settings {
+            render(saved.row, cut: saved.cut, frames: saved.frames, answer: saved.answer, independent: true)
+            return
+        }
+        loadingSymbol = symbol
+        detailTask = Task {
+            guard !Task.isCancelled else { return }
+            let result = await load(symbol, settings, now.timeIntervalSince1970)
+            guard !Task.isCancelled, loadingSymbol == symbol else { return }
+            guard let result, let row = result.focus(symbol) else {
+                loadingError = "四周期行情或结构基准不完整，未调用 AI。"
+                return
+            }
+            let answer = matches(row, cut: now, frames: result.frames) ? batch.answers[row.id] : nil
+            singles[symbol] = SingleRead(row: row, cut: now, frames: result.frames, settings: settings, answer: answer)
+            render(row, cut: now, frames: result.frames, answer: answer, independent: true)
+        }
+    }
+
+    /// A scan card always opens its original data, even if the watchlist is now newer.
     func preview(_ row: RadarObservation, store: WorkspaceStore) {
         guard !store.activeTab.blocksMarketRadar, phase == nil, row.reviewable,
-              rows.contains(row), let asOf, detail == nil else { return }
-        detail = Detail(item: row, cut: asOf, answer: batch.answers[row.id])
-        guard let frames = batch.frames[row.symbol], frames.count == MarketRadar.periods.count,
+              rows.contains(row), let asOf, !showingDetail else { return }
+        let frames = batch.frames[row.symbol] ?? []
+        if let saved = singles[row.symbol], saved.row == row, matches(row, cut: saved.cut, frames: saved.frames),
+           let answer = saved.answer { batch.answers[row.id] = answer }
+        render(row, cut: asOf, frames: frames, answer: batch.answers[row.id], independent: false)
+    }
+
+    private func render(_ row: RadarObservation, cut: Date, frames: [[Candle]],
+                        answer: RadarDeepReview.Answer?, independent: Bool) {
+        loadingSymbol = nil
+        detail = Detail(item: row, cut: cut, independent: independent, answer: answer)
+        guard frames.count == MarketRadar.periods.count,
               zip(frames, MarketRadar.periods).allSatisfy({ bars, period in
-                  MarketRadar.closed(bars, period, at: asOf.timeIntervalSince1970) == bars
+                  MarketRadar.closed(bars, period, at: cut.timeIntervalSince1970) == bars
               }), frames.last?.last?.close == row.lastClose else {
-            detail?.error = "原始快照不完整，未调用 AI。请重新分析自选。"
+            detail?.error = "原始快照不完整，未调用 AI。请重新获取行情。"
             return
         }
         detailTask = Task {
             do {
-                let png = try await Task.detached(priority: .userInitiated) {
-                    try RadarChartSheet.render(frames)
+                let images = try await Task.detached(priority: .userInitiated) {
+                    let anonymous = try RadarChartSheet.render(frames, row: row)
+                    let local = try RadarChartSheet.render(frames, row: row, localAxes: true)
+                    return (anonymous, local)
                 }.value
                 try Task.checkCancellation()
-                detail?.image = png
+                detail?.localImage = images.1
+                detail?.image = images.0
             } catch {
                 guard !Task.isCancelled else { return }
                 detail?.error = "无法生成完整的四周期图，未调用 AI"
@@ -192,9 +260,9 @@ final class MarketRadarSession {
 
     func reviewDetail(store: WorkspaceStore,
                       review: @escaping (RadarObservation, Data) async throws -> RadarDeepReview.Answer = RadarDeepReview.review) {
-        guard !store.activeTab.blocksMarketRadar, phase == nil, let current = detail,
-              !current.running, current.cut == asOf, let png = current.image, !png.isEmpty,
-              current.answer == nil, !hasAnswer(current.item), rows.contains(current.item) else { return }
+        guard !store.activeTab.blocksMarketRadar, let current = detail, !current.running,
+              let png = current.image, !png.isEmpty, current.answer == nil,
+              current.independent || (current.cut == asOf && rows.contains(current.item)) else { return }
         detail?.running = true
         detail?.error = nil
         detailTask = Task {
@@ -202,8 +270,15 @@ final class MarketRadarSession {
                 try Task.checkCancellation()
                 let answer = try await review(current.item, png)
                 try Task.checkCancellation()
-                guard current.cut == asOf, detail?.item == current.item else { return }
-                batch.answers[current.item.id] = answer
+                guard detail?.cut == current.cut, detail?.item == current.item else { return }
+                if current.independent {
+                    singles[current.item.symbol]?.answer = answer
+                    if let saved = singles[current.item.symbol], matches(saved.row, cut: saved.cut, frames: saved.frames) {
+                        batch.answers[current.item.id] = answer
+                    }
+                } else {
+                    batch.answers[current.item.id] = answer
+                }
                 detail?.answer = answer
             } catch {
                 guard !Task.isCancelled else { return }
@@ -228,6 +303,8 @@ final class MarketRadarSession {
     func dismissDetail() {
         detailTask?.cancel()
         detailTask = nil
+        loadingSymbol = nil
+        loadingError = nil
         detail = nil
     }
 
@@ -280,7 +357,7 @@ final class MarketRadarSession {
     }
 
     /// Two simultaneous cold reads, paced across the full queue. Publish local results
-    /// as each symbol completes and reserve a single review for the full set of observations.
+    /// as each symbol completes and review every candidate once the local queue is complete.
     func scan(_ ordered: [String], cut: Double, spacing: Duration = .milliseconds(550),
               inspect: @escaping @Sendable (String) async -> RadarInspection?,
               review: ([RadarObservation]) async throws -> RadarReview.Result) async {
@@ -305,7 +382,7 @@ final class MarketRadarSession {
                     }
                     if MarketRadar.pinned.contains(symbol) { batch.pinnedResults[symbol] = result }
                     if !result.rows.isEmpty {
-                        if !result.frames.isEmpty { batch.frames[symbol] = result.frames }
+                        if result.rows.contains(where: \.reviewable), !result.frames.isEmpty { batch.frames[symbol] = result.frames }
                         batch.rows.append(contentsOf: result.rows)
                     }
                 }
@@ -321,23 +398,65 @@ final class MarketRadarSession {
         let historical = rows.filter { !$0.reviewable }
         batch.rows = candidates + historical
         guard !candidates.isEmpty else { previous = nil; phase = nil; return }
-        phase = "Codex 正在复核 \(candidates.count) 个候选"
+        await reviewRemaining(review)
+    }
+
+    var pendingCount: Int { reviewableCount - reviewed.count }
+    var canResume: Bool { phase == nil && batch.failure != nil && pendingCount > 0 }
+
+    func resume(store: WorkspaceStore) {
+        guard canResume, !store.activeTab.blocksMarketRadar, !showingDetail else { return }
+        startedAutomatically = false
+        reviewInProgress = true
+        phase = "正在继续复核"
+        task = Task { await reviewRemaining(RadarReview.review) }
+    }
+
+    private func pauseReview(_ reason: String) {
+        previous = nil
+        phase = nil
+        reviewInProgress = false
+        batch.failure = reason
+        message = reason + "，剩余 \(pendingCount) 项未复核"
+    }
+
+    // Keep the original ranking for partitioning and for breaking ties across groups.
+    func reviewRemaining(_ review: ([RadarObservation]) async throws -> RadarReview.Result) async {
+        guard let asOf, !Task.isCancelled, pendingCount > 0 else { return }
+        let candidates = rows.filter(\.reviewable)
+        guard !candidates.isEmpty else { return }
+        let interval = floor(asOf.timeIntervalSince1970 / 900)
+        let key = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, RadarFeatures($0)) })
+        let width = RadarReview.batchSize
+        let total = (candidates.count + width - 1) / width
+        message = nil
+        batch.failure = nil
         do {
-            let key = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, RadarFeatures($0)) })
-            let interval = floor(cut / 900)
             let result: RadarReview.Result
-            if let cached, cached.interval == interval, cached.features == key {
+            if batch.completed.isEmpty, let cached, cached.interval == interval, cached.features == key {
                 reused = true
                 result = cached.result
             } else {
                 reviewInProgress = true
-                result = try await review(candidates)
-                try Task.checkCancellation()
+                for n in batch.completed.count..<total {
+                    try Task.checkCancellation()
+                    let group = Array(candidates[(n * width)..<min(candidates.count, (n + 1) * width)])
+                    phase = "第 \(n+1)/\(total) 批 · 已复核 \(reviewed.count)/\(candidates.count)"
+                    let part = try await review(group)
+                    try Task.checkCancellation()
+                    guard part.covers(group) else { throw RadarReview.Failure.invalid }
+                    batch.completed.append(part)
+                    batch.reviewed.formUnion(part.order)
+                    let partial = RadarReview.merge(batch.completed, ranked: candidates)
+                    batch.picks = partial.picks
+                    batch.tracking = Set(partial.watch)
+                }
+                result = RadarReview.merge(batch.completed, ranked: candidates)
             }
             guard result.covers(candidates) else { throw RadarReview.Failure.invalid }
             cached = (key, result, interval)
             let byID = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, $0) })
-            batch.rows = result.order.compactMap { byID[$0] } + historical
+            batch.rows = result.order.compactMap { byID[$0] } + rows.filter { !$0.reviewable }
             batch.picks = result.picks
             batch.tracking = Set(result.watch)
             batch.reviewed = Set(result.order)
@@ -354,12 +473,12 @@ final class MarketRadarSession {
             switch error {
             case RadarReview.Failure.invalid: reason = "复核结果不完整或无效"
             case RadarReview.Failure.missingCLI: reason = "未找到 Codex"
-            case RadarReview.Failure.timedOut: reason = "Codex 复核超时"
+            case RadarReview.Failure.timedOut: reason = "第 \(batch.completed.count + 1) 批超时（180 秒）"
             default: reason = "Codex 未完成复核，请检查登录或网络"
             }
-            if previous != nil { restore(reason); return }
-            batch.failure = reason
-            message = reason + "，仅显示本地结果"
+            if previous != nil, batch.completed.isEmpty { restore(reason); return }
+            pauseReview(reason)
+            return
         }
         previous = nil
         reviewInProgress = false

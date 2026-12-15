@@ -7,6 +7,7 @@ import SwiftUI
 /// builds right-click `NSMenu` strictly on demand, and applies 10Hz WebSocket price ticks
 /// in-place to visible rows without triggering SwiftUI layout or list re-sorting.
 struct NativeWatchlistTableView: NSViewRepresentable {
+    @Environment(MarketRadarSession.self) private var radar: MarketRadarSession?
     let store: WorkspaceStore
     let symbols: [String]
     let selectedSymbol: String?
@@ -65,6 +66,10 @@ struct NativeWatchlistTableView: NSViewRepresentable {
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
+        let canAnalyze = radar != nil && !store.activeTab.blocksMarketRadar && radar?.detail?.running != true
+        let changed = context.coordinator.canAnalyze != canAnalyze
+        context.coordinator.radar = radar
+        context.coordinator.canAnalyze = canAnalyze
         context.coordinator.sync(
             store: store,
             symbols: symbols,
@@ -77,6 +82,7 @@ struct NativeWatchlistTableView: NSViewRepresentable {
             quoteBatchToken: quoteBatchToken,
             flagToken: flagToken
         )
+        if changed { context.coordinator.tableView?.reloadData() }
     }
 
     static func dismantleNSView(_ nsView: NSScrollView, coordinator: Coordinator) {
@@ -118,6 +124,8 @@ struct NativeWatchlistTableView: NSViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         weak var store: WorkspaceStore?
+        weak var radar: MarketRadarSession?
+        var canAnalyze = false
         weak var tableView: WatchlistAppKitTableView?
         weak var scrollView: NSScrollView?
 
@@ -333,6 +341,10 @@ struct NativeWatchlistTableView: NSViewRepresentable {
             let diff = store.rawPriceTickDiffs[symbol]
             let flagColor = store.flagColor(for: symbol)
 
+            cell.bindAnalysis(symbol: symbol, enabled: canAnalyze, dark: colors.darkChrome, emphasized: selected || hovered) { [weak self] in
+                guard let self, self.canAnalyze, let store = self.store else { return }
+                self.radar?.previewSymbol(symbol, store: store)
+            }
             cell.configure(
                 symbol: symbol,
                 selected: selected,
@@ -545,6 +557,10 @@ final class WatchlistAppKitTableView: NSTableView {
         let r = row(at: pt)
         if r >= 0, let cell = view(atColumn: 0, row: r, makeIfNecessary: false) as? WatchlistRowCellView {
             let cellPt = cell.convert(event.locationInWindow, from: nil)
+            if cell.analysisButton.frame.contains(cellPt) {
+                cell.triggerAnalysis()
+                return
+            }
             if cell.flagHitArea.frame.contains(cellPt) {
                 cell.triggerFlagTap()
                 return
@@ -588,6 +604,23 @@ final class WatchlistRowCellView: NSTableCellView {
     private let priceLabel = NSTextField(labelWithString: "")
     private let changeLabel = NSTextField(labelWithString: "")
     let removeButton = NSButton()
+    // Stitch b429b82044bf4daa93b7c32c4d2b1c68, PNG 13067556e9b8466a9f93d31258103fcc, HTML 0522490a09bb4ee5812f438413fe6701.
+    let analysisButton = NSButton()
+    private var onAnalysis: (() -> Void)?
+
+    func bindAnalysis(symbol: String, enabled: Bool, dark: Bool, emphasized: Bool, action: @escaping () -> Void) {
+        onAnalysis = action
+        analysisButton.isEnabled = enabled
+        let title = "\(PriceFormatter.shortSymbol(symbol)) · AI 分析"
+        analysisButton.setAccessibilityLabel(title)
+        analysisButton.toolTip = enabled ? title + "（先本地预览）" : "回放或单币复核期间不可用"
+        let tint = dark ? NSColor.systemCyan : NSColor.systemBlue
+        analysisButton.contentTintColor = tint.withAlphaComponent(emphasized ? 1 : 0.78)
+    }
+
+    @objc func triggerAnalysis() {
+        if analysisButton.isEnabled { onAnalysis?() }
+    }
 
     private var onToggleFlag: (() -> Void)?
     private var onRemove: (() -> Void)?
@@ -652,6 +685,14 @@ final class WatchlistRowCellView: NSTableCellView {
         removeButton.target = self
         removeButton.action = #selector(handleRemoveClick)
 
+        analysisButton.title = ""
+        analysisButton.isBordered = false
+        analysisButton.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: "AI 分析")
+        analysisButton.imagePosition = .imageOnly
+        analysisButton.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 12, weight: .medium)
+        analysisButton.target = self
+        analysisButton.action = #selector(triggerAnalysis)
+        addSubview(analysisButton)
         addSubview(flagHitArea)
         addSubview(iconView)
         addSubview(symbolLabel)
@@ -679,7 +720,9 @@ final class WatchlistRowCellView: NSTableCellView {
         let flagX: CGFloat = 5
         flagHitArea.frame = CGRect(x: flagX, y: 0, width: 14, height: h)
 
-        let iconX: CGFloat = flagX + 14 + 6
+        analysisButton.frame = CGRect(x: flagHitArea.frame.maxX + 2, y: floor((h - 21) / 2), width: 21, height: 21)
+        let iconX = analysisButton.frame.maxX + 5
+        iconView.isHidden = w < 306
         iconView.frame = CGRect(x: iconX, y: floor((h - 20) * 0.5), width: 20, height: 20)
 
         // Right columns: 2pt outer + 8pt inner = 10pt right margin
@@ -689,7 +732,7 @@ final class WatchlistRowCellView: NSTableCellView {
         let priceW: CGFloat = 74
         let priceX = changeX - 6 - priceW
 
-        let symX = iconX + 20 + 6
+        let symX = iconView.isHidden ? iconX : iconX + 24
         let symW = max(24, priceX - 6 - symX)
 
         symbolLabel.frame = CGRect(x: symX, y: floor((h - 17) * 0.5), width: symW, height: 17)

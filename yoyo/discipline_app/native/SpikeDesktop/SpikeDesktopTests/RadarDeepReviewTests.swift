@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import SpikeDesktop
 
@@ -110,6 +111,90 @@ final class RadarDeepReviewTests: XCTestCase {
         }, review: { _ in XCTFail("No input"); throw RadarReview.Failure.invalid })
         XCTAssertTrue(radar.rows.isEmpty)
         XCTAssertEqual(radar.asOf?.timeIntervalSince1970, cut + 2700)
+    }
+
+    @MainActor
+    func testWatchlistAnalysisTapSurvivesCellReuseWithoutOverlappingFlagOrDelete() {
+        let cell = WatchlistRowCellView(identifier: .init("RadarTest"))
+        var opened = [String]()
+        for (i, symbol) in MarketRadar.pinned.enumerated() {
+            cell.frame = NSRect(x: 0, y: 0, width: i == 0 ? 338 : 278, height: 32)
+            cell.bindAnalysis(symbol: symbol, enabled: true, dark: true, emphasized: false) { opened.append(symbol) }
+            cell.layoutSubtreeIfNeeded()
+            XCTAssertFalse(cell.analysisButton.frame.intersects(cell.flagHitArea.frame))
+            XCTAssertFalse(cell.analysisButton.frame.intersects(cell.removeButton.frame))
+            XCTAssertTrue(cell.analysisButton.frame.width > 0)
+            cell.analysisButton.performClick(nil)
+        }
+        cell.bindAnalysis(symbol: "REPLAY", enabled: false, dark: true, emphasized: false) { XCTFail("Disabled") }
+        cell.triggerAnalysis()
+        XCTAssertEqual(opened, MarketRadar.pinned)
+    }
+
+    @MainActor
+    func testDirectReadWithNoCandidateNeverScansOrInventsDirectionAndSendsOnlyAnonymousImage() async throws {
+        let session = MarketRadarSession()
+        let store = WorkspaceStore()
+        let now = Date(timeIntervalSince1970: cut)
+        let frames = fixture()
+        let original = store.activeTab.symbol
+        let mock = RadarInspection(rows: [], clouds: [1,1,1,1], frames: frames)
+        var loads = 0
+        for symbol in MarketRadar.pinned + ["EXAMPLE-USDT-SWAP"] {
+            session.previewSymbol(symbol, store: store, now: now) { name, _, time in
+                loads += 1
+                XCTAssertEqual(name, symbol)
+                XCTAssertEqual(time, self.cut)
+                return mock
+            }
+            for _ in 0..<200 where session.detail?.image == nil { try await Task.sleep(for: .milliseconds(10)) }
+            let detail = try XCTUnwrap(session.detail)
+            XCTAssertNil(session.phase)
+            XCTAssertTrue(session.queue.isEmpty)
+            XCTAssertTrue(session.rows.isEmpty)
+            XCTAssertTrue(session.visible)
+            XCTAssertEqual(detail.item.symbol, symbol)
+            XCTAssertTrue(detail.item.overview)
+            XCTAssertFalse(detail.item.cloudOnly)
+            XCTAssertFalse(detail.item.reviewable)
+            XCTAssertTrue(RadarReview.candidates([detail.item]).isEmpty)
+            XCTAssertEqual(store.activeTab.symbol, original)
+            let prompt = RadarDeepReview.prompt(for: detail.item)
+            XCTAssertFalse(prompt.contains("观察空"))
+            XCTAssertFalse(prompt.contains(symbol))
+            let local = try XCTUnwrap(detail.localImage)
+            let anonymous = try XCTUnwrap(detail.image)
+            XCTAssertNotEqual(anonymous, local)
+            XCTAssertFalse(detail.running)
+            let response = answer()
+            session.reviewDetail(store: store) { _, png in
+                XCTAssertEqual(png, anonymous)
+                return response
+            }
+            for _ in 0..<60 where session.detail?.answer == nil { try await Task.sleep(for: .milliseconds(5)) }
+            session.close()
+            session.previewSymbol(symbol, store: store, now: now) { _,_,_ in XCTFail("Duplicate fetch"); return nil }
+            XCTAssertEqual(session.detail?.answer, response)
+            session.dismissDetail()
+        }
+        XCTAssertEqual(loads, 3)
+        session.previewSymbol("MISSING", store: store, now: now) { _,_,_ in nil }
+        for _ in 0..<60 where session.loadingError == nil { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertNotNil(session.loadingError)
+        XCTAssertNil(session.detail)
+        session.close()
+        store.activeTab.barReplayPicking = true
+        session.previewSymbol("REPLAY", store: store) { _,_,_ in XCTFail("No live read in replay"); return nil }
+        XCTAssertFalse(session.visible)
+        XCTAssertNil(session.loadingSymbol)
+    }
+
+    func testShanghaiAxesUseOpenLabelsAndIndependentCloseTimes() {
+        let cut = ISO8601DateFormatter().date(from: "2026-12-15T12:27:00+08:00")!.timeIntervalSince1970
+        let times = MarketRadar.periods.map { period in
+            RadarChartSheet.localTime(floor(cut / period.seconds) * period.seconds, day: true)
+        }
+        XCTAssertEqual(times, ["12/15 08:00", "12/15 12:00", "12/15 12:00", "12/15 12:15"])
     }
 
     @MainActor

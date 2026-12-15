@@ -15,6 +15,10 @@ enum RadarDeepReview {
     }
 
     static func rules(for item: RadarObservation) -> Playbook {
+        if item.overview {
+            return Playbook(context: "单币结构观察。当前没有待复核的 V3 候选，不预设方向。逐周期说明趋势、阻力支撑与失效证据。已触发的历史结构不可当成当前机会。不自行补模型或给出交易指令。",
+                checks: ["12H 与 4H 方向、趋势及冲突", "1H 关键边界和价格位置", "15m 是否有扫损、收回或破位", "是否缺少后续独立回踩与确认"])
+        }
         switch item.kind {
         case .m1a, .m1b, .m1c, .m1d:
             let setup: String
@@ -53,6 +57,7 @@ enum RadarDeepReview {
         let next: String
 
         func headline(for row: RadarObservation) -> String {
+            if row.overview { return "结构观察 · 无待确认候选" }
             if row.evidence.manualOnly { return "区间外 · 单列观察" }
             if row.kind == .m2d || checks.contains(where: { $0.state == .veto }) { return "存在否决条件" }
             if row.cloudOnly { return "云带观察 · 无入场确认" }
@@ -62,7 +67,7 @@ enum RadarDeepReview {
 
     static func validate(_ data: Data, for row: RadarObservation) throws -> Answer {
         let count = rules(for: row).checks.count
-        guard row.reviewable, let answer = try? JSONDecoder().decode(Answer.self, from: data),
+        guard row.reviewable || row.overview, let answer = try? JSONDecoder().decode(Answer.self, from: data),
               answer.frames.count == MarketRadar.periods.count, answer.checks.count == count,
               answer.checks.map(\.id).sorted() == Array(1...count) else { throw RadarReview.Failure.invalid }
         let notes = answer.frames + answer.checks.map(\.fact) + [answer.next]
@@ -92,6 +97,15 @@ enum RadarDeepReview {
         let checklist = book.checks.enumerated().map { "\($0.offset + 1) \($0.element)" }.joined(separator: "\n")
         let clouds = row.clouds.map { $0 == 1 ? "↑" : $0 == -1 ? "↓" : "?" }.joined()
         var extra = ""
+        if let r = row.range {
+            extra += "区间高低相对 15m 收盘 bp 为 \(basis(r.high)) / \(basis(r.low))。"
+        }
+        if let a = row.annotation {
+            extra += "结构锚点 \(basis(a.originPrice)) bp。"
+            if a.fvgLow != nil, a.fvgHigh != nil {
+                extra += "FVG 从 \(basis(a.fvgLow)) 到 \(basis(a.fvgHigh)) bp。"
+            }
+        }
         if e.manualOnly { extra += "连续 \(e.outsideRun) 根 1H 收在周一高点外，强制单列观察。" }
         if row.cloudOnly || row.kind == .m3a || row.kind == .m3b {
             extra += "本地回踩次数 \(value(e.contacts))，回踩量/突破量 \(value(e.returnVolumePct))%，颈线互换标记 \(e.flip)，后续 15m 内部破位标记 \(e.microBreak)。"
@@ -100,8 +114,8 @@ enum RadarDeepReview {
         单币结构复核，\(revision)。只用附图和下列事实，不调用工具。中文短句，不出交易指令、价格、仓位、胜率。看不到图必须返回证据不足。
         \(common)
         \(book.context)
-        候选 \(label) 观察\(direction)，\(scope)，\(stage)。\(extra)
-        图从左至右、从上到下依次 12H/4H/1H/15m，绿涨红跌，EMA20/50 和成交量。各窗独立缩放，右端均为扫描时各自最近收盘。云向 \(clouds)，收盘变动 bp \(row.movesBP)。
+        \(row.overview ? "无待复核 V3 候选，双向检查。" : "候选 \(label) 观察\(direction)，\(scope)，\(stage)。\(extra)")
+        图从左至右、从上到下依次 12H/4H/1H/15m，青涨红跌，EMA20/50 云带和成交量。价格用相对 15m 收盘百分比，横轴相对 K 序号，MoH/MoL 为月首周边界，MonH/MonL 为周一边界，橙色圈是结构锚点，橙色虚线 MSB 不代表突破。各窗独立缩放，右端均为扫描时各自最近收盘。云向 \(clouds)，收盘变动 bp \(row.movesBP)。
         相对最新 15m 收盘的偏移 bp，MSB \(basis(row.level))，观察区 \(basis(row.zoneLow)) 到 \(basis(row.zoneHigh))。区间位置 \(value(e.rangePosition))（0 低、1000 高）。扫前 FVG 标记 \(row.hasGap)，4H 趋势线共振标记 \(row.hasTrendline)。? 表示未知。标记不能替代确认。没有基准图，不推断 SMT。
         \(checklist)
         frames 严格按图序给 4 条可见结构，各 30 字内。checks 每项按编号仅一次，met 已满足，missing 条件未到，unknown 证据不足，veto 触犯否决。fact 指明周期及可见依据或缺口，45 字内。next 只写下一步等待什么或为何放弃，60 字内。不能将候选升级为已触发。
@@ -117,7 +131,7 @@ enum RadarDeepReview {
     """
 
     static func review(_ item: RadarObservation, png: Data) async throws -> Answer {
-        guard item.reviewable, !png.isEmpty else { throw RadarReview.Failure.invalid }
+        guard item.reviewable || item.overview, !png.isEmpty else { throw RadarReview.Failure.invalid }
         let reply = try await RadarReview.run(input: prompt(for: item), schema: schema, model: model, effort: effort, png: png)
         return try validate(reply, for: item)
     }
