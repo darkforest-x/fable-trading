@@ -1,0 +1,26 @@
+{
+  "id": "exp-m2-r2-trigger-volume-um632-20261215-v1",
+  "parent": "exp-m2-r2-support-um632-20261215-v1",
+  "variable": "trigger_volume",
+  "definition": "Trigger hour volume divided by mean hourly volume from initial confirmation through the hour preceding the trigger. Above one vs at or below.",
+  "question": "Does a volume expansion on the R2 trigger improve excess returns?",
+  "cut": 1,
+  "operator": ">",
+  "population": "Binance UM main632 R2 BTC-green OHLC TP3R. Primary supported cohort must reproduce exp-m2-rebreak-box-um632-20261215-v1. Separately show a transport check on the other R2 signals with no rising support using identical cuts. No pooling, search or combined filter.",
+  "matching": "Reuse frozen equal-weight groups with same-symbol matched timing controls. Require every group member's 240h 5m and 1h window to be continuous and within split. Exclude unavailable observations per variable.",
+  "split_utc": [
+    "2020-03-01",
+    "2025-07-01",
+    "2026-10-29"
+  ],
+  "split_end_exclusive": true,
+  "inference": "Later supported mean difference of (fee-net signal minus own control mean) in R. UTC Monday entry-week bootstrap. Two-sided 95% and Bonferroni intervals for eight primary questions. Reused historical data. Early, full, other cohort and stress cases descriptive only.",
+  "data": "Use parent price grid, 1H bars and hourly volumes checked against 5m. Relative returns use unrounded closes. Exclude the trigger hour for strength and retest. Trigger features at confirmation close under the original execution assumption. Missing is never zero.",
+  "cost": "OKX USDT perpetual Lv1 on 2026-10-23. Parent Nautilus 5bp taker entry and non-TP exit, 2bp maker target. 10bp per market fill stress. Actual funding only on fully covered groups with same-subset fee-only comparison.",
+  "seed": 20261215,
+  "draws": 20000,
+  "comparisons": 8,
+  "training_eligible": false,
+  "production_eligible": false,
+  "command": "~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_evidence"
+}

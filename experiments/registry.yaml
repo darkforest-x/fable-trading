@@ -15,6 +15,118 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-m2-r2-break-volume-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
+    status: active
+    question: "Does volume expand during the initial confirmed 4H breakout?"
+    single_variable: "Mean hourly volume of both confirming 4H bars (8 hours) divided by that of the preceding nonoverlapping 24 hours. Above one vs at or below."
+    result: "Pending frozen single-variable comparison."
+    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m2-r2-retest-volume-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
+    status: active
+    question: "Does the first pre-trigger retest work better on declining volume?"
+    single_variable: "First post-break 1H low at or below resistance plus 0.50 break ATR, before trigger. Hourly volume divided by initial 8h hourly mean. Below one vs at or above. Trigger-only first retests are missing."
+    result: "Pending frozen single-variable comparison."
+    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m2-r2-trigger-volume-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
+    status: active
+    question: "Does a volume expansion on the R2 trigger improve excess returns?"
+    single_variable: "Trigger hour volume divided by mean hourly volume from initial confirmation through the hour preceding the trigger. Above one vs at or below."
+    result: "Pending frozen single-variable comparison."
+    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m2-r2-vs-btc-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
+    status: active
+    question: "Does pre-trigger 24h strength versus BTC improve excess returns?"
+    single_variable: "Asset simple 24h return less BTC return ending at trigger open. Positive vs non-positive. BTC itself excluded."
+    result: "Pending frozen single-variable comparison."
+    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m2-r2-vs-market-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
+    status: active
+    question: "Does pre-trigger 24h strength versus the contemporary main632 median improve excess returns?"
+    single_variable: "Asset simple 24h return less the median of other main632 symbols with complete 25-close histories ending at trigger open. Positive vs non-positive."
+    result: "Pending frozen single-variable comparison."
+    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m2-r2-body-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
+    status: active
+    question: "Does a larger bullish body fraction on the trigger improve excess returns?"
+    single_variable: "Signed trigger body (close minus open) divided by high minus low. Above eligible supported IS median vs at or below."
+    result: "Pending frozen single-variable comparison."
+    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m2-r2-close-location-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
+    status: active
+    question: "Does a close nearer the trigger high improve excess returns?"
+    single_variable: "Trigger close minus low divided by high minus low. Above eligible supported IS median vs at or below."
+    result: "Pending frozen single-variable comparison."
+    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m2-r2-displacement-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f3d2ea28949386e4b541c3fe96c06a430840f02b
+    status: active
+    question: "Does a larger confirmed clearance of the pre-trigger high improve excess returns?"
+    single_variable: "Trigger close minus highest high from the start of both initial 4H breakout bars up to trigger open divided by break ATR. Above eligible supported IS median vs at or below."
+    result: "Pending frozen single-variable comparison."
+    notes: "BTC-green R2 with rising support, fixed 3R. Separate diagnostic on disjoint remaining R2 signals, no joint screen."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-m2-rebreak-slope-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 1d8879d52eb58489d4ceb5dcb898bdfe7242c33c
