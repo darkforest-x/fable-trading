@@ -307,6 +307,95 @@ final class MarketRadarTests: XCTestCase {
     }
 
     @MainActor
+    func testManualByDefaultExplicitOptInAndCancelBeforeAnyNetworkWork() throws {
+        let suite = "MarketRadarTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let session = MarketRadarSession(preferences: defaults)
+        let store = WorkspaceStore()
+        XCTAssertFalse(session.autoAnalyze)
+        session.toggle(store: store)
+        XCTAssertTrue(session.visible)
+        XCTAssertNil(session.phase)
+        XCTAssertNil(session.asOf)
+        session.start(store: store, automatic: true)
+        XCTAssertNil(session.phase)
+        session.autoAnalyze = true
+        XCTAssertNil(session.phase)
+        session.toggle(store: store)
+        XCTAssertFalse(session.visible)
+        let restored = MarketRadarSession(preferences: defaults)
+        XCTAssertTrue(restored.autoAnalyze)
+        // Keep all actions synchronous on the main actor. Pending requests are
+        // cancelled before the first task gets to the snapshot reader.
+        restored.toggle(store: store)
+        XCTAssertNotNil(restored.phase)
+        restored.start(store: store)
+        restored.autoAnalyze = false
+        XCTAssertNil(restored.phase)
+        XCTAssertTrue(restored.visible)
+        XCTAssertNotNil(restored.message)
+        XCTAssertFalse(MarketRadarSession(preferences: defaults).autoAnalyze)
+        restored.toggle(store: store)
+        restored.toggle(store: store)
+        XCTAssertNil(restored.phase)
+        restored.start(store: store)
+        XCTAssertNotNil(restored.phase)
+        restored.toggle(store: store)
+        XCTAssertFalse(restored.visible)
+        XCTAssertNil(restored.phase)
+        XCTAssertTrue(restored.rows.isEmpty && restored.reviewed.isEmpty)
+    }
+
+    @MainActor
+    func testSymbolClickPreservesChartPeriodUntilExplicitSourceSelection() {
+        let store = WorkspaceStore()
+        let radar = MarketRadarSession()
+        let tab = store.activeTab
+        let symbol = tab.symbol == MarketRadar.pinned[0] ? MarketRadar.pinned[1] : MarketRadar.pinned[0]
+        let setup = RadarObservation(symbol: symbol, period: .h12, kind: .m2a, stage: .watching,
+            isLong: true, score: nil, clouds: [], level: nil, zoneLow: nil, zoneHigh: nil,
+            lastClose: 100, movesBP: [], time: monday, expires: nil, hasGap: false, hasTrendline: true)
+        tab.setSymbol(tab.symbol, period: .m15)
+        radar.open(setup, store: store)
+        XCTAssertEqual(tab.symbol, symbol)
+        XCTAssertEqual(tab.period, .m15)
+        radar.open(MarketRadar.pinned[0], store: store)
+        XCTAssertEqual(tab.period, .m15)
+        radar.open(symbol, period: setup.period, store: store)
+        XCTAssertEqual(tab.period, .h12)
+        tab.barReplayPicking = true
+        radar.open(symbol, period: .h1, store: store)
+        XCTAssertEqual(tab.period, .h12)
+        tab.barReplayPicking = false
+        XCTAssertNil(radar.phase)
+    }
+
+    @MainActor
+    func testOnlyPicksAreExpandedAndTheFullBatchIsAccountedFor() async {
+        let session = MarketRadarSession()
+        let pending = (1...157).map { observation("ROW-\($0)", stage: .watching) }
+        let history = observation("OLD", stage: .active)
+        let sample = pending + [history]
+        await session.scan(sample.map(\.symbol), cut: monday, spacing: .zero, inspect: { symbol in
+            RadarInspection(rows: sample.filter { $0.symbol == symbol }, clouds: [])
+        }, review: { rows in
+            XCTAssertEqual(rows.count, 157)
+            return .init(picks: [rows[156].id], watch: rows.prefix(14).map(\.id),
+                         deferred: rows[14..<156].map(\.id))
+        })
+        XCTAssertEqual(session.reviewed.count, 157)
+        XCTAssertEqual(session.selected.count, 1)
+        XCTAssertEqual(session.foldedRows[.tracking]?.count, 14)
+        XCTAssertEqual(session.foldedRows[.deferred]?.count, 142)
+        XCTAssertEqual(session.foldedRows[.history], [history])
+        XCTAssertNil(session.foldedRows[.local])
+        let shown = session.selected + session.foldedRows.values.flatMap { $0 }
+        XCTAssertEqual(shown.count, sample.count)
+        XCTAssertEqual(Set(shown.map(\.id)), Set(sample.map(\.id)))
+    }
+
+    @MainActor
     func testReplayCannotStartLiveSnapshot() {
         let store = WorkspaceStore()
         let session = MarketRadarSession()

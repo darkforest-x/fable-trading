@@ -10,7 +10,23 @@ extension ChartTabState {
 /// One explicit scan owns one snapshot and at most one anonymous review across the entire queue.
 @MainActor @Observable
 final class MarketRadarSession {
-    var visible = false
+    private static let autoKey = "marketRadar.analyzeOnOpen"
+    @ObservationIgnored private let preferences: UserDefaults
+    @ObservationIgnored private var startedAutomatically = false
+    var autoAnalyze: Bool {
+        didSet {
+            preferences.set(autoAnalyze, forKey: Self.autoKey)
+            if !autoAnalyze && startedAutomatically && phase != nil { stop() }
+        }
+    }
+
+    init(preferences: UserDefaults = .standard) {
+        self.preferences = preferences
+        self.autoAnalyze = preferences.bool(forKey: Self.autoKey)
+    }
+
+    private(set) var visible = false
+    private(set) var reused = false
     private(set) var watchlistCount = 0
     private(set) var queue: [String] = []
     private(set) var processed = 0
@@ -24,6 +40,7 @@ final class MarketRadarSession {
     private(set) var tracking = Set<String>()
     private(set) var message: String?
     private(set) var phase: String?
+    private(set) var reviewInProgress = false
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var cached: (features: [String: RadarFeatures], result: RadarReview.Result, interval: Double)?
     @ObservationIgnored private var expiryTask: Task<Void, Never>?
@@ -36,6 +53,29 @@ final class MarketRadarSession {
     var reviewableCount: Int { rows.filter(\.reviewable).count }
     var selected: [RadarObservation] { picks.compactMap { id in rows.first { $0.id == id } } }
 
+    // Display groups never affect the anonymous review batch.
+    enum Group: String, CaseIterable {
+        case tracking = "AI 跟踪"
+        case deferred = "AI 暂缓"
+        case outside = "区间外 · 单列待核"
+        case local = "仅本地 · 未复核"
+        case history = "已触发 · 仅回看"
+    }
+
+    var foldedRows: [Group: [RadarObservation]] {
+        var groups = [Group: [RadarObservation]]()
+        for row in rows where !picks.contains(row.id) {
+            let group: Group
+            if !row.reviewable { group = .history }
+            else if row.evidence.manualOnly { group = .outside }
+            else if tracking.contains(row.id) { group = .tracking }
+            else if reviewed.contains(row.id) { group = .deferred }
+            else { group = .local }
+            groups[group, default: []].append(row)
+        }
+        return groups
+    }
+
     /// Collapsing a completed panel is a display change. Never keep a hidden scan running.
     func toggle(store: WorkspaceStore) {
         guard !store.activeTab.blocksMarketRadar else { close(); return }
@@ -47,9 +87,21 @@ final class MarketRadarSession {
            scannedSettings == store.indicatorSettings, processed == queue.count,
            Set(queue) == Set(store.filteredWatchlist.map { $0.uppercased() }).union(MarketRadar.pinned) {
             visible = true
-        } else {
-            start(store: store)
+            reused = true
+            return
         }
+        close()
+        visible = true
+        if autoAnalyze { start(store: store, automatic: true) }
+    }
+
+    /// Cancelling a run does not change the user's preference for the next open.
+    func stop() {
+        guard phase != nil else { return }
+        let sent = reviewInProgress
+        close()
+        visible = true
+        message = sent ? "已停止复核，已提交的请求可能消耗额度" : "扫描已停止，未调用 AI"
     }
 
     func close() {
@@ -61,6 +113,9 @@ final class MarketRadarSession {
     }
 
     private func clear() {
+        reused = false
+        startedAutomatically = false
+        reviewInProgress = false
         rows = []
         picks = []
         reviewed = []
@@ -76,21 +131,24 @@ final class MarketRadarSession {
     }
 
     func open(_ row: RadarObservation, store: WorkspaceStore) {
-        open(row.symbol, period: row.period, store: store)
+        open(row.symbol, store: store)
     }
 
-    func open(_ symbol: String, period: CandlePeriod, store: WorkspaceStore) {
+    func open(_ symbol: String, period: CandlePeriod? = nil, store: WorkspaceStore) {
         guard !store.activeTab.blocksMarketRadar else { return }
-        store.activeTab.setSymbol(symbol, period: period, pineScripts: store.pineScripts)
+        let tab = store.activeTab
+        guard tab.symbol != symbol || (period ?? tab.period) != tab.period else { return }
+        tab.setSymbol(symbol, period: period, pineScripts: store.pineScripts)
     }
 
-    func start(store: WorkspaceStore) {
+    func start(store: WorkspaceStore, automatic: Bool = false) {
         guard !store.activeTab.blocksMarketRadar else { close(); return }
+        guard phase == nil, !automatic || autoAnalyze else { return }
         task?.cancel()
         expiryTask?.cancel()
         clear()
         visible = true
-        phase = nil
+        startedAutomatically = automatic
         let symbols = store.filteredWatchlist
         watchlistCount = Set(symbols.map { $0.uppercased() }.filter { !$0.isEmpty }).count
         let settings = store.indicatorSettings
@@ -99,6 +157,7 @@ final class MarketRadarSession {
         phase = "正在读取自选行情"
         task = Task {
             do {
+                try Task.checkCancellation()
                 let snapshot = try await RadarFeed.snapshot()
                 try Task.checkCancellation()
                 let cut = snapshot.nowMs / 1000
@@ -131,7 +190,7 @@ final class MarketRadarSession {
             self.task?.cancel()
             self.phase = nil
             self.clear()
-            self.message = "新的 15m K 线已收盘，请刷新后复核"
+            self.message = "新 15m K 线已收盘，上次结果已过期"
         }
     }
 
@@ -179,8 +238,10 @@ final class MarketRadarSession {
             let interval = floor(cut / 900)
             let result: RadarReview.Result
             if let cached, cached.interval == interval, cached.features == key {
+                reused = true
                 result = cached.result
             } else {
+                reviewInProgress = true
                 result = try await review(candidates)
                 try Task.checkCancellation()
             }
@@ -200,6 +261,7 @@ final class MarketRadarSession {
             default: message = "Codex 未完成复核，请检查登录或网络。仅显示本地结果"
             }
         }
+        reviewInProgress = false
         phase = nil
     }
 }

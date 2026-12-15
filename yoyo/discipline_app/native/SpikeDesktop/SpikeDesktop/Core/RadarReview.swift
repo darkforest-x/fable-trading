@@ -42,6 +42,9 @@ struct RadarFeatures: Equatable {
 }
 
 enum RadarReview {
+    static let model = "gpt-6-luna"
+    static let effort = "max"
+
     enum Failure: Error { case missingCLI, timedOut, unavailable, invalid }
     private struct Decision: Decodable {
         let picks: [Int]
@@ -151,7 +154,7 @@ enum RadarReview {
             "exec", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--sandbox", "read-only",
             "--disable", "shell_tool", "--disable", "apps", "--disable", "plugins", "--disable", "hooks",
             "--disable", "multi_agent", "-c", "web_search=\"disabled\"", "-c", "project_doc_max_bytes=0",
-            "--model", "gpt-6-luna", "-c", "model_reasoning_effort=\"max\"",
+            "--model", model, "-c", "model_reasoning_effort=\"\(effort)\"",
             "--color", "never", "--output-schema", shape.path, "-o", output.path, "-"
         ]
         try Task.checkCancellation()

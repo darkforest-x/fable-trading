@@ -31,71 +31,49 @@ struct MarketRadarToggle: View {
     }
 }
 
+// Manual control and collapsed groups: Stitch screen 51120364042740548687a53fb1a0a2ac
+// PNG 6f749518890e45aeb526795698f73617 · HTML f9d800dab0624cc8917827dc3720d71f.
 struct MarketRadarPanel: View {
     static let width: CGFloat = 324
     let radar: MarketRadarSession
     let store: WorkspaceStore
     let palette: TerminalPalette
     @State private var hovered: String?
-    @State private var showRunning = false
+    @State private var expanded: Set<MarketRadarSession.Group> = []
     @State private var showInfo = false
     @State private var showMissing = false
 
     private var accent: Color { palette.darkChrome ? .cyan : palette.accent }
     private var line: some View { Rectangle().fill(palette.hairline).frame(height: 1) }
-    private var pending: [RadarObservation] { radar.rows.filter { $0.reviewable && !radar.picks.contains($0.id) } }
-    private var running: [RadarObservation] { radar.rows.filter { !$0.reviewable } }
 
     var body: some View {
         VStack(spacing: 0) {
             header
             line
+            controls
+            line
             ForEach(MarketRadar.pinned, id: \.self) { symbol in
                 pinnedRow(symbol)
             }
             line
-            coverage
-            line
+            if radar.phase != nil || radar.processed > 0 || radar.message != nil {
+                coverage
+                line
+            }
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if !radar.selected.isEmpty {
-                        section("AI 优先", radar.selected, highlighted: true)
-                    } else if !radar.reviewed.isEmpty {
-                        Text("AI 暂无优先项").padding(12).foregroundStyle(palette.textSecondary)
-                    }
-                    let models = pending.filter { !$0.cloudOnly && !$0.evidence.manualOnly }
-                    let outside = pending.filter { $0.evidence.manualOnly }
-                    let contacts = pending.filter(\.cloudOnly)
-                    if !models.isEmpty { section("V3 待观察", models) }
-                    if !outside.isEmpty { section("区间外 · 单列待核", outside) }
-                    if !contacts.isEmpty { section("云带观察 · 无 V3 入场确认", contacts) }
-                    if radar.phase == nil && radar.rows.allSatisfy({ !$0.reviewable }) && radar.message == nil {
-                        VStack(spacing: 9) {
-                            Image(systemName: "scope").font(.system(size: 22)).foregroundStyle(palette.textMuted)
-                            Text(radar.checked == 0 ? "数据不完整" : "已核对合约暂无待确认机会")
-                                .font(AppFont.subhead())
-                            Text("没有待复核候选，未调用 Codex").foregroundStyle(palette.textMuted)
-                        }.frame(maxWidth: .infinity).padding(.vertical, 32)
-                    }
-                    if !running.isEmpty {
-                        Button { showRunning.toggle() } label: {
-                            HStack {
-                                Text("已触发 · 仅回看  \(running.count)")
-                                Spacer()
-                                Image(systemName: showRunning ? "chevron.up" : "chevron.down")
-                            }.padding(12).contentShape(Rectangle())
-                        }.buttonStyle(.plain).foregroundStyle(palette.textSecondary)
-                        if showRunning { ForEach(running) { item in row(item) } }
-                    }
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    results
                 }
             }
             line
             HStack(spacing: 5) {
                 Image(systemName: "lock.shield")
-                Text("匿名复核 · 不下单")
+                Text("匿名特征 · 仅供观察")
                 Spacer()
                 if radar.asOf != nil {
-                    Text(radar.building ? "纽约周一 · 12H 月首周" : "1H 周结构")
+                    Text(radar.building ? "12H 月首周" : "1H 周结构")
+                } else {
+                    Text(RadarReview.model).font(AppFont.monoCaption())
                 }
             }.font(AppFont.caption()).foregroundStyle(palette.textSecondary).padding(12)
         }
@@ -103,6 +81,9 @@ struct MarketRadarPanel: View {
         .foregroundStyle(palette.textPrimary)
         .frame(width: Self.width)
         .background(palette.sidebarBg.opacity(store.glassMode.isTranslucent ? 0.72 : 1))
+        .onChange(of: radar.phase) { _, phase in
+            if phase != nil { expanded.removeAll() }
+        }
     }
 
     private var header: some View {
@@ -110,57 +91,143 @@ struct MarketRadarPanel: View {
             MarketRadarToggle(radar: radar, store: store, palette: palette)
             Text("AI 看盘").font(.system(size: 14, weight: .semibold))
             Spacer()
-            tool("info.circle", "扫描范围与隐私") { showInfo.toggle() }
+            tool("info.circle", "分析流程、模型与额度") { showInfo.toggle() }
                 .popover(isPresented: $showInfo) {
-                    Text("常驻 BTC、ETH 优先，随后核对右侧已筛选的全部自选，重复合约只算一次。快照仅决定先后。收起会停止进行中的扫描，扫描完成后可在同一根 15m 内重看。跟踪供手动查看，不自动轮询。\n\n纽约周一区间未定型时核对 12H 月首周，其余时间核对 1H 周结构。云带回踩只供观察。箭头为各周期已收盘 EMA20/50 的方向。\n\n所有待观察结构和云带回踩合并匿名复核一次，已触发的只回看。AI 逐项分为优先、跟踪和暂缓，组内按结构证据排序。最多 3 项优先观察，允许为空。云带优先需 4H 和 1H 同向发散、前两次缩量回踩与颈线互换、随后 15m 内部破位。\n\n使用当前 Codex 账号额度。相同 15m 时段且候选与特征未变时复用结果。")
-                        .font(AppFont.body()).lineSpacing(4).padding(14).frame(width: 296)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("本地筛选 → Codex 复核").font(AppFont.subhead())
+                        Text("先看 BTC、ETH，再扫描当前自选。用已收盘的 12H、4H、1H、15m 核对 V3 结构和云带。纽约周一区间未定型时，结构来源为 12H 月首周，其他时间为 1H 周结构。")
+                        Text("\(RadarReview.model) · \(RadarReview.effort)").font(AppFont.monoBody(.semibold))
+                        Text("本机 Codex 每次使用独立会话。只发精简规则和匿名特征，不发币名、原价、截图或账户信息。不继承聊天记录，也不会读取完整交易手册。")
+                        Text("全部待观察项合并复核，最多选 3 项优先看图，允许为空。酝酿、待回踩和云带接触都不代表入场。已触发的只回看。")
+                        Text("调用模型会消耗登录账号额度。无候选不调用，同一 15m 内复用有效结果。收起会停止任务，不在后台轮询。")
+                    }
+                    .font(AppFont.body()).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+                    .padding(15).frame(width: 316)
                 }
-            tool("arrow.clockwise", "重新扫描当前自选") { radar.start(store: store) }
-                .disabled(radar.phase != nil)
-        }.padding(.horizontal, 12).frame(height: 46)
+        }.padding(.horizontal, 12).frame(height: 44)
+    }
+
+    private var controls: some View {
+        @Bindable var session = radar
+        let busy = radar.phase != nil
+        let tint = busy ? palette.textSecondary : accent
+        return VStack(alignment: .leading, spacing: 9) {
+            HStack {
+                Text("打开时自动分析").font(AppFont.body(.medium))
+                Spacer()
+                Toggle("打开时自动分析", isOn: $session.autoAnalyze)
+                    .toggleStyle(.switch).controlSize(.small).labelsHidden().tint(accent)
+                    .help("从下次打开面板起生效，不定时扫描")
+            }
+            HStack(spacing: 8) {
+                Button {
+                    if busy { radar.stop() } else { radar.start(store: store) }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: busy ? "stop.fill" : "sparkles")
+                        Text(busy ? "停止分析" : radar.processed > 0 ? "重新分析" : "开始分析")
+                    }
+                    .font(AppFont.body(.medium)).foregroundStyle(tint)
+                    .padding(.horizontal, 11).frame(height: 28)
+                    .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(tint.opacity(0.4), lineWidth: 1))
+                    .contentShape(Rectangle())
+                }.buttonStyle(.plain)
+                Spacer(minLength: 0)
+                Text(controlHint).font(AppFont.caption()).foregroundStyle(palette.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.86)
+            }
+        }.padding(.horizontal, 13).padding(.vertical, 11)
+    }
+
+    private var controlHint: String {
+        if radar.reviewInProgress { return "Codex 复核中 · 使用账号额度" }
+        if radar.phase != nil { return "本地扫描中 · 尚未调用 AI" }
+        if radar.reused { return "已复用结果 · 未重复调用" }
+        return radar.autoAnalyze ? "下次打开时分析 · 不后台轮询" : "手动模式 · 打开不消耗额度"
+    }
+
+    @ViewBuilder private var results: some View {
+        if radar.phase != nil {
+            Text("本地发现 \(radar.reviewableCount) 项待观察结构")
+                .foregroundStyle(palette.textSecondary).padding(13)
+        } else if radar.processed == 0 {
+            messageBlock("scope", "核对当前自选", "本地筛选后，AI 一次复核全部候选。\n没有候选时不调用 AI。")
+        } else {
+            if !radar.selected.isEmpty {
+                HStack(spacing: 7) {
+                    Text("AI 优先观察")
+                    Text("\(radar.picks.count)").font(AppFont.monoCaption(.semibold)).foregroundStyle(accent)
+                }.font(AppFont.body(.medium)).padding(.horizontal, 13).frame(height: 35)
+                ForEach(radar.selected) { item in row(item, priority: true) }
+            } else if !radar.reviewed.isEmpty {
+                messageBlock("checkmark.circle", "暂无优先观察项", "全部候选已复核，可展开查看分组。")
+            } else if radar.reviewableCount == 0 && radar.message == nil {
+                messageBlock("scope", radar.checked == 0 ? "数据不完整" : "已核对合约暂无候选", "未调用 AI")
+            }
+            let groups = radar.foldedRows
+            ForEach(MarketRadarSession.Group.allCases, id: \.self) { group in
+                if let items = groups[group] {
+                    disclosure(group, items: items)
+                }
+            }
+        }
+    }
+
+    private func messageBlock(_ icon: String, _ title: String, _ detail: String) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: icon).font(.system(size: 19)).foregroundStyle(palette.textSecondary)
+            Text(title).font(AppFont.subhead())
+            Text(detail).font(AppFont.caption()).lineSpacing(3).multilineTextAlignment(.center)
+                .foregroundStyle(palette.textSecondary)
+        }.frame(maxWidth: .infinity).padding(.vertical, 29)
     }
 
     private var coverage: some View {
         VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 5) {
-                Text("已核对").foregroundStyle(palette.textSecondary)
-                Text("\(radar.checked)/\(radar.queue.count)").font(AppFont.monoBody(.semibold))
-                if radar.queue.count > radar.watchlistCount {
-                    Text("含额外常驻 \(radar.queue.count - radar.watchlistCount)").font(AppFont.caption())
-                }
-                Spacer()
-                if let date = radar.asOf {
-                    Text(date, style: .time).monospacedDigit().foregroundStyle(palette.textSecondary)
-                }
-            }
-            GeometryReader { geo in
-                Capsule().fill(palette.hairline).overlay(alignment: .leading) {
-                    Capsule().fill(LinearGradient(colors: [accent, palette.bull], startPoint: .leading, endPoint: .trailing))
-                        .frame(width: geo.size.width * CGFloat(radar.processed) / CGFloat(max(1, radar.queue.count)))
-                }
-            }.frame(height: 2)
-            HStack(spacing: 6) {
-                if let phase = radar.phase {
-                    ProgressView().controlSize(.mini)
-                    Text(phase).foregroundStyle(accent)
-                    if radar.processed < radar.queue.count {
-                        Text("· 剩 \(radar.queue.count - radar.processed)").monospacedDigit()
-                    }
-                } else if radar.processed > 0 {
-                    Text("AI 已看 \(radar.reviewed.count)/\(radar.reviewableCount) · 优先 \(radar.picks.count)")
-                }
-                Spacer(minLength: 0)
-                if !radar.unavailable.isEmpty {
-                    Button("缺数据 \(radar.unavailable.count) ⓘ") { showMissing.toggle() }
-                        .buttonStyle(.plain).foregroundStyle(palette.warn)
-                        .popover(isPresented: $showMissing) {
-                            ScrollView {
-                                Text("未计入已核对\n" + radar.queue.filter { radar.unavailable.contains($0) }.map(PriceFormatter.shortSymbol).joined(separator: "、"))
-                                    .frame(maxWidth: .infinity, alignment: .leading).padding()
-                            }.frame(width: 244, height: 140)
+            if radar.phase != nil || radar.processed > 0 {
+                if !radar.queue.isEmpty {
+                    HStack(spacing: 5) {
+                        Text("已核对").foregroundStyle(palette.textSecondary)
+                        Text("\(radar.checked)/\(radar.queue.count)").font(AppFont.monoBody(.semibold))
+                        if radar.asOf != nil && radar.queue.count > radar.watchlistCount {
+                            Text("含额外常驻 \(radar.queue.count - radar.watchlistCount)").font(AppFont.caption())
                         }
+                        Spacer()
+                        if let date = radar.asOf {
+                            Text(date, style: .time).monospacedDigit().foregroundStyle(palette.textSecondary)
+                        }
+                    }
+                    GeometryReader { geo in
+                        Capsule().fill(palette.hairline).overlay(alignment: .leading) {
+                            Capsule().fill(LinearGradient(colors: [accent, palette.bull], startPoint: .leading, endPoint: .trailing))
+                                .frame(width: geo.size.width * CGFloat(radar.processed) / CGFloat(max(1, radar.queue.count)))
+                        }
+                    }.frame(height: 2)
                 }
-            }.font(AppFont.caption()).foregroundStyle(palette.textSecondary)
+                HStack(spacing: 6) {
+                    if let phase = radar.phase {
+                        ProgressView().controlSize(.mini)
+                        Text(phase).foregroundStyle(accent)
+                        if radar.processed < radar.queue.count {
+                            Text("· 剩 \(radar.queue.count - radar.processed)").monospacedDigit()
+                        }
+                    } else if radar.processed > 0 {
+                        Text("AI 复核 \(radar.reviewed.count)/\(radar.reviewableCount) · 优先 \(radar.picks.count)")
+                    }
+                    Spacer(minLength: 0)
+                    if !radar.unavailable.isEmpty {
+                        Button("缺数据 \(radar.unavailable.count) ⓘ") { showMissing.toggle() }
+                            .buttonStyle(.plain).foregroundStyle(palette.warn)
+                            .popover(isPresented: $showMissing) {
+                                ScrollView {
+                                    Text("未计入已核对\n" + radar.queue.filter { radar.unavailable.contains($0) }.map(PriceFormatter.shortSymbol).joined(separator: "、"))
+                                        .frame(maxWidth: .infinity, alignment: .leading).padding()
+                                }.frame(width: 244, height: 140)
+                            }
+                    }
+                }.font(AppFont.caption()).foregroundStyle(palette.textSecondary)
+            }
             if let message = radar.message {
                 Text(message).foregroundStyle(palette.warn).fixedSize(horizontal: false, vertical: true)
             }
@@ -181,29 +248,32 @@ struct MarketRadarPanel: View {
     private func pinnedRow(_ symbol: String) -> some View {
         let result = radar.pinnedResults[symbol]
         let best = result?.rows.sorted(by: RadarObservation.ranked).first
-        let period = best?.period ?? (radar.building ? .h12 : .h1)
         let status: String
         if radar.unavailable.contains(symbol) { status = "数据不足" }
         else if let best {
             status = !best.reviewable ? "已触发" : best.evidence.manualOnly ? "区间外待核" : best.cloudOnly ? "云带观察" : best.kind.rawValue
         } else if result != nil { status = "暂无信号" }
-        else { status = radar.phase == nil ? "未核对" : "核对中" }
+        else { status = radar.phase == nil ? "待分析" : "核对中" }
 
         return Button {
-            radar.open(symbol, period: period, store: store)
+            radar.open(symbol, store: store)
         } label: {
             HStack(spacing: 7) {
                 CoinAvatarView(symbol: symbol, size: 16)
                 Text(PriceFormatter.shortSymbol(symbol)).font(AppFont.subhead())
                 Spacer()
-                directions(result?.clouds ?? [])
+                if let result {
+                    directions(result.clouds)
+                } else if let price = store.rawQuotesSnapshot[symbol] ?? store.okxTickers[symbol]?.last, price > 0 {
+                    Text(PriceFormatter.format(price)).font(AppFont.monoCaption()).foregroundStyle(palette.textSecondary)
+                }
                 Spacer()
                 Text(status).font(AppFont.caption()).frame(width: 52, alignment: .trailing)
                     .foregroundStyle(radar.unavailable.contains(symbol) ? palette.warn : palette.textSecondary)
             }.padding(.horizontal, 13).frame(height: 32)
                 .background(hovered == symbol ? palette.rowHoverBg : .clear).contentShape(Rectangle())
         }.buttonStyle(.plain).onHover { hovered = $0 ? symbol : nil }
-        .help("常驻 · 打开 \(period.label) 主图")
+        .help("切换币种 · 保持主图 \(store.activeTab.period.label)")
     }
 
     private func tool(_ icon: String, _ title: String, action: @escaping () -> Void) -> some View {
@@ -213,21 +283,22 @@ struct MarketRadarPanel: View {
         }.buttonStyle(.plain).foregroundStyle(palette.textSecondary).help(title).accessibilityLabel(title)
     }
 
-    @ViewBuilder private func section(_ title: String, _ items: [RadarObservation], highlighted: Bool = false) -> some View {
-        HStack {
-            Text(title).font(AppFont.caption(.semibold))
-            Spacer()
-            Text("\(items.count)").font(AppFont.monoCaption(.semibold))
-                .padding(.horizontal, 6).padding(.vertical, 1)
-                .background((highlighted ? accent : palette.textMuted).opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
-        }
-        .foregroundStyle(highlighted ? accent : palette.textSecondary)
-        .padding(.horizontal, 13).frame(height: 30)
-        .background(palette.textMuted.opacity(0.06))
-        ForEach(items) { item in
-            row(item, priority: highlighted)
-                .id((highlighted ? "priority:" : radar.reviewed.contains(item.id) ? "reviewed:" : "local:") + item.id)
-        }
+    @ViewBuilder private func disclosure(_ group: MarketRadarSession.Group, items: [RadarObservation]) -> some View {
+        let isOpen = expanded.contains(group)
+        Button {
+            if isOpen { expanded.remove(group) } else { expanded.insert(group) }
+        } label: {
+            HStack(spacing: 9) {
+                Text(group.rawValue)
+                Spacer()
+                Text("\(items.count)").font(AppFont.monoCaption(.medium))
+                Image(systemName: isOpen ? "chevron.down" : "chevron.right")
+                    .font(.system(size: 10)).frame(width: 10)
+            }
+            .foregroundStyle(palette.textSecondary).padding(.horizontal, 13).frame(height: 35)
+            .contentShape(Rectangle()).overlay(alignment: .bottom) { line }
+        }.buttonStyle(.plain).accessibilityValue(isOpen ? "已展开" : "已折叠")
+        if isOpen { ForEach(items) { item in row(item) } }
     }
 
     private func zone(_ item: RadarObservation) -> String {
@@ -249,53 +320,62 @@ struct MarketRadarPanel: View {
     }
 
     private func row(_ item: RadarObservation, priority: Bool = false) -> some View {
-        let selected = store.activeTab.symbol == item.symbol && store.activeTab.period == item.period
-        let badge = item.evidence.manualOnly ? "区间外" : item.cloudOnly ? "1H 云带" : item.kind.rawValue
-        let stage = item.cloudOnly ? "仅观察 · 无 V3 确认" : "\(item.period.label) · \(item.stage.rawValue)"
+        let selected = store.activeTab.symbol == item.symbol
+        let badge = item.evidence.manualOnly ? "区间外" : item.cloudOnly ? "云带" : item.kind.rawValue
+        let stage = !item.reviewable ? "已触发" : item.cloudOnly ? "无 V3 确认" :
+            item.stage == .msbConfirmed ? "待回踩" : "酝酿"
         let side = item.isLong ? "观察多" : "观察空"
-        let info = "\(stage) · \(zone(item)) · 15m 收 \(PriceFormatter.format(item.lastClose))"
-        return Button {
-            radar.open(item, store: store)
-        } label: {
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 6) {
-                    CoinAvatarView(symbol: item.symbol, size: 16)
-                    Text(PriceFormatter.shortSymbol(item.symbol)).font(AppFont.subhead()).lineLimit(1)
-                    Text(badge).font(AppFont.monoMicro()).foregroundStyle(palette.textSecondary)
-                        .padding(.horizontal, 5).padding(.vertical, 2)
-                        .background(palette.textMuted.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
-                    if !item.cloudOnly {
-                        Text(item.stage == .msbConfirmed ? "待回踩" : item.reviewable ? "酝酿" : "已触发")
-                            .font(AppFont.caption()).foregroundStyle(palette.textSecondary)
-                    }
-                    Spacer(minLength: 0)
-                    if priority && item.cloudOnly {
-                        Text("无 V3 确认").font(AppFont.caption()).foregroundStyle(palette.textSecondary)
-                    } else if !priority && radar.reviewed.contains(item.id) {
-                        Text(radar.tracking.contains(item.id) ? "AI 跟踪" : "AI 暂缓")
-                            .font(AppFont.caption()).foregroundStyle(radar.tracking.contains(item.id) ? accent : palette.textMuted)
-                    }
-                    Text(item.reviewable ? side : "回看").font(AppFont.body(.medium))
-                        .foregroundStyle(item.isLong ? palette.bull : palette.bear)
-                }
-                HStack(spacing: 5) {
-                    Text(zone(item)).font(AppFont.monoCaption()).lineLimit(1).minimumScaleFactor(0.83)
-                        .foregroundStyle(palette.textSecondary)
-                    Spacer(minLength: 0)
-                    directions(item.clouds)
-                }
-                if priority {
-                    Text("同向 \(item.alignment)/4 · 15m 收 \(PriceFormatter.format(item.lastClose))" +
-                         (item.hasGap ? " · FVG" : "") + (item.hasTrendline ? " · 4H 趋势线" : ""))
-                        .font(AppFont.caption(.medium)).foregroundStyle(accent)
-                }
+        let shape = RoundedRectangle(cornerRadius: priority ? 7 : 0)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                CoinAvatarView(symbol: item.symbol, size: 16)
+                Text(PriceFormatter.shortSymbol(item.symbol)).font(AppFont.subhead()).lineLimit(1)
+                Text(badge).font(AppFont.monoMicro()).foregroundStyle(palette.textSecondary)
+                    .padding(.horizontal, 5).padding(.vertical, 2)
+                    .background(palette.textMuted.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
+                // This space belongs to the independent source-timeframe button in the overlay.
+                Color.clear.frame(width: 47, height: 20)
+                Spacer(minLength: 0)
+                Text(item.reviewable ? side : "回看").font(AppFont.body(.medium))
+                    .foregroundStyle(item.isLong ? palette.bull : palette.bear)
             }
-            .padding(.horizontal, 13).padding(.vertical, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(selected ? accent.opacity(0.10) : hovered == item.id ? palette.rowHoverBg : .clear)
-            .overlay(alignment: .leading) { if selected { Rectangle().fill(accent).frame(width: 2) } }
-            .overlay(alignment: .bottom) { line }.contentShape(Rectangle())
-        }.buttonStyle(.plain).onHover { hovered = $0 ? item.id : nil }
-        .help("打开 \(item.period.label) 主图 · \(info)" + (item.score.map { " · \($0) 分" } ?? "") + context(item))
+            HStack(spacing: 5) {
+                Text(zone(item)).font(AppFont.monoCaption()).lineLimit(1).minimumScaleFactor(0.78)
+                    .foregroundStyle(palette.textSecondary)
+                Spacer(minLength: 0)
+                directions(item.clouds)
+            }
+            Text(stage + " · 15m 收 " + PriceFormatter.format(item.lastClose) +
+                 (item.hasGap ? " · FVG" : "") + (item.hasTrendline ? " · 4H 趋势线" : ""))
+                .font(AppFont.caption()).foregroundStyle(priority ? accent : palette.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.83)
+        }
+        .padding(.horizontal, priority ? 10 : 13).padding(.vertical, 9)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(selected ? accent.opacity(0.12) : hovered == item.id ? palette.rowHoverBg :
+                        priority ? accent.opacity(0.045) : Color.clear, in: shape)
+        .overlay(shape.stroke(priority ? accent.opacity(0.35) : Color.clear))
+        .overlay(alignment: .bottom) { if !priority { line } }
+        .overlay {
+            Button { radar.open(item, store: store) } label: {
+                Color.clear.contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityLabel("查看 \(item.symbol) · \(stage)")
+                .help("切换币种 · 保持主图 \(store.activeTab.period.label)" + context(item))
+        }
+        .overlay(alignment: .topTrailing) {
+            Button { radar.open(item.symbol, period: item.period, store: store) } label: {
+                HStack(spacing: 3) {
+                    Text(item.period.label).font(AppFont.monoMicro())
+                    Image(systemName: "arrow.up.right").font(.system(size: 8, weight: .semibold))
+                }.foregroundStyle(accent).frame(width: 43, height: 20)
+                    .background(accent.opacity(0.09), in: Capsule())
+                    .overlay(Capsule().stroke(accent.opacity(0.25)))
+                    .contentShape(Rectangle())
+            }.buttonStyle(.plain).padding(.top, 9).padding(.trailing, 66)
+                .help("切换到来源周期 \(item.period.label)")
+                .accessibilityLabel("查看 \(item.symbol) 的 \(item.period.label) 来源周期")
+        }
+        .onHover { hovered = $0 ? item.id : nil }
+        .padding(.horizontal, priority ? 11 : 0).padding(.bottom, priority ? 9 : 0)
     }
 }
