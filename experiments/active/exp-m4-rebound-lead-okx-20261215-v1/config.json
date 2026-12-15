@@ -1,0 +1,27 @@
+{
+  "id": "exp-m4-rebound-lead-okx-20261215-v1",
+  "study": "m4",
+  "parent": "exp-m4-panic-strength-okx-20261215-v1/census",
+  "question": "Does positive own return during the second BTC pivot confirmation distinguish subsequent outcomes?",
+  "unique_variable": "Own close-to-close return from the second BTC pivot hour close to the decision close two hours later, greater than zero versus nonpositive.",
+  "description": "Report the fraction beating BTC over the same interval descriptively by group, without screening on it.",
+  "limitation": "Positive return during confirmation does not establish prior resistance to the decline or independent causality.",
+  "fixed": "Original full-pool events, entry, exit, costs, controls and native fills. Parent uses 1h-delayed entry, 24h holding, no stop or capital constraints.",
+  "inference": "Original early/late/all segments, equal coin weights within each episode and group, equal episode weights, paired episode contrasts, UTC Monday-week 4999 bootstrap.",
+  "training_eligible": false,
+  "production_eligible": false,
+  "command": ".venv/bin/python -m yoyo.research_workspace.rejection_followup m4",
+  "periods_utc": {
+    "early": [
+      "2025-07-07T00:00:00Z",
+      "2026-01-05T00:00:00Z"
+    ],
+    "late": [
+      "2026-01-05T00:00:00Z",
+      "2026-08-10T00:00:00Z"
+    ]
+  },
+  "execution": "NautilusTrader 1.231.0, existing m3_turnover_fills adapter. Long market at close 1h after decision, exit at close 24h after entry. OKX Lv1 5bp taker per fill, actual notional. Funding, slippage and capital constraints omitted. Independent overlapping trades, not portfolio returns.",
+  "controls": "Two random distinct same-symbol clocks where available, same source and time segment, UTC 6h bin and trailing 24h log-return volatility bucket, within 30d and >25h from signal. Exclude all study signal clocks on that symbol. Require complete future 25h for execution. Controls can overlap between events; missing matches retained.",
+  "seed": 20261215
+}

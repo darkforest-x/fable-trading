@@ -1,0 +1,27 @@
+{
+  "id": "exp-m3-rejection-volume-okx-20261215-v1",
+  "study": "m3",
+  "parent": "exp-m3-cloud-contacts-okx-20261215-v1",
+  "question": "Does lower prior-hour volume distinguish fixed M3 cloud rejection outcomes?",
+  "unique_variable": "Previous completed hour volume divided by the mean of the preceding 24 completed hours, excluding the decision hour. Lower than 1 versus at least 1.",
+  "volume_unit": "OKX USDT swap API vol in contracts, summed from four 15m bars. Ratios compare the same contract only.",
+  "limitation": "This proxy does not measure the whole pullback or identify the first rebound. Zero baseline and incomplete history are missing.",
+  "fixed": "Original events, entry, exit, costs, controls and native fills. Parent uses 1h-delayed entry, 24h holding, no stop or capital constraints.",
+  "inference": "Original early/late/all segments, equal event weights, UTC Monday-week 4999 bootstrap, gross, fees, net, win rate, net tail and matched-control differences.",
+  "training_eligible": false,
+  "production_eligible": false,
+  "command": ".venv/bin/python -m yoyo.research_workspace.rejection_followup m3",
+  "periods_utc": {
+    "early": [
+      "2025-07-07T00:00:00Z",
+      "2026-01-05T00:00:00Z"
+    ],
+    "late": [
+      "2026-01-05T00:00:00Z",
+      "2026-08-10T00:00:00Z"
+    ]
+  },
+  "execution": "NautilusTrader 1.231.0, existing m3_turnover_fills adapter. Long market at close 1h after decision, exit at close 24h after entry. OKX Lv1 5bp taker per fill, actual notional. Funding, slippage and capital constraints omitted. Independent overlapping trades, not portfolio returns.",
+  "controls": "Two random distinct same-symbol clocks where available, same source and time segment, UTC 6h bin and trailing 24h log-return volatility bucket, within 30d and >25h from signal. Exclude all study signal clocks on that symbol. Require complete future 25h for execution. Controls can overlap between events; missing matches retained.",
+  "seed": 20261215
+}
