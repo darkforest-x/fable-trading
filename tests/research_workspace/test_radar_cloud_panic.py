@@ -1,4 +1,5 @@
 """Synthetic causal tests for the frozen cloud-contact and panic-retest studies."""
+
 import numpy as np
 import pandas as pd
 
@@ -8,17 +9,25 @@ from yoyo.research_workspace import radar_cloud_panic_stats as stats
 
 def bars(n):
     times = np.arange(n, dtype=np.int64) * r.H
-    return pd.DataFrame({
-        "ts": times, "open": np.full(n, 10.0), "high": np.full(n, 12.0),
-        "low": np.full(n, 11.0), "close": np.full(n, 11.5),
-    }, index=pd.Index(times + r.H, name="decision_ms"))
+    return pd.DataFrame(
+        {
+            "ts": times,
+            "open": np.full(n, 10.0),
+            "high": np.full(n, 12.0),
+            "low": np.full(n, 11.0),
+            "close": np.full(n, 11.5),
+        },
+        index=pd.Index(times + r.H, name="decision_ms"),
+    )
 
 
 def test_contacts_are_distinct_and_reset(monkeypatch):
     b = bars(212)
     b.loc[b.index[[201, 202, 204, 206, 209]], "low"] = 9
     b.loc[b.index[207], ["open", "close", "low"]] = [8, 7, 6]
-    f = pd.DataFrame({"fast": 10.0, "slow": 8.0, "expand": True, "ceiling": 10.0}, index=b.index)
+    f = pd.DataFrame(
+        {"fast": 10.0, "slow": 8.0, "expand": True, "ceiling": 10.0}, index=b.index
+    )
     monkeypatch.setattr(r, "cloud_features", lambda _: f)
     events = r.contacts(b)
     assert [e["touch_count"] for e in events] == [1, 2, 3, 1]
@@ -81,8 +90,13 @@ def test_controls_match_clock_bucket_and_exclude_signals():
 
 
 def test_weekly_intervals_and_paired_contrast():
-    a = pd.DataFrame({"week": [1, 1, 2, 2], "group": ["1", "2", "1", "2"],
-                      "net": [0.0, 2.0, 1.0, 3.0]})
+    a = pd.DataFrame(
+        {
+            "week": [1, 1, 2, 2],
+            "group": ["1", "2", "1", "2"],
+            "net": [0.0, 2.0, 1.0, 3.0],
+        }
+    )
     assert stats.contrast(a, "net", "2", "1")["difference"] == 2
     assert stats.interval(a, "net") is not None
     assert stats.contrast(a, "net", "3+", "1") is None

@@ -1,0 +1,217 @@
+{
+  "bootstrap_replicates": 4999,
+  "cluster": "UTC Monday weeks, anchored at signal decision",
+  "events": 16793,
+  "paths": 2127,
+  "periods": {
+    "all": {
+      "direct_contrasts": {
+        "net_bp": {
+          "ci95": [
+            -23.41400729501473,
+            280.69751693257507
+          ],
+          "difference": 105.6740332648918,
+          "episodes": 72
+        },
+        "paired_net": {
+          "ci95": [
+            -77.53860106798975,
+            262.9069997008772
+          ],
+          "difference": 77.20960448515153,
+          "episodes": 72
+        }
+      },
+      "groups": {
+        "higher": {
+          "control_net_bp": -6.176132411002595,
+          "gross_bp": 36.32697993024724,
+          "native_signals": 355,
+          "net_bp": 26.308816429696655,
+          "net_ci95": [
+            -127.71735260464554,
+            203.7878617186449
+          ],
+          "paired_ci95": [
+            -128.60460604202382,
+            217.3583395526978
+          ],
+          "paired_net_bp": 38.01959047317429,
+          "paired_signals": 349,
+          "paired_units": 72,
+          "population_events": 4722,
+          "selected": 357,
+          "units_in_mean": 72,
+          "weeks": 42,
+          "win_rate": 0.44351851851851853
+        },
+        "not_higher": {
+          "control_net_bp": -37.87083860189017,
+          "gross_bp": -69.39991678630966,
+          "native_signals": 360,
+          "net_bp": -79.36521683519516,
+          "net_ci95": [
+            -175.68516307361554,
+            18.436239640909633
+          ],
+          "paired_ci95": [
+            -136.52234021640166,
+            56.541230312217365
+          ],
+          "paired_net_bp": -39.1900140119772,
+          "paired_signals": 357,
+          "paired_units": 72,
+          "population_events": 12071,
+          "selected": 360,
+          "units_in_mean": 72,
+          "weeks": 42,
+          "win_rate": 0.47500000000000003
+        }
+      }
+    },
+    "early": {
+      "direct_contrasts": {
+        "net_bp": {
+          "ci95": [
+            -84.18890754024652,
+            586.7193117569834
+          ],
+          "difference": 197.45353110093654,
+          "episodes": 28
+        },
+        "paired_net": {
+          "ci95": [
+            -53.20818476077701,
+            616.4445575917406
+          ],
+          "difference": 230.83282163845,
+          "episodes": 28
+        }
+      },
+      "groups": {
+        "higher": {
+          "control_net_bp": -40.19177594341864,
+          "gross_bp": 70.39936805622446,
+          "native_signals": 138,
+          "net_bp": 60.36416836411993,
+          "net_ci95": [
+            -247.09584878638648,
+            445.99217031816846
+          ],
+          "paired_ci95": [
+            -192.3376030609418,
+            442.76545623097695
+          ],
+          "paired_net_bp": 100.55594430753854,
+          "paired_signals": 138,
+          "paired_units": 28,
+          "population_events": 1620,
+          "selected": 139,
+          "units_in_mean": 28,
+          "weeks": 18,
+          "win_rate": 0.4410714285714285
+        },
+        "not_higher": {
+          "control_net_bp": -6.812485405905188,
+          "gross_bp": -127.15293919983753,
+          "native_signals": 140,
+          "net_bp": -137.0893627368166,
+          "net_ci95": [
+            -285.0925298308667,
+            20.29535262360788
+          ],
+          "paired_ci95": [
+            -287.51402022774437,
+            30.882087192304173
+          ],
+          "paired_net_bp": -130.27687733091145,
+          "paired_signals": 140,
+          "paired_units": 28,
+          "population_events": 4091,
+          "selected": 140,
+          "units_in_mean": 28,
+          "weeks": 18,
+          "win_rate": 0.4428571428571429
+        }
+      }
+    },
+    "late": {
+      "direct_contrasts": {
+        "net_bp": {
+          "ci95": [
+            -55.93186742183028,
+            154.01076601421735
+          ],
+          "difference": 47.26889827831789,
+          "episodes": 44
+        },
+        "paired_net": {
+          "ci95": [
+            -173.58797707165098,
+            135.81717308639261
+          ],
+          "difference": -20.550624612402085,
+          "episodes": 44
+        }
+      },
+      "groups": {
+        "higher": {
+          "control_net_bp": 15.470186200534902,
+          "gross_bp": 14.644551122807217,
+          "native_signals": 217,
+          "net_bp": 4.63722883506368,
+          "net_ci95": [
+            -133.70702237377913,
+            155.7273506058739
+          ],
+          "paired_ci95": [
+            -183.83692993741414,
+            184.4588761865021
+          ],
+          "paired_net_bp": -1.7762710577847827,
+          "paired_signals": 211,
+          "paired_units": 44,
+          "population_events": 3102,
+          "selected": 218,
+          "units_in_mean": 44,
+          "weeks": 24,
+          "win_rate": 0.44507575757575757
+        },
+        "not_higher": {
+          "control_net_bp": -57.635245181153344,
+          "gross_bp": -32.64799343224647,
+          "native_signals": 220,
+          "net_bp": -42.63166944325422,
+          "net_ci95": [
+            -163.02214285197604,
+            84.70357874021217
+          ],
+          "paired_ci95": [
+            -94.10802916876544,
+            138.749311684987
+          ],
+          "paired_net_bp": 18.774353554617296,
+          "paired_signals": 217,
+          "paired_units": 44,
+          "population_events": 7980,
+          "selected": 220,
+          "units_in_mean": 44,
+          "weeks": 24,
+          "win_rate": 0.4954545454545455
+        }
+      }
+    }
+  },
+  "selected": 717,
+  "sha256": {
+    "config.json": "1a26fac61ef8e098518beb0392e57b54e7a9fa7bf7d1e646bf4b216d711f4e9c",
+    "events.parquet": "ba4a8ab7c30a3c0822a13517ea418cfa1444876b9a343d1efbb1ac9b7ca7e426",
+    "fills.parquet": "496a87e56ec38caa5f5e9ae7023a36d4eb92856a5c5e78fe40dbf10f678efbd0",
+    "inputs.json": "c0bacd57ef65ee81f720aad44a48aa02fac87609d941e1d596335cabeff2f503",
+    "paths.parquet": "303da5be083952ee92fbd933ccd8af65cac649a808875cd5058514d0985c3bd6"
+  },
+  "study": "m4",
+  "unique_native_trades": 2126,
+  "units": "basis points per independent long"
+}

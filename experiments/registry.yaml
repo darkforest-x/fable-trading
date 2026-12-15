@@ -17,73 +17,73 @@ experiments:
 
   - experiment_id: exp-m1d-reclaim-speed-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 550ccdb8f07bb60a80628cea1754a5837fc63f3d
-    status: active
+    source_commit: 2baac246085f247d0361747b1378a1863fd9d317
+    status: inconclusive
     question: "Does an immediate Monday-high rejection outperform established outside consolidation on native M1-D shorts below the 1.618 extension?"
     single_variable: "Predefined hourly behavior at the final sweep. Compare immediate reclaim versus re-high after outside acceptance, keeping all Deep orders and matched draws unchanged."
-    result: "Pending execution under the preregistered protocol."
-    notes: "Historical only. Held apart from other screens. See per-study config for clocks, costs, matching and exclusions."
+    result: "33,227 native waves and 8,160 fills. Later OKX fast n=5 vs accepted n=15: -0.501 vs +0.631R (controls +0.319 vs -0.090R). Later Binance 49 vs 255: -0.292 vs -0.096R (controls -0.641 vs -0.086R). Adjusted differences -1.541R [-3.292,+1.633] and +0.358R [-0.226,+0.940]. No stable fast advantage."
+    notes: "First-sweep-hour rejection versus immediate prior outside run with a new high, both below 1.618. Retain the separate observation group. Historical OKX26 and Binance main632 ending 2026-11-02 05:00 UTC. NY-week bootstrap, no new orders."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-reclaim-speed-okx26-um632-20261215-v1]
 
   - experiment_id: exp-m2-r2-support-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 550ccdb8f07bb60a80628cea1754a5837fc63f3d
-    status: active
+    source_commit: 0eb7b6f3aa1124d6bd4598d447522a28b8b2ea89
+    status: inconclusive
     question: "Does already known ascending support improve right-side R2 rebreaks given a green BTC 4H cloud?"
     single_variable: "Support present versus absent. Fixed parent 3R exit and 240h horizon. Match BTC-green timing with a volatility bucket."
-    result: "Pending execution under the preregistered protocol."
-    notes: "Historical only. Held apart from other screens. See per-study config for clocks, costs, matching and exclusions."
+    result: "1068/1075 matched, 1137 controls. Later with/without support 68/358: +0.887/+0.247R vs +0.153/-0.004R timing. Adjusted difference +0.484R [-0.099,+1.054], early +0.093R. Complete-window later +0.476R [-0.116,+1.050]. Full +0.254R [-0.173,+0.658]."
+    notes: "Fixed 3R. 461 reused and 676 new controls. 15 signal and 11 control exits crossed July 2025, one gap-censored control. checks.json excludes entire affected horizon groups. 10bp and real funding common subset only. Original run module and shared inputs local. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.radar_r2_support --run. Numeric parent end exclusive 2026-10-29 00:00 UTC supersedes the earlier prose cutoff."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-r2-support-um632-20261215-v1]
 
   - experiment_id: exp-m3-cloud-contacts-okx-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 550ccdb8f07bb60a80628cea1754a5837fc63f3d
-    status: active
+    source_commit: 9a59364032d9c9fee1ff3349c70ed874ca9bfd4e
+    status: rejected
     question: "Does a renewed cloud contact have less value than the first touch during an advancing trend?"
     single_variable: "Independent touch ordinal in the same bullish episode. One fixed observation horizon and time-matched controls."
-    result: "Pending execution under the preregistered protocol."
-    notes: "Historical only. Held apart from other screens. See per-study config for clocks, costs, matching and exclusions."
+    result: "13277 bullish rejection events, 39193 distinct native paths. Later first/second/third or later matched excess -37.1/-17.0/-53.4bp. Relative to first, adjusted differences +20.1bp [-35.5,+81.3] and -16.3bp [-113.0,+71.0]. All three means negative after fees in both periods."
+    notes: "Reject standalone long entries based on ordinal contact. Trend lifecycle proxy only. 1h delay and 24h hold, no portfolio. 270 eligible non-BTC series, local survivorship bias. Weekly resampling."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m3-cloud-contacts-okx-20261215-v1]
 
   - experiment_id: exp-m4-panic-strength-okx-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 550ccdb8f07bb60a80628cea1754a5837fc63f3d
-    status: active
+    source_commit: 9a59364032d9c9fee1ff3349c70ed874ca9bfd4e
+    status: inconclusive
     question: "At a confirmed second BTC low after a drawdown, do contracts holding a higher low outperform their peers?"
     single_variable: "Higher versus non-higher low during the same market retest. Record the contemporaneous market distribution without optimizing a rank cutoff."
-    result: "Pending execution under the preregistered protocol."
-    notes: "Historical only. Held apart from other screens. See per-study config for clocks, costs, matching and exclusions."
+    result: "72 BTC episodes. Primary sample later higher minus non-higher low +47.3bp, control-adjusted -20.6bp [-173.6,+135.8]. Full-pool coverage sensitivity: 16783 fills, 16690 matched. Later 44 episodes raw -39.1bp, adjusted -85.9bp [-168.6,-6.4]. Early adjusted +56.7bp, full -30.4bp [-132.5,+85.5]."
+    notes: "Equal weight per BTC episode with 5 or fewer sampled per group. Additional census at census/summary.json reuses all fixed episodes and original fills, separate from the registered sample. No reverse-direction inference. 1h delay and 24h hold."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m4-panic-strength-okx-20261215-v1, m4-panic-strength-okx-20261215-v1-census]
 
   - experiment_id: exp-ai-blind-deep-okx26-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 550ccdb8f07bb60a80628cea1754a5837fc63f3d
-    status: active
+    source_commit: 08a7e377138c9afd8bf00f24b8d132af149fcca6
+    status: rejected
     question: "Can a blinded AI review improve the fixed OKX M1-D Deep rules on the same eligible trades?"
     single_variable: "One anonymous accept or skip decision per standard native entry, compared with all eligible and same-count random retention. No ranking or model training."
-    result: "Pending execution under the preregistered protocol."
-    notes: "Historical only. Held apart from other screens. See per-study config for clocks, costs, matching and exclusions."
+    result: "459 anonymous binary decisions, 89 retained. Later 22/125 kept, six wins, -0.502R per fill versus -0.366R matched random timing. Per original opportunity all -0.259R, screened -0.088R, same-month random retention -0.040R. Change vs all +0.171R [-0.111,+0.429], adjusted +0.146R [-0.151,+0.442]. Selection vs random retention -0.048R (one-sided p=0.891). Reject this prompt as a standalone entry filter."
+    notes: "Blinded fixed gpt-6-luna max decisions on 459 eligible OKX26 native M1-D Deep entries. Identities and outcomes withheld. Simultaneous confirmation-price comparison without latency, not the live desktop prompt. K/S binary only. No continuous ranking, no decile analysis."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [ai-blind-deep-okx26-20261215-v1]
 
   - experiment_id: exp-m1d-va-split-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading

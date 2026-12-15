@@ -1,0 +1,187 @@
+{
+  "generated_at": "2026-12-15T14:28:15.805950+00:00",
+  "generator_commit": "846310318dd0703750f26d45cafb66d8a67a828d",
+  "python": "3.9.6",
+  "pandas": "2.3.3",
+  "numpy": "2.0.2",
+  "builder_sha256": "4b14a8de1965fbd827969ec64ade7b5d5b4010eb54e73c37637ffe13ff20069b",
+  "config_sha256": "e2768160318f0c3cb02bbda391778dc385820f32bce5484f645c4c7596f940bc",
+  "sha256": {
+    "config.json": "e2768160318f0c3cb02bbda391778dc385820f32bce5484f645c4c7596f940bc",
+    "controls.parquet": "83570a70cd5f6b0a7cbb44e245af4c6a763ea4b8eb4f5aa86895222e2ea1f520",
+    "paired.parquet": "04deef46ce9cf5ddbe16a8c12ac557e16062e292b3fc0020b0fde0a3c4e10053",
+    "signals.parquet": "1946affca1c45c379a3b2e27f825e5e8d549f499444788a1d366b6dc3a132f95",
+    "statistics.csv": "c0a179bff189cb48ad39491d109f624b8ac44aefb401515a3b3eaf42ee0d74d2",
+    "unmatched.csv": "8dd0e9f5d70bf8bd3e85e3d9a8b4331d00d30149814b7b351c0481fd5928577e"
+  },
+  "audit_sha256": "4b14a8de1965fbd827969ec64ade7b5d5b4010eb54e73c37637ffe13ff20069b",
+  "results": {
+    "signals": {
+      "rows": 1075,
+      "crossing_exits": 15,
+      "gap_censored": 0,
+      "fee_max_error": 6.398345603342293e-10
+    },
+    "controls": {
+      "rows": 1137,
+      "crossing_exits": 11,
+      "gap_censored": 1,
+      "fee_max_error": 6.873371871662926e-10
+    },
+    "complete_window": {
+      "IS": {
+        "support": {
+          "n": 95,
+          "weeks": 52,
+          "gross_r": 0.26280939015716215,
+          "net_r": 0.23556818825664444,
+          "control_r": -0.1740265417343527,
+          "win_rate": 0.3263157894736842,
+          "worst_r": -1.10154268333502,
+          "expiry_sum": 1.91638794885999
+        },
+        "absent": {
+          "n": 518,
+          "weeks": 125,
+          "gross_r": 0.1945461176298212,
+          "net_r": 0.17169274279573507,
+          "control_r": -0.18111694379410306,
+          "win_rate": 0.30694980694980695,
+          "worst_r": -1.0850987055016188,
+          "expiry_sum": 10.419387197412064
+        },
+        "signal_r": {
+          "delta": 0.06387544546090937,
+          "weeks": 131,
+          "valid": 10000,
+          "ci": [
+            -0.4090855336738839,
+            0.5438738214886965
+          ],
+          "leave_week_out": [
+            -0.04250352044814823,
+            0.1317052624216378
+          ]
+        },
+        "excess_r": {
+          "delta": 0.05678504340115892,
+          "weeks": 131,
+          "valid": 10000,
+          "ci": [
+            -0.5299349651568327,
+            0.6355039662902977
+          ],
+          "leave_week_out": [
+            -0.04838703618287865,
+            0.15340661774661446
+          ]
+        }
+      },
+      "OOS": {
+        "support": {
+          "n": 68,
+          "weeks": 27,
+          "gross_r": 0.9106741772933717,
+          "net_r": 0.8865047707478276,
+          "control_r": 0.15257614320480098,
+          "win_rate": 0.4852941176470588,
+          "worst_r": -1.0634821434969777,
+          "expiry_sum": -0.12144402458422579
+        },
+        "absent": {
+          "n": 356,
+          "weeks": 43,
+          "gross_r": 0.27864638509510237,
+          "net_r": 0.25391525097731643,
+          "control_r": -0.003548422770952912,
+          "win_rate": 0.32303370786516855,
+          "worst_r": -1.094958333333334,
+          "expiry_sum": 7.865144929964125
+        },
+        "signal_r": {
+          "delta": 0.632589519770511,
+          "weeks": 44,
+          "valid": 10000,
+          "ci": [
+            -0.012674670880069834,
+            1.1888470085350873
+          ],
+          "leave_week_out": [
+            0.42247873886720166,
+            0.7624829763528622
+          ]
+        },
+        "excess_r": {
+          "delta": 0.4764649537947573,
+          "weeks": 44,
+          "valid": 10000,
+          "ci": [
+            -0.11628298260981088,
+            1.050037056257578
+          ],
+          "leave_week_out": [
+            0.3645261404416663,
+            0.5942217903218374
+          ]
+        }
+      },
+      "FULL": {
+        "support": {
+          "n": 163,
+          "weeks": 79,
+          "gross_r": 0.5330842706802434,
+          "net_r": 0.5071245539584878,
+          "control_r": -0.03777511488857074,
+          "win_rate": 0.39263803680981596,
+          "worst_r": -1.10154268333502,
+          "expiry_sum": 1.794943924275764
+        },
+        "absent": {
+          "n": 874,
+          "weeks": 168,
+          "gross_r": 0.22880206181476412,
+          "net_r": 0.20518383308480023,
+          "control_r": -0.108789262462019,
+          "win_rate": 0.3135011441647597,
+          "worst_r": -1.094958333333334,
+          "expiry_sum": 18.284532127376192
+        },
+        "signal_r": {
+          "delta": 0.3019407208736876,
+          "weeks": 175,
+          "valid": 10000,
+          "ci": [
+            -0.1003292538187491,
+            0.6716245266990379
+          ],
+          "leave_week_out": [
+            0.2000097936762309,
+            0.34908121834569805
+          ]
+        },
+        "excess_r": {
+          "delta": 0.23092657330023914,
+          "weeks": 175,
+          "valid": 10000,
+          "ci": [
+            -0.20447867755101712,
+            0.6316942944056289
+          ],
+          "leave_week_out": [
+            0.17555821433937546,
+            0.2902750508500578
+          ]
+        }
+      }
+    },
+    "match_origin": {
+      "new": 676,
+      "original": 461
+    },
+    "command": ".venv/bin/python -m yoyo.research_workspace.radar_ledger_checks m2",
+    "excluded_matched_groups": 31,
+    "note": "Supplementary complete-horizon sensitivity only, excluding any group with a gap-censored outcome. Primary data preserved."
+  },
+  "training_eligible": false,
+  "production_eligible": false
+}

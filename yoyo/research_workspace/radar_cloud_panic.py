@@ -4,12 +4,13 @@ The simplified patterns measure independent fixed-horizon outcomes. They do not
 reproduce the full Playbook state machine or place orders. All clocks are UTC.
 Run build before fill and summarize with the commands in each configuration.
 """
+
 from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -72,26 +73,48 @@ def segment(t):
 def rv_bucket(bars):
     """24 closed hourly log returns ending at the decision close."""
     rv = np.sqrt(np.log(bars.close).diff().pow(2).rolling(24).sum())
-    return pd.Series(np.where(rv.isna(), -1, np.searchsorted(RV_EDGES, rv, side="right")), index=bars.index)
+    return pd.Series(
+        np.where(rv.isna(), -1, np.searchsorted(RV_EDGES, rv, side="right")),
+        index=bars.index,
+    )
 
 
 def cloud_features(bars):
     """EMA20/50 and three-bar expansion, using completed 1h and UTC 4h bars."""
     c = bars.close
-    fast, slow = c.ewm(span=20, adjust=False).mean(), c.ewm(span=50, adjust=False).mean()
+    fast, slow = (
+        c.ewm(span=20, adjust=False).mean(),
+        c.ewm(span=50, adjust=False).mean(),
+    )
     groups = bars.ts.to_numpy() // (4 * H)
-    four = bars.groupby(groups, sort=True).agg(close=("close", "last"), n=("ts", "size"))
+    four = bars.groupby(groups, sort=True).agg(
+        close=("close", "last"), n=("ts", "size")
+    )
     four = four[four.n.eq(4)].copy()
     four.index = (four.index + 1) * (4 * H)
     f4 = four.close.ewm(span=20, adjust=False).mean()
     s4 = four.close.ewm(span=50, adjust=False).mean()
     expand4 = (f4 > s4) & (f4 > f4.shift(3)) & ((f4 - s4) > (f4 - s4).shift(3))
-    expand4 = expand4.reindex(bars.index, method="ffill").astype("boolean").fillna(False).astype(bool)
-    expand1 = (fast > slow) & (fast > fast.shift(3)) & ((fast - slow) > (fast - slow).shift(3))
-    return pd.DataFrame({
-        "fast": fast, "slow": slow, "expand": expand1 & expand4,
-        "ceiling": bars.high.shift().rolling(24).max(),
-    }, index=bars.index)
+    expand4 = (
+        expand4.reindex(bars.index, method="ffill")
+        .astype("boolean")
+        .fillna(False)
+        .astype(bool)
+    )
+    expand1 = (
+        (fast > slow)
+        & (fast > fast.shift(3))
+        & ((fast - slow) > (fast - slow).shift(3))
+    )
+    return pd.DataFrame(
+        {
+            "fast": fast,
+            "slow": slow,
+            "expand": expand1 & expand4,
+            "ceiling": bars.high.shift().rolling(24).max(),
+        },
+        index=bars.index,
+    )
 
 
 def contacts(bars):
@@ -103,8 +126,12 @@ def contacts(bars):
     emitted = False
     count = 0
     times = bars.index.to_numpy()
-    opens, highs, lows, closes = (bars[k].to_numpy() for k in ("open", "high", "low", "close"))
-    fast, slow, expanding, ceiling = (f[k].to_numpy() for k in ("fast", "slow", "expand", "ceiling"))
+    opens, highs, lows, closes = (
+        bars[k].to_numpy() for k in ("open", "high", "low", "close")
+    )
+    fast, slow, expanding, ceiling = (
+        f[k].to_numpy() for k in ("fast", "slow", "expand", "ceiling")
+    )
     for i, t in enumerate(times):
         if start is not None and (fast[i] <= slow[i] or closes[i] < slow[i]):
             start, in_touch, emitted, count = None, False, False, 0
@@ -117,8 +144,14 @@ def contacts(bars):
             count += 1
             emitted = False
         if inside and not emitted and closes[i] > fast[i] and closes[i] > opens[i]:
-            rows.append({"decision_ms": int(t), "trend_start_ms": start,
-                         "touch_count": count, "group": str(count) if count < 3 else "3+"})
+            rows.append(
+                {
+                    "decision_ms": int(t),
+                    "trend_start_ms": start,
+                    "touch_count": count,
+                    "group": str(count) if count < 3 else "3+",
+                }
+            )
             emitted = True
         in_touch = bool(inside)
     return rows
@@ -144,17 +177,28 @@ def panic_episodes(times, btc_low, breadth):
     """
     pivots = pivot_lows(btc_low)
     rows, last = [], -1
-    for a, b in zip(pivots[:-1], pivots[1:]):
+    for a, b in zip(pivots[:-1], pivots[1:]):  # noqa: RUF007 -- Python 3.9
         if a <= last or a < 24 or not 5 <= b - a <= 24:
             continue
-        if not np.isfinite(btc_low[a-24:b+3]).all():
+        if not np.isfinite(btc_low[a - 24 : b + 3]).all():
             continue
-        if not (btc_low[a] < np.min(btc_low[a-24:a]) and
-                breadth[a] > 0.5 and btc_low[b] < btc_low[a]):
+        if not (
+            btc_low[a] < np.min(btc_low[a - 24 : a])
+            and breadth[a] > 0.5
+            and btc_low[b] < btc_low[a]
+        ):
             continue
-        rows.append({"first_i": int(a), "second_i": int(b),
-                     "decision_ms": int(times[b+2]), "breadth": float(breadth[a]),
-                     "btc_change": float(btc_low[b-2:b+3].min() / btc_low[a-2:a+3].min() - 1)})
+        rows.append(
+            {
+                "first_i": int(a),
+                "second_i": int(b),
+                "decision_ms": int(times[b + 2]),
+                "breadth": float(breadth[a]),
+                "btc_change": float(
+                    btc_low[b - 2 : b + 3].min() / btc_low[a - 2 : a + 3].min() - 1
+                ),
+            }
+        )
         last = b + 2
     return rows
 
@@ -162,18 +206,24 @@ def panic_episodes(times, btc_low, breadth):
 def relative_groups(episode, lows, symbols):
     """Same BTC windows, higher coin low versus equal/lower, plus market rank."""
     a, b = episode["first_i"], episode["second_i"]
-    left, right = lows[a-2:a+3], lows[b-2:b+3]
+    left, right = lows[a - 2 : a + 3], lows[b - 2 : b + 3]
     valid = np.isfinite(left).all(axis=0) & np.isfinite(right).all(axis=0)
     ix = np.flatnonzero(valid)
     first = left[:, ix].min(axis=0)
     second = right[:, ix].min(axis=0)
     changes = second / first - 1
     ranks = pd.Series(changes).rank(method="average", pct=True).to_numpy()
-    return [{"symbol": symbols[j], "group": "higher" if second[k] > first[k] else "not_higher",
-             "coin_change": float(changes[k]), "btc_change": episode["btc_change"],
-             "relative_btc": float(changes[k] - episode["btc_change"]),
-             "market_percentile": float(ranks[k])}
-            for k, j in enumerate(ix)]
+    return [
+        {
+            "symbol": symbols[j],
+            "group": "higher" if second[k] > first[k] else "not_higher",
+            "coin_change": float(changes[k]),
+            "btc_change": episode["btc_change"],
+            "relative_btc": float(changes[k] - episode["btc_change"]),
+            "market_percentile": float(ranks[k]),
+        }
+        for k, j in enumerate(ix)
+    ]
 
 
 def select_groups(rows, rng, maximum=5):
@@ -194,10 +244,16 @@ def select_groups(rows, rng, maximum=5):
 def controls(times, buckets, index, blocked, rng, begin, end):
     """Two same-coin controls, same split/UTC 6h/RV, within 30d and >25h."""
     t = times[index]
-    valid = ((times >= begin) & (times < end - 25 * H) &
-             (np.abs(times - t) > 25 * H) & (np.abs(times - t) <= 720 * H) &
-             ((times // (6 * H)) % 4 == (t // (6 * H)) % 4) &
-             (buckets == buckets[index]) & (buckets >= 0) & ~blocked)
+    valid = (
+        (times >= begin)
+        & (times < end - 25 * H)
+        & (np.abs(times - t) > 25 * H)
+        & (np.abs(times - t) <= 720 * H)
+        & ((times // (6 * H)) % 4 == (t // (6 * H)) % 4)
+        & (buckets == buckets[index])
+        & (buckets >= 0)
+        & ~blocked
+    )
     # Require the whole next 25h, including the entry and exit bars.
     complete = np.zeros(len(times), dtype=bool)
     complete[:-25] = times[25:] - times[:-25] == 25 * H
@@ -217,18 +273,39 @@ def build(study):
             for row in contacts(b):
                 seg = segment(row["decision_ms"])
                 if seg:
-                    events.append(dict(row, symbol=symbol, source="archive", segment=seg,
-                                       selected=True, inclusion_probability=1.0))
+                    events.append(
+                        dict(
+                            row,
+                            symbol=symbol,
+                            source="archive",
+                            segment=seg,
+                            selected=True,
+                            inclusion_probability=1.0,
+                        )
+                    )
     else:
         symbols = sorted(set(frames) - {source.BTC})
-        times = np.arange(int(min(b.index.min() for b in frames.values())),
-                          int(max(b.index.max() for b in frames.values())) + H, H, dtype=np.int64)
-        closes = np.column_stack([frames[s].close.reindex(times).to_numpy() for s in symbols])
-        lows = np.column_stack([frames[s].low.reindex(times).to_numpy() for s in symbols])
+        times = np.arange(
+            int(min(b.index.min() for b in frames.values())),
+            int(max(b.index.max() for b in frames.values())) + H,
+            H,
+            dtype=np.int64,
+        )
+        closes = np.column_stack(
+            [frames[s].close.reindex(times).to_numpy() for s in symbols]
+        )
+        lows = np.column_stack(
+            [frames[s].low.reindex(times).to_numpy() for s in symbols]
+        )
         returns = np.full_like(closes, np.nan)
         returns[24:] = closes[24:] / closes[:-24] - 1
         n = np.isfinite(returns).sum(axis=1)
-        breadth = np.divide((returns < 0).sum(axis=1), n, out=np.zeros(len(n), dtype=float), where=n >= 100)
+        breadth = np.divide(
+            (returns < 0).sum(axis=1),
+            n,
+            out=np.zeros(len(n), dtype=float),
+            where=n >= 100,
+        )
         btc_low = frames[source.BTC].low.reindex(times).to_numpy()
         for episode in panic_episodes(times, btc_low, breadth):
             seg = segment(episode["decision_ms"])
@@ -236,11 +313,17 @@ def build(study):
                 continue
             rows = relative_groups(episode, lows, symbols)
             for r in select_groups(rows, rng):
-                events.append(dict(r, source="archive", segment=seg,
-                                   decision_ms=episode["decision_ms"],
-                                   first_ms=int(times[episode["first_i"]]),
-                                   second_ms=int(times[episode["second_i"]]),
-                                   breadth=episode["breadth"]))
+                events.append(
+                    dict(
+                        r,
+                        source="archive",
+                        segment=seg,
+                        decision_ms=episode["decision_ms"],
+                        first_ms=int(times[episode["first_i"]]),
+                        second_ms=int(times[episode["second_i"]]),
+                        breadth=episode["breadth"],
+                    )
+                )
     e = pd.DataFrame(events)
     if e.empty:
         raise ValueError("No events")
@@ -257,16 +340,25 @@ def build(study):
             if i >= len(times) or times[i] != row.decision_ms or buckets[i] < 0:
                 continue
             begin, end = (BEGIN, SPLIT) if row.segment == "early" else (SPLIT, END)
-            if i + 25 >= len(times) or times[i+25] - times[i] != 25 * H:
+            if i + 25 >= len(times) or times[i + 25] - times[i] != 25 * H:
                 continue
             ctrl = controls(times, buckets, i, blocked, rng, begin, end)
             for slot, j in enumerate([i, *ctrl]):
-                paths.append({"event_id": int(event_id), "draw": slot, "source": "archive",
-                              "symbol": symbol, "decision_ms": int(times[j])})
+                paths.append(
+                    {
+                        "event_id": int(event_id),
+                        "draw": slot,
+                        "source": "archive",
+                        "symbol": symbol,
+                        "decision_ms": int(times[j]),
+                    }
+                )
     e.to_parquet(out / "events.parquet")
     pd.DataFrame(paths).to_parquet(out / "paths.parquet", index=False)
-    dump(out / "inputs.json", {"parent_manifest_sha256": sha(PARENT / "inputs.json"),
-                              "symbols": audit})
+    dump(
+        out / "inputs.json",
+        {"parent_manifest_sha256": sha(PARENT / "inputs.json"), "symbols": audit},
+    )
     print(study, len(e), "events,", len(paths), "paths", flush=True)
 
 
@@ -281,15 +373,22 @@ def fill(study):
         raise ValueError("Parent manifest changed")
     meta = {r["symbol"]: r.get("digest") for r in saved["symbols"]}
     stamp = hashlib.sha256()
-    for p in [out / "paths.parquet", out / "inputs.json", out / "config.json",
-              Path(__file__), Path(source.__file__),
-              Path(__file__).with_name("m3_turnover_fills.py"),
-              ROOT / "yoyo/layers/l3_backtest/nautilus_independent.py"]:
+    for p in [
+        out / "paths.parquet",
+        out / "inputs.json",
+        out / "config.json",
+        Path(__file__),
+        Path(source.__file__),
+        Path(__file__).with_name("m3_turnover_fills.py"),
+        ROOT / "yoyo/layers/l3_backtest/nautilus_independent.py",
+    ]:
         stamp.update(p.read_bytes())
     folder = out / ("parts-" + stamp.hexdigest()[:16])
     folder.mkdir(exist_ok=True)
-    jobs = [("archive", sym, meta[sym], g.decision_ms.tolist(), folder)
-            for sym, g in paths.groupby("symbol", sort=True)]
+    jobs = [
+        ("archive", sym, meta[sym], g.decision_ms.tolist(), folder)
+        for sym, g in paths.groupby("symbol", sort=True)
+    ]
     chunks = []
     with ProcessPoolExecutor(max_workers=3) as pool:
         futures = {pool.submit(source.execute_one, j): j[1] for j in jobs}

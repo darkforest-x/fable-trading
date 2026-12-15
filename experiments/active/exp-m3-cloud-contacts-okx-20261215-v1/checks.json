@@ -1,0 +1,107 @@
+{
+  "generated_at": "2026-12-15T14:28:16.193885+00:00",
+  "generator_commit": "846310318dd0703750f26d45cafb66d8a67a828d",
+  "python": "3.9.6",
+  "pandas": "2.3.3",
+  "numpy": "2.0.2",
+  "builder_sha256": "4b14a8de1965fbd827969ec64ade7b5d5b4010eb54e73c37637ffe13ff20069b",
+  "config_sha256": "a9ca6951592c38ae6dc24747827024e6b16505c8cc835ed7efc03ab55dde7e10",
+  "sha256": {
+    "config.json": "a9ca6951592c38ae6dc24747827024e6b16505c8cc835ed7efc03ab55dde7e10",
+    "events.parquet": "84e2103273fea415e0419e3e40ef5bd5bd7e8aaec48da97d7f37a70d60f4575e",
+    "fills.parquet": "abe3f7a56b436dfde6f48658149378d05b80e9a4f75e195ef49ff4fbb0cb21af",
+    "inputs.json": "c0bacd57ef65ee81f720aad44a48aa02fac87609d941e1d596335cabeff2f503",
+    "paths.parquet": "94a8dde9d86ba4b8cf6233261c103479888dde18c61490f5c5e471bba4cc7210",
+    "summary.json": "7d7a75c0f767d4aa5a3b40b3ff477846c1d53d237c520a157a6df541e60df843"
+  },
+  "audit_sha256": "4b14a8de1965fbd827969ec64ade7b5d5b4010eb54e73c37637ffe13ff20069b",
+  "results": {
+    "fee_max_error_bp": 1.0022310803492473e-07,
+    "unique_fills": 39193,
+    "paired": 13108,
+    "per_fill_diagnostics": [
+      {
+        "period": "early",
+        "group": "1",
+        "count": 2080,
+        "symbols": 226,
+        "net_bp": -60.33782114370641,
+        "random_bp": -10.243747064086387,
+        "worst_bp": -3931.4063022505825,
+        "worst_random_bp": -3608.7454950522474,
+        "p05_bp": -949.0737741061694,
+        "p05_random_bp": -632.7878598368405,
+        "independent_trends_or_episodes": 2080
+      },
+      {
+        "period": "early",
+        "group": "2",
+        "count": 1334,
+        "symbols": 219,
+        "net_bp": -46.87475067356694,
+        "random_bp": -0.05753201239679146,
+        "worst_bp": -5361.197945845005,
+        "worst_random_bp": -2527.5675019347495,
+        "p05_bp": -990.3694882106379,
+        "p05_random_bp": -640.0267495493963,
+        "independent_trends_or_episodes": 1334
+      },
+      {
+        "period": "early",
+        "group": "3+",
+        "count": 1950,
+        "symbols": 214,
+        "net_bp": -48.365063018084065,
+        "random_bp": 30.855410652614168,
+        "worst_bp": -5094.738154613467,
+        "worst_random_bp": -2664.1137593370745,
+        "p05_bp": -1036.1171509360408,
+        "p05_random_bp": -684.1001717483269,
+        "independent_trends_or_episodes": 888
+      },
+      {
+        "period": "late",
+        "group": "1",
+        "count": 2724,
+        "symbols": 265,
+        "net_bp": -37.18838382349122,
+        "random_bp": -0.12618723447418226,
+        "worst_bp": -8146.885524171646,
+        "worst_random_bp": -1997.1469780432421,
+        "p05_bp": -859.4162358447475,
+        "p05_random_bp": -602.0949454810408,
+        "independent_trends_or_episodes": 2724
+      },
+      {
+        "period": "late",
+        "group": "2",
+        "count": 1841,
+        "symbols": 261,
+        "net_bp": -31.119167992839593,
+        "random_bp": -14.151266364002284,
+        "worst_bp": -9301.85507849667,
+        "worst_random_bp": -2938.4894322449054,
+        "p05_bp": -911.5678829412855,
+        "p05_random_bp": -654.0055309837692,
+        "independent_trends_or_episodes": 1841
+      },
+      {
+        "period": "late",
+        "group": "3+",
+        "count": 3179,
+        "symbols": 264,
+        "net_bp": -60.91784374288383,
+        "random_bp": -7.509425517573671,
+        "worst_bp": -5352.400942518758,
+        "worst_random_bp": -2672.176983037231,
+        "p05_bp": -1009.4179161867515,
+        "p05_random_bp": -690.5625531118844,
+        "independent_trends_or_episodes": 1390
+      }
+    ],
+    "note": "Risk is per paired fill. M4 primary estimates remain equally weighted by episode, not by fill. No capital simulation.",
+    "command": ".venv/bin/python -m yoyo.research_workspace.radar_ledger_checks m3"
+  },
+  "training_eligible": false,
+  "production_eligible": false
+}

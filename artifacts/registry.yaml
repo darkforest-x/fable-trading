@@ -19,6 +19,108 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m1d-reclaim-speed-okx26-um632-20261215-v1
+    artifact_type: dataset
+    role: m1d_native_final_sweep_clock
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2baac246085f247d0361747b1378a1863fd9d317
+    generator_commit: 2baac246085f247d0361747b1378a1863fd9d317
+    source_path: experiments/active/exp-m1d-reclaim-speed-okx26-um632-20261215-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-reclaim-speed-okx26-um632-20261215-v1/results/receipt.json
+    sha256: 57b575ede9a302036e2cd160d1c7bede6df535973bbc5486772d9d68129570d3
+    size_bytes: 982
+    config_hash: aeae6192e4611e2d21fae1e15da4f053f564e53f96821df0f192d2abb983307f
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "First-sweep-hour rejection versus immediate prior outside run with a new high, both below 1.618. Retain the separate observation group. Historical OKX26 and Binance main632 ending 2026-11-02 05:00 UTC. NY-week bootstrap, no new orders."
+
+  - artifact_id: m2-r2-support-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_support_timing_matched_controls
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0eb7b6f3aa1124d6bd4598d447522a28b8b2ea89
+    generator_commit: 0eb7b6f3aa1124d6bd4598d447522a28b8b2ea89
+    source_path: experiments/active/exp-m2-r2-support-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-r2-support-um632-20261215-v1/checks.json
+    sha256: 5e6aceb827023358afe64bcdc0fd48dc537eac3f7dd2920cfad36a190fcfa7a6
+    size_bytes: 5696
+    config_hash: e2768160318f0c3cb02bbda391778dc385820f32bce5484f645c4c7596f940bc
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Fixed 3R. 461 reused and 676 new controls. 15 signal and 11 control exits crossed July 2025, one gap-censored control. checks.json excludes entire affected horizon groups. 10bp and real funding common subset only. Original run module and shared inputs local. Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.radar_r2_support --run. Numeric parent end exclusive 2026-10-29 00:00 UTC supersedes the earlier prose cutoff."
+
+  - artifact_id: m3-cloud-contacts-okx-20261215-v1
+    artifact_type: dataset
+    role: okx_hourly_bull_cloud_visits
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9a59364032d9c9fee1ff3349c70ed874ca9bfd4e
+    generator_commit: 9a59364032d9c9fee1ff3349c70ed874ca9bfd4e
+    source_path: experiments/active/exp-m3-cloud-contacts-okx-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m3-cloud-contacts-okx-20261215-v1/checks.json
+    sha256: 3c9548ff8efd5e4c845e6afdc420a295f331f9d75fc69e3f5597204df7c5c7a7
+    size_bytes: 3892
+    config_hash: a9ca6951592c38ae6dc24747827024e6b16505c8cc835ed7efc03ab55dde7e10
+    data_cutoff: "2026-08-10T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Reject standalone long entries based on ordinal contact. Trend lifecycle proxy only. 1h delay and 24h hold, no portfolio. 270 eligible non-BTC series, local survivorship bias. Weekly resampling."
+
+  - artifact_id: m4-panic-strength-okx-20261215-v1
+    artifact_type: dataset
+    role: okx_btc_second_low_cross_section
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9a59364032d9c9fee1ff3349c70ed874ca9bfd4e
+    generator_commit: 9a59364032d9c9fee1ff3349c70ed874ca9bfd4e
+    source_path: experiments/active/exp-m4-panic-strength-okx-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m4-panic-strength-okx-20261215-v1/checks.json
+    sha256: 76b700e1ee86402190b09e85c13dea3986a44520238b93f18d9490d874bf686c
+    size_bytes: 3078
+    config_hash: 1a26fac61ef8e098518beb0392e57b54e7a9fa7bf7d1e646bf4b216d711f4e9c
+    data_cutoff: "2026-08-10T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Equal weight per BTC episode with 5 or fewer sampled per group. Additional census at census/summary.json reuses all fixed episodes and original fills, separate from the registered sample. No reverse-direction inference. 1h delay and 24h hold."
+
+  - artifact_id: m4-panic-strength-okx-20261215-v1-census
+    artifact_type: dataset
+    role: episode_equal_full_pool_sensitivity
+    source_repo: darkforest-x/fable-trading
+    source_commit: 257ceb2e599a9311d785d7cf26df024ed9b84962
+    generator_commit: 257ceb2e599a9311d785d7cf26df024ed9b84962
+    source_path: experiments/active/exp-m4-panic-strength-okx-20261215-v1/census/summary.json
+    storage_uri: repo://experiments/active/exp-m4-panic-strength-okx-20261215-v1/census/summary.json
+    sha256: e9f7af92a36d2bda755344d8f47f70fc5c29c5c7921227452a9e5192557999d7
+    size_bytes: 7200
+    config_hash: 435ab06b8a33ceca40e67615ad85333133d3015831c7e81f9f97bff50ce67b7d
+    data_cutoff: "2026-08-10T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same 72 market events and primary comparison. 2921 identical native clocks reused, 46945 new clocks. Secondary coverage check only."
+
+  - artifact_id: ai-blind-deep-okx26-20261215-v1
+    artifact_type: dataset
+    role: anonymous_m1d_deep_decisions
+    source_repo: darkforest-x/fable-trading
+    source_commit: 08a7e377138c9afd8bf00f24b8d132af149fcca6
+    generator_commit: 08a7e377138c9afd8bf00f24b8d132af149fcca6
+    source_path: experiments/active/exp-ai-blind-deep-okx26-20261215-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-ai-blind-deep-okx26-20261215-v1/results/receipt.json
+    sha256: 80e5f92b6ce68a9bf404127ff8bb4a35a9eedb2a2ce2d337da228f68a8b17870
+    size_bytes: 833
+    config_hash: 9ec794c34db81e7ea61cff651774374010f8071848325a7b6327a8605591c17c
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Blinded fixed gpt-6-luna max decisions on 459 eligible OKX26 native M1-D Deep entries. Identities and outcomes withheld. Simultaneous confirmation-price comparison without latency, not the live desktop prompt. K/S binary only. No continuous ranking, no decile analysis."
+
   - artifact_id: m1d-va-split-okx26-um632-20261215-v1
     artifact_type: dataset
     role: m1d_static_poc_monday_low_fractions

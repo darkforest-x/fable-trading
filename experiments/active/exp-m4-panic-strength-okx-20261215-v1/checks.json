@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-12-15T14:28:16.564551+00:00",
+  "generator_commit": "846310318dd0703750f26d45cafb66d8a67a828d",
+  "python": "3.9.6",
+  "pandas": "2.3.3",
+  "numpy": "2.0.2",
+  "builder_sha256": "4b14a8de1965fbd827969ec64ade7b5d5b4010eb54e73c37637ffe13ff20069b",
+  "config_sha256": "1a26fac61ef8e098518beb0392e57b54e7a9fa7bf7d1e646bf4b216d711f4e9c",
+  "sha256": {
+    "config.json": "1a26fac61ef8e098518beb0392e57b54e7a9fa7bf7d1e646bf4b216d711f4e9c",
+    "events.parquet": "ba4a8ab7c30a3c0822a13517ea418cfa1444876b9a343d1efbb1ac9b7ca7e426",
+    "fills.parquet": "496a87e56ec38caa5f5e9ae7023a36d4eb92856a5c5e78fe40dbf10f678efbd0",
+    "inputs.json": "c0bacd57ef65ee81f720aad44a48aa02fac87609d941e1d596335cabeff2f503",
+    "paths.parquet": "303da5be083952ee92fbd933ccd8af65cac649a808875cd5058514d0985c3bd6",
+    "summary.json": "ed2dc5e86b41e33a3a5ec9caefb57a7eb8e5532d17bfb6dd7afceb3bff60095f"
+  },
+  "audit_sha256": "4b14a8de1965fbd827969ec64ade7b5d5b4010eb54e73c37637ffe13ff20069b",
+  "results": {
+    "fee_max_error_bp": 1.0002247918805551e-07,
+    "unique_fills": 2126,
+    "paired": 706,
+    "per_fill_diagnostics": [
+      {
+        "period": "early",
+        "group": "higher",
+        "count": 138,
+        "symbols": 100,
+        "net_bp": 54.64197549139476,
+        "random_bp": -42.55189963277059,
+        "worst_bp": -4264.743749029352,
+        "worst_random_bp": -1732.245056967212,
+        "p05_bp": -1195.3039293569864,
+        "p05_random_bp": -882.414015676635,
+        "independent_trends_or_episodes": 28
+      },
+      {
+        "period": "early",
+        "group": "not_higher",
+        "count": 140,
+        "symbols": 108,
+        "net_bp": -137.08936273681664,
+        "random_bp": -6.812485405905191,
+        "worst_bp": -2356.6993754474315,
+        "worst_random_bp": -1058.6428041815502,
+        "p05_bp": -1063.8848577564033,
+        "p05_random_bp": -581.6683004559632,
+        "independent_trends_or_episodes": 28
+      },
+      {
+        "period": "late",
+        "group": "higher",
+        "count": 211,
+        "symbols": 137,
+        "net_bp": 20.601210760611824,
+        "random_bp": 5.106205813065632,
+        "worst_bp": -5783.1058869001545,
+        "worst_random_bp": -1203.6784213339965,
+        "p05_bp": -853.2164741871113,
+        "p05_random_bp": -783.3428518185697,
+        "independent_trends_or_episodes": 44
+      },
+      {
+        "period": "late",
+        "group": "not_higher",
+        "count": 217,
+        "symbols": 138,
+        "net_bp": -36.09644448385678,
+        "random_bp": -58.3213804765967,
+        "worst_bp": -3998.2832523199295,
+        "worst_random_bp": -1798.7301751825237,
+        "p05_bp": -1125.2938517626044,
+        "p05_random_bp": -590.7340490710267,
+        "independent_trends_or_episodes": 44
+      }
+    ],
+    "note": "Risk is per paired fill. M4 primary estimates remain equally weighted by episode, not by fill. No capital simulation.",
+    "command": ".venv/bin/python -m yoyo.research_workspace.radar_ledger_checks m4"
+  },
+  "training_eligible": false,
+  "production_eligible": false
+}

@@ -1,0 +1,238 @@
+{
+  "bootstrap_replicates": 4999,
+  "cluster": "UTC Monday weeks, episodes equally weighted",
+  "new_native_clocks": 46945,
+  "paths": 50151,
+  "periods": {
+    "all": {
+      "direct_contrasts": {
+        "net_bp": {
+          "ci95": [
+            -103.28566901591103,
+            119.87713314904602
+          ],
+          "difference": -2.4166997675387796,
+          "episodes": 72
+        },
+        "paired_net": {
+          "ci95": [
+            -132.49027488590028,
+            85.51617553101487
+          ],
+          "difference": -30.42694415662789,
+          "episodes": 72
+        }
+      },
+      "groups": {
+        "higher": {
+          "control_net_bp": -3.14105987189786,
+          "episodes": 72,
+          "gross_bp": -42.2880999581651,
+          "native_signals": 4720,
+          "net_bp": -52.26695591875349,
+          "net_ci95": [
+            -169.98727317280608,
+            74.2085027870506
+          ],
+          "paired_ci95": [
+            -167.59685953033014,
+            72.67749709330982
+          ],
+          "paired_net_bp": -48.31099633098366,
+          "paired_signals": 4684,
+          "population": 4722,
+          "same_window_descriptive_episode_mean": {
+            "btc_change": -0.01282357869489698,
+            "coin_change": 0.022449672904644977,
+            "market_percentile": 0.8632756822777705,
+            "relative_btc": 0.03527325159954195
+          },
+          "weeks": 42,
+          "win_rate": 0.4286591281742596
+        },
+        "not_higher": {
+          "control_net_bp": -31.823584680311782,
+          "episodes": 72,
+          "gross_bp": -39.87019123829363,
+          "native_signals": 12063,
+          "net_bp": -49.85025615121471,
+          "net_ci95": [
+            -135.97833262958372,
+            37.30022894195489
+          ],
+          "paired_ci95": [
+            -102.75211391896632,
+            67.82947126447917
+          ],
+          "paired_net_bp": -17.88405217435579,
+          "paired_signals": 12006,
+          "population": 12071,
+          "same_window_descriptive_episode_mean": {
+            "btc_change": -0.01282357869489698,
+            "coin_change": -0.024703750796566348,
+            "market_percentile": 0.3632756822777709,
+            "relative_btc": -0.011880172101669355
+          },
+          "weeks": 42,
+          "win_rate": 0.4814801548947785
+        }
+      }
+    },
+    "early": {
+      "direct_contrasts": {
+        "net_bp": {
+          "ci95": [
+            -177.9103429619809,
+            321.6259486796364
+          ],
+          "difference": 55.18432224806354,
+          "episodes": 28
+        },
+        "paired_net": {
+          "ci95": [
+            -159.0818303093985,
+            306.8572128098452
+          ],
+          "difference": 56.70689975752539,
+          "episodes": 28
+        }
+      },
+      "groups": {
+        "higher": {
+          "control_net_bp": -30.858879516740704,
+          "episodes": 28,
+          "gross_bp": -12.860708183012084,
+          "native_signals": 1619,
+          "net_bp": -22.854277837614706,
+          "net_ci95": [
+            -252.1833148561293,
+            235.55886741492168
+          ],
+          "paired_ci95": [
+            -193.71513992267614,
+            239.82768380811643
+          ],
+          "paired_net_bp": 8.786849664380128,
+          "paired_signals": 1614,
+          "population": 1620,
+          "same_window_descriptive_episode_mean": {
+            "btc_change": -0.01105605665074114,
+            "coin_change": 0.024375595041854773,
+            "market_percentile": 0.8630592845816734,
+            "relative_btc": 0.03543165169259591
+          },
+          "weeks": 18,
+          "win_rate": 0.4296602064577228
+        },
+        "not_higher": {
+          "control_net_bp": -30.418783280310898,
+          "episodes": 28,
+          "gross_bp": -68.07263639707661,
+          "native_signals": 4089,
+          "net_bp": -78.03860008567824,
+          "net_ci95": [
+            -219.38265107708582,
+            88.08396416870036
+          ],
+          "paired_ci95": [
+            -197.0130046562381,
+            122.95117186177028
+          ],
+          "paired_net_bp": -47.92005009314526,
+          "paired_signals": 4082,
+          "population": 4091,
+          "same_window_descriptive_episode_mean": {
+            "btc_change": -0.01105605665074114,
+            "coin_change": -0.02640486633832322,
+            "market_percentile": 0.36305928458167347,
+            "relative_btc": -0.01534880968758207
+          },
+          "weeks": 18,
+          "win_rate": 0.4762444168844954
+        }
+      }
+    },
+    "late": {
+      "direct_contrasts": {
+        "net_bp": {
+          "ci95": [
+            -103.65623570189729,
+            19.3844597313628
+          ],
+          "difference": -39.07189559564935,
+          "episodes": 44
+        },
+        "paired_net": {
+          "ci95": [
+            -168.57891640998633,
+            -6.3605809967768305
+          ],
+          "difference": -85.87575392017995,
+          "episodes": 44
+        }
+      },
+      "groups": {
+        "higher": {
+          "control_net_bp": 14.497552629365773,
+          "episodes": 44,
+          "gross_bp": -61.01462199689885,
+          "native_signals": 3101,
+          "net_bp": -70.98411469765998,
+          "net_ci95": [
+            -184.18770767181286,
+            35.79475214378035
+          ],
+          "paired_ci95": [
+            -210.92815963268168,
+            32.97392951798761
+          ],
+          "paired_net_bp": -84.64598923712423,
+          "paired_signals": 3070,
+          "population": 3102,
+          "same_window_descriptive_episode_mean": {
+            "btc_change": -0.013948365450268879,
+            "coin_change": 0.021224086090056948,
+            "market_percentile": 0.86341338990256,
+            "relative_btc": 0.035172451540325826
+          },
+          "weeks": 24,
+          "win_rate": 0.4280220783575103
+        },
+        "not_higher": {
+          "control_net_bp": -32.71754920758508,
+          "episodes": 44,
+          "gross_bp": -21.923180682704473,
+          "native_signals": 7974,
+          "net_bp": -31.912219102010624,
+          "net_ci95": [
+            -138.01108597029634,
+            71.02732014414781
+          ],
+          "paired_ci95": [
+            -95.2100496366105,
+            102.6222698165363
+          ],
+          "paired_net_bp": 1.229764683055703,
+          "paired_signals": 7924,
+          "population": 7980,
+          "same_window_descriptive_episode_mean": {
+            "btc_change": -0.013948365450268879,
+            "coin_change": -0.023621222724539235,
+            "market_percentile": 0.36341338990256006,
+            "relative_btc": -0.009672857274270353
+          },
+          "weeks": 24,
+          "win_rate": 0.48481198817404964
+        }
+      }
+    }
+  },
+  "population": 16793,
+  "sha256": {
+    "inputs.json": "bdccaff179c72249f66f5c416bac1818d41c7e79dbbfd284e2065cc7a4bc7261",
+    "new_fills.parquet": "ccbd244fd4a7bfe6d43b6c7f086d50c9c472f0d4a8cd043c5e4a8e4d57a7ad04",
+    "paths.parquet": "d40af10eda04384317275c2e45e5e1e54352273e188eea6a03476b0243c60132"
+  },
+  "study": "m4 full-pool coverage sensitivity",
+  "units": "basis points per independent long"
+}

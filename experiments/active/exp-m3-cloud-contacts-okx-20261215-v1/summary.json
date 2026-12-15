@@ -1,0 +1,355 @@
+{
+  "bootstrap_replicates": 4999,
+  "cluster": "UTC Monday weeks, anchored at signal decision",
+  "events": 13277,
+  "paths": 39472,
+  "periods": {
+    "all": {
+      "direct_contrasts": {
+        "2_vs_1": {
+          "net_bp": {
+            "ci95": [
+              -22.709352261539472,
+              45.334111315722886
+            ],
+            "difference": 9.472460190816292,
+            "valid_resamples": 4999,
+            "weeks": 57
+          },
+          "paired_net": {
+            "ci95": [
+              -31.01208627684456,
+              61.625597995841815
+            ],
+            "difference": 13.195326001950978,
+            "valid_resamples": 4999,
+            "weeks": 57
+          }
+        },
+        "3+_vs_1": {
+          "net_bp": {
+            "ci95": [
+              -64.92542882301126,
+              49.71676156360738
+            ],
+            "difference": -8.933934499141124,
+            "valid_resamples": 4999,
+            "weeks": 57
+          },
+          "paired_net": {
+            "ci95": [
+              -89.0246138973329,
+              47.55298230374362
+            ],
+            "difference": -20.51728974969008,
+            "valid_resamples": 4999,
+            "weeks": 57
+          }
+        }
+      },
+      "groups": {
+        "1": {
+          "control_net_bp": -4.506812639468641,
+          "gross_bp": -41.215436040565194,
+          "native_signals": 4874,
+          "net_bp": -51.19482833042425,
+          "net_ci95": [
+            -116.73161556755514,
+            5.481668961703768
+          ],
+          "paired_ci95": [
+            -114.16419012510161,
+            19.60928428433973
+          ],
+          "paired_net_bp": -42.70464146421567,
+          "paired_signals": 4804,
+          "paired_units": 4804,
+          "population_events": 4874,
+          "selected": 4874,
+          "units_in_mean": 4874,
+          "weeks": 57,
+          "win_rate": 0.4152646696758309
+        },
+        "2": {
+          "control_net_bp": -8.229678450603318,
+          "gross_bp": -30.844536351890294,
+          "native_signals": 3217,
+          "net_bp": -40.82911409256568,
+          "net_ci95": [
+            -104.30821696172575,
+            16.15567300648846
+          ],
+          "paired_ci95": [
+            -95.54056684168758,
+            30.446882279571785
+          ],
+          "paired_net_bp": -29.50931546226469,
+          "paired_signals": 3175,
+          "paired_units": 3175,
+          "population_events": 3217,
+          "selected": 3217,
+          "units_in_mean": 3217,
+          "weeks": 57,
+          "win_rate": 0.4128069630090146
+        },
+        "3+": {
+          "control_net_bp": 7.076542611080316,
+          "gross_bp": -50.89573187617009,
+          "native_signals": 5186,
+          "net_bp": -60.870284018463366,
+          "net_ci95": [
+            -129.47497370072867,
+            2.6278200265436418
+          ],
+          "paired_ci95": [
+            -139.458379967517,
+            4.452684971362953
+          ],
+          "paired_net_bp": -63.22193121390575,
+          "paired_signals": 5129,
+          "paired_units": 5129,
+          "population_events": 5186,
+          "selected": 5186,
+          "units_in_mean": 5186,
+          "weeks": 57,
+          "win_rate": 0.393945237177015
+        }
+      }
+    },
+    "early": {
+      "direct_contrasts": {
+        "2_vs_1": {
+          "net_bp": {
+            "ci95": [
+              -43.344249601502824,
+              75.94630509545321
+            ],
+            "difference": 13.463070470139463,
+            "valid_resamples": 4999,
+            "weeks": 26
+          },
+          "paired_net": {
+            "ci95": [
+              -64.56301198968109,
+              79.99932235122803
+            ],
+            "difference": 3.276855418449891,
+            "valid_resamples": 4999,
+            "weeks": 26
+          }
+        },
+        "3+_vs_1": {
+          "net_bp": {
+            "ci95": [
+              -67.56958878173673,
+              93.44756391864716
+            ],
+            "difference": 11.972758125622342,
+            "valid_resamples": 4999,
+            "weeks": 26
+          },
+          "paired_net": {
+            "ci95": [
+              -128.83125490120335,
+              68.39532874370582
+            ],
+            "difference": -29.12639959107819,
+            "valid_resamples": 4999,
+            "weeks": 26
+          }
+        }
+      },
+      "groups": {
+        "1": {
+          "control_net_bp": -10.243747064086387,
+          "gross_bp": -53.17984514247814,
+          "native_signals": 2111,
+          "net_bp": -63.153255226320624,
+          "net_ci95": [
+            -189.05629055980108,
+            37.14971688669503
+          ],
+          "paired_ci95": [
+            -194.34238104320107,
+            60.46598614754708
+          ],
+          "paired_net_bp": -50.09407407962002,
+          "paired_signals": 2080,
+          "paired_units": 2080,
+          "population_events": 2111,
+          "selected": 2111,
+          "units_in_mean": 2111,
+          "weeks": 26,
+          "win_rate": 0.41212695405021316
+        },
+        "2": {
+          "control_net_bp": -0.05753201239679146,
+          "gross_bp": -39.41115978701509,
+          "native_signals": 1352,
+          "net_bp": -49.39145421386462,
+          "net_ci95": [
+            -178.44869291364387,
+            55.33168174441024
+          ],
+          "paired_ci95": [
+            -177.0655369088144,
+            58.92902054598463
+          ],
+          "paired_net_bp": -46.81721866117013,
+          "paired_signals": 1334,
+          "paired_units": 1334,
+          "population_events": 1352,
+          "selected": 1352,
+          "units_in_mean": 1352,
+          "weeks": 26,
+          "win_rate": 0.40902366863905326
+        },
+        "3+": {
+          "control_net_bp": 30.855410652614168,
+          "gross_bp": -42.22354722917046,
+          "native_signals": 1972,
+          "net_bp": -52.20243546343032,
+          "net_ci95": [
+            -184.92174886053016,
+            50.72775362304859
+          ],
+          "paired_ci95": [
+            -227.55721589179274,
+            28.302093079182363
+          ],
+          "paired_net_bp": -79.22047367069821,
+          "paired_signals": 1950,
+          "paired_units": 1950,
+          "population_events": 1972,
+          "selected": 1972,
+          "units_in_mean": 1972,
+          "weeks": 26,
+          "win_rate": 0.4026369168356998
+        }
+      }
+    },
+    "late": {
+      "direct_contrasts": {
+        "2_vs_1": {
+          "net_bp": {
+            "ci95": [
+              -30.83243657054156,
+              47.9949202927375
+            ],
+            "difference": 6.069215830651629,
+            "valid_resamples": 4999,
+            "weeks": 31
+          },
+          "paired_net": {
+            "ci95": [
+              -35.532720983968346,
+              81.34019780770355
+            ],
+            "difference": 20.094294960179745,
+            "valid_resamples": 4999,
+            "weeks": 31
+          }
+        },
+        "3+_vs_1": {
+          "net_bp": {
+            "ci95": [
+              -105.40810454950065,
+              56.03635553060623
+            ],
+            "difference": -23.72945991939261,
+            "valid_resamples": 4999,
+            "weeks": 31
+          },
+          "paired_net": {
+            "ci95": [
+              -113.00397482137532,
+              71.00902642467621
+            ],
+            "difference": -16.346221636293144,
+            "valid_resamples": 4999,
+            "weeks": 31
+          }
+        }
+      },
+      "groups": {
+        "1": {
+          "control_net_bp": -0.12618723447418226,
+          "gross_bp": -32.07433303146703,
+          "native_signals": 2763,
+          "net_bp": -42.05829587395038,
+          "net_ci95": [
+            -110.34647912845365,
+            13.487069344759906
+          ],
+          "paired_ci95": [
+            -110.81379721425394,
+            23.991108351212123
+          ],
+          "paired_net_bp": -37.06219658901704,
+          "paired_signals": 2724,
+          "paired_units": 2724,
+          "population_events": 2763,
+          "selected": 2763,
+          "units_in_mean": 2763,
+          "weeks": 31,
+          "win_rate": 0.417661961635903
+        },
+        "2": {
+          "control_net_bp": -14.151266364002284,
+          "gross_bp": -24.634308531896355,
+          "native_signals": 1865,
+          "net_bp": -34.62199138801012,
+          "net_ci95": [
+            -99.16616706944211,
+            19.62259261321445
+          ],
+          "paired_ci95": [
+            -94.11219490926807,
+            46.731473113493806
+          ],
+          "paired_net_bp": -16.967901628837296,
+          "paired_signals": 1841,
+          "paired_units": 1841,
+          "population_events": 1865,
+          "selected": 1865,
+          "units_in_mean": 1865,
+          "weeks": 31,
+          "win_rate": 0.4155495978552279
+        },
+        "3+": {
+          "control_net_bp": -7.509425517573671,
+          "gross_bp": -56.21668648845485,
+          "native_signals": 3214,
+          "net_bp": -66.18857815366098,
+          "net_ci95": [
+            -152.64355375230716,
+            9.979279632046252
+          ],
+          "paired_ci95": [
+            -152.4732605055287,
+            29.515892472834974
+          ],
+          "paired_net_bp": -53.408418225310186,
+          "paired_signals": 3179,
+          "paired_units": 3179,
+          "population_events": 3214,
+          "selected": 3214,
+          "units_in_mean": 3214,
+          "weeks": 31,
+          "win_rate": 0.3886123210952085
+        }
+      }
+    }
+  },
+  "selected": 13277,
+  "sha256": {
+    "config.json": "a9ca6951592c38ae6dc24747827024e6b16505c8cc835ed7efc03ab55dde7e10",
+    "events.parquet": "84e2103273fea415e0419e3e40ef5bd5bd7e8aaec48da97d7f37a70d60f4575e",
+    "fills.parquet": "abe3f7a56b436dfde6f48658149378d05b80e9a4f75e195ef49ff4fbb0cb21af",
+    "inputs.json": "c0bacd57ef65ee81f720aad44a48aa02fac87609d941e1d596335cabeff2f503",
+    "paths.parquet": "94a8dde9d86ba4b8cf6233261c103479888dde18c61490f5c5e471bba4cc7210"
+  },
+  "study": "m3",
+  "unique_native_trades": 39193,
+  "units": "basis points per independent long"
+}
