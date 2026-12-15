@@ -107,6 +107,13 @@ def at_deep(bars, elapsed, entry, stop, target, span):
     }
 
 
+def same_entry(raw_close, signal_close, entry, tick):
+    """Match raw detector close and the parent's separately tick-aligned execution."""
+    return np.isclose(raw_close, signal_close, rtol=1e-12, atol=1e-13) and (
+        abs(entry - signal_close) <= tick * 0.501
+    )
+
+
 def label(job):
     venue, symbol, w, cov = job
     t, raw = source.load_data(venue, symbol, source.ms(source.CFG["end"][venue]))
@@ -134,7 +141,7 @@ def label(job):
             if not (
                 k < j
                 and frozen.complete(t[k:j], event.confirm_ms, event.entry_ms)
-                and np.isclose(raw[3][j - 1], event.entry, rtol=1e-12, atol=1e-13)
+                and same_entry(raw[3][j - 1], event.signal_close, event.entry, cov.tick)
             ):
                 raise ValueError((symbol, "entry drift"))
             deep = np.rint(np.column_stack([x[j - 3 : j] for x in raw]) * S).astype(

@@ -79,3 +79,9 @@ def test_clock_and_rounded_bracket_visible_at_deep():
     assert rr.at_deep(seq, 6, 1700, 2100, 1000, 1000)["room_x10"] == 18
     with pytest.raises(ValueError):
         rr.at_deep(seq, 5, 1700, 2100, 1000, 1000)
+
+
+def test_early_ada_raw_vs_tick_aligned_prices():
+    assert rr.same_entry(0.04989, 0.04989, 0.0499, 0.0001)
+    assert not rr.same_entry(0.04988, 0.04989, 0.0499, 0.0001)
+    assert not rr.same_entry(0.04989, 0.04989, 0.0500, 0.0001)
