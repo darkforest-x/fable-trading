@@ -1,0 +1,13 @@
+{
+  "parent": "exp-m4-panic-strength-okx-20261215-v1",
+  "purpose": "Coverage sensitivity after the original draw of up to five contracts per class. Freeze all original events, signals, costs, times and controls. Include all other eligible contracts in each of the identical episodes. No new feature or threshold.",
+  "seed_for_new_draws": 20261216,
+  "reuse": "Reuse the verified fee-aware M3 and M4 fills at identical clocks. Execute new clocks only. Keep sampling results independently.",
+  "commands": [
+    ".venv/bin/python -m yoyo.research_workspace.radar_cloud_panic_census build",
+    "/Users/zhangzc/.local/bin/nautilus-python -m yoyo.research_workspace.radar_cloud_panic_census fill",
+    ".venv/bin/python -m yoyo.research_workspace.radar_cloud_panic_census summarize"
+  ],
+  "training_eligible": false,
+  "production_eligible": false
+}
