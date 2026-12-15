@@ -15,6 +15,76 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-m1d-reclaim-speed-okx26-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 550ccdb8f07bb60a80628cea1754a5837fc63f3d
+    status: active
+    question: "Does an immediate Monday-high rejection outperform established outside consolidation on native M1-D shorts below the 1.618 extension?"
+    single_variable: "Predefined hourly behavior at the final sweep. Compare immediate reclaim versus re-high after outside acceptance, keeping all Deep orders and matched draws unchanged."
+    result: "Pending execution under the preregistered protocol."
+    notes: "Historical only. Held apart from other screens. See per-study config for clocks, costs, matching and exclusions."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m2-r2-support-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 550ccdb8f07bb60a80628cea1754a5837fc63f3d
+    status: active
+    question: "Does already known ascending support improve right-side R2 rebreaks given a green BTC 4H cloud?"
+    single_variable: "Support present versus absent. Fixed parent 3R exit and 240h horizon. Match BTC-green timing with a volatility bucket."
+    result: "Pending execution under the preregistered protocol."
+    notes: "Historical only. Held apart from other screens. See per-study config for clocks, costs, matching and exclusions."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m3-cloud-contacts-okx-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 550ccdb8f07bb60a80628cea1754a5837fc63f3d
+    status: active
+    question: "Does a renewed cloud contact have less value than the first touch during an advancing trend?"
+    single_variable: "Independent touch ordinal in the same bullish episode. One fixed observation horizon and time-matched controls."
+    result: "Pending execution under the preregistered protocol."
+    notes: "Historical only. Held apart from other screens. See per-study config for clocks, costs, matching and exclusions."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m4-panic-strength-okx-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 550ccdb8f07bb60a80628cea1754a5837fc63f3d
+    status: active
+    question: "At a confirmed second BTC low after a drawdown, do contracts holding a higher low outperform their peers?"
+    single_variable: "Higher versus non-higher low during the same market retest. Record the contemporaneous market distribution without optimizing a rank cutoff."
+    result: "Pending execution under the preregistered protocol."
+    notes: "Historical only. Held apart from other screens. See per-study config for clocks, costs, matching and exclusions."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-ai-blind-deep-okx26-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 550ccdb8f07bb60a80628cea1754a5837fc63f3d
+    status: active
+    question: "Can a blinded AI review improve the fixed OKX M1-D Deep rules on the same eligible trades?"
+    single_variable: "One anonymous accept or skip decision per standard native entry, compared with all eligible and same-count random retention. No ranking or model training."
+    result: "Pending execution under the preregistered protocol."
+    notes: "Historical only. Held apart from other screens. See per-study config for clocks, costs, matching and exclusions."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-m1d-va-split-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 597274f42d75fe6c8a7b2f13ce4c269623a2a48e

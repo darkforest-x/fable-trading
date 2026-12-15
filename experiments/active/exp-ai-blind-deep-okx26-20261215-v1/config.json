@@ -1,0 +1,21 @@
+{
+  "id": "exp-ai-blind-deep-okx26-20261215-v1",
+  "parent": "exp-m1d-reclaim-speed-okx26-um632-20261215-v1",
+  "question": "Does a single blind AI keep/skip decision add fee-net R versus taking every eligible native Deep short?",
+  "scope": "All OKX26 native M1-D Deep fills after excluding the current radar outside-consolidation observation group in both arms. No symbol, time, order identity, future outcome or hindsight. Entries use the original closed 15m clock. This tests a new independent screening prompt, not the historical desktop shortlist.",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "max",
+  "start": "2020-03-01T00:00:00Z",
+  "split": "2025-07-01T00:00:00Z",
+  "end": "2026-12-14T05:00:00Z",
+  "factor": "One yes/no screen without capacity limits. Original ledger versus AI subset. Display order randomized only for blinding. No training, no scoring threshold, no performance feedback or selection of prompt.",
+  "prompt": "Review each anonymous historical M1-D short independently at its first confirmed Deep close. Every setup has swept the Monday high, broken structure and retested. Judge structural rejection, failure to hold above the high, decisive displacement, timely retest and remaining reward versus risk. Prefer coherent invalidated breakouts with room to move. Skip weak or ambiguous cases. No quota or ranking. Use only the supplied row. Return one K (keep) or S (skip) per row in order. No tools, no external data. Columns in order: width of the Monday range in bp of Monday high, peak overshoot as percent of Monday width, consecutive prior 1h closes above high, sweep-hour close relative to high as signed percent of width, hours from sweep open to structure confirmation, confirmation close relative to high as signed percent of width, bearish confirmation body as signed percent of width, elapsed quarters to Deep entry, bearish 15m body as percent of width, remaining gross reward/risk times ten.",
+  "cost": "Frozen NautilusTrader trades, Monday-low target. OKX Lv1 snapshot 2026-10-23 taker 5bp market, stop or expiry and maker 2bp TP. Stress 10bp per taker separately. Funding unavailable.",
+  "controls": "Same matched controls per entry as parent. Compare original per-opportunity R to AI where skips are zero. Compare retained rows to same-count random retention within calendar month and split. Equal-retention high reward/risk benchmark descriptive only. Classifier returns no continuous scores.",
+  "inference": "Predefined later OKX. Require positive lower bounds on net and control-adjusted per-opportunity changes, positive selected mean and positive selection above month-random thinning. Joint NY-week bootstrap 95% with 10000 draws. IS and full descriptive. Report retained mean, skipped opportunity cost, wins retained and losses avoided. Reused history only.",
+  "seed": 20261215,
+  "draws": 10000,
+  "reproduce": "Prepare blind rows via parent. Archive one masked response per row before evaluation. Then .venv/bin/python -m yoyo.research_workspace.radar_reclaim score",
+  "training_eligible": false,
+  "production_eligible": false
+}

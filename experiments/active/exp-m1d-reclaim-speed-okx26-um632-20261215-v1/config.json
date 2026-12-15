@@ -1,0 +1,19 @@
+{
+  "id": "exp-m1d-reclaim-speed-okx26-um632-20261215-v1",
+  "parent": "exp-m1-touch24-okx26-um632-20261214-v1",
+  "question": "Do immediate rejections outperform outside consolidations before a new high, on sub-extension M1-D waves?",
+  "scope": "NY Monday, native 1H M1-D short confirmations, including rearmed waves. Freeze the 36h / 30% / first closed 15m Deep entry and the Monday-low target. No 24h list screen. The reference is an observational cohort only.",
+  "factor": "Final hourly sweep behavior, known at MSB close. Compare fast (no consecutive outside closes just before sweep and that hour closes strictly below Monday high) to accepted (two or more immediately preceding hourly closes above Monday high, new high above all their highs). Both peaks strictly below upper 1.618. Equality, extension, delayed and residual cases separate. Record reclaim delay and prior longest streak for auditing, never as secondary filters.",
+  "source": "Read-only OKX 26 local USDT perpetuals (selection bias), Binance USD-M main632 separately. Parent NautilusTrader 1.231.0 independent 5m ledger. No portfolio or new execution.",
+  "start": "2020-03-01T00:00:00Z",
+  "split": "2025-07-01T00:00:00Z",
+  "end": {"okx26": "2026-12-14T05:00:00Z", "um632": "2026-11-02T05:00:00Z"},
+  "cost": "Inherited OKX Lv1 2026-10-23, both venues. 5bp market/stop/expiry, 2bp target. Separate 10bp per taker stress and covered funding.",
+  "controls": "Parent randomized times up to two per fill, same symbol, direction, split, continuous block, UTC 6h block, minute, 24h volatility bucket, relative brackets, horizon and fees. Within 30 days with a 24h blackout. One control mean per fill.",
+  "inference": "Later OKX first, later Binance replication. One fast minus accepted contrast. Joint NY-week resampling of trade-weighted net R and excess R on paired entries. 95% exploratory intervals. Need both lower bounds above zero on both venues for historical support. Earlier/full, all and other categories descriptive. Prior history reused. Deduct no capital for unfilled waves in per-wave totals.",
+  "draws": 10000,
+  "seed": 20261215,
+  "reproduce": ".venv/bin/python -m yoyo.research_workspace.radar_reclaim prepare",
+  "training_eligible": false,
+  "production_eligible": false
+}
