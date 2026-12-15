@@ -17,15 +17,17 @@ experiments:
 
   - experiment_id: exp-m1d-va-split-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 5740cbb0a326321fea8dedb30939aeb0d7c1f709
-    status: active
+    source_commit: 597274f42d75fe6c8a7b2f13ce4c269623a2a48e
+    status: inconclusive
     question: "Can a static split between the prior NY week TPO POC and Monday low raise net R per M1-D entry while retaining large winners?"
     single_variable: "Allocate 0%, 30%, 50% or 100% of original size to POC and the remainder to Monday low at entry. No stop change or break-even move."
+    result: "Later Binance n=230. For 0/30/50/100% POC, net +0.0728/+0.0745/+0.0756/+0.0784R, wins 86/94/99/127, >=2R outcomes 26/19/16/10. Half split delta +0.0028R [−0.0794,+0.0754], timing-adjusted +0.0278R [−0.0685,+0.1098]. Full Binance n=579 net −0.0604/−0.0663/−0.0702/−0.0799R. Later OKX n=9 net +0.593/+0.480/+0.405/+0.218R. Neither split supported."
+    notes: "Reused known matched native legs from exp-m1d-va-poc-okx26-um632-20261215-v1. Joint NY week resampling. Fixed weights change the distribution but cannot beat both endpoint means. No single-position partial fill or account simulation."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-va-split-okx26-um632-20261215-v1]
 
   - experiment_id: exp-m1d-sweep-divergence-um12-20261215-v1
     source_repo: darkforest-x/fable-trading

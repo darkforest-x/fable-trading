@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m1d-va-split-okx26-um632-20261215-v1
+    artifact_type: dataset
+    role: m1d_static_poc_monday_low_fractions
+    source_repo: darkforest-x/fable-trading
+    source_commit: 597274f42d75fe6c8a7b2f13ce4c269623a2a48e
+    generator_commit: 597274f42d75fe6c8a7b2f13ce4c269623a2a48e
+    source_path: experiments/active/exp-m1d-va-split-okx26-um632-20261215-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-va-split-okx26-um632-20261215-v1/results/receipt.json
+    sha256: daa5e2c4a72cc6e67555d538722aae5ac2d01a33ee0077380eb192242af2bd9c
+    size_bytes: 1116
+    config_hash: c28219b79b836d2159ccac0ef1b0e4dce0c7bc2e09afd84d6504f97d32d6c5bf
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: unknown
+    training_eligible: false
+    production_eligible: false
+    notes: "VectorBT 1.2.0 weighted the frozen NautilusTrader 1.231.0 exits on 609 shorts and 1218 matched draws. Two venues separate. Binance ends 2026-11-02T05:00:00Z. Funding separately on common coverage."
+
   - artifact_id: m1d-sweep-divergence-um12-20261215-v1
     artifact_type: dataset
     role: native_m1d_higher_high_vs_latest_confirmed_swing_cvd
