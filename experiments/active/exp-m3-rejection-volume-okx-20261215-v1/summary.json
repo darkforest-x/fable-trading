@@ -1,0 +1,256 @@
+{
+  "cluster": "UTC Monday week, 4999 percentile bootstrap resamples",
+  "generated_utc": "2026-12-15T15:00:30.357245+00:00",
+  "numpy": "2.0.2",
+  "pandas": "2.3.3",
+  "parent_sha256": {
+    "experiments/active/exp-m3-cloud-contacts-okx-20261215-v1": {
+      "config.json": "a9ca6951592c38ae6dc24747827024e6b16505c8cc835ed7efc03ab55dde7e10",
+      "events.parquet": "84e2103273fea415e0419e3e40ef5bd5bd7e8aaec48da97d7f37a70d60f4575e",
+      "fills.parquet": "abe3f7a56b436dfde6f48658149378d05b80e9a4f75e195ef49ff4fbb0cb21af",
+      "inputs.json": "c0bacd57ef65ee81f720aad44a48aa02fac87609d941e1d596335cabeff2f503",
+      "paths.parquet": "94a8dde9d86ba4b8cf6233261c103479888dde18c61490f5c5e471bba4cc7210"
+    }
+  },
+  "periods": {
+    "all": {
+      "contrasts_first_minus_second": {
+        "net_bp": {
+          "ci95": [
+            2.3818159315235947,
+            105.80456319523724
+          ],
+          "difference": 52.69745011299186,
+          "valid_resamples": 4999,
+          "weeks": 57
+        },
+        "paired_net_bp": {
+          "ci95": [
+            12.377190668981523,
+            121.53394848960419
+          ],
+          "difference": 64.03928323868672,
+          "valid_resamples": 4999,
+          "weeks": 57
+        }
+      },
+      "events": 13277,
+      "groups": {
+        "lower": {
+          "control_net_bp": -3.2575541105931145,
+          "fee_bp": 9.986968329273441,
+          "gross_bp": -26.06335855336581,
+          "lower_tail_mean_bp": -1437.6666246894338,
+          "native_signals": 9142,
+          "net_bp": -36.05032688263924,
+          "net_ci95": [
+            -97.54376229056871,
+            22.02816504170489
+          ],
+          "net_p05_bp": -961.8070799381005,
+          "paired_ci95": [
+            -91.73220814047033,
+            32.2421130587196
+          ],
+          "paired_net_bp": -27.501171713537595,
+          "paired_signals": 9007,
+          "population": 9142,
+          "units": 9142,
+          "weeks": 57,
+          "win_rate": 0.4151170422227084,
+          "worst_net_bp": -5361.197945845005
+        },
+        "not_lower": {
+          "control_net_bp": 4.354162381289992,
+          "fee_bp": 9.960606422307354,
+          "gross_bp": -78.78717057332376,
+          "lower_tail_mean_bp": -1700.7123573649726,
+          "native_signals": 4135,
+          "net_bp": -88.7477769956311,
+          "net_ci95": [
+            -154.70239383312315,
+            -33.471407644035246
+          ],
+          "net_p05_bp": -984.2179558548941,
+          "paired_ci95": [
+            -164.79341995084275,
+            -31.76371721478353
+          ],
+          "paired_net_bp": -91.54045495222432,
+          "paired_signals": 4101,
+          "population": 4135,
+          "units": 4135,
+          "weeks": 57,
+          "win_rate": 0.38694074969770254,
+          "worst_net_bp": -9301.85507849667
+        }
+      },
+      "missing_controls": 169,
+      "missing_feature": 0,
+      "missing_native": 0
+    },
+    "early": {
+      "contrasts_first_minus_second": {
+        "net_bp": {
+          "ci95": [
+            2.0700380856852716,
+            201.60496570632756
+          ],
+          "difference": 108.43135019074754,
+          "valid_resamples": 4999,
+          "weeks": 26
+        },
+        "paired_net_bp": {
+          "ci95": [
+            -9.845889066597625,
+            204.45155471200908
+          ],
+          "difference": 100.40063195735821,
+          "valid_resamples": 4999,
+          "weeks": 26
+        }
+      },
+      "events": 5435,
+      "groups": {
+        "lower": {
+          "control_net_bp": 11.440272450794216,
+          "fee_bp": 9.996681596290435,
+          "gross_bp": -6.6368221552710205,
+          "lower_tail_mean_bp": -1468.5969480694744,
+          "native_signals": 3474,
+          "net_bp": -16.633503751561463,
+          "net_ci95": [
+            -151.8016369839733,
+            88.72399735856868
+          ],
+          "net_p05_bp": -1028.7993558747942,
+          "paired_ci95": [
+            -164.5170422024846,
+            83.3671456698459
+          ],
+          "paired_net_bp": -23.443351537742927,
+          "paired_signals": 3418,
+          "population": 3474,
+          "units": 3474,
+          "weeks": 26,
+          "win_rate": 0.44473229706390327,
+          "worst_net_bp": -5361.197945845005
+        },
+        "not_lower": {
+          "control_net_bp": -0.16369067936999948,
+          "fee_bp": 9.9424387988473,
+          "gross_bp": -115.12241514346168,
+          "lower_tail_mean_bp": -1378.9478581319836,
+          "native_signals": 1961,
+          "net_bp": -125.064853942309,
+          "net_ci95": [
+            -242.2856188142398,
+            -30.899328017644617
+          ],
+          "net_p05_bp": -939.9840782882218,
+          "paired_ci95": [
+            -260.9584124732236,
+            -24.00978779776136
+          ],
+          "paired_net_bp": -123.84398349510114,
+          "paired_signals": 1946,
+          "population": 1961,
+          "units": 1961,
+          "weeks": 26,
+          "win_rate": 0.3426823049464559,
+          "worst_net_bp": -5094.738154613467
+        }
+      },
+      "missing_controls": 71,
+      "missing_feature": 0,
+      "missing_native": 0
+    },
+    "late": {
+      "contrasts_first_minus_second": {
+        "net_bp": {
+          "ci95": [
+            -30.583171034835814,
+            52.86172700324434
+          ],
+          "difference": 8.03772349300668,
+          "valid_resamples": 4999,
+          "weeks": 31
+        },
+        "paired_net_bp": {
+          "ci95": [
+            -10.688098905014298,
+            86.62163911161677
+          ],
+          "difference": 32.387078224650466,
+          "valid_resamples": 4999,
+          "weeks": 31
+        }
+      },
+      "events": 7842,
+      "groups": {
+        "lower": {
+          "control_net_bp": -12.246133675241872,
+          "fee_bp": 9.981014926024141,
+          "gross_bp": -37.97016650096305,
+          "lower_tail_mean_bp": -1412.9347788814941,
+          "native_signals": 5668,
+          "net_bp": -47.951181426987205,
+          "net_ci95": [
+            -113.3844950747688,
+            8.682228609829785
+          ],
+          "net_p05_bp": -926.9481572864036,
+          "paired_ci95": [
+            -102.57324830321268,
+            30.25854831470698
+          ],
+          "paired_net_bp": -29.982765802080475,
+          "paired_signals": 5589,
+          "population": 5668,
+          "units": 5668,
+          "weeks": 31,
+          "win_rate": 0.3969654199011997,
+          "worst_net_bp": -5352.400942518758
+        },
+        "not_lower": {
+          "control_net_bp": 8.433857070869733,
+          "fee_bp": 9.976994053220496,
+          "gross_bp": -46.01191086677339,
+          "lower_tail_mean_bp": -1978.6406573164397,
+          "native_signals": 2174,
+          "net_bp": -55.988904919993885,
+          "net_ci95": [
+            -125.23426409074162,
+            -5.2846179229040136
+          ],
+          "net_p05_bp": -1057.7688307860446,
+          "paired_ci95": [
+            -140.84812717229175,
+            -4.114769729122759
+          ],
+          "paired_net_bp": -62.36984402673094,
+          "paired_signals": 2155,
+          "population": 2174,
+          "units": 2174,
+          "weeks": 31,
+          "win_rate": 0.42686292548298066,
+          "worst_net_bp": -9301.85507849667
+        }
+      },
+      "missing_controls": 98,
+      "missing_feature": 0,
+      "missing_native": 0
+    }
+  },
+  "production_eligible": false,
+  "python": "3.9.6",
+  "risk_definition": "Net outcome tail; M4 uses episode group means. No stop or portfolio drawdown is defined by the fixed-horizon parent.",
+  "sha256": {
+    "config.json": "a1450cdbbecc58f16a5841fc7e421ab93862612ca95f9d3b5dcd0e24813c0874",
+    "features.parquet": "8bf7007d4e47cd6932d925fde23b204e6fe8c425b5f65ddfff31c7226fd19f57",
+    "implementation": "4125d689d3b86e873fae4de69967334eb297f1f8d4057136c8b7a31a323c23a9"
+  },
+  "training_eligible": false,
+  "units": "basis points per independent long",
+  "weight": "event equal"
+}

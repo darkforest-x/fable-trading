@@ -1,0 +1,272 @@
+{
+  "cluster": "UTC Monday week, 4999 percentile bootstrap resamples",
+  "generated_utc": "2026-12-15T15:00:36.971263+00:00",
+  "numpy": "2.0.2",
+  "pandas": "2.3.3",
+  "parent_sha256": {
+    "experiments/active/exp-m3-cloud-contacts-okx-20261215-v1": {
+      "config.json": "a9ca6951592c38ae6dc24747827024e6b16505c8cc835ed7efc03ab55dde7e10",
+      "fills.parquet": "abe3f7a56b436dfde6f48658149378d05b80e9a4f75e195ef49ff4fbb0cb21af",
+      "inputs.json": "c0bacd57ef65ee81f720aad44a48aa02fac87609d941e1d596335cabeff2f503"
+    },
+    "experiments/active/exp-m4-panic-strength-okx-20261215-v1": {
+      "config.json": "1a26fac61ef8e098518beb0392e57b54e7a9fa7bf7d1e646bf4b216d711f4e9c",
+      "events.parquet": "ba4a8ab7c30a3c0822a13517ea418cfa1444876b9a343d1efbb1ac9b7ca7e426",
+      "fills.parquet": "496a87e56ec38caa5f5e9ae7023a36d4eb92856a5c5e78fe40dbf10f678efbd0",
+      "inputs.json": "c0bacd57ef65ee81f720aad44a48aa02fac87609d941e1d596335cabeff2f503",
+      "paths.parquet": "303da5be083952ee92fbd933ccd8af65cac649a808875cd5058514d0985c3bd6"
+    },
+    "experiments/active/exp-m4-panic-strength-okx-20261215-v1/census": {
+      "inputs.json": "bdccaff179c72249f66f5c416bac1818d41c7e79dbbfd284e2065cc7a4bc7261",
+      "new_fills.parquet": "ccbd244fd4a7bfe6d43b6c7f086d50c9c472f0d4a8cd043c5e4a8e4d57a7ad04",
+      "paths.parquet": "d40af10eda04384317275c2e45e5e1e54352273e188eea6a03476b0243c60132"
+    }
+  },
+  "periods": {
+    "all": {
+      "contrasts_first_minus_second": {
+        "net_bp": {
+          "ci95": [
+            -65.59068958701637,
+            12.085010828424599
+          ],
+          "difference": -24.908680959432008,
+          "episodes": 72
+        },
+        "paired_net_bp": {
+          "ci95": [
+            -58.42052858569467,
+            36.087241914724814
+          ],
+          "difference": -9.446904259503121,
+          "episodes": 72
+        }
+      },
+      "events": 16793,
+      "groups": {
+        "nonpositive": {
+          "beats_btc_fraction": 0.049554956890132895,
+          "btc_comparison_n": 6602,
+          "control_net_bp": -8.69160905564387,
+          "fee_bp": 9.987634795979053,
+          "gross_bp": -24.73042783933105,
+          "lower_tail_mean_bp": -1062.2497619699,
+          "native_signals": 6596,
+          "net_bp": -34.71806263531011,
+          "net_ci95": [
+            -110.75256306313521,
+            42.217159867986815
+          ],
+          "net_p05_bp": -757.0418928452667,
+          "paired_ci95": [
+            -100.23815983066885,
+            47.61608272118645
+          ],
+          "paired_net_bp": -26.123127532662604,
+          "paired_signals": 6557,
+          "population": 6602,
+          "units": 72,
+          "weeks": 42,
+          "win_rate": 0.47102771707008745,
+          "worst_net_bp": -1249.890396762151
+        },
+        "positive": {
+          "beats_btc_fraction": 0.7935444809214639,
+          "btc_comparison_n": 10191,
+          "control_net_bp": -23.58111092224493,
+          "fee_bp": 9.975174224065809,
+          "gross_bp": -49.651569370676306,
+          "lower_tail_mean_bp": -1196.1266119343425,
+          "native_signals": 10187,
+          "net_bp": -59.62674359474212,
+          "net_ci95": [
+            -140.2702599644492,
+            25.145654772467687
+          ],
+          "net_p05_bp": -801.292510752246,
+          "paired_ci95": [
+            -120.82209262043473,
+            55.7908072751082
+          ],
+          "paired_net_bp": -35.57003179216572,
+          "paired_signals": 10133,
+          "population": 10191,
+          "units": 72,
+          "weeks": 42,
+          "win_rate": 0.465014165002435,
+          "worst_net_bp": -1477.438471202592
+        }
+      },
+      "missing_controls": 103,
+      "missing_feature": 0,
+      "missing_native": 10
+    },
+    "early": {
+      "contrasts_first_minus_second": {
+        "net_bp": {
+          "ci95": [
+            -74.83338990630199,
+            65.88856804221133
+          ],
+          "difference": -5.937989605741116,
+          "episodes": 28
+        },
+        "paired_net_bp": {
+          "ci95": [
+            -114.3475058855521,
+            80.56418155762698
+          ],
+          "difference": -25.445624325740347,
+          "episodes": 28
+        }
+      },
+      "events": 5711,
+      "groups": {
+        "nonpositive": {
+          "beats_btc_fraction": 0.057300227482240985,
+          "btc_comparison_n": 3093,
+          "control_net_bp": -24.859429966341917,
+          "fee_bp": 9.957100152402685,
+          "gross_bp": -85.79970992726304,
+          "lower_tail_mean_bp": -1104.3122081916008,
+          "native_signals": 3092,
+          "net_bp": -95.75681007966575,
+          "net_ci95": [
+            -233.98818669502356,
+            63.89508604476808
+          ],
+          "net_p05_bp": -918.6035541281966,
+          "paired_ci95": [
+            -213.55391435807894,
+            85.75229102292518
+          ],
+          "paired_net_bp": -71.27332559150538,
+          "paired_signals": 3083,
+          "population": 3093,
+          "units": 28,
+          "weeks": 18,
+          "win_rate": 0.459616542533993,
+          "worst_net_bp": -1249.890396762151
+        },
+        "positive": {
+          "beats_btc_fraction": 0.7914785617507274,
+          "btc_comparison_n": 2618,
+          "control_net_bp": -4.400510023739372,
+          "fee_bp": 9.954129672213783,
+          "gross_bp": -91.74067001319307,
+          "lower_tail_mean_bp": -1136.2001262136987,
+          "native_signals": 2616,
+          "net_bp": -101.69479968540684,
+          "net_ci95": [
+            -229.4653052242744,
+            57.925800507995945
+          ],
+          "net_p05_bp": -911.027650021013,
+          "paired_ci95": [
+            -249.9907419928888,
+            85.75492393501861
+          ],
+          "paired_net_bp": -96.71894991724572,
+          "paired_signals": 2613,
+          "population": 2618,
+          "units": 28,
+          "weeks": 18,
+          "win_rate": 0.4552829379867294,
+          "worst_net_bp": -1187.668533792878
+        }
+      },
+      "missing_controls": 15,
+      "missing_feature": 0,
+      "missing_native": 3
+    },
+    "late": {
+      "contrasts_first_minus_second": {
+        "net_bp": {
+          "ci95": [
+            -85.77079246812994,
+            3.998072803751649
+          ],
+          "difference": -36.980939093598934,
+          "episodes": 44
+        },
+        "paired_net_bp": {
+          "ci95": [
+            -47.06631291546568,
+            44.14160128501
+          ],
+          "difference": 0.7340994190114727,
+          "episodes": 44
+        }
+      },
+      "events": 11082,
+      "groups": {
+        "nonpositive": {
+          "beats_btc_fraction": 0.04462614833151865,
+          "btc_comparison_n": 3509,
+          "control_net_bp": 1.5970042511639817,
+          "fee_bp": 10.007065932800375,
+          "gross_bp": 14.131842580262024,
+          "lower_tail_mean_bp": -780.1851076597117,
+          "native_signals": 3504,
+          "net_bp": 4.124776647461635,
+          "net_ci95": [
+            -71.4489088801689,
+            82.41948974099154
+          ],
+          "net_p05_bp": -455.159270348724,
+          "paired_ci95": [
+            -68.22519118743365,
+            77.46682366168832
+          ],
+          "paired_net_bp": 2.6088166866009956,
+          "paired_signals": 3474,
+          "population": 3509,
+          "units": 44,
+          "weeks": 24,
+          "win_rate": 0.4782893735930568,
+          "worst_net_bp": -1196.299084712073
+        },
+        "positive": {
+          "beats_btc_fraction": 0.7948591567573868,
+          "btc_comparison_n": 7573,
+          "control_net_bp": -35.78694785765757,
+          "fee_bp": 9.98856621160801,
+          "gross_bp": -22.867596234529284,
+          "lower_tail_mean_bp": -1040.8184498935816,
+          "native_signals": 7571,
+          "net_bp": -32.8561624461373,
+          "net_ci95": [
+            -131.5107102202443,
+            66.72947618953661
+          ],
+          "net_p05_bp": -603.2150319458458,
+          "paired_ci95": [
+            -87.02302496831045,
+            98.70829600709484
+          ],
+          "paired_net_bp": 3.342916105612476,
+          "paired_signals": 7520,
+          "population": 7573,
+          "units": 44,
+          "weeks": 24,
+          "win_rate": 0.47120676401242945,
+          "worst_net_bp": -1477.438471202592
+        }
+      },
+      "missing_controls": 88,
+      "missing_feature": 0,
+      "missing_native": 7
+    }
+  },
+  "production_eligible": false,
+  "python": "3.9.6",
+  "risk_definition": "Net outcome tail; M4 uses episode group means. No stop or portfolio drawdown is defined by the fixed-horizon parent.",
+  "sha256": {
+    "config.json": "a4fa334d4fea5a3e012fbcd3090926074b0e6de3d5e8e95f7b41b9df4628a189",
+    "features.parquet": "9459a66deb10bd0b9f0b54328a680853c8ec01716b7e4a4ecd0fbe81f2f1c922",
+    "implementation": "4125d689d3b86e873fae4de69967334eb297f1f8d4057136c8b7a31a323c23a9"
+  },
+  "training_eligible": false,
+  "units": "basis points per independent long",
+  "weight": "coin equal within episode and group, episode equal"
+}

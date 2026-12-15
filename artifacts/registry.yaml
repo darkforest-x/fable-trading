@@ -19,6 +19,74 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m1d-sweep-rail-okx26-um632-20261215-v1
+    artifact_type: dataset
+    role: m1d_native_rail
+    source_repo: darkforest-x/fable-trading
+    source_commit: a84b2b85b8ba4e4cf50a98110beacd961cbb2eac
+    generator_commit: a84b2b85b8ba4e4cf50a98110beacd961cbb2eac
+    source_path: experiments/active/exp-m1d-sweep-rail-okx26-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m1d-sweep-rail-okx26-um632-20261215-v1/checks.json
+    sha256: eadf41bc9b34385b63b7835ffcc1da27964acdcf177c89903e3446f4ece5fe32
+    size_bytes: 632
+    config_hash: 77834f30b6383400311b3d34723bb8d5a43b591b1d867eca2d0d303c75de9f87
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "33227 native M1-D waves, 8160 fills, 8152 matched. NY weeks. OKX26 through 2026-12-14 05:00 UTC, UM632 through 2026-11-02 05:00 UTC. Historical, no portfolio. .venv/bin/python -m yoyo.research_workspace.reclaim_location"
+
+  - artifact_id: m1d-confirm-atr-okx26-um632-20261215-v1
+    artifact_type: dataset
+    role: m1d_native_atr
+    source_repo: darkforest-x/fable-trading
+    source_commit: a84b2b85b8ba4e4cf50a98110beacd961cbb2eac
+    generator_commit: a84b2b85b8ba4e4cf50a98110beacd961cbb2eac
+    source_path: experiments/active/exp-m1d-confirm-atr-okx26-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m1d-confirm-atr-okx26-um632-20261215-v1/checks.json
+    sha256: 17898549557014b390c0c04b67ea96175b3812a08485263f9ca3269e33c64642
+    size_bytes: 811
+    config_hash: 28e155a9a394f01f5c7bb679736d3d8adde873b904cd16987de96038f29076fb
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "33227 native M1-D waves, 8160 fills, 8152 matched. NY weeks. OKX26 through 2026-12-14 05:00 UTC, UM632 through 2026-11-02 05:00 UTC. Historical, no portfolio. .venv/bin/python -m yoyo.research_workspace.reclaim_location"
+
+  - artifact_id: m3-rejection-volume-okx-20261215-v1
+    artifact_type: dataset
+    role: m3_prior_volume
+    source_repo: darkforest-x/fable-trading
+    source_commit: e21053b21eb790ee94c0b975412e3ea3268d3ecc
+    generator_commit: e21053b21eb790ee94c0b975412e3ea3268d3ecc
+    source_path: experiments/active/exp-m3-rejection-volume-okx-20261215-v1/summary.json
+    storage_uri: repo://experiments/active/exp-m3-rejection-volume-okx-20261215-v1/summary.json
+    sha256: 0fee8dfe22d3961f86f7098069ba3a3e931f6bf187d2af40d63920a8411fa973
+    size_bytes: 8008
+    config_hash: a1450cdbbecc58f16a5841fc7e421ab93862612ca95f9d3b5dcd0e24813c0874
+    data_cutoff: "2026-08-10T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Prior-hour volume only. Matched all-period signals -30.76/-87.19bp vs timing -3.26/+4.35bp. Removing any one entry week gives +52.41 to +73.38bp adjusted. OKX historical proxy. 1h delayed entry and 24h hold, taker fees only. .venv/bin/python -m yoyo.research_workspace.rejection_followup m3"
+
+  - artifact_id: m4-rebound-lead-okx-20261215-v1
+    artifact_type: dataset
+    role: m4_confirmation_return
+    source_repo: darkforest-x/fable-trading
+    source_commit: e21053b21eb790ee94c0b975412e3ea3268d3ecc
+    generator_commit: e21053b21eb790ee94c0b975412e3ea3268d3ecc
+    source_path: experiments/active/exp-m4-rebound-lead-okx-20261215-v1/summary.json
+    storage_uri: repo://experiments/active/exp-m4-rebound-lead-okx-20261215-v1/summary.json
+    sha256: e7e3bf9ee7ccd6441ef77b283a71abd25ffde330fed1217d24262859fe3e1a8d
+    size_bytes: 9070
+    config_hash: a4fa334d4fea5a3e012fbcd3090926074b0e6de3d5e8e95f7b41b9df4628a189
+    data_cutoff: "2026-08-10T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "72 common BTC episodes weighted equally. Matched all-period signals -59.15/-34.82bp vs timing -23.58/-8.69bp. No additional prior relative-low condition. OKX historical proxy. 1h delayed entry and 24h hold, taker fees only. .venv/bin/python -m yoyo.research_workspace.rejection_followup m4"
+
   - artifact_id: m2-r2-break-volume-um632-20261215-v1
     artifact_type: dataset
     role: r2_single_feature_break_volume

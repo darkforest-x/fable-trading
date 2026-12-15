@@ -17,59 +17,59 @@ experiments:
 
   - experiment_id: exp-m1d-sweep-rail-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6cd9496cf9bcb0ad8916d5ac923d338a2626e430
-    status: active
+    source_commit: a84b2b85b8ba4e4cf50a98110beacd961cbb2eac
+    status: inconclusive
     question: "Do M1-D final sweeps reaching the upper 1.618 extension add net excess over shallower sweeps?"
     single_variable: "Final sweep peak at or above Monday high plus 0.618 Monday range vs strictly below. Use exact fixed-point sweep category at MSB, with no rolling 24h screen."
-    result: "Pending predeclared historical contrast."
-    notes: "Frozen parent Nautilus orders, matched timing controls. One variable only. No training or operational change."
+    result: "okx26 later 109/31: -0.209/-0.004R vs timing -0.124/+0.032R. Adjusted -0.050R [-0.902,+0.700]. um632 later 2263/485: -0.083/-0.071R vs timing -0.040/-0.138R. Adjusted -0.110R [-0.368,+0.119]. No cross-venue confirmation."
+    notes: "33227 native M1-D waves, 8160 fills, 8152 matched. NY weeks. OKX26 through 2026-12-14 05:00 UTC, UM632 through 2026-11-02 05:00 UTC. Historical, no portfolio. .venv/bin/python -m yoyo.research_workspace.reclaim_location"
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-sweep-rail-okx26-um632-20261215-v1]
 
   - experiment_id: exp-m1d-confirm-atr-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6cd9496cf9bcb0ad8916d5ac923d338a2626e430
-    status: active
+    source_commit: a84b2b85b8ba4e4cf50a98110beacd961cbb2eac
+    status: inconclusive
     question: "Does at least one prior hourly ATR of downward MSB body improve native V3 M1-D Deep fills?"
     single_variable: "Signed confirming 1H open minus close divided by previous completed hourly Pine ATR14. At least 1 versus below 1 on the existing native V3 ledger, including rearmed waves. No threshold scan."
-    result: "Pending predeclared historical contrast."
-    notes: "Frozen parent Nautilus orders, matched timing controls. One variable only. No training or operational change."
+    result: "okx26 later 52/88: -0.159/-0.167R vs timing -0.288/+0.028R. Adjusted +0.324R [-0.271,+0.901]. um632 later 878/1870: -0.138/-0.053R vs timing -0.047/-0.063R. Adjusted -0.101R [-0.265,+0.072]. No cross-venue confirmation."
+    notes: "33227 native M1-D waves, 8160 fills, 8152 matched. NY weeks. OKX26 through 2026-12-14 05:00 UTC, UM632 through 2026-11-02 05:00 UTC. Historical, no portfolio. .venv/bin/python -m yoyo.research_workspace.reclaim_location"
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-confirm-atr-okx26-um632-20261215-v1]
 
   - experiment_id: exp-m3-rejection-volume-okx-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6cd9496cf9bcb0ad8916d5ac923d338a2626e430
-    status: active
+    source_commit: e21053b21eb790ee94c0b975412e3ea3268d3ecc
+    status: inconclusive
     question: "Does lower volume in the last completed hour before an M3 cloud rejection distinguish returns?"
     single_variable: "Volume of the last pre-decision hour below the mean over the preceding non-overlapping 24 hours vs at or above. Keep all native M3 contact clocks and their controls fixed."
-    result: "Pending predeclared historical contrast."
-    notes: "Frozen parent Nautilus orders, matched timing controls. One variable only. No training or operational change."
+    result: "13277 signals, 13108 matched. Lower/not lower volume mean net -36.05/-88.75bp. all adjusted +64.04bp [+12.38,+121.53], early adjusted +100.40bp [-9.85,+204.45], late adjusted +32.39bp [-10.69,+86.62]. Relative improvement, negative absolute net."
+    notes: "Prior-hour volume only. Matched all-period signals -30.76/-87.19bp vs timing -3.26/+4.35bp. Removing any one entry week gives +52.41 to +73.38bp adjusted. OKX historical proxy. 1h delayed entry and 24h hold, taker fees only. .venv/bin/python -m yoyo.research_workspace.rejection_followup m3"
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m3-rejection-volume-okx-20261215-v1]
 
   - experiment_id: exp-m4-rebound-lead-okx-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6cd9496cf9bcb0ad8916d5ac923d338a2626e430
-    status: active
+    source_commit: e21053b21eb790ee94c0b975412e3ea3268d3ecc
+    status: inconclusive
     question: "Does a positive coin return during confirmation of the second BTC low distinguish M4 returns?"
     single_variable: "Asset close return from BTC second pivot close to the decision close two hours later above zero vs non-positive. Full original census, paired within each episode. No low-location or BTC-relative filter."
-    result: "Pending predeclared historical contrast."
-    notes: "Frozen parent Nautilus orders, matched timing controls. One variable only. No training or operational change."
+    result: "16793 rows, 16783 fills, 16690 matched. Positive/nonpositive confirmation return net -59.63/-34.72bp. all adjusted -9.45bp [-58.42,+36.09], early adjusted -25.45bp [-114.35,+80.56], late adjusted +0.73bp [-47.07,+44.14]. No sustained edge."
+    notes: "72 common BTC episodes weighted equally. Matched all-period signals -59.15/-34.82bp vs timing -23.58/-8.69bp. No additional prior relative-low condition. OKX historical proxy. 1h delayed entry and 24h hold, taker fees only. .venv/bin/python -m yoyo.research_workspace.rejection_followup m4"
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m4-rebound-lead-okx-20261215-v1]
 
   - experiment_id: exp-m2-r2-break-volume-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
