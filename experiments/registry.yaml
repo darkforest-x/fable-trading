@@ -17,59 +17,59 @@ experiments:
 
   - experiment_id: exp-m2-rebreak-slope-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 32ab26a3b88563b92b35e36ea226e48e06fb27e7
-    status: active
+    source_commit: 1d8879d52eb58489d4ceb5dcb898bdfe7242c33c
+    status: inconclusive
     question: "Do steeper confirmed 4H supports add net excess to BTC-green R2 rebreaks?"
     single_variable: "Rise per 4H of the parent ascending support divided by break ATR. Above early median vs at or below."
-    result: "Pending the locked historical matched contrast."
-    notes: "Historical refinement of exp-m2-r2-support-um632-20261215-v1. BTC-green with rising support only. Exclude whole matched groups lacking a complete 240h evaluation window."
+    result: "Later n=37/31, net +1.082/+0.653R, controls +0.431/-0.180R. Adjusted delta -0.182R [95% -1.458,+0.974], early +0.262R, full +0.092R. Later adjusted 10bp stress -0.182R, funding subset n=26 -0.129R."
+    notes: "Early descriptive median 0.03021705 break ATR units. 165 truncated-prefix checks. Weekly bootstrap with three structural contrasts, later Bonferroni interval [-1.767,+1.267]R. Reproduce with ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_structure. Historical supported BTC-green R2, Binance main632. 162 independent signals and 173 timing controls with entire 240h histories. Exclude one unmatched, one crossing and one 5m gap. Local Dec 2 sources required. No portfolio."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-rebreak-slope-um632-20261215-v1]
 
   - experiment_id: exp-m2-rebreak-touch-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 32ab26a3b88563b92b35e36ea226e48e06fb27e7
-    status: active
+    source_commit: 1d8879d52eb58489d4ceb5dcb898bdfe7242c33c
+    status: inconclusive
     question: "Does an additional defended 1H touch of a known rising support add net excess before R2?"
     single_variable: "At least one new 1H defended wick on the support after it was known and before the trigger bar, using the mirrored native V1.9 touch rule, vs none."
-    result: "Pending the locked historical matched contrast."
-    notes: "Historical refinement of exp-m2-r2-support-um632-20261215-v1. BTC-green with rising support only. Exclude whole matched groups lacking a complete 240h evaluation window."
+    result: "Later n=15/53, net +0.837/+0.901R, controls +0.650/+0.012R. Adjusted delta -0.702R [95% -2.139,+0.418], early -0.128R, full -0.370R. Later adjusted 10bp stress -0.705R, funding subset n=26 -1.963R."
+    notes: "Known-line 1H defense vs none. Four signals have no eligible pre-trigger bar including one later. 165 truncated-prefix checks. Weekly bootstrap with three structural contrasts, later Bonferroni interval [-2.512,+0.630]R. Reproduce with ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_structure. Historical supported BTC-green R2, Binance main632. 162 independent signals and 173 timing controls with entire 240h histories. Exclude one unmatched, one crossing and one 5m gap. Local Dec 2 sources required. No portfolio."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-rebreak-touch-um632-20261215-v1]
 
   - experiment_id: exp-m2-rebreak-box-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 32ab26a3b88563b92b35e36ea226e48e06fb27e7
-    status: active
+    source_commit: 1d8879d52eb58489d4ceb5dcb898bdfe7242c33c
+    status: inconclusive
     question: "Does a narrower post-break hourly box improve supported R2 rebreaks?"
     single_variable: "Range of completed 1H bars from initial break close until trigger open divided by break ATR. Below early median vs at or above."
-    result: "Pending the locked historical matched contrast."
-    notes: "Historical refinement of exp-m2-r2-support-um632-20261215-v1. BTC-green with rising support only. Exclude whole matched groups lacking a complete 240h evaluation window."
+    result: "Later n=18/50, net +0.744/+0.938R, controls +0.521/+0.020R. Adjusted delta -0.695R [95% -2.595,+0.576], early -0.588R, full -0.678R. Later adjusted 10bp stress -0.701R, funding subset n=26 +0.416R."
+    notes: "Early descriptive median 1.01474768 break ATR units. 165 truncated-prefix checks. Weekly bootstrap with three structural contrasts, later Bonferroni interval [-3.013,+0.798]R. Reproduce with ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_structure. Historical supported BTC-green R2, Binance main632. 162 independent signals and 173 timing controls with entire 240h histories. Exclude one unmatched, one crossing and one 5m gap. Local Dec 2 sources required. No portfolio."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-rebreak-box-um632-20261215-v1]
 
   - experiment_id: exp-m2-rebreak-exit-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 32ab26a3b88563b92b35e36ea226e48e06fb27e7
-    status: active
+    source_commit: 57b79b3df3597a95805e36669389a29d982e9a7c
+    status: inconclusive
     question: "Does the parent 1H cloud exit outperform fixed 3R on identical supported R2 entries and timing controls?"
     single_variable: "1H cloud flip versus fixed 3R. Keep entry, stop, 240h limit, random draws and fill-specific fee schedule fixed."
-    result: "Pending the locked historical matched contrast."
-    notes: "Historical refinement of exp-m2-r2-support-um632-20261215-v1. BTC-green with rising support only. Exclude whole matched groups lacking a complete 240h evaluation window."
+    result: "Later n=68, cloud vs 3R +0.809/+0.887R, controls +0.196/+0.153R. Paired raw delta -0.077R. Adjusted delta -0.120R [-0.929,+0.919], early -0.210R, full -0.172R. Later 21 of 30 gave back after 3R, 9 continued. No stable benefit."
+    notes: "Same nominal entries, stops and matched draws. 237 reused cloud exits, 98 new native control exits. 95% UTC week cluster intervals. Later adjusted 10bp stress -0.126R, funding-only subset n=26 +0.020R. Reproduce with ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_exit --run. Historical supported BTC-green R2, Binance main632. 162 independent signals and 173 timing controls with entire 240h histories. Exclude one unmatched, one crossing and one 5m gap. Local Dec 2 sources required. No portfolio."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m2-rebreak-exit-um632-20261215-v1]
 
   - experiment_id: exp-m1d-reclaim-speed-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading

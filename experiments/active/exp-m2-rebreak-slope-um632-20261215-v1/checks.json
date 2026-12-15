@@ -1,0 +1,36 @@
+{
+  "id": "exp-m2-rebreak-slope-um632-20261215-v1",
+  "generated_utc": "2026-12-15T14:44:00.494432+00:00",
+  "python": "3.12.12",
+  "numpy": "2.5.3",
+  "pandas": "3.0.5",
+  "parent_sha256": {
+    "signals.parquet": "1946affca1c45c379a3b2e27f825e5e8d549f499444788a1d366b6dc3a132f95",
+    "controls.parquet": "83570a70cd5f6b0a7cbb44e245af4c6a763ea4b8eb4f5aa86895222e2ea1f520",
+    "paired.parquet": "04deef46ce9cf5ddbe16a8c12ac557e16062e292b3fc0020b0fde0a3c4e10053"
+  },
+  "local_source": "experiments/active/exp-trendline4h-fullmarket-20261124-shared",
+  "prefix_verified": 165,
+  "distinct_signals": 165,
+  "distinct_symbols": 135,
+  "early_median": 0.03021705215130203,
+  "full_eligible": 162,
+  "excluded": {
+    "unmatched": 1,
+    "crosses_period_end": 1,
+    "incomplete_5m": 1
+  },
+  "ledger_span_ms": [
+    1586419200000,
+    1791234000000
+  ],
+  "independent_ledger": true,
+  "portfolio_orders": 0,
+  "training_eligible": false,
+  "production_eligible": false,
+  "sha256": {
+    "config.json": "fbf158a00a09ee43397fcbfeb89952c6aa72355d61129e686c51598c49e732b4",
+    "features.csv": "8444fc87a17e49acc93c3004c76f184e7d22b1bdfa71c00e952f61c4e2113835",
+    "statistics.csv": "1bc4374f4f3a0e90952491affad6a4139b369582381e88ad73f47e369fea85b4"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-15T14:43:29.366113+00:00",
+  "command": "/Users/zhangzc/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_exit --run",
+  "python": "3.12.12",
+  "pandas": "3.0.5",
+  "numpy": "2.5.3",
+  "builder_sha256": "d3834aef90a325aa1f791332f173276e3fd51e28e30973d23a4895a3514fd1cb",
+  "input_sha256": {
+    "experiments/active/exp-m2-r2-support-um632-20261215-v1/signals.parquet": "1946affca1c45c379a3b2e27f825e5e8d549f499444788a1d366b6dc3a132f95",
+    "experiments/active/exp-m2-r2-support-um632-20261215-v1/controls.parquet": "83570a70cd5f6b0a7cbb44e245af4c6a763ea4b8eb4f5aa86895222e2ea1f520",
+    "experiments/active/exp-trendline4h-break-retest-20261202-v1/results_632_5m.parquet": "b432ae841ada72a59882c0f36507c14f392f78b142bfd0d00b5ea0f7698fd73a"
+  },
+  "sha256": {
+    "config.json": "c1605ab0969e376864fcfefbf489ab921402d6f96e0997750b8b27d101d403d2",
+    "trades.parquet": "d6dd64d81ed8549b3255b14485d67cdebe8d47c7910aef37259d05389b170c42",
+    "window_audit.parquet": "5a596ae9aa3f8de32c6404465a1496476ac6eac5da1c77449d2dcc73be15afe6",
+    "paired.parquet": "4f38ab8ea044fe2bd654a9252e0c8e982777b52bdf1e6f62299e1a821eb64759",
+    "statistics.csv": "a81de5304edc3fdbe67beaf426f23415f033fdabc4e6cb68dd39ff8867203a31",
+    "continuation.csv": "cfe353474f77e3471235bdbd65cba9ccdf1c7a4efc3625c8e59bfda33fe96a20"
+  },
+  "counts": {
+    "candidate_signals": 165,
+    "candidate_controls": 176,
+    "complete_signals": 162,
+    "complete_controls": 173,
+    "reused_cloud": 237,
+    "new_cloud": 98,
+    "funding_complete_groups": 80
+  },
+  "training_eligible": false,
+  "production_eligible": false
+}

@@ -19,6 +19,74 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m2-rebreak-slope-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_supported_rebreak_slope
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1d8879d52eb58489d4ceb5dcb898bdfe7242c33c
+    generator_commit: 1d8879d52eb58489d4ceb5dcb898bdfe7242c33c
+    source_path: experiments/active/exp-m2-rebreak-slope-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-rebreak-slope-um632-20261215-v1/checks.json
+    sha256: c40d3e152391414f47e8c7b01fb501c0c92625b86ed3b8969055e214d30b5817
+    size_bytes: 1253
+    config_hash: fbf158a00a09ee43397fcbfeb89952c6aa72355d61129e686c51598c49e732b4
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Early descriptive median 0.03021705 break ATR units. 165 truncated-prefix checks. Weekly bootstrap with three structural contrasts, later Bonferroni interval [-1.767,+1.267]R. Reproduce with ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_structure. Historical supported BTC-green R2, Binance main632. 162 independent signals and 173 timing controls with entire 240h histories. Exclude one unmatched, one crossing and one 5m gap. Local Dec 2 sources required. No portfolio."
+
+  - artifact_id: m2-rebreak-touch-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_supported_rebreak_touch
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1d8879d52eb58489d4ceb5dcb898bdfe7242c33c
+    generator_commit: 1d8879d52eb58489d4ceb5dcb898bdfe7242c33c
+    source_path: experiments/active/exp-m2-rebreak-touch-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-rebreak-touch-um632-20261215-v1/checks.json
+    sha256: b44e00fc136838bc240774de79c1a2af746834f58f828ca8d80efe5efdb7484d
+    size_bytes: 1238
+    config_hash: 3a1cb3134e3dd3bc94393bd1affa78dc11ee920f2a0ccbeadb2c4069a4e629d2
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Known-line 1H defense vs none. Four signals have no eligible pre-trigger bar including one later. 165 truncated-prefix checks. Weekly bootstrap with three structural contrasts, later Bonferroni interval [-2.512,+0.630]R. Reproduce with ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_structure. Historical supported BTC-green R2, Binance main632. 162 independent signals and 173 timing controls with entire 240h histories. Exclude one unmatched, one crossing and one 5m gap. Local Dec 2 sources required. No portfolio."
+
+  - artifact_id: m2-rebreak-box-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_supported_rebreak_box
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1d8879d52eb58489d4ceb5dcb898bdfe7242c33c
+    generator_commit: 1d8879d52eb58489d4ceb5dcb898bdfe7242c33c
+    source_path: experiments/active/exp-m2-rebreak-box-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-rebreak-box-um632-20261215-v1/checks.json
+    sha256: e4503ac52381b353f54f6378f14cd57132e25da21ad859c9e0fc493fe9845855
+    size_bytes: 1250
+    config_hash: f9220b0044f08f9c76f1b903f993a7d1ec48040a298aa8abda330f6d03c2d7f8
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Early descriptive median 1.01474768 break ATR units. 165 truncated-prefix checks. Weekly bootstrap with three structural contrasts, later Bonferroni interval [-3.013,+0.798]R. Reproduce with ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_structure. Historical supported BTC-green R2, Binance main632. 162 independent signals and 173 timing controls with entire 240h histories. Exclude one unmatched, one crossing and one 5m gap. Local Dec 2 sources required. No portfolio."
+
+  - artifact_id: m2-rebreak-exit-um632-20261215-v1
+    artifact_type: dataset
+    role: r2_supported_rebreak_exit
+    source_repo: darkforest-x/fable-trading
+    source_commit: 57b79b3df3597a95805e36669389a29d982e9a7c
+    generator_commit: 57b79b3df3597a95805e36669389a29d982e9a7c
+    source_path: experiments/active/exp-m2-rebreak-exit-um632-20261215-v1/checks.json
+    storage_uri: repo://experiments/active/exp-m2-rebreak-exit-um632-20261215-v1/checks.json
+    sha256: 7029d558407fed022aa8cf1578dfced0747d16abd202ef3c22d071b67145c543
+    size_bytes: 1632
+    config_hash: c1605ab0969e376864fcfefbf489ab921402d6f96e0997750b8b27d101d403d2
+    data_cutoff: "2026-10-29T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same nominal entries, stops and matched draws. 237 reused cloud exits, 98 new native control exits. 95% UTC week cluster intervals. Later adjusted 10bp stress -0.126R, funding-only subset n=26 +0.020R. Reproduce with ~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_exit --run. Historical supported BTC-green R2, Binance main632. 162 independent signals and 173 timing controls with entire 240h histories. Exclude one unmatched, one crossing and one 5m gap. Local Dec 2 sources required. No portfolio."
+
   - artifact_id: m1d-reclaim-speed-okx26-um632-20261215-v1
     artifact_type: dataset
     role: m1d_native_final_sweep_clock
