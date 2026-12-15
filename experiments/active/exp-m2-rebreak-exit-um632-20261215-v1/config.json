@@ -1,0 +1,16 @@
+{
+  "id": "exp-m2-rebreak-exit-um632-20261215-v1",
+  "signal_source": "experiments/active/exp-m2-r2-support-um632-20261215-v1",
+  "ledger_source": "experiments/active/exp-trendline4h-break-retest-20261202-v1/results_632_5m.parquet",
+  "shared": "experiments/active/exp-trendline4h-fullmarket-20261124-shared",
+  "population": "Fixed prior R2 right rebreak signals with BTC 4H green and rising support, with their unchanged prior matched controls",
+  "variable": "Exit only, fixed full-position 3R limit versus original 1H EMA20/50 cloud flip, each with original stop and 240h maximum",
+  "window": "Require a continuous full 240h 5m and 1h window for every member of a signal group, ending no later than its IS/OOS boundary",
+  "cost": "Original OKX Lv1 5bp taker entry, 5bp market exit, 2bp target limit; 0 and 10bp per market fill; actual funding separately on fully covered groups",
+  "split_ms": 1751328000000,
+  "end_ms": 1793232000000,
+  "bootstrap_draws": 10000,
+  "seed": 20261215,
+  "training_eligible": false,
+  "production_eligible": false
+}
