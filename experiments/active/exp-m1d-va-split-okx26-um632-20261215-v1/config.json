@@ -1,0 +1,31 @@
+{
+  "experiment_id": "exp-m1d-va-split-okx26-um632-20261215-v1",
+  "source": "exp-m1d-va-poc-okx26-um632-20261215-v1",
+  "source_receipt_sha256": "cd806dc53e2e0b199b1eaaa5955c52dcb31a4bbd27802edea93a384b8309469e",
+  "question": "Can a static split between the prior NY week TPO POC and Monday low raise net R per M1-D entry while retaining large winners?",
+  "single_variable": "Allocate 0%, 30%, 50% or 100% of original size to POC and the remainder to Monday low at entry. No stop change or break-even move.",
+  "poc_pct": [
+    0,
+    30,
+    50,
+    100
+  ],
+  "population": "All eligible standard M1-D shorts and their same random timing controls from source. VAH-only rejection, closed MSB inside [VAL,VAH), Deep fill above prior week POC. Prior contacts allowed. Either target may be nearer. Previous endpoint results already inspected.",
+  "method": "Use VectorBT to weight both frozen independent NautilusTrader 1.231.0 5m OHLC legs by original size, including each exit fee and funding until that leg exits. Fixed common risk, entry and expiry. No additional fills. Fractional sizes without minimum lots, queue, margin or market impact. Never count two legs as two signals.",
+  "primary": "Paired change in fee-net R and change above matched timing versus 0% POC. Joint NY signal-week bootstrap ratio of sums with percentile 95% intervals, inherited seed. Later OKX primary, Binance separate replication. Earlier and full periods descriptive.",
+  "decision": "As in the source, only flag a split for historical follow-up if lower bounds on both later changes are positive on both venues. No selection or promotion. Historical post hoc comparison with known endpoints.",
+  "diagnostics": "Recompute net wins per order after combining. Report winner size, count at least 2R net, original >=2R group contribution, standard deviation, worst NY week sum, expiry contribution by leg, inherited stress and common funding coverage. No account returns or drawdown.",
+  "reproduce": "/Users/zhangzc/.local/bin/vectorbt-python -m yoyo.research_workspace.m1d_va_split",
+  "fees": "OKX USDT perpetual Lv1 2026-10-23 snapshot applied to both pools as in the parent. Taker 5bp entry, stop or expiry, maker 2bp TP. Net excludes funding and slippage. Report 10bp per taker stress and available Binance funding separately.",
+  "controls": "Reuse up to two parent random entries per order, same contract, side, period, +/-30 days, UTC 6h bin and minute, trailing 24h volatility bucket, continuous block, relative barriers, horizon and fees, +/-24h real-entry blackout. Average within order. Keep unmatched for coverage only in matched comparisons.",
+  "start": "2020-03-01T00:00:00Z",
+  "split": "2025-07-01T00:00:00Z",
+  "end": {
+    "okx26": "2026-12-14T05:00:00Z",
+    "um632": "2026-11-02T05:00:00Z"
+  },
+  "seed": 20261215,
+  "draws": 10000,
+  "training_eligible": false,
+  "production_eligible": false
+}

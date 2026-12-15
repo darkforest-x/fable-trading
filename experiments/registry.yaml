@@ -15,6 +15,18 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-m1d-va-split-okx26-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5740cbb0a326321fea8dedb30939aeb0d7c1f709
+    status: active
+    question: "Can a static split between the prior NY week TPO POC and Monday low raise net R per M1-D entry while retaining large winners?"
+    single_variable: "Allocate 0%, 30%, 50% or 100% of original size to POC and the remainder to Monday low at entry. No stop change or break-even move."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-m1d-sweep-divergence-um12-20261215-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ece29f3831011ca15a82e08ca106c9cf9dfe8619
