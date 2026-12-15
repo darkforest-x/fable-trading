@@ -77,6 +77,14 @@ struct MarketRadarPanel: View {
                 }
             }.font(AppFont.caption()).foregroundStyle(palette.textSecondary).padding(12)
         }
+        .opacity(radar.detail == nil ? 1 : 0)
+        .allowsHitTesting(radar.detail == nil)
+        .accessibilityHidden(radar.detail != nil)
+        .overlay {
+            if let detail = radar.detail {
+                RadarDeepPanel(radar: radar, store: store, palette: palette, detail: detail)
+            }
+        }
         .font(AppFont.body())
         .foregroundStyle(palette.textPrimary)
         .frame(width: Self.width)
@@ -97,9 +105,9 @@ struct MarketRadarPanel: View {
                         Text("本地筛选 → Codex 复核").font(AppFont.subhead())
                         Text("先看 BTC、ETH，再扫描当前自选。用已收盘的 12H、4H、1H、15m 核对 V3 结构和云带。纽约周一区间未定型时，结构来源为 12H 月首周，其他时间为 1H 周结构。")
                         Text("\(RadarReview.model) · \(RadarReview.effort)").font(AppFont.monoBody(.semibold))
-                        Text("本机 Codex 每次使用独立会话。只发精简规则和匿名特征，不发币名、原价、截图或账户信息。不继承聊天记录，也不会读取完整交易手册。")
+                        Text("批量复核只发精简规则和匿名特征。单币深度分析另用 6.3 Astra Ultra，手动确认后才发四周期匿名 K 线图、对应规则与纠错摘要。两者都不继承聊天记录，不发币名、原价或账户信息。")
                         Text("全部待观察项合并复核，最多选 3 项优先看图，允许为空。酝酿、待回踩和云带接触都不代表入场。已触发的只回看。")
-                        Text("调用模型会消耗登录账号额度。无候选不调用，同一 15m 内复用有效结果。收起会停止任务，不在后台轮询。")
+                        Text("使用当前 Codex 账号额度。无候选不调用。收线只标记历史快照。手动模式下重新分析才更新列表，自动模式在打开时检查并复用有效结果。收起停止任务，不后台轮询。")
                     }
                     .font(AppFont.body()).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
                     .padding(15).frame(width: 316)
@@ -195,7 +203,7 @@ struct MarketRadarPanel: View {
                         }
                         Spacer()
                         if let date = radar.asOf {
-                            Text(date, style: .time).monospacedDigit().foregroundStyle(palette.textSecondary)
+                            RadarSnapshotTime(radar: radar, date: date, palette: palette)
                         }
                     }
                     GeometryReader { geo in
@@ -349,6 +357,7 @@ struct MarketRadarPanel: View {
                  (item.hasGap ? " · FVG" : "") + (item.hasTrendline ? " · 4H 趋势线" : ""))
                 .font(AppFont.caption()).foregroundStyle(priority ? accent : palette.textSecondary)
                 .lineLimit(1).minimumScaleFactor(0.83)
+                .padding(.trailing, item.reviewable ? 72 : 0)
         }
         .padding(.horizontal, priority ? 10 : 13).padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -374,6 +383,20 @@ struct MarketRadarPanel: View {
             }.buttonStyle(.plain).padding(.top, 9).padding(.trailing, 66)
                 .help("切换到来源周期 \(item.period.label)")
                 .accessibilityLabel("查看 \(item.symbol) 的 \(item.period.label) 来源周期")
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if item.reviewable {
+                Button { radar.preview(item, store: store) } label: {
+                    HStack(spacing: 3) {
+                        Image(systemName: "chart.xyaxis.line").font(.system(size: 10))
+                        Text(radar.hasAnswer(item) ? "查看复核" : "深度分析")
+                    }
+                    .font(AppFont.caption(.medium)).foregroundStyle(accent)
+                    .frame(width: 68, height: 22).contentShape(Rectangle())
+                }.buttonStyle(.plain).padding(.bottom, 5).padding(.trailing, 9)
+                    .help("先看扫描时的四周期图，再决定是否调用 Astra Ultra")
+                    .accessibilityLabel("深度分析 \(item.symbol)")
+            }
         }
         .onHover { hovered = $0 ? item.id : nil }
         .padding(.horizontal, priority ? 11 : 0).padding(.bottom, priority ? 9 : 0)

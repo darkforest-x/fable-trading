@@ -1,6 +1,6 @@
 import Foundation
 
-/// The only data leaving the app for review. No symbol, absolute price, timestamp,
+/// Anonymous features for the lightweight batch. No symbol, absolute price, timestamp,
 /// account, free-form text, chart screenshot or settings are included.
 struct RadarFeatures: Equatable {
     let line: String
@@ -126,7 +126,23 @@ enum RadarReview {
 
     static func review(_ rows: [RadarObservation]) async throws -> Result {
         try Task.checkCancellation()
-        let input = try prompt(rows)
+        let data = try await run(input: prompt(rows), schema: schema, model: model, effort: effort)
+        return try validate(data, rows: rows)
+    }
+
+    static func arguments(model: String, effort: String, schema: URL, output: URL, image: URL?) -> [String] {
+        var args = [
+            "exec", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--sandbox", "read-only",
+            "--disable", "shell_tool", "--disable", "apps", "--disable", "plugins", "--disable", "hooks",
+            "--disable", "multi_agent", "-c", "web_search=\"disabled\"", "-c", "project_doc_max_bytes=0",
+            "--model", model, "-c", "model_reasoning_effort=\"\(effort)\""
+        ]
+        if let image { args += ["--image", image.path] }
+        return args + ["--color", "never", "--output-schema", schema.path, "-o", output.path, "-"]
+    }
+
+    static func run(input: String, schema: String, model: String, effort: String, png: Data? = nil) async throws -> Data {
+        try Task.checkCancellation()
         let fs = FileManager.default
         let paths = [
             "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
@@ -150,20 +166,19 @@ enum RadarReview {
         process.environment = ProcessInfo.processInfo.environment.filter {
             ["HOME", "USER", "LANG", "TMPDIR", "PATH", "CODEX_HOME", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY"].contains($0.key)
         }
-        process.arguments = [
-            "exec", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--sandbox", "read-only",
-            "--disable", "shell_tool", "--disable", "apps", "--disable", "plugins", "--disable", "hooks",
-            "--disable", "multi_agent", "-c", "web_search=\"disabled\"", "-c", "project_doc_max_bytes=0",
-            "--model", model, "-c", "model_reasoning_effort=\"\(effort)\"",
-            "--color", "never", "--output-schema", shape.path, "-o", output.path, "-"
-        ]
+        let image = try png.map { data in
+            guard !data.isEmpty else { throw Failure.invalid }
+            let url = folder.appendingPathComponent("frames.png")
+            try data.write(to: url)
+            return url
+        }
+        process.arguments = arguments(model: model, effort: effort, schema: shape, output: output, image: image)
         try Task.checkCancellation()
         try process.run()
         defer { if process.isRunning { process.terminate() } }
         try pipe.fileHandleForWriting.write(contentsOf: Data(input.utf8))
         try pipe.fileHandleForWriting.close()
-        // Allow one larger batch. The session cancels earlier on close or the next 15m bar.
-        let timeout = ContinuousClock.now.advanced(by: .seconds(180))
+        let timeout = ContinuousClock.now.advanced(by: .seconds(png == nil ? 180 : 300))
         while process.isRunning {
             guard ContinuousClock.now < timeout else { throw Failure.timedOut }
             try await Task.sleep(for: .milliseconds(150))
@@ -172,6 +187,6 @@ enum RadarReview {
         guard process.terminationStatus == 0, let data = try? Data(contentsOf: output) else {
             throw Failure.unavailable
         }
-        return try validate(data, rows: rows)
+        return data
     }
 }

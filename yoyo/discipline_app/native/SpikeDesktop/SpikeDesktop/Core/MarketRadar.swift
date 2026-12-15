@@ -57,6 +57,8 @@ struct RadarObservation: Identifiable, Equatable {
 struct RadarInspection {
     let rows: [RadarObservation]
     let clouds: [Int]
+    // Keep the exact closed candles used for the scan, in memory only.
+    var frames: [[Candle]] = []
 }
 
 enum MarketRadar {
@@ -213,7 +215,8 @@ enum MarketRadar {
                 zoneLow: band.low, zoneHigh: band.high, lastClose: last.close, movesBP: moves,
                 time: hour.time, expires: nil, hasGap: false, hasTrendline: false, evidence: context))
         }
-        return RadarInspection(rows: observations, clouds: directions)
+        return RadarInspection(rows: observations, clouds: directions,
+                               frames: observations.contains(where: \.reviewable) ? frames : [])
     }
 }
 

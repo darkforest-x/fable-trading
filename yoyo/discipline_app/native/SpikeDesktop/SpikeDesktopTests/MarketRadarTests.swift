@@ -95,7 +95,10 @@ final class MarketRadarTests: XCTestCase {
         XCTAssertEqual(session.reviewed.count, 11)
         XCTAssertNil(session.phase)
         session.close()
-        XCTAssertTrue(session.rows.isEmpty && session.pinnedResults.isEmpty && session.unavailable.isEmpty)
+        XCTAssertFalse(session.visible)
+        XCTAssertEqual(session.rows.count, 11)
+        XCTAssertEqual(session.pinnedResults.count, 2)
+        XCTAssertEqual(session.unavailable, ["TEST-230"])
     }
 
     @MainActor
@@ -175,7 +178,11 @@ final class MarketRadarTests: XCTestCase {
         changed[0] = observation("different")
         await scan(changed, monday + 901)
         XCTAssertEqual(calls, 4)
-        XCTAssertTrue(session.reviewed.isEmpty && session.picks.isEmpty && session.tracking.isEmpty)
+        // A mismatched response never overwrites the preceding complete snapshot.
+        XCTAssertEqual(session.reviewed.count, 35)
+        XCTAssertEqual(session.tracking.count, 35)
+        XCTAssertFalse(session.rows.contains { $0.symbol == "different" })
+        XCTAssertEqual(session.asOf?.timeIntervalSince1970, monday + 900)
         XCTAssertNotNil(session.message)
         XCTAssertEqual(session.reviewableCount, 35)
     }
