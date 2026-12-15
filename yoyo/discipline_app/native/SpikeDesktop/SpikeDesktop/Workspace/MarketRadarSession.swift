@@ -43,9 +43,13 @@ final class MarketRadarSession {
         var answers: [String: RadarDeepReview.Answer] = [:]
         var failure: String?
         var completed: [RadarReview.Result] = []
+        var chunkSize = RadarReview.batchSize
     }
     private var batch = Batch()
     @ObservationIgnored private var previous: Batch?
+    // A newer scan may stall on its first response. Keep its exact inputs available
+    // for an explicit resume without hiding the last successful snapshot.
+    private var interrupted: Batch?
     private(set) var reused = false
     var watchlistCount: Int { batch.watchlistCount }
     var queue: [String] { batch.queue }
@@ -105,7 +109,7 @@ final class MarketRadarSession {
         guard !store.activeTab.blocksMarketRadar else { close(); return }
         if visible { close(); return }
         visible = true
-        guard autoAnalyze else { return }
+        guard autoAnalyze, !canResume else { return }
         if asOf != nil, !isHistorical(at: Date()), batch.failure == nil,
            batch.settings == store.indicatorSettings, processed == queue.count,
            Set(queue) == Set(store.filteredWatchlist.map { $0.uppercased() }).union(MarketRadar.pinned) {
@@ -133,11 +137,11 @@ final class MarketRadarSession {
     func stop() {
         guard phase != nil else { return }
         task?.cancel()
-        if reviewInProgress, !batch.completed.isEmpty || previous == nil {
-            pauseReview("已停止，已提交的请求可能消耗额度")
-            return
+        if reviewInProgress {
+            pauseReview("已停止复核，已提交的请求可能消耗额度")
+        } else {
+            restore("分析已停止，未调用 AI")
         }
-        restore(reviewInProgress ? "已停止复核，已提交的请求可能消耗额度" : "分析已停止，未调用 AI")
     }
 
     func close() {
@@ -148,6 +152,7 @@ final class MarketRadarSession {
 
     private func beginRefresh() {
         dismissDetail()
+        interrupted = nil
         previous = asOf != nil && processed > 0 ? batch : nil
         batch = Batch()
         reused = false
@@ -402,21 +407,37 @@ final class MarketRadarSession {
     }
 
     var pendingCount: Int { reviewableCount - reviewed.count }
-    var canResume: Bool { phase == nil && batch.failure != nil && pendingCount > 0 }
+    var canResume: Bool { phase == nil && (interrupted != nil || (batch.failure != nil && pendingCount > 0)) }
+    var resumeTitle: String {
+        let source = interrupted ?? batch
+        let count = source.rows.filter(\.reviewable).count - source.reviewed.count
+        return "继续复核 \(count) 项 · 每批最多 \(min(count, source.chunkSize)) 项"
+    }
 
-    func resume(store: WorkspaceStore) {
+    func resume(store: WorkspaceStore,
+                review: @escaping ([RadarObservation]) async throws -> RadarReview.Result = RadarReview.review) {
         guard canResume, !store.activeTab.blocksMarketRadar, !showingDetail else { return }
+        if let interrupted {
+            previous = batch
+            batch = interrupted
+            self.interrupted = nil
+        }
         startedAutomatically = false
         reviewInProgress = true
         phase = "正在继续复核"
-        task = Task { await reviewRemaining(RadarReview.review) }
+        task = Task { await reviewRemaining(review) }
     }
 
     private func pauseReview(_ reason: String) {
+        batch.failure = reason
+        if previous != nil, batch.completed.isEmpty {
+            interrupted = batch
+            restore(reason)
+            return
+        }
         previous = nil
         phase = nil
         reviewInProgress = false
-        batch.failure = reason
         message = reason + "，剩余 \(pendingCount) 项未复核"
     }
 
@@ -427,8 +448,8 @@ final class MarketRadarSession {
         guard !candidates.isEmpty else { return }
         let interval = floor(asOf.timeIntervalSince1970 / 900)
         let key = Dictionary(uniqueKeysWithValues: candidates.map { ($0.id, RadarFeatures($0)) })
-        let width = RadarReview.batchSize
-        let total = (candidates.count + width - 1) / width
+        let width = batch.chunkSize
+        let total = batch.completed.count + (pendingCount + width - 1) / width
         message = nil
         batch.failure = nil
         do {
@@ -438,10 +459,12 @@ final class MarketRadarSession {
                 result = cached.result
             } else {
                 reviewInProgress = true
-                for n in batch.completed.count..<total {
+                // Group size may shrink after a timeout. Resume at the validated
+                // prefix, never at (number of batches * new group size).
+                while reviewed.count < candidates.count {
                     try Task.checkCancellation()
-                    let group = Array(candidates[(n * width)..<min(candidates.count, (n + 1) * width)])
-                    phase = "第 \(n+1)/\(total) 批 · 已复核 \(reviewed.count)/\(candidates.count)"
+                    let group = Array(candidates.dropFirst(reviewed.count).prefix(width))
+                    phase = "第 \(batch.completed.count + 1)/\(total) 批 · 已复核 \(reviewed.count)/\(candidates.count)"
                     let part = try await review(group)
                     try Task.checkCancellation()
                     guard part.covers(group) else { throw RadarReview.Failure.invalid }
@@ -473,10 +496,13 @@ final class MarketRadarSession {
             switch error {
             case RadarReview.Failure.invalid: reason = "复核结果不完整或无效"
             case RadarReview.Failure.missingCLI: reason = "未找到 Codex"
-            case RadarReview.Failure.timedOut: reason = "第 \(batch.completed.count + 1) 批超时（180 秒）"
+            case RadarReview.Failure.timedOut, is RadarReview.Timeout:
+                let stalled = min(width, pendingCount)
+                batch.chunkSize = max(1, (stalled + 1) / 2)
+                let stage = (error as? RadarReview.Timeout)?.stage ?? .startup
+                reason = "第 \(batch.completed.count + 1) 批\(stage.description)超时（\(stage.deadlineSeconds) 秒）"
             default: reason = "Codex 未完成复核，请检查登录或网络"
             }
-            if previous != nil, batch.completed.isEmpty { restore(reason); return }
             pauseReview(reason)
             return
         }

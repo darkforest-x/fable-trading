@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Anonymous features for the lightweight batch. No symbol, absolute price, timestamp,
 /// account, free-form text, chart screenshot or settings are included.
@@ -45,6 +46,51 @@ enum RadarReview {
     static let model = "gpt-6-luna"
     static let effort = "max"
     static let batchSize = 42
+    private static let logger = Logger(subsystem: "com.spike.desktop", category: "RadarReview")
+
+    enum Stage: String {
+        case startup, awaitingReply, finishing
+
+        // Measured from launch, not reset per event. Only an active turn gets grace.
+        var deadlineSeconds: Int { self == .startup ? 180 : 240 }
+
+        var description: String {
+            switch self {
+            case .startup: return "启动"
+            case .awaitingReply: return "等待回复"
+            case .finishing: return "收尾"
+            }
+        }
+    }
+
+    struct Timeout: Error { let stage: Stage }
+
+    // The only retained diagnostic is a stage name. Never log raw CLI events,
+    // credentials, prompts, thread IDs or market features.
+    final class Progress: Sendable {
+        private struct State {
+            var pending = Data()
+            var stage = Stage.startup
+        }
+        private let state = OSAllocatedUnfairLock(initialState: State())
+        var stage: Stage { state.withLock { $0.stage } }
+        func ingest(_ data: Data) {
+            state.withLock { state in
+                state.pending.append(data)
+                while let end = state.pending.firstIndex(of: 10) {
+                    let line = state.pending.prefix(upTo: end)
+                    defer { state.pending.removeSubrange(...end) }
+                    guard let event = try? JSONSerialization.jsonObject(with: line) as? [String: Any] else { continue }
+                    switch event["type"] as? String {
+                    case "turn.started": state.stage = .awaitingReply
+                    case "turn.completed": state.stage = .finishing
+                    default: break
+                    }
+                }
+                if state.pending.count > 65536 { state.pending.removeAll() }
+            }
+        }
+    }
 
     static func merge(_ parts: [Result], ranked: [RadarObservation]) -> Result {
         // Additional nominations remain visible in tracking, never silently dropped.
@@ -150,6 +196,7 @@ enum RadarReview {
             "--model", model, "-c", "model_reasoning_effort=\"\(effort)\""
         ]
         if let image { args += ["--image", image.path] }
+        else { args.append("--json") }
         return args + ["--color", "never", "--output-schema", schema.path, "-o", output.path, "-"]
     }
 
@@ -173,7 +220,19 @@ enum RadarReview {
         process.executableURL = URL(fileURLWithPath: path)
         process.currentDirectoryURL = folder
         process.standardInput = pipe
-        process.standardOutput = FileHandle.nullDevice
+        let events = Pipe()
+        let progress = Progress()
+        if png == nil {
+            process.standardOutput = events
+            events.fileHandleForReading.readabilityHandler = { reader in
+                let data = reader.availableData
+                if data.isEmpty { reader.readabilityHandler = nil }
+                else { progress.ingest(data) }
+            }
+        } else {
+            process.standardOutput = FileHandle.nullDevice
+        }
+        defer { events.fileHandleForReading.readabilityHandler = nil }
         process.standardError = FileHandle.nullDevice
         process.environment = ProcessInfo.processInfo.environment.filter {
             ["HOME", "USER", "LANG", "TMPDIR", "PATH", "CODEX_HOME", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY"].contains($0.key)
@@ -190,12 +249,22 @@ enum RadarReview {
         defer { if process.isRunning { process.terminate() } }
         try pipe.fileHandleForWriting.write(contentsOf: Data(input.utf8))
         try pipe.fileHandleForWriting.close()
-        let timeout = ContinuousClock.now.advanced(by: .seconds(png == nil ? 180 : 300))
+        let started = ContinuousClock.now
         while process.isRunning {
-            guard ContinuousClock.now < timeout else { throw Failure.timedOut }
+            let stage = progress.stage
+            let limit = png == nil ? stage.deadlineSeconds : 300
+            guard ContinuousClock.now < started.advanced(by: .seconds(limit)) else {
+                if png != nil { throw Failure.timedOut }
+                logger.error("Batch timed out during \(stage.rawValue, privacy: .public)")
+                throw Timeout(stage: stage)
+            }
             try await Task.sleep(for: .milliseconds(150))
         }
         try Task.checkCancellation()
+        if png == nil {
+            let seconds = started.duration(to: .now).components.seconds
+            logger.info("Batch CLI exited \(process.terminationStatus, privacy: .public) after \(seconds, privacy: .public)s")
+        }
         guard process.terminationStatus == 0, let data = try? Data(contentsOf: output) else {
             throw Failure.unavailable
         }

@@ -378,6 +378,105 @@ final class MarketRadarTests: XCTestCase {
         XCTAssertNil(radar.phase)
     }
 
+    func testBatchProgressReadsOnlyCompleteCLIEvents() {
+        let progress = RadarReview.Progress()
+        progress.ingest(Data("not JSON\n{\"type\":\"thread.started\"}\n{\"type\":\"turn.st".utf8))
+        XCTAssertEqual(progress.stage, .startup)
+        XCTAssertEqual(progress.stage.deadlineSeconds, 180)
+        progress.ingest(Data("arted\"}\n{\"type\":\"item.completed\"}\n".utf8))
+        XCTAssertEqual(progress.stage, .awaitingReply)
+        XCTAssertEqual(progress.stage.deadlineSeconds, 240)
+        progress.ingest(Data("{\"type\":\"turn.completed\"}\n".utf8))
+        XCTAssertEqual(progress.stage, .finishing)
+        XCTAssertEqual(progress.stage.deadlineSeconds, 240)
+    }
+
+    @MainActor
+    func testFirstTimeoutPreservesPreviousAndReopenWaitsForManualResume() async throws {
+        let suite = "MarketRadarTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let session = MarketRadarSession(preferences: defaults)
+        let store = WorkspaceStore()
+        let old = observation("PREVIOUS")
+        let rows = (1...3).map { observation("NEW-\($0)") }
+        await session.scan([old.symbol], cut: monday, spacing: .zero,
+            inspect: { _ in RadarInspection(rows: [old], clouds: []) },
+            review: { _ in .init(picks: [], watch: [old.id], deferred: []) })
+        await session.scan(rows.map(\.symbol), cut: monday + 900, spacing: .zero,
+            inspect: { symbol in RadarInspection(rows: rows.filter { $0.symbol == symbol }, clouds: []) },
+            review: { _ in throw RadarReview.Timeout(stage: .awaitingReply) })
+        XCTAssertEqual(session.reviewed, [old.id])
+        XCTAssertTrue(session.message?.contains("240 秒") == true)
+        XCTAssertTrue(session.canResume)
+        XCTAssertTrue(session.resumeTitle.contains("继续复核 3 项"))
+        session.autoAnalyze = true
+        session.close()
+        session.toggle(store: store)
+        XCTAssertNil(session.phase)
+        XCTAssertEqual(session.asOf?.timeIntervalSince1970, monday)
+        var received = [Int]()
+        session.resume(store: store) { group in
+            received.append(group.count)
+            return .init(picks: [], watch: group.map(\.id), deferred: [])
+        }
+        for _ in 0..<100 where session.phase != nil { await Task.yield() }
+        XCTAssertEqual(received, [2, 1])
+        XCTAssertEqual(session.reviewed, Set(rows.map(\.id)))
+        XCTAssertEqual(session.asOf?.timeIntervalSince1970, monday + 900)
+        XCTAssertFalse(session.canResume)
+    }
+
+    @MainActor
+    func testRepeatedTimeoutShrinksOnlyOnManualResumeAndStopsAtOne() async {
+        let session = MarketRadarSession()
+        let rows = (1...3).map { observation("ITEM-\($0)") }
+        var sizes = [Int]()
+        func stall(_ group: [RadarObservation]) async throws -> RadarReview.Result {
+            sizes.append(group.count)
+            throw RadarReview.Timeout(stage: .awaitingReply)
+        }
+        await session.scan(rows.map(\.symbol), cut: monday, spacing: .zero,
+            inspect: { symbol in RadarInspection(rows: rows.filter { $0.symbol == symbol }, clouds: []) }, review: stall)
+        XCTAssertEqual(sizes, [3])
+        XCTAssertTrue(session.message?.contains("等待回复") == true)
+        XCTAssertTrue(session.resumeTitle.contains("每批最多 2 项"))
+        await session.reviewRemaining(stall)
+        XCTAssertEqual(sizes, [3,2])
+        await session.reviewRemaining(stall)
+        XCTAssertEqual(sizes, [3,2,1])
+        XCTAssertEqual(session.pendingCount, 3)
+        await session.reviewRemaining { group in
+            sizes.append(group.count)
+            return .init(picks: [], watch: group.map(\.id), deferred: [])
+        }
+        XCTAssertEqual(sizes, [3,2,1,1,1,1])
+        XCTAssertEqual(session.reviewed, Set(rows.map(\.id)))
+        XCTAssertFalse(session.canResume)
+    }
+
+    @MainActor
+    func testShortLastBatchSplitsAtActualSizeAndKeepsFirst126() async {
+        let session = MarketRadarSession()
+        let rows = (1...163).map { observation("ROW-\($0)") }
+        var attempts = [[String]]()
+        func review(_ group: [RadarObservation]) async throws -> RadarReview.Result {
+            attempts.append(group.map(\.id))
+            if attempts.count == 4 { throw RadarReview.Timeout(stage: .awaitingReply) }
+            return .init(picks: [], watch: group.map(\.id), deferred: [])
+        }
+        await session.scan(rows.map(\.symbol), cut: monday, spacing: .zero,
+            inspect: { symbol in RadarInspection(rows: rows.filter { $0.symbol == symbol }, clouds: []) },
+            review: review)
+        XCTAssertEqual(session.reviewed.count, 126)
+        XCTAssertTrue(session.resumeTitle.contains("继续复核 37 项 · 每批最多 19 项"))
+        await session.reviewRemaining(review)
+        XCTAssertEqual(attempts.map(\.count), [42, 42, 42, 37, 19, 18])
+        XCTAssertEqual(attempts[3], attempts[4] + attempts[5])
+        XCTAssertEqual(session.reviewed, Set(rows.map(\.id)))
+        XCTAssertFalse(session.canResume)
+    }
+
     @MainActor
     func testTimeoutKeepsConfirmedGroupsAndManualResumeOnlySendsOutstandingRows() async {
         let session = MarketRadarSession()
@@ -402,15 +501,16 @@ final class MarketRadarTests: XCTestCase {
             attempts.append(rows.map(\.id))
             return reply(rows)
         }
-        XCTAssertEqual(attempts.map(\.count), [42,42,42,42,37])
-        XCTAssertEqual(attempts[1], attempts[2])
+        XCTAssertEqual(attempts.map(\.count), [42,42,21,21,21,21,21,16])
+        XCTAssertEqual(attempts[1], attempts[2] + attempts[3])
+        XCTAssertEqual(attempts.dropFirst(2).flatMap { $0 }.count, 121)
         XCTAssertEqual(Set(attempts.dropFirst(2).flatMap { $0 }).intersection(attempts[0]).count, 0)
         XCTAssertFalse(session.canResume)
         XCTAssertNil(session.message)
         XCTAssertEqual(session.reviewed, Set(sample.map(\.id)))
         XCTAssertEqual(session.selected.count, 3)
-        XCTAssertEqual(session.tracking.count, 5)
-        XCTAssertEqual(session.foldedRows[.deferred]?.count, 155)
+        XCTAssertEqual(session.tracking.count, 11)
+        XCTAssertEqual(session.foldedRows[.deferred]?.count, 149)
         XCTAssertNil(session.foldedRows[.local])
     }
 

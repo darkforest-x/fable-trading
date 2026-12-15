@@ -253,9 +253,9 @@ struct MarketRadarPanel: View {
                 Text(message).foregroundStyle(palette.warn).fixedSize(horizontal: false, vertical: true)
                 if radar.canResume {
                     Button { radar.resume(store: store) } label: {
-                        Label("继续复核剩余候选", systemImage: "play.fill")
+                        Label(radar.resumeTitle, systemImage: "play.fill")
                             .font(AppFont.body(.medium)).foregroundStyle(accent)
-                    }.buttonStyle(.plain).help("使用原快照，已完成的批次不再提交。会消耗 Codex 额度。")
+                    }.buttonStyle(.plain).help("继续上次中断的快照。已完成的批次不再提交，超时后缩小批次，使用 Codex 额度。")
                 }
             }
         }.padding(.horizontal, 13).padding(.vertical, 10)
