@@ -1,0 +1,23 @@
+{
+  "id": "exp-m2-rebreak-box-um632-20261215-v1",
+  "parent": "exp-m2-r2-support-um632-20261215-v1",
+  "variable": "box",
+  "definition": "Range of completed 1H bars from initial break close until trigger open divided by break ATR. Below early median vs at or above.",
+  "question": "Does a narrower post-break hourly box improve supported R2 rebreaks?",
+  "population": "Parent supported BTC-green R2 longs, same OHLC TP3R ledger, same-symbol matched timing controls. Require all group members to have contiguous 5m and hourly 240h horizons within their split.",
+  "split_utc": [
+    "2020-03-01",
+    "2025-07-01",
+    "2026-10-29"
+  ],
+  "split_end_exclusive": true,
+  "inference": "Contrast of mean fee-net signal less its own control mean, first arm minus second. Equal signal weight. UTC Monday week cluster bootstrap, unadjusted 95% and Bonferroni 98.333% for three structural contrasts. Reused historical data, no tuning, no forward inference.",
+  "features": "First parent-eligible support on completed 4H prefix only. Exclude trigger from box and defended wick. Early medians are descriptive splits only, frozen before applying to the later sample.",
+  "cost": "OKX Lv1 as of 2026-10-23, 2bp maker TP / 5bp taker. Reuse 10bp per market fill stress and realized funding on fully covered groups only.",
+  "seed": 20261215,
+  "draws": 10000,
+  "comparisons": 3,
+  "training_eligible": false,
+  "production_eligible": false,
+  "command": "~/.local/bin/nautilus-python -m yoyo.research_workspace.rebreak_structure"
+}

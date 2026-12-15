@@ -15,6 +15,62 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-m2-rebreak-slope-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 32ab26a3b88563b92b35e36ea226e48e06fb27e7
+    status: active
+    question: "Do steeper confirmed 4H supports add net excess to BTC-green R2 rebreaks?"
+    single_variable: "Rise per 4H of the parent ascending support divided by break ATR. Above early median vs at or below."
+    result: "Pending the locked historical matched contrast."
+    notes: "Historical refinement of exp-m2-r2-support-um632-20261215-v1. BTC-green with rising support only. Exclude whole matched groups lacking a complete 240h evaluation window."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m2-rebreak-touch-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 32ab26a3b88563b92b35e36ea226e48e06fb27e7
+    status: active
+    question: "Does an additional defended 1H touch of a known rising support add net excess before R2?"
+    single_variable: "At least one new 1H defended wick on the support after it was known and before the trigger bar, using the mirrored native V1.9 touch rule, vs none."
+    result: "Pending the locked historical matched contrast."
+    notes: "Historical refinement of exp-m2-r2-support-um632-20261215-v1. BTC-green with rising support only. Exclude whole matched groups lacking a complete 240h evaluation window."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m2-rebreak-box-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 32ab26a3b88563b92b35e36ea226e48e06fb27e7
+    status: active
+    question: "Does a narrower post-break hourly box improve supported R2 rebreaks?"
+    single_variable: "Range of completed 1H bars from initial break close until trigger open divided by break ATR. Below early median vs at or above."
+    result: "Pending the locked historical matched contrast."
+    notes: "Historical refinement of exp-m2-r2-support-um632-20261215-v1. BTC-green with rising support only. Exclude whole matched groups lacking a complete 240h evaluation window."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-m2-rebreak-exit-um632-20261215-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 32ab26a3b88563b92b35e36ea226e48e06fb27e7
+    status: active
+    question: "Does the parent 1H cloud exit outperform fixed 3R on identical supported R2 entries and timing controls?"
+    single_variable: "1H cloud flip versus fixed 3R. Keep entry, stop, 240h limit, random draws and fill-specific fee schedule fixed."
+    result: "Pending the locked historical matched contrast."
+    notes: "Historical refinement of exp-m2-r2-support-um632-20261215-v1. BTC-green with rising support only. Exclude whole matched groups lacking a complete 240h evaluation window."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-m1d-reclaim-speed-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 2baac246085f247d0361747b1378a1863fd9d317
