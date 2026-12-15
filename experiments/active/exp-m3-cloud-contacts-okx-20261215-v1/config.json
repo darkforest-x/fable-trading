@@ -1,0 +1,37 @@
+{
+  "source": "Frozen exp-m3-turnover-okx-20261214-v1 archive inputs only. OKX USDT swaps, registered 15m candles aggregated to complete UTC 1H; exclude missing/gapped series and BTC from altcoin universe. Verify registered hourly fingerprints. Current roster has survivorship bias. No stitching or synthetic candles.",
+  "periods_utc": {
+    "early": [
+      "2025-07-07T00:00:00Z",
+      "2026-01-05T00:00:00Z"
+    ],
+    "late": [
+      "2026-01-05T00:00:00Z",
+      "2026-08-10T00:00:00Z"
+    ]
+  },
+  "boundary": "Decision must be within its segment, with 25h reserved for entry and exit. At least 200 prior hours before M3 breakout. No random time splits.",
+  "execution": "NautilusTrader 1.231.0, existing m3_turnover_fills adapter. Long market at close 1h after decision, exit at close 24h after entry. OKX Lv1 5bp taker per fill, actual notional. Funding, slippage and capital constraints omitted. Independent overlapping trades, not portfolio returns.",
+  "controls": "Two random distinct same-symbol clocks where available, same source and time segment, UTC 6h bin and trailing 24h log-return volatility bucket, within 30d and >25h from signal. Exclude all study signal clocks on that symbol. Require complete future 25h for execution. Controls can overlap between events; missing matches retained.",
+  "rv_edges": [
+    0.02,
+    0.04,
+    0.08,
+    0.16
+  ],
+  "seed": 20261215,
+  "inference": "4999 UTC Monday-week cluster bootstrap resamples, percentile 95% intervals. Report early, late and all. Signal minus mean matched-control net bp. M4 averages coins within each episode before equal-weighting episodes and pairs the two groups within episode.",
+  "training_eligible": false,
+  "production_eligible": false,
+  "commands": [
+    ".venv/bin/python -m yoyo.research_workspace.radar_cloud_panic build m3",
+    "/Users/zhangzc/.local/bin/nautilus-python -m yoyo.research_workspace.radar_cloud_panic fill m3",
+    ".venv/bin/python -m yoyo.research_workspace.radar_cloud_panic_stats m3"
+  ],
+  "id": "exp-m3-cloud-contacts-okx-20261215-v1",
+  "question": "Does the number of separate hourly cloud visits within one long trend distinguish subsequent returns?",
+  "unique_variable": "Cloud visit count, grouped 1, 2 and 3+. No optimization.",
+  "trend": "After 200 hourly bars, start on a close above the prior 24h high, with EMA20 > EMA50, rising EMA20 and widening EMA20-EMA50 over 3 bars on 1H and completed UTC 4H. End when 1H close < EMA50 or EMA20 <= EMA50. This is a simplified trend proxy, not the full M3 state machine.",
+  "contact": "Cloud touch when hourly low <= EMA20 and high >= EMA50. Consecutive touching bars form one visit. Emit on first bullish close above EMA20 during that visit. Count visits including those without a bullish rejection. No short side or neckline/pivot/retest filters.",
+  "comparison": "Compare 2 vs 1 and 3+ vs 1, raw net and matched-control-adjusted net. Multiple visits in one trend are dependent."
+}

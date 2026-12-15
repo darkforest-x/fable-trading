@@ -1,0 +1,37 @@
+{
+  "source": "Frozen exp-m3-turnover-okx-20261214-v1 archive inputs only. OKX USDT swaps, registered 15m candles aggregated to complete UTC 1H; exclude missing/gapped series and BTC from altcoin universe. Verify registered hourly fingerprints. Current roster has survivorship bias. No stitching or synthetic candles.",
+  "periods_utc": {
+    "early": [
+      "2025-07-07T00:00:00Z",
+      "2026-01-05T00:00:00Z"
+    ],
+    "late": [
+      "2026-01-05T00:00:00Z",
+      "2026-08-10T00:00:00Z"
+    ]
+  },
+  "boundary": "Decision must be within its segment, with 25h reserved for entry and exit. At least 200 prior hours before M3 breakout. No random time splits.",
+  "execution": "NautilusTrader 1.231.0, existing m3_turnover_fills adapter. Long market at close 1h after decision, exit at close 24h after entry. OKX Lv1 5bp taker per fill, actual notional. Funding, slippage and capital constraints omitted. Independent overlapping trades, not portfolio returns.",
+  "controls": "Two random distinct same-symbol clocks where available, same source and time segment, UTC 6h bin and trailing 24h log-return volatility bucket, within 30d and >25h from signal. Exclude all study signal clocks on that symbol. Require complete future 25h for execution. Controls can overlap between events; missing matches retained.",
+  "rv_edges": [
+    0.02,
+    0.04,
+    0.08,
+    0.16
+  ],
+  "seed": 20261215,
+  "inference": "4999 UTC Monday-week cluster bootstrap resamples, percentile 95% intervals. Report early, late and all. Signal minus mean matched-control net bp. M4 averages coins within each episode before equal-weighting episodes and pairs the two groups within episode.",
+  "training_eligible": false,
+  "production_eligible": false,
+  "commands": [
+    ".venv/bin/python -m yoyo.research_workspace.radar_cloud_panic build m4",
+    "/Users/zhangzc/.local/bin/nautilus-python -m yoyo.research_workspace.radar_cloud_panic fill m4",
+    ".venv/bin/python -m yoyo.research_workspace.radar_cloud_panic_stats m4"
+  ],
+  "id": "exp-m4-panic-strength-okx-20261215-v1",
+  "question": "At a fixed market second probe after a broad decline, do higher coin lows distinguish subsequent returns?",
+  "unique_variable": "Coin second-window low strictly above the first-window low versus equal or lower. No threshold search.",
+  "panic": "BTC strict 2/2 first swing low below prior 24h lows, with >50% of available altcoins down over the preceding 24h at first close and at least 100 names. Its next confirmed strict 2/2 low must be lower, 5–24h later. Skip first pivots through second confirmation of an accepted episode. Decision at the second pivot +2h close. This proxy differs from the full alarm and M4 state machine.",
+  "coin": "Compare each coin minimum over the 5 hourly bars centered on each BTC pivot, both windows fully observed at the decision. Report same-window coin change minus BTC change and percentile among available altcoins. Uniformly sample up to five per class per episode with fixed seed and record all candidates and inclusion probabilities. Episodes receive equal weight.",
+  "comparison": "Higher vs not higher low within the same BTC episode, plus matched time controls. Relative BTC change and market percentile are descriptive only."
+}
