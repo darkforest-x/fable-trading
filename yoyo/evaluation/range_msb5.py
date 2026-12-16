@@ -189,7 +189,7 @@ def execute(directory, cfg, source, spec):
 
 
 def ledger(opp, trades):
-    """Preserve every original anchor. Only adjudicated passes may have no fill."""
+    """Keep adjudicated skips in the original opportunity denominator only."""
     result = opp.copy()
     for arm in ARMS:
         rows = trades[trades.arm == arm].set_index("anchor")
@@ -204,6 +204,7 @@ def ledger(opp, trades):
         result[arm+"_risk_bp"] = (rows.risk / rows.entry * 10000).reindex(result.index)
         result[arm+"_exit_i"] = rows.exit_i.reindex(result.index)
         result[arm+"_mark"] = rows.reason.eq(0).reindex(result.index, fill_value=False)
+        result[arm+"_stopped"] = rows.reason.eq(1).reindex(result.index, fill_value=False)
     return result
 
 
@@ -259,20 +260,37 @@ def summarize(data, cfg):
     boot = rng.multinomial(len(blocks), np.ones(len(blocks))/len(blocks), size=cfg["draws"])
     estimates = []
     samples = []
-    out = dict(opportunities=len(real), matched=len(covered), controls=len(controls),
+    out = dict(opportunities=len(real), matched_anchors=len(covered), controls=len(controls),
+               random_confirmed=int(controls.msb_n.sum()),
                marks={arm: int(real[arm+"_mark"].sum()) for arm in ARMS},
                random_marks={arm: int(controls[arm+"_mark"].sum()) for arm in ARMS},
                weeks=len(blocks), status=real.status.value_counts().to_dict(),
                median_wait_min=float(selected.delay_min.median()),
                duplicate_anchors=int(real.duplicated(["symbol","anchor_i","side"]).sum()),
                duplicate_msb=int(selected.duplicated(["symbol","trigger_i","side"]).sum()),
-               median_risk_bp={a: float(selected[a+"_risk_bp"].median()) for a in ARMS})
+               confirmed_subset_median_risk_bp={a: float(selected[a+"_risk_bp"].median()) for a in ARMS})
+    out["execution"] = {}
+    for arm, subset, clock in [("base", real, "anchor_i"), ("msb", selected, "trigger_i")]:
+        unique = subset.drop_duplicates(["symbol", clock, "side"])
+        out["execution"][arm] = dict(
+            unique_time_side=len(unique),
+            first_only_net_R=float(unique[arm+"_net_r"].mean()),
+            median_risk_bp=float(subset[arm+"_risk_bp"].median()),
+            fees_above_1R=int(subset[arm+"_fee_r"].gt(1).sum()),
+            stop_count=int(subset[arm+"_stopped"].sum()),
+            terminal_R=float(subset.loc[subset[arm+"_mark"], arm+"_net_r"].sum()),
+        )
     for key, table in zip(["actual", "matched", "random", "confirmed_subset"], grouped):
         table = table.reindex(blocks, fill_value=0)
         totals = table.sum()
         out[key] = describe(totals)
         estimates.append(contrast(totals))
-        samples.append(contrast(dict(zip(table.columns, (boot @ table.to_numpy(float)).T))))
+        draws = dict(zip(table.columns, (boot @ table.to_numpy(float)).T))
+        samples.append(contrast(draws))
+        for arm in ARMS:
+            count = draws[arm+"_n"]
+            means = draws[arm+"_net_r"][count > 0] / count[count > 0]
+            out[key][arm]["trade_R_ci95"] = np.percentile(means, [2.5, 97.5]).tolist()
     for name, left, right in [("delta", 0, None), ("net_of_random_delta", 1, 2),
                               ("timing_on_confirmed", 3, None)]:
         result = {}

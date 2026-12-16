@@ -80,3 +80,19 @@ def test_skips_zero_only_for_opportunities_and_control_weights():
     assert out["timing_on_confirmed"]["trade_R"][0] == 1.
     assert out["random"]["base"]["trade_R"] == .5
     assert out["random"]["msb"]["opportunity_R"] == .5
+
+
+def test_peer_week_bootstrap_reports_distinct_control_support():
+    opp = pd.DataFrame(dict(symbol="BTC", pair_id=[1, 2, 1], replicate=[0, 0, 1],
+                            controls=[1, 0, 1], week=123, anchor_i=[1, 1, 4],
+                            trigger_i=[2, 2, 6], side=1, status="confirmed", delay_min=5.))
+    trades = pd.DataFrame([dict(arm=a, anchor=i, gross_r=1., net_r=.9, fee_r=.1,
+                                net_notional_bp=90, risk=1., entry=100., exit_i=10,
+                                reason=0 if a == "msb" and i == 1 else 7)
+                           for a in ("base", "msb") for i in range(3)])
+    out = summarize(ledger(opp, trades), dict(seed=1, draws=20))
+    assert out["matched_anchors"] == 1
+    assert out["matched"]["base"]["weighted_trades"] == 1
+    assert out["actual"]["msb"]["trade_R_ci95"] == pytest.approx([.9, .9])
+    assert out["execution"]["msb"]["unique_time_side"] == 1
+    assert out["execution"]["msb"]["terminal_R"] == pytest.approx(.9)
