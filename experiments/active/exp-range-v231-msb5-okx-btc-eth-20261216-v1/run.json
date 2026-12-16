@@ -1,0 +1,132 @@
+{
+  "versions": {
+    "nautilus_trader": "1.231.0",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  },
+  "experiment": {
+    "experiment_id": "exp-range-v231-msb5-okx-btc-eth-20261216-v1",
+    "source": "experiments/active/exp-range-v231-fiveyear-20261021-v1",
+    "window_source": "experiments/active/exp-range-v231-retest-20261021-v1/config.json",
+    "cohort": "Frozen 15m wick/key matches, OKX BTC/ETH USDT perpetual, 485/385. Retain the source time window, split, keys, original wick stop and independent 15m pivot exits.",
+    "variable": "Enter at the first new 5m close strictly through the latest confirmed 5m 2/2 high (long) or low (short) after the baseline close. Count a pivot once, no wick triggers. New confirmations replace older pivots. Wait at most six closes within the original NY admission days. Cancel if the original stop was touched through the trigger bar.",
+    "cost_asof": "OKX Lv1 2026-10-23 per docs/rules/research.md. Market and stop fills taker on both notionals. Slippage and funding unmodeled.",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "random": "Up to five later NY Tue-Fri 15m closes with identical symbol, UTC week, half, direction, ATR14/price bucket, relative initial stop rounded outward. Exclude concurrent arrows only. Both policies run on every control, including rejected waits. Equal weight per matched anchor. No reuse within an anchor.",
+    "boundary": "Require six complete decision bars and one remaining bar. Include terminal marks separately flagged and show a sensitivity excluding entire affected matched families.",
+    "controls": 5,
+    "seed": 20261216,
+    "inference": "One contrast, pooled raw net R/trade change, paired net R and equal notional bp/opportunity (skips zero). Separately compare immediate vs delayed on admitted signals for attribution only. Percentile 95% bootstrap of entire UTC weeks shared across symbols. Both halves and assets descriptive. No tuning.",
+    "draws": 10000,
+    "training_eligible": false,
+    "production_eligible": false
+  },
+  "source": {
+    "experiment_id": "exp-range-v231-fiveyear-20261021-v1",
+    "start": "2021-10-21T00:00:00+08:00",
+    "end": "2026-10-21T00:00:00+08:00",
+    "warmup": "2021-10-01T00:00:00+08:00",
+    "midpoint": "2024-04-21T00:00:00+08:00",
+    "timezone": "America/New_York",
+    "ratios": [
+      0,
+      0.5,
+      0.618,
+      0.705,
+      1.13,
+      1.27,
+      1.618
+    ],
+    "round_trip_cost": 0.002,
+    "seed": 20261021,
+    "volatility_edges": [
+      0.001,
+      0.002,
+      0.004,
+      0.008,
+      0.016
+    ],
+    "annual_start": "2025-10-21T00:00:00+08:00",
+    "annual_data": "experiments/active/exp-range-v230-pivot-20261021-v1",
+    "annual_results": "experiments/active/exp-range-v231-returns-20261021-v1",
+    "symbols": [
+      {
+        "symbol": "BTC",
+        "tick": 0.1,
+        "seed_offset": 0,
+        "inputs": [
+          "data/research/spike_v1_okx_30m_5y_20261013/okx_BTC_USDT_SWAP_1m_2672637.csv",
+          "data/research/spike_v1_okx_30m_5y_20261013/okx_api_BTC_USDT_SWAP_1m_20260930T1600_20261013T0000.csv",
+          "experiments/active/exp-btc-range-wick-fanshen-20261021-v1/inputs/okx_BTC_USDT_SWAP_1m_12999.csv"
+        ]
+      },
+      {
+        "symbol": "ETH",
+        "tick": 0.01,
+        "seed_offset": 1,
+        "known_revision_window": [
+          "2022-12-18T02:00:00Z",
+          "2022-12-18T11:00:00Z"
+        ],
+        "inputs": [
+          "data/research/spike_v1210_eth15m_5y_20261012/okx_ETH_USDT_SWAP_1m_2672597.csv",
+          "data/research/spike_v1_okx_30m_5y_20261013/okx_api_ETH_USDT_SWAP_1m_20260930T1600_20261013T0000.csv",
+          "experiments/active/exp-eth5m-stoch-confirm-exits-20261019-v1/inputs/okx_ETH_USDT_SWAP_1m_38899.csv",
+          "experiments/active/exp-eth-range-wick-v221-20261021-v1/inputs/okx_ETH_USDT_SWAP_1m_4399.csv"
+        ]
+      }
+    ],
+    "entry": "Frozen V2.31: 15m Stoch5/3/3; touch within two bars before/on/after arrow; first qualifying close; pre-arrow five bodies and pairing bodies clear the same key; wick penetration >=10%; NY Tue-Fri; short key>=Monday midpoint, long key<=midpoint. No sweep or MTF.",
+    "stop": "Exact touch candle extreme; no buffer. Preserve original first-match consumption and positive one-tick minimum risk.",
+    "exit": "Existing Nautilus 15m2/2 first profitable pivot confirmed two bars later; market exit at confirmation close, initial stop has priority. No forced day/year exits. Strict-tie sensitivity retained.",
+    "controls": "Same coin, side, UTC week, chronological half and ATR14/close bucket; NY Tue-Fri, without replacement, exclude arrows and real entries. Copy relative stop risk and round outward. Reuse unchanged annual controls after identity checks.",
+    "data": "Existing OKX official monthly1m archives plus known confirmed API tails. Only missing archive minutes requested from OKX history API, confirmed only; no synthetic fill or data hashes. Preserve known archive OHLC. Explicit bounded ETH2022-12-18 API revisions require unchanged admissions/control buckets under alternate API prices and no trade exposure through revision or pivot confirmation window; all other overlap must match exactly.",
+    "analysis": "Overall, five chronological anniversary-year entry cohorts, long/short and all eight key groups. Net-positive wins after20bp, paired random results, weekly-block inference, descriptive Wilson intervals; no fitting or point selection.",
+    "training_eligible": false,
+    "production_eligible": false
+  },
+  "inputs": [
+    {
+      "path": "/Users/zhangzc/fable-trading/experiments/active/exp-range-v231-fiveyear-20261021-v1/BTC/candles.csv.gz",
+      "bytes": 7286259,
+      "mtime_ns": 1792578376973956636
+    },
+    {
+      "path": "/Users/zhangzc/fable-trading/experiments/active/exp-range-v231-fiveyear-20261021-v1/BTC/candidates.csv",
+      "bytes": 92464,
+      "mtime_ns": 1792578376979090349
+    },
+    {
+      "path": "/Users/zhangzc/fable-trading/experiments/active/exp-range-v231-fiveyear-20261021-v1/BTC/signal_matches.csv",
+      "bytes": 80155,
+      "mtime_ns": 1792578376977097472
+    },
+    {
+      "path": "/Users/zhangzc/fable-trading/experiments/active/exp-range-v231-fiveyear-20261021-v1/BTC/trades.csv",
+      "bytes": 451826,
+      "mtime_ns": 1792578393517738096
+    },
+    {
+      "path": "/Users/zhangzc/fable-trading/experiments/active/exp-range-v231-fiveyear-20261021-v1/ETH/candles.csv.gz",
+      "bytes": 6996506,
+      "mtime_ns": 1792578597423742102
+    },
+    {
+      "path": "/Users/zhangzc/fable-trading/experiments/active/exp-range-v231-fiveyear-20261021-v1/ETH/candidates.csv",
+      "bytes": 72144,
+      "mtime_ns": 1792578597432384463
+    },
+    {
+      "path": "/Users/zhangzc/fable-trading/experiments/active/exp-range-v231-fiveyear-20261021-v1/ETH/signal_matches.csv",
+      "bytes": 63278,
+      "mtime_ns": 1792578597429919906
+    },
+    {
+      "path": "/Users/zhangzc/fable-trading/experiments/active/exp-range-v231-fiveyear-20261021-v1/ETH/trades.csv",
+      "bytes": 352991,
+      "mtime_ns": 1792578613782227682
+    }
+  ],
+  "commit": "e90788edc6d07e7ce121f2f743bf9e67855fe35d"
+}

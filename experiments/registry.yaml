@@ -17,16 +17,18 @@ experiments:
 
   - experiment_id: exp-range-v231-msb5-okx-btc-eth-20261216-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 7fda4267233e7120990662040dad4fd3cd89d9d0
-    status: active
+    source_commit: 963dc22e9e11987fe6044eade62e7e4818e5e79f
+    status: rejected
     question: "Does waiting for a new 5m structure break improve net expectancy after frozen V2.31 15m wick/key admissions?"
     single_variable: "Only entry confirmation. First fresh 5m 2/2 close break in the existing 30m window. Keep original wick stop and native confirmed 15m pivot exit."
-    result: "Awaiting fixed five-year BTC/ETH paired replay with OKX per-fill costs."
+    result: "870 to 194 trades, net R/trade -0.4742 to -0.1767, raw change +0.2975 [0.1554,0.4456]. Matched random -0.4907 to -0.1998. Matched change less control change +0.0094 [-0.1445,0.1635]. Net bp/trade -11.86 to -8.56, later half -11.22 to -19.00. Reject as standalone positive edge."
+    notes: "OKX BTC/ETH 2021-10-20 16:00 to 2026-10-20 16:00 UTC, 866 supported, 4300 later controls. Nautilus 1.231.0, 2026-10-23 Lv1 taker 5bp per actual fill, no slippage/funding. One terminal MSB mark -0.2631R. Native generator e90788edc6, summary 963dc22e9e. Reuse isolated Nautilus python -m yoyo.evaluation.range_msb5 --analyze. No parameter scan or portfolio."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
-    reuse_allowed: false
-    artifacts: []
+    reuse_allowed: true
+    artifacts: [range-v231-msb5-okx-btc-eth-20261216-v1]
+    canonical_report: experiments/active/exp-range-v231-msb5-okx-btc-eth-20261216-v1/summary.json
 
   - experiment_id: exp-m1d-sweep-rail-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
