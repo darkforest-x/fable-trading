@@ -15,6 +15,19 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-range-v231-msb5-okx-btc-eth-20261216-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7fda4267233e7120990662040dad4fd3cd89d9d0
+    status: active
+    question: "Does waiting for a new 5m structure break improve net expectancy after frozen V2.31 15m wick/key admissions?"
+    single_variable: "Only entry confirmation. First fresh 5m 2/2 close break in the existing 30m window. Keep original wick stop and native confirmed 15m pivot exit."
+    result: "Awaiting fixed five-year BTC/ETH paired replay with OKX per-fill costs."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-m1d-sweep-rail-okx26-um632-20261215-v1
     source_repo: darkforest-x/fable-trading
     source_commit: a84b2b85b8ba4e4cf50a98110beacd961cbb2eac

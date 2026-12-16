@@ -1,0 +1,18 @@
+{
+  "experiment_id": "exp-range-v231-msb5-okx-btc-eth-20261216-v1",
+  "source": "experiments/active/exp-range-v231-fiveyear-20261021-v1",
+  "window_source": "experiments/active/exp-range-v231-retest-20261021-v1/config.json",
+  "cohort": "Frozen 15m wick/key matches, OKX BTC/ETH USDT perpetual, 485/385. Retain the source time window, split, keys, original wick stop and independent 15m pivot exits.",
+  "variable": "Enter at the first new 5m close strictly through the latest confirmed 5m 2/2 high (long) or low (short) after the baseline close. Count a pivot once, no wick triggers. New confirmations replace older pivots. Wait at most six closes within the original NY admission days. Cancel if the original stop was touched through the trigger bar.",
+  "cost_asof": "OKX Lv1 2026-10-23 per docs/rules/research.md. Market and stop fills taker on both notionals. Slippage and funding unmodeled.",
+  "maker": 0.0002,
+  "taker": 0.0005,
+  "random": "Up to five later NY Tue-Fri 15m closes with identical symbol, UTC week, half, direction, ATR14/price bucket, relative initial stop rounded outward. Exclude concurrent arrows only. Both policies run on every control, including rejected waits. Equal weight per matched anchor. No reuse within an anchor.",
+  "boundary": "Require six complete decision bars and one remaining bar. Include terminal marks separately flagged and show a sensitivity excluding entire affected matched families.",
+  "controls": 5,
+  "seed": 20261216,
+  "inference": "One contrast, pooled raw net R/trade change, paired net R and equal notional bp/opportunity (skips zero). Separately compare immediate vs delayed on admitted signals for attribution only. Percentile 95% bootstrap of entire UTC weeks shared across symbols. Both halves and assets descriptive. No tuning.",
+  "draws": 10000,
+  "training_eligible": false,
+  "production_eligible": false
+}
