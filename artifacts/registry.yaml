@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: range-msb5-fib-okx-btc-eth-20261216-v1
+    artifact_type: dataset
+    role: range_msb5_fib_paired_outcomes
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3111703110331d17e64c50aaa5f637d462f10d92
+    generator_commit: 3111703110331d17e64c50aaa5f637d462f10d92
+    source_path: experiments/active/exp-range-msb5-fib-okx-btc-eth-20261216-v1/summary.json
+    storage_uri: repo://experiments/active/exp-range-msb5-fib-okx-btc-eth-20261216-v1/summary.json
+    sha256: 6d3282a336d10ea29df93b079276733be1550fd23a843a8784ec5bd3d43efedd
+    size_bytes: 40570
+    config_hash: 8b683f4b780b220d3aed4398e5966ef4da07626aff14ec9a83934eaa8c881aa0
+    data_cutoff: "2026-10-20T16:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Independent trades. Parent range-v231-msb5-okx-btc-eth-20261216-v1. Native 07671582b8. See adjacent config, run, plans, outcomes, trades and fills. Delta arrays give point estimate and shared-week percentile 95% interval."
+
   - artifact_id: range-v231-msb5-okx-btc-eth-20261216-v1
     artifact_type: dataset
     role: range_msb5_paired_outcomes
