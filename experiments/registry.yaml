@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-range-msb5-fib-okx-btc-eth-20261216-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5332cacfe06c35e83efd59218f5b0ff0c780b96e
+    status: active
+    question: "Does entering at the first 0.618 to 0.75 retracement after the frozen 5m MSB turn net R per trade positive?"
+    single_variable: "One resting limit instead of market on MSB. Original wick to trigger candle extreme, first tradable in-band tick. Wait up to 30m, same stop and 15m pivot exits."
+    result: "Awaiting native replay."
+    notes: "Parent exp-range-v231-msb5-okx-btc-eth-20261216-v1. Use its opportunities, matched random and immediate-entry ledgers. OKX Lv1 maker 2bp, taker 5bp. No scan."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-range-v231-msb5-okx-btc-eth-20261216-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 963dc22e9e11987fe6044eade62e7e4818e5e79f

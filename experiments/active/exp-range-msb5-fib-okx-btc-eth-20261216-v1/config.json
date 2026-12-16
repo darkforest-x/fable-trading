@@ -1,0 +1,17 @@
+{
+  "experiment_id": "exp-range-msb5-fib-okx-btc-eth-20261216-v1",
+  "source": "experiments/active/exp-range-v231-msb5-okx-btc-eth-20261216-v1",
+  "cohort": "Frozen V2.31 870 original OKX BTC/ETH opportunities, 194 confirmed 5m MSBs and all prior time-matched controls. Independent exposures, no portfolio or live changes.",
+  "variable": "Replace immediate MSB market entry with one resting limit. Freeze the move from original wick stop to the favorable 5m MSB bar extreme at its close. First tick inside the retracement band from the shallow side, never chase or redraw. Skip empty tick bands and marketable quotes.",
+  "band_per_mille": [618, 750],
+  "wait_minutes": 30,
+  "timing": "Next six 5m bars inclusive, clipped at NY Tue-Fri boundary. No fill on trigger. Stop and confirmed 15m pivot exit unchanged. Retain same-bar stops and gap-through losses. Report terminal marks and remove marked families separately.",
+  "cost_asof": "OKX Lv1 2026-10-23 from the parent study. Limit entry maker, market entry and all exits taker on each actual notional. No slippage or funding model.",
+  "maker": 0.0002,
+  "taker": 0.0005,
+  "inference": "One fixed policy. Primary net R per filled trade vs zero and delta vs immediate MSB. Also report per original opportunity and per MSB (unfilled zero), notional bp, halves, symbols and matched timing null. Controls retain inverse replicate counts. Resample shared UTC weeks for percentile 95% intervals. Filled subset attribution is retrospective.",
+  "seed": 20261216,
+  "draws": 10000,
+  "training_eligible": false,
+  "production_eligible": false
+}
