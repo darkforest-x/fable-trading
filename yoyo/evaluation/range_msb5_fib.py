@@ -146,15 +146,158 @@ def run(directory, cfg, prior, source):
         print(symbol, len(trades), "fills verified", flush=True)
 
 
+def combine(opp, previous, plans, outcomes, trades):
+    """One row per original anchor including all unfilled and skipped signals."""
+    data = parent.ledger(opp, previous)
+    plans = plans.set_index("anchor")
+    assert plans.index.is_unique and plans.index.equals(data.index[data.msb_n == 1])
+    status = plans.trade_id.map(outcomes.set_index("trade_id").status).fillna(plans.decision)
+    assert not status.eq("submit").any()
+    data["fib_status"] = status.reindex(data.index, fill_value="no_msb")
+    rows = trades.set_index("anchor")
+    assert rows.index.is_unique and set(rows.index) == set(status.index[status.eq("filled")])
+    data["fib_n"] = data.fib_status.eq("filled").astype(int)
+    data["fib_win"] = rows.net_r.gt(0).astype(int).reindex(data.index, fill_value=0)
+    for field in parent.METRICS:
+        data["fib_"+field] = rows[field].reindex(data.index, fill_value=0.)
+    data["fib_risk_bp"] = (rows.risk / rows.entry * 10000).reindex(data.index)
+    data["fib_entry_i"] = rows.entry_i.reindex(data.index)
+    data["fib_mark"] = rows.reason.eq(0).reindex(data.index, fill_value=False)
+    data["fib_stopped"] = rows.reason.eq(1).reindex(data.index, fill_value=False)
+    data["same_bar_stop"] = (rows.entry_i.eq(rows.exit_i) & rows.reason.eq(1)).reindex(
+        data.index, fill_value=False)
+    return data
+
+
+def weekly_values(data, weights, blocks, boot):
+    """Weight controls before aggregation. Resample whole original UTC weeks."""
+    fields = [a+"_"+k for a in ("msb", "fib") for k in ["n", "win", *parent.METRICS]]
+    values = data[fields].assign(anchors=1.).mul(weights, axis=0)
+    table = values.groupby(data.week).sum().reindex(blocks, fill_value=0)
+    totals = table.sum()
+    draws = dict(zip(table.columns, (boot @ table.to_numpy(float)).T))
+
+    def metrics(t, arm):
+        n = t[arm+"_n"]
+        r, bp = t[arm+"_net_r"], t[arm+"_net_notional_bp"]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return dict(trade_R=r/n, trade_bp=bp/n, opportunity_R=r/t["anchors"],
+                        opportunity_bp=bp/t["anchors"], confirmation_R=r/t["msb_n"])
+
+    result, samples = {}, {}
+    for arm in ("msb", "fib"):
+        n = totals[arm+"_n"]
+        assert n > 0
+        samples[arm] = metrics(draws, arm)
+        result[arm] = dict(**metrics(totals, arm), weighted_trades=n,
+                           win_rate=totals[arm+"_win"]/n, gross_R=totals[arm+"_gross_r"]/n,
+                           fees_R=totals[arm+"_fee_r"]/n, total_R=totals[arm+"_net_r"],
+                           trade_R_ci95=np.nanpercentile(samples[arm]["trade_R"], [2.5, 97.5]).tolist())
+    return result, samples
+
+
+def contrast(left, right, other=None):
+    """Return the estimate and paired 95% interval, optionally net of control change."""
+    result = {}
+    for field in left[1]:
+        estimate = left[0][field] - right[0][field]
+        sample = left[1][field] - right[1][field]
+        if other is not None:
+            estimate -= other[0]["fib"][field] - other[0]["msb"][field]
+            sample -= other[1]["fib"][field] - other[1]["msb"][field]
+        result[field] = [float(estimate), *np.nanpercentile(sample, [2.5, 97.5]).tolist()]
+    return result
+
+
+def execution(data):
+    confirmed = data.loc[data.msb_n.eq(1)]
+    filled = confirmed.loc[confirmed.fib_n.eq(1)]
+    missed = confirmed.loc[confirmed.fib_n.eq(0)]
+    unique = filled.drop_duplicates(["symbol", "fib_entry_i", "side"])
+    return dict(status=confirmed.fib_status.value_counts().to_dict(),
+                fill_rate=len(filled)/len(confirmed), unique_time_side=len(unique),
+                unique_trade_R=float(unique.fib_net_r.mean()),
+                stop_count=int(filled.fib_stopped.sum()), same_bar_stop=int(filled.same_bar_stop.sum()),
+                median_fill_bar_minutes=float((filled.fib_entry_i-filled.trigger_i).median()*5),
+                fees_over_1R=int(filled.fib_fee_r.gt(1).sum()),
+                marks={a: int(confirmed[a+"_mark"].sum()) for a in ("msb", "fib")},
+                median_risk_bp={a: float(confirmed[a+"_risk_bp"].median()) for a in ("msb", "fib")},
+                msb_on_filled_R=float(filled.msb_net_r.mean()),
+                msb_on_missed_R=float(missed.msb_net_r.mean()),
+                msb_on_filled_bp=float(filled.msb_net_notional_bp.mean()),
+                msb_on_missed_bp=float(missed.msb_net_notional_bp.mean()),
+                msb_on_filled_median_risk_bp=float(filled.msb_risk_bp.median()))
+
+
+def summarize(data, cfg):
+    real = data.loc[data.replicate == 0]
+    covered = real.loc[real.controls > 0]
+    random = data.loc[data.replicate > 0]
+    blocks = np.sort(real.week.unique())
+    assert set(random.week).issubset(blocks)
+    assert np.isclose((1./random.controls).sum(), len(covered))
+    rng = np.random.default_rng(cfg["seed"])
+    boot = rng.multinomial(len(blocks), np.ones(len(blocks))/len(blocks), size=cfg["draws"])
+    actual = weekly_values(real, 1., blocks, boot)
+    paired = weekly_values(covered, 1., blocks, boot)
+    control = weekly_values(random, 1./random.controls, blocks, boot)
+
+    def get(pair, arm):
+        return pair[0][arm], pair[1][arm]
+
+    return dict(opportunities=len(real), matched_anchors=len(covered), controls=len(random),
+                weeks=len(blocks), actual=actual[0], matched=paired[0], random=control[0],
+                delta=contrast(get(actual, "fib"), get(actual, "msb")),
+                fib_less_random=contrast(get(paired, "fib"), get(control, "fib")),
+                net_of_random_delta=contrast(get(paired, "fib"), get(paired, "msb"), control),
+                execution=execution(real), random_execution_unweighted=execution(random))
+
+
+def analyze(directory, cfg, prior, source):
+    metadata = json.loads((directory/"run.json").read_text())
+    assert metadata["experiment"] == cfg and metadata["parent"] == prior and metadata["source"] == source
+    ledgers = []
+    for spec in source["symbols"]:
+        symbol = spec["symbol"]
+        folder = ROOT/prior["source"]/symbol
+        frame, _ = parent.inputs(folder, spec, source)
+        opp, previous, old_fills = [read(parent.EXP, symbol, k) for k in ("opportunities", "trades", "fills")]
+        parent.verify(folder, opp, previous, old_fills, prior["taker"])
+        plans, outcomes, trades, fills = [read(directory, symbol, k)
+                                         for k in ("plans", "outcomes", "trades", "fills")]
+        pd.testing.assert_frame_equal(plans, plan_orders(frame, opp, spec["tick"], source["timezone"], cfg))
+        verify(frame, plans, outcomes, trades, fills, spec["tick"], cfg)
+        ledgers.append(combine(opp, previous, plans, outcomes, trades))
+    data = pd.concat(ledgers, ignore_index=True)
+    groups = {"pooled": data, "earlier": data[data.segment == 0], "later": data[data.segment == 1]}
+    for symbol in data.symbol.unique():
+        groups[symbol] = data[data.symbol == symbol]
+    boundary = data.msb_mark | data.fib_mark
+    if boundary.any():
+        affected = boundary.groupby([data.symbol, data.pair_id]).transform("any")
+        groups["without_mark_families"] = data[~affected]
+    result = {k: summarize(g, cfg) for k, g in groups.items()}
+    baseline = json.loads((parent.EXP/"summary.json").read_text())
+    for name in ["pooled", "earlier", "later", *data.symbol.unique()]:
+        for cohort in ["actual", "matched", "random"]:
+            for field, expected in baseline[name][cohort]["msb"].items():
+                np.testing.assert_allclose(result[name][cohort]["msb"][field], expected)
+    dump(directory/"summary.json", result)
+    print(json.dumps(result["pooled"], indent=2))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=EXP)
+    parser.add_argument("--analyze", action="store_true", help="Reuse the saved native ledgers")
     args = parser.parse_args()
     cfg = json.loads((EXP/"config.json").read_text())
     assert ROOT/cfg["source"] == parent.EXP
     prior = json.loads((parent.EXP/"config.json").read_text())
     source = json.loads((ROOT/prior["source"]/"config.json").read_text())
-    run(args.output, cfg, prior, source)
+    if not args.analyze:
+        run(args.output, cfg, prior, source)
+    analyze(args.output, cfg, prior, source)
 
 
 if __name__ == "__main__":
