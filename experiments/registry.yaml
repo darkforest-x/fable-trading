@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-playbook-v3-extension-okx26-20261218-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: da9864e8cc7c9c72662cb546573a3663d58090b4
+    status: active
+    question: "After a same-pivot V3 M1 MSB following V4 recovery, how often does price clear the frozen V4 high and reach the V3 midpoint and NY Monday high before revisiting the sweep?"
+    single_variable: "Native confirmation close versus matched random 15m closes. Three owner-specified levels on the same path. Keep all 16 historical sequences and separate the ETH discovery example. Show V3 M1-C reclaim of Monday low as the closest analogue."
+    result: "Pending event study."
+    notes: "Primary 24h from V3, supplementary common V4 +24h deadline and current NY week boundary. Freeze levels, distinguish first 5m touch and strict 15m close above, mark levels already reached before confirmation and unresolved same-bar touches. Reuse OKX26 event IDs and same NY week, 6h block, trailing RV tercile, symbol, proportional levels and sweep, full horizon and disjoint control windows. Descriptive only, no trades, costs, optimisation or model changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: [playbook-v4-v3-recovery-okx26-20261218-v1]
+
   - experiment_id: exp-playbook-v4-v3-recovery-okx26-20261218-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 08420c1df5f19e6542deecbfb49fa5bc8a59d79f
