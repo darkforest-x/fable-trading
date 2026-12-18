@@ -23,3 +23,11 @@ def test_reaggregate_and_reject_drift():
     assert len(s.constituents(fw,rows,[q]))==5
     with pytest.raises(AssertionError):
         s.constituents(fw,rows,[dict(q,high=2.1)])
+
+
+def test_no_warning_or_invalid_plan_becomes_a_trade():
+    from yoyo.research_workspace.spike_goal import structure_five_capital as a
+    rows = [dict(model="M2-D",levels=[1,2,3]),dict(model="M1-A",skip="no_plan"),
+            dict(model="M1-C",levels=[1,2,3])]
+    assert a.available(rows)==[rows[2]]
+    assert a.ARMS==s.ARMS
