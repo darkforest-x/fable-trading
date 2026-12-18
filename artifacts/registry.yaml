@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-chart-monday-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_monday
+    source_repo: darkforest-x/fable-trading
+    source_commit: a14e18fafd1140180a82efd8d73f70942255e3cc
+    generator_commit: a14e18fafd1140180a82efd8d73f70942255e3cc
+    source_path: experiments/active/exp-spike-chart-monday-okx26-20261219-v1/okx26-chart-monday.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-monday-okx26-20261219-v1/okx26-chart-monday.json.gz
+    sha256: d8825da6d0097471c201141e3e6e1b4a1190ea430e3f081691dfd0d2a5741d1b
+    size_bytes: 1047585
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Both native structural charts with NY Monday included, identical V3 and recovery under original price prefixes, eight clip checks. Historical only."
+
+  - artifact_id: spike-chart-monday-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_monday_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 875fe405d367d181ba3536500b63227f00f908b6
+    generator_commit: 875fe405d367d181ba3536500b63227f00f908b6
+    source_path: experiments/active/exp-spike-chart-monday-okx26-20261219-v1/okx26-chart-monday-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-monday-okx26-20261219-v1/okx26-chart-monday-capital.json.gz
+    sha256: bfdc7e267e462a7b4aa412451f2c3ac97c12c8ec4905e635e95d271909afbe6c
+    size_bytes: 4014286
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Nautilus fills and matched draws with replaced events removed, independent contracts across the changed deadline, all five-minute marked peaks and optimistic subset bounds. Not a deployable rule."
+
   - artifact_id: spike-chart-quarter-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_chart_quarter

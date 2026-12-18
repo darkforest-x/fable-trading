@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-chart-monday-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 561b6785363822ae10226b8867d2948fc3379ba5
-    status: active
+    source_commit: 875fe405d367d181ba3536500b63227f00f908b6
+    status: rejected
     question: "Do the missing NY Monday clocks change either structural 15m account enough to meet the six-month capital goal?"
     single_variable: "Change only the weekly start of the two standalone V4.2 charts in exp-spike-chart-quarter-okx26-20261219-v1 to the first closed NY Monday quarter used in exp-spike-monday-reclaim-okx26-20261219-v1. Keep V3, native H1 boxes, eligibility, slot risk, exits, warmup, fee and timing rules fixed."
-    result: "Pending."
+    result: "Monday coverage adds or advances 76/80/87 plans and supersedes 8/6/5. Double V4 ends 950.30/1073.19/1023.73, marked DD 7.73/9.84/11.45 percent. Latest matched 1035.28 vs 784.44 and 984.33. Latest V3 and single end 512.69 and 702.57. Double peak 1119.61 and any-subset double peak bound 1786.55. Pooled bound is inconclusive. Five Nov 30 plans have different deadlines across the overlapping windows. No rollout."
     notes: "Exclude Monday price fields from the V4 probe. Validate earlier first reviews, no repeated event at Tuesday, identical prior executions, shared M1-C recovery contracts, two matched draws, rolling overlap and fixed-pool terminal bounds. Do not combine timeframes or select a policy on December."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-chart-monday-okx26-20261219-v1, spike-chart-monday-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-chart-quarter-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
