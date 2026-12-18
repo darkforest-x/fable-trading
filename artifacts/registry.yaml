@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-v42-1618-eth1h-20261218-v1
+    artifact_type: dataset
+    role: hourly_chart_extension_first_contacts_and_range_returns
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8b4f61d47cc74e8f25bf9a4adc8a40476a676d62
+    generator_commit: 8b4f61d47cc74e8f25bf9a4adc8a40476a676d62
+    source_path: experiments/active/exp-playbook-v42-1618-eth1h-20261218-v1/eth1h-first-touches.json
+    storage_uri: repo://experiments/active/exp-playbook-v42-1618-eth1h-20261218-v1/eth1h-first-touches.json
+    sha256: a0841a72c659f6492fa90bef0e72ba296eb4674cc798a02e50c605cc82a5bc84
+    size_bytes: 260744
+    data_cutoff: "2026-12-18T13:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Local ETH OKX perpetual, native hourly structure and closes, first 5m touch timestamps. 7 native versus aggregated 1H price differences, only one inside a measured path, open price only. Native Mac library digest in JSON. Reproduce with .venv/bin/python -m yoyo.research_workspace.playbook_recovery.eth_extensions --products <matching-Debug> --out <unused-dir>."
+
   - artifact_id: playbook-v3-extension-okx26-20261218-v1
     artifact_type: dataset
     role: post_v3_target_times_and_matched_clock_expectations

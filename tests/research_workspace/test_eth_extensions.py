@@ -55,3 +55,21 @@ def test_control_exclusions():
     eligible = ext.matches(m, keys, 500)
     assert 99 in eligible and 100 not in eligible and 103 not in eligible
     assert 212 not in eligible and 788 not in eligible and 789 in eligible
+
+
+def test_eth_archive_both_sides_and_unfinished_horizon():
+    import json
+    from pathlib import Path
+
+    folder = Path(__file__).resolve().parents[2] / "experiments/active"
+    archive = folder / "exp-playbook-v42-1618-eth1h-20261218-v1/eth1h-first-touches.json"
+    rows = json.loads(archive.read_text())["events"]
+    assert len({(r["ready"], r["side"]) for r in rows}) == len(rows) == 504
+    recent = [r for r in rows if r["stratum"] == "recent" and r["complete"]]
+    assert len(recent) == 19
+    assert [sum(r[k] is not None for r in recent) for k in ext.METRICS] == [12, 10, 6]
+    lower, upper = rows[-2:]
+    assert lower["ready"] == upper["ready"] and lower["expired"] and upper["expired"]
+    assert lower["extreme"] == 1302.47 and upper["extreme"] == 1508.7
+    assert lower["inside"] == 1797451200 and upper["inside"] == 1797562800
+    assert lower["complete"] and not upper["complete"] and "random" not in upper
