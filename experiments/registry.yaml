@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1m4-capacity-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ee1401ccdcf4a0d742f9bc3142f4862fcca04a4f
-    status: active
+    source_commit: 3106b3e0420f80743a516ddbe64b906aab44ee03
+    status: rejected
     question: "Does extending the OKX5 Playbook to the archived OKX26 universe give enough price distance for even an idealized 100x at unchanged risk?"
     single_variable: "Universe only. Fixed baseline exp-spike-m1m4-okx5-capital-20261219-v1 and its UTC windows, BTC context, same desk, NY week, sizing and exits. Admit each peer only with all three historical warmups."
-    result: "Pending."
+    result: "Primary 2276 reviews, 270 eligible, 200 distinct vs 39. All fixed targets, full to far 21.7245x and planned split 9.6023x even with every plan successful and free, vs 1.8101x and 1.5506x on OKX5. Preceding 241 vs 57, 36.8278x and 14.0322x vs 2.3099x and 1.8625x. Excludes funding income and gaps. No execution or return claim. All 761 non-M4 common reviews identical. M4 dispositions changed on 6 of 83 and 6 of 58. Each half admits one M2, zero M3 and one M4 before portfolio gates."
     notes: "Ex ante geometry diagnostic, no fills or path returns. Compound each unique eligible first quote to the most distant specified target in full, ignoring losses, costs and slot conflicts. Flag open runners separately. Null: unchanged event geometry for the same five peers except M4 relative ranks. Verify against the archived five-peer reviews and exact prefix truncations. Historical fixed list can have survivor bias. No selection, training or changes to risk."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1m4-capacity-okx26-20261219-v1]
 
   - experiment_id: exp-spike-m1m4-okx5-capital-20261219-v1
     source_repo: darkforest-x/fable-trading

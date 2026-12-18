@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1m4-capacity-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_okx26_capacity
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3106b3e0420f80743a516ddbe64b906aab44ee03
+    generator_commit: 3106b3e0420f80743a516ddbe64b906aab44ee03
+    source_path: experiments/active/exp-spike-m1m4-capacity-okx26-20261219-v1/okx26-capacity.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m1m4-capacity-okx26-20261219-v1/okx26-capacity.json.gz
+    sha256: d7b2b301339c4c5417638e5ecb7275a51cc03f5e9adf6337c30ecdd6b64b885b
+    size_bytes: 290247
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run .venv/bin/python -m yoyo.research_workspace.spike_goal.capacity <dir> with the hash-pinned Mac-only desk and full history. Includes NY week eligibility exclusions, first bar per feed, three truncated prefix checks, all reviews and common-peer anti-drift checks. Fixed target geometry at unrounded quotes, no fills."
+
   - artifact_id: spike-m1m4-okx5-reviews-20261219-v1
     artifact_type: dataset
     role: spike_goal_okx5_reviews
