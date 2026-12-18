@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-chart-attainable-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 19d7b9f93c1629b890a5eae649e8f96a928ac181
-    status: active
+    source_commit: ce6e7963aca326f56c45c41fdeb8afd788ff8979
+    status: rejected
     question: "Can even perfect selection of available warning-only M1-M4 tickets on the 15m charts exceed 100000 at a common 5m mark, including signed losses and remaining slots?"
     single_variable: "Replace only the earlier optimistic peak calculation with joint signed states from the same paid tickets. Allow hindsight in this mathematical feasibility diagnostic only. Reconcile each witness via the original account allocation."
-    result: "Pending."
+    result: "Oracle only. Signed common-time peaks on 15m warning-only pool 77197.42/89687.54/107193.24, terminal maxima 76802.73/89330.28/106544.14. Recent peak picked 321 wins from 2358 candidates, DD 4.70%. Matched oracle 100944.88 vs timing oracles 162251.40/180017.77. Replayed both witnesses in each group. Perfect hindsight does not establish any tradable attainment."
     notes: "No new fills, signals, or risk changes. Compare with the archived ceiling, brute-force small subsets and apply the same diagnostic to matched timing draws. A hindsight maximum cannot establish a causal strategy or count as goal completion."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-chart-attainable-okx26-20261219-v1]
 
   - experiment_id: exp-spike-local-quarter-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
