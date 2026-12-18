@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-plus-four-vvv-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_plus_four_vvv
+    source_repo: darkforest-x/fable-trading
+    source_commit: 516533404069609901962598ba4d3ea037fef653
+    generator_commit: 516533404069609901962598ba4d3ea037fef653
+    source_path: experiments/active/exp-spike-local-plus-four-vvv-okx26-20261219-v1/okx26-local-plus-four-vvv.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-plus-four-vvv-okx26-20261219-v1/okx26-local-plus-four-vvv.json.gz
+    sha256: 34e528a5543ea2fef54364afa2a037a1ec02f70799b0f1cf82b5e5ab1c860cef
+    size_bytes: 192473
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run local_plus_four_vvv with experiment directory. Frozen non-VVV signals and matched controls, native account stress, source and slot attribution without VVV. Historical diagnosis only."
+
   - artifact_id: spike-local-plus-four-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_plus_four
