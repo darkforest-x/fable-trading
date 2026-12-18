@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-reclaim-weeks-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2fcda08e8dd4e8dea39bebb1fa0a1910e2578cf0
+    status: active
+    question: "How much of the M15 reclaim supplement depends on any one source NY week, especially the reviewed ETH week?"
+    single_variable: "Vary only the omitted week of the incremental confirmations, one source week at a time. Leave the standing positions and dates intact. Recompute allocations and the same two matched clocks, never select the best omission."
+    result: "Pending."
+    notes: "Retrospective influence diagnostic for all occupied source weeks. Verify full and no-supplement references and identical absolute order terms. Report direct contribution versus total effect including displacement and resizing. No training or strategy selection."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-cross-reclaim-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6868100163715c7c7191023b340fd8c1f97d1c84
