@@ -19,6 +19,54 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-early-history-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_early_history
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3ab5813d45b87f624164e03fa0f00231906e1110
+    generator_commit: 3ab5813d45b87f624164e03fa0f00231906e1110
+    source_path: experiments/active/exp-spike-early-history-okx26-20261219-v1/okx26-early-history.json.gz
+    storage_uri: repo://experiments/active/exp-spike-early-history-okx26-20261219-v1/okx26-early-history.json.gz
+    sha256: 1652d330f08e6f4b6e7b83edc735881e8112b2ea61b01db3231ea75b5f3a102d
+    size_bytes: 206511
+    data_cutoff: "2025-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run early_history in the project venv. Pinned native Mac sources, three reference payloads, 106 weekly subperiods and seven clipped comparisons. Older test clocks only."
+
+  - artifact_id: spike-early-rates-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_early_rates
+    source_repo: darkforest-x/fable-trading
+    source_commit: 51510eea2fa43242a72aa9025d9ac5691a38141c
+    generator_commit: 51510eea2fa43242a72aa9025d9ac5691a38141c
+    source_path: experiments/active/exp-spike-early-history-okx26-20261219-v1/okx26-early-rates.json.gz
+    storage_uri: repo://experiments/active/exp-spike-early-history-okx26-20261219-v1/okx26-early-rates.json.gz
+    sha256: 9b3f1161305e89d3b46895fd6893475f2f4dadc2a9b8063b2b7b46f99520d8ba
+    size_bytes: 248891
+    data_cutoff: "2025-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run early_rates in the project venv. OKX realized funding from 261 monthly archives with SHA, 25488 realized ticks, UTC endpoints and warmup-aware coverage."
+
+  - artifact_id: spike-early-history-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_early_history_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0c2bdc9fad8526b083beaca0e233ed16b5611bd9
+    generator_commit: 0c2bdc9fad8526b083beaca0e233ed16b5611bd9
+    source_path: experiments/active/exp-spike-early-history-okx26-20261219-v1/okx26-early-history-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-early-history-okx26-20261219-v1/okx26-early-history-capital.json.gz
+    sha256: e181a2f5616827acab374652f86958029ccc70288130b94747e5a5c5e8ec5179
+    size_bytes: 211956
+    data_cutoff: "2025-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run early_history_capital via nautilus-python with the directory, signals and funding SHA. Original two-slot allocation, accepted and skipped receipts, marked risk and matched clocks. Frozen research terms."
+
   - artifact_id: spike-local-four-wick-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_four_wick
