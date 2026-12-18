@@ -55,7 +55,7 @@ def shared(left,right):
     return pairs
 
 
-def period(name,batches,source,market,grid,fw,prior):
+def period(name,batches,source,market,grid,prior):
     rows,ts,raw = {},{},{}
     alt = {chain.cap.key(t):t for t in source["alternative"]}
     for arm in ARMS:
@@ -69,8 +69,10 @@ def period(name,batches,source,market,grid,fw,prior):
         ts[arm] = [t for t in group if t["event"] in keys]
         for k,r in rows[arm].items():
             s,at = r["symbol"],r["origin"]
-            with fw.connect(o.RUNTIME,s) as db:
-                raw[k] = wick(r,fw._read(db,s,"5m",o.FIVE,at,at+o.QUARTER))
+            frame,_ = c.bars(s,at,at+o.QUARTER)
+            candles = [(v.Index.value//1000000-o.FIVE,v.open,v.high,v.low,v.close)
+                       for v in frame.tail(3).itertuples()]
+            raw[k] = wick(r,candles)
     pairs = shared(*ts.values())
     origins = [{(r["symbol"],r["origin"]) for r in rec.values()} for rec in rows.values()]
     common = origins[0]&origins[1]
@@ -99,7 +101,7 @@ def main(root):
     if out.exists():
         raise FileExistsError(out)
     result,opening,_ = union.earlier.load(union.ROOT,union.SHA)
-    build,fw,_ = o.load_adapter()
+    core = o.ROOT/"yoyo/discipline_app/native/SpikeDesktop/SpikeDesktop/Core"
     previous = p.archive(chain.ll.PAID,chain.ll.PAID_HASH)
     assert all(previous[k]==result[k] for k in ("risk","costs","versions"))
     result["inputs"].append(chain.ll.PAID_HASH)
@@ -107,16 +109,16 @@ def main(root):
     latest,_ = lower.sources(result)
     batches = old["batches"]+latest
     result["sources"].update({v.name:o.sha(v) for v in map(Path,[__file__,mac.__file__,paid.__file__,
-                             chain.cc.__file__,union.earlier.__file__,fw.__file__])})
+                             chain.cc.__file__,union.earlier.__file__,c.__file__])})
     for engine in ("PlaybookModelV3Engine","StructureRangeEngine"):
-        actual = o.sha(build.CORE/(engine+".swift"))
+        actual = o.sha(core/(engine+".swift"))
         assert actual==radar.ENGINES[engine]
         result["sources"][engine+".swift"] = actual
     for name in chain.WINDOWS:
         _,_,_,_,market,grid,_,source,_,_,_ = opening(name)
         prior = previous["periods"].get(name,{}).get("15m")
         assert (prior is None)==(name in chain.early.history.WINDOWS)
-        result["periods"][name] = period(name,batches,source,market,grid,fw,prior)
+        result["periods"][name] = period(name,batches,source,market,grid,prior)
     with out.open("xb") as stream:
         stream.write(c.pack(result))
 
