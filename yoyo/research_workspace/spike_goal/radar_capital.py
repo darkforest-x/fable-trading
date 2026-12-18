@@ -97,13 +97,14 @@ def evaluate(tickets, alt, market, grid):
     return accounts
 
 
-def period(name, data, fees, root, engine):
+def period(name, data, fees, root, engine, *, arms=ARMS, reuse=None):
     start, end = o.PERIODS[name]
     grid = np.arange(start-288*o.FIVE, end+o.FIVE, o.FIVE)
     events = list(c.first_events([t for b in data["batches"] if b["period"] == name for t in b["rows"]]))
     market, instruments, tickets, alternative = {}, {}, [], []
     rng = np.random.default_rng(20261219)
     caches = []
+    reused = []
     with ProcessPoolExecutor(max_workers=2) as pool:
         futures = []
         for s in data["symbols"][1:]:
@@ -120,6 +121,18 @@ def period(name, data, fees, root, engine):
                          np.pad(rates, (offset, 0)))
             digits = 10 if s == "PEPE-USDT-SWAP" else 7
             parents, legs = c.orders(group, frame, times, rng, precision=digits)
+            if reuse is not None:
+                copied, other = reuse(s, digest, parents, offset)
+                already = {t["event"] for t in copied}
+                reused.extend(sorted(already))
+                tickets.extend(copied)
+                alternative.extend(other)
+                parents = {k: v for k, v in parents.items() if v["event"] not in already}
+                legs = [leg for leg in legs if leg["parent_id"] in parents]
+                if not legs:
+                    instruments[s] = dict(symbol=s, ohlc_sha256=digest, start=left, bars=len(frame),
+                                          digits=digits, reused_only=True)
+                    continue
             stamp = hashlib.sha256(json.dumps([engine, digest, parents, digits], sort_keys=True).encode()
                                    + rates.tobytes()).hexdigest()
             cache = root / (".fills-" + stamp + ".json.gz")
@@ -141,13 +154,16 @@ def period(name, data, fees, root, engine):
         assert t["time"] == grid[t["i"]] and market[t["symbol"]][0][t["i"]] == t["price"]
         assert all(grid[l["j"]] >= l["exit_time"] for l in t["legs"])
     accounts = {}
-    for arm in ARMS:
+    for arm in arms:
         group = [t for t in tickets if t["event"].startswith(arm + "/")]
         accounts[arm] = evaluate(group, alt, market, grid)
         print(name, arm, {k: (v["trades"], v["end"], v["max_dd"], v["ambiguous"], v["stress"]["end"],
                               v["subset_ceiling"]) for k, v in accounts[arm].items()}, flush=True)
-    return dict(window=[start, end], instruments=instruments, accounts=accounts, tickets=tickets,
-                alternative=alternative), caches
+    result = dict(window=[start, end], instruments=instruments, accounts=accounts, tickets=tickets,
+                  alternative=alternative)
+    if reuse is not None:
+        result.update(reused=reused)
+    return result, caches
 
 
 def main(path):
