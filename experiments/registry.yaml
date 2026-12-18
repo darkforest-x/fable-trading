@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m2a-precision-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1d884b93e8bccdf1a12115c675d5b0017093b125
-    status: active
+    source_commit: 70f697d9c0445f8ae912ce498f432172dd0a8fb2
+    status: rejected
     question: "Does six-decimal price reporting in M2-A evidence change actual eligibility on the archived OKX26 native review clocks?"
     single_variable: "Full observed OHLC and swing prices vs rounded six decimals. Hold volume precision, native line price, 8% veto, stop, 2R check, time, and subsequent 5m proxy identical. Do not mutate actual desk sources or settings."
-    result: "Pending."
+    result: "Reject precision as the explanation for missing funded trades. Across 238 M2-A reviews, six decimals changed 5 price vetoes, all PEPE, 4 final dispositions, 1 newly eligible February plan. Both existing slots were already occupied then by ENA and MOODENG. Primary still one eligible plan, preceding rises from one to two before allocation. 39 and 40 timing vetoes independent of price. Only isolated evidence precision changed."
     notes: "Non-directional gate parity audit. Replay each M2-A symbol-week and BTC only, compare evidence hashes and all original outcomes with the 238 frozen reviews. Track price and time vetoes separately and preserve new and old plan results exactly. No threshold search, returns or promotion."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m2a-precision-okx26-20261219-v1]
 
   - experiment_id: exp-spike-m2-protected-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
