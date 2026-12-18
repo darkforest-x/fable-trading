@@ -29,9 +29,11 @@ def monday(rows,start):
 
 
 @lru_cache(None)
-def levels(fw,symbol,start):
-    with fw.connect(o.RUNTIME,symbol) as db:
-        rows = fw._read(db,symbol,"5m",o.FIVE,start,start+p.DAY)
+def levels(symbol,start):
+    frame,_ = c.bars(symbol,start,start+p.DAY)
+    # The capital archive is indexed by close, the Mac input by bar open.
+    rows = [(int(stamp.value//1000000)-o.FIVE,*values)
+            for stamp,*values in frame.tail(288).itertuples(name=None)]
     return monday(rows,start)
 
 
@@ -51,9 +53,8 @@ def main(root):
     ref = p.archive(REF,SHA)
     assert ref["inputs"]==result["inputs"]
     assert all(ref[k]==result[k] for k in ("versions","costs","risk"))
-    _,fw,_ = o.load_adapter()
     result["inputs"].append(SHA)
-    result["sources"].update({q.name:o.sha(q) for q in map(Path,[__file__,fw.__file__])})
+    result["sources"][Path(__file__).name] = o.sha(Path(__file__))
     for name in x.WINDOWS:
         book,market,grid,rows,tags = lower.opening(name,base,direct,earlier,fees,rolling,feeds)
         prior = ref["periods"][name]
@@ -64,7 +65,7 @@ def main(root):
             for b in batches:
                 if b["period"]==name:
                     assert dates.setdefault(b["week"],b["start"])==b["start"]
-        checks = {k:decide(r,levels(fw,r["symbol"],dates[r["week"]])) for k,r in tags.items()}
+        checks = {k:decide(r,levels(r["symbol"],dates[r["week"]])) for k,r in tags.items()}
         keep = {k:r for k,r in tags.items() if checks[k]["inside"]}
         inside = lower.evaluate(name,book,prior["lower"],market,grid,keep)
         result["periods"][name] = dict(checks=checks,inside=inside)
