@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-chart-leaders-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 2e21cc836480d9d2e0196a359e9aab77db5cb5c6
-    status: active
+    source_commit: e5cabc3e915d529f49bd89f7395e32cf7159fb51
+    status: rejected
     question: "Can the 15m native feeds still approach the six-month goal under the standing top-two 24h M4-A leader rule, with warning-only M2-D retained?"
     single_variable: "Change only M4-A eligibility in exp-spike-chart-warning-okx26-20261219-v1. Keep the existing desk top two non-BTC leaders by completed 24h change at the 15m trigger. The reference BTC is ineligible for M4-A by this rule but remains eligible in every other family. Retain all original clocks, controls, contracts and funding."
-    result: "Pending."
+    result: "Top-two relative strength retains 14/272, 19/432 and 17/409 M4-A plans in chronological windows. All 348 shared ranks identical. Pooled upper peaks fall below threshold at 46307.12/42603.82/54413.45. Recent V3/single/both end 798.35/699.86/1028.81, matched 762.83 vs 860.00/760.16, 703.82 vs 646.91/631.02 and 1040.41 vs 797.79/945.03. No target in any window."
     notes: "Use existing matched control draws conditional on flags at the actual decision only. Confirm scores and rankings at cropped prefixes, check the shared history and calculate 5m peak bounds including occupied slots. Single-variable historical admission study only. No desk rules, presets, costs or authority changed."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-chart-leaders-okx26-20261219-v1]
 
   - experiment_id: exp-spike-four-range-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
