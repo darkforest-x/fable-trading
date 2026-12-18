@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-m1-echo-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 92338de8794353da2c173e33a76af7bb33a62e83
+    status: active
+    question: "When a local V4.2 dual long M1 comes first, does a later weekly V3 long M1 improve the account and pay its own midpoint or Monday high?"
+    single_variable: "Add fast weekly M1-A or M1-C only after the last previously quoted local V4.2-both M1 long in the same symbol and expiry. Keep original account, exits, costs, all eligible confirmations and both matched clocks. Deduplicate identical contracts."
+    result: "Pending."
+    notes: "Historical test of the requested order of models. Distinguish chart close above the earlier upper target from a paid weekly target. Do not impute a V4 fill or a tradable V3 entry on the earlier swing. Freeze links before observing fills. No independent holdout."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-local-access-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f17001c1bf658334f0a2260a1184e005e20451ea
