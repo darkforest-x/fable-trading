@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-monday-reclaim-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_monday_reclaim
+    source_repo: darkforest-x/fable-trading
+    source_commit: adab68952f8af14f2ae779554f58091c0485d636
+    generator_commit: adab68952f8af14f2ae779554f58091c0485d636
+    source_path: experiments/active/exp-spike-monday-reclaim-okx26-20261219-v1/okx26-monday-reclaim.json.gz
+    storage_uri: repo://experiments/active/exp-spike-monday-reclaim-okx26-20261219-v1/okx26-monday-reclaim.json.gz
+    sha256: 288db475b227d9e7c47b0a4662cc84ab532eb3e4e2a2be2cc8d59fd4d8bba054
+    size_bytes: 37755
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "M15 weekly observations plus NY Monday decisions, weekly extrema removed, long-history timestamps reconciled. Historical only."
+
+  - artifact_id: spike-monday-reclaim-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_monday_reclaim_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0d702fffb89ae8de36715e76bfc47ec305bf5023
+    generator_commit: 0d702fffb89ae8de36715e76bfc47ec305bf5023
+    source_path: experiments/active/exp-spike-monday-reclaim-okx26-20261219-v1/okx26-monday-reclaim-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-monday-reclaim-okx26-20261219-v1/okx26-monday-reclaim-capital.json.gz
+    sha256: f8b38b44ec5882f60153a6647cd70a8cd09d103f65d45e1fc7c8c33b6faabf91
+    size_bytes: 82120
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Additional native tickets with all prior controls preserved. Three overlapping windows, standalone plus combined allocation, no authorization to trade."
+
   - artifact_id: spike-native-reclaim-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_reclaim
