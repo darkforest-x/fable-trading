@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-chart-sequence-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_sequence
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9474d9c1396b34dce15341ef76a8d81df11d7b83
+    generator_commit: 9474d9c1396b34dce15341ef76a8d81df11d7b83
+    source_path: experiments/active/exp-spike-chart-sequence-okx26-20261219-v1/okx26-chart-sequence.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-sequence-okx26-20261219-v1/okx26-chart-sequence.json.gz
+    sha256: cfef3527d76dd0689143015d764ee2d78ba40817833a56455a07ca4327c04f4b
+    size_bytes: 65312
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Two separate native order paths, verified NY Monday extremes and original funded admission. Frozen 15m matched controls. Post hoc small sample."
+
   - artifact_id: spike-demand-vvv-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_demand_vvv
