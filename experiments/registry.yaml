@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-unused-mid-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ef5a2583fa06523f5d6f582ec22b7997c8ebd07b
+    status: active
+    question: "Does avoiding M1 retests whose original midpoint already traded after the confirmation close improve the complete Mac union?"
+    single_variable: "For each M1 only, reject if any subsequent completed 5m candle through the signal, strictly after the confirmed MSB close, already reached the original midpoint. Retain all M2-A and M4-A."
+    result: "Pending."
+    notes: "One fixed event condition. Read original completed native levels and verified local bars, never the entry candle or receipt outcomes. Reproduce the whole union and prior M1 coverage checks, use frozen Nautilus cash flows and both control draws. Four disjoint six-month resets and separate recent overlap. No changes to original thresholds or orders."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-break-plans-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: bd53a15ac5af15bb2a8e5126f7fe685b5b6a43d2
