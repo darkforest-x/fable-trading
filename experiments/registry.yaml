@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m2-room-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7d3421fcecc6610aaccd0487b082dcc17d7e02ae
+    status: active
+    question: "Could adding every M2-B/C 15m confirmation to the fixed native entries provide room for 100x with any exits before the NY week expires?"
+    single_variable: "Fixed OKX26 entry set vs same plus auxiliary B/C reviews. No actual trades. Upper bound on the two slot histories with even simultaneous symbol conflicts waived, continuous 0.75x cap per ticket, all favorable excursions and funding credits, zero negative contributions. Existing quotes and the same 5m delay for additions."
+    result: "Pending."
+    notes: "Ex post mathematical exclusion only. No barrier tuning or execution change. Retain matched clocks by symbol, side, horizon, NY time and volatility with identical labels. Compare full and matched-only pools separately. Validate two-slot maximum against exhaustive synthetic chain assignments. A loose upper number at or above 100x would be inconclusive."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m2-support-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 224d3c60c177766ba47f7a35ad9c74f3c1cd600b
