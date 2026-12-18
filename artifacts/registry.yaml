@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-chart-capacity-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_capacity
+    source_repo: darkforest-x/fable-trading
+    source_commit: 35dba7ea0d21a583680772915b8cbec35d913fa7
+    generator_commit: 35dba7ea0d21a583680772915b8cbec35d913fa7
+    source_path: experiments/active/exp-spike-chart-capacity-okx26-20261219-v1/okx26-chart-capacity.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-capacity-okx26-20261219-v1/okx26-chart-capacity.json.gz
+    sha256: 6bc29b7a4cd0c91a885b74e21ff2b3296ab47255fcb5cb8c49395bd95f759097
+    size_bytes: 11750
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Verified all twelve prior pooled terminal bounds within 0.00001 and 36 augmented reference ledgers. Same matched draws, costs, timing, slots and mark series. Incompatible positive contributions may inflate bounds. Intra-candle highs excluded. No production eligibility."
+
   - artifact_id: spike-chart-btc-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_chart_btc
