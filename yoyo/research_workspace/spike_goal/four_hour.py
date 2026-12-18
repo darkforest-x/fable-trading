@@ -62,21 +62,21 @@ def scan(exe,fw,symbols,b,short=False):
     return result
 
 
-def extract(old,build,fw,paper):
+def extract(old,build,fw,paper,*,bridge_source=source,scan_fn=scan):
     assert old["minimum_stop"]==paper.MIN_STOP_FRACTION
     assert {k:tuple(v) for k,v in old["windows"].items()}==x.WINDOWS
     unique = {b["feed_sha"]:b for b in old["batches"]}
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         path = root/"main.swift"
-        path.write_text(source())
+        path.write_text(bridge_source())
         exe = radar.compile_native(build,root,depth=True,bridge=path)
         meta = dict(bridge=o.sha(path),generated=o.sha(root/"Source.swift"),engines=radar.ENGINES,
                     desk=o.DESK,swift=subprocess.check_output(["swiftc","--version"],text=True))
         def job(b):
-            result = scan(exe,fw,old["symbols"],b)
+            result = scan_fn(exe,fw,old["symbols"],b)
             if b.get("prefix_check"):
-                check = scan(exe,fw,old["symbols"],b,True)
+                check = scan_fn(exe,fw,old["symbols"],b,True)
                 assert check["rows"]==[r for r in result["rows"] if r["t"]<=b["prefix_check"]]
             return result
         with ThreadPoolExecutor(max_workers=3) as pool:
