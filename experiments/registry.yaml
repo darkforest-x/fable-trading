@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-desk-retry-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 980c02049e07c34651356a5ff7536377dde4766f
-    status: active
+    source_commit: 3e490196b4782d9083aab196268ce47761414875
+    status: rejected
     question: "Would preserving valid later paper reviews after a capacity rejection change the original OKX26 funded accounts?"
     single_variable: "Move only duplicate suppression from first eligible review to first accepted event, as in paper.apply_batch. Still at most one trade per original event; independently matched controls use the same time shift for valid retries where supported. No rescoring, new alerts or paths after a successful admission."
-    result: "Pending."
+    result: "Reproduced prior desk accounts. Of 88/70 later eligible reviews, 5/6 admitted. End 918.15 to 950.93 and 823.93 to 811.25, DD 10.96/20.95 percent. Matched 960.50 vs 1007.01/846.29 and 811.25 vs 911.59/975.53. Two and one families without two shared clocks. Primary added orders directly +20.44 but account delta -12.68."
     notes: "Use original preceding and primary desk reviews and full native ledger. First test whether a later eligible review is ever reachable with capital after the original rejection. Reconcile capacity exactly, label paired-control gaps, reject unverified claims. No action on existing simulated or production accounts."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-desk-retry-okx26-20261219-v1]
 
   - experiment_id: exp-spike-chart-waves-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

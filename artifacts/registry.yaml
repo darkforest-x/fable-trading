@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-desk-retry-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_desk_retry
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3e490196b4782d9083aab196268ce47761414875
+    generator_commit: 3e490196b4782d9083aab196268ce47761414875
+    source_path: experiments/active/exp-spike-desk-retry-okx26-20261219-v1/okx26-desk-retry.json.gz
+    storage_uri: repo://experiments/active/exp-spike-desk-retry-okx26-20261219-v1/okx26-desk-retry.json.gz
+    sha256: 339ba3b0079f8f7b1dda1d36d20ca2f4f46c10ffac6506c50f44abe605adc2fc
+    size_bytes: 400316
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "desk_retry. Immutable prior fills, native receipts for changed terms, suppression by first funded occurrence, two shared-shift random draws where supported. Old desk preceding and primary only. No live action."
+
   - artifact_id: spike-chart-waves-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_chart_waves
