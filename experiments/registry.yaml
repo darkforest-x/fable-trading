@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-radar-range-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: c63ded5baf7d97d858441a629e8382de247244dd
+    status: active
+    question: "Does a first visible Mac active plan reach net >100x with 5m MTM drawdown <50.1% in Jun-Nov 2026, with Dec-May checked separately?"
+    single_variable: "Native range source at the same closed H1 clocks: V3 NY Monday vs V4.2 single-sided H1. Same symbols, first visible active plans, next 5m quote, expiry, allocations, costs and matched clocks."
+    result: "Pending."
+    notes: "OKX26 with BTC as context. Reuse pinned untrained Mac engines, same two fixed six-month windows, native targets and desk conventions. Observe unmatched and stale cases, retain failures. Exploratory only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m2a-precision-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 70f697d9c0445f8ae912ce498f432172dd0a8fb2
