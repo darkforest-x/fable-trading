@@ -124,10 +124,10 @@ def scan(exe, fw, symbols, batch, cut, compare=False, traps=False, depth=False, 
     return result
 
 
-def decisions(batches, fw, minimum):
+def decisions(batches, fw, minimum, windows=None):
     seen = set()
     for batch in batches:
-        start, end = o.PERIODS[batch["period"]]
+        start, end = (windows or o.PERIODS)[batch["period"]]
         for row in batch["rows"]:
             t = row["t"]
             row.update(week=batch["week"], expires=min(batch["expires"], end))
@@ -156,10 +156,12 @@ def decisions(batches, fw, minimum):
                 row["levels"] = plan
 
 
-def run(compare=False, traps=False, depth=False, quarters=False):
+def run(compare=False, traps=False, depth=False, quarters=False, *, schedule=None, windows=None):
     data = p.archive(p.REVIEWS, p.INPUTS["reviews"])
     build, fw, paper = o.load_adapter()
     assert {k: tuple(v) for k, v in data["windows"].items()} == o.PERIODS
+    assert (schedule is None) == (windows is None)
+    windows = windows or o.PERIODS
     with tempfile.TemporaryDirectory() as root:
         exe = compile_native(build, Path(root), depth, quarters)
         sources = dict(engines=ENGINES, bridge=o.sha(BRIDGE), generated=o.sha(exe.parent / "Source.swift"),
@@ -181,16 +183,16 @@ def run(compare=False, traps=False, depth=False, quarters=False):
 
         with ThreadPoolExecutor(max_workers=3) as pool:
             batches = []
-            for batch in pool.map(job, data["batches"]):
+            for batch in pool.map(job, schedule if schedule is not None else data["batches"]):
                 batches.append(batch)
                 print(batch["period"], batch["week"], len(batch["rows"]), flush=True)
-    decisions(batches, fw, paper.MIN_STOP_FRACTION)
-    for name in o.PERIODS:
+    decisions(batches, fw, paper.MIN_STOP_FRACTION, windows)
+    for name in windows:
         for arm in (("V3", "V4.2", "V4.2-both") if compare else ("V3", "V4.2")):
             rows = [r for b in batches if b["period"] == name for r in b["rows"] if r["arm"] == arm]
             print(name, arm, Counter(r.get("skip", "selected") for r in rows),
                   Counter(r["model"] for r in rows if "levels" in r))
-    return dict(windows=o.PERIODS, symbols=data["symbols"], first=data["first"], sources=sources,
+    return dict(windows=windows, symbols=data["symbols"], first=data["first"], sources=sources,
                 minimum_stop=paper.MIN_STOP_FRACTION, batches=batches)
 
 

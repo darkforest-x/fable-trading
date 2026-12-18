@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-quarter-recent-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4a1117519b3d3b3585ce367b1bedfb89a3b2fb77
+    status: active
+    question: "How does the already selected both-side V4.2 native ranked M1 quarter and top-two M4 policy perform in a recent six-calendar-month replay ending 2026-12-18 UTC, including the ETH example?"
+    single_variable: "Shift time window only vs exp-spike-m4-leaders-okx26-20261219-v1, policy leaders in V4.2-both frozen before the December read. Same OKX26, quote, funding, allocation, targets, controls and scoring."
+    result: "Pending."
+    notes: "Jun 18 through Dec 17 UTC. Prior overlap is 166 days, not independent validation. Record fresh Dec 1-17 activity separately, do not annualize. Include ETH plans in all three feeds for review only, no other strategy selection on December. Retain original earlier contracts and reproduce all overlapping decisions from source histories. Original post-hoc research only, no training or trading."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m4-leaders-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 3ccb06f65907ffad00d8b99723bf54ba29a03d3b
