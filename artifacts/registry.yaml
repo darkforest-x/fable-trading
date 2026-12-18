@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-quality-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_quality
+    source_repo: darkforest-x/fable-trading
+    source_commit: ce3fdc77130835633d77580b9b3f6e2f876ca409
+    generator_commit: ce3fdc77130835633d77580b9b3f6e2f876ca409
+    source_path: experiments/active/exp-spike-mac-quality-okx26-20261219-v1/okx26-mac-quality.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-quality-okx26-20261219-v1/okx26-mac-quality.json.gz
+    sha256: e082105964c9a9e1c52d5230e0ca23a6069f70ee56124a8e141ea86a852d6047
+    size_bytes: 1227555
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.mac_quality with output directory. Existing native labels, frozen controls, per-expiry paired R and marked PnL. Historical comparison, no grade optimization."
+
   - artifact_id: spike-mac-union-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_union
