@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-playbook-v42-lower-break-okx26-20261218-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: a73b3ecca9e2ca456eab7fc399ad5db03176849b
-    status: active
+    source_commit: cd885f5ee2347038ad143d0733411cb0fb5e5314
+    status: inconclusive
     question: "After two confirmed 1H closes below one fixed V4.2 low, does replacing only the original high with the native frozen outer high improve lower 1.618 accuracy?"
     single_variable: "Seed high vs confirmed outer high. Same native first downside invalidation, low, time, path and scale. BTC/ETH primary and unchanged OKX26 remainder as a separate replication."
-    result: "Pending paired first-excursion geometry. No touch, return or signal selection."
+    result: "4222/4227 usable downside breaks, 3 split and 2 incomplete. BTC/ETH changed 17/510, wick closer 7/17 (early 4/13, later 2/2, viewed quarter 1/2). Matched 17 seed/outer errors 463.63/486.87 vs 364.40/389.52 random bps. Net wick gain +1.87 bps, NY-week 95% interval [-19.58,27.19]. Other 24 changed 98, wick closer 41 (26/57, 11/32, 4/9). Matched 89 net -2.05 [-13.22,10.12]. Prior seed-only 11 including discovery ETH, remaining 10 saw 3 sweeps, 2 hourly reclaims, 1 mid, 0 above high vs 53.50/11.40/3.29/2.58 percent matched clocks. No general case for changing anchors."
     notes: "Local OKX 1H singleSide useLastTest, up to six years ending 2026-12-18 13 UTC, 65d warmup, July 2025 split and separate viewed final quarter. Primary absolute price distance in bps of break close to next low through first hourly close at/above original low inclusive, at most 24h. Ignore later replacements for frozen labels. Keep all high revisions, mark contacts through break as neither/seed only/both, including ETH discovery case. Context for all untouched native lower lines: strict sweep before reclaim, hourly closes back over low/mid/high within same day. Uniform matched random clocks by symbol, NY week, six-hour block, trailing volatility tercile, proportional barriers and disjoint full horizon. No PnL, training, thresholds or app changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [playbook-v42-lower-break-okx26-20261218-v1]
 
   - experiment_id: exp-playbook-v42-inverse-btceth-20261218-v1
     source_repo: darkforest-x/fable-trading

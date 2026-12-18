@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-v42-lower-break-okx26-20261218-v1
+    artifact_type: dataset
+    role: native_downside_breaks_and_first_excursion_geometry
+    source_repo: darkforest-x/fable-trading
+    source_commit: cd885f5ee2347038ad143d0733411cb0fb5e5314
+    generator_commit: cd885f5ee2347038ad143d0733411cb0fb5e5314
+    source_path: experiments/active/exp-playbook-v42-lower-break-okx26-20261218-v1/okx26-lower-breaks.json
+    storage_uri: repo://experiments/active/exp-playbook-v42-lower-break-okx26-20261218-v1/okx26-lower-breaks.json
+    sha256: eff9aed47b1c4aca5280a2f29a3e6e9fbb7fdf5b5857ad6b28e30dcb82a88f87
+    size_bytes: 2106250
+    data_cutoff: "2026-12-18T13:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run .venv/bin/python -m yoyo.research_workspace.playbook_recovery.lower_breaks --products <pinned-Mac-Debug> --out <unused-dir>. OKX 26 perpetual histories including warmup, same library and BTC/ETH anchor digests as inverse study. Fields and UTC times in JSON. No within-symbol 24h overlap among high revisions, 48 adjacent overlaps among untouched native lines. Clocks averaged per event, can repeat, no matching on downside momentum. Frozen levels even if replaced. Labels begin strictly after second hourly break close. Historical geometry only, no V3 signal, trade or PnL."
+
   - artifact_id: playbook-v42-inverse-btceth-20261218-v1
     artifact_type: dataset
     role: native_seed_and_wick_pairs_with_forward_geometry_labels
