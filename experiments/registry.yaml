@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-plus-four-vvv-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: c96cd4fd57b0c5f27c5eb5aabeec9acf6e18f82f
+    status: active
+    question: "Does the gain of the shared two-source account survive removal of VVV, the preidentified concentration in the 4H stream?"
+    single_variable: "Remove only VVV after signal generation and before admission in the fixed shared account, including matched draw pairs. Reallocate all released slots under identical priority, model metadata and risk."
+    result: "Pending."
+    notes: "Post hoc concentration stress using the previously disclosed VVV symbol, not a forward tradable filter. Reconcile every base account, timing control, monthly bridge and capital reallocation. No rescore or alteration to the underlying universe, data or client."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-local-plus-four-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: bbf3a5d9abb6872fd11d84a4ea67a0f53552be7b
