@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1m4-okx26-filter-bound-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_okx26_bound
+    source_repo: darkforest-x/fable-trading
+    source_commit: a7a233456def9df0911b9c062f346fb6c5b8b89f
+    generator_commit: a7a233456def9df0911b9c062f346fb6c5b8b89f
+    source_path: experiments/active/exp-spike-m1m4-okx26-filter-bound-20261219-v1/okx26-bound.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m1m4-okx26-filter-bound-20261219-v1/okx26-bound.json.gz
+    sha256: a47f8ee0ec1b845ce439d8107c6c370c4a6e9986b1a7f9171cac122bc965131b
+    size_bytes: 48052
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.bound <dir> with the exact original numpy 2.5.3 and pandas 3.0.5. Standalone marked contributions of the archived legs. Expected original admissions and skips verified exactly for eight accounts. Numeric envelope only, never a tradable result."
+
   - artifact_id: spike-m1c-v42-recovery-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_m1c_recovery

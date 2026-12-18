@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1m4-okx26-filter-bound-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: a74a6efe591bd3d14f4cefc332304d0db32af6d4
-    status: active
+    source_commit: a7a233456def9df0911b9c062f346fb6c5b8b89f
+    status: rejected
     question: "Can any filter of the already frozen native OKX26 tickets reach 100x, even if granted hindsight on which contributions to keep?"
     single_variable: "Admission of a subset of the same first-eligible opportunities only. No new strategy or fill. Bound every possible subset analytically by removing negative prior contributions at each entry and at the end. Keep the maximum unit cap and exact native returns per unit."
-    result: "Pending."
+    result: "The entire primary pool of 200 opportunities has an upper envelope of 1776.532274 USDT (two matched clocks 1748.82 and 1810.47) vs actual 823.93. Preceding 241 at most 2179.589873 (240 matched, 2089.63 and 2145.83 random) vs actual 918.15. Filter-only 100x is excluded under the frozen ledger. This deliberately impossible positive-only envelope grants hindsight. No bound on different setups, exits, leverage or unseen markets."
     notes: "Non-tradable upper bound only. Include positive interim marks, funding, actual fees and friction. Bound the observed and both matched random pools separately. Require identical reconstruction of the original finite accounts and evidence that positive-only upper envelopes cover all subset balances on an enumerated synthetic test. Valid only for the two fixed periods with this risk, signal clocks, execution proxies and continuous quantities. No sizing optimization, leverage, forward claim or production use."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1m4-okx26-filter-bound-20261219-v1]
 
   - experiment_id: exp-spike-m1c-v42-recovery-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

@@ -10,7 +10,7 @@ Inductively, pre-entry equity is at most
 Apply the same inequality at terminal settlement. Dropping a later loss even
 after retaining an earlier unrealized gain is deliberate. The upper number
 need not correspond to any coherent subset, let alone a tradable strategy.
-Run .venv/bin/python -m yoyo.research_workspace.spike_goal.bound <directory>
+Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.bound <directory>
 """
 import sys
 from datetime import datetime, timezone

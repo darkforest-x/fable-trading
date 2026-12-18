@@ -35,3 +35,16 @@ def test_sequential_bound_drops_only_losing_contributions():
     u = b.envelope(events,market,ticks)
     best = b.c.allocate(events[::2], market,ticks)
     assert u["upper_usdt"] == pytest.approx(best["end"], abs=1e-7)
+
+
+def test_archived_bound_and_denominators():
+    data = b.p.archive(b.p.ROOT / "exp-spike-m1m4-okx26-filter-bound-20261219-v1/okx26-bound.json.gz",
+                       "a47f8ee0ec1b845ce439d8107c6c370c4a6e9986b1a7f9171cac122bc965131b")
+    for name, count, max_usdt in (("primary", 200, 1776.532273), ("preceding", 241, 2179.589873)):
+        s = data["periods"][name]
+        assert s["all"]["count"] == count
+        assert s["all"]["upper_usdt"] == pytest.approx(max_usdt, abs=1e-5)
+        for v in s.values():
+            assert v["actual"] < v["upper_usdt"] < 100000
+            total = 1000 + sum(r["entry_cap"]*(max(0,r["end_fraction"])+1e-12) for r in v["rows"])
+            assert total == pytest.approx(v["upper_usdt"], abs=1e-7)
