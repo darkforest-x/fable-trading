@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-plus-four-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 169b64e753e6f1af82a282c2b4132a52765297d9
+    status: active
+    question: "Does adding the existing four-hour retest V3 source to the local 15m both long ledger improve the single shared account in all three calendar windows?"
+    single_variable: "One admission switch only. Add the frozen four-warning V3 retest stream to the frozen local-longs 15m both account. Neither source changes. No signal cross-confirmation, reprioritization, risk change, split budgets, target changes or threshold selection."
+    result: "Pending."
+    notes: "Post hoc unvalidated source addition. Preserve all actual signal timestamps and paired clocks. Require exact parity on both standalone books and identical five-minute market hashes. Test calendar, peak capacity, shared slots, original same-bar stress and cash by source."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-local-calendar-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 67aa8c3f2c399315e06d19956f3c0a0a3d6cbe2f
