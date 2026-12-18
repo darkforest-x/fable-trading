@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-m2-echo-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_m2_echo
+    source_repo: darkforest-x/fable-trading
+    source_commit: e4251e73d909586b74bef6b6dfb1ecb06cd0bea2
+    generator_commit: e4251e73d909586b74bef6b6dfb1ecb06cd0bea2
+    source_path: experiments/active/exp-spike-mac-m2-echo-okx26-20261219-v1/okx26-mac-m2-echo.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-m2-echo-okx26-20261219-v1/okx26-mac-m2-echo.json.gz
+    sha256: c76e3d30819ec891dcc9e48c6aab2dfe0070cb33d47496582bccb64a61fc350c
+    size_bytes: 164009
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.mac_m2_echo with parent directory. Rebuild 15m from original candidates before first-arrival selection. NY levels, paired controls and alternative paths retained. No change to Mac routing or live account."
+
   - artifact_id: spike-single-m2-echo-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_single_m2_echo

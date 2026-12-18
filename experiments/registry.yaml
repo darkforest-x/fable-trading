@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-m2-echo-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e93375b56767c2ed2eef9931598e6080519327e9
-    status: active
+    source_commit: e4251e73d909586b74bef6b6dfb1ecb06cd0bea2
+    status: rejected
     question: "Does the observed V4 single lower sweep then M2-A work on the usual Mac 15m confirmation path without the direct 5m fallback?"
     single_variable: "Use the original V3 15m evaluation stream alone instead of earliest of 15m and direct 5m, retaining all 15m events suppressed by the earlier 5m signal. No change to V4 observer, weekly expiry, base account, allocation or execution."
-    result: "Pending."
+    result: "The two disjoint half-years had 4/3 qualified 15m M2-A followers and zero shared admissions. Recent 4 plans, 3 DOGE skipped, one ETH funded for +43.31. Account end 1336.00 DD 6.34%, paired 1364.37 vs 948.60 and 902.99. Improvement concentrated in selected ETH example. No 100x."
     notes: "Verify the original V3 account and the combined fast M2-A result before replacing only the weekly confirmation clock. Record causal timeline, paired draws, V4 edge and Monday levels, fills and displaced trades. Same ETH example and historical windows, no forward claim."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-m2-echo-okx26-20261219-v1]
 
   - experiment_id: exp-spike-single-m2-echo-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
