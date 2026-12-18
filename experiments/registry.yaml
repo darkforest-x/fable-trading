@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-two-confirm-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e6e750fa72729c79822d55c36dbb23772f7f2020
-    status: active
+    source_commit: eaac4bf2909bd8ac358482d9ac6830334a5aa480
+    status: rejected
     question: "Can admitting only H2 V3 M2-A confirmations preserve the original Mac opportunities while raising net growth?"
     single_variable: "Remove only H2 M1 from the added source. Hold all standing M15 and H4 policies, two slots, timing draws, brackets, pricing and costs fixed."
-    result: "Pending."
+    result: "Keeping only H2 V3 M2-A restores Dec 17 ETH for +40.69 but reduces the original balance by 80.06/72.32/65.93 to 912.17/1120.30/1270.07. Recent 25 extra fills lost 37.08, matched end 1311.04 vs 860.02/809.69. Rolling DD 10.38%, peak bound 2680.82."
     notes: "Compare to both the original account and the previous H2 addition. Trace every standing weekly confirmation and all then-open positions on the actual clock. No symbol edits or threshold changes. Shared half-years, previous ETH observation motivated this diagnostic."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-two-confirm-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-add-two-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

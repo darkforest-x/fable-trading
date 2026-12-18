@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-two-confirm-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_two_confirm
+    source_repo: darkforest-x/fable-trading
+    source_commit: eaac4bf2909bd8ac358482d9ac6830334a5aa480
+    generator_commit: eaac4bf2909bd8ac358482d9ac6830334a5aa480
+    source_path: experiments/active/exp-spike-mac-two-confirm-okx26-20261219-v1/okx26-mac-two-confirm.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-two-confirm-okx26-20261219-v1/okx26-mac-two-confirm.json.gz
+    sha256: d4c3c9ffe15d317852a0eadf1ab299beb5eab183a90c9bebc3df43c9432fa30d
+    size_bytes: 167594
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_two_confirm. Reconcile both preceding ledgers against their native receipts. Actual-clock occupancy for every prior M2-A confirmation is recorded after execution only."
+
   - artifact_id: spike-mac-add-two-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_add_two
