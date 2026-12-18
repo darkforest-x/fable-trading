@@ -32,3 +32,11 @@ def test_peer_order_and_cutoff():
     assert jobs[-1]["cutoff"] == x.END-x.o.QUARTER
     assert sum(b["prefix_check"] is not None for b in jobs) == 3
     assert (x.SPLIT-x.START)//x.p.DAY == 166
+
+
+def test_late_listing_waits_for_warmup():
+    from yoyo.monitor.monday_fib import week_window
+    from types import SimpleNamespace
+    seed = {s:{k:t for k in ("5m","1H","4H")} for s,t in [("BTC",0),("LATE",x.START)]}
+    jobs = x.schedule(SimpleNamespace(week_window=week_window), dict(symbols=list(seed), first=seed))
+    assert jobs[0]["missing"] == ["LATE"] and jobs[-1]["missing"] == []

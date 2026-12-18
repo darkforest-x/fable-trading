@@ -32,10 +32,10 @@ RANKS = "56ce610598b14b49f325f89815ed8443f0a5b0b290b09e81a63f3eaa3375efe8"
 ARM = "V4.2-both"
 
 
-def history(symbol, previous, fetch):
+def history(symbol, previous, fetch, start=START):
     """Copy the earlier funding ticks exactly and verify the overlap on the first day."""
-    rates = {t:v for t,v in previous["ticks"] if START <= t <= SPLIT}
-    assert min(rates) == START and max(rates) == SPLIT
+    rates = {t:v for t,v in previous["ticks"] if start <= t <= SPLIT}
+    assert min(rates) == start and max(rates) == SPLIT
     cursor = END+1
     sources = {}
     for _ in range(6):
@@ -67,10 +67,12 @@ def schedule(fw, original):
     jobs = []
     for w, cut in o.weeks(fw.week_window, START, END):
         names = capacity.available(original["first"], w["start"])
-        assert tuple(original["symbols"]) == names
+        missing = [s for s in original["symbols"] if s not in names]
+        assert names == tuple(s for s in original["symbols"] if s not in missing)
         check = w["start"] + 3*p.DAY + 7*o.QUARTER
         jobs.append(dict(week=w["week"], period="recent", start=w["start"], cutoff=cut,
-                         prefix_check=check if w["start"] >= SPLIT-p.DAY and check < cut else None, missing=[]))
+                         prefix_check=check if w["start"] >= SPLIT-p.DAY and check < cut else None,
+                         missing=missing))
     return jobs
 
 
@@ -87,18 +89,21 @@ def review(feed, original, selected, fw, minimum):
     grid = np.arange(START-288*o.FIVE, END+o.FIVE, o.FIVE)
     prices, hashes = {}, {}
     for s in feed["symbols"][1:]:
-        frame, digest = c.bars(s, START, END)
-        assert np.array_equal(frame.index.as_unit("ms").asi8, grid)
-        prices[s] = frame.close.values
+        left = max(START, p.ready(feed["first"][s]["5m"]))
+        offset = (left-START)//o.FIVE
+        frame, digest = c.bars(s, left, END)
+        assert np.array_equal(frame.index.as_unit("ms").asi8, grid[offset:])
+        prices[s] = np.pad(frame.close.values, (offset,0), constant_values=np.nan)
         hashes[s] = digest
     ranks, events = {}, []
+    peers = {b["week"]:[s for s in feed["symbols"][1:] if s not in b["missing"]] for b in feed["batches"]}
     for key, t in current.items():
         if t["arm"] != ARM or "levels" not in t:
             continue
         if t["model"] == "M4-A":
             i = int(grid.searchsorted(t["t"]))
             assert grid[i] == t["t"] == t["msb"] and t["close"] == prices[t["symbol"]][i]
-            ranks[key] = dict(l.rank(feed["symbols"][1:], t["symbol"], prices, i), t=t["t"], week=t["week"])
+            ranks[key] = dict(l.rank(peers[t["week"]], t["symbol"], prices, i), t=t["t"], week=t["week"])
             if t["t"] < SPLIT:
                 assert ranks[key] == selected[key]
             if ranks[key]["rank"] > 2:
@@ -121,7 +126,9 @@ def main(root):
         feed = radar.run(compare=True, traps=True, depth=True, quarters=True, schedule=jobs, windows=WINDOWS)
         check = review(feed, original, earlier["periods"]["primary"]["events"], fw, paper.MIN_STOP_FRACTION)
         used = sorted({t["symbol"] for b in feed["batches"] for t in b["rows"] if t["event"] in check["selected"]})
-        fees = dict(zip(used, pool.map(lambda s: history(s, old[s], f.get), used)))
+        def load(s):
+            return history(s, old[s], f.get, max(START, p.ready(feed["first"][s]["5m"])))
+        fees = dict(zip(used, pool.map(load, used)))
     feed.update(inputs=[qc.FEED, RANKS, c.FILES["funding"], e.FUNDING_HASH], funding=fees, **check)
     print("Shared decisions, selected, symbols", check["shared"], len(check["selected"]), len(used))
     payload = c.pack(feed)
