@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-chart-waves-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f568c8b711f921a8112cf53c0db7d97cec382e01
+    status: active
+    question: "Does a confirmed M1 wave still supply a timely first active plan after a newer same-direction wave has removed the old radar?"
+    single_variable: "Only admit additional earlier-wave native M1 plans in the same live range on the closed 15m chart. Require a visible active annotation and the native local plan, earliest observation per origin, exact baseline live radar parity. Preserve unchanged M2-D warning behavior, M3 context, costs, timing, slots and control draws."
+    result: "Pending."
+    notes: "Probe the unmodified calculation just before latest-wave presentation gating in the temporary Swift observer. Identify new or earlier events by source, symbol, range, kind and sweep time. Retain lost or stale plans, truncated checks and all frozen comparisons. No app changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-pending-zone-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 8222fc3bb86fee8a4e54cc41ccbe59aecedadaae

@@ -62,7 +62,7 @@ def scan(exe,fw,symbols,b,short=False):
     return result
 
 
-def extract(old,build,fw,paper,*,bridge_source=source,scan_fn=scan):
+def extract(old,build,fw,paper,*,bridge_source=source,scan_fn=scan,transform=None):
     assert old["minimum_stop"]==paper.MIN_STOP_FRACTION
     assert {k:tuple(v) for k,v in old["windows"].items()}==x.WINDOWS
     unique = {b["feed_sha"]:b for b in old["batches"]}
@@ -70,7 +70,7 @@ def extract(old,build,fw,paper,*,bridge_source=source,scan_fn=scan):
         root = Path(temp)
         path = root/"main.swift"
         path.write_text(bridge_source())
-        exe = radar.compile_native(build,root,depth=True,bridge=path)
+        exe = radar.compile_native(build,root,depth=True,bridge=path,transform=transform)
         meta = dict(bridge=o.sha(path),generated=o.sha(root/"Source.swift"),engines=radar.ENGINES,
                     desk=o.DESK,swift=subprocess.check_output(["swiftc","--version"],text=True))
         def job(b):
