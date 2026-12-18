@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-week-lower-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_week_lower
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8ebad851e6f25fb7b2b1e9bac3e607f0351670e9
+    generator_commit: 8ebad851e6f25fb7b2b1e9bac3e607f0351670e9
+    source_path: experiments/active/exp-spike-week-lower-okx26-20261219-v1/okx26-week-lower.json.gz
+    storage_uri: repo://experiments/active/exp-spike-week-lower-okx26-20261219-v1/okx26-week-lower.json.gz
+    sha256: c7ce05ea57819dbdc0f5696f99c25506f5efed459cbbeb2c67b86db67bf5b5fc
+    size_bytes: 496121
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run week_lower with the directory. Source and timestamp reconciliation, both draw cohorts, M1-C baseline and paid extensions in 3 overlapping historical windows."
+
   - artifact_id: spike-week-frontier-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_week_frontier
