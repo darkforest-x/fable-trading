@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-early-history-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 260b587cb0735ff356bf21c553c2726baf7ca5c4
+    status: active
+    question: "Does the unchanged local-four-omit candidate generalize backward to two nonoverlapping half-years before all three baseline periods?"
+    single_variable: "Vary the historical observation window only. Use 2024-12-01 to 2025-06-01 and 2025-06-01 to 2025-12-01 UTC with independent 1000 starts. Freeze M15 same-period dual V4.2 last-test longs plus H4 V3 with M2-D and M4-A omitted. Fixed weekly clocks, real funding, costs and risk."
+    result: "Pending."
+    notes: "Older robustness only, not forward validation. Frozen OKX26 membership with historical warmup and survivorship limits. Verify native outputs against original boundary packets and clipped prefixes. Use two matched random draws for each matchable order, original barriers and only native settlements."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-local-four-wick-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6d34472c785324dd058ce36e9898497b548473f3
