@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-local-paired-costs-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 7db0b62c53cc9571ef89ccd53561e29b0eadcfa5
-    status: active
+    source_commit: 9a7910e25e726341e0ba600d8c71e4364a63f972
+    status: rejected
     question: "How much of the matched account gap in the shared two-source study is fee drag from unequal fill counts?"
     single_variable: "Measurement only. Compare each originally paired parent exactly once to each of its existing control receipts regardless of occupancy. Also report the subset admitted at actual clocks as a descriptive conditional slice. Express results in independent risk units, never as additive account PnL."
-    result: "Pending."
+    result: "Independent net R per matched parent +0.0153/-0.0034/-0.0098. Recent 430 matched vs -0.0716/-0.0608, 160 real admissions +0.1784 vs -0.0379/-0.0365 on the same IDs. Preceding admitted -0.0398. Recent matched account advantage over mean control 421.98 USDT includes 404.64 gross. More control admissions do not explain most of the difference. No goal or forward evidence."
     notes: "Compute gross, maker and taker fees combined, slippage, funding and net from native fills. Verify matched identities, trade terms, account contributions and weekly clustering by real expiry. No new random draws, trade rules or account changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-local-paired-costs-okx26-20261219-v1]
 
   - experiment_id: exp-spike-local-plus-four-vvv-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
