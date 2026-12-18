@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-four-wick-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_four_wick
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6d34472c785324dd058ce36e9898497b548473f3
+    generator_commit: 6d34472c785324dd058ce36e9898497b548473f3
+    source_path: experiments/active/exp-spike-local-four-wick-okx26-20261219-v1/okx26-local-four-wick.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-four-wick-okx26-20261219-v1/okx26-local-four-wick.json.gz
+    sha256: f832a08f30f9133c2fdbfa8a805d183f5280a0f641f436372e74597f29931a66
+    size_bytes: 164224
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run local_four_wick with output directory. Hash-pinned local increment, unchanged H4 V3 orders, native timing, both matched clocks, replacements, displacement, calendar and subset bound."
+
   - artifact_id: spike-week-line-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_week_line

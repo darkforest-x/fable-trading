@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-local-four-wick-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: c9981a89a6ab03979bb12970b540db014ce1812a
-    status: active
+    source_commit: 6d34472c785324dd058ce36e9898497b548473f3
+    status: rejected
     question: "Can the alternative native wick anchor repair the weaker earlier half of the V4.2 local dual-long plus four-hour V3 account?"
     single_variable: "Start from local-four-omit. Change only the native local M15 dual-side range anchor from last test to extreme wick. Keep local longs, original four-hour V3 tickets except the prior M2-D and M4-A exclusions, unchanged costs, sizing, priority and matched controls."
-    result: "Pending."
+    result: "Shared M15 local dual longs plus H4 V3 with extreme wicks: ends 992.23/1185.64/1284.90 vs last test 992.23/1192.62/1292.48. Recent DD 6.35 pct, 97 wins in 157, matched 1312.19 vs 994.84/934.98. Three old vs four new funded orders and resizing cost 7.57 net. No earlier improvement."
     notes: "Post-hoc candidate sensitivity. Rebuild both books and reconcile controls, weekly positions, same-event replacements, common reallocation, monthly results and the earlier Dec 17 case. No setting, app or release change."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-local-four-wick-okx26-20261219-v1]
 
   - experiment_id: exp-spike-week-line-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
