@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-chart-mac-half-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1474e1e9c82a08a869feb201653a428da7cdfa27
+    status: active
+    question: "Does the actual desktop V4.2 fixed-hour 30m retest routing change the outcome from the auxiliary-15m observer?"
+    single_variable: "Remove only auxiliary 15m bars from fixed-H1 V4.2 on 30m per ChartTabState.needsStructureM15. V3 keeps its 15m retests. Check full unpinned history versus last-box optimization on independently clipped prefixes."
+    result: "Pending."
+    notes: "Correct the research observer after checking the client call site. Preserve the earlier auxiliary 15m run as a diagnostic, and require exact V3, original 30m packets and unchanged contracts. No changes to the client, funding, triggers or stops."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-local-occupancy-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 4f7308cfd9bbecfa53ce4e9d2596f58473d9d380
