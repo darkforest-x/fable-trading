@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-week-inside-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2d54062d0ebc20fd125c140a52297fc14e4c7436
+    status: active
+    question: "When a first V3 M1-C observation already swept the weekly lower extension, does closing back above Monday low improve paid targets?"
+    single_variable: "Add one binary decision gate to week-lower. Retain only the initial decision close strictly above its own completed Monday low. No waiting for a later candle and no use of the next quote to qualify. Keep native scores, limits, stops, funding and controls."
+    result: "Pending."
+    notes: "Read all 288 five-minute bars of that NY Monday and reconcile the high and midpoint against both native clocks. Record accepted and rejected evidence. Use identical first-arrival M1-C sweep baseline. Historical post-hoc only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-week-lower-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 8ebad851e6f25fb7b2b1e9bac3e607f0351670e9
