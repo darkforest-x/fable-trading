@@ -30,3 +30,12 @@ def test_only_closed_hour_after_context_counts(side):
     assert check([opp],t=2*h)["state"]=="returned"
     prices[1]=100.
     assert not check([opp])["skip"]
+
+
+def test_cold_start_cannot_reissue_a_preexisting_setup_as_new():
+    tag = "V4.2/A/1.0/2.0/M3-B/11"
+    early = dict(week="w",event=tag,t=1,side=-1,edge=4.,source="digest")
+    key = c.setup_id(tag,"w")
+    history = {key:[dict(event=tag,t=3,side=-1,edge=4.)]}
+    assert c.warmed(history,[early])[key]==[dict(event=tag,t=1,side=-1,edge=4.)]
+    assert history[key][0]["t"]==3

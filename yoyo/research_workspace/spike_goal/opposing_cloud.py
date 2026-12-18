@@ -47,6 +47,52 @@ def contexts(batches,name):
     return result
 
 
+def opening(signals,name,plans):
+    """Warm the NY week before opening cash. Ignore pre-window trade eligibility."""
+    left = x.WINDOWS[name][0]
+    batches = [b for b in signals["batches"] if b["period"]==name and b["start"]<left
+               and not b.get("monday")]
+    assert len(batches)==1
+    b, = batches
+    week = b["week"]
+    wanted = [t for t in plans if t["week"]==week and t["model"].startswith("M1-")]
+    if not wanted:
+        return []
+    packets = [b]
+    # V3 has no Monday context. Both H1 pivots must exist for a Monday V4 context.
+    if any(t["arm"]!="V3" and max(map(float,t["event"].split("/")[2:4]))*1000 <= b["start"]+p.DAY
+           for t in wanted):
+        earlier = next(z for z in signals["batches"] if z.get("monday") and z["week"]==week)
+        assert earlier["cutoff"]==b["start"]+p.DAY<left and b["missing"]==earlier["missing"]
+        packets.insert(0,earlier)
+    _,fw,_ = o.load_adapter()
+    symbols = tuple(s for s in signals["symbols"] if s not in b["missing"])
+    targets = {setup_id(t["event"],week) for t in wanted}
+    records = {}
+    for batch in packets:
+        bars = cf.read(batch,symbols,fw,batch["cutoff"],True)
+        for r in batch["rows"]:
+            if not r["model"].startswith("M3") or r["t"]>=left or r["event"] in records:
+                continue
+            if setup_id(r["event"],week) not in targets:
+                continue
+            _,event = cf.context(dict(r,skip="no_plan"),b["start"],bars[r["symbol"]])
+            records[r["event"]] = dict(week=week,t=r["t"],side=r["side"],edge=event["msb"],
+                                        event=r["event"],source=batch["feed_sha"])
+    return list(records.values())
+
+
+def warmed(history,first):
+    result = defaultdict(list)
+    for r in first:
+        key = setup_id(r["event"],r["week"])
+        result[key].append({k:r[k] for k in ("event","t","edge","side")})
+    seen = {r["event"] for r in first}
+    for key,items in history.items():
+        result[key].extend(r for r in items if r["event"] not in seen)
+    return result
+
+
 def decide(plan, observations, prices, grid):
     """The visible M3 direction, same NY week/range and last closed H1 at the M1 decision."""
     t = plan["t"]
@@ -90,10 +136,12 @@ def value(group,alt,market,grid):
                 stress={k:stress[k] for k in ("end","max_dd","trades")})
 
 
-def period(name, original, plans, history, fees, rolling):
+def period(name, original, plans, history, fees, rolling, first):
     market,grid = (uc.marks(original,rolling) if name=="recent" else
                    dc.market_for(name,original["instruments"],fees))
-    marked = flags(plans,history,market,grid)
+    cold = flags(plans,history,market,grid)
+    marked = flags(plans,warmed(history,first),market,grid)
+    differences = {key:v for key,v in cold.items() if v!=marked[key]}
     assert marked.keys()=={t["event"] for t in original["tickets"] if not t["draw"]}
     alt = {cap.key(t):t for t in original["alternative"]}
     accounts = {}
@@ -113,7 +161,7 @@ def period(name, original, plans, history, fees, rolling):
                                         vetoed=value(dropped,alt,market,grid),impact=delta)
         print(name,arm,[(label,v["vetoed"]["candidates"],round(v["after"]["end"],2),
                          round(v["impact"]["delta"],2)) for label,v in accounts[arm].items()],flush=True)
-    return dict(decisions=marked,accounts=accounts)
+    return dict(decisions=marked,accounts=accounts,warmup=first,cold_differences=differences)
 
 
 def main(root):
@@ -135,7 +183,7 @@ def main(root):
     for name in x.WINDOWS:
         plans = [t for b in signals["batches"] if b["period"]==name for t in b["rows"] if "levels" in t]
         result["periods"][name] = period(name,ledger["periods"][name],plans,
-                                         contexts(history["batches"],name),fees,rolling)
+                                         contexts(history["batches"],name),fees,rolling,opening(signals,name,plans))
     def shared(name):
         rows = result["periods"][name]["decisions"]
         return {t["event"]:rows[t["event"]] for b in signals["batches"] if b["period"]==name
