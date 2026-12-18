@@ -20,3 +20,15 @@ def test_routes_use_causal_week_and_explicit_own_candle_stream():
     assert "from: wk.readyTime + step" in source
     assert "monday.count == 288" in source
     assert "closed(a.bars, step, at)" in source and "cutoffTime: at" in source
+
+
+def test_same_origin_does_not_mean_interchangeable_fills():
+    from yoyo.research_workspace.spike_goal.week_five_capital import overlap
+    row = dict(event="a",model="M1-C",symbol="ETH",side=1,time=100,end_i=40,draw=0,
+               price=10,stop=9,targets=[11,12])
+    prior = [row,dict(row,event="b"),dict(row,event="c"),dict(row,event="d")]
+    new = [row,dict(row,event="b",time=90),dict(row,event="c",time=110),dict(row,event="e"),
+           dict(row,event="d",stop=8),dict(row,draw=1)]
+    result = overlap(new,prior)
+    assert result["timing"]=={"earlier":1,"later":1,"equal":2}
+    assert result["identical"]==["a"] and result["direct_only"]==1
