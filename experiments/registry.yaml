@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-opposing-cloud-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 4a091b55717d153ab325565ebe47e5c830e81739
-    status: active
+    source_commit: f32bdd14072ab798a0ece62540ded79625fac28c
+    status: rejected
     question: "Does suppressing an M1 fade while the opposite M3 breakout still has an outside H1 close improve the fixed Mac 15m accounts?"
     single_variable: "Change only M1 admission in exp-spike-chart-monday-okx26-20261219-v1. Require a visible opposite M3 in the identical arm, symbol, native range and NY week, with the last completed H1 at or after that context still beyond its neckline, to veto a fade. Keep every other parent, term, fee, time and sizing rule."
-    result: "Pending."
+    result: "With weekly context restored, all 2018 overlapping decisions agree. Cold start affected 25 recent decisions, changing 16 admissions. Double ends 954.00/1062.69/1016.31 with 6.87/7.67/11.45 percent DD. Matched recent 1027.77 vs 800.50/946.10. Single declines all three periods. V3 preceding DD 52.78 percent and primary 50.33 percent. ETH December recovery retained. No stable improvement."
     notes: "No later cancellation, follow-up or outcome enters the decision. Respect the common rolling window and test prefix parity. Revalue frozen actual and paired control tickets with occupied slots, report lost and newly feasible orders. Preceding and primary history plus the overlapping recent extension. No December tuning."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-opposing-cloud-okx26-20261219-v1]
 
   - experiment_id: exp-spike-hour-cloud-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

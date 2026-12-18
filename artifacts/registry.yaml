@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-opposing-cloud-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_opposing_cloud
+    source_repo: darkforest-x/fable-trading
+    source_commit: f32bdd14072ab798a0ece62540ded79625fac28c
+    generator_commit: f32bdd14072ab798a0ece62540ded79625fac28c
+    source_path: experiments/active/exp-spike-opposing-cloud-okx26-20261219-v1/okx26-opposing-cloud.json.gz
+    storage_uri: repo://experiments/active/exp-spike-opposing-cloud-okx26-20261219-v1/okx26-opposing-cloud.json.gz
+    sha256: c2172ccc6bb69db94af589b56b87cf9b35abba17049052f9027bac869c5773f4
+    size_bytes: 1473810
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Paired controls, exact original accounts, causal M3 runtime state and warmup differences with unchanged Nautilus parents. Historical only."
+
   - artifact_id: spike-hour-cloud-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_hour_cloud
