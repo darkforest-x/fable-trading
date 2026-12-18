@@ -120,7 +120,7 @@ def check(name, prior, replay, fees, changes):
     return dict(changes=delta, pooled=pools)
 
 
-def run(root, out, feed, digest, source, ledgers, previous):
+def run(root, out, feed, digest, source, ledgers, previous, *, prior_hashes=None):
     from yoyo.layers.l3_backtest import nautilus_independent as nt
     import nautilus_trader
     assert {k: tuple(v) for k, v in feed["windows"].items()} == o.PERIODS
@@ -130,7 +130,7 @@ def run(root, out, feed, digest, source, ledgers, previous):
     engine = dict(versions=[platform.python_version(), np.__version__, pd.__version__, nautilus_trader.__version__],
                   sources={q.name: o.sha(q) for q in map(Path, [__file__, source, cap.__file__, cc.__file__,
                                                                c.__file__, e.__file__, nt.__file__])},
-                  inputs=[digest, m.PREVIOUS, rp.SHA, co.SHA, c.FILES["funding"], e.FUNDING_HASH])
+                  inputs=[digest, *(prior_hashes or [m.PREVIOUS, rp.SHA, co.SHA]), c.FILES["funding"], e.FUNDING_HASH])
     for book in ledgers:
         assert book["engine"]["versions"] == engine["versions"]
         assert book["engine"]["sources"]["nautilus_independent.py"] == engine["sources"]["nautilus_independent.py"]

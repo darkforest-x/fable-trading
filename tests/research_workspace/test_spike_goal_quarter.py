@@ -25,3 +25,11 @@ def test_new_feed_cannot_change_an_hourly_m2_or_remove_prior_decision():
         q.compare(prior, {"z":dict(prior["z"], t=6300000)})
     with pytest.raises(ValueError):
         q.radar.retest_clock("not the pinned source")
+
+
+def test_quarter_execution_cannot_mix_in_prior_experiments():
+    from yoyo.research_workspace.spike_goal import quarter_capital as cash
+    old = dict(periods={"primary": {"tickets": [1,2]}})
+    assert cash.reference("primary", [old]) == old["periods"]["primary"]
+    with pytest.raises(AssertionError):
+        cash.reference("primary", [old, old])
