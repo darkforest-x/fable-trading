@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-quality-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 61ce9e990e9eb7f2245a63c45fc38f4f710cdb87
+    status: active
+    question: "Do the native S and A labels identify stronger opportunities before admission in the expanded two-slot Mac ledger?"
+    single_variable: "Restrict mac-union to its existing S and A categories for all streams, using only native scores at the source decision. Do not change any grading formula, threshold preset, funding rule, execution order, or fee."
+    result: "Pending."
+    notes: "One comparison, no grade sweep or fitted cut. Keep parent-linked paired draws for actuals and controls. Decompose newly admitted, lost and resized tickets. Compare independent net R by grade descriptively within the same tape and NY expiry. Historical only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m3-hour-return-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 279b3925570aa9973cb9e19d5715c8f1ce81adda
