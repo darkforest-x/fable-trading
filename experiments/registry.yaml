@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-cross-reclaim-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 8f2de4607c2d7e81a9ba1f06b7087c2ed4ce4ee1
-    status: active
+    source_commit: 6868100163715c7c7191023b340fd8c1f97d1c84
+    status: rejected
     question: "Does a closed M15 price back at or over the original V4.2 low at V3 confirmation improve outcomes after a prior raw downside crossing?"
     single_variable: "In mac-first-cross, require the confirming weekly M2-A signal close to be at or above the pre-cross single H1 box low. Use no subsequent quote or outcome. Preserve prior link selection, existing standing positions, actual V3 execution, random clocks and costs."
-    result: "Pending."
+    result: "Disjoint 69 confirmations, 38 funded. Standalone sum -17.95R vs -20.77 / +11.06R. Whole account 1071.78 / 873.79 / 1018.67 / 1220.80. Recent overlapping 1406.19, DD 6.10 percent with 12 supplements contributing 105.37 including 45.01 from ETH. Reject for the goal and inconsistent incremental performance."
     notes: "Motivated by the viewed Dec 16 and Dec 17 ETH contrast. Verify the Swift condition against the archived native signal closes and independent 5m prices. Rebuild all historical accounts, distinguish eligible, funded and paid targets. Previously examined data only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-cross-reclaim-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-first-cross-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

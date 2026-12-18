@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-cross-reclaim-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_cross_reclaim
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6868100163715c7c7191023b340fd8c1f97d1c84
+    generator_commit: 6868100163715c7c7191023b340fd8c1f97d1c84
+    source_path: experiments/active/exp-spike-mac-cross-reclaim-okx26-20261219-v1/okx26-mac-cross-reclaim.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-cross-reclaim-okx26-20261219-v1/okx26-mac-cross-reclaim.json.gz
+    sha256: c074b39a50b1bd2c1fc0483c094a62484406fc76fd2fd3cfebbe18f60d5da334
+    size_bytes: 299152
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_cross_reclaim under nautilus-python. Swift versus closed 5m price and native M15 signal, full prior receipt reconciliation, actual and paired clock accounts. Diagnostic only with recently seen examples."
+
   - artifact_id: spike-mac-first-cross-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_first_cross
