@@ -26,3 +26,18 @@ def test_chain_requires_an_independent_pullback_and_review():
     x["stages"][-1]["t"] -= 1
     with pytest.raises(AssertionError):
         t.summarize([x])
+
+
+def test_closed_prefix_and_frozen_trace_reconcile():
+    path = t.p.ROOT / "exp-spike-m3-trace-okx26-20261219-v1/okx26-m3-trace.json.gz"
+    d = t.p.archive(path,"c08978fd66cf16d54d8436b3c3ded4cb552eb47f97c50dff974b39d08da96c96")
+    assert sum(b["checked"] for b in d["batches"]) == 4478
+    assert sum(bool(b["prefix_check"]) for b in d["batches"]) == 3
+    for name, watch, retest, msb in (("primary",642,98,1),("preceding",602,104,2)):
+        batches = [b for b in d["batches"] if b["period"] == name]
+        s = t.summarize([r for b in batches for r in b["contexts"]])
+        assert s["stages"] == dict(watch=watch,retest=retest,msb=msb,review=msb)
+        assert s["terminal"] == d["summary"][name]["terminal"]
+        assert sum(len(b["follow"]) for b in batches) == msb
+        assert all(v["volume"]["retest"]>1 for b in batches for v in b["follow"])
+        assert all(e["model"]=="M2-A" for b in batches for e in b["m2"])
