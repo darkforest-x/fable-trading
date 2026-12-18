@@ -4,7 +4,7 @@
 Fixed 5m executed quote and mark clocks. Reuse receipts only for identical
 economic terms. The source chart is not used to rank the new orders.
 """
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 import platform
 import sys
@@ -65,6 +65,33 @@ def rolling_reuse(earlier,feed,rolling,fees):
     return uc.reuse_shared(earlier,rolling,first,common,rates=fees),set(first)
 
 
+def same_cohort(previous,fallback):
+    """Preserve identical parents with their original timing draws, including alternative paths."""
+    parents = {t["event"]:t for t in previous["tickets"] if not t["draw"]}
+    stored = {key:defaultdict(list) for key in ("tickets","alternative")}
+    for key,items in stored.items():
+        for t in previous[key]:
+            items[t["event"]].append(t)
+
+    def copy(symbol,digest,requests,offset):
+        same = []
+        for t in requests.values():
+            prior = parents.get(t["event"])
+            if t["draw"] or prior is None or cc.contract(prior)!=cc.contract(t,offset):
+                continue
+            assert previous["instruments"][symbol]["ohlc_sha256"]==digest
+            assert all(t[k]==prior[k] for k in ("score","matches","model"))
+            same.append(t["event"])
+        keep = set(same)
+        pending = {k:v for k,v in requests.items() if v["event"] not in keep}
+        actual,alt = fallback(symbol,digest,pending,offset)
+        for event in same:
+            actual.extend(stored["tickets"][event])
+            alt.extend(stored["alternative"][event])
+        return actual,alt
+    return copy
+
+
 def run(root,feed,digest,producer,previous=None,previous_hash=None):
     import nautilus_trader
     from yoyo.layers.l3_backtest import nautilus_independent as nt
@@ -108,7 +135,7 @@ def run(root,feed,digest,producer,previous=None,previous_hash=None):
         if previous is not None:
             prior = previous["periods"][name]
             reference = prior["accounts"]
-            reuse = rc.actuals(prior,reuse)
+            reuse = same_cohort(prior,rc.actuals(prior,reuse))
         replay,used = cap.period(name,feed,prices,root,engine,arms=chart.ARMS,reuse=reuse,
                                  windows=x.WINDOWS,partial=True,tradables=feed["symbols"])
         assert common <= set(replay["reused"])
