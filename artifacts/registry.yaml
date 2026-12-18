@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-recent-occupied-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_recent_occupied
+    source_repo: darkforest-x/fable-trading
+    source_commit: 50d475a8c47b39ebd226edce50ead62f6aee34ca
+    generator_commit: 50d475a8c47b39ebd226edce50ead62f6aee34ca
+    source_path: experiments/active/exp-spike-recent-occupied-okx26-20261219-v1/okx26-recent-occupied.json.gz
+    storage_uri: repo://experiments/active/exp-spike-recent-occupied-okx26-20261219-v1/okx26-recent-occupied.json.gz
+    sha256: 9a9099a6f5f8f8377e97ec18ca0e3c9e32a27af5d9fef40c56723ca7e51dbce4
+    size_bytes: 686423
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Rolling upper bound supplement. Reuse 33 selected parents and original controls, 1147 overlapping other actual fills, plus 154 new parents. Seven additional symbols with OKX realized funding. No tuning or promotion."
+
   - artifact_id: spike-occupied-slots-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_occupied

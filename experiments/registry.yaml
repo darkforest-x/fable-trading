@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-recent-occupied-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 98f112e7354eb209f07b6a60d90c21ef171bfce9
-    status: active
+    source_commit: 50d475a8c47b39ebd226edce50ead62f6aee34ca
+    status: rejected
     question: "Does the occupied-slot ceiling for all three quarterly native feeds still rule out 100x in the six months ending Dec 18, including the V3 ETH signal?"
     single_variable: "Shift the observation period of exp-spike-occupied-slots-okx26-20261219-v1 by 17 days. Keep all signal, funding, execution and size rules frozen, no selection or strategy search on December."
-    result: "Pending."
+    result: "Rolling 1334 eligible parents at 1001 entry clocks including 156 December plans. The loose ceiling of 130169.21 falls to at most 13847.11 U with open slots occupied. All 1320 matched at most 13847.11 vs matched time ceilings 30577.48 and 28687.77. Not realizable PnL. Reproduced the 33-trade frozen account ending at 1072.53 and controls 962.14/976.11 U. No selector over these fixed tickets reaches 100x even ignoring the drawdown requirement."
     notes: "The 166 shared days are dependent. Use pinned recent decisions and reuse all unchanged primary and recent fills. Add only missing realized funding and new native orders with matched controls. Check the two-slot upper bound against all fixed tickets and the published rolling subset, no December strategy ranking. A ceiling above threshold is inconclusive, never a pass."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-recent-occupied-okx26-20261219-v1]
 
   - experiment_id: exp-spike-occupied-slots-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
