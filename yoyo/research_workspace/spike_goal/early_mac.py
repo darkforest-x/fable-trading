@@ -41,6 +41,7 @@ def check_quotes(batches,book,name):
 
 
 def main(root):
+    from yoyo.layers.l3_backtest import nautilus_independent as nt
     out = root/"okx26-early-mac.json.gz"
     if out.exists():
         raise FileExistsError(out)
@@ -50,7 +51,8 @@ def main(root):
     assert s.SHA in feed["inputs"] and weekly["windows"]==feed["windows"]
     assert all(result[k]==weekly[k] for k in ("risk","costs","versions"))
     result["inputs"].extend([FEED,mid.EARLY])
-    result["sources"].update({q.name:o.sha(q) for q in map(Path,[__file__,prior.__file__,s.__file__,chain.__file__,mid.__file__])})
+    result["sources"].update({q.name:o.sha(q) for q in map(Path,[__file__,prior.__file__,s.__file__,
+                              chain.__file__,mid.__file__,nt.__file__])})
     data,excluded = lb.executable(feed)
     result.update(excluded=excluded)
     engine = {k:result[k] for k in ("versions","risk","costs","inputs","seed")}
