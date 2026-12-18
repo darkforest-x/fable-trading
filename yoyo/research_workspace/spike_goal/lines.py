@@ -22,12 +22,22 @@ KINDS = ("M2-B","M2-C")
 FOUR = 14400000
 
 
-def compile_shadow(build, root):
+def observer_source(support):
+    code = INC.read_text()
+    if support:
+        before = "nativeH4Candles: Array(a.f.dropLast()), cutoffTime: last.time"
+        after = "nativeH4Candles: Array(a.f.dropLast()), settings: CloudV19Settings(tlShowSupport: true), cutoffTime: last.time"
+        assert code.count(before) == 1
+        return code.replace(before, after)
+    return code
+
+
+def compile_shadow(build, root, support=False):
     signature = "      func uid(_ kind: String, _ t: Double) -> String {"
     body = build.BRIDGE.read_text()
     assert body.count(signature) == 1 and '"lineBreak"' not in body
     bridge = root/"main.swift"
-    bridge.write_text(body.replace(signature, INC.read_text()+signature))
+    bridge.write_text(body.replace(signature, observer_source(support)+signature))
     f = build.build
     invoke = FunctionType(f.__code__, dict(f.__globals__, BRIDGE=bridge), f.__name__, f.__defaults__, f.__closure__)
     return invoke(root), o.sha(bridge)
@@ -124,14 +134,14 @@ def week(prior, full, fw, paper, exe):
                 prefix_check=check,events=saved)
 
 
-def run():
+def run(support=False):
     frozen = p.archive(p.REVIEWS,p.INPUTS["reviews"])
     build, fw, paper = o.load_adapter()
     for path, digest in frozen["sources"].items():
         if path!="swift":
             assert o.sha(o.SOURCE/path)==digest
     with tempfile.TemporaryDirectory() as tmp:
-        exe, bridge_hash = compile_shadow(build,Path(tmp))
+        exe, bridge_hash = compile_shadow(build,Path(tmp),support)
         assert o.sha(exe.parent/"Source.swift")==frozen["sources"]["swift"]
         with ThreadPoolExecutor(max_workers=3) as pool:
             batches = []
@@ -152,10 +162,25 @@ def run():
                 summary=summary,batches=batches)
 
 
+def with_support():
+    baseline = p.ROOT / "exp-spike-m2-lines-okx26-20261219-v1/okx26-m2-lines.json.gz"
+    digest = "421975668dcf2074b97eb2cd3c4ce3014c2fa8bcac16f660fd6479e8dd87a96d"
+    before = p.archive(baseline,digest)
+    current = run(support=True)
+    assert len(before["batches"]) == len(current["batches"])
+    for old, new in zip(before["batches"],current["batches"]):
+        control = [v for v in new["events"] if v["raw"]["model"] == "M2-B"]
+        assert old == dict(new,events=control)
+    return dict(current,control=digest,observer_support=True)
+
+
 if __name__ == "__main__":
-    path = Path(sys.argv[1])/"okx26-m2-lines.json.gz"
+    if sys.argv[2:] not in ([],["--support"]):
+        raise ValueError("Expected <output directory> [--support]")
+    include = bool(sys.argv[2:])
+    path = Path(sys.argv[1])/("okx26-m2-support.json.gz" if include else "okx26-m2-lines.json.gz")
     if path.exists():
         raise FileExistsError(path)
-    payload = k.c.pack(run())
+    payload = k.c.pack(with_support() if include else run())
     with path.open("xb") as f:
         f.write(payload)

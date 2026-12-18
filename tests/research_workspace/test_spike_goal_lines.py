@@ -37,3 +37,9 @@ def test_default_observer_matches_every_original_review():
         assert len(seq) == n and sum(x["visible_end"] for x in seq) == visible
         assert sum(l.verdict(x)=="review" for x in seq) == reviews
         assert all(x["raw"]["model"]=="M2-B" for x in seq)
+
+
+def test_support_is_scoped_to_the_prebreak_observer():
+    a, b = l.observer_source(False), l.observer_source(True)
+    assert b.count("tlShowSupport: true") == 1
+    assert b.replace("settings: CloudV19Settings(tlShowSupport: true), ", "") == a == l.INC.read_text()
