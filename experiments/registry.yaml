@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-add-two-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: bd4a0ba38bbc2eb499069dbf1786db155c50b85f
+    status: active
+    question: "Does admitting the same V3 M1 and M2-A family from standalone H2 contribute to the Mac M2-A confirmation account after existing orders lose capacity?"
+    single_variable: "Admit H2 V3 first visible retest plans with the identical model policy as the H4 V3 source. No cross-clock features. Keep original local M15 longs, H4 V3 and M15 weekly confirmation cash flow as reference."
+    result: "Pending."
+    notes: "Only the existing overlapping calendar of H2. Resolve identical terms in favor of the prior source including its control draws. Compare paired clocks, newly funded and displaced cash flows, prior account equality and a peak bound. No change to slots, risk, freshness, barriers or costs. Retrospective only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-two-retest-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 74a4cd34f2725a8cb5c8490b54d09f59e103b3ef
