@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-longs-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5f2e81f1e9b06eb5253618a313a36ee49ccfa387
+    status: active
+    question: "Does admitting only native long plans preserve 15m both-mode gains and prevent the loss in the preceding half year?"
+    single_variable: "Hold each same-period account fixed, remove only short-side admissions. Primary case is V4.2-both 15m. Carry the same side rule to the separately registered 5m and single accounts as negative checks. All costs, native fills, scores and slots unchanged."
+    result: "Pending."
+    notes: "Post hoc attribution after observing short-side losses. No thresholds, rescoring, trading or product changes. Replay both control clocks and decompose released capital from the removed trade contribution. Earlier ceilings already rule out the goal on a subset."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-local-lower-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: fe9fdee79d8bd1467968dd777cf2243b99e1cd40
