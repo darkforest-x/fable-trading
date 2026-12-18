@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-radar-range-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: c63ded5baf7d97d858441a629e8382de247244dd
-    status: active
+    source_commit: c4d2804cea5dd1354687f00f4e919bc76a47fe59
+    status: rejected
     question: "Does a first visible Mac active plan reach net >100x with 5m MTM drawdown <50.1% in Jun-Nov 2026, with Dec-May checked separately?"
     single_variable: "Native range source at the same closed H1 clocks: V3 NY Monday vs V4.2 single-sided H1. Same symbols, first visible active plans, next 5m quote, expiry, allocations, costs and matched clocks."
-    result: "Pending."
+    result: "Jun-Nov: V3 1002 candidates, 257 funded, 605.97 U, 41.34% DD, matched 603.64 vs 791.96/764.69. V4.2 single 141 candidates, 120 funded, 771.83 U, 28.21% DD, matched 771.83 vs 915.35/735.50. Dec-May V3 705.35 U 36.06%, matched 692.66 vs 871.76/663.03. V4.2 single 1029.61 U 8.74%, matched 1022.60 vs 810.99/912.47. Primary fixed-exit hindsight subset bounds 29.55x and 1.52x rounded up. No 100x. Three truncated feeds and 7539 historical range checks. All-account adverse path sensitivity unchanged."
     notes: "OKX26 with BTC as context. Reuse pinned untrained Mac engines, same two fixed six-month windows, native targets and desk conventions. Observe unmatched and stale cases, retain failures. Exploratory only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-radar-range-okx26-20261219-v1, spike-radar-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-m2a-precision-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-radar-range-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_radar
+    source_repo: darkforest-x/fable-trading
+    source_commit: b2cc2552a046b5f8f58b739dc4477cd8c36ca654
+    generator_commit: b2cc2552a046b5f8f58b739dc4477cd8c36ca654
+    source_path: experiments/active/exp-spike-radar-range-okx26-20261219-v1/okx26-radar.json.gz
+    storage_uri: repo://experiments/active/exp-spike-radar-range-okx26-20261219-v1/okx26-radar.json.gz
+    sha256: 1b935fd72bdaf6d74b3e4c99f1cb22cb64d5aa2a6eb37de92b0764c9e940ebed
+    size_bytes: 339876
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "54 NY week prefixes including split portions. First observed H1 active, score and native plan required. Entry proxy next closed 5m. No retest price fills or unplanned M3 positions. Same original warmups."
+
+  - artifact_id: spike-radar-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_radar_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: c4d2804cea5dd1354687f00f4e919bc76a47fe59
+    generator_commit: c4d2804cea5dd1354687f00f4e919bc76a47fe59
+    source_path: experiments/active/exp-spike-radar-range-okx26-20261219-v1/okx26-radar-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-radar-range-okx26-20261219-v1/okx26-radar-capital.json.gz
+    sha256: be2d17b3f5c693cd1f60188c0593a148153487c1e0f44a87125ae8f2d075c1a1
+    size_bytes: 1102267
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Native 1.231.0 HEDGING. 1000 U per arm per window. 1% initial risk, 0.75x per entry, two slots. M1 half midpoint, M2-A half 2R, M4-A one target. OHLC default and OLHC sensitivity for flagged parents. OKX Lv1 maker/taker 2/5bp per fill, market slip 5bp and archived funding, 5m close MTM. Two matched draws and ex-post subset ceilings."
+
   - artifact_id: spike-m2a-precision-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_m2a_precision
