@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-two-pool-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_two_pool
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6c013133157ce74b95abc58bf7c4c133b2597f52
+    generator_commit: 6c013133157ce74b95abc58bf7c4c133b2597f52
+    source_path: experiments/active/exp-spike-mac-two-pool-okx26-20261219-v1/okx26-mac-two-pool.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-two-pool-okx26-20261219-v1/okx26-mac-two-pool.json.gz
+    sha256: 4a1ed0e73c32c2533a1e8595a34a5ddd4473f7729f1ba2b7af3d8fb4da7f2f68
+    size_bytes: 272781
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_two_pool. Exact H2 early retest bridge on the 106 archived inputs, 7 prefix checks, 221908 overlapping M15 reconstructions. M2-D excluded at the capital stage."
+
+  - artifact_id: spike-mac-two-pool-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_two_pool_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 715213a41d138d1705b7b3cd6750b7524a122f80
+    generator_commit: 715213a41d138d1705b7b3cd6750b7524a122f80
+    source_path: experiments/active/exp-spike-mac-two-pool-okx26-20261219-v1/okx26-mac-two-pool-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-two-pool-okx26-20261219-v1/okx26-mac-two-pool-capital.json.gz
+    sha256: b3914dfe83635dddbecba7b75e76ec99e2018c77a28821897cc1467a616b3fe4
+    size_bytes: 1753358
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_two_pool_capital with the feed SHA. Only early incremental native fills, existing later H2 ledger and full Mac union. 4 independent six-month windows and one recent overlapping window."
+
   - artifact_id: spike-mac-two-confirm-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_two_confirm

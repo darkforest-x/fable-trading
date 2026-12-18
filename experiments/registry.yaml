@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-two-pool-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 302d95fd2ccb74ba31975c3630ce6a672b1be286
-    status: active
+    source_commit: 715213a41d138d1705b7b3cd6750b7524a122f80
+    status: rejected
     question: "Does adding the complete independent H2 retest stream remove the low-capacity half-year in the Mac union and produce actual net growth?"
     single_variable: "Add only H2 to the frozen broad Mac union using its existing three arms, existing M2-D warning exclusion, two slots and original timing draws. Same contract keeps the standing source."
-    result: "Pending."
+    result: "Additional distinct H2 contracts 401/476/573/646. Disjoint ends 850.99/401.20/646.73/428.31, DD 34.43/63.34/46.25/59.42%. Summer 2025 peak bound 91381.72. Rolling 5587 plans, 501 fills, end 548.65 DD 50.01%, matched 565.82 vs 666.10/542.82."
     notes: "Four nonoverlapping half-years and a separate overlapping recent window. Rebuild the same H2 bridge on registered early history, native receipts for new terms only. Verify original 5m books and distinguish executable balances from the relaxed marked upper bound. No cross-timeframe features."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-two-pool-okx26-20261219-v1, spike-mac-two-pool-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-two-confirm-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
