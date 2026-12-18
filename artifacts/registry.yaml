@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1m4-okx26-funding-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_okx26_funding
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5a427800483b7434cb5044a98e8f4c7fcbc1aebf
+    generator_commit: 5a427800483b7434cb5044a98e8f4c7fcbc1aebf
+    source_path: experiments/active/exp-spike-m1m4-okx26-capital-20261219-v1/okx26-funding.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m1m4-okx26-capital-20261219-v1/okx26-funding.json.gz
+    sha256: 5f1a2cfdb6d2176132f4b6366b82b3b6b34550278ff60a78b61ef964f91e7c37
+    size_bytes: 274303
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run .venv/bin/python -m yoyo.research_workspace.spike_goal.peers <dir>. OKX public monthly swaprates and realizedRate history. 30962 funding ticks on 20 additional assets, original five separately archived. Includes source URLs and SHA256."
+
+  - artifact_id: spike-m1m4-okx26-capital-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_okx26_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1d49555437d4e18e6c7aa4896218e143650838cc
+    generator_commit: 1d49555437d4e18e6c7aa4896218e143650838cc
+    source_path: experiments/active/exp-spike-m1m4-okx26-capital-20261219-v1/okx26-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m1m4-okx26-capital-20261219-v1/okx26-capital.json.gz
+    sha256: e5e836d0a7135ff2526580b12997d1787eeccf2063a2c902d91fbca6d1a026b5
+    size_bytes: 269166
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.expanded <dir>. NautilusTrader 1.231.0. 2642 half-legs including matched random and 560 reused legs. See instruments for feed digests and audit, tickets for costs and accounts for admissions. Finite equity with 5m trade-close marks, continuous sizing, no depth or liquidation model."
+
   - artifact_id: spike-m1m4-capacity-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_okx26_capacity

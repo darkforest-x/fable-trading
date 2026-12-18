@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1m4-okx26-capital-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f1ce5f62d7c0779280abfd8db6adecdd76d83da4
-    status: active
+    source_commit: 1d49555437d4e18e6c7aa4896218e143650838cc
+    status: rejected
     question: "After accounting for concurrent slots and costs, does the fixed OKX26 extension of the native Playbook improve the two historical accounts and reach the six-month capital goal?"
     single_variable: "OKX5 to archived OKX26 only. The full eligible sets are already frozen by exp-spike-m1m4-capacity-okx26-20261219-v1. Reuse identical OKX5 tickets and controls. Compare matched subsets and individual six-month finite accounts, no selection."
-    result: "Pending."
+    result: "Primary 200 distinct, 123 filled, 61 winners. Final 823.93, 22.24% 5m closing drawdown, two matched clocks 929.03 and 1009.28. Gross -115.82, fees 31.46, slippage 29.38 and funding credit 0.59. Preceding 241 distinct, 133 filled, 80 winners. Final 918.15 and 12.63% DD. Matched 240 clocks, same-support 919.69 vs 848.06 and 836.31. Both below OKX5 (944.64 and 988.40). One ambiguous YB half-leg in preceding, excluded before entry on capacity in both signal accounts, no account sensitivity. No other dual touches. Historical evidence only."
     notes: "Same 1000 USDT, 1% at risk, 0.75x per trade, two slots, 5m marks and next 5m close proxy. Lv1 maker 2bp/taker 5bp per side, 5bp taker slip, realized OKX funding, native OHLC and two half exits. Match by instrument, direction, clock, volatility, relative barriers and duration. Full price precision for PEPE. Later listings require continuous prices and funding before controls. No fresh holdout or sizing changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1m4-okx26-funding-20261219-v1, spike-m1m4-okx26-capital-20261219-v1]
 
   - experiment_id: exp-spike-m1m4-capacity-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

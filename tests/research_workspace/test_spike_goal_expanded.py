@@ -74,3 +74,26 @@ def test_reuse_requires_the_same_signal_price_and_targets():
     assert len(e.reuse(prior, [r], *args)) == 3
     with pytest.raises(AssertionError):
         e.reuse(prior, [dict(r, entry=r["entry"] * 2)], *args)
+
+
+def test_archived_accounts_and_dual_touches():
+    folder = p.ROOT / "exp-spike-m1m4-okx26-capital-20261219-v1"
+    d = p.archive(folder / "okx26-capital.json.gz", "e5e836d0a7135ff2526580b12997d1787eeccf2063a2c902d91fbca6d1a026b5")
+    seen = []
+    for name, result in d["periods"].items():
+        primary = name == "primary"
+        account = result["accounts"]["all"]
+        assert account["end"] == pytest.approx(823.931237 if primary else 918.15276, abs=.00001)
+        assert account["max_dd"] == pytest.approx(.2223765 if primary else .1262772, abs=.000001)
+        assert result["distinct"] == account["trades"] + len(account["skips"])
+        for a in result["accounts"].values():
+            assert not a["threshold"]
+            assert a["end"] == pytest.approx(1000 + sum(t["net"] for t in a["accepted"]))
+        for ticket in result["tickets"]:
+            for leg in ticket["legs"]:
+                if leg["ambiguous"]:
+                    assert ticket["draw"] == 0
+                    seen.append(ticket["event"])
+                    for key in ("all", "matched"):
+                        assert [ticket["event"],"capacity"] in result["accounts"][key]["skips"]
+    assert seen == ["2025-12-22/YB-M1-C-3120"]
