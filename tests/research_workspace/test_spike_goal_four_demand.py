@@ -36,3 +36,13 @@ def test_demand_cancellation_precedes_reclaim():
     assert d.decision(ROW,ZONE,[bar(2,90.,105.)])["reason"]=="structure lost"
     assert d.decision(ROW,ZONE,[bar(2,99.,105.,high=120.)])["reason"]=="target before entry"
     assert d.decision(ROW,ZONE,[bar(2,90.,105.,high=120.)])["reason"]=="structure lost"
+
+
+def test_replacement_retains_other_controls_and_drops_old_alternatives():
+    from yoyo.research_workspace.spike_goal import four_demand_capital as a
+    one = dict(model="M1-A",event="a",draw=2)
+    old = dict(model="M4-A",event="b",draw=0,time=1)
+    new = dict(old,time=2)
+    merged = a.replace(dict(tickets=[one,old],alternative=[old],instruments={}),
+                       dict(tickets=[new],alternative=[],instruments={}))
+    assert merged["tickets"]==[one,new] and not merged["alternative"]
