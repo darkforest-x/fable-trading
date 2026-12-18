@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-two-summer-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 715213a41d138d1705b7b3cd6750b7524a122f80
+    status: active
+    question: "Could any subset of the extended pool reach the target in Jun-Nov 2025, the pre-identified constrained half in the prior Mac union?"
+    single_variable: "Measurement only. Compare the signed common-clock hindsight maximum to the optimistic peak bound for the same pool. No outcome data used for admission in any decision study."
+    result: "Pending."
+    notes: "One fixed half. Replay both witnesses on the original allocator, repeat separately on paired events and two matched controls. Also check actual weekly factorization and remove the strongest settled week. Only aggregate hindsight results stored, never for training or execution."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-two-pool-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 302d95fd2ccb74ba31975c3630ce6a672b1be286
