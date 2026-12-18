@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-access-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 31adeccf73e05d2fcf7978d318dcb105d054f0d3
+    status: active
+    question: "Is filtering only trades that the mixed account actually admitted sufficient, even with perfect knowledge of future paths?"
+    single_variable: "Restrict access from all local-weekly candidates to the originally admitted identities. Compute signed common-time optimum on both sets using the existing solver and replay every optimum under original allocation. No new trading rule."
+    result: "Pending."
+    notes: "Hindsight-only capacity diagnosis. Measure overlap between unrestricted perfect selection and actual admissions. Preserve matched cohorts and two random clocks under their own admissions. Do not use winner identities as features. No training, thresholds, risk changes or production use."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-local-weekly-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5d466ea3a8c6a22daa3bd77530fb535662389a7c
