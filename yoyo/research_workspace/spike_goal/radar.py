@@ -27,7 +27,7 @@ ENGINES = {
 }
 
 
-def compile_native(build, root):
+def compile_native(build, root, depth=False):
     for name, expected in ENGINES.items():
         if o.sha(build.CORE / (name + ".swift")) != expected:
             raise ValueError("Changed native source: " + name)
@@ -37,6 +37,9 @@ def compile_native(build, root):
     # Keep the structure initializer, include V4, and copy the chosen annotation for identity only.
     marker = '        return (emitted, chosenRadar)'
     probe = '        if isLiveRange, let first = radarCands.first { RadarProbe.latest = first.ann }\n'
+    if depth:
+        probe += ('        if isLiveRange { RadarProbe.tail = radarCands.dropFirst().map'
+                  ' { ($0.ann, $0.radar!) } }\n')
     hook = ('    assert v3.count(marker) == 1\n'
             '    v3 = v3.replace(marker, probe + marker)\n'
             '    v3 += "\\n" + "\\n".join(source(name) for name in additions)\n')
@@ -80,7 +83,7 @@ def reason(row, minimum):
     return None
 
 
-def scan(exe, fw, symbols, batch, cut, compare=False, traps=False):
+def scan(exe, fw, symbols, batch, cut, compare=False, traps=False, depth=False):
     start = batch["start"]
     book = {s: fw.Prefix(o.RUNTIME, s, start, cut).advance(cut)
             for s in symbols if s not in batch["missing"]}
@@ -89,6 +92,8 @@ def scan(exe, fw, symbols, batch, cut, compare=False, traps=False):
                 cut=cut // 1000, start=start // 1000)
     blob = json.dumps(feed, allow_nan=False, separators=(",", ":")).encode()
     args = [exe] + (["--compare"] if compare else []) + (["--traps"] if traps else [])
+    if depth:
+        args += ["--depth"]
     run = subprocess.run(args, input=blob, stdout=subprocess.PIPE, check=True)
     result = json.loads(run.stdout)
     result.update(expires=expires, feed_sha=hashlib.sha256(blob).hexdigest())
@@ -130,22 +135,24 @@ def decisions(batches, fw, minimum):
                 row["levels"] = plan
 
 
-def run(compare=False, traps=False):
+def run(compare=False, traps=False, depth=False):
     data = p.archive(p.REVIEWS, p.INPUTS["reviews"])
     build, fw, paper = o.load_adapter()
     assert {k: tuple(v) for k, v in data["windows"].items()} == o.PERIODS
     with tempfile.TemporaryDirectory() as root:
-        exe = compile_native(build, Path(root))
+        exe = compile_native(build, Path(root), depth)
         sources = dict(engines=ENGINES, bridge=o.sha(BRIDGE), generated=o.sha(exe.parent / "Source.swift"),
                        desk=o.DESK, schedule=p.INPUTS["reviews"], version=subprocess.check_output(
                            ["swiftc", "--version"], text=True))
 
         def job(prior):
-            result = scan(exe, fw, data["symbols"], prior, prior["cutoff"], compare, traps)
+            result = scan(exe, fw, data["symbols"], prior, prior["cutoff"], compare, traps, depth)
             at = prior["prefix_check"]
             if at is not None:
-                earlier = scan(exe, fw, data["symbols"], prior, at, compare, traps)
+                earlier = scan(exe, fw, data["symbols"], prior, at, compare, traps, depth)
                 assert earlier["rows"] == [r for r in result["rows"] if r["t"] <= at]
+                if depth:
+                    assert earlier["expanded"] == [r for r in result["expanded"] if r["t"] <= at]
                 result["prefix_sha"] = earlier["feed_sha"]
             return dict({k: v for k, v in prior.items() if k != "rows"}, **result)
 

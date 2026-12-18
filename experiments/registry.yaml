@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-radar-depth-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f0dbe4602e84b6c6082d426d7dd75d13ca3eb095
+    status: active
+    question: "Can the other current Mac radar candidates, hidden by its top choice, reach >100x net at <50.1% 5m MTM drawdown in either frozen six months?"
+    single_variable: "Candidate visibility only. Compare the single winner with every same-clock ranked native active or trap candidate on the existing live range. Keep the same first-activation gate, freshness, next 5m execution, stops, capital, fees and two matched timings."
+    result: "Pending."
+    notes: "Use OKX26 as in exp-spike-radar-trap-okx26-20261219-v1 with BTC context, NY week clock and three native feeds. Reconcile old winners and full-prefix truncations. Reuse unchanged tickets including controls. Count newly available, advanced and displaced plans separately. No annotation-only signals, no paper or chart changes. Offline M2-D only. Preserve negative results."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-radar-concurrency-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 2424cb58c02dd5c9327ec4ebcfff60b6a3477a85

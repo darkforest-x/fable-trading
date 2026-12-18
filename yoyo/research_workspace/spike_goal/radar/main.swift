@@ -3,6 +3,12 @@ import Foundation
 
 enum RadarProbe {
     static var latest: PlaybookV3Annotation?
+    static var tail: [(PlaybookV3Annotation, PlaybookV3LiveRadar)] = []
+
+    static func reset() {
+        latest = nil
+        tail.removeAll(keepingCapacity: true)
+    }
 }
 
 struct Bars: Decodable {
@@ -22,12 +28,13 @@ struct Observer {
     var counts = [String: Int]()
 
     mutating func capture(_ arm: String, _ symbol: String, _ cut: Double, _ close: Double,
-                          _ radar: PlaybookV3LiveRadar?) {
+                          _ radar: PlaybookV3LiveRadar?, origin: PlaybookV3Annotation? = nil,
+                          rank: Int = 0, head: PlaybookV3LiveRadar? = nil) {
         let tag = arm + "/" + (radar?.stage.rawValue ?? "absent")
         counts[tag, default: 0] += 1
         guard let r = radar, r.stage == .active || (traps && r.stage == .trap && r.kind == .m2d)
             else { return }
-        guard let a = RadarProbe.latest else { preconditionFailure("Missing native origin") }
+        guard let a = origin ?? RadarProbe.latest else { preconditionFailure("Missing native origin") }
         precondition(a.isLiveRange && r.rangeKey == a.rangeKey && r.kind == a.kind &&
                      a.originTime < cut && a.stage == r.stage && a.isLong == r.isLong)
         let id = [arm, symbol, r.rangeKey, r.kind.rawValue, String(Int(a.originTime))].joined(separator: "/")
@@ -44,6 +51,13 @@ struct Observer {
         if let score = r.qualityScore { row["score"] = score.score }
         if compare {
             row["swept"] = r.factorTags.contains(a.isLong ? "-1.618" : "+1.618")
+        }
+        if let head {
+            precondition(head.rangeKey == r.rangeKey)
+            row["rank"] = rank
+            row["winner"] = head.kind.rawValue
+            row["winner_stage"] = head.stage.rawValue
+            row["winner_plan"] = head.tradePlan != nil
         }
         if let p = r.tradePlan {
             precondition(p.kind == a.kind && p.isLong == a.isLong && p.entryTime <= cut)
@@ -68,7 +82,18 @@ let msg = try JSONDecoder().decode(Input.self, from: FileHandle.standardInput.re
 let reference = msg.book["BTC-USDT-SWAP"]!
 let compare = CommandLine.arguments.contains("--compare")
 let traps = CommandLine.arguments.contains("--traps")
+let depth = CommandLine.arguments.contains("--depth")
 var observer = Observer()
+var expanded = Observer()
+func record(_ arm: String, _ symbol: String, _ cut: Double, _ price: Double,
+            _ head: PlaybookV3LiveRadar?) {
+    observer.capture(arm, symbol, cut, price, head)
+    guard depth, let head else { return }
+    expanded.capture(arm, symbol, cut, price, head, rank: 1, head: head)
+    for (i, item) in RadarProbe.tail.enumerated() {
+        expanded.capture(arm, symbol, cut, price, item.1, origin: item.0, rank: i+2, head: head)
+    }
+}
 var checks = 0
 for sym in msg.book.keys.sorted() where sym != "BTC-USDT-SWAP" {
     let a = msg.book[sym]!
@@ -80,24 +105,24 @@ for sym in msg.book.keys.sorted() where sym != "BTC-USDT-SWAP" {
         let btc = closed(reference.h, 3600, cut)
         let lines = SpikeCloudV19Engine.compute4HTrendlines(
             chartCandles: h, chartPeriod: .h1, nativeH4Candles: closed(a.f, 14400, cut), cutoffTime: cut)
-        RadarProbe.latest = nil
+        RadarProbe.reset()
         let v3 = PlaybookModelV3Engine.compute(
             symbol: sym, chartPeriod: .h1, evalCandles: h, evalPeriod: .h1, m15Candles: q,
             weeks: [wk], trendlines: lines, btcH1Candles: btc, isLastEvalBarLive: false, cutoffTime: cut)
-        observer.capture("V3", sym, cut, h.last!.close, v3.liveRadar)
+        record("V3", sym, cut, h.last!.close, v3.liveRadar)
         let modes: [StructureConfirmationMode] = compare ? [.singleSide, .bothSides] : [.singleSide]
         for mode in modes {
             let boxes = StructureRangeEngine.compute(
                 candles: h, period: .h1, cutoffTime: cut, useLastTest: true, confirmationMode: mode)
             func v4(_ ranges: [StructureRange]) -> PlaybookV3LiveRadar? {
-                RadarProbe.latest = nil
+                RadarProbe.reset()
                 return PlaybookModelV4Engine.compute(
                     symbol: sym, period: .h1, candles: h, ranges: ranges, m15Candles: q,
                     trendlines: lines, btcH1Candles: btc, cutoffTime: cut, confirmationMode: mode,
                     rangePeriod: .h1).liveRadar
             }
             let latest = v4(Array(boxes.suffix(1)))
-            observer.capture(mode == .singleSide ? "V4.2" : "V4.2-both", sym, cut, h.last!.close, latest)
+            record(mode == .singleSide ? "V4.2" : "V4.2-both", sym, cut, h.last!.close, latest)
             if boxes.count > 1 && Int(cut) % 86400 == 0 {
                 precondition(latest == v4(boxes), "An older box affected the live radar")
                 checks += 1
@@ -105,5 +130,6 @@ for sym in msg.book.keys.sorted() where sym != "BTC-USDT-SWAP" {
         }
     }
 }
-let result: [String: Any] = ["rows": observer.rows, "clocks": observer.counts, "history_checks": checks]
+var result: [String: Any] = ["rows": observer.rows, "clocks": observer.counts, "history_checks": checks]
+if depth { result["expanded"] = expanded.rows }
 FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: result))
