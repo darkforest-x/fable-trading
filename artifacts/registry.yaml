@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-four-demand-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_four_demand
+    source_repo: darkforest-x/fable-trading
+    source_commit: 303f831c4e64f1e1ce773f4f110b362dceba1775
+    generator_commit: 303f831c4e64f1e1ce773f4f110b362dceba1775
+    source_path: experiments/active/exp-spike-four-demand-okx26-20261219-v1/okx26-four-demand.json.gz
+    storage_uri: repo://experiments/active/exp-spike-four-demand-okx26-20261219-v1/okx26-four-demand.json.gz
+    sha256: d12f82d45087d0858a4e82143b0ec1748665ea39a7dee7549f0d094e94a3f655
+    size_bytes: 388242
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Native first-visible demand zones verified at MSB, closed 15m follow only, original chart barriers, clipped prefixes and cancellation reasons."
+
+  - artifact_id: spike-four-demand-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_four_demand_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 53a2606511fdd5ed7b9432a1ca61fc37c012c97d
+    generator_commit: 53a2606511fdd5ed7b9432a1ca61fc37c012c97d
+    source_path: experiments/active/exp-spike-four-demand-okx26-20261219-v1/okx26-four-demand-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-four-demand-okx26-20261219-v1/okx26-four-demand-capital.json.gz
+    sha256: 9906f06f65d8fe1758173560b497ea5bb69c6a0d798667941d8d824eda019762
+    size_bytes: 310580
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "New Nautilus fills, paired controls, attribution, 5m marks and upper bounds for each standalone 4H chart. Warning-only M2-D."
+
   - artifact_id: spike-four-concentration-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_four_concentration
