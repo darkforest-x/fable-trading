@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-four-stress-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_four_stress
+    source_repo: darkforest-x/fable-trading
+    source_commit: 83c31925400bf849e6b1d7a84f7805fba70edfeb
+    generator_commit: 83c31925400bf849e6b1d7a84f7805fba70edfeb
+    source_path: experiments/active/exp-spike-local-four-stress-okx26-20261219-v1/okx26-local-four-stress.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-four-stress-okx26-20261219-v1/okx26-local-four-stress.json.gz
+    sha256: 046fb08b9fd93ff2ef664cbf0c1ff779c632b8be18bf219b704f71eb86f2a28c
+    size_bytes: 151663
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "local_four_stress. Verify all original marks, evaluate the identified concentration using original control clocks and attribute Shanghai day contributions at actual sizes from immutable marked legs."
+
   - artifact_id: spike-local-four-omit-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_four_omit

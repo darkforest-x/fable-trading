@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-local-four-stress-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 5286accc7505a49f4a16cc7f7237335da61917e3
-    status: active
+    source_commit: 83c31925400bf849e6b1d7a84f7805fba70edfeb
+    status: rejected
     question: "How much of the combined four-hour ablation survives without the previously identified VVV contribution, and which actual positions explain its 17 December marks?"
     single_variable: "Omit only the preidentified VVV symbol before funding the same combined account. Preserve all other trades, model roles, risk, calendar, charges and control assignments. The day attribution is a decomposition of both marked accounts, without entry changes."
-    result: "Pending."
+    result: "After VVV omission 992.23/1104.54/1195.08, DD 15.33/7.97/7.97 percent, recent matched 1220.45 vs 959.05/935.33. Recent direct VVV +87.11, removal reallocation -10.29. Dec 17 original +24.78 came from INJ +25.44 and TRX -0.66, no ETH. Day after omission +22.91. Post hoc concentration sensitivity only."
     notes: "Historical concentration diagnostic. Attribute the Shanghai 17 December change to actual quantities over the interval, including carried positions, and reconcile the earlier ledger. VVV is selected post hoc. No prospective exclusion rule or fresh validation."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-local-four-stress-okx26-20261219-v1]
 
   - experiment_id: exp-spike-local-four-omit-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
