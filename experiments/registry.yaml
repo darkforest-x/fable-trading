@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-local-access-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 31adeccf73e05d2fcf7978d318dcb105d054f0d3
-    status: active
+    source_commit: f17001c1bf658334f0a2260a1184e005e20451ea
+    status: inconclusive
     question: "Is filtering only trades that the mixed account actually admitted sufficient, even with perfect knowledge of future paths?"
     single_variable: "Restrict access from all local-weekly candidates to the originally admitted identities. Compute signed common-time optimum on both sets using the existing solver and replay every optimum under original allocation. No new trading rule."
-    result: "Pending."
+    result: "Maximum hindsight peaks inside original funded lists 9046.84/5900.65/8056.25/8087.64, versus full tape 108039.76/45100.47/166379.42/309004.61. Recent 7563.39 vs 341678.66. Only 75 of the 356 winners in one peak witness were originally funded. Future information, not a strategy."
     notes: "Hindsight-only capacity diagnosis. Measure overlap between unrestricted perfect selection and actual admissions. Preserve matched cohorts and two random clocks under their own admissions. Do not use winner identities as features. No training, thresholds, risk changes or production use."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-local-access-okx26-20261219-v1]
 
   - experiment_id: exp-spike-local-weekly-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
