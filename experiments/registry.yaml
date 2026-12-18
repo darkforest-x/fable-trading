@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1-quarter-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 7578621c06a03e4f350ec303a95688c64f0d124c
-    status: active
+    source_commit: db0349a4e10edb2bcd340c9da7cf7dfa5415c2ba
+    status: rejected
     question: "Does evaluating the existing closed M15 M1 retest immediately after a visible H1 confirmation improve net capital to >100x with 5m MTM drawdown <50.1%?"
     single_variable: "M1 retest observation clock only: add intervening closed quarters for existing live H1 pending waves, retaining H1 structure and every original non-M1 decision. Baseline exp-spike-radar-depth-okx26-20261219-v1."
-    result: "Pending."
+    result: "Jun-Nov 541 earlier eligible, 38 gained, 3 lost. All 541 stop and target sets unchanged. V3 566.13 U, matched 555.40 vs 740.84/656.23. Single 964.09 vs 804.56/745.02. Both 1047.83 U DD 6.35% vs 988.74/939.68, 39 trades. Dec-May V3 865.00, matched 849.49 vs 596.33/841.48. Single 987.67 vs 648.26/881.71. Both 1030.18 U DD 4.65% vs 1004.24/923.72, 30 trades. Primary pooled generous selection ceiling 76380.75 U. No attainment."
     notes: "No timeframe extensions. Preserve the native H1 context, same M15 scanBars retest rule, weekly warmup, 12h expiry, quality, risk, costs, original next-5m execution and controls. Eligibility only on observed retest closes. Validate all H1 winners and ranked lists and truncated prefixes. Restrict to the existing confirmed pending set. Keep historical H1 and quarterly decisions separate. Research only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1-quarter-okx26-20261219-v1, spike-m1-quarter-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-radar-depth-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
