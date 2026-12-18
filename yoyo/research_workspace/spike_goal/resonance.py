@@ -16,6 +16,7 @@ from . import capital as c
 from . import expanded as e
 from . import observe as obs
 from . import peers as p
+from . import touch
 
 LEDGER = p.ROOT / "exp-spike-m1m4-okx26-capital-20261219-v1"
 MODES = obs.ROOT / "experiments/active/exp-playbook-v42-modes-okx26-20261218-v1/okx26-modes.json.gz"
@@ -81,7 +82,8 @@ def accounts(tickets, market, times):
     for label, group in groups.items():
         a = c.allocate(group, market, times)
         admitted = {u["event"] for u in a["accepted"]}
-        assert not any(l["ambiguous"] for t in group if t["event"] in admitted for l in t["legs"])
+        a["ambiguous"] = [t["event"] for t in group if t["event"] in admitted and
+                          any(l["ambiguous"] for l in t["legs"])]
         result[label] = a
     return result
 
@@ -89,12 +91,16 @@ def accounts(tickets, market, times):
 def period(name, previous, gates, fees):
     start, end = obs.PERIODS[name]
     times = np.arange(start - 288 * obs.FIVE, end + obs.FIVE, obs.FIVE)
-    market = {}
+    market, checks = {}, []
     for symbol, book in previous["instruments"].items():
         if not book["legs"]:
             continue
         frame, digest = c.bars(symbol, book["start"], end)
         assert digest == book["ohlc_sha256"]
+        for ticket in previous["tickets"]:
+            if ticket["symbol"] == symbol and any(l["ambiguous"] for l in ticket["legs"]):
+                assert book["start"] == start
+                checks.append(touch.check(ticket, frame.iloc[ticket["last"]].tolist()))
         offset = (book["start"] - start) // obs.FIVE
         rates = e.rates_for(fees[symbol]["ticks"], times[offset:])
         market[symbol] = np.pad(frame.close.values, (offset,0), constant_values=np.nan), np.pad(rates,(offset,0))
@@ -109,6 +115,8 @@ def period(name, previous, gates, fees):
     omitted = [t for t in all_tickets if t["event"] not in gates]
     new = accounts(gated, market, times)
     null = accounts(omitted, market, times)
+    resolved = {a["event"] for a in checks if not a["protection_before_second"]}
+    assert all(set(a["ambiguous"]) <= resolved for group in (new, null) for a in group.values())
     original = previous["accounts"]
     for label, a in accounts(all_tickets, market, times).items():
         assert abs(a["end"]-original[label]["end"]) < 1e-7
@@ -116,7 +124,7 @@ def period(name, previous, gates, fees):
         assert a["skips"] == original[label]["skips"]
     passes = (new["all"]["end"] > max(original["all"]["end"], null["all"]["end"]) and
               new["matched"]["end"] > max(new[k]["end"] for k in ("random1","random2")))
-    return dict(gates=gates, counts=dict(Counter(x["state"] for x in gates.values())),
+    return dict(gates=gates, checks=checks, counts=dict(Counter(x["state"] for x in gates.values())),
                 kept=len(keep), new=new, omit=null, passes=passes)
 
 

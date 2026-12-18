@@ -28,3 +28,11 @@ def test_registered_recovery_deadline_and_first_sweep():
     assert r.decide(h, boxes, 26*3600)["state"] == "no_recovery"
     h[24,4] = 10.
     assert r.decide(h, boxes, 26*3600)["reclaim"] == 25*3600
+
+
+def test_breakeven_only_after_first_target():
+    prices = np.array([8,9,10,11,12,9])
+    assert r.touch.sequence(prices,10,12,9) == (2,4,False)
+    prices[3] = 9
+    assert r.touch.sequence(prices,10,12,9) == (2,4,True)
+    assert r.touch.sequence(prices,11,12,9) == (4,4,False)
