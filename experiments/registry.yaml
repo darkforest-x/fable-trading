@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1m4-okx26-filter-bound-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a74a6efe591bd3d14f4cefc332304d0db32af6d4
+    status: active
+    question: "Can any filter of the already frozen native OKX26 tickets reach 100x, even if granted hindsight on which contributions to keep?"
+    single_variable: "Admission of a subset of the same first-eligible opportunities only. No new strategy or fill. Bound every possible subset analytically by removing negative prior contributions at each entry and at the end. Keep the maximum unit cap and exact native returns per unit."
+    result: "Pending."
+    notes: "Non-tradable upper bound only. Include positive interim marks, funding, actual fees and friction. Bound the observed and both matched random pools separately. Require identical reconstruction of the original finite accounts and evidence that positive-only upper envelopes cover all subset balances on an enumerated synthetic test. Valid only for the two fixed periods with this risk, signal clocks, execution proxies and continuous quantities. No sizing optimization, leverage, forward claim or production use."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1c-v42-recovery-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: dc91c48429a7975df62b772af43a5bd5c13c0d3c

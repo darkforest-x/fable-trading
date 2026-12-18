@@ -139,7 +139,7 @@ def drawdown(curve):
     return float(dd[trough]), high, trough
 
 
-def allocate(tickets, market, times):
+def allocate(tickets, market, times, *, sample_at=None):
     """Size at each actual admission from already marked equity, never eventual trade outcome.
 
     Valuation is a vector sum of native leg cashflows and 5m closing marks, not an order engine.
@@ -184,10 +184,13 @@ def allocate(tickets, market, times):
     assert abs(equity[-1]-CAPITAL-totals["net"]) < 1e-6 and exposure[-1] == 0
     assert abs(totals["net"]-totals["gross"]+totals["fees"]+totals["friction"]+totals["funding"]) < 1e-6
     dd, high, low = drawdown(equity)
-    return dict(trades=len(accepted), accepted=accepted, skips=skipped, end=float(equity[-1]),
+    result = dict(trades=len(accepted), accepted=accepted, skips=skipped, end=float(equity[-1]),
                 max_dd=dd, peak=int(times[high]), trough=int(times[low]), peak_equity=float(equity[high]),
                 trough_equity=float(equity[low]), components=dict(totals), win=sum(a["net"]>0 for a in accepted),
                 maximum_exposure=float((exposure/equity).max()), threshold=bool(equity[-1]>100000 and dd<.501))
+    if sample_at is not None:
+        result["sampled_equity"] = equity[sample_at]
+    return result
 
 
 def period(name, data, fees):
