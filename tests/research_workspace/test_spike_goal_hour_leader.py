@@ -33,3 +33,25 @@ def test_ranking_uses_only_closed_peers_and_excludes_btc():
         return [],[dict(c=1.,end=at-m.p.DAY)]+[{}]*23+[dict(c=price,end=at)],[]
     with patch.object(m.cloud,"clipped",side_effect=series):
         assert m.leaderboard(feeds,0,m.p.DAY)==["C","B"]
+
+
+def test_legacy_receipts_must_have_no_uncosted_ambiguous_paths():
+    import pytest
+    from yoyo.research_workspace.spike_goal import hour_leader_capital as ledger
+    t = dict(event="evt",symbol="A",model="M4-B",legs=[dict(ambiguous=0)])
+    book = dict(tickets=[t,dict(model="M1-A")],instruments={"A":{}})
+    assert ledger.legacy(book)["tickets"] == [t]
+    t["legs"][0]["ambiguous"]=1
+    with pytest.raises(AssertionError):
+        ledger.legacy(book)
+
+
+def test_only_same_horizon_moves_to_the_new_account():
+    from yoyo.research_workspace.spike_goal import hour_leader_capital as ledger
+    s = ledger.u.SPLIT
+    seen = dict(time=s-m.o.FIVE,draw=0,event="a",end_i=288)
+    earlier = dict(window=[s],tickets=[seen,dict(seen,event="b")])
+    row = dict(entry_time=seen["time"],event="a",expires=s)
+    with patch.object(ledger.uc,"reuse_shared") as check:
+        ledger.bridge(earlier,{},[row,dict(row,event="b",expires=s+m.p.DAY)])
+    assert check.call_args.args[2:]==({"a":seen},[row])
