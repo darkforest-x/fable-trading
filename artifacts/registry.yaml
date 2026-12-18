@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-demand-ablation-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_demand_ablation
+    source_repo: darkforest-x/fable-trading
+    source_commit: 40cdc6768a7409495611a367f47db187478d69e1
+    generator_commit: 40cdc6768a7409495611a367f47db187478d69e1
+    source_path: experiments/active/exp-spike-demand-ablation-okx26-20261219-v1/okx26-demand-ablation.json.gz
+    storage_uri: repo://experiments/active/exp-spike-demand-ablation-okx26-20261219-v1/okx26-demand-ablation.json.gz
+    sha256: d6d99c4e3b1ebf08c7f63527fc2cf36e71bd5d75d21364fab7ee3ce1109ffeb7
+    size_bytes: 738964
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Unchanged receipts from both baselines, marginal contributions and separate warning-only equity replays including random controls. Post hoc, no deployment."
+
   - artifact_id: spike-chart-demand-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_chart_demand

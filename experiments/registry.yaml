@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-demand-ablation-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ba3ae40f37068cd8ea66be025bcb05bde962e56e
-    status: active
+    source_commit: 40cdc6768a7409495611a367f47db187478d69e1
+    status: rejected
     question: "Is the effect of an M4-A Demand review better than just leaving the slots available to unchanged plans?"
     single_variable: "Omit the M4-A family only from the existing warning-only Demand ledgers. Check equivalence from both immediate and delayed M4-A baselines. No score cut or other suppression."
-    result: "Pending."
+    result: "After M4-A omission, 4H V3 ended 1047.29/1090.11/1104.62, DD 9.82/6.56/6.56%. Recent 106 trades, matched 1119.80 vs 955.92/985.12, any-subset peak cap 1779.63. Removing M4-A lost 61.65 in primary but gained 38.98 recently. 15m V3/single/both recent 702.23/675.68/1028.12. No hit or stable gain from suppression."
     notes: "One descriptive ablation after observing M4-A losses, separately on each 4H and 15m chart. Keep all other Nautilus receipts, ambiguous paths and paired controls unchanged. Reallocate from initial capital. No forward inference, new execution rules or training."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-demand-ablation-okx26-20261219-v1]
 
   - experiment_id: exp-spike-structure-five-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
