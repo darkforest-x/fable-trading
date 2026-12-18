@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-week-line-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 7f0d93fa02ab58304ea248ff8f0cf87977e82b07
-    status: active
+    source_commit: 3219fb05c48ba2f11ab2574a2edd5c151f4c06c6
+    status: rejected
     question: "Does remaining above the swept lower 1.618 at first decision improve weekly M1-C net outcomes?"
     single_variable: "Relative to the unfiltered tagged week-lower cohort, require the signal close above the original lower extension. Both controls inherit the selection. No later decisions, terms, expiry or cost changes."
-    result: "Pending."
+    result: "Weekly first close above the lower extension retained 341/382/385 plans and funded 173/173/178. Ended 744.94/670.27/679.14, DD 37.31/38.24/34.97 pct. Recent matched 679.19 vs 619.33/780.25. Negative gross in all periods."
     notes: "Motivated by empty Monday-reclaim cohort. Exploratory, same three historical windows. Reconcile native signal close and the completed NY Monday high and low in archived week-inside. Include paid targets and funded results."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-week-line-okx26-20261219-v1]
 
   - experiment_id: exp-spike-week-inside-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

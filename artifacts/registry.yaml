@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-week-line-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_week_line
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3219fb05c48ba2f11ab2574a2edd5c151f4c06c6
+    generator_commit: 3219fb05c48ba2f11ab2574a2edd5c151f4c06c6
+    source_path: experiments/active/exp-spike-week-line-okx26-20261219-v1/okx26-week-line.json.gz
+    storage_uri: repo://experiments/active/exp-spike-week-line-okx26-20261219-v1/okx26-week-line.json.gz
+    sha256: 110145c2373db019520dfaa7e6d1a657c58576c9acc70ca9ef9e3c084a65c91e
+    size_bytes: 192500
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run week_line with the output directory. Reconcile initial tag and completed Monday range. Preserve both matched clocks and displacement evidence."
+
   - artifact_id: spike-week-inside-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_week_inside
