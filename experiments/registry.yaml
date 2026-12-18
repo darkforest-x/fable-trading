@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-playbook-v42-modes-okx26-20261218-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e31accb2de5ce7691b5e68c6223b4739b490bd01
+    status: active
+    question: "Which native V4.2 mode places lower 1.618 closer to the first downside low and reaches its midpoint and high more often after recovery?"
+    single_variable: "StructureConfirmationMode singleSide vs bothSides. Fixed useLastTest, native OKX26 data. Distinct 1D and 1H strata, no mode or timeframe selection."
+    result: "Pending common-clock and mode-specific geometry and recovery paths."
+    notes: "Up to six years ending 2026-12-18 13 UTC (1D 00 UTC), 65d warmup. Split July 2025 and viewed last quarter. Same-clock lower breaks, same low until first reclaim of either edge or 24 bars, error in bps of break close including misses. Distinguish ties and prior contacts. Also compare separate full pools. First strict chart sweep before next confirmed box, first close back at/above low within 24 bars including sweep close, then midpoint/high touches and closes over next 24 bars including known reclaim close but not its wick. Freeze original targets. Random clocks at each stage within symbol, slice, NY week and 6h block (1D UTC quarter and weekday/weekend), trailing RV tercile, same proportional levels and disjoint paths. Cluster by week (1D quarter). Geometry and conditional outcomes only. No fill, V3, MSB, training or deployment."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-playbook-v42-lower-break-okx26-20261218-v1
     source_repo: darkforest-x/fable-trading
     source_commit: cd885f5ee2347038ad143d0733411cb0fb5e5314
