@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-m1-echo-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_m1_echo
+    source_repo: darkforest-x/fable-trading
+    source_commit: 00c0141d8b18360379f9d4e24b0dab2448c621b8
+    generator_commit: 00c0141d8b18360379f9d4e24b0dab2448c621b8
+    source_path: experiments/active/exp-spike-local-m1-echo-okx26-20261219-v1/okx26-local-m1-echo.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-m1-echo-okx26-20261219-v1/okx26-local-m1-echo.json.gz
+    sha256: 2c1056cc76c8ad5ed4fda28d3fc148f34d7123a95529c5edde50161d38f68949
+    size_bytes: 274743
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.local_m1_echo with output directory. Records native limit fills separately from closing prices above the prior V4 upper bound. Repeated confirmations are clustered, historical only."
+
   - artifact_id: spike-local-access-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_access
