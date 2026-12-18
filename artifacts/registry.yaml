@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-after-mid-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_after_mid
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7f3e71eb830354e07c11bed37741b7fa05213fe5
+    generator_commit: 7f3e71eb830354e07c11bed37741b7fa05213fe5
+    source_path: experiments/active/exp-spike-after-mid-okx26-20261219-v1/okx26-after-mid.json.gz
+    storage_uri: repo://experiments/active/exp-spike-after-mid-okx26-20261219-v1/okx26-after-mid.json.gz
+    sha256: f184874fc011e47b5638d229050532d34e89a7ffbf84672719930498fc1dd59c
+    size_bytes: 229436
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run after_mid with output directory. Reconciled after-m1 selections and all paired baseline accounts. Independent midpoint receipts strictly known by the next decision, portfolio capacity unchanged."
+
   - artifact_id: spike-after-m1-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_after_m1
