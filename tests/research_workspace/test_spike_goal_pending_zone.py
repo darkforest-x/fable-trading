@@ -24,3 +24,14 @@ def test_pending_entry_requires_later_quote_and_unchanged_risk():
             p.validate(dict(sample,rows=[bad]),0,2*at)
     with pytest.raises(AssertionError):
         p.validate(dict(sample,terminal=[finish,finish]),0,2*at)
+
+
+def test_only_entry_time_changes_between_shared_watches():
+    from yoyo.research_workspace.spike_goal import pending_zone_capital as pc
+    base = dict(watch="w",symbol="ETH",msb=10,model="M1-C",side=1,breadth=1,levels=[1,2,3],
+                arm="Deep15",t=50)
+    second = dict(base,t=20,arm="Zone5")
+    data = pc.cohorts([base,second,dict(second,watch="x")])
+    assert data["only_zone"]==["x"] and data["timing"]=={"earlier":1}
+    with pytest.raises(AssertionError):
+        pc.cohorts([base,dict(second,levels=[.5,2,3])])
