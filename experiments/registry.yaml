@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-union-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f31076da0161d4f4552d2e619b83557d598acadf
+    status: active
+    question: "Does the complete fixed H1 reference Mac M15 source add enough distinct opportunities to the local-weekly book for 100x across disjoint halves?"
+    single_variable: "Add one archived source, the full eligible Mac M15 chart ledger including unsuppressed V3 and both structural modes, to local-weekly. Original contract takes precedence, no identical terms counted twice. Keep control draws, costs, score priority, exits and account unchanged."
+    result: "Pending."
+    notes: "Rebuild both reference cohorts and tie-breaks. Positive marked mathematical ceiling is a hindsight diagnostic. Keep all five ledgers and source-level changes, no model training, parameter or risk search."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-early-mac-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ffc2fa9d2bed5a92bff7f1c50484821a4d29a217
