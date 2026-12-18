@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-two-hour-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_two_hour
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2c4500335da88fceeac17a0485da7e02272e331e
+    generator_commit: 2c4500335da88fceeac17a0485da7e02272e331e
+    source_path: experiments/active/exp-spike-mac-two-hour-okx26-20261219-v1/okx26-mac-two-hour.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-two-hour-okx26-20261219-v1/okx26-mac-two-hour.json.gz
+    sha256: 8de3fc419a96a6fa73346b82ca51bdc3a72e141a5b9616ac9c4b8bd8680cefb3
+    size_bytes: 504769
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_two_hour on the registered weekly H1 inputs. UTC complete H2 bars with H4 trendlines, H1 BTC, 301537 overlapping M15 reconstructions and 14 prefix checks."
+
+  - artifact_id: spike-mac-two-hour-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_two_hour_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 82df7d293956ddec6b35cf6dc5f78cb02b361fb1
+    generator_commit: 82df7d293956ddec6b35cf6dc5f78cb02b361fb1
+    source_path: experiments/active/exp-spike-mac-two-hour-okx26-20261219-v1/okx26-mac-two-hour-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-two-hour-okx26-20261219-v1/okx26-mac-two-hour-capital.json.gz
+    sha256: 4880571510ad0f50540b87ebc8cb6c2aeb26b439df0ad3cf71611b8beb9b3095
+    size_bytes: 1008154
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_two_hour_capital with this signal SHA under nautilus-python. Fixed costs, 5m delay and marks, 2 slots, H4 reference reconstructed. The rolling half overlaps 166 days."
+
   - artifact_id: spike-mac-cloud-change-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_cloud_change

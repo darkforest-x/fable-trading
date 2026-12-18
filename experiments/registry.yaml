@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-two-hour-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 21a8e859ee1faa520ad44047655dad40ff7ee37b
-    status: active
+    source_commit: 82df7d293956ddec6b35cf6dc5f78cb02b361fb1
+    status: rejected
     question: "Does the existing standalone two-hour Mac chart produce executable M1-M4 plans with enough paid return or room for 100x under the original budget?"
     single_variable: "Switch only the original standalone four-hour native observation chart to its existing two-hour weekly preset. Use complete UTC H1 pairs, unchanged H4 lines, M15 retests and H1 BTC benchmark. M2-D remains warning only in both."
-    result: "Pending."
+    result: "Closed H2 removes 37/22/23 M2-D warnings. V3 ends 783.96/783.14/850.68, V4 single 951.95/949.81/953.64, dual 988.60/1016.67/1011.49 on 11/14/16 fills. Recent dual DD 2.93%, matched 1011.49 vs 904.91/1007.16. Union peak bounds 3283.73/4060.76/4357.94."
     notes: "Use the original OKX26 warmups and Monday boundaries. Verify 2H OHLC against overlapping quarters, ensure pre-week Monday high/low absent during Monday, clip prefixes. Compare against the warning-only unmodified closed four-hour clock, price only eligible orders on next 5m with original Nautilus, actual costs and matched clocks. No parameter changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-two-hour-okx26-20261219-v1, spike-mac-two-hour-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-cloud-change-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
