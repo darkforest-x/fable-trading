@@ -106,3 +106,28 @@ def test_strict_ledger_serialization():
     assert json.loads(gzip.decompress(pack(dict(wins=np.int64(2))))) == {"wins": 2}
     with pytest.raises(ValueError):
         pack(dict(net=np.nan))
+
+
+def test_archived_goals_and_costs_reconcile():
+    from pathlib import Path
+    import pytest
+    from yoyo.research_workspace.spike_goal import capital as c
+    folder = Path(__file__).resolve().parents[2] / "experiments/active/exp-spike-m1m4-okx5-capital-20261219-v1"
+    path = folder / "okx5-capital.json.gz"
+    assert c.sha(path) == "a07881a8e37fa49d3309378e19ce82fdcbf669413ae9e8d72dfb5cffef8e7cfa"
+    with c.gzip.open(path) as f:
+        ledger = c.json.load(f)
+    assert len(c.read(folder,"funding")["data"]) == 5
+    assert sum(bool(b["prefix_check"]) for b in c.read(folder,"reviews")["batches"]) == 3
+    for period, expected in [("primary",(39,38,944.63807,.084216)),("preceding",(57,53,988.40179,.061545))]:
+        p = ledger["periods"][period]
+        acc = p["accounts"]["all"]
+        assert (p["distinct"],acc["trades"]) == expected[:2]
+        assert acc["end"] == pytest.approx(expected[2],abs=.00001)
+        assert acc["max_dd"] == pytest.approx(expected[3],abs=.000001)
+        assert acc["end"] == pytest.approx(1000 + sum(t["net"] for t in acc["accepted"]))
+        assert not acc["threshold"]
+        for t in p["tickets"]:
+            assert len(t["legs"]) == 2
+            for leg in t["legs"]:
+                assert leg["net"] == pytest.approx(leg["gross"]-leg["fees"]-leg["friction"]-leg["funding"])

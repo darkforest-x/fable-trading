@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1m4-okx5-capital-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e51cab6c7e9075a73d6d414e838d44aa620e4cfe
-    status: active
+    source_commit: a17c72fc98dee7310167de970443205bb3b61a9b
+    status: rejected
     question: "Can the existing native macOS M1-M4 Playbook turn 1000 USDT into over 100000 in six months after costs within 50.1% peak-to-trough drawdown including open exposure?"
     single_variable: "Native eligible entry clock versus matched random clocks. No retuning. Fixed OKX5 with BTC context, current 1H plus 15m Playbook gates and targets, finite cash."
-    result: "Pending historical replay and capital reconciliation. No live trading or new chart selector."
+    result: "Reject target for this baseline. Primary 430 reviews, 51 eligible, 39 distinct, 38 admitted, 19 winners, final 944.64 USDT and 8.42% 5m close DD vs two matched accounts 984.70/971.81. Gross -29.17, fees 13.21, slippage proxy 12.32, funding 0.66. Preceding 472/81/57/53, final 988.40 with 6.15% DD, matched subset final 990.05 vs 997.37/922.64. Replayed at fixed risk and all gates. No claim of forward profitability."
     notes: "UTC 2026-06-01 to 2026-12-01 primary, preceding six months separately reset. Previously viewed historical data. NY week, first visible native reviews, follow-up plan at signal and next closed 5m execution proxy. Reuse OKX5 two slots, one symbol, half targets with fee breakeven, OHLC, 5bp taker friction, Lv1 maker/taker 2/5bp, actual OKX funding at 5m close proxy. Research accounting at existing M1 1% risk capped 0.75x per ticket, no leverage optimization. Matched random same symbol, direction, 6h NY block and trailing RV bucket, same relative targets and duration. Preserve rejected opportunities, finite capital, terminal positions, mark-to-market and separate 35% diagnostic. No training or UI changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1m4-okx5-reviews-20261219-v1, spike-m1m4-okx5-funding-20261219-v1, spike-m1m4-okx5-capital-20261219-v1]
 
   - experiment_id: exp-playbook-v42-modes-okx26-20261218-v1
     source_repo: darkforest-x/fable-trading

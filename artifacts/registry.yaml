@@ -19,6 +19,54 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1m4-okx5-reviews-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_okx5_reviews
+    source_repo: darkforest-x/fable-trading
+    source_commit: debe5948517ba937b4c24846937a0e911fb33d6f
+    generator_commit: debe5948517ba937b4c24846937a0e911fb33d6f
+    source_path: experiments/active/exp-spike-m1m4-okx5-capital-20261219-v1/okx5-reviews.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m1m4-okx5-capital-20261219-v1/okx5-reviews.json.gz
+    sha256: 79622ad7851b09f9cb79c2999fa38da26d91a2f5086488b1d8415516cd2a87a4
+    size_bytes: 59457
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run .venv/bin/python -m yoyo.research_workspace.spike_goal.observe --out <dir>. Requires the local, hash-pinned desk and Swift sources, not all are in Git. OKX5 and BTC, 54 NY week segments. Includes skipped reviews, duplicates and delayed prices."
+
+  - artifact_id: spike-m1m4-okx5-funding-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_okx5_funding
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6dcad0bbeb93bd73fa064e69e7269de9092b3dd0
+    generator_commit: 6dcad0bbeb93bd73fa064e69e7269de9092b3dd0
+    source_path: experiments/active/exp-spike-m1m4-okx5-capital-20261219-v1/okx5-funding.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m1m4-okx5-capital-20261219-v1/okx5-funding.json.gz
+    sha256: 6a0a9232b032a4c3038535602ab8a1c602c83fa064ac95f988e5a59de098b823
+    size_bytes: 60056
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run .venv/bin/python -m yoyo.research_workspace.spike_goal.funding <dir> after observe. Realized rates from public OKX monthly and final public API settlements. 1096 records per symbol including both endpoints."
+
+  - artifact_id: spike-m1m4-okx5-capital-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_okx5_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: a17c72fc98dee7310167de970443205bb3b61a9b
+    generator_commit: a17c72fc98dee7310167de970443205bb3b61a9b
+    source_path: experiments/active/exp-spike-m1m4-okx5-capital-20261219-v1/okx5-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m1m4-okx5-capital-20261219-v1/okx5-capital.json.gz
+    sha256: a07881a8e37fa49d3309378e19ce82fdcbf669413ae9e8d72dfb5cffef8e7cfa
+    size_bytes: 63609
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Use archived reviews and rates, ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.capital <dir> with unchanged FullHistoryStore bars. Nautilus 1.231.0, 572 native half legs including controls, chronological admission. Marked at 5m closes, not intrabar or exchange marks. Research units without lot rounding, queue, liquidation or market depth."
+
   - artifact_id: playbook-v42-modes-okx26-20261218-v1
     artifact_type: dataset
     role: native_mode_ranges_and_matched_lower_extension_recoveries
