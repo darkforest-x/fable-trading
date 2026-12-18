@@ -100,7 +100,8 @@ def main(root,digest):
     result,start = base.load()
     data = p.archive(root/"okx26-mac-half-msb.json.gz",digest)
     prior = p.archive(PRIOR,SHA)
-    assert all(prior[k]==result[k] for k in ("versions","windows","risk","costs","inputs"))
+    assert all(prior[k]==result[k] for k in ("versions","risk","costs","inputs"))
+    assert {k:tuple(v) for k,v in prior["windows"].items()}==result["windows"]
     assert data["inputs"]==[base.data.FEED,base.data.fixed.FEED]
     assert {k:tuple(v) for k,v in data["windows"].items()}==chain.WINDOWS
     index = {b["feed_sha"]:b for b in data["batches"]}
