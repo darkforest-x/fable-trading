@@ -97,7 +97,15 @@ def evaluate(tickets, alt, market, grid):
     return accounts
 
 
-def period(name, data, fees, root, engine, *, arms=ARMS, reuse=None, windows=None, partial=False):
+def tradable_symbols(data, tradables=None):
+    """The benchmark stays reference-only unless an incremental feed explicitly names it."""
+    chosen = data["symbols"][1:] if tradables is None else tradables
+    assert len(chosen)==len(set(chosen)) and set(chosen)<=set(data["symbols"])
+    return chosen
+
+
+def period(name, data, fees, root, engine, *, arms=ARMS, reuse=None, windows=None, partial=False,
+           tradables=None):
     start, end = (windows or o.PERIODS)[name]
     grid = np.arange(start-288*o.FIVE, end+o.FIVE, o.FIVE)
     events = list(c.first_events([t for b in data["batches"] if b["period"] == name for t in b["rows"]]))
@@ -107,7 +115,7 @@ def period(name, data, fees, root, engine, *, arms=ARMS, reuse=None, windows=Non
     reused = []
     with ProcessPoolExecutor(max_workers=2) as pool:
         futures = []
-        for s in data["symbols"][1:]:
+        for s in tradable_symbols(data,tradables):
             group = [t for t in events if t["symbol"] == s]
             if not group:
                 continue

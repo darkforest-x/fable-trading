@@ -22,3 +22,25 @@ def test_full_eth_parity_includes_score_and_ignores_future_execution():
     for changed in ([dict(eth,score=70)],[],[eth,dict(btc,t=101)],[eth,dict(btc,model="M4-B")]):
         with pytest.raises(AssertionError):
             b.validate(changed,prior,100)
+
+
+def test_benchmark_admission_is_explicit_and_unique():
+    from yoyo.research_workspace.spike_goal import radar_capital as cap
+    data = dict(symbols=[b.BTC,b.ETH],increment=[b.BTC])
+    assert cap.tradable_symbols(data)==[b.ETH]
+    assert cap.tradable_symbols(data,data["increment"])==[b.BTC]
+    for bad in ([b.BTC,b.BTC],["unknown"]):
+        with pytest.raises(AssertionError):
+            cap.tradable_symbols(data,bad)
+
+
+def test_funding_cannot_replace_an_existing_instrument(monkeypatch):
+    from yoyo.research_workspace.spike_goal import chart_btc_capital as v
+    data = dict(increment=[b.BTC],symbols=[b.BTC,b.ETH],funding=dict(earlier="a",rolling="z"))
+    newer = dict(hashes={b.ETH:"unchanged"},funding={})
+    old = {}
+    monkeypatch.setattr(v.c,"bars",lambda *args:(None,"btc"))
+    v.attach(data,old,newer)
+    assert old=={b.BTC:"a"} and newer==dict(hashes={b.BTC:"btc",b.ETH:"unchanged"},funding={b.BTC:"z"})
+    with pytest.raises(AssertionError):
+        v.attach(data,old,newer)

@@ -39,12 +39,13 @@ def reuse(prior, feed, ranks, events):
     return reuse_shared(prior, feed, first, events)
 
 
-def reuse_shared(prior, feed, first, events):
+def reuse_shared(prior, feed, first, events, *, rates=None):
     """Require exact earlier terms, marks and funding for any rolling policy."""
     assert set(first) == {t["event"] for t in events if t["t"] < u.SPLIT}
     flagged = {t["event"]: t for t in prior["alternative"] if not t["draw"]}
-    rates = {**c.read(p.BASE, "funding")["data"],
-             **p.archive(r.LEDGER/"okx26-funding.json.gz", e.FUNDING_HASH)["added"]}
+    if rates is None:
+        rates = {**c.read(p.BASE, "funding")["data"],
+                 **p.archive(r.LEDGER/"okx26-funding.json.gz", e.FUNDING_HASH)["added"]}
 
     def copy(s, digest, parents, offset):
         assert digest == feed["hashes"][s]
