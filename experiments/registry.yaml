@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-radar-target-room-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: cfd4f1486a7fec88ca27d6e1799bc61e91861353
+    status: active
+    question: "With the native final target retained, can any earlier profit exits, size splits or admission subsets leave 100x headroom in either half-year?"
+    single_variable: "Limit only favorable price excursion by the original final target on each protected radar opportunity vs exp-spike-radar-protected-okx26-20261219-v1. Ignore costs and adverse funding, grant favorable funding even after reaching the target through the original stop or expiry."
+    result: "Pending."
+    notes: "Tightening an ex-post inequality only. No change to trading, stop, TP or entry rules. Reproduce prior bounds on original symbols, closed clocks and two slots, compare each arm and pool together with matched times. Exits assumed no better than the resting target. Compare every original paid exit and independent contribution. No strategy return inferred from bounds."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-radar-protected-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: eaac3232358894429913986c6afd6f5b24165dd0

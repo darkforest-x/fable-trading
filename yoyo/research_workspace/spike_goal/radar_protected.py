@@ -58,7 +58,7 @@ def label(t, data, rates, offset):
                 actual_factor=actual, share=share)
 
 
-def period(name, old, new, fees):
+def period(name, old, new, fees, *, make_label=label):
     start, end = o.PERIODS[name]
     tickets = old["tickets"] + new["tickets"]
     info = {**old["instruments"], **new["instruments"]}
@@ -70,7 +70,7 @@ def period(name, old, new, fees):
         data = frame.to_numpy()
         offset = (left-start) // o.FIVE
         rates = e.rates_for(fees[symbol]["ticks"], np.arange(left-288*o.FIVE, end+o.FIVE, o.FIVE))
-        labels.extend(label(t, data, rates, offset) for t in tickets if t["symbol"] == symbol)
+        labels.extend(make_label(t, data, rates, offset) for t in tickets if t["symbol"] == symbol)
     assert len(labels) == len(tickets)
     accounts = {**old["accounts"], **new["accounts"]}
     outputs = {}
