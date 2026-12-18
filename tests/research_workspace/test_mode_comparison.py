@@ -94,3 +94,60 @@ def test_no_label_across_time_splits():
     assert s.geometry(98, a[75, 0], 100., np.array([93.]))["skip"] == "split"
     assert s.geometry(128, a[118, 0], 100., np.array([93.]))["skip"] == "split"
     assert "obs" in s.geometry(128, a[121, 0], 100., np.array([93.]))
+
+
+def test_native_archive_comparison_reconciles_coverage_and_same_clock_results():
+    import gzip
+    import json
+    from yoyo.research_workspace.playbook_recovery import mode_contrasts as reader
+
+    with gzip.open(reader.ARCHIVE) as stream:
+        periods = json.load(stream)["periods"]
+    for period, expected in {
+        "1D": (25, 23, [2, 0], 7, [1, 0], [51, 13]),
+        "1H": (903, 830, [38, 35], 417, [295, 193], [1760, 631]),
+    }.items():
+        p = periods[period]
+        assert len(p["symbols"]) == 26
+        comp = reader.compare(p)
+        pairs, same, closer, recoveries, hits, n = expected
+        assert (comp["break_pairs"], comp["same_line"], comp["closer"]) == (pairs, same, closer)
+        assert comp["single_earlier"] == same
+        assert comp["median_delay_seconds"] == 9 * mc.STEPS[period]
+        assert comp["paired_recoveries"] == recoveries
+        assert all(row[:2] == hits for row in comp["paired_hits"])
+        s = [p["summary"][m]["recovery"] for m in mc.MODES]
+        assert [r["matched"] for r in s] == n
+        contrast = comp["matched_contrast"]
+        assert contrast["valid_draws"] == 5000
+        assert contrast["difference_pp"][:4] == pytest.approx(
+            (np.array(s[1]["actual"]) - s[0]["actual"]) * 100)
+        assert all(lo < 0 < hi for lo, hi in contrast["interval_pp"][:2])
+        for g in p["symbols"].values():
+            for m in mc.MODES:
+                for b in g[m]:
+                    if "sweep" in b:
+                        assert b["ready"] < b["sweep"]["t"] <= (b["next_ready"] or mc.CUTOFF[period])
+                    if "obs" in b.get("recovery", {}):
+                        r = b["recovery"]
+                        assert 0 <= r["t"] - b["sweep"]["t"] <= 24 * mc.STEPS[period]
+                        assert r["close"] >= b["low"]
+                        mid, high, mid_close, above = r["obs"]
+                        assert mid >= high >= above and mid >= mid_close >= above
+
+
+def test_pepe_daily_same_line_earlier_single_and_eth_hourly_single_only():
+    import gzip
+    import json
+    from yoyo.research_workspace.playbook_recovery.mode_contrasts import ARCHIVE
+
+    with gzip.open(ARCHIVE) as stream:
+        periods = json.load(stream)["periods"]
+    x, y = (periods["1D"]["symbols"]["PEPE"][m][-1] for m in mc.MODES)
+    assert x["line"] == y["line"] == pytest.approx(2.568096e-6)
+    assert x["ready"] + 16 * mc.DAY == y["ready"] < x["end"] == y["end"]
+    assert x["break"]["bottom"] == y["break"]["bottom"] == 2.5132e-6
+    assert x["recovery"]["skip"] == y["recovery"]["skip"] == "incomplete"
+    eth = periods["1H"]["symbols"]["ETH"]
+    assert eth["single"][-1]["line"] == pytest.approx(1305.18028)
+    assert eth["both"][-1]["end"] < eth["single"][-1]["ready"]

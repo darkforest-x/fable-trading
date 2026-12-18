@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-playbook-v42-modes-okx26-20261218-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e31accb2de5ce7691b5e68c6223b4739b490bd01
-    status: active
+    source_commit: 584d8211a57c24c40c9fa5585c938073677bd416
+    status: inconclusive
     question: "Which native V4.2 mode places lower 1.618 closer to the first downside low and reaches its midpoint and high more often after recovery?"
     single_variable: "StructureConfirmationMode singleSide vs bothSides. Fixed useLastTest, native OKX26 data. Distinct 1D and 1H strata, no mode or timeframe selection."
-    result: "Pending common-clock and mode-specific geometry and recovery paths."
+    result: "No reliable superiority. 1H same-clock 903, identical lower lines 830, single vs both closer 38/35 on disagreements (early 25/25, later 10/10, viewed 3/0). Both excess error reduction -5.45 bps [-57.06,52.25] across 67 matched. 1D same-clock 25, identical 23, single closer 2/2 remaining. Same-line single median lead 9 bars in each. Matched recovery mid/high touches with random percentages in parentheses: 1H single n=1760 70.63/42.50 (67.27/38.54), both n=631 70.68/43.42 (66.42/36.47). Both minus single high +0.92pp [-2.92,4.83]. Each hit 295/193 among 417 same-time reclaims. 1D single n=51 47.06/23.53 (65.26/31.29), both n=13 30.77/15.38 (70.42/49.27). PEPE daily identical lines, recovery incomplete. ETH Dec 17 hourly single only."
     notes: "Up to six years ending 2026-12-18 13 UTC (1D 00 UTC), 65d warmup. Split July 2025 and viewed last quarter. Same-clock lower breaks, same low until first reclaim of either edge or 24 bars, error in bps of break close including misses. Distinguish ties and prior contacts. Also compare separate full pools. First strict chart sweep before next confirmed box, first close back at/above low within 24 bars including sweep close, then midpoint/high touches and closes over next 24 bars including known reclaim close but not its wick. Freeze original targets. Random clocks at each stage within symbol, slice, NY week and 6h block (1D UTC quarter and weekday/weekend), trailing RV tercile, same proportional levels and disjoint paths. Cluster by week (1D quarter). Geometry and conditional outcomes only. No fill, V3, MSB, training or deployment."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [playbook-v42-modes-okx26-20261218-v1]
 
   - experiment_id: exp-playbook-v42-lower-break-okx26-20261218-v1
     source_repo: darkforest-x/fable-trading

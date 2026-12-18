@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-v42-modes-okx26-20261218-v1
+    artifact_type: dataset
+    role: native_mode_ranges_and_matched_lower_extension_recoveries
+    source_repo: darkforest-x/fable-trading
+    source_commit: 584d8211a57c24c40c9fa5585c938073677bd416
+    generator_commit: 584d8211a57c24c40c9fa5585c938073677bd416
+    source_path: experiments/active/exp-playbook-v42-modes-okx26-20261218-v1/okx26-modes.json.gz
+    storage_uri: repo://experiments/active/exp-playbook-v42-modes-okx26-20261218-v1/okx26-modes.json.gz
+    sha256: 7002c47c6e6ec3265507571bf120b0af1da256683b6b0a177073697b97ea6eb3
+    size_bytes: 959188
+    data_cutoff: "2026-12-18T13:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run .venv/bin/python -m yoyo.research_workspace.playbook_recovery.mode_comparison --products <pinned-Mac-Debug> --out <new-dir>. Local native 900050 1H and 37496 1D bars with 65d warmup, daily cutoff UTC midnight. All hourly single-mode breaks reconcile with prior study. Six nonpositive daily single lines excluded. Sweep close through 24 later closes, freeze targets after sweep even if box replaced. Same-symbol adjacent 24-bar recovery overlaps single/both 15/2 hourly, 0/0 daily. Clocks averaged within event, may repeat. No matching on prior downside momentum. Bootstrap 5000 calendar clusters with seed 20261218. Read with mode_contrasts. No MSB or trade inference."
+
   - artifact_id: playbook-v42-lower-break-okx26-20261218-v1
     artifact_type: dataset
     role: native_downside_breaks_and_first_excursion_geometry
