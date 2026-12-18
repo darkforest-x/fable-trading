@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-four-hour-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: fd1719402518c9e98aea4b0470164a60821c98cc
-    status: active
+    source_commit: 0b7f55ce574300bd6f206c7b2ff229f6f1a5eaab
+    status: rejected
     question: "Do standalone four-hour Mac charts supply enough distinct opportunities at the original risk and horizon to reach the net goal compared to the complete fifteen-minute study?"
     single_variable: "Change only the native chart preset to the existing 4H view. Use its native 4H ranges, V3 Monday anchors, available native auxiliary input and closed UTC decisions, independent V3/single/both. No signal mixing, no new horizon or retest clock. Same 26 tradables and existing admission rules as exp-spike-chart-btc-okx26-20261219-v1."
-    result: "Pending."
+    result: "Recent 4H had 332 eligible plans and 128 stale M1 retests. V3/single/both took 103/45/15 and closed at 909.67/911.80/910.70 with DD 18.57/11.15/8.94 percent. Matched 913.27 vs 838.81/822.65, 911.80 vs 993.83/962.07 and 910.70 vs 973.91/1018.10. All three historical pooled peak bounds 1817.95/1790.47/1806.11 exclude target attainment under fixed contracts."
     notes: "Verify the same 113 input packets and prefix mutations. Calendar and available data per original NY schedule. Original actual fees, realized funding, native two-leg exits, two slots, 5m close marks, paired random controls by instrument, local time, volatility and horizon. Overlapping historical windows only, no production or training."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-four-hour-okx26-20261219-v1, spike-four-hour-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-chart-capacity-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
