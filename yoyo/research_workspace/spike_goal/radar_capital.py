@@ -67,7 +67,19 @@ def restore_quotes(rows,scale):
     return rows
 
 
-def fills(job):
+def binary_book(frame,legs,digits):
+    """Map one quote tick to exactly 2**-12 units to avoid cancellation in fee-protected exits."""
+    unit = 2**-12
+    grid,orders = integer_book(frame,legs,10**digits)
+    values = grid*unit
+    assert np.array_equal(values.to_numpy()/unit,grid.to_numpy())
+    for item in orders:
+        for key in ("entry","stop","target_price","risk"):
+            item[key] *= unit
+    return values,orders,unit,unit*10**digits
+
+
+def fills(job,*,binary_btc=False):
     """Keep primary OHLC fills. Separately stress ambiguous parents on the reverse path.
 
     The alternative replay retains the sibling relationship and every prior bar.
@@ -81,7 +93,9 @@ def fills(job):
     tick = float(f"1e-{digits}")
     offset = (left-start) // o.FIVE
     scale = 1
-    if symbol == "BTC-USDT-SWAP":
+    if symbol=="BTC-USDT-SWAP" and binary_btc:
+        frame,legs,tick,scale = binary_book(frame,legs,digits)
+    elif symbol == "BTC-USDT-SWAP":
         # BTC 90750.1 / 1e-7 has a binary residual greater than the native grid tolerance.
         scale = 10**digits
         frame,legs = integer_book(frame,legs,scale)
@@ -101,6 +115,8 @@ def fills(job):
                   alternative=[e.align(t, offset) for t in other.values()])
     if scale!=1:
         result["audit"]["quote_scale"] = scale
+        if binary_btc:
+            result["audit"]["native_tick"] = tick
     data = c.pack(result)
     with cache.open("xb") as stream:
         stream.write(data)
@@ -146,7 +162,7 @@ def tradable_symbols(data, tradables=None):
 
 
 def period(name, data, fees, root, engine, *, arms=ARMS, reuse=None, windows=None, partial=False,
-           tradables=None):
+           tradables=None, binary_btc=False, previous_non_btc=None):
     start, end = (windows or o.PERIODS)[name]
     grid = np.arange(start-288*o.FIVE, end+o.FIVE, o.FIVE)
     events = list(c.first_events([t for b in data["batches"] if b["period"] == name for t in b["rows"]]))
@@ -187,12 +203,20 @@ def period(name, data, fees, root, engine, *, arms=ARMS, reuse=None, windows=Non
                     instruments[s] = dict(symbol=s, ohlc_sha256=digest, start=left, bars=len(frame),
                                           digits=digits, reused_only=True)
                     continue
-            stamp = hashlib.sha256(json.dumps([engine, digest, parents, digits], sort_keys=True).encode()
-                                   + rates.tobytes()).hexdigest()
-            cache = root / (".fills-" + stamp + ".json.gz")
+            def receipt_path(metadata):
+                stamp = hashlib.sha256(json.dumps([metadata,digest,parents,digits],sort_keys=True).encode()
+                                       + rates.tobytes()).hexdigest()
+                return root/(".fills-"+stamp+".json.gz")
+            binary = binary_btc and s=="BTC-USDT-SWAP"
+            cache = receipt_path(dict(engine,btc_quote_unit=2**-12) if binary else engine)
+            if previous_non_btc is not None and s!="BTC-USDT-SWAP" and not cache.exists():
+                prior = receipt_path(previous_non_btc)
+                if prior.exists():
+                    cache = prior
             caches.append(cache)
             if not cache.exists():
-                futures.append(pool.submit(fills, (s, start, end, left, digest, parents, legs, digits, rates, cache)))
+                futures.append(pool.submit(fills, (s, start, end, left, digest, parents, legs, digits, rates, cache),
+                                           binary_btc=binary))
         for f in futures:
             print(name, f.result().name[:16], flush=True)
     for cache in caches:

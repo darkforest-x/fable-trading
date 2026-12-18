@@ -77,6 +77,12 @@ def main(root,digest):
     assert {k:tuple(v) for k,v in feed["windows"].items()}==result["windows"]
     result["inputs"].append(digest)
     engine = {k:v for k,v in result.items() if k!="periods"}
+    # The interrupted pre-conversion run completed only non-BTC receipts.
+    # Only reuse exact prior request hashes, including prices, rates and all orders.
+    hashes = dict(engine["sources"])
+    hashes["radar_capital.py"] = "c127288b2e6f14c7ca82ca1898a0b2cfd3f01d58a705092ae650eb8b8c3f1afc"
+    hashes["early_week_capital.py"] = "79365e47ad4a55efc346ba8dd90c00ee98b710ba3a267e8aa7e7cfbdb9398b15"
+    previous = dict(engine,sources=hashes)
     feeds = [[dict(b,rows=b[key]) for b in feed["batches"]] for key in signal.CLOCKS]
     caches = []
     for name in signal.history.WINDOWS:
@@ -84,7 +90,8 @@ def main(root,digest):
         print(name,"first",len(selected),Counter(r["model"] for r in selected),flush=True)
         data = dict(feed,batches=[dict(period=name,rows=selected)])
         book,used = cap.period(name,data,fees,root,engine,arms=(),windows=signal.history.WINDOWS,
-                               reuse=rc.actuals(old_books[name]),partial=True,tradables=data["symbols"])
+                               reuse=rc.actuals(old_books[name]),partial=True,tradables=data["symbols"],
+                               binary_btc=True,previous_non_btc=previous)
         index = {r["event"]:r for r in selected}
         for t in book["tickets"]:
             r = index[t["event"]]
