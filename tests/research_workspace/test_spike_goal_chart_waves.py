@@ -19,3 +19,15 @@ def test_hook_is_observational_and_separate_from_latest_radar():
     edited = w.transform(raw)
     assert edited.count("RadarProbe.older.append")==2
     assert all(line in edited for line in raw.splitlines() if "isLatestWave" in line)
+
+
+def test_wave_replacement_drops_prior_controls_and_never_trades_warnings():
+    from yoyo.research_workspace.spike_goal import chart_waves_capital as cap
+    old = dict(event="replace",model="M1-C")
+    keep = dict(event="keep",model="M2-A")
+    fresh = dict(old,earlier=True)
+    base = dict(instruments={},tickets=[old,dict(old,draw=1),keep,dict(old,model="M2-D",event="trap")],
+                alternative=[old,keep])
+    extra = dict(instruments={},tickets=[fresh],alternative=[])
+    merged = cap.join(base,{"replace"},extra)
+    assert merged["tickets"]==[keep,fresh] and merged["alternative"]==[keep]
