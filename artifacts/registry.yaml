@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-radar-confirmation-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_confirmations
+    source_repo: darkforest-x/fable-trading
+    source_commit: 94354b137ce7246a90e22ae7f0450b1b5a531f81
+    generator_commit: 94354b137ce7246a90e22ae7f0450b1b5a531f81
+    source_path: experiments/active/exp-spike-radar-confirmation-okx26-20261219-v1/okx26-confirmation.json.gz
+    storage_uri: repo://experiments/active/exp-spike-radar-confirmation-okx26-20261219-v1/okx26-confirmation.json.gz
+    sha256: 39c67677bdcfc76f35bb393bb1e073aa7355c249ab523a7a1b56b747809c42d3
+    size_bytes: 371486
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same H1 clocks and underlying single and Monday decisions as prior experiment. Original native factor tags captured at first active clock. 10107 full-history comparisons, 3 truncated feeds."
+
+  - artifact_id: spike-radar-confirmation-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_confirmation_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9bcba09f3a4c1906125fdf15903d4ddbf2b495bf
+    generator_commit: 9bcba09f3a4c1906125fdf15903d4ddbf2b495bf
+    source_path: experiments/active/exp-spike-radar-confirmation-okx26-20261219-v1/okx26-confirmation-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-radar-confirmation-okx26-20261219-v1/okx26-confirmation-capital.json.gz
+    sha256: 51b608987ce403ae9cdc7a90aab7e49dbccd81d95fd3c5f0cca8d30a95218e35
+    size_bytes: 49340
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Native 1.231.0 with identical costs, sizes and weekly close protocol as spike-radar-capital-okx26-20261219-v1. Reused identical contracts including their controls. Independent paid targets for confirmed lower sweeps, real allocations for the comparison and union subset upper bounds. No live recommendations."
+
   - artifact_id: spike-radar-range-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_radar

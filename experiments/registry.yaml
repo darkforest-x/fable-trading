@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-radar-confirmation-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: d345ad30a2108ce5c1f1c48f2dbedf0c1666893d
-    status: active
+    source_commit: 9bcba09f3a4c1906125fdf15903d4ddbf2b495bf
+    status: rejected
     question: "Does waiting for both native V4.2 retests reach net >100x and <50.1% 5m MTM drawdown? How often do confirmed lower 1.618 M1-C entries actually pay midpoint and opposite targets?"
     single_variable: "Native H1 structure confirmation mode: both vs single. Reuse the matched reference ledger and identical clocks, risk, execution and random protocol. Read the native extension tag at decision time."
-    result: "Pending."
+    result: "Both-side Jun-Nov 40 plans, 37 funded, 983.48 U, 8.11% DD vs matched 963.98/971.77. Dec-May 28 plans, 26 funded, 1042.89 U, 3.93% DD vs 1013.97/965.57. Jun-Nov confirmed lower 1.618 midpoint and opposite fills: single 11 and 5 of 24 vs controls 15 and 6 / 7 and 5; both 1 and 0 of 5 vs 2 and 1 / 1 and 1. Four of five shared. Fixed-exit bound on the three feeds combined 50480.08 U primary and 95136.00 U preceding. Neither reaches 100x."
     notes: "Same 54 weekly inputs and two fixed historical periods as exp-spike-radar-range-okx26-20261219-v1. Audit identical underlying single-mode decisions before comparing. Flagged 1.618 is a descriptive subgroup, not an entry filter. Measure first and second target fills on all independent plans and matched controls. Bound the union of original and new opportunities, allowing arbitrary selection with frozen fills. No tuning."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-radar-confirmation-okx26-20261219-v1, spike-radar-confirmation-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-radar-range-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
