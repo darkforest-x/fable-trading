@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-native-reclaim-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_reclaim
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9321933af5e5b5afaa1a29af92ac82a14723023e
+    generator_commit: 9321933af5e5b5afaa1a29af92ac82a14723023e
+    source_path: experiments/active/exp-spike-native-reclaim-okx26-20261219-v1/okx26-reclaim.json.gz
+    storage_uri: repo://experiments/active/exp-spike-native-reclaim-okx26-20261219-v1/okx26-reclaim.json.gz
+    sha256: dba38b3ec6fe0dbb4d914b4c2021fa3f5593099cae7eff1560e1d9759eaecd0f
+    size_bytes: 26962
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Prior registered M15 single-side recovery chart with exact weekly H1 inputs and independent prefix replays. Archive is comparison only."
+
+  - artifact_id: spike-native-reclaim-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_reclaim_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 37326396af0cd24cda439fd4bf9bc8f531fc9041
+    generator_commit: 37326396af0cd24cda439fd4bf9bc8f531fc9041
+    source_path: experiments/active/exp-spike-native-reclaim-okx26-20261219-v1/okx26-reclaim-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-native-reclaim-okx26-20261219-v1/okx26-reclaim-capital.json.gz
+    sha256: 0b99e1cd4057ef0381fe5b196948b3f587a1b8266bc0e4563439453d23613981
+    size_bytes: 117700
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Nautilus fills, actual plus matched controls, target and capital attribution with exact term deduplication. Net of fixed fees, slippage and funding."
+
   - artifact_id: spike-recent-occupied-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_recent_occupied
