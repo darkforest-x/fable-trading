@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-chart-half-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_half
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1d028f71aa6198451477e0196c4e2e08574abfe1
+    generator_commit: 1d028f71aa6198451477e0196c4e2e08574abfe1
+    source_path: experiments/active/exp-spike-chart-half-okx26-20261219-v1/okx26-chart-half.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-half-okx26-20261219-v1/okx26-chart-half.json.gz
+    sha256: f9cbd09200eb4b464521080c43e0834f71281d80e4c276c2c5d0101dfe38bf05
+    size_bytes: 880885
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Reproduce with chart_half and experiment directory. V3 and V4.2 receive M15 retests here, only V3 corresponds to that call on the desktop."
+
+  - artifact_id: spike-chart-half-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_half_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8471db1d9d8c7b3a64a8efee7d917d5516d8c643
+    generator_commit: 8471db1d9d8c7b3a64a8efee7d917d5516d8c643
+    source_path: experiments/active/exp-spike-chart-half-okx26-20261219-v1/okx26-chart-half-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-half-okx26-20261219-v1/okx26-chart-half-capital.json.gz
+    sha256: 530be3c180a68ddf95d999abbc11ff2548f5afcfd54a89f5933f8675c89fcf09
+    size_bytes: 2776545
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run chart_half_capital on the experiment directory and feed digest. Separate warning-only accounts under ordinary risk and native settlement. Auxiliary V4.2 for comparison only."
+
   - artifact_id: spike-local-occupancy-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_occupancy

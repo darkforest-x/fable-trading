@@ -45,17 +45,17 @@ experiments:
 
   - experiment_id: exp-spike-chart-half-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6f251f3b0df6cc0c77e2f5b24685fd02d94a7279
-    status: active
+    source_commit: 8471db1d9d8c7b3a64a8efee7d917d5516d8c643
+    status: rejected
     question: "Can the standalone 30m Mac chart produce sufficient causal opportunity and net return versus the original 15m chart?"
     single_variable: "Change only chart period from 15m to the existing 30m preset. Keep V3 NY Monday, V4.2 fixed H1 single and both modes separate. M2-D remains warning-only. No custom filter, clock expansion or combination."
-    result: "Pending."
+    result: "469247 decisions and 14 clipped packets. V3 617.65/516.42/530.77, recent DD 48.93%, paired 536.17 vs 603.32/420.31, recent upper 20758.77. Single 773.19/664.07/753.45 and both 1092.17/911.09/906.80 with auxiliary M15 supplied. ChartTabState with fixed H1 omits that V4 auxiliary input; retain as diagnostic only and use chart-mac-half for actual routing."
     notes: "Observe only 30m closes. Reconstruct closed bars solely from the paired 15m source, check truncated and shared prefixes, retain the 15m retest input and verify against the native chart. Preserve non-executable exclusions, paired clocks, same-account costs and five minute marks. Historical coverage, no change to client."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-chart-half-okx26-20261219-v1, spike-chart-half-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-local-paired-costs-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
