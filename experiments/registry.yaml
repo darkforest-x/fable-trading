@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-cloud-change-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 9589de3ef6d7f0d709353dc150b7f860048fd394
-    status: active
+    source_commit: b8f02978fcd62fee0210e998b56eff4c2407020d
+    status: rejected
     question: "On the full Mac union, does a change in the number of visible peer M3 breakouts in the trade direction mark enough timely entries?"
     single_variable: "Require a strict same-direction change in peer net M3 count over the latest two completed M15 observations of the current NY week. Exclude the trade symbol. A tie or fewer than two valid snapshots cannot confirm."
-    result: "Pending."
+    result: "Swift and independent vote checks agree. Four halves improve on full pool but lose gross. Ends 652.72/363.48/662.58/613.29. Recent 682.30, 40.30% DD, matched 680.02 vs 478.14/583.31. Peak bound 28998.39."
     notes: "Research-only Swift admission rule. Independently verify against archived native radar closes, including Monday availability, first and last weeks, rolling overlap, and all original first-arrival snapshots. One pre-quote condition, same union cash receipts, actual and two matched controls. No changes to source indicators, trade parameters or UI."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-cloud-change-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-unused-mid-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
