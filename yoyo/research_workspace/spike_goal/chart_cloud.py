@@ -63,7 +63,8 @@ def context(row,start,feed):
     assert row["skip"] == "no_plan" and row["msb"] <= at and not row["recovery"]
     assert row["model"] == ("M3-A" if side>0 else "M3-B")
     assert row["close"] == q[-1]["c"] and side*(row["close"]-edge)>0
-    bar = next(u for u in q if u["t"]+start == row["origin"])
+    bars = h if row.get("hour_chart") else q
+    bar = next(u for u in bars if u["t"]+start == row["origin"])
     return box,dict(key=row["event"],x=row["symbol"].split("-")[0],type="context",model=row["model"],
                     dir="long" if side>0 else "short",origin=bar["l" if side>0 else "h"],msb=edge,
                     score=row["score"],confirmed=(row["msb"]-start)//60000)
@@ -195,15 +196,11 @@ def overlap(batches):
     return len(old)
 
 
-def main(root):
-    out = root/"okx26-chart-cloud.json.gz"
-    if out.exists():
-        raise FileExistsError(out)
+def run(data, inputs):
     frozen = p.archive(p.REVIEWS,p.INPUTS["reviews"])
     for path,digest in frozen["sources"].items():
         if path!="swift":
             assert o.sha(o.SOURCE/path)==digest
-    data = p.archive(BASE/"okx26-chart-monday.json.gz",cm.FEED)
     assert data["symbols"]==frozen["symbols"] and data["first"]==frozen["first"]
     assert {k:tuple(v) for k,v in data["windows"].items()}==x.WINDOWS
     with ProcessPoolExecutor(max_workers=3) as pool:
@@ -226,9 +223,17 @@ def main(root):
             assert len(plans)==stages["stages"].get("review",0)
             summary[name][arm] = dict(stages,plans=dict(Counter(r.get("skip","eligible") for r in plans)))
             print(name,arm,stages["stages"],summary[name][arm]["plans"],flush=True)
-    result = dict(sources=frozen["sources"],symbols=data["symbols"],first=data["first"],
-                  inputs=[cm.FEED,p.INPUTS["reviews"]],windows=x.WINDOWS,batches=batches,
-                  summary=summary,shared=overlap(batches))
+    return dict(sources=frozen["sources"],symbols=data["symbols"],first=data["first"],
+                inputs=[*inputs,p.INPUTS["reviews"]],windows=x.WINDOWS,batches=batches,
+                summary=summary,shared=overlap(batches))
+
+
+def main(root):
+    out = root/"okx26-chart-cloud.json.gz"
+    if out.exists():
+        raise FileExistsError(out)
+    data = p.archive(BASE/"okx26-chart-monday.json.gz",cm.FEED)
+    result = run(data,[cm.FEED])
     with out.open("xb") as stream:
         stream.write(c.pack(result))
 
