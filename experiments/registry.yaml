@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-cloud-m4-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: adad46c6e280b78b4af62f8ebfa186b4670c1663
+    status: active
+    question: "Does M4-A retain its positive contribution from the M3 peer account when funded without other models?"
+    single_variable: "Restrict peer-cloud to native M4-A only. Same observation clocks, eligibility, peer rule, matching random clocks, expiry, two-slot sizing and execution. Reconcile previously accepted M4-A orders and isolate the additional admissions no longer displaced by other models."
+    result: "Pending."
+    notes: "Exploratory post-hoc follow-up to all four positive M4-A contributions in peer-cloud. Retain equal-count pairs and NY expiry clusters, symbol concentration, accepted and released order identities. No model fitting, live change or independent forward sample."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-after-mid-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7f3e71eb830354e07c11bed37741b7fa05213fe5
