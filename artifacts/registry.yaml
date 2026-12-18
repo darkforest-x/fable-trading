@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-radar-trap-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_radar_trap
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2e18a1f5c5a78725fc417eeab4910b963e41e1a6
+    generator_commit: 2e18a1f5c5a78725fc417eeab4910b963e41e1a6
+    source_path: experiments/active/exp-spike-radar-trap-okx26-20261219-v1/okx26-radar-trap.json.gz
+    storage_uri: repo://experiments/active/exp-spike-radar-trap-okx26-20261219-v1/okx26-radar-trap.json.gz
+    sha256: 0914e6faeaa15e75addf238a68dfa6c476b897a680cdc68ccfaccd48fa977932
+    size_bytes: 15972
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "M2-D only on previously verified H1 clocks. First warning with native stop and final lower bound, fresh MSB and next 5m price required. Strict parity with all non-trap events. No order or paper policy changes."
+
+  - artifact_id: spike-radar-trap-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_radar_trap_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7defe7ef516564cfd837439699fd4c2947fb4e3c
+    generator_commit: 7defe7ef516564cfd837439699fd4c2947fb4e3c
+    source_path: experiments/active/exp-spike-radar-trap-okx26-20261219-v1/okx26-radar-trap-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-radar-trap-okx26-20261219-v1/okx26-radar-trap-capital.json.gz
+    sha256: 6a9ea41bfdc4fccacbe7986d6ad08135870a026f15edb1aca8782b2d8883f5eb
+    size_bytes: 229533
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Offline research only. Conditional native short plan with existing two identical half-legs at the same target. Original native fills unchanged. NT 1.231.0 baseline risk and costs, matched clocks, separate new branch, combined allocation and generous pooled subset ceilings."
+
   - artifact_id: spike-radar-target-room-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_radar_target
