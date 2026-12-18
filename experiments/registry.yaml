@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-goal-pace-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b5146cefedb0c5ddc4418233c12a277a07a04f43
+    status: active
+    question: "Does a native plan priced at the visible close offer enough net target distance for the time to NY expiry to justify taking a slot in the full M30 union?"
+    single_variable: "Only screen for projected growth at both original equal-weight targets, after known round-trip trading costs, at least the requested 100x compounded over its fraction of the combined two-slot half-year. Use the natural weekly deadline, never the future exit or fill price."
+    result: "Pending."
+    notes: "Isolated research eligibility, not a change to any preset. M2-A first target projected at 2R off the observable close. No future funding forecast. Actual execution unchanged including funding. Rebuild every source, check Swift vs Python, compare prior, original and both matched controls across four disjoint windows and separate rolling replay."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-half-summer-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 4d471541eebe3aa124d4e4bd3a3ddcbfd3f0e1e1
