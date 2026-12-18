@@ -45,17 +45,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-half-local-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 5d155e3277694711baa08fb45e0d90dc0c562b6c
-    status: active
+    source_commit: ed204e9c31e34a20a93785d57cca5e4e84b81683
+    status: rejected
     question: "What changes when selecting the native chart-period range setting on the 30m V4.2 chart instead of fixed H1?"
     single_variable: "Change only fixedH1OnLowerPeriods to false. Use the existing desktop route including its automatic M15 recheck for a same-period M30 structure. Verify V3 is unchanged. Evaluate both native modes independently."
-    result: "Pending."
+    result: "Local M30 dual ends 925.30/1003.95/967.95/973.37 versus fixed-hour dual 782.49/1021.33/1120.88/904.86. Local singles all lose. Rolling dual 65 plans 61 fills end 937.11, DD 8.60%, paired 937.11 vs 955.94/845.56. No durable improvement."
     notes: "Replay five registered OKX26 periods, four disjoint and one overlapping. Compare unpinned full history, latest-box approximation and clipped prefixes. Same NY clock, last test, H4 trendlines, BTC H1, M2-D warning, first fresh plan, 5m quote and marks. Keep terms, costs, both matched controls and risk rules fixed."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-half-local-okx26-20261219-v1, spike-mac-half-local-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-add-half-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
