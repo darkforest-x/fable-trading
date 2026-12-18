@@ -1,0 +1,2779 @@
+{
+  "source": "experiments/active/exp-playbook-v4-v3-recovery-okx26-20261218-v1/okx26-events.json",
+  "source_sha256": "2c7eb08a1be6c501b80c81ddca7351a6b2c9f8cb70713b8e53f9e0719eb1cee9",
+  "cutoff": 1797580800,
+  "timestamps": "UTC seconds, 5m bar opens for touches and 15m ends for closes",
+  "generated": "2026-12-18T08:58:08.830439+00:00",
+  "versions": [
+    "3.9.6",
+    "2.0.2",
+    "2.3.3"
+  ],
+  "expansion": {
+    "after": {
+      "v4_high": {
+        "touch": {
+          "n": 16,
+          "hits": 5,
+          "dual": 0,
+          "matched_n": 13,
+          "matched_hits": 4,
+          "random": 0.2579217589658435
+        },
+        "close": {
+          "n": 16,
+          "hits": 4,
+          "dual": null,
+          "matched_n": 13,
+          "matched_hits": 3,
+          "random": 0.23577899376804984
+        }
+      },
+      "v3_mid": {
+        "touch": {
+          "n": 16,
+          "hits": 2,
+          "dual": 0,
+          "matched_n": 13,
+          "matched_hits": 2,
+          "random": 0.10149824149824149
+        },
+        "close": {
+          "n": 16,
+          "hits": 1,
+          "dual": null,
+          "matched_n": 13,
+          "matched_hits": 1,
+          "random": 0.06537856537856537
+        }
+      },
+      "monday_high": {
+        "touch": {
+          "n": 16,
+          "hits": 1,
+          "dual": 0,
+          "matched_n": 13,
+          "matched_hits": 1,
+          "random": 0.003205128205128205
+        },
+        "close": {
+          "n": 16,
+          "hits": 1,
+          "dual": null,
+          "matched_n": 13,
+          "matched_hits": 1,
+          "random": 0.0016025641025641025
+        }
+      }
+    },
+    "common": {
+      "v4_high": {
+        "touch": {
+          "n": 14,
+          "hits": 3,
+          "dual": 0,
+          "matched_n": 14,
+          "matched_hits": 3,
+          "random": 0.19788537284841048
+        },
+        "close": {
+          "n": 14,
+          "hits": 3,
+          "dual": null,
+          "matched_n": 14,
+          "matched_hits": 3,
+          "random": 0.18122446039112705
+        }
+      },
+      "v3_mid": {
+        "touch": {
+          "n": 14,
+          "hits": 1,
+          "dual": 0,
+          "matched_n": 14,
+          "matched_hits": 1,
+          "random": 0.0909954705788039
+        },
+        "close": {
+          "n": 14,
+          "hits": 1,
+          "dual": null,
+          "matched_n": 14,
+          "matched_hits": 1,
+          "random": 0.05178977272727272
+        }
+      },
+      "monday_high": {
+        "touch": {
+          "n": 14,
+          "hits": 1,
+          "dual": 0,
+          "matched_n": 14,
+          "matched_hits": 1,
+          "random": 0.0
+        },
+        "close": {
+          "n": 14,
+          "hits": 1,
+          "dual": null,
+          "matched_n": 14,
+          "matched_hits": 1,
+          "random": 0.0
+        }
+      }
+    },
+    "week": {
+      "v4_high": {
+        "touch": {
+          "n": 16,
+          "hits": 6,
+          "dual": 0,
+          "matched_n": 6,
+          "matched_hits": 2,
+          "random": 0.25356993060321814
+        },
+        "close": {
+          "n": 16,
+          "hits": 6,
+          "dual": null,
+          "matched_n": 6,
+          "matched_hits": 2,
+          "random": 0.21649674940898345
+        }
+      },
+      "v3_mid": {
+        "touch": {
+          "n": 16,
+          "hits": 3,
+          "dual": 0,
+          "matched_n": 6,
+          "matched_hits": 0,
+          "random": 0.05555555555555555
+        },
+        "close": {
+          "n": 16,
+          "hits": 3,
+          "dual": null,
+          "matched_n": 6,
+          "matched_hits": 0,
+          "random": 0.05555555555555555
+        }
+      },
+      "monday_high": {
+        "touch": {
+          "n": 16,
+          "hits": 1,
+          "dual": 0,
+          "matched_n": 6,
+          "matched_hits": 0,
+          "random": 0.041666666666666664
+        },
+        "close": {
+          "n": 16,
+          "hits": 1,
+          "dual": null,
+          "matched_n": 6,
+          "matched_hits": 0,
+          "random": 0.041666666666666664
+        }
+      }
+    }
+  },
+  "events": [
+    {
+      "symbol": "DOGE",
+      "sample": "early",
+      "t4": 1685579400,
+      "t3": 1685643300,
+      "week_end": 1685937600,
+      "pivot": 1685542500,
+      "extreme": 0.07038,
+      "low": 0.07183,
+      "mid": 0.072655,
+      "mon_low": 0.07262,
+      "v3_bound": 0.07205144000000001,
+      "kind3": "M1-C",
+      "lost_closes": 63,
+      "wait_bars": 71,
+      "price": 0.07206,
+      "levels": {
+        "v4_high": 0.07348,
+        "v3_mid": 0.07308,
+        "monday_high": 0.07354
+      },
+      "wait": {
+        "sweep": null,
+        "max": 0.07211,
+        "min": 0.07066,
+        "last": 0.07206,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": null,
+        "max": 0.07231,
+        "min": 0.07085,
+        "last": 0.07216,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.045454545454545456,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1685729700,
+        "controls": 66,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": null,
+        "max": 0.07219,
+        "min": 0.0712,
+        "last": 0.07134,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.16,
+          "random_close_first": 0.013333333333333334,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1685665800,
+        "controls": 75,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": null,
+        "max": 0.07339,
+        "min": 0.07085,
+        "last": 0.07155,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": 1685733900,
+          "close": 1685916900,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1685937600,
+        "controls": 0
+      }
+    },
+    {
+      "symbol": "XRP",
+      "sample": "early",
+      "t4": 1697132700,
+      "t3": 1697151600,
+      "week_end": 1697428800,
+      "pivot": 1697127900,
+      "extreme": 0.47294,
+      "low": 0.48061,
+      "mid": 0.48478,
+      "mon_low": 0.4837,
+      "v3_bound": 0.4837,
+      "kind3": "M1-C",
+      "lost_closes": 0,
+      "wait_bars": 21,
+      "price": 0.48441,
+      "levels": {
+        "v4_high": 0.48895,
+        "v3_mid": 0.501625,
+        "monday_high": 0.51955
+      },
+      "wait": {
+        "sweep": null,
+        "max": 0.48459,
+        "min": 0.48063,
+        "last": 0.48441,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": true,
+      "after": {
+        "sweep": null,
+        "max": 0.49066,
+        "min": 0.4787,
+        "last": 0.48613,
+        "v4_high": {
+          "touch": 1697230200,
+          "close": null,
+          "touch_first": true,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1697238000,
+        "controls": 5,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": null,
+        "max": 0.48523,
+        "min": 0.4787,
+        "last": 0.48114,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1697219100,
+        "controls": 5,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": null,
+        "max": 0.49066,
+        "min": 0.4787,
+        "last": 0.48773,
+        "v4_high": {
+          "touch": 1697230200,
+          "close": 1697393700,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1697428800,
+        "controls": 0
+      }
+    },
+    {
+      "symbol": "XRP",
+      "sample": "early",
+      "t4": 1697726700,
+      "t3": 1697727600,
+      "week_end": 1698033600,
+      "pivot": 1697698800,
+      "extreme": 0.47626,
+      "low": 0.48329,
+      "mid": 0.48853,
+      "mon_low": 0.48391,
+      "v3_bound": 0.48391,
+      "kind3": "M1-C",
+      "lost_closes": 0,
+      "wait_bars": 1,
+      "price": 0.48598,
+      "levels": {
+        "v4_high": 0.49377,
+        "v3_mid": 0.49780500000000005,
+        "monday_high": 0.5117
+      },
+      "wait": {
+        "sweep": null,
+        "max": 0.48615,
+        "min": 0.48355,
+        "last": 0.48598,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": true,
+      "after": {
+        "sweep": null,
+        "max": 0.53155,
+        "min": 0.48487,
+        "last": 0.51778,
+        "v4_high": {
+          "touch": 1697748000,
+          "close": 1697749200,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.5675675675675675,
+          "random_close_first": 0.527027027027027,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": 1697748000,
+          "close": 1697749200,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.5675675675675675,
+          "random_close_first": 0.28378378378378377,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": 1697749500,
+          "close": 1697757300,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1697814000,
+        "controls": 74,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": null,
+        "max": 0.53155,
+        "min": 0.48487,
+        "last": 0.51868,
+        "v4_high": {
+          "touch": 1697748000,
+          "close": 1697749200,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.5733333333333334,
+          "random_close_first": 0.5333333333333333,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": 1697748000,
+          "close": 1697749200,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.5466666666666666,
+          "random_close_first": 0.28,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": 1697749500,
+          "close": 1697757300,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1697813100,
+        "controls": 75,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": null,
+        "max": 0.5333,
+        "min": 0.48487,
+        "last": 0.52425,
+        "v4_high": {
+          "touch": 1697748000,
+          "close": 1697749200,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true
+        },
+        "v3_mid": {
+          "touch": 1697748000,
+          "close": 1697749200,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true
+        },
+        "monday_high": {
+          "touch": 1697749500,
+          "close": 1697757300,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true
+        },
+        "until": 1698033600,
+        "controls": 0
+      }
+    },
+    {
+      "symbol": "LTC",
+      "sample": "early",
+      "t4": 1700244900,
+      "t3": 1700261100,
+      "week_end": 1700456400,
+      "pivot": 1700238900,
+      "extreme": 67.96,
+      "low": 69.7,
+      "mid": 70.69,
+      "mon_low": 70.01,
+      "v3_bound": 70.01,
+      "kind3": "M1-C",
+      "lost_closes": 8,
+      "wait_bars": 18,
+      "price": 70.12,
+      "levels": {
+        "v4_high": 71.68,
+        "v3_mid": 72.18,
+        "monday_high": 74.35
+      },
+      "wait": {
+        "sweep": null,
+        "max": 70.18,
+        "min": 69.4,
+        "last": 70.12,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": true,
+      "after": {
+        "sweep": 1700290800,
+        "max": 70.42,
+        "min": 67.4,
+        "last": 69.66,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.3333333333333333,
+          "random_close_first": 0.3333333333333333,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.3333333333333333,
+          "random_close_first": 0.3333333333333333,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.041666666666666664,
+          "random_close_first": 0.020833333333333332,
+          "random_dual": 0.0
+        },
+        "until": 1700347500,
+        "controls": 48,
+        "random_all": 0.041666666666666664
+      },
+      "common": {
+        "sweep": 1700290800,
+        "max": 70.42,
+        "min": 67.4,
+        "last": 69.59,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.26666666666666666,
+          "random_close_first": 0.26666666666666666,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.25,
+          "random_close_first": 0.23333333333333334,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1700331300,
+        "controls": 60,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": 1700290800,
+        "max": 70.69,
+        "min": 67.4,
+        "last": 70.44,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.3333333333333333,
+          "random_close_first": 0.3333333333333333,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.3333333333333333,
+          "random_close_first": 0.3333333333333333,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.25,
+          "random_close_first": 0.25,
+          "random_dual": 0.0
+        },
+        "until": 1700456400,
+        "controls": 48,
+        "random_all": 0.25
+      }
+    },
+    {
+      "symbol": "XRP",
+      "sample": "early",
+      "t4": 1717068600,
+      "t3": 1717084800,
+      "week_end": 1717387200,
+      "pivot": 1717056300,
+      "extreme": 0.5126,
+      "low": 0.5209,
+      "mid": 0.52755,
+      "mon_low": 0.5235,
+      "v3_bound": 0.5235,
+      "kind3": "M1-A",
+      "lost_closes": 3,
+      "wait_bars": 18,
+      "price": 0.5247,
+      "levels": {
+        "v4_high": 0.5342,
+        "v3_mid": 0.53235,
+        "monday_high": 0.5412
+      },
+      "wait": {
+        "sweep": null,
+        "max": 0.5248,
+        "min": 0.5197,
+        "last": 0.5247,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": null,
+        "max": 0.5264,
+        "min": 0.516,
+        "last": 0.5174,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.015873015873015872,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.06349206349206349,
+          "random_close_first": 0.047619047619047616,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1717171200,
+        "controls": 63,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": null,
+        "max": 0.5264,
+        "min": 0.516,
+        "last": 0.5211,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.015625,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0625,
+          "random_close_first": 0.046875,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1717155000,
+        "controls": 64,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": 1717171800,
+        "max": 0.5264,
+        "min": 0.5079,
+        "last": 0.5166,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1717387200,
+        "controls": 0
+      }
+    },
+    {
+      "symbol": "LINK",
+      "sample": "early",
+      "t4": 1725692400,
+      "t3": 1725711300,
+      "week_end": 1725854400,
+      "pivot": 1725656400,
+      "extreme": 9.281,
+      "low": 9.811,
+      "mid": 10.1125,
+      "mon_low": 10.336,
+      "v3_bound": 10.001662,
+      "kind3": "M1-C",
+      "lost_closes": 0,
+      "wait_bars": 21,
+      "price": 10.023,
+      "levels": {
+        "v4_high": 10.414,
+        "v3_mid": 10.6065,
+        "monday_high": 10.877
+      },
+      "wait": {
+        "sweep": null,
+        "max": 10.035,
+        "min": 9.812,
+        "last": 10.023,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": null,
+        "max": 10.376,
+        "min": 9.931,
+        "last": 10.291,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0967741935483871,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1725797700,
+        "controls": 31,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": null,
+        "max": 10.306,
+        "min": 9.931,
+        "last": 10.223,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0967741935483871,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1725778800,
+        "controls": 31,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": null,
+        "max": 10.454,
+        "min": 9.931,
+        "last": 10.355,
+        "v4_high": {
+          "touch": 1725834000,
+          "close": 1725834600,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0967741935483871,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1725854400,
+        "controls": 31,
+        "random_all": 0.0
+      }
+    },
+    {
+      "symbol": "AVAX",
+      "sample": "early",
+      "t4": 1728016200,
+      "t3": 1728218700,
+      "week_end": 1728273600,
+      "pivot": 1727970000,
+      "extreme": 23.88,
+      "low": 25.007,
+      "mid": 25.894,
+      "mon_low": 27.541,
+      "v3_bound": 26.629450000000002,
+      "kind3": "M1-C",
+      "lost_closes": 1,
+      "wait_bars": 225,
+      "price": 26.635,
+      "levels": {
+        "v4_high": 26.781,
+        "v3_mid": 28.2785,
+        "monday_high": 29.016
+      },
+      "wait": {
+        "sweep": null,
+        "max": 26.664,
+        "min": 24.906,
+        "last": 26.635,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": null,
+        "max": 27.553,
+        "min": 26.421,
+        "last": 27.163,
+        "v4_high": {
+          "touch": 1728219900,
+          "close": 1728225000,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1728305100,
+        "controls": 0
+      },
+      "common": null,
+      "week": {
+        "sweep": null,
+        "max": 27.55,
+        "min": 26.421,
+        "last": 27.288,
+        "v4_high": {
+          "touch": 1728219900,
+          "close": 1728225000,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1728273600,
+        "controls": 0
+      }
+    },
+    {
+      "symbol": "INJ",
+      "sample": "early",
+      "t4": 1728047700,
+      "t3": 1728262800,
+      "week_end": 1728273600,
+      "pivot": 1727970000,
+      "extreme": 18.523,
+      "low": 20.119,
+      "mid": 21.249499999999998,
+      "mon_low": 22.567,
+      "v3_bound": 21.124588,
+      "kind3": "M1-C",
+      "lost_closes": 102,
+      "wait_bars": 239,
+      "price": 21.181,
+      "levels": {
+        "v4_high": 22.38,
+        "v3_mid": 23.734,
+        "monday_high": 24.901
+      },
+      "wait": {
+        "sweep": null,
+        "max": 21.244,
+        "min": 19.555,
+        "last": 21.181,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": null,
+        "max": 21.752,
+        "min": 20.351,
+        "last": 20.629,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1728349200,
+        "controls": 0
+      },
+      "common": null,
+      "week": {
+        "sweep": null,
+        "max": 21.523,
+        "min": 21.003,
+        "last": 21.154,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1728273600,
+        "controls": 0
+      }
+    },
+    {
+      "symbol": "INJ",
+      "sample": "early",
+      "t4": 1728612000,
+      "t3": 1728638100,
+      "week_end": 1728878400,
+      "pivot": 1728582900,
+      "extreme": 18.54,
+      "low": 19.199,
+      "mid": 19.629,
+      "mon_low": 20.351,
+      "v3_bound": 19.485182,
+      "kind3": "M1-C",
+      "lost_closes": 2,
+      "wait_bars": 29,
+      "price": 19.495,
+      "levels": {
+        "v4_high": 20.059,
+        "v3_mid": 21.051499999999997,
+        "monday_high": 21.752
+      },
+      "wait": {
+        "sweep": null,
+        "max": 19.496,
+        "min": 19.157,
+        "last": 19.495,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": null,
+        "max": 20.834,
+        "min": 19.464,
+        "last": 20.6,
+        "v4_high": {
+          "touch": 1728655500,
+          "close": 1728656100,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1728724500,
+        "controls": 24,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": null,
+        "max": 20.636,
+        "min": 19.464,
+        "last": 20.574,
+        "v4_high": {
+          "touch": 1728655500,
+          "close": 1728656100,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1728698400,
+        "controls": 40,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": null,
+        "max": 21.218,
+        "min": 19.464,
+        "last": 21.134,
+        "v4_high": {
+          "touch": 1728655500,
+          "close": 1728656100,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true
+        },
+        "v3_mid": {
+          "touch": 1728877200,
+          "close": 1728877500,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1728878400,
+        "controls": 0
+      }
+    },
+    {
+      "symbol": "AAVE",
+      "sample": "early",
+      "t4": 1730040300,
+      "t3": 1730070900,
+      "week_end": 1730088000,
+      "pivot": 1729898400,
+      "extreme": 131.54,
+      "low": 143.9,
+      "mid": 148.51,
+      "mon_low": 151.47,
+      "v3_bound": 147.91649999999998,
+      "kind3": "M1-C",
+      "lost_closes": 0,
+      "wait_bars": 34,
+      "price": 148.0,
+      "levels": {
+        "v4_high": 153.12,
+        "v3_mid": 154.345,
+        "monday_high": 157.22
+      },
+      "wait": {
+        "sweep": null,
+        "max": 148.06,
+        "min": 143.69,
+        "last": 148.0,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": null,
+        "max": 154.38,
+        "min": 146.39,
+        "last": 152.95,
+        "v4_high": {
+          "touch": 1730110500,
+          "close": 1730114100,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": 1730156400,
+          "close": null,
+          "touch_first": true,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1730157300,
+        "controls": 96,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": null,
+        "max": 153.95,
+        "min": 146.39,
+        "last": 151.14,
+        "v4_high": {
+          "touch": 1730110500,
+          "close": 1730114100,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1730126700,
+        "controls": 96,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": null,
+        "max": 148.91,
+        "min": 146.39,
+        "last": 147.45,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1730088000,
+        "controls": 114,
+        "random_all": 0.0
+      }
+    },
+    {
+      "symbol": "LTC",
+      "sample": "early",
+      "t4": 1744816500,
+      "t3": 1744824600,
+      "week_end": 1745208000,
+      "pivot": 1744811700,
+      "extreme": 73.56,
+      "low": 74.65,
+      "mid": 75.53,
+      "mon_low": 75.66,
+      "v3_bound": 75.66,
+      "kind3": "M1-A",
+      "lost_closes": 1,
+      "wait_bars": 9,
+      "price": 75.78,
+      "levels": {
+        "v4_high": 76.41,
+        "v3_mid": 77.625,
+        "monday_high": 79.59
+      },
+      "wait": {
+        "sweep": null,
+        "max": 76.01,
+        "min": 74.08,
+        "last": 75.78,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": 1744826100,
+        "max": 76.55,
+        "min": 73.25,
+        "last": 75.95,
+        "v4_high": {
+          "touch": 1744908600,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.9259259259259259,
+          "random_close_first": 0.8888888888888888,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.2962962962962963,
+          "random_close_first": 0.18518518518518517,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1744911000,
+        "controls": 27,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": 1744826100,
+        "max": 76.04,
+        "min": 73.25,
+        "last": 75.01,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.8484848484848485,
+          "random_close_first": 0.8181818181818182,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.24242424242424243,
+          "random_close_first": 0.15151515151515152,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1744902900,
+        "controls": 33,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": 1744826100,
+        "max": 79.85,
+        "min": 73.25,
+        "last": 79.0,
+        "v4_high": {
+          "touch": 1744908600,
+          "close": 1744997400,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": 1745178600,
+          "close": 1745180100,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": 1745201700,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1745208000,
+        "controls": 0
+      }
+    },
+    {
+      "symbol": "BNB",
+      "sample": "late",
+      "t4": 1761867900,
+      "t3": 1761886800,
+      "week_end": 1762146000,
+      "pivot": 1761854700,
+      "extreme": 1040.9,
+      "low": 1071.4,
+      "mid": 1095.7,
+      "mon_low": 1129.4,
+      "v3_bound": 1096.3988000000002,
+      "kind3": "M1-C",
+      "lost_closes": 0,
+      "wait_bars": 21,
+      "price": 1098.2,
+      "levels": {
+        "v4_high": 1120.0,
+        "v3_mid": 1156.1,
+        "monday_high": 1182.8
+      },
+      "wait": {
+        "sweep": null,
+        "max": 1099.9,
+        "min": 1072.0,
+        "last": 1098.2,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": null,
+        "max": 1104.0,
+        "min": 1070.9,
+        "last": 1089.5,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.06976744186046512,
+          "random_close_first": 0.06976744186046512,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1761973200,
+        "controls": 43,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": null,
+        "max": 1104.0,
+        "min": 1070.9,
+        "last": 1089.9,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.125,
+          "random_close_first": 0.125,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1761954300,
+        "controls": 48,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": 1762142100,
+        "max": 1104.0,
+        "min": 1031.3,
+        "last": 1043.3,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1762146000,
+        "controls": 0
+      }
+    },
+    {
+      "symbol": "INJ",
+      "sample": "late",
+      "t4": 1772961300,
+      "t3": 1772965800,
+      "week_end": 1773028800,
+      "pivot": 1772938200,
+      "extreme": 2.774,
+      "low": 2.827,
+      "mid": 2.8695,
+      "mon_low": 2.968,
+      "v3_bound": 2.854288,
+      "kind3": "M1-C",
+      "lost_closes": 0,
+      "wait_bars": 5,
+      "price": 2.863,
+      "levels": {
+        "v4_high": 2.912,
+        "v3_mid": 3.06,
+        "monday_high": 3.152
+      },
+      "wait": {
+        "sweep": null,
+        "max": 2.874,
+        "min": 2.828,
+        "last": 2.863,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": 1773007200,
+        "max": 2.921,
+        "min": 2.753,
+        "last": 2.882,
+        "v4_high": {
+          "touch": 1773044700,
+          "close": 1773045000,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.4864864864864865,
+          "random_close_first": 0.47297297297297297,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1773052200,
+        "controls": 74,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": 1773007200,
+        "max": 2.919,
+        "min": 2.753,
+        "last": 2.889,
+        "v4_high": {
+          "touch": 1773044700,
+          "close": 1773045000,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.4864864864864865,
+          "random_close_first": 0.47297297297297297,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1773047700,
+        "controls": 74,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": 1773007200,
+        "max": 2.877,
+        "min": 2.753,
+        "last": 2.838,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.3829787234042553,
+          "random_close_first": 0.35106382978723405,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1773028800,
+        "controls": 94,
+        "random_all": 0.0
+      }
+    },
+    {
+      "symbol": "PEPE",
+      "sample": "late",
+      "t4": 1779994800,
+      "t3": 1780073100,
+      "week_end": 1780286400,
+      "pivot": 1779977100,
+      "extreme": 3.275e-06,
+      "low": 3.412e-06,
+      "mid": 3.5065000000000002e-06,
+      "mon_low": 3.518e-06,
+      "v3_bound": 3.43148e-06,
+      "kind3": "M1-C",
+      "lost_closes": 75,
+      "wait_bars": 87,
+      "price": 3.432e-06,
+      "levels": {
+        "v4_high": 3.601e-06,
+        "v3_mid": 3.588e-06,
+        "monday_high": 3.658e-06
+      },
+      "wait": {
+        "sweep": null,
+        "max": 3.456e-06,
+        "min": 3.305e-06,
+        "last": 3.432e-06,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": null,
+        "max": 3.455e-06,
+        "min": 3.363e-06,
+        "last": 3.441e-06,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1780159500,
+        "controls": 0
+      },
+      "common": {
+        "sweep": null,
+        "max": 3.449e-06,
+        "min": 3.372e-06,
+        "last": 3.386e-06,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1780081200,
+        "controls": 17,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": null,
+        "max": 3.469e-06,
+        "min": 3.337e-06,
+        "last": 3.431e-06,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "until": 1780286400,
+        "controls": 0
+      }
+    },
+    {
+      "symbol": "XRP",
+      "sample": "late",
+      "t4": 1786758300,
+      "t3": 1786761000,
+      "week_end": 1786939200,
+      "pivot": 1786746000,
+      "extreme": 0.9861,
+      "low": 1.0003,
+      "mid": 1.00755,
+      "mon_low": 1.0045,
+      "v3_bound": 1.0045,
+      "kind3": "M1-A",
+      "lost_closes": 0,
+      "wait_bars": 3,
+      "price": 1.0048,
+      "levels": {
+        "v4_high": 1.0148,
+        "v3_mid": 1.0221,
+        "monday_high": 1.0397
+      },
+      "wait": {
+        "sweep": null,
+        "max": 1.0056,
+        "min": 1.0001,
+        "last": 1.0048,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": null,
+        "max": 1.0073,
+        "min": 0.9991,
+        "last": 1.0019,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.38666666666666666,
+          "random_close_first": 0.3466666666666667,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.013333333333333334,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1786847400,
+        "controls": 75,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": null,
+        "max": 1.0073,
+        "min": 0.9991,
+        "last": 1.0013,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.35802469135802467,
+          "random_close_first": 0.32098765432098764,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.012345679012345678,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1786844700,
+        "controls": 81,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": null,
+        "max": 1.0073,
+        "min": 0.9874,
+        "last": 1.0019,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.3333333333333333,
+          "random_close_first": 0.3333333333333333,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1786939200,
+        "controls": 15,
+        "random_all": 0.0
+      }
+    },
+    {
+      "symbol": "ENA",
+      "sample": "late",
+      "t4": 1791531900,
+      "t3": 1791608400,
+      "week_end": 1791777600,
+      "pivot": 1791483000,
+      "extreme": 0.19383,
+      "low": 0.21601,
+      "mid": 0.22842,
+      "mon_low": 0.23636,
+      "v3_bound": 0.22011277999999998,
+      "kind3": "M1-C",
+      "lost_closes": 50,
+      "wait_bars": 85,
+      "price": 0.22014,
+      "levels": {
+        "v4_high": 0.24083,
+        "v3_mid": 0.24950499999999998,
+        "monday_high": 0.26265
+      },
+      "wait": {
+        "sweep": null,
+        "max": 0.22105,
+        "min": 0.21035,
+        "last": 0.22014,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": false,
+      "after": {
+        "sweep": null,
+        "max": 0.22527,
+        "min": 0.21793,
+        "last": 0.22382,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.47058823529411764,
+          "random_close_first": 0.4264705882352941,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1791694800,
+        "controls": 68,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": null,
+        "max": 0.22226,
+        "min": 0.21844,
+        "last": 0.21893,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1791618300,
+        "controls": 89,
+        "random_all": 0.0
+      },
+      "week": {
+        "sweep": null,
+        "max": 0.24398,
+        "min": 0.21793,
+        "last": 0.24387,
+        "v4_high": {
+          "touch": 1791736800,
+          "close": 1791737100,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.375,
+          "random_close_first": 0.28125,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1791777600,
+        "controls": 32,
+        "random_all": 0.0
+      }
+    },
+    {
+      "symbol": "ETH",
+      "sample": "review",
+      "t4": 1797452100,
+      "t3": 1797468300,
+      "week_end": 1797829200,
+      "pivot": 1797438300,
+      "extreme": 1302.47,
+      "low": 1350.01,
+      "mid": 1386.28,
+      "mon_low": 1365,
+      "v3_bound": 1365,
+      "kind3": "M1-C",
+      "lost_closes": 0,
+      "wait_bars": 18,
+      "price": 1372.09,
+      "levels": {
+        "v4_high": 1422.55,
+        "v3_mid": 1427.47,
+        "monday_high": 1489.94
+      },
+      "wait": {
+        "sweep": null,
+        "max": 1377.25,
+        "min": 1347.3,
+        "last": 1372.09,
+        "v4_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "v3_mid": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        },
+        "monday_high": {
+          "touch": null,
+          "close": null,
+          "touch_first": false,
+          "dual": false,
+          "close_first": false
+        }
+      },
+      "original_mon_low": true,
+      "after": {
+        "sweep": null,
+        "max": 1508.7,
+        "min": 1367.37,
+        "last": 1448.04,
+        "v4_high": {
+          "touch": 1797503400,
+          "close": 1797505200,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": 1797503700,
+          "close": 1797506100,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": 1797519000,
+          "close": 1797527700,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1797554700,
+        "controls": 24,
+        "random_all": 0.0
+      },
+      "common": {
+        "sweep": null,
+        "max": 1508.7,
+        "min": 1367.37,
+        "last": 1492.19,
+        "v4_high": {
+          "touch": 1797503400,
+          "close": 1797505200,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "v3_mid": {
+          "touch": 1797503700,
+          "close": 1797506100,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "monday_high": {
+          "touch": 1797519000,
+          "close": 1797527700,
+          "touch_first": true,
+          "dual": false,
+          "close_first": true,
+          "random_touch_first": 0.0,
+          "random_close_first": 0.0,
+          "random_dual": 0.0
+        },
+        "until": 1797538500,
+        "controls": 32,
+        "random_all": 0.0
+      },
+      "week": null
+    }
+  ]
+}

@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-v3-extension-okx26-20261218-v1
+    artifact_type: dataset
+    role: post_v3_target_times_and_matched_clock_expectations
+    source_repo: darkforest-x/fable-trading
+    source_commit: 60f99eb9ebe7b2a6826854fa5cff59b5b4fa8dd2
+    generator_commit: 60f99eb9ebe7b2a6826854fa5cff59b5b4fa8dd2
+    source_path: experiments/active/exp-playbook-v3-extension-okx26-20261218-v1/okx26-targets.json
+    storage_uri: repo://experiments/active/exp-playbook-v3-extension-okx26-20261218-v1/okx26-targets.json
+    sha256: 50829b9d6beda986454e6bbc13d7ca44648ff943e8c2df357949384b1d6ac8a1
+    size_bytes: 69895
+    data_cutoff: "2026-12-18T08:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen OKX26 native event sample, 16 expansion plus one discovery. After = V3+24h, common = V4+24h, week = NY week end. Target touch uses 5m open labels, strict close uses 15m end. Window null if unavailable or nonpositive. Raw timestamps retained even if the sweep occurred first."
+
   - artifact_id: playbook-v4-v3-recovery-okx26-20261218-v1
     artifact_type: dataset
     role: native_recovery_event_paths_and_matched_clock_expectations

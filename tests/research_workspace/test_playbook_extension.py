@@ -50,3 +50,33 @@ def test_prehit_is_distinct_from_new_close_and_unmatched_is_retained():
     assert rates(rows, "after", "v4_high", "touch") == dict(
         n=2, hits=1, matched_n=1, matched_hits=1, random=.25, dual=0)
     assert rates(rows, "after", "v4_high", "close")["n"] == 3
+
+
+def test_archived_targets_keep_observation_and_confirmation_separate():
+    import json
+    from pathlib import Path
+
+    path = (Path(__file__).resolve().parents[2] / "experiments/active" /
+            "exp-playbook-v3-extension-okx26-20261218-v1/okx26-targets.json")
+    data = json.loads(path.read_text())
+    review, = [r for r in data["events"] if r["sample"] == "review"]
+    assert review["symbol"] == "ETH" and review["week"] is None
+    eth = review["after"]
+    assert eth["v4_high"]["touch"] < eth["v3_mid"]["touch"] < eth["v4_high"]["close"]
+    assert eth["v4_high"]["close"] < eth["v3_mid"]["close"] < eth["monday_high"]["touch"]
+    assert eth["monday_high"]["touch"] < eth["monday_high"]["close"]
+    history = [r for r in data["events"] if r["sample"] != "review"]
+    assert len(history) == 16 and sum(r["original_mon_low"] for r in history) == 3
+    assert sum(r["after"]["controls"] for r in history) == 694
+    for name, pair in zip(("v4_high", "v3_mid", "monday_high"), ((5, 4), (2, 1), (1, 1))):
+        for kind, n in zip(("touch", "close"), pair):
+            stats = rates(history, "after", name, kind)
+            assert stats == data["expansion"]["after"][name][kind]
+            assert stats["hits"] == n and stats["matched_n"] == 13
+    confirmed = [r for r in history if r["after"]["v4_high"]["close_first"]]
+    assert all(r["sample"] == "early" for r in confirmed)
+    first_mid = [r for r in confirmed if r["after"]["v3_mid"]["touch_first"]]
+    assert {r["symbol"] for r in first_mid} == {"XRP", "AAVE"}
+    for r in first_mid:
+        when = r["after"]["v3_mid"]["touch"]
+        assert when < r["after"]["v4_high"]["close"] or when >= r["week_end"]
