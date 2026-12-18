@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-occupied-slots-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_occupied
+    source_repo: darkforest-x/fable-trading
+    source_commit: 24ad361110b936871b931e5511fa6b0776fb37f2
+    generator_commit: 24ad361110b936871b931e5511fa6b0776fb37f2
+    source_path: experiments/active/exp-spike-occupied-slots-okx26-20261219-v1/okx26-occupied.json.gz
+    storage_uri: repo://experiments/active/exp-spike-occupied-slots-okx26-20261219-v1/okx26-occupied.json.gz
+    sha256: aee64429d964bac9c612ce4ffa418aa8a351c028fa09b71e08ea3ad60fce2995
+    size_bytes: 126554
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Optimistic bound on subsets of fixed H1 and M15 native plans, for 1000 capital, per-parent 1 pct risk and 75 pct notional, two symbols until final exit. No new economic results."
+
   - artifact_id: spike-recovered-m2a-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_recovered
