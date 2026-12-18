@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-add-two-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_add_two
+    source_repo: darkforest-x/fable-trading
+    source_commit: d7448a08b4d6daa6213644bed28b534b47f0f57e
+    generator_commit: d7448a08b4d6daa6213644bed28b534b47f0f57e
+    source_path: experiments/active/exp-spike-mac-add-two-okx26-20261219-v1/okx26-mac-add-two.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-add-two-okx26-20261219-v1/okx26-mac-add-two.json.gz
+    sha256: 76aa38a8eaae69f92dba441abdb9fbe1263d6b95ab02d5c20499f032b715fbfc
+    size_bytes: 233070
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_add_two with H2 retest capital digest 24e24270b7d65e6cf2fb6280b262cded5f4a58d23c9af7adba5f0d1bf97c83cf. Rebuild standing Mac M2-A account and H2 charts, deduplicate terms and reconcile the cash change on four clocks."
+
   - artifact_id: spike-mac-two-retest-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_two_retest
