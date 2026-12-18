@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-four-warning-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_four_warning
+    source_repo: darkforest-x/fable-trading
+    source_commit: dffa871ff9cad8bf69606262bf20d2becc498479
+    generator_commit: dffa871ff9cad8bf69606262bf20d2becc498479
+    source_path: experiments/active/exp-spike-four-warning-okx26-20261219-v1/okx26-four-warning.json.gz
+    storage_uri: repo://experiments/active/exp-spike-four-warning-okx26-20261219-v1/okx26-four-warning.json.gz
+    sha256: 35025be5a59b71de7f4f43f862ba4b4880bea3d4e0b8583b56d87901649535ec
+    size_bytes: 273901
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Reconciled all 72 earlier baselines and control accounts. Attribution of accepted net by model, instrument and expiry clock. M4-A still includes hypothetical chart triggers. Five-minute close marks, historical selection and overlapping windows."
+
   - artifact_id: spike-chart-leaders-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_chart_leaders

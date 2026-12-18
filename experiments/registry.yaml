@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-four-warning-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: a64b86db0b4b827d1fe7ed601e77e0ca99ca5e87
-    status: active
+    source_commit: dffa871ff9cad8bf69606262bf20d2becc498479
+    status: rejected
     question: "Does timely M1 observation still help the complete standalone four-hour study when the paper desk warning M2-D is ineligible for a short?"
     single_variable: "Exclude only native M2-D from both previously locked 4H clock baselines and remove its original control draws. Other native plans keep the same admission and capacity rules. Compare to their unchanged registered accounts in exp-spike-four-hour and exp-spike-four-retest OKX26."
-    result: "Pending."
+    result: "Excluding M2-D, V3 ends improved from 987.73/922.87/917.29 to 1050.82/1098.66/1060.99. Earlier timely matched 1050.82 vs 867.22/892.80 and 1098.66 vs 784.95/793.60. Recent timely matched 1068.01 vs 786.07/922.13. DD 12.18 percent, 62 wins in 119 trades, peak 1174.22. VVV contributed 70.81 of 60.99 net. Recent single/both 915.89/929.87 vs 960.81/1013.01 and 1016.33/1022.59. No target."
     notes: "Reallocate existing Nautilus tickets with the same slots, deadline, fund marks, commission and slippage. Report paid results, prior baseline, slot upper bounds and ex post concentration of net cash by instrument and expiry week. Historical 26-contract pool, repeated histories, no claim of full paper compliance or fresh evidence."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-four-warning-okx26-20261219-v1]
 
   - experiment_id: exp-spike-chart-leaders-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
