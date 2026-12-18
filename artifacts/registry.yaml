@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-week-confirm-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_week_confirm
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3eaf9fd536a8defbebb523974f2ce8258408c075
+    generator_commit: 3eaf9fd536a8defbebb523974f2ce8258408c075
+    source_path: experiments/active/exp-spike-week-confirm-okx26-20261219-v1/okx26-week-confirm.json.gz
+    storage_uri: repo://experiments/active/exp-spike-week-confirm-okx26-20261219-v1/okx26-week-confirm.json.gz
+    sha256: 82ff7318ab0e3bc79fdbe92aa874a124456083a75361a40cd0399f933dbda57f
+    size_bytes: 488817
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Replay week_confirm with the output directory. Pinned weekly source clocks, prior-account equality, later-plan identities, controls and subset bounds. Historical only."
+
   - artifact_id: spike-week-first-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_week_first

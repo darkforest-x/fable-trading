@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-week-confirm-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: acee25e9b6869516bc1c0568bb40c3da6bcef9c5
-    status: active
+    source_commit: 3eaf9fd536a8defbebb523974f2ce8258408c075
+    status: rejected
     question: "Can waiting for both native weekly V3 clocks improve the first-arrival account once later confirmation prices are enforced?"
     single_variable: "Change first eligible arrival to concurrence for the same week, symbol, model and origin 15m interval. Settle the later plan only, choose M15 on simultaneous closes. Never use the first quote or condition earlier participation on a future signal. Keep capital and native terms unchanged."
-    result: "Pending."
+    result: "Second eligible V3 native quote: 1290/1370/1395 joint origins, funded 331/340/343. Ends 589.50/690.51/663.03, DD 43.78/38.82/38.95 pct. Recent paired 654.02 vs 791.50/889.47. Optimistic subset peaks 21852.22/27902.24/29594.13 preclude 100x under frozen sizing and terms."
     notes: "Explicit post-hoc response to poor M5-only results. Reconcile first-arrival baseline. Check every joint record for decision causality and coverage. Use original later-clock matched controls and costs. No trade or promotion."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-week-confirm-okx26-20261219-v1]
 
   - experiment_id: exp-spike-week-first-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
