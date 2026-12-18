@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-radar-target-room-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_radar_target
+    source_repo: darkforest-x/fable-trading
+    source_commit: 941b3cf379cce29d46c9040f064687e9d29c5df2
+    generator_commit: 941b3cf379cce29d46c9040f064687e9d29c5df2
+    source_path: experiments/active/exp-spike-radar-target-room-okx26-20261219-v1/okx26-radar-target.json.gz
+    storage_uri: repo://experiments/active/exp-spike-radar-target-room-okx26-20261219-v1/okx26-radar-target.json.gz
+    sha256: cdaf9124f5045a466ff24839031ccae184ca2193966d9c6b4b55f64bd5aff6d3
+    size_bytes: 338963
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Fixed final limit caps favorable price only. Verified the prior protected event evidence, no prior exit exceeded its resting target, and all original independent net contributions are dominated."
+
   - artifact_id: spike-radar-protected-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_radar_protected
