@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-cloud-m4-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 362f068e4872b5f2ea17024d0e99ac6011cbba18
+    status: active
+    question: "Can peer-aligned fast weekly M4-A add to the unchanged local two-slot account across disjoint halves?"
+    single_variable: "Add the entire previously measured peer-aligned weekly M4-A stream to local-four-omit. Preserve scores, sizes, clocks, matched controls, execution and expiry. No replacement of existing positions."
+    result: "Pending."
+    notes: "Post-hoc addition after the cloud-m4 study. Rebuild standalone first. Separate direct additions, missing trades and resizing. Attribute the final clipped week and retain all four disjoint halves plus the overlapping recent window."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-cloud-m4-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6ec10ccb80e99ce216194db91995708a10bab915
