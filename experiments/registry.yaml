@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-travel-time-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 886e8f2f99de8c7a72b3490c760873ce1b26a333
-    status: active
+    source_commit: 8c6c6e6259c7353b6e28bf5196479dc96ddb9158
+    status: rejected
     question: "Can visible directional displacement from the native origin give a better estimate of slot duration than always assuming NY expiry?"
     single_variable: "Change only the horizon estimate in mac-goal-pace. Use the signal close minus last closed quote at the native origin, projected to the final target at unchanged speed. Cap at the known NY expiry. If motion is adverse or zero retain the original expiry. No change to actual exits, thresholds, funding, risk or admission order."
-    result: "Pending."
+    result: "Four disjoint half-years end 577.06 / 365.93 / 577.68 / 329.18 with drawdown 51.42 / 66.28 / 52.30 / 69.65 percent. Recent 379.38 with 64.87 percent drawdown. Matched recent 447.44 vs 426.35 and 394.11. New estimate admits the ETH M15 confirmation but both slots are occupied."
     notes: "Use original Mac union receipts plus H2 and fixed M30, four disjoint periods and recent overlap. Verify Swift with independent Python at the source close, recover all prior expiry choices, perturb future input and audit original matched clocks. Motivated by the viewed ETH case and retrospective only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-travel-time-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-goal-pace-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

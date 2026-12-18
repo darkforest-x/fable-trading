@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-travel-time-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_travel_time
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8c6c6e6259c7353b6e28bf5196479dc96ddb9158
+    generator_commit: 8c6c6e6259c7353b6e28bf5196479dc96ddb9158
+    source_path: experiments/active/exp-spike-mac-travel-time-okx26-20261219-v1/okx26-mac-travel-time.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-travel-time-okx26-20261219-v1/okx26-mac-travel-time.json.gz
+    sha256: 1779e513d67aab6de157371301c34b3cd6f81f3147023eccb4cb081cb2e03619
+    size_bytes: 2488452
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_travel_time under nautilus-python. Closed origin quotes and Swift parity, causal projected durations, actual native receipts and paired random clocks. Windows share history with prior research."
+
   - artifact_id: spike-mac-goal-pace-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_goal_pace
