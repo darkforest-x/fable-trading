@@ -80,7 +80,7 @@ def reason(row, minimum):
     return None
 
 
-def scan(exe, fw, symbols, batch, cut):
+def scan(exe, fw, symbols, batch, cut, compare=False):
     start = batch["start"]
     book = {s: fw.Prefix(o.RUNTIME, s, start, cut).advance(cut)
             for s in symbols if s not in batch["missing"]}
@@ -88,11 +88,11 @@ def scan(exe, fw, symbols, batch, cut):
     feed = dict(book=book, week=batch["week"], expires=expires // 1000,
                 cut=cut // 1000, start=start // 1000)
     blob = json.dumps(feed, allow_nan=False, separators=(",", ":")).encode()
-    run = subprocess.run([exe], input=blob, stdout=subprocess.PIPE, check=True)
+    run = subprocess.run([exe, "--compare"] if compare else [exe], input=blob, stdout=subprocess.PIPE, check=True)
     result = json.loads(run.stdout)
     result.update(expires=expires, feed_sha=hashlib.sha256(blob).hexdigest())
     expected = (len(book) - 1) * ((cut - start) // HOUR - 24)
-    for arm in ("V3", "V4.2"):
+    for arm in (("V3", "V4.2", "V4.2-both") if compare else ("V3", "V4.2")):
         assert sum(n for k, n in result["clocks"].items() if k.startswith(arm+"/")) == expected
     return result
 
@@ -129,7 +129,7 @@ def decisions(batches, fw, minimum):
                 row["levels"] = plan
 
 
-def run():
+def run(compare=False):
     data = p.archive(p.REVIEWS, p.INPUTS["reviews"])
     build, fw, paper = o.load_adapter()
     assert {k: tuple(v) for k, v in data["windows"].items()} == o.PERIODS
@@ -140,10 +140,10 @@ def run():
                            ["swiftc", "--version"], text=True))
 
         def job(prior):
-            result = scan(exe, fw, data["symbols"], prior, prior["cutoff"])
+            result = scan(exe, fw, data["symbols"], prior, prior["cutoff"], compare)
             at = prior["prefix_check"]
             if at is not None:
-                earlier = scan(exe, fw, data["symbols"], prior, at)
+                earlier = scan(exe, fw, data["symbols"], prior, at, compare)
                 assert earlier["rows"] == [r for r in result["rows"] if r["t"] <= at]
                 result["prefix_sha"] = earlier["feed_sha"]
             return dict({k: v for k, v in prior.items() if k != "rows"}, **result)
@@ -155,7 +155,7 @@ def run():
                 print(batch["period"], batch["week"], len(batch["rows"]), flush=True)
     decisions(batches, fw, paper.MIN_STOP_FRACTION)
     for name in o.PERIODS:
-        for arm in ("V3", "V4.2"):
+        for arm in (("V3", "V4.2", "V4.2-both") if compare else ("V3", "V4.2")):
             rows = [r for b in batches if b["period"] == name for r in b["rows"] if r["arm"] == arm]
             print(name, arm, Counter(r.get("skip", "selected") for r in rows),
                   Counter(r["model"] for r in rows if "levels" in r))

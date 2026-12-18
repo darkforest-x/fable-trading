@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-radar-confirmation-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: d345ad30a2108ce5c1f1c48f2dbedf0c1666893d
+    status: active
+    question: "Does waiting for both native V4.2 retests reach net >100x and <50.1% 5m MTM drawdown? How often do confirmed lower 1.618 M1-C entries actually pay midpoint and opposite targets?"
+    single_variable: "Native H1 structure confirmation mode: both vs single. Reuse the matched reference ledger and identical clocks, risk, execution and random protocol. Read the native extension tag at decision time."
+    result: "Pending."
+    notes: "Same 54 weekly inputs and two fixed historical periods as exp-spike-radar-range-okx26-20261219-v1. Audit identical underlying single-mode decisions before comparing. Flagged 1.618 is a descriptive subgroup, not an entry filter. Measure first and second target fills on all independent plans and matched controls. Bound the union of original and new opportunities, allowing arbitrary selection with frozen fills. No tuning."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-radar-range-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c4d2804cea5dd1354687f00f4e919bc76a47fe59

@@ -41,6 +41,9 @@ struct Observer {
             row["msb"] = Int(msb) * 1000
         }
         if let score = r.qualityScore { row["score"] = score.score }
+        if compare {
+            row["swept"] = r.factorTags.contains(a.isLong ? "-1.618" : "+1.618")
+        }
         if let p = r.tradePlan {
             precondition(p.kind == a.kind && p.isLong == a.isLong && p.entryTime <= cut)
             row["plan_time"] = Int(p.entryTime) * 1000
@@ -62,6 +65,7 @@ func closed(_ values: [Candle], _ step: Double, _ cut: Double) -> [Candle] {
 
 let msg = try JSONDecoder().decode(Input.self, from: FileHandle.standardInput.readDataToEndOfFile())
 let reference = msg.book["BTC-USDT-SWAP"]!
+let compare = CommandLine.arguments.contains("--compare")
 var observer = Observer()
 var checks = 0
 for sym in msg.book.keys.sorted() where sym != "BTC-USDT-SWAP" {
@@ -79,20 +83,23 @@ for sym in msg.book.keys.sorted() where sym != "BTC-USDT-SWAP" {
             symbol: sym, chartPeriod: .h1, evalCandles: h, evalPeriod: .h1, m15Candles: q,
             weeks: [wk], trendlines: lines, btcH1Candles: btc, isLastEvalBarLive: false, cutoffTime: cut)
         observer.capture("V3", sym, cut, h.last!.close, v3.liveRadar)
-        let boxes = StructureRangeEngine.compute(
-            candles: h, period: .h1, cutoffTime: cut, useLastTest: true, confirmationMode: .singleSide)
-        func v4(_ ranges: [StructureRange]) -> PlaybookV3LiveRadar? {
-            RadarProbe.latest = nil
-            return PlaybookModelV4Engine.compute(
-                symbol: sym, period: .h1, candles: h, ranges: ranges, m15Candles: q,
-                trendlines: lines, btcH1Candles: btc, cutoffTime: cut, confirmationMode: .singleSide,
-                rangePeriod: .h1).liveRadar
-        }
-        let latest = v4(Array(boxes.suffix(1)))
-        observer.capture("V4.2", sym, cut, h.last!.close, latest)
-        if boxes.count > 1 && Int(cut) % 86400 == 0 {
-            precondition(latest == v4(boxes), "An older box affected the live radar")
-            checks += 1
+        let modes: [StructureConfirmationMode] = compare ? [.singleSide, .bothSides] : [.singleSide]
+        for mode in modes {
+            let boxes = StructureRangeEngine.compute(
+                candles: h, period: .h1, cutoffTime: cut, useLastTest: true, confirmationMode: mode)
+            func v4(_ ranges: [StructureRange]) -> PlaybookV3LiveRadar? {
+                RadarProbe.latest = nil
+                return PlaybookModelV4Engine.compute(
+                    symbol: sym, period: .h1, candles: h, ranges: ranges, m15Candles: q,
+                    trendlines: lines, btcH1Candles: btc, cutoffTime: cut, confirmationMode: mode,
+                    rangePeriod: .h1).liveRadar
+            }
+            let latest = v4(Array(boxes.suffix(1)))
+            observer.capture(mode == .singleSide ? "V4.2" : "V4.2-both", sym, cut, h.last!.close, latest)
+            if boxes.count > 1 && Int(cut) % 86400 == 0 {
+                precondition(latest == v4(boxes), "An older box affected the live radar")
+                checks += 1
+            }
         }
     }
 }
