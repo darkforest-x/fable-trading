@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-half-local-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5d155e3277694711baa08fb45e0d90dc0c562b6c
+    status: active
+    question: "What changes when selecting the native chart-period range setting on the 30m V4.2 chart instead of fixed H1?"
+    single_variable: "Change only fixedH1OnLowerPeriods to false. Use the existing desktop route including its automatic M15 recheck for a same-period M30 structure. Verify V3 is unchanged. Evaluate both native modes independently."
+    result: "Pending."
+    notes: "Replay five registered OKX26 periods, four disjoint and one overlapping. Compare unpinned full history, latest-box approximation and clipped prefixes. Same NY clock, last test, H4 trendlines, BTC H1, M2-D warning, first fresh plan, 5m quote and marks. Keep terms, costs, both matched controls and risk rules fixed."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-add-half-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 3b172fff411a5f947c01a3e6617554dca9a40f91
