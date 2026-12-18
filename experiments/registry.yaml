@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-local-weekly-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 5fb7eb168b2b29fd9d0b2876a14ea57e6c1a53a5
-    status: active
+    source_commit: 5d466ea3a8c6a22daa3bd77530fb535662389a7c
+    status: rejected
     question: "Does admitting every eligible fast weekly V3 first arrival alongside the standing local account supply enough opportunities for 100x across disjoint halves?"
     single_variable: "Add the entire fast weekly stream to local-four-omit, preserving local contracts, weekly score tie-breaks, expiry, costs, controls, allocation, and execution. Collapse simultaneous economic aliases before funding."
-    result: "Pending."
+    result: "Disjoint actual 2200/2541/2999/3175 unique plans, 409/418/484/452 funded, ends 729.95/377.03/489.10/633.66. Summer 2025 positive-mark upper peak 45305.17 rules out any subset at unchanged risk. Recent 439 funded 171 wins, end 651.08 DD 46.11%, paired 679.47 vs 259.00/457.67."
     notes: "Direct test of the full opportunity set. Calculate the existing positive-mark upper bound for every subset and separately record actual allocations with displacement. No execution or threshold search. Historical reuse only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-local-weekly-okx26-20261219-v1]
 
   - experiment_id: exp-spike-local-cloud-m4-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

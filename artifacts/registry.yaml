@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-weekly-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_weekly
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5d466ea3a8c6a22daa3bd77530fb535662389a7c
+    generator_commit: 5d466ea3a8c6a22daa3bd77530fb535662389a7c
+    source_path: experiments/active/exp-spike-local-weekly-okx26-20261219-v1/okx26-local-weekly.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-weekly-okx26-20261219-v1/okx26-local-weekly.json.gz
+    sha256: c98c11554e5fb23f7ee197c427dcfd3685a6482539a2b10f6e4ec0f316c37496
+    size_bytes: 993393
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.local_weekly with parent directory. Native accounting unchanged. Same-time economic alias equality checked on each leg. Historical upper values are not strategies."
+
   - artifact_id: spike-local-cloud-m4-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_cloud_m4
