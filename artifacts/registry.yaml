@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-hour-leader-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_hour_leader
+    source_repo: darkforest-x/fable-trading
+    source_commit: 799186afa96f9de44fa179d38ef86e21648364f5
+    generator_commit: 799186afa96f9de44fa179d38ef86e21648364f5
+    source_path: experiments/active/exp-spike-hour-leader-okx26-20261219-v1/okx26-hour-leader.json.gz
+    storage_uri: repo://experiments/active/exp-spike-hour-leader-okx26-20261219-v1/okx26-hour-leader.json.gz
+    sha256: 477403964367b5f9e8bcbb3db60c7ba2902d2a0c5949459fd083f628e8a6f028
+    size_bytes: 190901
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original M4-B hourly contexts with the existing cloud retest, leader ranking and volume checks. Archived V3 desk comparison, truncated and cross-window controls."
+
+  - artifact_id: spike-hour-leader-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_hour_leader_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 16c370a61697f14826370b8976bf1c5923f7ea75
+    generator_commit: 16c370a61697f14826370b8976bf1c5923f7ea75
+    source_path: experiments/active/exp-spike-hour-leader-okx26-20261219-v1/okx26-hour-leader-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-hour-leader-okx26-20261219-v1/okx26-hour-leader-capital.json.gz
+    sha256: e5aea72eaeb7b6ce95a6172c9009b3bf415d13e14be94c07323667d0d315286a
+    size_bytes: 476778
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Incremental matched parent fills, displaced and indirect account effects across three historical windows. No production change."
+
   - artifact_id: spike-opposing-cloud-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_opposing_cloud

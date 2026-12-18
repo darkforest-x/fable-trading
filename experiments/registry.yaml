@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-hour-leader-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 0262887a2778a00e3498609dbb7c795add6e5a1b
-    status: active
+    source_commit: 16c370a61697f14826370b8976bf1c5923f7ea75
+    status: rejected
     question: "Do the existing M4-B cloud pullback and rebound confirmations add net value to the frozen H1 accounts?"
     single_variable: "Admit only the existing desk M4-B follow-up for the original hourly radar contexts in exp-spike-m1-quarter-okx26-20261219-v1 and the same recent extension. Keep each arm separate, all M4-A and M1-M2 entries untouched, existing volume, top-two ranks, target, stop, next quote, slots and costs. No modified BTC or volume clock."
-    result: "Pending."
+    result: "Hourly M4-B alerts 242/361/380, reviews 64/101/102 and eligible 2/1/1, all V3. V3 ends 874.47/564.59/611.18 with changes +9.47/-1.55/-1.67 and DD 22.75/44.99/41.71 percent. Recent matched 612.80 vs 645.29/531.26. PIPPIN is one overlapping order, displaced SOL and added TRX and UNI indirectly. No V4 additions. 146 exact desk clocks and 43 follow-ups reconciled."
     notes: "Rebuild from the original hourly prefixes, anchor the full previous 24h even for pre-week V4 origins, compare matching V3 reviews to the desk ledger. Reuse any exact native contracts and matched receipts, simulate only additions with Nautilus. Three historical windows, last two overlap. No order on an initial cloud annotation."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-hour-leader-okx26-20261219-v1, spike-hour-leader-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-opposing-cloud-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
