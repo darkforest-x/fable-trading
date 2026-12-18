@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-four-extension-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f771c620d7fdad0aa18435f80a81b7fb2ba185f2
+    status: active
+    question: "Does including all ETH-style native lower-extension M1-C plans from the fixed H1 single-side 15m chart improve the two-source account?"
+    single_variable: "Add only already eligible lower-tagged M1-C signals from the existing fixed H1 single-side retest ledger to local-four-omit. Keep the unchanged two slots, symbol cap, timing, priorities, aliases, exits, fees and existing matched draws. No VVV or ETH filtering."
+    result: "Pending."
+    notes: "ETH on 17 December motivated this historical comparison. Test all eligible symbols and periods. Verify all standalone ledgers including the original lower-tagged accounts. Account for any funding displacement, calendar overlap and selected day from actual marked positions."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-local-four-stress-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 83c31925400bf849e6b1d7a84f7805fba70edfeb
