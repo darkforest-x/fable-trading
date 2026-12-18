@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-waves-pooled-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 78309b4cb54be7baa9d2a7611730d02e5782c431
+    status: active
+    question: "Can the earlier-wave additions change a common-budget 15m pooled account or make its six-month target feasible even under hindsight?"
+    single_variable: "Admit the previously verified older-wave M1 plans to the original pooled 15m calendar. Keep original priority, deduplication, controls, fees, deadlines, risk and the M2-D warning rule. Measure both the causal account and a separately labelled perfect-information diagnostic."
+    result: "Pending."
+    notes: "Replay original pooled receipts, reconcile every account and independently verify both maximum and terminal witnesses on identical five-minute marks. Historical, overlapping windows, no trading of oracle selections."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-desk-retry-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 3e490196b4782d9083aab196268ce47761414875
