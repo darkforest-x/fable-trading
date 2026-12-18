@@ -87,11 +87,19 @@ def measure(name,book,market,grid,reference):
         accounts[label] = dict(account,bound=bound,attribution=fw.attribution(account,items,grid),
                                calendar=cal.split(name,items,market,grid,account),prior_end=prior["end"],
                                prior_max_dd=prior["max_dd"])
-    paired = costs.pairs(groups,{t["event"] for t in groups["matched"]})
+    paired = paired_sample(groups)
     a = accounts["all"]
     print(name,a["candidates"],a["trades"],a["win"],round(a["max_dd"]*100,2),
           [round(v["end"],2) for v in accounts.values()],round(a["bound"]["peak"],2),flush=True)
     return dict(accounts=accounts,paired=paired)
+
+
+def paired_sample(groups):
+    """No paired evidence when a prospective gate admits no matched signals."""
+    if not groups["matched"]:
+        assert not groups["random1"] and not groups["random2"]
+        return None
+    return costs.pairs(groups,{t["event"] for t in groups["matched"]})
 
 
 def main(root):

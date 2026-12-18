@@ -3,6 +3,13 @@ import pytest
 from yoyo.research_workspace.spike_goal import week_inside as w
 
 
+def test_no_pairs_is_not_zero_mean_excess():
+    groups = dict(matched=[],random1=[],random2=[])
+    assert w.study.paired_sample(groups) is None
+    with pytest.raises(AssertionError):
+        w.study.paired_sample(dict(groups,random2=[{}]))
+
+
 def test_known_close_only():
     box = dict(high=12.,low=8.,mid=10.,ready=1000)
     row = dict(swept=True,t=1000,side=1,model="M1-C",mid=10.,target=12.,close=8.,entry=9.)
