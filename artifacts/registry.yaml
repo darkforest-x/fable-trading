@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-occupancy-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_occupancy
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4f7308cfd9bbecfa53ce4e9d2596f58473d9d380
+    generator_commit: 4f7308cfd9bbecfa53ce4e9d2596f58473d9d380
+    source_path: experiments/active/exp-spike-local-occupancy-okx26-20261219-v1/okx26-local-occupancy.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-occupancy-okx26-20261219-v1/okx26-local-occupancy.json.gz
+    sha256: 84ad1b12a7d52b89a765c81187ae79fcff5b73b106072af54eb193efcaf93f8e
+    size_bytes: 38495
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run local_occupancy with experiment directory. Snapshot historical occupancy before consuming same-time tie priority, verify labels against both full and matched logs, paired R by real expiry."
+
   - artifact_id: spike-local-paired-costs-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_paired_costs
