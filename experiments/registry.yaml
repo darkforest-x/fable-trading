@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m2-protected-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: d23ea470f1790ea858b9a1cfa4e1c555d9c01fc3
-    status: active
+    source_commit: 0e1ff08d9d064096a768ba731b33a8eb16817483
+    status: rejected
     question: "Can any replacement exits on the existing protected entries plus all M2-B/C reviews reach 100x within a fixed six-month period?"
     single_variable: "Enforce the already archived original protective stop on legacy entries versus the loose unprotected envelope. It fixes both the maximum units at the existing 1% risk and the last bar of the price label. No stop, target, risk or execution changes to the actual accounts."
-    result: "Pending."
+    result: "Primary 200 original protected quotes at most 5.7685x under two slots. Even granting the 22 additional unprotected M2 notices full 0.75x each gives 9.0416x vs identical matched clock bounds 15.6018/18.1890x. Preceding 241 plus 18 at most 15.4853x, matched 15.4839x vs 23.0481/23.5241x. Even unlimited slots give less than 100x. This is a generous mathematical exclusion, not realized profit or an entry rule."
     notes: "Same quotes, matched times, two slots and week expiry. Favorable price extremes and funding only through first original stop touch (include entire touching bar). Allow M2-B/C unbounded by stop at full 0.75x since no score or approved stop exists. Confirm strict domination of actual contributions and exact equality of prior loose results. Mathematical hindsight bound only. No execution or parameter scans."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m2-protected-okx26-20261219-v1]
 
   - experiment_id: exp-spike-m2-room-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

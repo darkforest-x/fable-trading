@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m2-protected-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_m2_protected
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0e1ff08d9d064096a768ba731b33a8eb16817483
+    generator_commit: 0e1ff08d9d064096a768ba731b33a8eb16817483
+    source_path: experiments/active/exp-spike-m2-protected-okx26-20261219-v1/okx26-protected.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m2-protected-okx26-20261219-v1/okx26-protected.json.gz
+    sha256: 459a0f1aa102bf47aaf2917848fe23d2709199f85113bf6e82f4439ab3922b90
+    size_bytes: 71257
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run .venv/bin/python -m yoyo.research_workspace.spike_goal.protected <dir>. Favorable excursion label through initial stop touch inclusive. Requires the registered price, funding and ticket inputs. best_after_touch measures positive price plus funding credits."
+
   - artifact_id: spike-m2-room-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_m2_room

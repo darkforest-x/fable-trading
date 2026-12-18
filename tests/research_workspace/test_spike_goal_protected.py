@@ -20,3 +20,18 @@ def test_no_touch_and_notional_cap():
     loose = b.room.room(data,np.zeros(2),0,1,1)
     path, share, hit = b.truncate(loose,data,0,1,99)
     assert not hit and share==1 and path[-1]==pytest.approx(1.045)
+
+
+def test_archived_maximum_dominates_every_actual_contribution():
+    d = b.p.archive(b.p.ROOT / "exp-spike-m2-protected-okx26-20261219-v1/okx26-protected.json.gz",
+                    "459a0f1aa102bf47aaf2917848fe23d2709199f85113bf6e82f4439ab3922b90")
+    for name, original, with_lines, count in [("primary",5.76847,9.04152,222),("preceding",8.14375,15.48522,259)]:
+        data = d["periods"][name]
+        g = data["groups"]["all"]
+        assert g["baseline"]["two_slot"] == pytest.approx(original, abs=.00001)
+        assert g["combined"]["two_slot"] == pytest.approx(with_lines, abs=.00001)
+        assert g["combined"]["count"] == count and g["combined"]["unlimited"] < 100.
+        for item in data["evidence"]:
+            assert 0 < item["share"] <= 1
+            assert item["i"] < item["cut"] <= item["end"]
+            assert 1 <= item["protected_factor"] <= item["max_factor"] + 2e-12
