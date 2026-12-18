@@ -72,7 +72,7 @@ def first_events(rows):
             yield r
 
 
-def orders(events, frame, times, rng):
+def orders(events, frame, times, rng, precision=7):
     keys = clock(times, frame.close.values)
     parents, legs = {}, []
     for row in events:
@@ -83,7 +83,7 @@ def orders(events, frame, times, rng):
         linked = random_clocks(i, span, keys, rng)
         for draw, j in enumerate([i]+linked):
             price = float(frame.close.iat[j])
-            stop, tp1, tp2 = [round(x*price/row["entry"], 7) if x is not None else None for x in row["levels"]]
+            stop, tp1, tp2 = [round(x*price/row["entry"], precision) if x is not None else None for x in row["levels"]]
             side = row["side"]
             risk = side*(price-stop)
             assert risk > 0 and side*(tp1-price) > 0
@@ -97,13 +97,13 @@ def orders(events, frame, times, rng):
     return parents, legs
 
 
-def native(frame, legs, symbol):
+def native(frame, legs, symbol, tick=TICK):
     from yoyo.layers.l3_backtest.nautilus_independent import ExitPolicy, run_native
     policy = ExitPolicy(opposite_hour_exit=False, round_trip_cost=0., target_from_entry=True,
                         target_breakeven=True, intrabar_path="OHLC", monotone_segments=True,
                         fill_maker_fee=MAKER, fill_taker_fee=TAKER)
     rows, fills, audit = run_native(frame, np.full(len(frame), np.nan), np.zeros(len(frame)),
-                                    pd.DataFrame(legs), policy, tick=TICK, symbol=symbol.split("-")[0])
+                                    pd.DataFrame(legs), policy, tick=tick, symbol=symbol.split("-")[0])
     if len(rows) != len(legs) or audit["native_fixed_target_accounting_checked"] != len(legs):
         raise ValueError("Native accounting incomplete")
     assert len(fills) == 2*len(rows)

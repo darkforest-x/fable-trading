@@ -31,9 +31,21 @@ def get(url):
 def load(symbol):
     if symbol not in [s + "-USDT-SWAP" for s in ("ETH", "SOL", "XRP", "DOGE", "SUI")]:
         raise ValueError("Outside original desk universe")
-    rates, sources = {}, {}
     start, end = PERIODS["preceding"][0], PERIODS["primary"][1]
+    return load_span(symbol, start, end)
+
+
+def load_span(symbol, start, end):
+    """Use the same OKX archives from a fully covered UTC day through December 1."""
+    if not symbol.endswith("-USDT-SWAP") or not symbol[:-10].isalnum():
+        raise ValueError("Invalid perpetual identifier")
+    if not PERIODS["preceding"][0] <= start < end == PERIODS["primary"][1]:
+        raise ValueError("Outside the archived year")
+    rates, sources = {}, {}
+    first_month = datetime.fromtimestamp(start/1000, timezone.utc).strftime("%Y-%m")
     for month in ["2025-12"] + [f"2026-{n:02d}" for n in range(1,12)]:
+        if month < first_month:
+            continue
         name = f"{symbol}-fundingrates-{month}.zip"
         path = BASE / symbol / name
         url = f"https://static.okx.com/cdn/okex/traderecords/swaprates/monthly/{month.replace('-', '')}/{name}"
@@ -53,7 +65,7 @@ def load(symbol):
             raise ValueError("Funding symbol mismatch")
         merge(rates, int(row["fundingTime"]), float(row["realizedRate"]))
     times = sorted(t for t in rates if start <= t <= end)
-    if times[0] != start or times[-1] != end or max(y-x for x,y in zip(times,times[1:])) > EIGHT:
+    if not times or times[0] != start or times[-1] != end or max(y-x for x,y in zip(times,times[1:])) > EIGHT:
         raise ValueError(f"Missing {symbol} funding")
     return dict(sources=sources, ticks=[[t,rates[t]] for t in times])
 
