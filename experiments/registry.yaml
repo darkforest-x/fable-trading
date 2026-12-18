@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-demand-ablation-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ba3ae40f37068cd8ea66be025bcb05bde962e56e
+    status: active
+    question: "Is the effect of an M4-A Demand review better than just leaving the slots available to unchanged plans?"
+    single_variable: "Omit the M4-A family only from the existing warning-only Demand ledgers. Check equivalence from both immediate and delayed M4-A baselines. No score cut or other suppression."
+    result: "Pending."
+    notes: "One descriptive ablation after observing M4-A losses, separately on each 4H and 15m chart. Keep all other Nautilus receipts, ambiguous paths and paired controls unchanged. Reallocate from initial capital. No forward inference, new execution rules or training."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-structure-five-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 0918ee6b9c7543d9d52b3a5cd7a8d5a8e4fb4e51
