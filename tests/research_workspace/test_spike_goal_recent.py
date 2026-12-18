@@ -40,3 +40,18 @@ def test_late_listing_waits_for_warmup():
     seed = {s:{k:t for k in ("5m","1H","4H")} for s,t in [("BTC",0),("LATE",x.START)]}
     jobs = x.schedule(SimpleNamespace(week_window=week_window), dict(symbols=list(seed), first=seed))
     assert jobs[0]["missing"] == ["LATE"] and jobs[-1]["missing"] == []
+
+
+def test_rolling_parent_retains_fill_times_but_not_matching_counts():
+    from yoyo.research_workspace.spike_goal import recent_capital as ledger
+    shift = ledger.SHIFT
+    request = dict(symbol="X", time=123, i=300, end_i=311, side=1, price=90., stop=89.,
+                   targets=[91.,92.], event="X/1", model="M1-C", score=50, draw=0, risk=1., matches=1)
+    saved = dict(request, i=shift+320, end_i=shift+331, last=shift+323, matches=2,
+                 legs=[dict(j=shift+323,exit_time=456)])
+    moved = ledger.move(saved, request, 20)
+    assert moved["last"] == 323 and moved["legs"] == [dict(j=323,exit_time=456)]
+    assert moved["matches"] == 1 and saved["matches"] == 2
+    for change in (dict(side=-1),dict(end_i=312),dict(score=55),dict(draw=1),dict(time=124)):
+        with pytest.raises(AssertionError):
+            ledger.move(saved, dict(request, **change), 20)

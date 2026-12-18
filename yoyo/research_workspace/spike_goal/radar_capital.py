@@ -97,8 +97,8 @@ def evaluate(tickets, alt, market, grid):
     return accounts
 
 
-def period(name, data, fees, root, engine, *, arms=ARMS, reuse=None):
-    start, end = o.PERIODS[name]
+def period(name, data, fees, root, engine, *, arms=ARMS, reuse=None, windows=None, partial=False):
+    start, end = (windows or o.PERIODS)[name]
     grid = np.arange(start-288*o.FIVE, end+o.FIVE, o.FIVE)
     events = list(c.first_events([t for b in data["batches"] if b["period"] == name for t in b["rows"]]))
     market, instruments, tickets, alternative = {}, {}, [], []
@@ -127,7 +127,12 @@ def period(name, data, fees, root, engine, *, arms=ARMS, reuse=None):
                 reused.extend(sorted(already))
                 tickets.extend(copied)
                 alternative.extend(other)
-                parents = {k: v for k, v in parents.items() if v["event"] not in already}
+                if partial:
+                    existing = {key(t) for t in copied}
+                    assert existing <= {key(t) for t in parents.values()}
+                    parents = {k: v for k, v in parents.items() if key(v) not in existing}
+                else:
+                    parents = {k: v for k, v in parents.items() if v["event"] not in already}
                 legs = [leg for leg in legs if leg["parent_id"] in parents]
                 if not legs:
                     instruments[s] = dict(symbol=s, ohlc_sha256=digest, start=left, bars=len(frame),
