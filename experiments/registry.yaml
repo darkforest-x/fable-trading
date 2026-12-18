@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-five-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b75d793a7241653cf03a96a111caba68ed699fcd
+    status: active
+    question: "Does switching off the existing fixed-H1-box option on the desktop V4.2 5m chart create sufficient net opportunity under the original account?"
+    single_variable: "Only source of structure ranges at a fixed 5m chart, from H1 to the chart itself. Both existing modes separately, no mixing. Compare to exp-spike-structure-five-okx26-20261219-v1. Same weekly calendar, stop, freshness, slots and execution."
+    result: "Pending."
+    notes: "Use verified original 5m constituents, native confirmation times and observable invalidations. Check compressed range events against truncated direct Swift calls. Retain M2-D as warning only. Fixed paired draw protocol, no training, settings edits, UI or deployment. Historical windows overlap."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-chart-sequence-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 9474d9c1396b34dce15341ef76a8d81df11d7b83
