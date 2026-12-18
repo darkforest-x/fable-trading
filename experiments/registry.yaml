@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-four-warning-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a64b86db0b4b827d1fe7ed601e77e0ca99ca5e87
+    status: active
+    question: "Does timely M1 observation still help the complete standalone four-hour study when the paper desk warning M2-D is ineligible for a short?"
+    single_variable: "Exclude only native M2-D from both previously locked 4H clock baselines and remove its original control draws. Other native plans keep the same admission and capacity rules. Compare to their unchanged registered accounts in exp-spike-four-hour and exp-spike-four-retest OKX26."
+    result: "Pending."
+    notes: "Reallocate existing Nautilus tickets with the same slots, deadline, fund marks, commission and slippage. Report paid results, prior baseline, slot upper bounds and ex post concentration of net cash by instrument and expiry week. Historical 26-contract pool, repeated histories, no claim of full paper compliance or fresh evidence."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-chart-leaders-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: e5cabc3e915d529f49bd89f7395e32cf7159fb51
