@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-four-omit-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: fe9f2036084d6ebf9df88dad44bfe991850cd0c5
+    status: active
+    question: "Within the combined same-period 15m both long and V3 four-hour account, does the historical four-hour M4-A exclusion improve resilience across the earlier calendar?"
+    single_variable: "Drop only native M4-A candidates from the four-hour V3 stream. Preserve every 15m long, all other models, ranking, time, risk, stops, costs, horizon and paired controls. Reconcile both prior allocations and isolate direct versus displacement effects."
+    result: "Pending."
+    notes: "Post-hoc transfer of the earlier standalone ablation to the shared-budget account. Record marked calendar splits with no reset, same-window comparison, and immutable funding and receipts. No forward claim, model or preset change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-waves-pooled-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: bd60aacc8306dc100eeb792811317d0d826cd286
