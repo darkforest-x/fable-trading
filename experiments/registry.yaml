@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-chart-quarter-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: bc48a4fe7198011f7917d07c0ac9e2c6a6e4e291
-    status: active
+    source_commit: a39d51f70bdd51da5af07fae77a75f621c77a75a
+    status: rejected
     question: "Does the already implemented standalone Mac 15m chart provide sufficient executable M1-M4 plans for the capital goal under unchanged reference ranges and controls?"
     single_variable: "Replace only the unmodified native chart evaluator in exp-spike-m1-quarter-okx26-20261219-v1 with the existing 15m chart preset used by exp-playbook-v4-v3-recovery-okx26-20261218-v1. Test V3, single and double V4 separately. No stacked timeframes, new period, clock filter, risk, targets or fees. Keep the closed H1 structure source, same NY post-Monday schedule and warmup."
-    result: "Pending."
+    result: "Standalone post-Monday 15m chart, 2038/2205/2240 eligible plans. Double V4 ends 957.14/1102.10/1059.22 with 7.89/9.53/10.32 percent marked DD. Latest matched 1071.17 versus 851.12 and 1034.89. Latest V3 and single V4 end 512.69/719.27. Primary V3 DD 54.66 percent. No M3 orders. Generous pooled terminal bounds 64121.46/78435.43/91042.74 under fixed parent exits, sizing and occupancy. Historical only, last two overlap by 166 days."
     notes: "Individual original candidate source and all eligible ranked activations including research-only M2-D warnings. Exact recovery rows are integrity controls. Two historical periods plus the overlapping recent window, no policy selection on December. Quote at next 5m close. Preserve paired random control fills on identical contracts. Estimate a generous occupied-slot bound for the chart only, not a strategy. New calendar coverage is out of scope in this contrast."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-chart-quarter-okx26-20261219-v1, spike-chart-quarter-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-monday-reclaim-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
