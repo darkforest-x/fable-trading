@@ -4,6 +4,7 @@
 Only new early contracts need execution. The archived later 30m fills retain
 their original exposure, fees, controls and same-candle alternative paths.
 """
+import math
 from pathlib import Path
 import sys
 
@@ -83,9 +84,42 @@ def early_books(root,result,h2,digest):
     return caches
 
 
+def btc_roundoff(a,b):
+    """Two exact unit encodings of BTC. No admission field or executed price is revised."""
+    assert chain.cc.contract(a)==chain.cc.contract(b) and a["symbol"]=="BTC-USDT-SWAP"
+    assert all(a[k]==b[k] for k in ("i","last","risk"))
+    assert len(a["legs"])==len(b["legs"])==2
+    def ordered(t):
+        return sorted(t["legs"],key=lambda l:l["key"].rsplit("/",1)[-1])
+    for x,y in zip(ordered(a),ordered(b)):
+        assert all(x[k]==y[k] for k in ("j","exit_time","reason","ambiguous","funding"))
+        assert abs(x["exit_price"]-y["exit_price"])<=math.ulp(x["exit_price"])
+        assert round(x["exit_price"],7)==round(y["exit_price"],7)
+        assert all(abs(x[k]-y[k])<1.e-10 for k in ("gross","fees","friction","net"))
+    assert abs(a["net_r"]-b["net_r"])<1.e-10
+    return a["net_r"]-b["net_r"]
+
+
+def audit(base,stream,aliases,copies):
+    left,right = [{t["event"]:t for t in doc["tickets"] if not t["draw"]} for doc in (base,stream)]
+    strict,delta = {},{}
+    for k,j in copies.items():
+        a,b = right[k],left[j]
+        if a["symbol"]=="BTC-USDT-SWAP" and a["net_r"]!=b["net_r"]:
+            delta[k] = btc_roundoff(a,b)
+        else:
+            strict[k] = j
+    add.union.prior.verify_aliases(base,stream,aliases,strict)
+    return delta
+
+
 def measure(name,base,prior,source,market,grid,*,prefix=PREFIX):
     pool.verify_marks(source,market,grid)
-    data = add.compare(name,base,prior,source,market,grid,pool.eligible,prefix=prefix)
+    delta = {}
+    def check(*args):
+        delta.update(audit(*args))
+    data = add.compare(name,base,prior,source,market,grid,pool.eligible,prefix=prefix,verify=check)
+    data["btc_roundoff"] = delta
     for label,row in data["accounts"].items():
         row["prior_bound"] = prior[label]["bound"]["peak"]
         assert row["prior_bound"]<=row["bound"]["peak"]+1.e-5

@@ -24,3 +24,20 @@ def test_ambiguous_source_identity_fails_closed():
     old = dict(tickets=[ticket(5,"M30/")],alternative=[])
     with pytest.raises(AssertionError):
         m.add.merge(old,dict(tickets=[ticket(6)],alternative=[]),m.pool.eligible,prefix=m.PREFIX)
+
+
+def test_btc_unit_equivalence_requires_both_native_leg_paths_and_quote_ticks():
+    import math
+    from copy import deepcopy
+
+    a = dict(ticket(5),symbol="BTC-USDT-SWAP",legs=[dict(key="e/"+str(j),j=16,exit_price=64836.4,exit_time=11,
+             funding=.1,net=2.,fees=.01,friction=.01,gross=2.12,reason=4,ambiguous=0) for j in range(2)])
+    b = deepcopy(a)
+    b["legs"][0]["exit_price"] = math.nextafter(64836.4,math.inf)
+    b["net_r"] += 2.e-14
+    assert abs(m.btc_roundoff(a,b))<1.e-12
+    for field,value in (("exit_price",64836.4000001),("exit_time",12),("reason",1),("fees",.02),("funding",0)):
+        changed = deepcopy(b)
+        changed["legs"][0][field] = value
+        with pytest.raises(AssertionError):
+            m.btc_roundoff(a,changed)

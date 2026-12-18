@@ -35,25 +35,25 @@ def admission(t):
     return t["event"].startswith("V3/") and (t["model"].startswith("M1-") or t["model"]=="M2-A")
 
 
-def merge(base,extra,gate=admission,*,prefix=PREFIX):
+def merge(base,extra,gate=admission,*,prefix=PREFIX,verify=union.prior.verify_aliases):
     ids = {t["event"] for t in extra["tickets"] if not t["draw"] and gate(t)}
     assert prefix and not any(t["event"].startswith(prefix) for t in base["tickets"])
     stream = {k:[dict(t,event=prefix+t["event"]) for t in extra[k] if t["event"] in ids]
               for k in ("tickets","alternative")}
     picks,aliases = union.prior.plan(stream)
     book,copies,_ = obs.routed(base,stream,set(picks))
-    union.prior.verify_aliases(base,stream,aliases,copies)
+    verify(base,stream,aliases,copies)
     added = picks.keys()-copies.keys()
     models = Counter(t["model"] for t in stream["tickets"] if t["event"] in added and not t["draw"])
     assert len(added)==len(ids)-len(aliases)-len(copies)==sum(models.values())
     return book,dict(added=sorted(added),copies=copies,aliases=aliases,models=dict(models))
 
 
-def compare(name,base,ref,extra,market,grid,gate=admission,*,prefix=PREFIX):
+def compare(name,base,ref,extra,market,grid,gate=admission,*,prefix=PREFIX,verify=union.prior.verify_aliases):
     for arm in extra["accounts"]:
         ids = {t["event"] for t in extra["tickets"] if t["event"].startswith(arm+"/")}
         chain.check_book(obs.pc.subset(extra,ids),extra["accounts"][arm],market,grid)
-    book,metadata = merge(base,extra,gate,prefix=prefix)
+    book,metadata = merge(base,extra,gate,prefix=prefix,verify=verify)
     data = chain.measure(name,book,market,grid)
     for label,account in data["accounts"].items():
         prior = ref[label]
