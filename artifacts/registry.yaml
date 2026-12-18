@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-cloud-m4-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_cloud_m4
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6ec10ccb80e99ce216194db91995708a10bab915
+    generator_commit: 6ec10ccb80e99ce216194db91995708a10bab915
+    source_path: experiments/active/exp-spike-cloud-m4-okx26-20261219-v1/okx26-cloud-m4.json.gz
+    storage_uri: repo://experiments/active/exp-spike-cloud-m4-okx26-20261219-v1/okx26-cloud-m4.json.gz
+    sha256: 2d1eae0c061f664505f2a8b9d38ee48de929e85ec6a311076b992b711dc31bc0
+    size_bytes: 38964
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.cloud_m4 with parent directory. Historical subset selected after comparing model contributions. Reconstruct votes and reference ledgers first. Includes two matched random clocks and per-event release attribution."
+
   - artifact_id: spike-peer-cloud-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_peer_cloud
