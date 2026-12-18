@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-single-m2-echo-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: a0a509ad99db1f149930ae2509f02f903e8a1ca8
-    status: active
+    source_commit: 9f94c7418980a5f78039596225e94e9f6fca129b
+    status: rejected
     question: "How often does the actual ETH sequence, a single V4.2 lower M1-C sweep then weekly V3 M2-A, close above the V4 upper edge, cross the Monday midpoint and pay the Monday high?"
     single_variable: "Change only the weekly confirmation family from long M1 to M2-A in single-m1-echo. The V4 lower-extension cohort remains observable only. Preserve weekly first-arrival orders with original 2R then Monday high, existing account, risk, costs and matching clocks."
-    result: "Pending."
+    result: "Preceding/primary 5/3 later M2-A, 1/0 funded, accounts 981.03/1192.62. Recent five confirmations, only the first ETH funded +46.61. End 1339.31 DD 6.34%, paired 1367.75 vs 951.67/898.72. Original all-final-equal-Monday assumption failed. Native extended targets retained. No 100x."
     notes: "Post-hoc ETH example. Rebuild both prior accounts. Separate 5m closing prices against static levels, first native 2R and paid Monday high. Mark duplicate confirmations, shared-slot skips and native leg timestamps; never infer simultaneous same-coin holdings."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-single-m2-echo-okx26-20261219-v1]
 
   - experiment_id: exp-spike-single-m1-echo-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
