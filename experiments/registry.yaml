@@ -59,17 +59,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-half-runway-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 0bc940f589d30672f10d153ce7916b606312d94b
-    status: active
+    source_commit: c043214c006c1e1c087ed0330f6471ffc36cfe7c
+    status: inconclusive
     question: "At what weekly settlement does the unmodified chronological Mac account lose every chance of a terminal 100x, even granting hindsight on the remaining opportunities?"
     single_variable: "Only vary the boundary between the unchanged chronological prefix and the optimal suffix, with the fixed Mac M30 union receipts. This is an aggregate exclusion bound across time, never a trade selector."
-    result: "Pending."
+    result: "Fixed chronological union first loses terminal 100x feasibility after settled blocks 7 / 2 / 8 / 9 in the disjoint halves, 11 in the recent overlap. On 2025-06-09 04 UTC settled 1013.88 yields at most 87525.78 with hindsight on all remaining plans. From inception all unrestricted hindsight maxima exceed target. No causal evidence of attainment."
     notes: "Replicate the prior summer result and compare four disjoint halves and the overlapping recent window. Reconcile products of individually settled weekly account factors to the frozen whole account, bound suffixes on the common clock, and retain actual and matched random controls. Do not export paths or labels."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-half-runway-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-half-msb-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
