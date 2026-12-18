@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-reclaim-weeks-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_reclaim_weeks
+    source_repo: darkforest-x/fable-trading
+    source_commit: 732d2da866644c8b61f8c1a447d2f1caf9c0a007
+    generator_commit: 732d2da866644c8b61f8c1a447d2f1caf9c0a007
+    source_path: experiments/active/exp-spike-mac-reclaim-weeks-okx26-20261219-v1/okx26-mac-reclaim-weeks.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-reclaim-weeks-okx26-20261219-v1/okx26-mac-reclaim-weeks.json.gz
+    sha256: 5d1659ba047a3c8eef5371025d92691d54545190de489e8732b08d38045648ea
+    size_bytes: 27457
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_reclaim_weeks with nautilus-python. Omit one incremental NY source week per replay including all matched copies. Reconcile direct, displaced and resized net effects to the full account. Diagnostic only."
+
   - artifact_id: spike-mac-cross-reclaim-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_cross_reclaim
