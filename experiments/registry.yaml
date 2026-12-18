@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-lower-paid-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: c5b5639ae8234d5c51738f19b51681a4342ced2f
+    status: active
+    question: "Within an otherwise identical native M1-C account, does requiring the visible lower 1.618 tag improve realized midpoint and opposite fills or account growth?"
+    single_variable: "Only native lower-extension eligibility within M1-C, compared with all M1-C on the same individual chart. Compare each standalone registered preset separately without mixing entries."
+    result: "Pending."
+    notes: "Inspect the 4H and 15m historical chart records and the independent 5m structural ledger once complete. Count candidate payments, paired timing controls and reallocated account results separately. Retain weekly clustering and primary vs recent overlap. No new fills, barrier changes, training or promotion."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-demand-vvv-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 4cda7e4750191bff86ee28ccaf8b02a38a76f280
