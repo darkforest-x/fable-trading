@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-m2-echo-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e93375b56767c2ed2eef9931598e6080519327e9
+    status: active
+    question: "Does the observed V4 single lower sweep then M2-A work on the usual Mac 15m confirmation path without the direct 5m fallback?"
+    single_variable: "Use the original V3 15m evaluation stream alone instead of earliest of 15m and direct 5m, retaining all 15m events suppressed by the earlier 5m signal. No change to V4 observer, weekly expiry, base account, allocation or execution."
+    result: "Pending."
+    notes: "Verify the original V3 account and the combined fast M2-A result before replacing only the weekly confirmation clock. Record causal timeline, paired draws, V4 edge and Monday levels, fills and displaced trades. Same ETH example and historical windows, no forward claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-single-m2-echo-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 9f94c7418980a5f78039596225e94e9f6fca129b
