@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-demand-vvv-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 40cdc6768a7409495611a367f47db187478d69e1
-    status: active
+    source_commit: 4cda7e4750191bff86ee28ccaf8b02a38a76f280
+    status: rejected
     question: "Do the two 4H V3 follow-up and omission ledgers still show gains without the previously identified VVV exposure?"
     single_variable: "Remove only VVV from each existing 4H V3 ledger and its controls, using the same preidentified symbol as the immediate breakout stress."
-    result: "Pending."
+    result: "Removing the previously identified VVV reduced 4H V3 Demand to 1032.04/1079.87/1008.05, omission to 1047.29/1015.77/1027.63. Recent DD 13.96/8.69%, matched 1013.06 vs 898.12/854.56 and 1041.75 vs 955.47/989.02. Both recent gains concentrated. No goal hit or fresh OOS claim."
     notes: "Post hoc concentration check. Reallocate from 1000 with other Nautilus receipts and their paired controls fixed. No re-ranking, new execution rules, production change or inference about future symbol selection."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-demand-vvv-okx26-20261219-v1]
 
   - experiment_id: exp-spike-demand-ablation-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

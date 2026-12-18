@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-demand-vvv-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_demand_vvv
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4cda7e4750191bff86ee28ccaf8b02a38a76f280
+    generator_commit: 4cda7e4750191bff86ee28ccaf8b02a38a76f280
+    source_path: experiments/active/exp-spike-demand-vvv-okx26-20261219-v1/okx26-demand-vvv.json.gz
+    storage_uri: repo://experiments/active/exp-spike-demand-vvv-okx26-20261219-v1/okx26-demand-vvv.json.gz
+    sha256: f33b7ed65041ced6c2a311b5367802f5e76dc1fc736da6a1531eb6a749c94716
+    size_bytes: 162651
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Post hoc named-symbol stress on 4H V3 Demand and omission. Complete reallocation, alternatives and matched controls preserved."
+
   - artifact_id: spike-demand-ablation-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_demand_ablation
