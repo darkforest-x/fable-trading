@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-two-retest-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 74a4cd34f2725a8cb5c8490b54d09f59e103b3ef
-    status: active
+    source_commit: bd4a0ba38bbc2eb499069dbf1786db155c50b85f
+    status: rejected
     question: "Can a pending M1 activate on an intervening closed 15m retest and improve the standalone two-hour books?"
     single_variable: "Observe only the retest cutoff at the seven intervening quarters. Freeze last H2 state including structure, trendlines, BTC and MSB, enforce unchanged identity, same close and original eligibility."
-    result: "Pending."
+    result: "Retest visibility recovered 149/178/189 stale plans. H2 V3 gross +101.83/+55.05/+77.64, net ends 952.37/924.47/943.64 after costs. Rolling DD 18.85%, matched 980.07 vs 736.57/705.32. Single/dual end 971.99/991.73, rolling combined peak bound 6078.52."
     notes: "Registered closed H2 reference, reproduce every full-close row and all clipped checks. Drop M2-D warnings. Same quote, exits, five-minute marks, two slots, 1% risk, 75% cap, funding and costs. Preserve paired controls for unchanged parents. Research only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-two-retest-okx26-20261219-v1, spike-mac-two-retest-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-two-hour-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
