@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-two-pool-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 302d95fd2ccb74ba31975c3630ce6a672b1be286
+    status: active
+    question: "Does adding the complete independent H2 retest stream remove the low-capacity half-year in the Mac union and produce actual net growth?"
+    single_variable: "Add only H2 to the frozen broad Mac union using its existing three arms, existing M2-D warning exclusion, two slots and original timing draws. Same contract keeps the standing source."
+    result: "Pending."
+    notes: "Four nonoverlapping half-years and a separate overlapping recent window. Rebuild the same H2 bridge on registered early history, native receipts for new terms only. Verify original 5m books and distinguish executable balances from the relaxed marked upper bound. No cross-timeframe features."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-two-confirm-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: eaac4bf2909bd8ac358482d9ac6830334a5aa480
