@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-monday-reclaim-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: aa0d68d0909f00f0913a7fcb3d2ab3bc790449a9
+    status: active
+    question: "Does restoring the missing NY Monday hours of the standing V4.2 15m recovery chart improve the same account in both prior periods and permit 100x?"
+    single_variable: "Open only the NY Monday decision clock omitted by the weekly schedule of exp-spike-native-reclaim-okx26-20261219-v1. The H1 reference structure does not use Monday prices. Keep the original symbols, warmup, M1-C eligibility, native chart, NY expiry, funding, execution, risk, costs, capital and matched control protocols unchanged."
+    result: "Pending."
+    notes: "Append only Monday after its first closed quarter through the exact Tuesday boundary. Remove weekly high/low fields from the Swift input. Recheck earlier archived events and duplicate plan identities against the rest of the week. Reuse original orders, report partial and rolling windows as overlapping. No optimization or paper changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-native-reclaim-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 37326396af0cd24cda439fd4bf9bc8f531fc9041
