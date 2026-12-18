@@ -231,6 +231,16 @@ def period(name, data, fees):
                 accounts=accounts, tickets=tickets)
 
 
+def pack(result):
+    def native_number(x):
+        if isinstance(x, np.generic):
+            return x.item()
+        raise TypeError(type(x).__name__)
+
+    content = json.dumps(result, allow_nan=False, separators=(",",":"), default=native_number)
+    return gzip.compress(content.encode(), mtime=0)
+
+
 def main(path):
     out = path / "okx5-capital.json.gz"
     if out.exists():
@@ -244,8 +254,9 @@ def main(path):
         print(name, p["distinct"], p["matched"], {k:(v["trades"],v["end"],v["max_dd"])
               for k,v in p["accounts"].items()}, flush=True)
         result["periods"][name] = p
+    payload = pack(result)
     with out.open("xb") as stream:
-        stream.write(gzip.compress(json.dumps(result,allow_nan=False,separators=(",",":")).encode(),mtime=0))
+        stream.write(payload)
 
 
 if __name__ == "__main__":

@@ -95,3 +95,14 @@ def test_only_first_eligible_observation_per_wave():
     x = dict(t=1, event="event", score=90)
     rows = [dict(x,t=3,levels=[1,2,3]),x,dict(x,t=2,levels=[1,2,4])]
     assert [r["t"] for r in first_events(rows)] == [2]
+
+
+def test_strict_ledger_serialization():
+    import gzip
+    import json
+    import numpy as np
+    import pytest
+    from yoyo.research_workspace.spike_goal.capital import pack
+    assert json.loads(gzip.decompress(pack(dict(wins=np.int64(2))))) == {"wins": 2}
+    with pytest.raises(ValueError):
+        pack(dict(net=np.nan))
