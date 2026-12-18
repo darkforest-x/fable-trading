@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-recovered-m2a-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_recovered
+    source_repo: darkforest-x/fable-trading
+    source_commit: c91d6fa307b5fba277230ab59441f6ea56966b2e
+    generator_commit: c91d6fa307b5fba277230ab59441f6ea56966b2e
+    source_path: experiments/active/exp-spike-recovered-m2a-okx26-20261219-v1/okx26-recovered.json.gz
+    storage_uri: repo://experiments/active/exp-spike-recovered-m2a-okx26-20261219-v1/okx26-recovered.json.gz
+    sha256: 7ad532cc109f7098cfa1999ee1512663c8ba016e82cf744575193fbbff671b0e
+    size_bytes: 26523
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen ledgers plus causal single-side chart context and a separate Dec 17 ETH discovery trace. No December trades, training or release."
+
   - artifact_id: spike-quarter-recent-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_recent

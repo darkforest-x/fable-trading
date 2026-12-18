@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-recovered-m2a-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: eee81d8577ce8ab68e72c8be6e5442fc51dcb17c
-    status: active
+    source_commit: c91d6fa307b5fba277230ab59441f6ea56966b2e
+    status: rejected
     question: "Does one additional native V3 M2-A long after a chart-visible V4.2 single lower sweep and H1 recovery improve the prior both-side M4 leader account and reach the six-month objective?"
     single_variable: "Toggle only admission of V3 M2-A when the pre-existing resonance.decide state is recovered at the original quote decision. Preserve the closed native H1/quarter ledger terms, week horizon, real costs, matches, sorting, risk and slots of exp-spike-m4-leaders-okx26-20261219-v1."
-    result: "Pending."
+    result: "Of 114 native V3 M2-A long plans, 5/61 and 12/53 had the single-side recovery context. Prior six months 3/5 additions profitable, one existing event displaced, account gains 39.08 to 1092.00 on 32 trades vs 946.94/906.93, DD 5.33 pct. Jun-Nov 3/12 profitable, account loses 33.76 to 1024.90 on 46 trades vs 991.03/932.42, DD 9.78 pct. Failed consistent improvement and 100x. ETH was past the V4 midpoint before V3 M2-A and reached all three higher levels later, excluded from PnL."
     notes: "Re-use pinned OKX26 native tickets for Dec-May and Jun-Nov. One chart context rule, latest H1 single box until replacement even after invalidation, original strict sweep and recovery within 24 bars. Require a net gain over baseline and both matched time controls in each period for further consideration. Dec 17 ETH is discovery only. Record the chart path and exact decision separately, no December PnL selection. No live or training change."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-recovered-m2a-okx26-20261219-v1]
 
   - experiment_id: exp-spike-quarter-recent-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
