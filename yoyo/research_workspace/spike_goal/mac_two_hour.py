@@ -22,8 +22,8 @@ from . import radar
 STEP = 2*radar.HOUR
 
 
-def source():
-    text = h.source()
+def source(template=h.source):
+    text = template()
     for before,after in (
         ("// Standalone 4H chart","// Standalone 2H chart"),
         ("let h, q, f: [Candle]","let h, q, f, bars: [Candle]"),
