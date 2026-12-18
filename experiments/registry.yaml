@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m2-lines-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: c87a4d150b8ef0672fe4d445d9cd3d93dbc651c6
-    status: active
+    source_commit: 70d716e11ace436da72e2aee20dfe84762ea934a
+    status: inconclusive
     question: "Does a read-only M2-B/C feed using the desktop 4H lines available before each break produce independent retest reviews absent from the paper bridge?"
     single_variable: "Add auxiliary M2 line events only, without admission. Anchor to the chart live line at the opening of the 4H break, require a closed cross, then the existing NativeMonitor and LineTracker 15m sequence. Record the drawing end field to test whether it matches the live flag."
-    result: "Pending."
+    result: "Primary 229 M2-B 4H crosses, 13 later reviews vs none on the paper bridge. Preceding 222 and 12. Only 45 and 58 of the pre-break active lines have a display end at or beyond the breaking bar open. No M2-C with default tlShowSupport false. All 4478 original decisions and three truncated checks retained. No native B/C trading score and no economic conclusion."
     notes: "Non-directional event coverage. No stops, targets, scores, controls or returns invented. Reconcile all baseline review evidence on OKX26, check three cutoff truncations. 4H and 15m bars are the same native Playbook timeframes and NYC weekly starts. Stop at first authentic review per breakout. Split windows at UTC 2026-06-01. No change to running app, sizing, thresholds or eligibility."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m2-lines-okx26-20261219-v1]
 
   - experiment_id: exp-spike-m3-trace-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

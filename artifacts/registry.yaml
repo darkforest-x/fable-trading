@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m2-lines-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_m2_observer
+    source_repo: darkforest-x/fable-trading
+    source_commit: 70d716e11ace436da72e2aee20dfe84762ea934a
+    generator_commit: 70d716e11ace436da72e2aee20dfe84762ea934a
+    source_path: experiments/active/exp-spike-m2-lines-okx26-20261219-v1/okx26-m2-lines.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m2-lines-okx26-20261219-v1/okx26-m2-lines.json.gz
+    sha256: 421975668dcf2074b97eb2cd3c4ce3014c2fa8bcac16f660fd6479e8dd87a96d
+    size_bytes: 44332
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run .venv/bin/python -m yoyo.research_workspace.spike_goal.lines <dir>. Uses pinned Mac-only source inputs and the native pre-break trendline. Closed-bar crossings, transitions, cutoff evidence and parity only."
+
   - artifact_id: spike-m3-trace-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_m3_trace

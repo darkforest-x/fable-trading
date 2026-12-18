@@ -25,3 +25,15 @@ def test_confirmation_is_later_than_break_and_retest():
     seq[-1]["t"] = 2*q
     with pytest.raises(AssertionError):
         l.verdict(x)
+
+
+def test_default_observer_matches_every_original_review():
+    data = l.p.archive(l.p.ROOT / "exp-spike-m2-lines-okx26-20261219-v1/okx26-m2-lines.json.gz",
+                       "421975668dcf2074b97eb2cd3c4ce3014c2fa8bcac16f660fd6479e8dd87a96d")
+    assert sum(b["checked"] for b in data["batches"]) == 4478
+    assert sum(bool(b["prefix_check"]) for b in data["batches"]) == 3
+    for name, n, reviews, visible in [("primary",229,13,45),("preceding",222,12,58)]:
+        seq = [x for b in data["batches"] if b["period"] == name for x in b["events"]]
+        assert len(seq) == n and sum(x["visible_end"] for x in seq) == visible
+        assert sum(l.verdict(x)=="review" for x in seq) == reviews
+        assert all(x["raw"]["model"]=="M2-B" for x in seq)
