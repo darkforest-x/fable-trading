@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-pending-zone-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_pending_zone
+    source_repo: darkforest-x/fable-trading
+    source_commit: ecbee7a4ec15a5507abb5e625af9e86ab5606558
+    generator_commit: ecbee7a4ec15a5507abb5e625af9e86ab5606558
+    source_path: experiments/active/exp-spike-pending-zone-okx26-20261219-v1/okx26-pending-zone.json.gz
+    storage_uri: repo://experiments/active/exp-spike-pending-zone-okx26-20261219-v1/okx26-pending-zone.json.gz
+    sha256: 20e9c6fca989b1a38884037ec177c65ad7656db632a583a9e84e522670a88c21
+    size_bytes: 351397
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Reproduce via pending_zone. Frozen 26 peers, 220 completed bars, native hourly discovery and two alternative review paths. Research sample of closed quotes only, not tick coverage."
+
+  - artifact_id: spike-pending-zone-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_pending_zone_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5e2cbff8c80257d4439d6088f371297b546cf05b
+    generator_commit: 5e2cbff8c80257d4439d6088f371297b546cf05b
+    source_path: experiments/active/exp-spike-pending-zone-okx26-20261219-v1/okx26-pending-zone-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-pending-zone-okx26-20261219-v1/okx26-pending-zone-capital.json.gz
+    sha256: d209f097001a44987913eaf6bc276b35ac6557918d673188fd0e19d13ec2170b
+    size_bytes: 1394098
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run pending_zone_capital with directory and feed digest. Compare by immutable watch ID, original targets, stop, cost, deadline and next sampled quote, then mark funded exposure."
+
   - artifact_id: spike-chart-mac-half-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_chart_mac_half
