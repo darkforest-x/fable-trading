@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m3-hour-return-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_m3_hour_return
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0e6f4414f28e139eca543c4f763c37e577c114c0
+    generator_commit: 0e6f4414f28e139eca543c4f763c37e577c114c0
+    source_path: experiments/active/exp-spike-m3-hour-return-okx26-20261219-v1/okx26-m3-hour-return.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m3-hour-return-okx26-20261219-v1/okx26-m3-hour-return.json.gz
+    sha256: 7faf791838f8dfb0f1031f59889c4076e1f02e99fdcd0a9e54bad49e95022aab
+    size_bytes: 282797
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run m3_hour_return with this folder. Pre-window M3 included, fixed first M1 retest clock, 3861 overlapping decisions and 154 clipped queries checked. Still active does not guarantee untouched levels."
+
+  - artifact_id: spike-m3-hour-return-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_m3_hour_return_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 61ce9e990e9eb7f2245a63c45fc38f4f710cdb87
+    generator_commit: 61ce9e990e9eb7f2245a63c45fc38f4f710cdb87
+    source_path: experiments/active/exp-spike-m3-hour-return-okx26-20261219-v1/okx26-m3-hour-return-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m3-hour-return-okx26-20261219-v1/okx26-m3-hour-return-capital.json.gz
+    sha256: 452fdd6472c9bb11800000fc1a2425105523e682eeccfb7f5d3bd96aba858f6f
+    size_bytes: 1756963
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run m3_hour_return_capital with folder and prior feed digest using nautilus-python. New quotes and matched draws, original expiry, direct and displaced PnL separated. Standalone V3 window, no promotion."
+
   - artifact_id: spike-mac-quality-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_quality
