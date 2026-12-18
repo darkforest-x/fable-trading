@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-playbook-v42-1618-eth1h-20261218-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1133e0f951762373bd714de08f20ae46bfc2da8c
+    status: active
+    question: "Do ETH-USDT-SWAP 1H chart first contacts with either native V4.2 1.618 extension consistently reverse back to the original range?"
+    single_variable: "First visible extension contact on each side of a confirmed range vs matched random clocks. Fixed singleSide/useLastTest, no V3 or model-event filter."
+    result: "Pending."
+    notes: "Local OKX 2020-12-18 13:00 UTC through 2026-12-18 13:00 UTC, last three months separate. Unpinned lines from ready through next ready even after invalidation. From first 5m contact close, observe 24h to nearest original edge, 1H close back inside and midpoint. Preserve incomplete windows separately. Same symbol, NY week, six-hour block, minute of hour, latest closed 15m RV tercile, relative levels and horizon, excluding path overlap. Event paths only, no trades or PnL."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-playbook-v3-extension-okx26-20261218-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 60f99eb9ebe7b2a6826854fa5cff59b5b4fa8dd2
