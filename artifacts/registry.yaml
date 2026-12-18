@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m4-leaders-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_m4_leader
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3ccb06f65907ffad00d8b99723bf54ba29a03d3b
+    generator_commit: 3ccb06f65907ffad00d8b99723bf54ba29a03d3b
+    source_path: experiments/active/exp-spike-m4-leaders-okx26-20261219-v1/okx26-leaders.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m4-leaders-okx26-20261219-v1/okx26-leaders.json.gz
+    sha256: 56ce610598b14b49f325f89815ed8443f0a5b0b290b09e81a63f3eaa3375efe8
+    size_bytes: 675217
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Fixed existing top-two rule against the unchanged and omitted branch for each feed. Same historical pre-decision 24h clocks and peer lists, controls linked by source event. No new NT fills. Pin original environment, NumPy 2.0.2 had last-place differences vs 2.5.3."
+
   - artifact_id: spike-m1-quarter-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_m1_quarter

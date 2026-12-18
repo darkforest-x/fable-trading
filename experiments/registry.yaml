@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m4-leaders-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f0d24cc33db3634b6f15a8829db179aadef5ba47
-    status: active
+    source_commit: 3ccb06f65907ffad00d8b99723bf54ba29a03d3b
+    status: rejected
     question: "Does the existing desk top-two 24h rule on M4-A improve net performance of the quarterly M1 ledger relative to keeping or omitting M4-A?"
     single_variable: "M4-A eligibility only. All vs existing top-two non-BTC peers at decision vs omitted. Fixed other models, archived native and matched fills, timing, expiry, current two-slot sizing, costs, no tuning."
-    result: "Pending."
+    result: "Quarterly M1 with M4 top two, both-side June-Nov 34 trades 1058.66 U DD 6.97% vs 1035.34/962.48, omit 1050.83 vs 1043.29/950.26. Dec-May 28 trades 1052.92 U DD 4.52% vs 982.65/937.32, omit 1046.11 vs 992.98/946.51. Only two and one leader M4-A trades. Single 989.20 and 999.25, V3 694.88 and 860.09. No 100x. All ledgers reproduced exactly in original runtime."
     notes: "Use the three native arms of exp-spike-m1-quarter-okx26-20261219-v1, M4-A growth from H1 close through 24 closed hourly intervals at each original observation before the 5m quote. Same week-specific universe and stable peer order as desk. Random controls retain event membership. Reallocate every arm in each half-year. Exploratory, never promotes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m4-leaders-okx26-20261219-v1]
 
   - experiment_id: exp-spike-m1-quarter-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
