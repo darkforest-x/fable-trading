@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-four-range-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 58b05e3ece69b976980c1ae9123a15d43636bcf8
-    status: active
+    source_commit: 48a4166fb47ee330a932662cabe309811120ee7f
+    status: rejected
     question: "Does the improvement from timely M1 observation on the existing 4H charts survive when only range reversals are admitted and other families cannot displace them?"
     single_variable: "Restrict each previously registered four-hour account to native M1-A/B/C/D reversals, including its exact original two matched timing draws. Keep the two existing clocks separate and their own orders unchanged. No new signal, score, size, cost, deadlines or targets."
-    result: "Pending."
+    result: "V3 M1-only closed-4H versus earlier retest ends 1041.17 to 997.71, 926.61 to 1075.56 and 938.44 to 1070.45. Recent early M1 DD 5.95 percent on 94 admissions, matched 1081.54 vs 935.29/1081.88. Of 41 matched tagged downside plans 10/6 paid midpoint/high vs 12/7 and 12/6 controls. No consistent extension advantage. Upper peak 1617.52. Target not achieved."
     notes: "Use the exp-spike-four-hour and exp-spike-four-retest OKX26 native receipts, two slots and five-minute marks on both earlier halves and the overlapping recent six months. Audit paid first and opposite targets separately for tagged downside M1-C. Historical discovery only. No accounts or settings touched."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-four-range-okx26-20261219-v1]
 
   - experiment_id: exp-spike-chart-warning-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

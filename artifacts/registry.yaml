@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-four-range-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_four_range
+    source_repo: darkforest-x/fable-trading
+    source_commit: 48a4166fb47ee330a932662cabe309811120ee7f
+    generator_commit: 48a4166fb47ee330a932662cabe309811120ee7f
+    source_path: experiments/active/exp-spike-four-range-okx26-20261219-v1/okx26-four-range.json.gz
+    storage_uri: repo://experiments/active/exp-spike-four-range-okx26-20261219-v1/okx26-four-range.json.gz
+    sha256: 651764dc177acb1e854857859d84e38a3e8c13d46c1c0d01272b6661f62ef16b
+    size_bytes: 112034
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Full M1 family including continuation types. Preserve both contrasting clocks separately, check all 72 prior accounts, paired timing controls and individual limit fills from registered Nautilus receipts."
+
   - artifact_id: spike-four-retest-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_four_retest
