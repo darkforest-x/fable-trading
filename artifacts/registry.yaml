@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-week-first-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_week_first
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6b6b81bdb3c473db3ddd4d2315292a963ac0f73e
+    generator_commit: 6b6b81bdb3c473db3ddd4d2315292a963ac0f73e
+    source_path: experiments/active/exp-spike-week-first-okx26-20261219-v1/okx26-week-first.json.gz
+    storage_uri: repo://experiments/active/exp-spike-week-first-okx26-20261219-v1/okx26-week-first.json.gz
+    sha256: 5f34321bc07a09ba5af54142d3c61a27c57ae4d5b00d6308065771e4c9412b4f
+    size_bytes: 741731
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "week_first with direct ledger 0a80810a546149524c13425350884f2a8bfcea967290b71a553603f35949bfdb. Original weekly V3 timing, checks on every chosen prefix, frozen draws, native marked PnL, and diagnostic post-hoc labels isolated from allocation."
+
   - artifact_id: spike-local-wick-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_wick

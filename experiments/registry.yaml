@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-week-first-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 247901e8da09565cdde9fa5e14e26f316bc938f3
-    status: active
+    source_commit: 6b6b81bdb3c473db3ddd4d2315292a963ac0f73e
+    status: rejected
     question: "Does admitting the first available native V3 plan per common origin quarter improve the M15 account when the direct M5 fallback is available?"
     single_variable: "Allow the verified direct M5 V3 plan to compete with M15 on first observation. Bucket the known origin by NY week, symbol, model and original 15m candle, take the earliest eligible timestamp, favor M15 at an exact tie. No knowledge of whether a later plan appears. Unchanged financial terms and allocation."
-    result: "Pending."
+    result: "Earliest eligible V3 per 15m origin bucket leaves 2799/2930/2970 candidates, ends 440.92/497.06/500.83, DD 62.37/55.99/55.52 percent. Recent matched 551.57 vs 310.04/413.81. Recent 188 admissions identifiable only in hindsight as M5 alone contributed -348.22. Never use future M15 presence to preselect earlier fills."
     notes: "Use the two original frozen ledgers. Preserve every draw of the selected source, reconcile each baseline, split early, simultaneous and new admissions, and test every real selection for prefix consistency. Historical same-engine timing contrast only. No changes to native UI, parameters, risk, production or alerting."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-week-first-okx26-20261219-v1]
 
   - experiment_id: exp-spike-local-wick-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
