@@ -5,8 +5,10 @@ Signals and execution receipts are immutable. Later context outcomes are never
 used here. Retain the paired draw of the original event for every control.
 """
 from collections import defaultdict
+import json
 from pathlib import Path
 import platform
+import subprocess
 import sys
 
 import numpy as np
@@ -66,6 +68,10 @@ def opening(signals,name,plans):
         assert earlier["cutoff"]==b["start"]+p.DAY<left and b["missing"]==earlier["missing"]
         packets.insert(0,earlier)
     _,fw,_ = o.load_adapter()
+    frozen = p.archive(p.REVIEWS,p.INPUTS["reviews"])
+    for file,digest in frozen["sources"].items():
+        if file!="swift":
+            assert o.sha(o.SOURCE/file)==digest
     symbols = tuple(s for s in signals["symbols"] if s not in b["missing"])
     targets = {setup_id(t["event"],week) for t in wanted}
     records = {}
@@ -164,6 +170,16 @@ def period(name, original, plans, history, fees, rolling, first):
     return dict(decisions=marked,accounts=accounts,warmup=first,cold_differences=differences)
 
 
+def warmup():
+    """Read pre-window bars from the pinned Mac desk environment, without execution libraries."""
+    signals = p.archive(cf.BASE/"okx26-chart-monday.json.gz",cm.FEED)
+    result = {}
+    for name in x.WINDOWS:
+        plans = [t for b in signals["batches"] if b["period"]==name for t in b["rows"] if "levels" in t]
+        result[name] = opening(signals,name,plans)
+    print(json.dumps(result,allow_nan=False))
+
+
 def main(root):
     import nautilus_trader
     out = root/"okx26-opposing-cloud.json.gz"
@@ -180,10 +196,12 @@ def main(root):
     assert ledger["engine"]["sources"]["capital.py"]==o.sha(Path(c.__file__))
     result = dict(versions=versions,inputs=[cf.CAPITAL,cm.FEED,TRACE],windows=x.WINDOWS,periods={},
                   risk=ledger["risk"],costs=ledger["costs"])
+    initial = json.loads(subprocess.check_output([o.ROOT/".venv/bin/python","-m",
+        "yoyo.research_workspace.spike_goal.opposing_cloud","--warmup"],cwd=o.ROOT))
     for name in x.WINDOWS:
         plans = [t for b in signals["batches"] if b["period"]==name for t in b["rows"] if "levels" in t]
         result["periods"][name] = period(name,ledger["periods"][name],plans,
-                                         contexts(history["batches"],name),fees,rolling,opening(signals,name,plans))
+                                         contexts(history["batches"],name),fees,rolling,initial[name])
     def shared(name):
         rows = result["periods"][name]["decisions"]
         return {t["event"]:rows[t["event"]] for b in signals["batches"] if b["period"]==name
@@ -195,4 +213,7 @@ def main(root):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    if sys.argv[1]=="--warmup":
+        warmup()
+    else:
+        main(Path(sys.argv[1]))
