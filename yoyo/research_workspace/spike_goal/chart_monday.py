@@ -73,6 +73,19 @@ def changes(before, after):
                 newly_seen=sorted(after.keys()-before.keys()),retained=len(keep))
 
 
+def overlap(h, rolling):
+    """A Monday plan active on Nov 30 has a different expiry in the two accounts."""
+    assert h.keys() == rolling.keys(),sorted(h.keys() ^ rolling.keys())
+    extended = []
+    for key,t in h.items():
+        later = rolling[key]
+        if t != later:
+            assert t["expires"] == x.u.SPLIT < later["expires"] and t["week"] == "2026-11-30"
+            assert dict(t,expires=later["expires"]) == later, (t,later)
+            extended.append(key)
+    return sorted(extended)
+
+
 def merge(old, batches, archive, fw, minimum):
     assert minimum == old["minimum_stop"] == archive["minimum_stop"]
     combined = deepcopy(old["batches"])+batches
@@ -91,8 +104,10 @@ def merge(old, batches, archive, fw, minimum):
         result[name] = change
         print(name,{k:len(v) if isinstance(v,list) else v for k,v in change.items()})
     h = {k:t for k,t in depth.index(combined,"primary").items() if t["t"] >= x.u.START}
-    assert h == {k:t for k,t in depth.index(combined,"recent").items() if t["t"] < x.u.SPLIT}
-    return dict(old,batches=combined,changes=result)
+    rolling = {k:t for k,t in depth.index(combined,"recent").items() if t["t"] < x.u.SPLIT}
+    extended = overlap(h,rolling)
+    print("Different expiry",len(extended),sum("levels" in rolling[k] for k in extended))
+    return dict(old,batches=combined,changes=result,extended=extended)
 
 
 def main(root):

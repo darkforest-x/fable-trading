@@ -22,3 +22,12 @@ def test_earlier_review_can_cancel_or_replace_a_later_plan_without_double_counti
     for bad in (dict(kept=dict(same,t=2)),dict(cancelled=dict(early,t=3)),dict(extra=same)):
         with pytest.raises(AssertionError):
             m.changes(old,{**after,**bad})
+
+
+def test_calendar_cutoff_allows_only_the_last_monday_expiry_to_move():
+    t = dict(t=m.x.u.SPLIT-m.o.QUARTER,expires=m.x.u.SPLIT,week="2026-11-30",entry=21.)
+    later = dict(t,expires=t["expires"]+m.p.DAY)
+    assert m.overlap({"a":t},{"a":later}) == ["a"]
+    for bad in (dict(later,entry=20.),dict(later,expires=m.x.u.SPLIT-1)):
+        with pytest.raises(AssertionError):
+            m.overlap({"a":t},{"a":bad})
