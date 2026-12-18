@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-longs-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_longs
+    source_repo: darkforest-x/fable-trading
+    source_commit: b5afc8bac398bace298cd610820b24188e7398b1
+    generator_commit: b5afc8bac398bace298cd610820b24188e7398b1
+    source_path: experiments/active/exp-spike-local-longs-okx26-20261219-v1/okx26-local-longs.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-longs-okx26-20261219-v1/okx26-local-longs.json.gz
+    sha256: 1f370264ac781699ca0d26d0c4ee013722feea8fb1f9d88c0c37d08f456a032e
+    size_bytes: 934811
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run local_longs with experiment directory. Original admission parity and cash delta decomposition including displacements and resizing. Hypothesis chosen after observing histories."
+
   - artifact_id: spike-local-lower-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_lower
