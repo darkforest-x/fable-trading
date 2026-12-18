@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-early-mac-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_early_mac
+    source_repo: darkforest-x/fable-trading
+    source_commit: 56ff41d100690cea9409dcf06983ddee73345c01
+    generator_commit: 56ff41d100690cea9409dcf06983ddee73345c01
+    source_path: experiments/active/exp-spike-early-mac-okx26-20261219-v1/okx26-early-mac.json.gz
+    storage_uri: repo://experiments/active/exp-spike-early-mac-okx26-20261219-v1/okx26-early-mac.json.gz
+    sha256: 4fb1f4b860014bb27b10ce704271959729acb280c5e28c5f77bf7c9b1a4215d9
+    size_bytes: 1590609
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.early_mac with output directory. Original M15 plans and two paired control requests where possible. Actual immutable native receipt reuse plus native missing fills. Five-minute direct route excluded."
+
+  - artifact_id: spike-early-mac-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_early_mac_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: ffc2fa9d2bed5a92bff7f1c50484821a4d29a217
+    generator_commit: ffc2fa9d2bed5a92bff7f1c50484821a4d29a217
+    source_path: experiments/active/exp-spike-early-mac-okx26-20261219-v1/okx26-early-mac-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-early-mac-okx26-20261219-v1/okx26-early-mac-capital.json.gz
+    sha256: 8b0c83d9a764e7e54d07a83bf7f61bfa6dea210d796bb0c3810f32d3c181387c
+    size_bytes: 67367
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.early_mac_capital with output directory and receipt SHA. Three reference windows and earlier fast ledger rebuilt, preceding V4 single lower trigger has no order."
+
   - artifact_id: spike-early-single-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_early_single
