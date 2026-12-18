@@ -18,10 +18,10 @@ experiments:
   - experiment_id: exp-spike-m3-trace-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6804c9764e0867aa6d745fc119fe0f57365438e3
-    status: accepted
+    status: rejected
     question: "Are M3 opportunities missing from the ledger because native events are lost, or are they removed before eligibility by the existing desk?"
     single_variable: "Observer on vs off. Replay exact OKX26 Swift and desk prefixes from exp-spike-m1m4-capacity-okx26-20261219-v1. Record M3 transitions and distinguish first native context from later follow-ups. Also inventory native M2 event types at this bridge."
-    result: "Observer parity verified, no economic claim. Primary 642 M3 watches, 98 initial retests, 1 MSB/review and 0 eligible. 543 cancelled before a retest, 97 after it and 1 at cutoff. NIGHT pullback relative volume 2.784 failed drying volume. Preceding 602/104/2/0, both retests above mean volume. All 4478 original reviews unchanged, three truncated prefix checks and 1244 native contexts reconciled. Only M2-A was emitted (112 and 126). Five M3 contexts across periods appeared later than the annotated break, no backdating."
+    result: "Reject missing native M3 events as the cause. Observer parity verified, no economic claim. Primary 642 M3 watches, 98 initial retests, 1 MSB/review and 0 eligible. 543 cancelled before a retest, 97 after it and 1 at cutoff. NIGHT pullback relative volume 2.784 failed drying volume. Preceding 602/104/2/0, both retests above mean volume. All 4478 original reviews unchanged, three truncated prefix checks and 1244 native contexts reconciled. Only M2-A was emitted (112 and 126). Five M3 contexts across periods appeared later than the annotated break, no backdating."
     notes: "No directional returns, filter, parameters, training or trading. Null is bitwise-equivalent review evidence and identical causal decisions with a complete accounting of every native M3 event. Preserve per-stage time, volume and simultaneous vetoes. Explicitly handle UTC split-week truncations. Cross-check three native prefix truncations and the original 4478 desk reviews. No quote or account writes."
     holdout_consumed: false
     training_eligible: false
