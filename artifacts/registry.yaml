@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-five-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_five
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9cf04a02b96df29ede074d7d9173b78c7a65809c
+    generator_commit: 9cf04a02b96df29ede074d7d9173b78c7a65809c
+    source_path: experiments/active/exp-spike-local-five-okx26-20261219-v1/okx26-local-five.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-five-okx26-20261219-v1/okx26-local-five.json.gz
+    sha256: 8d3ba214f363cd9d4c97a8dd296ee3d5ed86e26082e28a79cacc04a434d47191
+    size_bytes: 2329076
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Reproduce with local_five and the experiment directory. Only the native 5m reference option changes."
+
+  - artifact_id: spike-local-five-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_five_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2f14d2830718a91ed94e964c574e83a27961b41e
+    generator_commit: 2f14d2830718a91ed94e964c574e83a27961b41e
+    source_path: experiments/active/exp-spike-local-five-okx26-20261219-v1/okx26-local-five-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-five-okx26-20261219-v1/okx26-local-five-capital.json.gz
+    sha256: f203045f39cc0df4c067a97de3424977ff17fedeef75e76d08049a0a2ba43af9
+    size_bytes: 2711676
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run local_boxes_capital with m5 and local-five input SHA256. Preserve two original V4.2 modes, random draws, weekly inputs, cohort hashes and native receipts. No active client setting changes."
+
   - artifact_id: spike-local-quarter-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_quarter
