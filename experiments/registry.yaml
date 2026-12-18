@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-smt-anchor-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: d8fb40a49bbbdea0c270451d77ef9a061e7979b7
+    status: active
+    question: "How often does the native Mac M4-A BTC divergence use the same hourly low in both windows, and does declining only those orders improve full-account growth?"
+    single_variable: "Withhold only M4-A plans carrying native SMT whose two BTC minimum sets share a bar. Keep non-SMT plans and every other model, contract, quote, clock, ranking, risk and cost unchanged in the mac-add-half union."
+    result: "Pending."
+    notes: "Recover higher-low time from the closed source chart through its native MSB. Reproduce the native 2/2 pivot, BTC window, score and stop independently. Freeze membership at the original signal for both controls. Four disjoint halves plus overlapping recent, identical baseline receipts including all direct 5m research paths. Diagnostic only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-reclaim-weeks-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 732d2da866644c8b61f8c1a447d2f1caf9c0a007
