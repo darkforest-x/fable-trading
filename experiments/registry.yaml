@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-half-summer-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: bca014f7cfa55d2bff6e3ae2a1c5a294c7f74616
-    status: active
+    source_commit: 4d471541eebe3aa124d4e4bd3a3ddcbfd3f0e1e1
+    status: inconclusive
     question: "Can the new M30 opportunity set clear 100000 USDT even in principle on the previously impossible Jun-Nov 2025 calendar?"
     single_variable: "Measurement only. Recompute the signed synchronized peak and terminal subset maxima after the addition of the original fixed-hour Mac M30 source. Verify both witnesses against the reference allocator and decompose weekly growth."
-    result: "Pending."
+    result: "Hindsight only. Summer 2025 peak/end rises from 90819.64 to 112819.91 after picking 307 wins from 5502. Missing any one of 19/27 weeks breaks terminal target. Paired peak 109534.69 vs 2528534.99/3845968.98. Original end 466.60, paired 454.72 vs 792.69/818.93. No tradable success."
     notes: "Use the previous H2-only bottleneck diagnostic as baseline on the same calendar. Match clocks and apply identical ex post optimization to controls. Export aggregates only with no event identities, no selection labels and no access by live decision logic. Not a backtested strategy."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-half-summer-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-half-local-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

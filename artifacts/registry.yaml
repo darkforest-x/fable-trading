@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-half-summer-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_half_summer
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4d471541eebe3aa124d4e4bd3a3ddcbfd3f0e1e1
+    generator_commit: 4d471541eebe3aa124d4e4bd3a3ddcbfd3f0e1e1
+    source_path: experiments/active/exp-spike-mac-half-summer-okx26-20261219-v1/okx26-mac-half-summer.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-half-summer-okx26-20261219-v1/okx26-mac-half-summer.json.gz
+    sha256: 53ed7feff7317d80f5cc4bbec60f8b05a440351e2a48e5108e2dc6e630c5da64
+    size_bytes: 6817
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_half_summer using 47100c5f7294b6d7106277fee1f06838a7433353186280022f44a2cb42b13a07. Verify all four optimized witnesses and aggregate weekly omission sensitivity. No membership labels or orders exported."
+
   - artifact_id: spike-mac-add-half-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_add_half
