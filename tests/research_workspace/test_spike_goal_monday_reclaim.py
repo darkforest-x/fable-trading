@@ -19,3 +19,16 @@ def test_weekly_level_mutations_cannot_reach_swift():
         return json.dumps(dict(book=dict(ETH=dict(low=value,high=2*value,q=[dict(low=4,high=7)]))))
     assert m.strip_prices(packet(3)) == m.strip_prices(packet(30))
     assert json.loads(m.strip_prices(packet(3)))["book"]["ETH"] == dict(q=[dict(low=4,high=7)])
+
+
+def test_monday_supplement_cannot_overwrite_old_entries():
+    from yoyo.research_workspace.spike_goal import monday_reclaim_capital as ledger
+    import pytest
+
+    def book(event,digest):
+        return dict(instruments={"X":dict(start=0,ohlc_sha256=digest)},tickets=[dict(event=event)],alternative=[])
+    assert len(ledger.joined(book("a",1),book("b",1))["tickets"])==2
+    with pytest.raises(AssertionError):
+        ledger.joined(book("a",1),book("a",1))
+    with pytest.raises(AssertionError):
+        ledger.joined(book("a",1),book("b",2))
