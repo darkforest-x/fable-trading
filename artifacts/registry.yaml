@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-calendar-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_calendar
+    source_repo: darkforest-x/fable-trading
+    source_commit: 67aa8c3f2c399315e06d19956f3c0a0a3d6cbe2f
+    generator_commit: 67aa8c3f2c399315e06d19956f3c0a0a3d6cbe2f
+    source_path: experiments/active/exp-spike-local-calendar-okx26-20261219-v1/okx26-local-calendar.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-calendar-okx26-20261219-v1/okx26-local-calendar.json.gz
+    sha256: 334f3fa2848a0bb1a25f96d31d4d0467b1cc12dbf3f9191ae5f1583ea517820d
+    size_bytes: 7064
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Reproduce via local_calendar with experiment directory. No liquidation between adjacent calendar segments. Compare original and matched controls on their respective native paths."
+
   - artifact_id: spike-local-longs-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_longs
