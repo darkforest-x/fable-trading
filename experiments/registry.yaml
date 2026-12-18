@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-unused-mid-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ef5a2583fa06523f5d6f582ec22b7997c8ebd07b
-    status: active
+    source_commit: 6831690fe79236c2000e440e00e5788b62c545df
+    status: rejected
     question: "Does avoiding M1 retests whose original midpoint already traded after the confirmation close improve the complete Mac union?"
     single_variable: "For each M1 only, reject if any subsequent completed 5m candle through the signal, strictly after the confirmed MSB close, already reached the original midpoint. Retain all M2-A and M4-A."
-    result: "Pending."
+    result: "Only 175/148/244/293 M1 plans revisited a previously reached midpoint. All four halves lost gross, ends 621.77/356.01/505.45/492.58. Recent 307 excluded, 580.29 DD 47.63%, matched 551.64 vs 584.64/732.66."
     notes: "One fixed event condition. Read original completed native levels and verified local bars, never the entry candle or receipt outcomes. Reproduce the whole union and prior M1 coverage checks, use frozen Nautilus cash flows and both control draws. Four disjoint six-month resets and separate recent overlap. No changes to original thresholds or orders."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-unused-mid-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-break-plans-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
