@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-week-frontier-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 3ee9bffae6486e6ad26dfd03aa8508bf23b6c682
-    status: active
+    source_commit: 4d9ce6e5f13012eaf60737b519b5f2befa0aa0eb
+    status: inconclusive
     question: "How much of the earliest weekly V3 ledger would be required even if an oracle could choose each ticket?"
     single_variable: "Replace the nonnegative loose bound by a signed simultaneous 5m mark maximum with exact subset witness replay. Same first-arrival 5m and 15m terms, fees, two slots, controls and prior windows. Hindsight capacity only."
-    result: "Pending."
+    result: "Diagnostic only. Signed hindsight peaks 144388.40/256025.29/281044.09 require at least 22/18/18 profitable earlier NY weeks to permit 100x. Recent peak witness 324 wins in 324 tickets. Matched hindsight 269719.89 versus random 465930.63/606039.32. No predictive evidence, causal recent 500.83."
     notes: "Measure minimum profitable prior NY weeks and the loss of peak capacity if the strongest settled week is unavailable. No outcomes used in a trading policy. Comparisons on matched signals use both matched draws. No new backtest settings."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-week-frontier-okx26-20261219-v1]
 
   - experiment_id: exp-spike-week-confirm-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

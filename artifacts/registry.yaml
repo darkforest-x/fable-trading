@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-week-frontier-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_week_frontier
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4d9ce6e5f13012eaf60737b519b5f2befa0aa0eb
+    generator_commit: 4d9ce6e5f13012eaf60737b519b5f2befa0aa0eb
+    source_path: experiments/active/exp-spike-week-frontier-okx26-20261219-v1/okx26-week-frontier.json.gz
+    storage_uri: repo://experiments/active/exp-spike-week-frontier-okx26-20261219-v1/okx26-week-frontier.json.gz
+    sha256: 453cab487638c574e596c7a27215384048cbad01c16269418b582be6addc51b0
+    size_bytes: 433405
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run week_frontier with the output directory. Signed witness replay, paired controls, weekly factorization and exclusion of strongest week. Contains future results, never an order source."
+
   - artifact_id: spike-week-confirm-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_week_confirm
