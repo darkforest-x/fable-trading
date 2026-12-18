@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-local-wick-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e4a0d4160475736b02d9254c8b595471e3466d12
-    status: active
+    source_commit: 247901e8da09565cdde9fa5e14e26f316bc938f3
+    status: rejected
     question: "Does the existing highest-or-lowest-wick anchor improve the 15m same-period V4.2 single and both-side ledgers versus the last same-zone test?"
     single_variable: "Only the existing extreme-wick anchor replaces last-test at the original 15m chart period, in isolated research. Both native confirmation modes remain separate. No changed thresholds, charts, desktop defaults, exits, funding, risk or order timing."
-    result: "Pending."
+    result: "Only extreme-wick anchor changed. Single ends 616.64/596.12/695.56 and both 881.59/1113.39/1170.52. Recent DD 35.06/6.78 percent. Matched 675.73 vs 728.59/447.22 and 1166.75 vs 876.02/924.68. Both lower M1-C midpoint/final 19/6 of 23 vs last-test 19/7 and matched extreme controls 15/5,15/5. No repeated-window gain on the lower cohort."
     notes: "Use verified same-period 15m packets. Compare active range histories at each cutoff and model observations, then independent lower-sweep M1-C payments and financed accounts with original matched draws on unchanged terms. Do not infer all touch reversals from eligible setups."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-local-wick-okx26-20261219-v1, spike-local-wick-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-week-five-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

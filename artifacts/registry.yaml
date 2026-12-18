@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-wick-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_wick
+    source_repo: darkforest-x/fable-trading
+    source_commit: b01db0971b236c5b4f09805b5cfcc1931c7a1116
+    generator_commit: b01db0971b236c5b4f09805b5cfcc1931c7a1116
+    source_path: experiments/active/exp-spike-local-wick-okx26-20261219-v1/okx26-local-wick.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-wick-okx26-20261219-v1/okx26-local-wick.json.gz
+    sha256: c828f14daedc8f79367c71dee6eed46343d85a093302381a22cffd8f413c0b09
+    size_bytes: 827669
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "local_wick. Isolated Mac 15m same-period structure anchor on identical source history. Compare observable single and both ranges and all eligible orders. No settings changes."
+
+  - artifact_id: spike-local-wick-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_wick_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 247901e8da09565cdde9fa5e14e26f316bc938f3
+    generator_commit: 247901e8da09565cdde9fa5e14e26f316bc938f3
+    source_path: experiments/active/exp-spike-local-wick-okx26-20261219-v1/okx26-local-wick-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-wick-okx26-20261219-v1/okx26-local-wick-capital.json.gz
+    sha256: e552a4530745364a4a70c3d20652b9f86173bd48d6bb861fabfd53581a409d23
+    size_bytes: 521613
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "local_wick_capital with feed c828f14daedc8f79367c71dee6eed46343d85a093302381a22cffd8f413c0b09. Preserve unchanged terms and both draws. Reconcile removal of the previously identified DOGE midpoint quote tie, both full portfolios and M1-C lower-tag payments."
+
   - artifact_id: spike-week-five-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_week_five
