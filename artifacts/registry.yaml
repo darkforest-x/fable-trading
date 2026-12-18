@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-chart-btc-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_btc
+    source_repo: darkforest-x/fable-trading
+    source_commit: 06055968062a8d7031967dcb4d549d0127c8d114
+    generator_commit: 06055968062a8d7031967dcb4d549d0127c8d114
+    source_path: experiments/active/exp-spike-chart-btc-okx26-20261219-v1/okx26-chart-btc.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-btc-okx26-20261219-v1/okx26-chart-btc.json.gz
+    sha256: bc058cb343ccd172cdef985eda95e0395b858e29e56dbfff884c28c1fc100bc2
+    size_bytes: 63100
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Unchanged native Swift engines on 113 unique packets with 14 clipped prefix checks and all 404 ETH observations identical. BTC public realized funding through Dec 18 UTC. M2-D warnings remain historical only."
+
+  - artifact_id: spike-chart-btc-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_btc_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: e5abab859a5c95e1466d797c70bb9905ed8e779e
+    generator_commit: e5abab859a5c95e1466d797c70bb9905ed8e779e
+    source_path: experiments/active/exp-spike-chart-btc-okx26-20261219-v1/okx26-chart-btc-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-btc-okx26-20261219-v1/okx26-chart-btc-capital.json.gz
+    sha256: 9e2194869cf2f170724ec51a6a7c6f176355922627929908215cdcdedd81932e
+    size_bytes: 1310641
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Exact conversion to integer quote units for BTC, 1120 newly matched native legs and 65 shared rolling parents reused with identical price, time, costs and horizon. Five minute close marks. Overlapping windows and fixed historical universe, not production."
+
   - artifact_id: spike-leader-close-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_leader_close
