@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m3-hour-return-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 279b3925570aa9973cb9e19d5715c8f1ce81adda
+    status: active
+    question: "Can a native weekly M1 vetoed by an opposing M3 become tradable again on the next closed hour with the same still-fresh plan?"
+    single_variable: "Change only the V3 M15 decision after the existing last-H1 opposing-break veto. Permit the next H1 reclaim while the same original active plan remains fresh, keep its stop and targets, require a new five-minute next quote. No reuse of old entry prices or expiry extension."
+    result: "Pending."
+    notes: "Match existing veto evidence including warmup in original windows. Current non-M2-D M15 weekly account, all five windows. No new thresholds. Monitor original alert identity on closed prefix with explicit future clipping, retain attrition, account reallocation, paired randoms and leg costs."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-union-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f0b87e307e6b3162dfe1234a51b171547b765483
