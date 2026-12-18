@@ -2,7 +2,8 @@
 
 ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.single_m2_echo <directory>
 Use only the original weekly orders and record, separately, each first 5m
-close over a reference after entry, plus the native 2R and weekly high fills.
+close over a reference after entry, plus native 2R and final fills. The
+native final is max(Monday high, post-break high times 1.05).
 """
 from pathlib import Path
 import sys
@@ -40,10 +41,11 @@ def references(name,feeds,picks,watch,b,parents):
                 assert k not in data and u["time"]<=r["t"]==t["time"]-o.FIVE
                 assert r["entry"]==t["price"] and r["side"]==1 and r["model"]=="M2-A"
                 box = inside.levels(r["symbol"],batch["start"])
-                assert box["ready"]<=r["t"] and r["target"]==box["high"] and r["mid"]==box["mid"]
+                assert box["ready"]<=r["t"] and r["target"]>=box["high"] and r["mid"]==box["mid"]
                 assert r["levels"][1]==r["entry"]+2*(r["entry"]-r["stop"])
-                assert t["targets"][1]==box["high"]
+                assert t["targets"][1]>=box["high"] and r["levels"][2]==r["target"]
                 data[k] = dict(box=box,upper=u["targets"][1],earlier=u["time"],decision=r["t"],
+                               final=r["target"],at_high=r["target"]==box["high"],
                                quote=t["price"],clock=["15m","5m"][j],first=r["levels"][1])
     assert data.keys()==parents.keys()
     return data
@@ -61,17 +63,20 @@ def crossing(close,grid,t,level):
 def outcome(t,ref,market,grid):
     scale = t["price"]/ref["quote"]
     close = market[t["symbol"]][0]
-    first,high = echo.payment(t)
+    first,final = echo.payment(t)
     return dict(entry=t["time"],quote=t["price"],symbol=t["symbol"],last=int(grid[t["last"]]),
                 upper=crossing(close,grid,t,ref["upper"]*scale),
                 midpoint=crossing(close,grid,t,ref["box"]["mid"]*scale),
-                paid_2r=first,paid_high=high,legs=t["legs"],net_r=t["net_r"])
+                high=crossing(close,grid,t,ref["box"]["high"]*scale),
+                paid_2r=first,paid_final=final,targets=t["targets"],at_high=ref["at_high"],
+                paid_high=final and ref["at_high"],legs=t["legs"],net_r=t["net_r"])
 
 
 def summarize(rows):
     result = dict(n=len(rows),paid_2r=sum(r["paid_2r"] for r in rows),paid_high=sum(r["paid_high"] for r in rows),
+                  at_high=sum(r["at_high"] for r in rows),paid_final=sum(r["paid_final"] for r in rows),
                   net_r=sum(r["net_r"] for r in rows))
-    for k in ("upper","midpoint"):
+    for k in ("upper","midpoint","high"):
         wait = [r[k] for r in rows if not r[k]["above"]]
         result[k] = dict(waiting=len(wait),by_last=sum(z["by_last"] for z in wait),
                          by_expiry=sum(z["first"] is not None for z in wait))
