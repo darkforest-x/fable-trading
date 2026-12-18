@@ -25,3 +25,18 @@ def test_winner_parity_and_weekly_deduplication():
     assert list(d.index([b], "p")) == ["x"]
     with pytest.raises(AssertionError):
         d.reconcile(d.index([b], "p"), {"x": dict(event="x", t=8, rank=1)})
+
+
+def test_explicit_event_keeps_its_control_when_two_feeds_share_terms():
+    from yoyo.research_workspace.spike_goal import depth_capital as dc
+    a = dict(event="a", score=51, symbol="X", time=12, end_i=102, price=100., targets=[110., 115.],
+             side=1, stop=95., draw=0, model="M1-C", legs=[])
+    b = dict(a, event="b")
+    first = [a, dict(a, time=15, draw=1)]
+    second = [b, dict(b, time=16, draw=1)]
+    prior = dict(tickets=first+second, alternative=[a], instruments={"X": dict(ohlc_sha256="d")})
+    reuse = dc.reuse_exact(prior)
+    matched, other = reuse("X", "d", {"a/0":dict(a, end_i=100)}, 2)
+    assert matched == first and other == [a]
+    changed, _ = reuse("X", "d", {"a/0":dict(a, time=11)}, 0)
+    assert changed == []
