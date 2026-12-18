@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-local-four-extension-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f771c620d7fdad0aa18435f80a81b7fb2ba185f2
-    status: active
+    source_commit: 96d8b2f017659fc7cecbc2bde22b6c1cdcb65820
+    status: rejected
     question: "Does including all ETH-style native lower-extension M1-C plans from the fixed H1 single-side 15m chart improve the two-source account?"
     single_variable: "Add only already eligible lower-tagged M1-C signals from the existing fixed H1 single-side retest ledger to local-four-omit. Keep the unchanged two slots, symbol cap, timing, priorities, aliases, exits, fees and existing matched draws. No VVV or ETH filtering."
-    result: "Pending."
+    result: "Adding the entire eligible fixed H1 single M1-C sweep cohort changes ends from 992.23/1192.62/1292.48 to 919.61/1121.07/1243.63, DD 18.24/6.43/6.43 percent. Recent matched 1275.57 vs 909.70/919.03. Of 47 eligible, 29 funded and 21/8 paid mid/final. ETH +12.43, all added +9.98, 11 displaced and 2 indirectly admitted. Combined change -48.85."
     notes: "ETH on 17 December motivated this historical comparison. Test all eligible symbols and periods. Verify all standalone ledgers including the original lower-tagged accounts. Account for any funding displacement, calendar overlap and selected day from actual marked positions."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-local-four-extension-okx26-20261219-v1]
 
   - experiment_id: exp-spike-local-four-stress-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

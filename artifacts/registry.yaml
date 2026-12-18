@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-four-extension-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_four_extension
+    source_repo: darkforest-x/fable-trading
+    source_commit: 96d8b2f017659fc7cecbc2bde22b6c1cdcb65820
+    generator_commit: 96d8b2f017659fc7cecbc2bde22b6c1cdcb65820
+    source_path: experiments/active/exp-spike-local-four-extension-okx26-20261219-v1/okx26-local-four-extension.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-four-extension-okx26-20261219-v1/okx26-local-four-extension.json.gz
+    sha256: 523bcf2421424261cc4eaf257722c2c7896794f1466afd764978fb4015cb6265
+    size_bytes: 183689
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "local_four_extension. All eligible native lower-sweep M1-C plans, prior shared account and tagged source reconciled. Actual day contributions, matched controls, displacement, costs and calendar splits. Historical selection prompted by ETH."
+
   - artifact_id: spike-local-four-stress-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_four_stress
