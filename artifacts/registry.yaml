@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1c-v42-recovery-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_m1c_recovery
+    source_repo: darkforest-x/fable-trading
+    source_commit: dc91c48429a7975df62b772af43a5bd5c13c0d3c
+    generator_commit: dc91c48429a7975df62b772af43a5bd5c13c0d3c
+    source_path: experiments/active/exp-spike-m1c-v42-recovery-okx26-20261219-v1/okx26-resonance.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m1c-v42-recovery-okx26-20261219-v1/okx26-resonance.json.gz
+    sha256: 9b8283641a5913eb61969a8561222634486acb774c26394d93e8e238ce8f672a
+    size_bytes: 68134
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run .venv/bin/python -m yoyo.research_workspace.spike_goal.resonance <dir>. Rebuilds closed-hour sweep and recovery on the latest visible single-side range, checks truncated prefixes and baseline portfolios. Includes admission records and public trade receipt for the YB dual touch. Diagnostic only."
+
   - artifact_id: spike-m1m4-okx26-funding-20261219-v1
     artifact_type: dataset
     role: spike_goal_okx26_funding

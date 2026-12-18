@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1c-v42-recovery-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 961a2b4697d1d930b5b879d9236b485ac9eaec60
-    status: active
+    source_commit: dc91c48429a7975df62b772af43a5bd5c13c0d3c
+    status: rejected
     question: "Does the already visible V4.2 single-side lower 1.618 recovery distinguish M1-C entries with incremental value beyond simply omitting M1-C?"
     single_variable: "M1-C admission only. Original vs latest visible 1H singleSide box that has completed the prior registered 24-bar recovery by the initial V3 decision vs omit M1-C as an attribution control. Reallocate the same frozen native hands. All other models unchanged."
-    result: "Pending."
+    result: "Primary 18 of 81 distinct M1-C recoveries (one unavailable), 15 admitted. Gated 95 trades with 51 winners, 913.55 and 14.45% DD vs 823.93 unchanged, 947.48 omit, matched 967.58 and 1035.48. Preceding 16 of 82 recoveries, 12 admitted. Gated 99 trades with 59 winners, 983.23 and 12.60% vs 918.15 unchanged, 948.97 omit, controls 885.02 and 891.77. Increment vs omission reverses from +34.26 to -33.93. Official YB trade tape confirms TP2 before any newly activated protection. No promotion."
     notes: "Post-hoc diagnostic after both historical periods were seen and M1-C loss observed. No independent validation or selection. Recompute first strict low below the line after confirmation and first closed return to low on closed 1H prefixes only. No successor, expiry or future label used. Unavailable boxes are not admitted. Preserve baseline first-eligible events with no late retries and their two relative-barrier timing controls. Unchanged capital, costs and risk. Require an improvement on both account benchmarks and matched timing controls in both periods for follow-up."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1c-v42-recovery-okx26-20261219-v1]
 
   - experiment_id: exp-spike-m1m4-okx26-capital-20261219-v1
     source_repo: darkforest-x/fable-trading

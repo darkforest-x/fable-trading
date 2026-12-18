@@ -36,3 +36,20 @@ def test_breakeven_only_after_first_target():
     prices[3] = 9
     assert r.touch.sequence(prices,10,12,9) == (2,4,True)
     assert r.touch.sequence(prices,11,12,9) == (4,4,False)
+
+
+def test_resonance_archive_matches_recovery_and_transaction_audit():
+    archive = r.p.archive(r.p.ROOT / "exp-spike-m1c-v42-recovery-okx26-20261219-v1/okx26-resonance.json.gz",
+                          "9b8283641a5913eb61969a8561222634486acb774c26394d93e8e238ce8f672a")
+    before, recent = (archive["periods"][key] for key in ("preceding","primary"))
+    check = before["checks"][0]
+    assert check["between_low"] > check["protection"] and not check["protection_before_second"]
+    assert before["new"]["all"]["ambiguous"] == [check["event"]]
+    assert before["kept"] == 16 and recent["kept"] == 18
+    assert before["passes"] and not recent["passes"]
+    for window in (before,recent):
+        for event in window["gates"].values():
+            if event["state"] == "recovered":
+                assert event["ready"] < event["sweep"] <= event["reclaim"] <= event["at"]
+                assert event["reclaim"] - event["sweep"] <= 24*3600
+        assert not window["new"]["all"]["threshold"]
