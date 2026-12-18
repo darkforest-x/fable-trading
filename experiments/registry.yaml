@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-local-lower-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 3990d26204ae1fe28380dbe03b18e8c4167c9a9d
-    status: active
+    source_commit: fe9fdee79d8bd1467968dd777cf2243b99e1cd40
+    status: rejected
     question: "Can a native same-period reference improve funded M1-C lower 1.618 outcomes over the existing fixed H1 reference?"
     single_variable: "Only the mother reference changes inside each registered M1-C sweep population at 15m and 5m. Report both native modes separately with unchanged orders, same slots, calendar, controls and costs. No pooled accounts or fitted parameters."
-    result: "Pending."
+    result: "Same-period 15m both lower tagged M1-C ends 1013.27/1019.54/1021.03 vs H1 1018.06/969.73/977.04, zero shared symbol-confirmation clocks each period. Recent 23 paid 19 mid, 7 upper, 16 profitable, DD 2.99 percent; matched 1021.03 vs 946.62/977.83. Recent single 883.30. ETH Dec 17 single absent after reference switch. Same-period 5m both ends 878.71/938.09/961.39. Reject for scale."
     notes: "Reconcile all M1-C and tagged cohorts against the lower-paid archive. Compare distinct confirmation clocks at the same symbol. Include the December 17 ETH trigger as a loss-of-coverage check. Historical, post hoc, no deployment."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-local-lower-okx26-20261219-v1]
 
   - experiment_id: exp-spike-chart-pooled-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
