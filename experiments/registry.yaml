@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1m4-okx5-capital-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e51cab6c7e9075a73d6d414e838d44aa620e4cfe
+    status: active
+    question: "Can the existing native macOS M1-M4 Playbook turn 1000 USDT into over 100000 in six months after costs within 50.1% peak-to-trough drawdown including open exposure?"
+    single_variable: "Native eligible entry clock versus matched random clocks. No retuning. Fixed OKX5 with BTC context, current 1H plus 15m Playbook gates and targets, finite cash."
+    result: "Pending historical replay and capital reconciliation. No live trading or new chart selector."
+    notes: "UTC 2026-06-01 to 2026-12-01 primary, preceding six months separately reset. Previously viewed historical data. NY week, first visible native reviews, follow-up plan at signal and next closed 5m execution proxy. Reuse OKX5 two slots, one symbol, half targets with fee breakeven, OHLC, 5bp taker friction, Lv1 maker/taker 2/5bp, actual OKX funding at 5m close proxy. Research accounting at existing M1 1% risk capped 0.75x per ticket, no leverage optimization. Matched random same symbol, direction, 6h NY block and trailing RV bucket, same relative targets and duration. Preserve rejected opportunities, finite capital, terminal positions, mark-to-market and separate 35% diagnostic. No training or UI changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-playbook-v42-modes-okx26-20261218-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 584d8211a57c24c40c9fa5585c938073677bd416
