@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-structure-five-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_structure_five
+    source_repo: darkforest-x/fable-trading
+    source_commit: f51b65dc360b7c4e2efa190dd538af025ff7148f
+    generator_commit: f51b65dc360b7c4e2efa190dd538af025ff7148f
+    source_path: experiments/active/exp-spike-structure-five-okx26-20261219-v1/okx26-structure-five.json.gz
+    storage_uri: repo://experiments/active/exp-spike-structure-five-okx26-20261219-v1/okx26-structure-five.json.gz
+    sha256: ac138a4555666ab98e9bee05d1892711ef2da5e358d098c6563daa6c1243fa83
+    size_bytes: 581110
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Verified 5m constituents against the original 15m packets. Fixed native H1 boxes, standalone Mac V4.2 single/both, expired tails included in the audit."
+
+  - artifact_id: spike-structure-five-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_structure_five_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8069ddf6b9da37dfa891af84ebd6e2bcaec0d1ac
+    generator_commit: 8069ddf6b9da37dfa891af84ebd6e2bcaec0d1ac
+    source_path: experiments/active/exp-spike-structure-five-okx26-20261219-v1/okx26-structure-five-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-structure-five-okx26-20261219-v1/okx26-structure-five-capital.json.gz
+    sha256: 6e3e2248ac4ee313174dc3c50a8a7c7a36a1975e1a64ea09f2c1de9971abc2ba
+    size_bytes: 1835603
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Nautilus parent and alternative receipts, fixed fills and costs, matched timing draws, lower extension payments and any-subset peak ceilings."
+
   - artifact_id: spike-chart-sequence-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_chart_sequence

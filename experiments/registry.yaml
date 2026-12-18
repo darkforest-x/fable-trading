@@ -73,17 +73,17 @@ experiments:
 
   - experiment_id: exp-spike-structure-five-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 0918ee6b9c7543d9d52b3a5cd7a8d5a8e4fb4e51
-    status: active
+    source_commit: 8069ddf6b9da37dfa891af84ebd6e2bcaec0d1ac
+    status: rejected
     question: "Does the standalone macOS V4.2 5m chart supply enough after-cost opportunity under existing sizing?"
     single_variable: "Change only the native chart preset from 15m to 5m for each V4.2 chart separately. Retain the native H1 mother boxes, weekly limits, trigger freshness, all existing stops and targets and next 5m execution. Keep M2-D warning-only."
-    result: "Pending."
+    result: "2822697 symbol closes, 113 packets, 421 clipped rows. 5m single ended 681.21/374.73/418.67, DD 37.34/62.74/61.91%. Both ended 888.04/1018.41/905.54, DD 15.83/13.96/23.71%. Recent single matched 388.32 vs 493.85/567.00, both 905.54 vs 806.59/882.04. Pooled optimistic peak caps 12264/11490/12951. No attainment."
     notes: "Same OKX26 calendar and pinned source as the 15m warning ledger. Verify the 5m constituents against archived 15m packets. No multi-timeframe model, training or deployment. V3 routes to 15m when available and is not counted again. Unions for capacity bounds only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-structure-five-okx26-20261219-v1, spike-structure-five-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-chart-demand-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
