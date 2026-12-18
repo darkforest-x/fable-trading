@@ -67,16 +67,24 @@ def account(name,book,rows,fees,rolling,arms):
               [round(v["end"],2) for v in records.values()],round(a["bound"]["peak"],2),flush=True)
 
 
+def attach_coverage(feed,parent):
+    """Reuse the original first tradable timestamps from the verified peer calendar."""
+    assert feed["symbols"]==parent["symbols"] and feed["windows"]==parent["windows"]
+    assert all(s in parent["first"] and "5m" in parent["first"][s] for s in feed["symbols"])
+    return dict(feed,first=parent["first"])
+
+
 def run(root,digest):
     from yoyo.layers.l3_backtest import nautilus_independent as nt
     out = root/"okx26-pending-zone-capital.json.gz"
     if out.exists():
         raise FileExistsError(out)
     feed = p.archive(root/"okx26-pending-zone.json.gz",digest)
-    eligible,excluded = lb.executable(feed)
-    assert feed["native"]["alert"]==z.ALERT_SHA
+    assert feed["native"]["alert"]==z.ALERT_SHA and feed["input"]==z.lp.LOCAL["5m"][1]
+    original = p.archive(z.SOURCE,feed["input"])
+    eligible,excluded = lb.executable(attach_coverage(feed,original))
     result,_,books,fees,rolling = d.load()
-    inputs = [digest,*result["inputs"]]
+    inputs = [digest,feed["input"],*result["inputs"]]
     engine = dict(versions=result["versions"],inputs=inputs,sources={q.name:o.sha(q) for q in map(Path,
         [__file__,nt.__file__,c.__file__,cap.__file__,cc.__file__,mk.__file__,fv.__file__,uc.__file__,
          rc.__file__,h.__file__,fw.__file__,d.__file__,lb.__file__])})

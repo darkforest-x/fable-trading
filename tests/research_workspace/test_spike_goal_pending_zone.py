@@ -35,3 +35,12 @@ def test_only_entry_time_changes_between_shared_watches():
     assert data["only_zone"]==["x"] and data["timing"]=={"earlier":1}
     with pytest.raises(AssertionError):
         pc.cohorts([base,dict(second,levels=[.5,2,3])])
+
+
+def test_original_tradability_calendar_required():
+    from yoyo.research_workspace.spike_goal import pending_zone_capital as pc
+    a = dict(symbols=["ETH"],windows={"x":[1,2]})
+    first = {"ETH":{"5m":1}}
+    assert pc.attach_coverage(a,dict(a,first=first))["first"]==first
+    with pytest.raises(AssertionError):
+        pc.attach_coverage(a,dict(a,first={}))
