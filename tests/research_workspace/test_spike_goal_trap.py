@@ -20,3 +20,12 @@ def test_trap_is_short_and_fresh_with_only_the_native_final_limit():
     extra["batches"][0]["rows"] = [row]
     with pytest.raises(AssertionError):
         trap.verify(base, extra)
+
+
+def test_displacement_is_not_added_profit():
+    from yoyo.research_workspace.spike_goal.trap_capital import changes
+    before = dict(end=1020., accepted=[dict(event="old", model="M4-A", net=20)])
+    new = dict(end=1012., accepted=[dict(event="trap", model="M2-D", net=10),
+                                   dict(event="released", model="M1-C", net=2)])
+    d = changes(before, new)
+    assert d == dict(added=1, removed=["old"], released=["released"], incremental=-8., contribution=10)
