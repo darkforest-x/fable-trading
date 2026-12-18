@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-two-summer-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_two_summer
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5b9405c1aa4e01740f22fb2ed655c5ff2d905beb
+    generator_commit: 5b9405c1aa4e01740f22fb2ed655c5ff2d905beb
+    source_path: experiments/active/exp-spike-mac-two-summer-okx26-20261219-v1/okx26-mac-two-summer.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-two-summer-okx26-20261219-v1/okx26-mac-two-summer.json.gz
+    sha256: a00f59471bd64e98fc855cd7ef848a3675c9a811650b4eb412f7c4c2efd25cc9
+    size_bytes: 6149
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_two_summer with b3914dfe83635dddbecba7b75e76ec99e2018c77a28821897cc1467a616b3fe4. Reprice maximum and terminal witnesses on the unchanged allocator and check weekly factorization. Only aggregate research output. Future outcomes used exclusively for this exclusion test."
+
   - artifact_id: spike-mac-two-pool-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_two_pool
