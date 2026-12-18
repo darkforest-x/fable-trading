@@ -52,3 +52,46 @@ def test_funding_rejects_conflicting_or_nonfinite_rates():
         merge(rates, 12, -0.0001)
     with pytest.raises(ValueError):
         merge(rates, 15, float("nan"))
+
+
+def test_controls_fixed_block_past_vol_and_disjoint_full_horizon():
+    import numpy as np
+    from yoyo.research_workspace.spike_goal import capital as c
+
+    times = np.arange(9000)*obs.FIVE
+    prices = np.ones(len(times))
+    keys = c.clock(times, prices)
+    prices[4001:] = 100
+    assert np.array_equal(c.clock(times, prices)[:4001],keys[:4001])
+    picks = c.random_clocks(4000,700,keys,np.random.default_rng(22))
+    assert len(set(picks)) == 2
+    assert all(abs(j-4000)>700 and 289 <= j < len(keys)-700 for j in picks)
+    assert np.all(keys[picks] == keys[4000])
+
+
+def test_ledger_uses_current_float_and_prioritizes_available_slots():
+    import numpy as np
+    import pytest
+    from yoyo.research_workspace.spike_goal import capital as c
+
+    def position(symbol, i, j, score, gross):
+        leg = dict(j=j, gross=gross, fees=.02, friction=.01, funding=0, net=gross-.03)
+        return dict(symbol=symbol, price=100, side=1, i=i, last=j, risk=10, score=score,
+                    event=symbol+str(i), net_r=leg["net"], model="M1", legs=[leg,leg])
+    prices = {s:(np.array([100.,100.,95.,100.,110.]),np.zeros(5)) for s in "ABC"}
+    a = position("A",1,4,30,1)
+    b = position("B",2,4,45,1)
+    r = c.allocate([position("C",2,3,1,2),b,a,position("A",2,4,70,1)],prices,np.arange(5))
+    assert r["skips"] == [["A2","busy"],["C2","capacity"]]
+    assert r["trades"] == 2 and r["accepted"][1]["equity"] == pytest.approx(994.9)
+    assert r["end"] == pytest.approx(1000+(10+9.949)*.97)
+    assert r["max_dd"] > .005 and not r["threshold"]
+    a2 = position("A",1,4,30,-1)
+    assert c.allocate([a2,b],prices,np.arange(5))["accepted"][1]["risk"] == pytest.approx(9.949)
+
+
+def test_only_first_eligible_observation_per_wave():
+    from yoyo.research_workspace.spike_goal.capital import first_events
+    x = dict(t=1, event="event", score=90)
+    rows = [dict(x,t=3,levels=[1,2,3]),x,dict(x,t=2,levels=[1,2,4])]
+    assert [r["t"] for r in first_events(rows)] == [2]
