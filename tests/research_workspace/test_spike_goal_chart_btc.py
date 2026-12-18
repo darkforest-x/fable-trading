@@ -44,3 +44,26 @@ def test_funding_cannot_replace_an_existing_instrument(monkeypatch):
     assert old=={b.BTC:"a"} and newer==dict(hashes={b.BTC:"btc",b.ETH:"unchanged"},funding={b.BTC:"z"})
     with pytest.raises(AssertionError):
         v.attach(data,old,newer)
+
+
+def test_exact_btc_units_round_trip_and_off_grid_rejection():
+    import pandas as pd
+    from yoyo.research_workspace.spike_goal import radar_capital as cap
+    scale = 10**7
+    price = 90750.1
+    assert abs(price/1e-7-round(price/1e-7))>1e-5
+    leg = dict(entry=price,side=1,stop=89000.1111111,target_price=92000.3333333)
+    leg["risk"] = leg["entry"]-leg["stop"]
+    frame = pd.DataFrame(dict(close=[price]))
+    quotes,(item,) = cap.integer_book(frame,[leg],scale)
+    assert quotes.iloc[0,0]/scale==price
+    row = dict(item,quantity=1,exit_price=item["target_price"],protection=item["stop"],
+               be_price=item["entry"],framework_commission=50*scale,
+               gross_r=(item["target_price"]-item["entry"])/item["risk"])
+    restored = cap.restore_quotes(pd.DataFrame([row]),scale).iloc[0]
+    assert all(restored[k]==v for k,v in leg.items()) and restored.exit_price==leg["target_price"]
+    for bad in (dict(leg,stop=89000.11111111), dict(leg,risk=5.)):
+        with pytest.raises(AssertionError):
+            cap.integer_book(frame,[bad],scale)
+    with pytest.raises(AssertionError):
+        cap.integer_book(frame+1e-8,[leg],scale)

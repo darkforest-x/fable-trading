@@ -35,6 +35,38 @@ def alternate(frame, jobs, symbol, tick):
     return rows
 
 
+def integer_book(frame, legs, scale):
+    """Express large quotes in integer research ticks without changing a single level."""
+    raw = frame.to_numpy()
+    values = np.rint(raw*scale)
+    assert (np.abs(values)<2**53).all() and np.array_equal(values/scale,raw)
+    orders = []
+    for leg in legs:
+        item = dict(leg)
+        for key in ("entry","stop","target_price"):
+            unit = round(leg[key]*scale)
+            assert abs(unit)<2**53 and unit/scale==leg[key]
+            item[key] = float(unit)
+        item["risk"] = item["side"]*(item["entry"]-item["stop"])
+        assert abs(item["risk"]/scale-leg["risk"]) < 1e-9
+        orders.append(item)
+    return pd.DataFrame(values,index=frame.index,columns=frame.columns),orders
+
+
+def restore_quotes(rows,scale):
+    """Restore quote units after native execution. Unitless native returns stay unchanged."""
+    if scale==1:
+        return rows
+    assert (rows.quantity==1).all()
+    for key in ("entry","stop","target_price","exit_price","protection","be_price","framework_commission"):
+        rows[key] = rows[key]/scale
+    risk = rows.side*(rows.entry-rows.stop)
+    assert np.allclose(risk,rows.risk/scale,rtol=0,atol=1e-9)
+    rows["risk"] = risk
+    assert np.allclose(rows.gross_r,rows.side*(rows.exit_price-rows.entry)/risk,rtol=1e-10,atol=1e-10)
+    return rows
+
+
 def fills(job):
     """Keep primary OHLC fills. Separately stress ambiguous parents on the reverse path.
 
@@ -48,18 +80,27 @@ def fills(job):
     price = frame.close.values
     tick = float(f"1e-{digits}")
     offset = (left-start) // o.FIVE
+    scale = 1
+    if symbol == "BTC-USDT-SWAP":
+        # BTC 90750.1 / 1e-7 has a binary residual greater than the native grid tolerance.
+        scale = 10**digits
+        frame,legs = integer_book(frame,legs,scale)
+        tick = 1
     rows, audit = c.native(frame, legs, symbol, tick)
+    rows = restore_quotes(rows,scale)
     flags = set(rows.loc[rows.ambiguous != 0, "parent_id"])
     other = {key: dict(parents[key]) for key in sorted(flags)}
     if other:
         inverse = alternate(frame, [j for j in legs if j["parent_id"] in flags], symbol, tick)
-        c.reconcile(other, inverse, times, price, rates)
+        c.reconcile(other, restore_quotes(inverse,scale), times, price, rates)
     c.reconcile(parents, rows, times, price, rates)
     result = dict(symbol=symbol, ohlc_sha256=digest, start=left, bars=len(frame), digits=digits,
                   audit={k: audit[k] for k in ("version", "positions", "fills",
                                                "native_fixed_target_accounting_checked")},
                   tickets=[e.align(t, offset) for t in parents.values()],
                   alternative=[e.align(t, offset) for t in other.values()])
+    if scale!=1:
+        result["audit"]["quote_scale"] = scale
     data = c.pack(result)
     with cache.open("xb") as stream:
         stream.write(data)
