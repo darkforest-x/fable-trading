@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-calendar-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f685df84a7132d903ae3a0f3002358b41e8c76de
+    status: active
+    question: "How much of the local 15m both long account survives outside the shared 166 days of the two recent windows?"
+    single_variable: "Calendar attribution only. Freeze all original rolling account orders and positions. Mark existing equity at each UTC month end, at the June 18 overlap boundary and on either side of the Dec 17 Shanghai day. Retain matched draws."
+    result: "Pending."
+    notes: "Report cash and compounded segments separately without restarting capital at boundaries. Reconcile every monthly bridge with the original native ledger and check whether lists of signals and admissions coincide inside the overlap. This is post hoc attribution, no extra entry filters."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-local-longs-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: b5afc8bac398bace298cd610820b24188e7398b1
