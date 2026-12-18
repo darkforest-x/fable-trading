@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-radar-concurrency-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 05b33cbe353942eed295f4e5243172119e2fb8e3
+    status: active
+    question: "Was the prior Dec-May pooled upper number above 100x just an artifact of allowing simultaneous entries that the frozen account cannot hold?"
+    single_variable: "Tighten the subset inequality only at coincident admissions. Enforce the existing maximum of two different symbols per instant, still ignoring occupied slots from earlier bars. Preserve all native and M2-D tickets, fees, controls and marks."
+    result: "Pending."
+    notes: "No sizing, target, order, approval or policy changes. Use UTC 5m close valuations of every frozen ticket. Verify reproduction of both pooled bounds on all and matched draws and domination of actual accounts. A number above target is inconclusive, never strategy evidence."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-radar-trap-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7defe7ef516564cfd837439699fd4c2947fb4e3c
