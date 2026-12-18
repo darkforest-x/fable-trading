@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-win-sign-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: dd59ae3f9db91b585d70b2674e5d11fcd42ba947
-    status: active
+    source_commit: eeb54d3180e906d44a04fcd034deac34b040f6e2
+    status: rejected
     question: "Is perfect ex-post avoidance of individual net losers alone sufficient to clear 100x under the unchanged Mac union queue?"
     single_variable: "Diagnostic only. Disclose the sign of each settled native parent including all costs. Keep every positive one in original score and time priority, still restricted to the two slots."
-    result: "Pending."
+    result: "HINDSIGHT ONLY. Perfect individual signs with the original queue peak at 26522.53/9972.52/26075.35/22400.78 U across disjoint halves. Recent 315/1985 winners funded, peak 26545.13. No executable finding."
     notes: "Deliberate hindsight for feasibility attribution only. Equal privilege on each matched random clock arm. No margin change or exit change, no saved labels for training. Recheck the complete baseline, summarize blocked winners, compare actual 5m peaks with the relaxed full bound. Never treat as an upper bound on arbitrary selection or as an executable strategy."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-win-sign-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-payoff-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-win-sign-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_win_sign
+    source_repo: darkforest-x/fable-trading
+    source_commit: eeb54d3180e906d44a04fcd034deac34b040f6e2
+    generator_commit: eeb54d3180e906d44a04fcd034deac34b040f6e2
+    source_path: experiments/active/exp-spike-mac-win-sign-okx26-20261219-v1/okx26-mac-win-sign.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-win-sign-okx26-20261219-v1/okx26-mac-win-sign.json.gz
+    sha256: f86f1300682e5294a9475ff7ec602f165a1be5885988263bf402510f9ffd37e8
+    size_bytes: 9430
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_win_sign via nautilus-python. Aggregate future-label attribution only with each random clock granted its own future signs. No individual labels, not an arbitrary-subset bound and never a trade or training input."
+
   - artifact_id: spike-mac-payoff-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_payoff
