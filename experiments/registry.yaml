@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-chart-pooled-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 93a39ef533a55ba7d7c235c6778b919f645dc149
+    status: active
+    question: "Does the existing 15m V3 account reach the net six-month target by admitting the full native 15m chart union under its unchanged priority?"
+    single_variable: "Change only the source set from V3 to V3 plus V4.2 single and both in one account. Preserve H1 mother, two slots, native score then event tie order, first signal, risk, fees and matched draws. Collapse duplicate contracts by original admission priority before pairing."
+    result: "Pending."
+    notes: "Post hoc historical benchmark after the noncausal capacity check. No oracle data or later outcomes enter eligibility. Verify all independent baselines, attach both paired controls and track which sources take the capital. M2-D remains warning only. No product or desk changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-chart-attainable-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ce6e7963aca326f56c45c41fdeb8afd788ff8979
