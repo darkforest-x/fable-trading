@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-chart-mac-half-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_mac_half
+    source_repo: darkforest-x/fable-trading
+    source_commit: 90bce74ec732fec1a56796e811a675ec6004041b
+    generator_commit: 90bce74ec732fec1a56796e811a675ec6004041b
+    source_path: experiments/active/exp-spike-chart-mac-half-okx26-20261219-v1/okx26-chart-mac-half.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-mac-half-okx26-20261219-v1/okx26-chart-mac-half.json.gz
+    sha256: 5d41101378972f0c1e7ba0f7bcb0ca76165b76c26a899906b1cd894988c09550
+    size_bytes: 879085
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run chart_mac_half with experiment directory. Direct native unpinned ranges and desktop chart retest routing. Original V3 and every ranked 30m range list checked."
+
+  - artifact_id: spike-chart-mac-half-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_mac_half_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: b258d8bd19b3a441f10871a27b9d650218858749
+    generator_commit: b258d8bd19b3a441f10871a27b9d650218858749
+    source_path: experiments/active/exp-spike-chart-mac-half-okx26-20261219-v1/okx26-chart-mac-half-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-mac-half-okx26-20261219-v1/okx26-chart-mac-half-capital.json.gz
+    sha256: 4ccf77bff7363a85e0d4ff2c6643fab3a2d8dd0af3948c739f3e3ff7e4bba936
+    size_bytes: 2712602
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run chart_mac_half_capital with directory, feed and auxiliary ledger SHA256. Preserve receipts, tie priority from current signals only, no change to actual client. Diagnostic histories overlap."
+
   - artifact_id: spike-chart-half-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_chart_half
