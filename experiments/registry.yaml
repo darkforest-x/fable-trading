@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-quarter-recent-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 4a1117519b3d3b3585ce367b1bedfb89a3b2fb77
-    status: active
+    source_commit: 95f5a349e80a53e7ce2c02982bf1c2e153415759
+    status: rejected
     question: "How does the already selected both-side V4.2 native ranked M1 quarter and top-two M4 policy perform in a recent six-calendar-month replay ending 2026-12-18 UTC, including the ETH example?"
     single_variable: "Shift time window only vs exp-spike-m4-leaders-okx26-20261219-v1, policy leaders in V4.2-both frozen before the December read. Same OKX26, quote, funding, allocation, targets, controls and scoring."
-    result: "Pending."
+    result: "Rolling Jun 18 to Dec 18 UTC, 166 overlapping days, 3126 identical shared decisions. Both-side ranked M1 quarterly and top-two M4 produced 33/33 admissions, 18 wins, 99.20 gross and 72.53 net on 1000, DD 5.55 pct, matched ends 962.14 and 976.11, fixed-ticket loose ceiling 1209.82 rounded up. December 2 new trades contributed 13.01, isolated 1012.28 versus 1012.31 and 1037.11 by source. ETH Dec 17 V3 M2-A appeared at 06 UTC with no both-side entry. Retrospective, no independent validation or goal pass."
     notes: "Jun 18 through Dec 17 UTC. Prior overlap is 166 days, not independent validation. Record fresh Dec 1-17 activity separately, do not annualize. Include ETH plans in all three feeds for review only, no other strategy selection on December. Retain original earlier contracts and reproduce all overlapping decisions from source histories. Original post-hoc research only, no training or trading."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-quarter-recent-okx26-20261219-v1, spike-quarter-recent-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-m4-leaders-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
