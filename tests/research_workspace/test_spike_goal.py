@@ -40,3 +40,15 @@ def test_ineligible_clock_reads_no_future_quote():
     batch = dict(week="monday", expires_ms=9000000, reviews=[a])
     r, = obs.decisions(batch, 0, 9000000, SimpleNamespace(plan=reject), None)
     assert r["skip"] == "no_setup" and "entry_time" not in r
+
+
+def test_funding_rejects_conflicting_or_nonfinite_rates():
+    import pytest
+    from yoyo.research_workspace.spike_goal.funding import merge
+    rates = {}
+    merge(rates, 12, 0.0001)
+    merge(rates, 12, 0.0001)
+    with pytest.raises(ValueError):
+        merge(rates, 12, -0.0001)
+    with pytest.raises(ValueError):
+        merge(rates, 15, float("nan"))
