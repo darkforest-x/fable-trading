@@ -47,3 +47,30 @@ def test_network_retries_discard_partial_responses(monkeypatch):
     monkeypatch.setattr(p.f.subprocess, "check_output", fetch)
     monkeypatch.setattr(p.f.time, "sleep", lambda _: None)
     assert p.f.get("mock") == b"complete"
+
+
+def test_listing_offset_and_rates():
+    import numpy as np
+    from yoyo.research_workspace.spike_goal import expanded as e
+    x = dict(i=301, end_i=390, last=361, legs=[dict(j=355), dict(j=361)])
+    y = e.align(x, 288)
+    assert y["i"] == 589 and y["last"] == y["legs"][1]["j"] == 649
+    assert x["legs"][1]["j"] == 361
+    times = np.arange(-288, 193) * p.obs.FIVE
+    step = 28800000
+    ticks = [(0, 0.), (step, -.0001), (step * 2, .0001)]
+    assert e.rates_for(ticks, times)[384] == -.0001
+    with pytest.raises(AssertionError):
+        e.rates_for(ticks[::2], times)
+
+
+def test_reuse_requires_the_same_signal_price_and_targets():
+    from yoyo.research_workspace.spike_goal import expanded as e
+    prior = p.archive(p.BASE / "okx5-capital.json.gz", p.INPUTS["capital"])["periods"]["primary"]
+    t = next(r for r in prior["tickets"] if not r["draw"])
+    r = dict(event=t["event"], model=t["model"], side=t["side"], score=t["score"], entry=t["price"],
+             entry_time=t["time"], levels=[t["stop"], *t["targets"]], expires=123)
+    args = t["symbol"], {t["end_i"]: 123}, prior["instruments"][t["symbol"]]["ohlc_sha256"]
+    assert len(e.reuse(prior, [r], *args)) == 3
+    with pytest.raises(AssertionError):
+        e.reuse(prior, [dict(r, entry=r["entry"] * 2)], *args)
