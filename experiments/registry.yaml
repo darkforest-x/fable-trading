@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-pending-zone-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8222fc3bb86fee8a4e54cc41ccbe59aecedadaae
+    status: active
+    question: "On the same native H1 M1 watch list, does the Mac zone-touch alert sampled on closed 5m quotes improve on the native closed 15m deep-retest trigger?"
+    single_variable: "Only change the stage-two evaluator. Same immutable hourly forecast, original stop, midpoint and opposite target, unchanged native trigger expiry, weekly exposure, scoring function, eligible assets and next 5m simulated quote. No same-close execution."
+    result: "Pending."
+    notes: "Research proxy. Use the frozen OKX26 order as available watch list, not missing external top-20 constituents. Tick history and alert latency unavailable. Never infer a fill from OHLC wicks. Counterpart deep evaluator sees only fully observed quarter hours. No changes to live settings."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-chart-mac-half-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 1474e1e9c82a08a869feb201653a428da7cdfa27
