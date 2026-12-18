@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-after-mid-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 34c2058e4791fa9b2588f8b4946eca8997119452
+    status: active
+    question: "Does requiring a completed M1 midpoint payment before a later fast M2 or M4 alert improve the shared account?"
+    single_variable: "Relative to after-m1, require the original independent M1 first leg to have filled its native midpoint by the later decision close. Never use the later quote or a subsequent fill to qualify. Keep matched draws and all terms fixed."
+    result: "Pending."
+    notes: "The M1 condition is an observable paper fill even if the shared account missed the parent. Preserve independent confirmation delays, contemporaneous slot constraints and the M1 baseline for all five windows. Check same-bar alternatives and flag ambiguous qualification."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-peer-cloud-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f10f44acf9bb7384e1640c36754587213f22145d
