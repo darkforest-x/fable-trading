@@ -25,7 +25,7 @@ INPUT = p.ROOT/"exp-spike-single-m1-echo-okx26-20261219-v1"/"okx26-single-m1-ech
 DIGEST = "617f8b5808f54fb52e82ab324a38bd8dd6d5b18c88d7b538ad4b1deec5a5744b"
 
 
-def references(name,feeds,picks,watch,b,parents):
+def references(name,feeds,picks,watch,b,parents,*,clocks=("15m","5m")):
     earlier = {t["event"]:t for t in watch["tickets"] if not t["draw"]}
     weekly = {t["event"]:t for t in b["tickets"] if not t["draw"]}
     data = {}
@@ -46,7 +46,7 @@ def references(name,feeds,picks,watch,b,parents):
                 assert t["targets"][1]>=box["high"] and r["levels"][2]==r["target"]
                 data[k] = dict(box=box,upper=u["targets"][1],earlier=u["time"],decision=r["t"],
                                final=r["target"],at_high=r["target"]==box["high"],
-                               quote=t["price"],clock=["15m","5m"][j],first=r["levels"][1])
+                               quote=t["price"],clock=clocks[j],first=r["levels"][1])
     assert data.keys()==parents.keys()
     return data
 

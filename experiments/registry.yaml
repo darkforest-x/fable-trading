@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-half-echo-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8c6c6e6259c7353b6e28bf5196479dc96ddb9158
+    status: active
+    question: "Does the same V4.2 single lower-extension observation followed by a weekly V3 M2-A confirmation improve the standing account when both are read on the native 30m Mac chart?"
+    single_variable: "Only switch the observer-confirmation chart from Mac 15m to Mac 30m, retaining the fixed H1 reference, native retest routing and the original untouched standing account. The observer never receives capital."
+    result: "Pending."
+    notes: "Verify Mac 15m reference ledgers. Link only earlier eligible M1-C sweeps to later same-symbol and same-NY-week M2-A. No additional 5m route. Report exact V4 upper, V3 mid and high label timing, actual fills and matched clocks separately, with the prior Dec 17 case as a reviewed example."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-travel-time-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 886e8f2f99de8c7a72b3490c760873ce1b26a333
