@@ -45,17 +45,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-add-half-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 3b172fff411a5f947c01a3e6617554dca9a40f91
-    status: active
+    source_commit: c971c7bb53c985ce2d7d73284710c326bdf8a953
+    status: rejected
     question: "Does adding the native fixed-H1 30m Mac chart to the standing H2 union improve realizable net balances and remove the pre-identified Jun-Nov 2025 ceiling?"
     single_variable: "Admit only the desktop fixed-H1 M30 plans with the original no-auxiliary V4 and original V3 call paths. Existing sources keep identical contracts including their controls. No cross-chart features or setting changes."
-    result: "Pending."
+    result: "Adding 899/1100/1173/1246 distinct M30 contracts changes disjoint net ends to 576.97/466.60/774.51/474.08, DD 47.29/56.83/40.63/56.03%. Summer 2025 loose bound 113555.95. Recent 6854 plans, 513 fills, 542.93 DD 47.28%, matched 546.25 vs 569.48/428.16."
     notes: "Four disjoint half-years from Dec 2024, rolling Jun18-Dec18 2026 separate. Early native bridge and quotes from pinned packets. Reuse registered later M30 receipts. Same two slots, 5m marks, 1% risk, 0.75 exposure cap per ticket, native fees, funding, exits and matched control clocks. M2-D remains warning only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-add-half-okx26-20261219-v1, spike-mac-add-half-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-two-summer-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

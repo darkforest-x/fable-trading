@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-add-half-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_add_half
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3491b730539fad9571fdf857cabe27084d8676ca
+    generator_commit: 3491b730539fad9571fdf857cabe27084d8676ca
+    source_path: experiments/active/exp-spike-mac-add-half-okx26-20261219-v1/okx26-mac-add-half.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-add-half-okx26-20261219-v1/okx26-mac-add-half.json.gz
+    sha256: 0b61a83f1a91713bc0a0b919eb190c1b3c61625f4d79653d9dd07c46de0c27c3
+    size_bytes: 448290
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_add_half. Frozen desktop bridge, 106 early inputs, seven clipped prefixes and 695860 original versus latest range checks."
+
+  - artifact_id: spike-mac-add-half-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_add_half_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: c971c7bb53c985ce2d7d73284710c326bdf8a953
+    generator_commit: c971c7bb53c985ce2d7d73284710c326bdf8a953
+    source_path: experiments/active/exp-spike-mac-add-half-okx26-20261219-v1/okx26-mac-add-half-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-add-half-okx26-20261219-v1/okx26-mac-add-half-capital.json.gz
+    sha256: 47100c5f7294b6d7106277fee1f06838a7433353186280022f44a2cb42b13a07
+    size_bytes: 2629063
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_add_half_capital under nautilus-python with signal SHA. Earlier results reuse exact requests and later registered M30 ledgers, audited BTC unit conversion for duplicate contracts. Costs and controls unchanged."
+
   - artifact_id: spike-mac-two-summer-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_two_summer
