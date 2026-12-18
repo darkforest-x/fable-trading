@@ -45,17 +45,17 @@ experiments:
 
   - experiment_id: exp-spike-early-week-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: c1ed20bb34dc423a37462769a5c798b8d485342a
-    status: active
+    source_commit: 7bbc675df484cf2d3a6fe2bfc343bfcb10eaab81
+    status: rejected
     question: "Can the higher-capacity first-arrival V3 tape meet the goal on both earlier, nonoverlapping half-years?"
     single_variable: "Only change the calendar of week-first. Replay the same Mac V3 M5 and M15 sources and first origin-quarter selection for 2024-12-01 to 2025-06-01 and 2025-06-01 to 2025-12-01 UTC. Keep prices, matching rules, costs, risk, and exits frozen."
-    result: "Pending."
+    result: "Verified 2799/2930/2970 prior first selections. Earlier 2057/2387 plans, funded 400/414, 134/120 wins. End 677.65/354.24, DD 40.00/67.73 pct, matched 666.51/343.07 vs 850.15/770.73 and 522.08/683.04. Optimistic marked subset bounds 90488.15/40416.88. No funded duplicate effect."
     notes: "Require native Swift and source parity on archived boundary clocks, clipped-prefix invariance, and reconciled historical OKX26 warmup, quotes and funding. Fixed membership can have survivorship bias. No forward validation or training."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-early-week-okx26-20261219-v1, spike-early-week-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-early-history-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

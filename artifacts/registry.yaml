@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-early-week-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_early_week
+    source_repo: darkforest-x/fable-trading
+    source_commit: ae19033342205c027d0e38d3a59fd5c195a617d3
+    generator_commit: ae19033342205c027d0e38d3a59fd5c195a617d3
+    source_path: experiments/active/exp-spike-early-week-okx26-20261219-v1/okx26-early-week.json.gz
+    storage_uri: repo://experiments/active/exp-spike-early-week-okx26-20261219-v1/okx26-early-week.json.gz
+    sha256: 0e47ffde53f7bdbad6d7114717a52291531e97105e911e795fe7387fd44dca4d
+    size_bytes: 732550
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run early_week with output directory. Two earlier NY seasons, 54 packets with six clipped prefixes, 1801940 M5 and 599948 M15 closed decisions. Original chronology and eligibility."
+
+  - artifact_id: spike-early-week-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_early_week_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7bbc675df484cf2d3a6fe2bfc343bfcb10eaab81
+    generator_commit: 7bbc675df484cf2d3a6fe2bfc343bfcb10eaab81
+    source_path: experiments/active/exp-spike-early-week-okx26-20261219-v1/okx26-early-week-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-early-week-okx26-20261219-v1/okx26-early-week-capital.json.gz
+    sha256: 106f6d1de97e826fe14d76bbc83d53b16e99b7db6a23af309d67a26f178627e0
+    size_bytes: 2152986
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run early_week_capital with directory and signal digest. Historical funding, OHLC and matched fills. Original BTC integer-scale cancellation on two near-flat exits fixed by exact binary quote units, all native reconciliations enforced."
+
   - artifact_id: spike-early-history-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_early_history
