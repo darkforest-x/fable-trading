@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-chart-sequence-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8069ddf6b9da37dfa891af84ebd6e2bcaec0d1ac
+    status: active
+    question: "Can the 17 December ETH 15m ordering identify strong V3 M2-A trades after the native V4.2 single lower-1.618 M1-C?"
+    single_variable: "Require only a strictly earlier executable same-instrument same-NY-week single-side 15m V4.2 M1-C lower-extension setup for an original native 15m V3 M2-A. Compare with all eligible V3 M2-A on this chart. No fill or outcome required on V4."
+    result: "Pending."
+    notes: "Post hoc case study. No use of later target hits in selection. Keep original V3 two-R and native final targets, matched controls and costs. Native final may exceed Monday high. Distinguish original full-book admission from restricted replay. No plan modification or production change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-lower-paid-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c5b5639ae8234d5c51738f19b51681a4342ced2f
