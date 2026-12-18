@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-playbook-v4-v3-recovery-okx26-20261218-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e855a7f3c78caf6f867aa686fe7ae2da461fc1b1
+    status: active
+    question: "How often does a native 15m V4 M1-C recovery activation precede a same-pivot V3 M1 MSB, and does holding the original low during that wait distinguish subsequent paths?"
+    single_variable: "All 15m closes from after V4 through V3 at or above the original V4 low vs at least one close below. Evaluate at V3 only when neither barrier was reached during the wait."
+    result: "Pending fixed-scope event replay."
+    notes: "Local OKX26 up to six years through 2026-12-18 08:00 UTC. Separate prior BTC/ETH three months and pre/post July 2025. Frozen MAC chart settings. Mid before pivot in 24h from V4 and remaining time at V3, secondary V3+24h. Exact matched random-time expectations within symbol, NY week and six-hour block, trailing volatility tercile, horizon and proportional barriers. No fills, PnL, training or parameter search."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-range-msb5-fib-okx-btc-eth-20261216-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 3111703110331d17e64c50aaa5f637d462f10d92
