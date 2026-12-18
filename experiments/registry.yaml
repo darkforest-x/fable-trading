@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-fund-observer-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ea354c8f27efc25cc597287402ff8f3fcd5966f7
-    status: active
+    source_commit: f8e508a5b6dc5e9ff0db09c182b85c1da591525e
+    status: rejected
     question: "Does allowing the V4.2 single lower-sweep observer to consume cash improve the unchanged Mac M2-A confirmation account?"
     single_variable: "Add the already observed executable M1-C orders to the active queue. Leave all existing chart, local, V3 H4 and later M2-A eligibility, per-symbol blocking, two slots, sizing and exits unchanged."
-    result: "Pending."
+    result: "Funding M1-C changed the Mac confirmation account by -57.27/-14.66/-72.62/-71.55 U across four separate halves. Recent 1336.00 to 1243.63 U, DD 6.43%, matched 1275.57 vs 903.76/900.09. Half-open ETH blocked M2-A."
     notes: "First reproduce prior observer-only Mac accounts and all paid single-side cohorts. Preserve existing tickets for aliases. Compare matched repricing controls, same-clock stress, all account deltas and the December ETH collision. Separate earlier halves from the overlapping rolling view."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-fund-observer-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-sweep-overlap-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

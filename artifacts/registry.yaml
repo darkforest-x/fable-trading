@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-fund-observer-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_fund_observer
+    source_repo: darkforest-x/fable-trading
+    source_commit: f8e508a5b6dc5e9ff0db09c182b85c1da591525e
+    generator_commit: f8e508a5b6dc5e9ff0db09c182b85c1da591525e
+    source_path: experiments/active/exp-spike-mac-fund-observer-okx26-20261219-v1/okx26-mac-fund-observer.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-fund-observer-okx26-20261219-v1/okx26-mac-fund-observer.json.gz
+    sha256: 8602a76613e27c5fc93d324547d2052d711399d5f46a64232a30c9c824f00542
+    size_bytes: 253104
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_fund_observer via nautilus-python. Original observer-only accounts, standalone paid cohorts and confirmed parents verified. Compare incremental paid trades vs displaced orders and common order sizing. No future link needed at M1 entry."
+
   - artifact_id: spike-mac-sweep-overlap-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_sweep_overlap
