@@ -17,12 +17,12 @@ from . import observe as o
 from . import peer_cloud_capital as pc
 
 
-def links(a,b):
+def links(a,b,arm="V4.2-both"):
     """Look up quoted V4.2 plans by symbol and expiry at the weekly signal close."""
     def long(t):
         return not t["draw"] and t["side"]==1 and t["model"] in ("M1-A","M1-C")
 
-    rows = [(t["time"],0,t) for t in a if long(t) and t["event"].startswith("V4.2-both/")]
+    rows = [(t["time"],0,t) for t in a if long(t) and t["event"].startswith(arm+"/")]
     followers = [t for t in b if long(t)]
     aliases = cp.representatives(followers)
     rows.extend((t["time"]-o.FIVE,1,t) for t in followers if t["event"] not in aliases)

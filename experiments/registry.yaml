@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-single-m1-echo-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9256e876d14b86eb18788b3af967b1b3e78380ba
+    status: active
+    question: "Does the fixed H1 single-sided V4 lower sweep cohort that includes December 17 ETH predict later tradable weekly M1 midpoints and highs?"
+    single_variable: "Substitute the already archived single-sided lower-sweep observer stream for the earlier dual observer in local-m1-echo. Keep all later weekly M1 confirmations, base funding, cost, sizing, expiry and comparator clocks unchanged."
+    result: "Pending."
+    notes: "Only windows with both precursor feeds are eligible. The observer is not an additional funded order. Reconcile prior signal and payment identities. Trace the ETH week before and after its quote, including no-qualification cases. Historical, selected example, no holdout."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-local-m1-echo-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 00c0141d8b18360379f9d4e24b0dab2448c621b8
