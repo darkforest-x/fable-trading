@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-recovered-m2a-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: eee81d8577ce8ab68e72c8be6e5442fc51dcb17c
+    status: active
+    question: "Does one additional native V3 M2-A long after a chart-visible V4.2 single lower sweep and H1 recovery improve the prior both-side M4 leader account and reach the six-month objective?"
+    single_variable: "Toggle only admission of V3 M2-A when the pre-existing resonance.decide state is recovered at the original quote decision. Preserve the closed native H1/quarter ledger terms, week horizon, real costs, matches, sorting, risk and slots of exp-spike-m4-leaders-okx26-20261219-v1."
+    result: "Pending."
+    notes: "Re-use pinned OKX26 native tickets for Dec-May and Jun-Nov. One chart context rule, latest H1 single box until replacement even after invalidation, original strict sweep and recovery within 24 bars. Require a net gain over baseline and both matched time controls in each period for further consideration. Dec 17 ETH is discovery only. Record the chart path and exact decision separately, no December PnL selection. No live or training change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-quarter-recent-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 95f5a349e80a53e7ce2c02982bf1c2e153415759
