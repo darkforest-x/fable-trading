@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-peer-cloud-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_peer_cloud
+    source_repo: darkforest-x/fable-trading
+    source_commit: ec3eff16d19708f9da0e0b1ed2156ad9b130b1f6
+    generator_commit: ec3eff16d19708f9da0e0b1ed2156ad9b130b1f6
+    source_path: experiments/active/exp-spike-peer-cloud-okx26-20261219-v1/okx26-peer-cloud.json.gz
+    storage_uri: repo://experiments/active/exp-spike-peer-cloud-okx26-20261219-v1/okx26-peer-cloud.json.gz
+    sha256: 61d3cad0f4e333ef0fb7749dd1127186d786926f1cfda677f0342c596295e2f8
+    size_bytes: 71217
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run peer_cloud with the output directory in the project venv. Native M15 active state per peer and closed clock, 111 packets, 10677 first records and 42626 clipped instrument clocks verified."
+
+  - artifact_id: spike-peer-cloud-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_peer_cloud_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 285319b05a3d51335c9c4852fec6e9685fd3dcd0
+    generator_commit: 285319b05a3d51335c9c4852fec6e9685fd3dcd0
+    source_path: experiments/active/exp-spike-peer-cloud-okx26-20261219-v1/okx26-peer-cloud-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-peer-cloud-okx26-20261219-v1/okx26-peer-cloud-capital.json.gz
+    sha256: 2ebe348b793c120eb2a8f7a057587ea88fdfcada7a947340804a5b4983db14fb
+    size_bytes: 538270
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run peer_cloud_capital with output directory and feed SHA. Reproduce weekly first-arrival and paired accounts, then admit orders with strict contemporaneous peer agreement. No forward or model claim."
+
   - artifact_id: spike-after-mid-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_after_mid

@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-peer-cloud-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f10f44acf9bb7384e1640c36754587213f22145d
-    status: active
+    source_commit: 285319b05a3d51335c9c4852fec6e9685fd3dcd0
+    status: rejected
     question: "Can contemporaneous native M3 peer breadth improve first-arrival weekly V3 decisions across four independent half-years?"
     single_variable: "Keep first-arrival terms. Admit a signal only when more other available instruments have a visible same-direction than opposing active M3 radar on the last closed M15 bar. Ties including empty breadth stay flat. Exclude the signal instrument itself. Re-evaluate M3 disappearance, never carry over through NY week boundaries."
-    result: "Pending."
+    result: "Aligned active M3 peers left 310/194/466/479 eligible orders. Ends 1033.11/959.74/750.78/1030.61, DD 22.23/12.01/29.34/25.21 pct. Recent 519 eligible, 257 funded, 1020.41, matched 1026.79 vs 581.21/527.97. Negative independent matched mean net R in all halves. M4-A positive attribution only, post hoc."
     notes: "Use unmodified Mac snapshots including lower-ranked radar entries. Replay against the original M15 observations and clipped prefixes. Keep every admitted parent and its matched draws. One directional comparison, no fit, risk or live changes. Retrospective only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-peer-cloud-okx26-20261219-v1, spike-peer-cloud-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-after-m1-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
