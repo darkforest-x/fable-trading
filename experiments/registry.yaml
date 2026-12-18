@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-leader-close-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8e7b770725f12cd613ddbdb9b60c7fbd4d16b6ec
+    status: active
+    question: "Does matching a native M4-B quarter-hour close with the BTC H1 candle closing at that exact instant restore missing signals and improve the three original accounts?"
+    single_variable: "Change only the BTC join key in a research build of the Mac M4-B detector from equal open to equal close. Retain the same 15m charts and H1 structure, H1 BTC candles, all existing orders, NY calendar and M4-B follow-up from exp-spike-hour-leader-okx26-20261219-v1. Exact simultaneous close only, no stale or unfinished BTC bar."
+    result: "Pending."
+    notes: "Compare with zero M4-B contexts in exp-spike-chart-monday-okx26-20261219-v1. Verify native prefixes, no weekly levels on Mondays, every observed timestamp and the prior label stream. Incremental orders require NautilusTrader controls and all costs. Research bridge only. Do not change the desktop, order terms, same-bar handling or any risk preset."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-hour-leader-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 16c370a61697f14826370b8976bf1c5923f7ea75

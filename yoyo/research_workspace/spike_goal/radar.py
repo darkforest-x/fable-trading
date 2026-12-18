@@ -43,7 +43,7 @@ def retest_clock(body):
     return body
 
 
-def compile_native(build, root, depth=False, quarters=False, *, bridge=None):
+def compile_native(build, root, depth=False, quarters=False, *, bridge=None, transform=None):
     for name, expected in ENGINES.items():
         if o.sha(build.CORE / (name + ".swift")) != expected:
             raise ValueError("Changed native source: " + name)
@@ -61,7 +61,10 @@ def compile_native(build, root, depth=False, quarters=False, *, bridge=None):
             '    v3 += "\\n" + "\\n".join(source(name) for name in additions)\n')
     if quarters:
         hook += '    v3 = retest_clock(v3)\n'
+    if transform is not None:
+        hook += '    v3 = transform(v3)\n'
     namespace = dict(vars(build), BRIDGE=bridge or BRIDGE, probe=probe, marker=marker, retest_clock=retest_clock,
+                     transform=transform,
                      additions=["StructureRangeEngine", "StructureRangeConfirmation", "PlaybookModelV4Engine"])
     exec(compile(source[:left] + hook + source[right:], "<native-radar>", "exec"), namespace)
     return namespace["build"](root)
