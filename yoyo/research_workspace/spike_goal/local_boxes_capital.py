@@ -33,6 +33,30 @@ from . import structure_five_capital as a
 
 FIVE = p.ROOT/"exp-spike-structure-five-okx26-20261219-v1"/"okx26-structure-five-capital.json.gz"
 FIVE_LEDGER = "6e3e2248ac4ee313174dc3c50a8a7c7a36a1975e1a64ea09f2c1de9971abc2ba"
+FIRST_ROUTER = "6f9c85188494740f7245ab554fb92a7e3d693a8b691f349cb95e01647da8d67d"
+
+
+def executable(feed):
+    """Apply the existing strict order test on the native request grid.
+
+    An arithmetic midpoint can exceed the quote by one binary ULP, then
+    equal it on the order grid. Never move the target to force eligibility.
+    """
+    batches,excluded = [],[]
+    for batch in feed["batches"]:
+        rows = []
+        for r in a.available(batch["rows"]):
+            price = r["entry"]
+            digits = 10 if r["symbol"]=="PEPE-USDT-SWAP" else 7
+            stop,first,last = [round(v*price/price,digits) for v in r["levels"]]
+            assert r["side"]*(price-stop)>0 and r["side"]*(last-first)>=0
+            if r["side"]*(first-price)<=0:
+                excluded.append(dict(period=batch["period"],event=r["event"],price=price,
+                                     raw=r["levels"][1],rounded=first,reason="no_positive_target_distance"))
+                continue
+            rows.append(r)
+        batches.append(dict(batch,rows=rows))
+    return dict(feed,batches=batches),excluded
 
 
 def reference(period):
@@ -70,7 +94,8 @@ def run(root,period,digest):
     baseline,accounts,ledgers,inputs,parent = reference(period)
     assert feed["input"]==parent and feed["period"]==period
     assert {k:tuple(v) for k,v in feed["windows"].items()}==x.WINDOWS
-    data = dict(feed,batches=[dict(b,rows=a.available(b["rows"])) for b in feed["batches"]])
+    data,excluded = executable(feed)
+    print("Non-executable native quotes",excluded,flush=True)
     btc = p.archive(mk.BASE/"okx26-chart-btc.json.gz",bc.FEED)
     _,_,rolling,_,_,fees = rc.load()
     bc.attach(btc,fees,rolling)
@@ -84,7 +109,16 @@ def run(root,period,digest):
         assert ledger["engine"]["sources"]["nautilus_independent.py"]==o.sha(Path(nt.__file__))
         assert ledger["risk"]==[c.CAPITAL,c.SLOTS,c.RISK,c.CAP]
         assert ledger["costs"]==[c.MAKER,c.TAKER,c.SLIP]
-    result = dict(engine=engine,risk=ledger["risk"],costs=ledger["costs"],seed=20261219,chart=period,periods={})
+    # Keep the first partial 15m run's cache namespace. cap.period still
+    # hashes every native order, fees, data and engine version. The artifact
+    # records the actual producer above, separately from this cache key.
+    cache_key = engine
+    if period=="m15":
+        sources = dict(engine["sources"])
+        sources[Path(__file__).name] = FIRST_ROUTER
+        cache_key = dict(engine,sources=sources)
+    result = dict(engine=engine,risk=ledger["risk"],costs=ledger["costs"],seed=20261219,chart=period,
+                  periods={},excluded=excluded,cache_namespace=cache_key["sources"][Path(__file__).name])
     caches = []
     for name in x.WINDOWS:
         previous = baseline[name]
@@ -92,7 +126,7 @@ def run(root,period,digest):
         if name=="recent":
             rates = rolling["funding"]
             shared,common = h.rolling_reuse(result["periods"]["primary"],data,rolling,fees)
-        book,used = cap.period(name,data,rates,root,engine,arms=(),reuse=cq.reuse(previous,shared),
+        book,used = cap.period(name,data,rates,root,cache_key,arms=(),reuse=cq.reuse(previous,shared),
                                windows=x.WINDOWS,partial=True,tradables=data["symbols"])
         caches.extend(used)
         assert common<=set(book["reused"])
