@@ -106,7 +106,9 @@ def packet(fw,r,benchmark):
                 bars=[bar(v,v["time"]//1000) for v in bars],benchmark=btc)
 
 
-def audit(fw,observed,exe):
+def packets(observed):
+    """Run the pinned read-only desk adapter in its original environment."""
+    _,fw,_ = o.load_adapter()
     grouped = defaultdict(list)
     for k,r in observed.items():
         if r["model"]=="M4-A":
@@ -118,6 +120,16 @@ def audit(fw,observed,exe):
         assert all(b["time"]-a["time"]==3600 for a,b in zip(btc,btc[1:]))
         for k in keys:
             queries[k] = packet(fw,observed[k],btc)
+    return queries
+
+
+def audit(observed,exe):
+    selected = {k:{field:r[field] for field in ("model","symbol","t","msb","origin","plan_time")}
+                for k,r in observed.items() if r["model"]=="M4-A"}
+    wire = subprocess.check_output([o.ROOT/".venv/bin/python","-m",__spec__.name,"--packets"],
+                                  input=json.dumps(selected,allow_nan=False).encode())
+    queries = json.loads(wire)
+    assert queries.keys()==selected.keys()
     payload = json.dumps(list(queries.values()),allow_nan=False,separators=(",",":")).encode()
     answers = json.loads(subprocess.check_output([exe],input=payload))
     assert len(answers)==len(queries)
@@ -136,16 +148,16 @@ def main(root):
         raise FileExistsError(out)
     result,start = pace.load()
     sources = pace.feeds(result)
-    _,fw,_ = o.load_adapter()
+    fw = o.SOURCE/"playbook_forward.py"
     result["sources"].update({v.name:o.sha(v) for v in map(Path,[__file__,RULE,NATIVE,pace.__file__,pace.payoff.q.__file__,
-                              chain.__file__,chain.cc.__file__,c.__file__,fw.__file__])})
+                              chain.__file__,chain.cc.__file__,c.__file__,fw,o.ROOT/"yoyo/monitor/full_history_store.py"])})
     with tempfile.TemporaryDirectory() as directory:
         exe = build(Path(directory))
         for name in chain.WINDOWS:
             book,prior,market,grid = start(name)
             actual = {t["event"]:t for t in book["tickets"] if not t["draw"]}
             observed = pace.rows(name,sources,actual.keys())
-            proofs,digest = audit(fw,observed,exe)
+            proofs,digest = audit(observed,exe)
             pace.reconcile(name,actual,observed,grid,market)
             shared = {k for k,v in proofs.items() if v["shared"]}
             distinct = {k for k,v in proofs.items() if v["smt"] and not v["shared"]}
@@ -160,5 +172,7 @@ def main(root):
         stream.write(c.pack(result))
 
 
-if __name__=="__main__":
+if __name__=="__main__" and sys.argv[1:]==["--packets"]:
+    json.dump(packets(json.load(sys.stdin)),sys.stdout,allow_nan=False,separators=(",",":"))
+elif __name__=="__main__":
     main(Path(sys.argv[1]))
