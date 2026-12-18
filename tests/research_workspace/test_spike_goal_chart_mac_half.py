@@ -19,3 +19,14 @@ def test_independent_v3_parity_and_history_count():
     assert m.compare([a,a],[b,b])==dict(checks=2,differences=0)
     with pytest.raises(AssertionError):
         m.compare([a],[dict(b,rows=[])])
+
+
+def test_equal_signal_key_with_a_different_stop_is_a_changed_order():
+    from yoyo.research_workspace.spike_goal import chart_mac_half_capital as cap
+    t = dict(event="V4.2/a",model="M1-A",draw=0,price=2,stop=1,targets=[3,4],
+             time=10,end_i=12,symbol="ETH",side=1)
+    a = dict(tickets=[t],accounts={"V3":{}},reused=[])
+    b = dict(a,tickets=[dict(t,stop=1.1)])
+    assert cap.compare(a,b)["V4.2"]["modified"]==["V4.2/a"]
+    with pytest.raises(AssertionError):
+        cap.compare(a,a)
