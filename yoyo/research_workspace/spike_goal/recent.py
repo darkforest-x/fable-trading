@@ -27,6 +27,7 @@ from . import resonance as r
 
 START, SPLIT, END = map(o.millis, ("2026-06-18", "2026-12-01", "2026-12-18"))
 WINDOWS = {"recent": (START, END)}
+RANK_SOURCE = p.ROOT / "exp-spike-m4-leaders-okx26-20261219-v1" / "okx26-leaders.json.gz"
 RANKS = "56ce610598b14b49f325f89815ed8443f0a5b0b290b09e81a63f3eaa3375efe8"
 ARM = "V4.2-both"
 
@@ -111,7 +112,7 @@ def main(root):
     if out.exists():
         raise FileExistsError(out)
     original = p.archive(l.BASE / "okx26-quarter.json.gz", qc.FEED)
-    earlier = p.archive(l.BASE / "okx26-leaders.json.gz", RANKS)
+    earlier = p.archive(RANK_SOURCE, RANKS)
     _, fw, paper = o.load_adapter()
     jobs = schedule(fw, original)
     old = {**c.read(p.BASE, "funding")["data"],
