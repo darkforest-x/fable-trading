@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-opposing-cloud-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4a091b55717d153ab325565ebe47e5c830e81739
+    status: active
+    question: "Does suppressing an M1 fade while the opposite M3 breakout still has an outside H1 close improve the fixed Mac 15m accounts?"
+    single_variable: "Change only M1 admission in exp-spike-chart-monday-okx26-20261219-v1. Require a visible opposite M3 in the identical arm, symbol, native range and NY week, with the last completed H1 at or after that context still beyond its neckline, to veto a fade. Keep every other parent, term, fee, time and sizing rule."
+    result: "Pending."
+    notes: "No later cancellation, follow-up or outcome enters the decision. Respect the common rolling window and test prefix parity. Revalue frozen actual and paired control tickets with occupied slots, report lost and newly feasible orders. Preceding and primary history plus the overlapping recent extension. No December tuning."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-hour-cloud-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: dd29f65b94ca8b73387f205f7bf77e5a0c90f696
