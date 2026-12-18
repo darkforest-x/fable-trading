@@ -32,3 +32,17 @@ def test_monday_supplement_cannot_overwrite_old_entries():
         ledger.joined(book("a",1),book("a",1))
     with pytest.raises(AssertionError):
         ledger.joined(book("a",1),book("b",2))
+
+
+def test_standing_account_requires_the_occupied_slot_bound():
+    from yoyo.research_workspace.spike_goal import monday_reclaim_capital as ledger
+    import numpy as np
+    import pytest
+    grid = np.arange(3)
+    ref = ledger.cap.evaluate([],{}, {},grid)
+    for row in ref.values():
+        row["slot_cap"] = ledger.c.CAPITAL
+    ledger.confirm([],{}, {},grid,ref)
+    ref["matched"]["slot_cap"] += 1
+    with pytest.raises(AssertionError):
+        ledger.confirm([],{}, {},grid,ref)

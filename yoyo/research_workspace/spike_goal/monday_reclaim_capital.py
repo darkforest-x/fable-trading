@@ -49,6 +49,13 @@ def joined(existing, extra):
                 alternative=existing["alternative"]+extra["alternative"])
 
 
+def confirm(tickets,alt,market,grid,reference):
+    actual = cap.evaluate(tickets,alt,market,grid)
+    for label,group in rc.cc.groups(tickets):
+        actual[label]["slot_cap"] = rc.oc.ceiling(group,market,grid)["upper"]
+    assert actual == reference
+
+
 def main(root):
     from yoyo.layers.l3_backtest import nautilus_independent as nt
     import nautilus_trader
@@ -88,7 +95,7 @@ def main(root):
         base_tickets, _ = rc.original(name,base,leader["periods"].get(name))
         existing, _ = rc.distinct(base_tickets,old["tickets"])
         alt = {cap.key(t):t for t in base["alternative"]+all_days["alternative"]}
-        assert cap.evaluate(base_tickets+existing,alt,market,grid) == old["combined"]
+        confirm(base_tickets+existing,alt,market,grid,old["combined"])
         complete = rc.evaluate(name,all_days,base,leader["periods"].get(name),prices,recent)
         add = set(data["changes"][name]["add"])
         changes = {k:rc.delta(old["combined"][k],a,add) for k,a in complete["combined"].items()}
