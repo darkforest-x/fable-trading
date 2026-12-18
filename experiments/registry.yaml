@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-early-single-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f763d358b16922c05c9b59f29ce99be644e25122
+    status: active
+    question: "Can fixed H1 V4.2 single-side swept M1-C followed by first-arrival weekly M2-A add to the same two-slot account in two earlier disjoint half-years?"
+    single_variable: "Move the existing single-m2-echo study to Dec 2024 through Nov 2025 in two disjoint half-years. Same 15m observation, 5m next quote, first-arrival clock, weekday schedule, warmup, side, costs, execution and paired draws."
+    result: "Pending."
+    notes: "Historical extension. Rebuild prior V4 observations and ETH audit before comparison. Hash weekly packets, cross-check every M15 V3 observation against previous weeks and clip inputs. No V4 order. Reuse original native weekly receipts. No risk or production change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-m2-echo-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: e4251e73d909586b74bef6b6dfb1ecb06cd0bea2
