@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-four-demand-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 555106249dc0445c9528a5862bb0759b27e47504
+    status: active
+    question: "Can waiting for an M4-A Demand reclaim improve the native 4H accounts after costs?"
+    single_variable: "Change M4-A review timing only on the four-retest clock. Seed at fresh closed MSB and use the existing post-break 15m Demand review. Preserve original chart stop, target, expiry, all other events and warning-only M2-D comparison."
+    result: "Pending."
+    notes: "Replay archived Mac prefixes. No leader or relative-strength gate. V3 and both V4.2 charts valued separately. First review only, next closed 5m price, standing matched draws. Overlapping windows are descriptive. No training, risk changes or deployment."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-four-concentration-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 0eec7a60d2ad8e010dbb7d08eb3480a9d7429205
