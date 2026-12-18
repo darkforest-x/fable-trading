@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-hour-leader-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0262887a2778a00e3498609dbb7c795add6e5a1b
+    status: active
+    question: "Do the existing M4-B cloud pullback and rebound confirmations add net value to the frozen H1 accounts?"
+    single_variable: "Admit only the existing desk M4-B follow-up for the original hourly radar contexts in exp-spike-m1-quarter-okx26-20261219-v1 and the same recent extension. Keep each arm separate, all M4-A and M1-M2 entries untouched, existing volume, top-two ranks, target, stop, next quote, slots and costs. No modified BTC or volume clock."
+    result: "Pending."
+    notes: "Rebuild from the original hourly prefixes, anchor the full previous 24h even for pre-week V4 origins, compare matching V3 reviews to the desk ledger. Reuse any exact native contracts and matched receipts, simulate only additions with Nautilus. Three historical windows, last two overlap. No order on an initial cloud annotation."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-opposing-cloud-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f32bdd14072ab798a0ece62540ded79625fac28c
