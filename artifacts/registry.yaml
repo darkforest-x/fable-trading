@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-lower-paid-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_lower_paid
+    source_repo: darkforest-x/fable-trading
+    source_commit: a9b1b0da9f008dd0b6201ccc758c957b1f66300f
+    generator_commit: a9b1b0da9f008dd0b6201ccc758c957b1f66300f
+    source_path: experiments/active/exp-spike-lower-paid-okx26-20261219-v1/okx26-lower-paid.json.gz
+    storage_uri: repo://experiments/active/exp-spike-lower-paid-okx26-20261219-v1/okx26-lower-paid.json.gz
+    sha256: 2af74d6d996c9e8babd017fd7a7ad0734c7b58a19805d178c586c16b6702dd5e
+    size_bytes: 563478
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "All and tagged M1-C ledgers by native chart. Cohort payments, NY week matched differences and actual funded payments. Run with structure-five and structure-five-capital SHA256 in order."
+
   - artifact_id: spike-structure-five-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_structure_five
