@@ -37,3 +37,19 @@ def test_prior_skip_cannot_be_refilled():
     rows = [event(t=t, event="a"), event(t=t+r.HOUR, plan_time=t, event="a")]
     r.decisions([dict(period="primary", week="w", expires=t+2*r.HOUR, rows=rows)], None, .002)
     assert [x["skip"] for x in rows] == ["stale_retest", "repeat"]
+
+
+def test_parent_stress_keeps_both_legs_together():
+    from yoyo.research_workspace.spike_goal import radar_capital as cap
+    first = dict(event="a", draw=0, net_r=1., legs=[1, 1])
+    second = dict(event="a", draw=1, net_r=-1., legs=[-1, -1])
+    other = dict(first, net_r=0., legs=[2, -2])
+    control = dict(second, net_r=1., legs=[1, 1])
+    assert cap.downside([first, second], {cap.key(t):t for t in [other, control]}) == [other, second]
+
+
+def test_empty_account_and_matching():
+    from yoyo.research_workspace.spike_goal import radar_capital as cap
+    scores = cap.evaluate([], {}, {}, cap.np.arange(4))
+    assert set(scores) == {"all", "matched", "random1", "random2"}
+    assert all(a["end"] == a["subset_ceiling"] == 1000 for a in scores.values())
