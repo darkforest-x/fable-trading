@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-chart-waves-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_waves
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6aa95032a4e09afb34da1dfcd28e380b62fe375d
+    generator_commit: 6aa95032a4e09afb34da1dfcd28e380b62fe375d
+    source_path: experiments/active/exp-spike-chart-waves-okx26-20261219-v1/okx26-chart-waves.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-waves-okx26-20261219-v1/okx26-chart-waves.json.gz
+    sha256: 6256b311dbaa1253a76273f315c241c83310115ced03e8930d6ff377137130a0
+    size_bytes: 1312251
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "chart_waves on frozen 15m closed prefixes. Original live radar parity on 113 packets and 14 clipped checks. Record native active earlier-wave observations and origin times."
+
+  - artifact_id: spike-chart-waves-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_waves_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 484f984f6864a0a654c41e756c889d7dc6c0a459
+    generator_commit: 484f984f6864a0a654c41e756c889d7dc6c0a459
+    source_path: experiments/active/exp-spike-chart-waves-okx26-20261219-v1/okx26-chart-waves-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-waves-okx26-20261219-v1/okx26-chart-waves-capital.json.gz
+    sha256: 977e7aba21b66cfd656ecbb480649abe1ec9fe6807d0b0ed8f1968006f2e845b
+    size_bytes: 820769
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "chart_waves_capital with feed digest 6256b311dbaa1253a76273f315c241c83310115ced03e8930d6ff377137130a0. Reuse original Nautilus contracts, reconcile every prior account and retain incremental fills, mark bounds and paired controls."
+
   - artifact_id: spike-pending-zone-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_pending_zone
