@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-early-mac-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: baa82984865372a3e0184941fd92a608e69e5cc7
+    status: active
+    question: "Do the two earlier half-years change when the single lower sweep waits for standard Mac 15m M2-A instead of the first 5m or 15m plan?"
+    single_variable: "Change only weekly evaluation clock to M15. Use unsuppressed M15 source and its own native targets and controls. Reconcile earlier fast results and the original three Mac windows. All other eligibility, timetable, fees, risk and slots fixed."
+    result: "Pending."
+    notes: "Reconstruct the full native 15m receipt archive for consistent control generation, keeping prior identical actual legs. Compare only the registered M2-A stream in the account. BTC as its own native reference. No selected fills on the V4 observation, no rule fitting."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-early-single-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 67ccadf7fde3d54f0e5e26e183a7b2d7257106da
