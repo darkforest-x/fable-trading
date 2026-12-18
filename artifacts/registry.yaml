@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-chart-demand-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_demand
+    source_repo: darkforest-x/fable-trading
+    source_commit: 849a7b14ff390b8cc1ef6c6e14e5d7ff77e6d1a7
+    generator_commit: 849a7b14ff390b8cc1ef6c6e14e5d7ff77e6d1a7
+    source_path: experiments/active/exp-spike-chart-demand-okx26-20261219-v1/okx26-chart-demand.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-demand-okx26-20261219-v1/okx26-chart-demand.json.gz
+    sha256: 6139c6fa3d76fca2bfec01cea1afd53f4dd197c8eb41bd35236553efdebd68c3
+    size_bytes: 1167606
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Common native quarter-hour packets, 45 clipped seed comparisons, full M4-A decision trail and constituent checksums."
+
+  - artifact_id: spike-chart-demand-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_demand_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0918ee6b9c7543d9d52b3a5cd7a8d5a8e4fb4e51
+    generator_commit: 0918ee6b9c7543d9d52b3a5cd7a8d5a8e4fb4e51
+    source_path: experiments/active/exp-spike-chart-demand-okx26-20261219-v1/okx26-chart-demand-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-demand-okx26-20261219-v1/okx26-chart-demand-capital.json.gz
+    sha256: a7fbfde7282ff6bdc16acde9e78d8c1633cb185d9f4be5c858905d08ca0405b0
+    size_bytes: 968964
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Changed Nautilus fills only, fixed controls for other parents. Marked portfolio results and pooled opportunity ceilings with weekly detail."
+
   - artifact_id: spike-four-demand-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_four_demand

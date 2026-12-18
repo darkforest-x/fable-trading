@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-chart-demand-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 303f831c4e64f1e1ce773f4f110b362dceba1775
-    status: active
+    source_commit: 0918ee6b9c7543d9d52b3a5cd7a8d5a8e4fb4e51
+    status: rejected
     question: "Does the same M4-A 15m Demand follow-up help the independent 15m charts or leave room for the fixed account objective?"
     single_variable: "Only M4-A review timing versus the 26-symbol 15m warning-only ledger. Use the first desk Demand reclaim after a fresh MSB with the original native chart barriers and weekly expiry."
-    result: "Pending."
+    result: "765 native seeds. Pooled any-subset peak ceilings 67345/67098/86537, strictly below 100k for the revised universe. Recent V3/single/both 729.78/660.00/1013.30 with DD 40.48/39.82/11.45%. Both ended 991.97/1062.32/1013.30, recent matched 1024.73 vs 817.65/972.99. V3 M4-A lost in all windows. Descriptive only, no attainment."
     notes: "Include the older V3 weekly, V4.2 single and both separately. Combined pool is an optimistic capacity bound only. Preserve other draws. No rank or strength gate. Historical overlapping windows, no training, risk change or deployment."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-chart-demand-okx26-20261219-v1, spike-chart-demand-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-four-demand-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
