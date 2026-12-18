@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-hour-cloud-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 38f2dc9934d5bcd91ce238036a03cd7316044af0
-    status: active
+    source_commit: dd29f65b94ca8b73387f205f7bf77e5a0c90f696
+    status: rejected
     question: "Can native hourly M3 contexts on the established hourly ledger generate executable cloud follow-ups when the hourly neckline is already confirmed?"
     single_variable: "Enable the existing desk M3 follow-up on first observed H1 radar contexts of exp-spike-m1-quarter-okx26-20261219-v1 and its recent extension only. Keep the original weekly clock, every other order, entry requirements, risk and cost. Treat the standalone 15m chart as a separate diagnostic, not as a pooled strategy."
-    result: "Pending."
+    result: "H1 M3 watches 1659/1680/1697, retests 304/260/287, independent reviews 7/3/3, eligible 1/0/0. Earlier V3 AAVE short nets -1.088R alone vs -1.087 and +0.425 controls. All skipped for capacity. V3 ends 865.00, matched 849.49 vs 596.33 and 841.48. No funded changes. Verified 1239 exact V3 annotation paths, 1501 rolling shared paths and 9 clipped inputs."
     notes: "Require price and clock identity on truncated inputs, exact overlap, and compare same V3 observations with the original desk trace. Any new orders require Nautilus and matched controls. Zero new orders reuse existing accounts only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-hour-cloud-okx26-20261219-v1, spike-hour-cloud-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-chart-cloud-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-hour-cloud-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_hour_cloud
+    source_repo: darkforest-x/fable-trading
+    source_commit: 94ff39f6d56a47670601aa949ada68deef1531c5
+    generator_commit: 94ff39f6d56a47670601aa949ada68deef1531c5
+    source_path: experiments/active/exp-spike-hour-cloud-okx26-20261219-v1/okx26-hour-cloud.json.gz
+    storage_uri: repo://experiments/active/exp-spike-hour-cloud-okx26-20261219-v1/okx26-hour-cloud.json.gz
+    sha256: a7e1aef64afeb882c48771b0d8ca3371d4255155d6dec7544b85c03045aa46b5
+    size_bytes: 664225
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Hourly contexts with pinned desk cloud confirmation and cross-source comparison. No change to chart or desk settings."
+
+  - artifact_id: spike-hour-cloud-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_hour_cloud_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: dd29f65b94ca8b73387f205f7bf77e5a0c90f696
+    generator_commit: dd29f65b94ca8b73387f205f7bf77e5a0c90f696
+    source_path: experiments/active/exp-spike-hour-cloud-okx26-20261219-v1/okx26-hour-cloud-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-hour-cloud-okx26-20261219-v1/okx26-hour-cloud-capital.json.gz
+    sha256: 7e0852e144014b9dd7ce39d916134691948e16cc5b97fefc78ebb37dec793ad1
+    size_bytes: 154844
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "One incremental hourly M3 short, fresh five minute quote with original Nautilus terms, paired controls, account and displaced orders. No production use."
+
   - artifact_id: spike-chart-cloud-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_chart_cloud
