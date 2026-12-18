@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-half-msb-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_half_msb
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0bc940f589d30672f10d153ce7916b606312d94b
+    generator_commit: 0bc940f589d30672f10d153ce7916b606312d94b
+    source_path: experiments/active/exp-spike-mac-half-msb-okx26-20261219-v1/okx26-mac-half-msb.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-half-msb-okx26-20261219-v1/okx26-mac-half-msb.json.gz
+    sha256: 6ebadbd533deeda3240051e48edbc6cb69f00a187ae861a8fcadcd4e4f0940f0
+    size_bytes: 31821
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Rebuild mac_half_msb with the archived native Mac chart and confirmed MSB watches. Check all 15829 active rows and 21 input truncations."
+
+  - artifact_id: spike-mac-half-msb-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_half_msb_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4b47cbc16b4b3eed73a2b0be074f97cfcb7abd46
+    generator_commit: 4b47cbc16b4b3eed73a2b0be074f97cfcb7abd46
+    source_path: experiments/active/exp-spike-mac-half-msb-okx26-20261219-v1/okx26-mac-half-msb-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-half-msb-okx26-20261219-v1/okx26-mac-half-msb-capital.json.gz
+    sha256: 26f6a90db28e3441c0ba65b602741eb0918dac3bb36dbe97e9822c738b8a2b83
+    size_bytes: 232901
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_half_msb_capital with nautilus-python and the feed digest. Only original M2-A receipts can receive funds. Paired controls use the source event selection. Retrospective diagnostic only."
+
   - artifact_id: spike-mac-half-echo-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_half_echo
