@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m2-protected-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: d23ea470f1790ea858b9a1cfa4e1c555d9c01fc3
+    status: active
+    question: "Can any replacement exits on the existing protected entries plus all M2-B/C reviews reach 100x within a fixed six-month period?"
+    single_variable: "Enforce the already archived original protective stop on legacy entries versus the loose unprotected envelope. It fixes both the maximum units at the existing 1% risk and the last bar of the price label. No stop, target, risk or execution changes to the actual accounts."
+    result: "Pending."
+    notes: "Same quotes, matched times, two slots and week expiry. Favorable price extremes and funding only through first original stop touch (include entire touching bar). Allow M2-B/C unbounded by stop at full 0.75x since no score or approved stop exists. Confirm strict domination of actual contributions and exact equality of prior loose results. Mathematical hindsight bound only. No execution or parameter scans."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m2-room-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c1ec6737d0ecd15d1c5e5cf3707de574c06e1589
