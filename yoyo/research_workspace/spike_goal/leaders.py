@@ -1,10 +1,11 @@
 """Measure the existing 24h M4-A leader condition on the closed-quarter M1 feed.
 
-.venv/bin/python -m yoyo.research_workspace.spike_goal.leaders <directory>
+~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.leaders <directory>
 At the original H1 confirmation t, rank non-BTC peers by close(t)/close(t-24h).
 Only the cohort available at the weekly warmup is known to the original desk.
 Do not rank on the execution quote or any future control clock.
 """
+import platform
 import sys
 from pathlib import Path
 
@@ -97,17 +98,22 @@ def period(name, feed, old, fees):
 
 
 def main(path):
+    import nautilus_trader
+    import pandas as pd
     out = path / "okx26-leaders.json.gz"
     if out.exists():
         raise FileExistsError(out)
     feed = p.archive(BASE / "okx26-quarter.json.gz", q.FEED)
     previous = p.archive(BASE / "okx26-quarter-capital.json.gz", LEDGER)
+    versions = [platform.python_version(), np.__version__, pd.__version__, nautilus_trader.__version__]
+    if versions != previous["engine"]["versions"]:
+        raise ValueError("Use the original Nautilus environment for exact allocation parity")
     assert feed["symbols"][0] == "BTC-USDT-SWAP"
     assert previous["engine"]["inputs"][0] == q.FEED
     assert previous["risk"] == [c.CAPITAL,c.SLOTS,c.RISK,c.CAP]
     fees = {**c.read(p.BASE, "funding")["data"],
             **p.archive(r.LEDGER/"okx26-funding.json.gz", e.FUNDING_HASH)["added"]}
-    result = dict(inputs=[q.FEED, LEDGER, c.FILES["funding"], e.FUNDING_HASH],
+    result = dict(inputs=[q.FEED, LEDGER, c.FILES["funding"], e.FUNDING_HASH], versions=versions,
                   risk=previous["risk"], costs=previous["costs"],
                   periods={name:period(name, feed, previous["periods"][name], fees) for name in o.PERIODS})
     payload = c.pack(result)
