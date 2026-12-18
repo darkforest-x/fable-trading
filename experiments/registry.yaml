@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-chart-demand-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 303f831c4e64f1e1ce773f4f110b362dceba1775
+    status: active
+    question: "Does the same M4-A 15m Demand follow-up help the independent 15m charts or leave room for the fixed account objective?"
+    single_variable: "Only M4-A review timing versus the 26-symbol 15m warning-only ledger. Use the first desk Demand reclaim after a fresh MSB with the original native chart barriers and weekly expiry."
+    result: "Pending."
+    notes: "Include the older V3 weekly, V4.2 single and both separately. Combined pool is an optimistic capacity bound only. Preserve other draws. No rank or strength gate. Historical overlapping windows, no training, risk change or deployment."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-four-demand-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 555106249dc0445c9528a5862bb0759b27e47504
