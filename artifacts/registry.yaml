@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-week-inside-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_week_inside
+    source_repo: darkforest-x/fable-trading
+    source_commit: a3c14078a4e6e236267c86af065d2b010c49dd9d
+    generator_commit: a3c14078a4e6e236267c86af065d2b010c49dd9d
+    source_path: experiments/active/exp-spike-week-inside-okx26-20261219-v1/okx26-week-inside.json.gz
+    storage_uri: repo://experiments/active/exp-spike-week-inside-okx26-20261219-v1/okx26-week-inside.json.gz
+    sha256: a004379dce1ba87577d93428c74b8ab302015e4517c504c87866d46f9621a3cc
+    size_bytes: 76050
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run week_inside with the output directory. Original V3 plans and 288 completed NY Monday bars checked. Empty conditional samples carry null pair statistics."
+
   - artifact_id: spike-week-lower-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_week_lower
