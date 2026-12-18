@@ -18,3 +18,12 @@ def test_require_common_packet_and_nonoverlapping_symbols():
         q.merge(packet(q.b.ETH),packet(q.b.BTC,"two"))
     with pytest.raises(AssertionError):
         q.merge(packet(q.b.ETH),packet(q.b.ETH))
+
+
+def test_baselines_keep_each_account_separate_from_union():
+    from yoyo.research_workspace.spike_goal import chart_demand_capital as a
+    groups = {k:{arm:dict(account=(arm,k)) for arm in a.chart.ARMS} for k in ("all","matched","random1","random2")}
+    groups["all"]["union"] = dict(ceiling=1)
+    reference = a.align(groups)
+    assert set(reference)==set(a.chart.ARMS)
+    assert reference["V4.2-both"]["random1"]==("V4.2-both","random1")
