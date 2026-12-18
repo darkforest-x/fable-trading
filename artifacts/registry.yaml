@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-chart-pooled-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_chart_pooled
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7792b11423902ee6db898dca513156d7764c85c0
+    generator_commit: 7792b11423902ee6db898dca513156d7764c85c0
+    source_path: experiments/active/exp-spike-chart-pooled-okx26-20261219-v1/okx26-chart-pooled.json.gz
+    storage_uri: repo://experiments/active/exp-spike-chart-pooled-okx26-20261219-v1/okx26-chart-pooled.json.gz
+    sha256: e53868dd461d185dfab9e0d01b6efa5c3ce4e52c37e5ffdb448abe65e7978696
+    size_bytes: 490131
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run chart_pooled with the experiment directory. Validate all source accounts and matched peers. Pool after causal deduplication, same risk, native receipts and five-minute marks."
+
   - artifact_id: spike-local-five-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_five

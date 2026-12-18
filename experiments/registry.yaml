@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-chart-pooled-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 93a39ef533a55ba7d7c235c6778b919f645dc149
-    status: active
+    source_commit: 7792b11423902ee6db898dca513156d7764c85c0
+    status: rejected
     question: "Does the existing 15m V3 account reach the net six-month target by admitting the full native 15m chart union under its unchanged priority?"
     single_variable: "Change only the source set from V3 to V3 plus V4.2 single and both in one account. Preserve H1 mother, two slots, native score then event tie order, first signal, risk, fees and matched draws. Collapse duplicate contracts by original admission priority before pairing."
-    result: "Pending."
+    result: "Deduplicated 61/80/78 contracts by standing priority with exact accepted-trade parity. V3 ends 863.21/489.99/546.71, pooled 780.60/482.59/588.64. DD 31.65/54.92/46.28 percent. Matched 782.87/496.54/626.66 vs 699.36/463.26/805.62 and 489.34/664.20/553.59. Recent V3 took 314 of 429 trades and lost 370.40 USDT. Rejected."
     notes: "Post hoc historical benchmark after the noncausal capacity check. No oracle data or later outcomes enter eligibility. Verify all independent baselines, attach both paired controls and track which sources take the capital. M2-D remains warning only. No product or desk changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-chart-pooled-okx26-20261219-v1]
 
   - experiment_id: exp-spike-chart-attainable-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
