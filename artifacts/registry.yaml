@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-week-five-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_week_five
+    source_repo: darkforest-x/fable-trading
+    source_commit: f6ffd407735f380e02c7179cfcbd5d9d4d4aa208
+    generator_commit: f6ffd407735f380e02c7179cfcbd5d9d4d4aa208
+    source_path: experiments/active/exp-spike-week-five-okx26-20261219-v1/okx26-week-five.json.gz
+    storage_uri: repo://experiments/active/exp-spike-week-five-okx26-20261219-v1/okx26-week-five.json.gz
+    sha256: 5aefeb50877ae62a58567a1dfbd1a448a35fa93b2d3fac9ef7ccb5ab40ebda2e
+    size_bytes: 827377
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "week_five. Direct native weekly V3 with M5 evaluation and own retests, separate desktop M15 control, original week levels, H4 lines, BTC and confirmation deadlines. 57 packets and six short clips."
+
+  - artifact_id: spike-week-five-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_week_five_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: e4a0d4160475736b02d9254c8b595471e3466d12
+    generator_commit: e4a0d4160475736b02d9254c8b595471e3466d12
+    source_path: experiments/active/exp-spike-week-five-okx26-20261219-v1/okx26-week-five-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-week-five-okx26-20261219-v1/okx26-week-five-capital.json.gz
+    sha256: 0a80810a546149524c13425350884f2a8bfcea967290b71a553603f35949bfdb
+    size_bytes: 3787630
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "week_five_capital with feed digest 5aefeb50877ae62a58567a1dfbd1a448a35fa93b2d3fac9ef7ccb5ab40ebda2e. Native settlements and matched draws. Reconciled original M15 accounts and immutable transaction terms. No change to live or desktop settings."
+
   - artifact_id: spike-local-four-extension-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_local_four_extension

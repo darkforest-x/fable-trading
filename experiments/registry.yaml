@@ -45,17 +45,17 @@ experiments:
 
   - experiment_id: exp-spike-week-five-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: a93822fcb4238916bf01e9bd9660c5adbbdb3d36
-    status: active
+    source_commit: e4a0d4160475736b02d9254c8b595471e3466d12
+    status: rejected
     question: "What does a directly evaluated five-minute V3 weekly chart contribute beyond the usual desktop M15 route under the same trading terms?"
     single_variable: "Change only the V3 evaluation stream from the normal M15-backed five-minute chart to the existing same-period five-minute fallback, including its same-period retest. Reuse the Monday range, H4 lines, BTC, ranked observations, warmup, original risk, exits, costs and next quote. Never combine the two clocks or count warnings as trades."
-    result: "Pending."
+    result: "Verified 6157 auxiliary observations over 806371 quarter clocks against the archived chart. 2421947 five-minute closes. Direct ends 444.49/521.65/475.17, DD 63.62/59.08/58.01 percent. Recent 2527 candidates, 436 admissions, 158 wins, gross -243.55. Matched 523.05 vs 411.50/440.11. Costs exacerbate losses already present before fees."
     notes: "Independent research candidate for a future Mac version. Not the default V3 when auxiliary bars are available. Reconcile the auxiliary path with the prior 15m history and validate trimmed prefixes. Use registered OKX26 packets and paired native control draws. No change to application settings or production."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-week-five-okx26-20261219-v1, spike-week-five-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-local-four-extension-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
