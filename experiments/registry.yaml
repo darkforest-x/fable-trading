@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-sweep-overlap-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 18af8f7f9bf88755d21208f5a195ec091c06f60e
-    status: active
+    source_commit: 76cb671c87c99091037e800837db6874d46c6fce
+    status: inconclusive
     question: "On the Mac H1 reference evaluated every 15 minutes, do dual-side lower 1.618 M1-C plans pay midpoint or upper limits more often than single-side, and are those genuinely different trades?"
     single_variable: "Compare only native V4.2 structural mode. Split exact economic overlaps from each arm's own plans, linking each observation by its original signal and quote. No outcome selects a cohort."
-    result: "Pending."
+    result: "Four disjoint halves, tagged M1-C single 85/151 mid and 28/151 upper, dual 20/41 and 6/41. Of 30 shared wicks 28 contracts identical. Both net R totals negative. No identified causal mode advantage."
     notes: "Four disjoint half-years reset from 2024-12 and the overlapping recent window. Reconcile archived later results, retain same-parent matched draws, paired weekly totals, all versus allocated targets, exact shared contracts and shared sweep origins separately. No extrapolation to unconfirmed touches. No new entry, fee or risk settings."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-sweep-overlap-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-win-sign-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

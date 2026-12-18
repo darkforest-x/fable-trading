@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-sweep-overlap-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_sweep_overlap
+    source_repo: darkforest-x/fable-trading
+    source_commit: 76cb671c87c99091037e800837db6874d46c6fce
+    generator_commit: 76cb671c87c99091037e800837db6874d46c6fce
+    source_path: experiments/active/exp-spike-mac-sweep-overlap-okx26-20261219-v1/okx26-mac-sweep-overlap.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-sweep-overlap-okx26-20261219-v1/okx26-mac-sweep-overlap.json.gz
+    sha256: 6cd837b6e3df60220ba67d42f146258d1230540bc02c373f7acf8c94edc9fb1b
+    size_bytes: 112495
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_sweep_overlap with folder via nautilus-python. H1 native ranges M15 evaluation. Three closed constituents checked at each sweep, exact shared versus nonshared terms, weekly paired totals, later payments reproduced. Only conditional on eligible confirmations."
+
   - artifact_id: spike-mac-win-sign-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_win_sign
