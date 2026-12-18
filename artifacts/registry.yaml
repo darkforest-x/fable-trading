@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-break-plans-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_break_plans
+    source_repo: darkforest-x/fable-trading
+    source_commit: bd53a15ac5af15bb2a8e5126f7fe685b5b6a43d2
+    generator_commit: bd53a15ac5af15bb2a8e5126f7fe685b5b6a43d2
+    source_path: experiments/active/exp-spike-mac-break-plans-okx26-20261219-v1/okx26-mac-break-plans.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-break-plans-okx26-20261219-v1/okx26-mac-break-plans.json.gz
+    sha256: b5404d40ec2c3b083b498d325865b304a5949602372337c278930f5864cdf1ee
+    size_bytes: 605791
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_break_plans under nautilus-python with the registered folder. Original union hashes and cash ledgers checked. No receipt changes. Bounds for frozen subsets only, not trading rules."
+
   - artifact_id: spike-mac-fund-observer-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_fund_observer
