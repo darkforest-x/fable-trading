@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: playbook-v42-inverse-btceth-20261218-v1
+    artifact_type: dataset
+    role: native_seed_and_wick_pairs_with_forward_geometry_labels
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3ee5a177a3cf287c25ea177d760d11fcc2c4e28b
+    generator_commit: 3ee5a177a3cf287c25ea177d760d11fcc2c4e28b
+    source_path: experiments/active/exp-playbook-v42-inverse-btceth-20261218-v1/btceth-anchor-pairs.json
+    storage_uri: repo://experiments/active/exp-playbook-v42-inverse-btceth-20261218-v1/btceth-anchor-pairs.json
+    sha256: 8cabf6dbc0f8802fc460b8d6781704bddf4b7b46a8816167953da46944e22399
+    size_bytes: 408841
+    data_cutoff: "2026-12-18T13:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run .venv/bin/python -m yoyo.research_workspace.playbook_recovery.inverse_ranges --products <pinned-Mac-Debug> --out <unused-dir>. Requires the local native selector and Mac library digests in JSON. 54144 contiguous OKX hours per symbol including warmup. ETH all archived anchors match. One BTC split-crossing label withheld. One cross-symbol overlap among 79 changed boxes, no within-symbol overlap among them. Error vectors in bps [seed, wick]. Matched clocks may repeat and are averaged within box. No return, trade or deployment inference."
+
   - artifact_id: playbook-v42-1618-eth1h-20261218-v1
     artifact_type: dataset
     role: hourly_chart_extension_first_contacts_and_range_returns

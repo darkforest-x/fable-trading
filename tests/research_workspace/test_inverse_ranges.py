@@ -56,3 +56,29 @@ def test_summary_keeps_ties_and_unmatched_separate():
     assert [s[k] for k in ("total", "complete", "changed", "matched", "adjacent_overlaps")] == [4, 3, 2, 1, 1]
     assert s["wick_closer"] == s["seed_closer"] == 1
     assert s["paired_error"] == [3., 1.] and s["random_error"] == [2., 2.]
+
+
+def test_archived_inverse_prices_and_paired_null():
+    import json
+    from pathlib import Path
+
+    folder = Path(__file__).resolve().parents[2] / "experiments/active/exp-playbook-v42-inverse-btceth-20261218-v1"
+    result = json.loads((folder / "btceth-anchor-pairs.json").read_text())["symbols"]
+    rows = sorted([r for group in result.values() for r in group["events"]], key=lambda r: r["ready"])
+    valid = [r for r in rows if "error" in r]
+    assert len(rows) == 1042 and len(valid) == 1041
+    assert all(r["lo"] < r["close"] < r["hi"] for r in valid)
+    outside = [r for r in valid if not r["implied"][0] < r["close"] < r["implied"][1]]
+    assert len(outside) == 648 and sum(r["n"] > 0 for r in outside) == 611
+    for r in valid:
+        assert inv.projections(*r["implied"]) == pytest.approx(r["bounds"])
+        for i, prefix in enumerate(["seed_", ""]):
+            lines = inv.projections(r[prefix + "lo"], r[prefix + "hi"])
+            assert np.abs(lines - r["bounds"]).mean() * 10000 / r["close"] == pytest.approx(r["error"][i])
+    s = inv.summarize(rows)
+    assert (s["changed"], s["seed_closer"], s["wick_closer"], s["matched"]) == (79, 62, 17, 73)
+    assert s["paired_error"] == pytest.approx([321.41, 377.56], abs=.01)
+    assert s["random_error"] == pytest.approx([302.19, 365.31], abs=.01)
+    eth = result["ETH"]["events"][-1]
+    assert [eth["seed_hi"], eth["hi"], eth["lo"], eth["close"]] == [1411.68, 1422.55, 1350.01, 1394.86]
+    assert eth["bounds"] == [1302.47, 1410.48]

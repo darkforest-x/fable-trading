@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-playbook-v42-inverse-btceth-20261218-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 11bfeacffeb8fa0043aa36b48b65fb8675107df0
-    status: active
+    source_commit: 3ee5a177a3cf287c25ea177d760d11fcc2c4e28b
+    status: inconclusive
     question: "For BTC and ETH at the same observed native 1H V4.2 confirmation, is the original candidate or the confirmed outer wick closer to the inverse geometry of both future extrema?"
     single_variable: "Original selected seed boundaries versus frozen one-sided outer wick boundaries. Preserve all ready times, both extensions and the common 24 hours after confirmation. No touch or outcome filters."
-    result: "Pending paired geometric comparison. No training, trading, promotion or threshold changes."
+    result: "1042 confirmations, 1041 complete within slices. 648 inverse boxes exclude the known close (post-hoc necessity check, 611/976 matched vs 62.41% clocks). Unchanged 962. Seed closer in 62/79 changed pairs, wick closer in 17. Mean seed/outer errors 319.81/374.87 bps. Matched 73 with 1023 clocks, 321.41/377.56 vs random 302.19/365.31 bps. Seed advantage smaller than on random clocks. Early 42/56, later 17/19, viewed quarter 3/4 seed closer. No reliable drawing standard from exact inversion."
     notes: "OKX perpetual 2020-12-18 13:00 UTC to 2026-12-18 13:00 UTC, 65 days warmup. Split July 2025, separate previously viewed final three months. Primary error is mean absolute distance of two projected extensions to future high and low in bps of last known close. Report changed pairs and full pool. Null uses uniform disjoint clocks matched by symbol, NY week, six-hour block and trailing hourly RV tercile with both relative projections fixed. Keep incomplete and split-crossing labels apart. Geometry only, no directional inference."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [playbook-v42-inverse-btceth-20261218-v1]
 
   - experiment_id: exp-playbook-v42-1618-eth1h-20261218-v1
     source_repo: darkforest-x/fable-trading
