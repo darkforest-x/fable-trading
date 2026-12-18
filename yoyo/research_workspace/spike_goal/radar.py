@@ -43,7 +43,7 @@ def retest_clock(body):
     return body
 
 
-def compile_native(build, root, depth=False, quarters=False):
+def compile_native(build, root, depth=False, quarters=False, *, bridge=None):
     for name, expected in ENGINES.items():
         if o.sha(build.CORE / (name + ".swift")) != expected:
             raise ValueError("Changed native source: " + name)
@@ -61,7 +61,7 @@ def compile_native(build, root, depth=False, quarters=False):
             '    v3 += "\\n" + "\\n".join(source(name) for name in additions)\n')
     if quarters:
         hook += '    v3 = retest_clock(v3)\n'
-    namespace = dict(vars(build), BRIDGE=BRIDGE, probe=probe, marker=marker, retest_clock=retest_clock,
+    namespace = dict(vars(build), BRIDGE=bridge or BRIDGE, probe=probe, marker=marker, retest_clock=retest_clock,
                      additions=["StructureRangeEngine", "StructureRangeConfirmation", "PlaybookModelV4Engine"])
     exec(compile(source[:left] + hook + source[right:], "<native-radar>", "exec"), namespace)
     return namespace["build"](root)
@@ -101,7 +101,7 @@ def reason(row, minimum):
     return None
 
 
-def scan(exe, fw, symbols, batch, cut, compare=False, traps=False, depth=False, quarters=False):
+def payload(fw, symbols, batch, cut):
     start = batch["start"]
     book = {s: fw.Prefix(o.RUNTIME, s, start, cut).advance(cut)
             for s in symbols if s not in batch["missing"]}
@@ -109,6 +109,11 @@ def scan(exe, fw, symbols, batch, cut, compare=False, traps=False, depth=False, 
     feed = dict(book=book, week=batch["week"], expires=expires // 1000,
                 cut=cut // 1000, start=start // 1000)
     blob = json.dumps(feed, allow_nan=False, separators=(",", ":")).encode()
+    return blob, expires, len(book)
+
+
+def scan(exe, fw, symbols, batch, cut, compare=False, traps=False, depth=False, quarters=False):
+    blob, expires, count = payload(fw, symbols, batch, cut)
     args = [exe] + (["--compare"] if compare else []) + (["--traps"] if traps else [])
     if depth:
         args += ["--depth"]
@@ -118,7 +123,7 @@ def scan(exe, fw, symbols, batch, cut, compare=False, traps=False, depth=False, 
     run = subprocess.run(args, input=blob, stdout=subprocess.PIPE, check=True)
     result = json.loads(run.stdout)
     result.update(expires=expires, feed_sha=hashlib.sha256(blob).hexdigest())
-    expected = (len(book) - 1) * ((cut - start) // HOUR - 24)
+    expected = (count - 1) * ((cut - batch["start"]) // HOUR - 24)
     for arm in (("V3", "V4.2", "V4.2-both") if compare else ("V3", "V4.2")):
         assert sum(n for k, n in result["clocks"].items() if k.startswith(arm+"/")) == expected
     return result
