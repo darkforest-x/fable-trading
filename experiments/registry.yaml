@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-radar-protected-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 663734347f2b283298c6fb06feaaedbc74c4a5e4
-    status: active
+    source_commit: eaac3232358894429913986c6afd6f5b24165dd0
+    status: inconclusive
     question: "Can arbitrary different exits on the three native radar feeds even leave room for 100x with existing initial protection and two slots?"
     single_variable: "Relax only the exit restrictions in the fixed-fill ceiling to an ex-post best favorable excursion label through original stop or expiry, retaining the same initial risk and notional limits. Measure arms and the pooled candidate set with matching controls."
-    result: "Pending."
+    result: "Primary 2-slot clairvoyant protected bounds: V4.2 single 4.624x, both 2.069x, V3 891.95x. Matched V3 875.04 vs 20478.87/10088.78. Pooled 1926.28x, matched 1889.75 vs 61245.63/25744.71. Preceding V4.2 single 4.671x, both 1.570x, V3 2429.82x, pooled 4730.04x. Neither V4.2 pool can clear 100x by exit changes alone. V3 and union not excluded, not demonstrated. Generous positive extrema bounds only."
     notes: "No fills estimated, tuning or policy changes. Generously permit the entire original stop bar, ignore all losses, costs and adverse funding, credit favorable funding, permit same-symbol conflicts and duplicated cross-feed events. Use the two-slot bound from exp-spike-m2-protected-okx26-20261219-v1. Upper bounds over 100x do not constitute success. Check domination of all realized contributions including controls."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-radar-protected-okx26-20261219-v1]
 
   - experiment_id: exp-spike-radar-confirmation-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

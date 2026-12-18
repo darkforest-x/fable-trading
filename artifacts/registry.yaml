@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-radar-protected-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_radar_protected
+    source_repo: darkforest-x/fable-trading
+    source_commit: eaac3232358894429913986c6afd6f5b24165dd0
+    generator_commit: eaac3232358894429913986c6afd6f5b24165dd0
+    source_path: experiments/active/exp-spike-radar-protected-okx26-20261219-v1/okx26-radar-protected.json.gz
+    storage_uri: repo://experiments/active/exp-spike-radar-protected-okx26-20261219-v1/okx26-radar-protected.json.gz
+    sha256: f3f964f63761f2776eca49936bf21fd3a7a1c46c5eefd9163664220efad4a0fa
+    size_bytes: 263681
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Two-slot excursion inequality with initial stops kept and losses removed. Every primary and preceding contribution including matched controls checked. No synthetic fills or performance claim."
+
   - artifact_id: spike-radar-confirmation-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_confirmations
