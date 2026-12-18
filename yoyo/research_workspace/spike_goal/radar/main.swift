@@ -25,7 +25,8 @@ struct Observer {
                           _ radar: PlaybookV3LiveRadar?) {
         let tag = arm + "/" + (radar?.stage.rawValue ?? "absent")
         counts[tag, default: 0] += 1
-        guard let r = radar, r.stage == .active else { return }
+        guard let r = radar, r.stage == .active || (traps && r.stage == .trap && r.kind == .m2d)
+            else { return }
         guard let a = RadarProbe.latest else { preconditionFailure("Missing native origin") }
         precondition(a.isLiveRange && r.rangeKey == a.rangeKey && r.kind == a.kind &&
                      a.originTime < cut && a.stage == r.stage && a.isLong == r.isLong)
@@ -66,6 +67,7 @@ func closed(_ values: [Candle], _ step: Double, _ cut: Double) -> [Candle] {
 let msg = try JSONDecoder().decode(Input.self, from: FileHandle.standardInput.readDataToEndOfFile())
 let reference = msg.book["BTC-USDT-SWAP"]!
 let compare = CommandLine.arguments.contains("--compare")
+let traps = CommandLine.arguments.contains("--traps")
 var observer = Observer()
 var checks = 0
 for sym in msg.book.keys.sorted() where sym != "BTC-USDT-SWAP" {

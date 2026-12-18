@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-radar-trap-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2023d043ddb25ee0926d8ea50f6261cc59611776
+    status: active
+    question: "Can including the Mac M2-D native short plan change the result or remove the filter-only exclusion of reaching 100x in either six months?"
+    single_variable: "Offline inclusion of the M2-D trap plan alongside first active radar plans. The existing paper judge treats M2-D only as an avoidance warning and is never invoked or changed. No live eligibility."
+    result: "Pending."
+    notes: "Fresh closed H1 only, next closed 5m quote, native M2-D stop and single range-low target. Keep all archived M1-M4 events, NT fills, allocation, costs and controls fixed for each of V3, V4.2 single and V4.2 both. Reallocate each arm including new hypothetical M2-D fills and matched timings. Recheck generous union bound. No policy, barrier, preset or permission changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-radar-target-room-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 941b3cf379cce29d46c9040f064687e9d29c5df2

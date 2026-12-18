@@ -52,7 +52,7 @@ def levels(row, price, minimum):
         first = row["mid"]
     elif row["model"] == "M2-A":
         first = price + 2 * (price - stop)
-    elif row["model"] == "M4-A":
+    elif row["model"] in ("M4-A", "M2-D"):
         first = final
     else:
         raise ValueError("Unknown native plan")
@@ -80,7 +80,7 @@ def reason(row, minimum):
     return None
 
 
-def scan(exe, fw, symbols, batch, cut, compare=False):
+def scan(exe, fw, symbols, batch, cut, compare=False, traps=False):
     start = batch["start"]
     book = {s: fw.Prefix(o.RUNTIME, s, start, cut).advance(cut)
             for s in symbols if s not in batch["missing"]}
@@ -88,7 +88,8 @@ def scan(exe, fw, symbols, batch, cut, compare=False):
     feed = dict(book=book, week=batch["week"], expires=expires // 1000,
                 cut=cut // 1000, start=start // 1000)
     blob = json.dumps(feed, allow_nan=False, separators=(",", ":")).encode()
-    run = subprocess.run([exe, "--compare"] if compare else [exe], input=blob, stdout=subprocess.PIPE, check=True)
+    args = [exe] + (["--compare"] if compare else []) + (["--traps"] if traps else [])
+    run = subprocess.run(args, input=blob, stdout=subprocess.PIPE, check=True)
     result = json.loads(run.stdout)
     result.update(expires=expires, feed_sha=hashlib.sha256(blob).hexdigest())
     expected = (len(book) - 1) * ((cut - start) // HOUR - 24)
@@ -129,7 +130,7 @@ def decisions(batches, fw, minimum):
                 row["levels"] = plan
 
 
-def run(compare=False):
+def run(compare=False, traps=False):
     data = p.archive(p.REVIEWS, p.INPUTS["reviews"])
     build, fw, paper = o.load_adapter()
     assert {k: tuple(v) for k, v in data["windows"].items()} == o.PERIODS
@@ -140,10 +141,10 @@ def run(compare=False):
                            ["swiftc", "--version"], text=True))
 
         def job(prior):
-            result = scan(exe, fw, data["symbols"], prior, prior["cutoff"], compare)
+            result = scan(exe, fw, data["symbols"], prior, prior["cutoff"], compare, traps)
             at = prior["prefix_check"]
             if at is not None:
-                earlier = scan(exe, fw, data["symbols"], prior, at, compare)
+                earlier = scan(exe, fw, data["symbols"], prior, at, compare, traps)
                 assert earlier["rows"] == [r for r in result["rows"] if r["t"] <= at]
                 result["prefix_sha"] = earlier["feed_sha"]
             return dict({k: v for k, v in prior.items() if k != "rows"}, **result)
