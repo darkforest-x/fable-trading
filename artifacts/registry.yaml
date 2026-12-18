@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-first-cross-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_first_cross
+    source_repo: darkforest-x/fable-trading
+    source_commit: ad021ea78f1fc6e0e50087b6385e79a06e9e989a
+    generator_commit: ad021ea78f1fc6e0e50087b6385e79a06e9e989a
+    source_path: experiments/active/exp-spike-mac-first-cross-okx26-20261219-v1/okx26-mac-first-cross.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-first-cross-okx26-20261219-v1/okx26-mac-first-cross.json.gz
+    sha256: 4c248e033cf7ac4e6541d1c21e58e9d04abaa47750dc149fb016febcdfc14c20
+    size_bytes: 137897
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_first_cross on 219 distinct original payloads. 1636845 closed M15 decisions, 21 exhaustive clips with 143 crossings. Latest single H1 box frozen at open."
+
+  - artifact_id: spike-mac-first-cross-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_first_cross_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: da3221c14969cdb98c4146f4fc5b0b5304b74428
+    generator_commit: da3221c14969cdb98c4146f4fc5b0b5304b74428
+    source_path: experiments/active/exp-spike-mac-first-cross-okx26-20261219-v1/okx26-mac-first-cross-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-first-cross-okx26-20261219-v1/okx26-mac-first-cross-capital.json.gz
+    sha256: 23ab53156b340ed0fd3c07d790c6b9921cf3bf74968aaeff31f886cebcc88a2a
+    size_bytes: 617653
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_first_cross_capital under nautilus-python with the feed digest. A first cross only supplies context. Native weekly receipts and both controls remain intact. Reused history and viewed ETH cases."
+
   - artifact_id: spike-mac-half-msb-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_half_msb

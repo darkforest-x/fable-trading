@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-first-cross-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: a6d6b142f678fb9906e0350638eb2089cf2164c6
-    status: active
+    source_commit: da3221c14969cdb98c4146f4fc5b0b5304b74428
+    status: rejected
     question: "Does observing the first raw M15 downside crossing of the displayed H1 single 1.618 instead of an executable M1-C help later M15 weekly M2-A admissions?"
     single_variable: "Only replace the M15 V4.2 precursor in mac-m2-echo with the first strict crossing from above per single box per NY week. Lock the most recent displayed box at the start of each 15m candle, including after invalidation until superseded. No V4 order is funded."
-    result: "Pending."
+    result: "Disjoint 2374 raw watches, 124 linked precursors, 168 confirmations and 104 funded. Ends 1024.13 / 885.98 / 954.24 / 1112.85, all worse than the original M15 observer. Matched 167 confirmations net -71.96R vs -87.18R / -27.13R. Recent 1232.43. ETH Dec 16 stopped, Dec 17 paid both targets."
     notes: "Use the original Mac M15 calendar, unchanged weekly expiries, same-symbol strict later M2-A in the same NY week. Evaluate closed M15 lows, exact prior closes, frozen levels, truncation parity, original V3 receipts and random clocks. Already reviewed ETH example is diagnostic only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-first-cross-okx26-20261219-v1, spike-mac-first-cross-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-half-runway-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
