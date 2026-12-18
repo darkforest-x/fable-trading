@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-goal-pace-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_goal_pace
+    source_repo: darkforest-x/fable-trading
+    source_commit: a381c0268973313623ed957c391ff0d5d0e5ad68
+    generator_commit: a381c0268973313623ed957c391ff0d5d0e5ad68
+    source_path: experiments/active/exp-spike-mac-goal-pace-okx26-20261219-v1/okx26-mac-goal-pace.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-goal-pace-okx26-20261219-v1/okx26-mac-goal-pace.json.gz
+    sha256: 0ceada0c20bfc5b59889ba6c579607adca9214ed8ac83070ffbaaabb0f1ae71e
+    size_bytes: 1518860
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_goal_pace with nautilus-python. Reconstruct the whole expanded ledger and verify the original decision and quote rows before comparing the Swift filter with independent Python arithmetic. No forward funding estimate or execution adjustments."
+
   - artifact_id: spike-mac-half-local-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_half_local
