@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-payoff-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: c75665657cae25a3cfaccedc72028012097ddf95
-    status: active
+    source_commit: e1c4899b405d2d22a3450e116c0445f68b834b6b
+    status: rejected
     question: "Can M1 admissions with net room to the midpoint at least as large per unit as loss to the original stop improve the unfiltered distinct Mac union?"
     single_variable: "Admit an M1 only when its closed decision price to native midpoint net of entry and maker costs covers loss to stop inclusive of entry and stop costs per unit. Other families unchanged."
-    result: "Pending."
+    result: "All four disjoint halves lost before costs. End 448.30/291.45/515.12/512.56. Recent 2243/4015 M1 passed, 527.85 U DD 52.78%, matched 504.53 vs 638.38/636.75."
     notes: "Use raw native midpoint and stop before the next 5m quote, no future funding in the decision. This compares equal units, not a change to half exits. Use original Nautilus receipts incl funding, two paired controls, costs and two slots. Four reset six-month windows from 2024-12-01 and separate overlapping recent. No parameter search or live changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-payoff-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-quality-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
