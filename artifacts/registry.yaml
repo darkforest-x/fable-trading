@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-early-single-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_early_single
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4ffb836af3ab79195461566f16a8454a20282a35
+    generator_commit: 4ffb836af3ab79195461566f16a8454a20282a35
+    source_path: experiments/active/exp-spike-early-single-okx26-20261219-v1/okx26-early-single.json.gz
+    storage_uri: repo://experiments/active/exp-spike-early-single-okx26-20261219-v1/okx26-early-single.json.gz
+    sha256: f33d27dff598852df44705e31fdfb530f1e1011b3c0830a955bcd3ec44b0f836
+    size_bytes: 537059
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run .venv/bin/python -m yoyo.research_workspace.spike_goal.early_single with parent folder. Historical 106 packets, 696908 clocks, 4520 V3 events, 7 prefix checks. Prior parity 256 rows. Missing symbols excluded by warmup."
+
+  - artifact_id: spike-early-single-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_early_single_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 67ccadf7fde3d54f0e5e26e183a7b2d7257106da
+    generator_commit: 67ccadf7fde3d54f0e5e26e183a7b2d7257106da
+    source_path: experiments/active/exp-spike-early-single-okx26-20261219-v1/okx26-early-single-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-early-single-okx26-20261219-v1/okx26-early-single-capital.json.gz
+    sha256: 4c0531e400a52910b241faa7acbb75c81592249236542c0d9c27525dd54790f2
+    size_bytes: 67766
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.early_single_capital with parent folder and observation SHA. Frozen native receipts, both control clocks. Prices before observation and after final exits separated."
+
   - artifact_id: spike-mac-m2-echo-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_m2_echo
