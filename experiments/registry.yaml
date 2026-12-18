@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-four-concentration-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e7043b8fb95f7e55c4146346b0d980daf9ad8e09
+    status: active
+    question: "Is the positive V3 four-hour result without M2-D dependent on VVV, the largest recent net contributor, after slots and equity are recalculated?"
+    single_variable: "Omit only VVV-USDT-SWAP and its matched controls from both fixed V3 clocks of exp-spike-four-warning-okx26-20261219-v1. The omitted contract was identified post hoc from its recent net contribution. Stress diagnosis only, never a proposed blacklist."
+    result: "Pending."
+    notes: "Use the same executed orders, fees, risk, paired timing draws, original 5m marks and holding deadlines in each historical six-month window. The original and overlapping periods have already been observed. No training or policy selection."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-four-warning-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: dffa871ff9cad8bf69606262bf20d2becc498479
