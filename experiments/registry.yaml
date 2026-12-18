@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-occupied-slots-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a083b9b6c9dbf1cd78f684e91bdd734546b81365
+    status: active
+    question: "Could any hindsight selection from the entire quarterly native pool of V3, single and both-side V4.2 exceed 100000 U at the frozen sizing and fixed exits when previous open positions occupy real slots?"
+    single_variable: "Tighten only the upper bound in exp-spike-m1-quarter-okx26-20261219-v1. Enforce the original occupied slots and busy symbols at each admission until the last native leg exits. Keep all fixed parent fills, policy costs, available marks, initial equity and matched controls unchanged."
+    result: "Pending."
+    notes: "Optimistic mathematical bound, no executable chooser. Merge histories with identical open parents using componentwise upper values and allow omission of every negative mark. Audit against the earlier looser ceilings, actual accounts and exhaustive small subsets. Apply to both frozen six-month periods and their same-source matching sets. No new PnL simulation, strategy tuning, additional risk or application changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-recovered-m2a-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c91d6fa307b5fba277230ab59441f6ea56966b2e
