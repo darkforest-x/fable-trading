@@ -7,6 +7,7 @@ import json
 import math
 import subprocess
 import sys
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -25,7 +26,13 @@ def merge(rates, t, rate):
 
 
 def get(url):
-    return subprocess.check_output(["curl", "-fsSL", "--retry", "2", "--max-time", "30", url])
+    for attempt in range(4):
+        try:
+            return subprocess.check_output(["curl", "-fsSL", "--max-time", "30", url])
+        except subprocess.CalledProcessError:
+            if attempt == 3:
+                raise
+            time.sleep(2 ** attempt)
 
 
 def load(symbol):

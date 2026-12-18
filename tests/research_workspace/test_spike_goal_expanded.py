@@ -33,3 +33,17 @@ def test_price_precision_for_pepe():
     frame = pd.DataFrame({"close": np.full(len(times), rows[0]["entry"])})
     parents, _ = p.c.orders(rows, frame, times, np.random.default_rng(1), precision=10)
     assert parents["p/0"]["targets"] == rows[0]["levels"][1:]
+
+
+def test_network_retries_discard_partial_responses(monkeypatch):
+    import subprocess
+    responses = iter([False, True])
+
+    def fetch(args):
+        if next(responses):
+            return b"complete"
+        raise subprocess.CalledProcessError(35, args, output=b"partial")
+
+    monkeypatch.setattr(p.f.subprocess, "check_output", fetch)
+    monkeypatch.setattr(p.f.time, "sleep", lambda _: None)
+    assert p.f.get("mock") == b"complete"
