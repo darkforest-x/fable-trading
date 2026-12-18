@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-playbook-v42-lower-break-okx26-20261218-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a73b3ecca9e2ca456eab7fc399ad5db03176849b
+    status: active
+    question: "After two confirmed 1H closes below one fixed V4.2 low, does replacing only the original high with the native frozen outer high improve lower 1.618 accuracy?"
+    single_variable: "Seed high vs confirmed outer high. Same native first downside invalidation, low, time, path and scale. BTC/ETH primary and unchanged OKX26 remainder as a separate replication."
+    result: "Pending paired first-excursion geometry. No touch, return or signal selection."
+    notes: "Local OKX 1H singleSide useLastTest, up to six years ending 2026-12-18 13 UTC, 65d warmup, July 2025 split and separate viewed final quarter. Primary absolute price distance in bps of break close to next low through first hourly close at/above original low inclusive, at most 24h. Ignore later replacements for frozen labels. Keep all high revisions, mark contacts through break as neither/seed only/both, including ETH discovery case. Context for all untouched native lower lines: strict sweep before reclaim, hourly closes back over low/mid/high within same day. Uniform matched random clocks by symbol, NY week, six-hour block, trailing volatility tercile, proportional barriers and disjoint full horizon. No PnL, training, thresholds or app changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-playbook-v42-inverse-btceth-20261218-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 3ee5a177a3cf287c25ea177d760d11fcc2c4e28b
