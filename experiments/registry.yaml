@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-chart-capacity-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0e1cba8802f41edcd6a5bf615dd43308ffb0ae00
+    status: active
+    question: "Can any subset of each existing 15m chart or their union cross 100000 USDT at any recorded five-minute close, given the actual occupied slots and fixed exits?"
+    single_variable: "Vary only selection freedom from the actual ledger to an optimistic upper bound over all subsets. Check the existing individual arms and their relaxed union with BTC, and verify against the registered pre-BTC union. Initial sizing, horizon, friction, final barriers and realized native receipts are identical."
+    result: "Pending."
+    notes: "Use chronological 5m closed marks including open exposure. Relax losses and allow incompatible histories to bound components, never construct a trading rule from hindsight. Compare the matched cohort and both original random timing controls. Historical only, three windows with the last two overlapping. No new order matching."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-chart-btc-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: e5abab859a5c95e1466d797c70bb9905ed8e779e
