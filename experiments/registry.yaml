@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1c-v42-recovery-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 961a2b4697d1d930b5b879d9236b485ac9eaec60
+    status: active
+    question: "Does the already visible V4.2 single-side lower 1.618 recovery distinguish M1-C entries with incremental value beyond simply omitting M1-C?"
+    single_variable: "M1-C admission only. Original vs latest visible 1H singleSide box that has completed the prior registered 24-bar recovery by the initial V3 decision vs omit M1-C as an attribution control. Reallocate the same frozen native hands. All other models unchanged."
+    result: "Pending."
+    notes: "Post-hoc diagnostic after both historical periods were seen and M1-C loss observed. No independent validation or selection. Recompute first strict low below the line after confirmation and first closed return to low on closed 1H prefixes only. No successor, expiry or future label used. Unavailable boxes are not admitted. Preserve baseline first-eligible events with no late retries and their two relative-barrier timing controls. Unchanged capital, costs and risk. Require an improvement on both account benchmarks and matched timing controls in both periods for follow-up."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1m4-okx26-capital-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 1d49555437d4e18e6c7aa4896218e143650838cc
