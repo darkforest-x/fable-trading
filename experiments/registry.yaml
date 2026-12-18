@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-occupancy-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8471db1d9d8c7b3a64a8efee7d917d5516d8c643
+    status: active
+    question: "Does the observed paired admission advantage come from avoiding earlier open trades or from choosing among simultaneous signals?"
+    single_variable: "Classify each candidate once by original admission opportunity using only earlier positions still open and native same-time tie priority. Make no changes to orders, ranking or account allocation. Reconcile with the real full and paired account records."
+    result: "Pending."
+    notes: "Pre-existing 15m local long plus 4H V3 shared account. Retain independent risk-unit evidence and original two controls for every cell, and expiry clusters. No tuning, no reliance on future exit time beyond whether already closed. Require stability to future mutations."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-chart-half-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6f251f3b0df6cc0c77e2f5b24685fd02d94a7279
