@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-radar-depth-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_radar_depth
+    source_repo: darkforest-x/fable-trading
+    source_commit: bc330732c79f38f56a8476c22e98225f38a998f3
+    generator_commit: bc330732c79f38f56a8476c22e98225f38a998f3
+    source_path: experiments/active/exp-spike-radar-depth-okx26-20261219-v1/okx26-depth.json.gz
+    storage_uri: repo://experiments/active/exp-spike-radar-depth-okx26-20261219-v1/okx26-depth.json.gz
+    sha256: 0a2b689976d849b9e27d5f657ea4040b80fef9956e65f094f2796886be513216
+    size_bytes: 512299
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "All native active/trap candidates eligible for the same live radar. Preserved all old winners, 54 week segments and three truncated prefix checks. Input 25 tradable symbols plus BTC context."
+
+  - artifact_id: spike-radar-depth-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_radar_depth_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: b7ef88430d16469497bedb165fc6547b2f9e7e2f
+    generator_commit: b7ef88430d16469497bedb165fc6547b2f9e7e2f
+    source_path: experiments/active/exp-spike-radar-depth-okx26-20261219-v1/okx26-depth-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-radar-depth-okx26-20261219-v1/okx26-depth-capital.json.gz
+    sha256: 0b12fd8365f5de1ab4550ee2baf7a348658cf9772d087a071358885b1b0a965c
+    size_bytes: 1230314
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same funding and execution as the original two-leg NT Mac ledger. Exact original events keep control draws. 1200 and 1080 reused contracts, including identical terms across arms. Both-side result improved by two M4-A opportunities in primary only."
+
   - artifact_id: spike-radar-concurrency-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_radar_concurrency
