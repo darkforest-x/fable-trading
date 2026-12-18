@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-cross-reclaim-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8f2de4607c2d7e81a9ba1f06b7087c2ed4ce4ee1
+    status: active
+    question: "Does a closed M15 price back at or over the original V4.2 low at V3 confirmation improve outcomes after a prior raw downside crossing?"
+    single_variable: "In mac-first-cross, require the confirming weekly M2-A signal close to be at or above the pre-cross single H1 box low. Use no subsequent quote or outcome. Preserve prior link selection, existing standing positions, actual V3 execution, random clocks and costs."
+    result: "Pending."
+    notes: "Motivated by the viewed Dec 16 and Dec 17 ETH contrast. Verify the Swift condition against the archived native signal closes and independent 5m prices. Rebuild all historical accounts, distinguish eligible, funded and paid targets. Previously examined data only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-first-cross-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: da3221c14969cdb98c4146f4fc5b0b5304b74428
