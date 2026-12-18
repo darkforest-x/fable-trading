@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-demand-vvv-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 40cdc6768a7409495611a367f47db187478d69e1
+    status: active
+    question: "Do the two 4H V3 follow-up and omission ledgers still show gains without the previously identified VVV exposure?"
+    single_variable: "Remove only VVV from each existing 4H V3 ledger and its controls, using the same preidentified symbol as the immediate breakout stress."
+    result: "Pending."
+    notes: "Post hoc concentration check. Reallocate from 1000 with other Nautilus receipts and their paired controls fixed. No re-ranking, new execution rules, production change or inference about future symbol selection."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-demand-ablation-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ba3ae40f37068cd8ea66be025bcb05bde962e56e
