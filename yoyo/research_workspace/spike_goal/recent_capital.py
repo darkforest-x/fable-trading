@@ -36,6 +36,11 @@ def move(old, request, offset):
 def reuse(prior, feed, ranks, events):
     first = {t["event"]: t for t in prior["tickets"] if not t["draw"] and t["time"] >= u.START+o.FIVE
              and t["event"].startswith(u.ARM+"/") and (t["model"] != "M4-A" or ranks[t["event"]]["rank"] <= 2)}
+    return reuse_shared(prior, feed, first, events)
+
+
+def reuse_shared(prior, feed, first, events):
+    """Require exact earlier terms, marks and funding for any rolling policy."""
     assert set(first) == {t["event"] for t in events if t["t"] < u.SPLIT}
     flagged = {t["event"]: t for t in prior["alternative"] if not t["draw"]}
     rates = {**c.read(p.BASE, "funding")["data"],
@@ -61,7 +66,7 @@ def reuse(prior, feed, ranks, events):
     return copy
 
 
-def december(replay, feed, events):
+def marks(replay, feed):
     grid = np.arange(u.START-288*o.FIVE, u.END+o.FIVE, o.FIVE)
     market = {}
     for s, meta in replay["instruments"].items():
@@ -71,6 +76,11 @@ def december(replay, feed, events):
         offset = (left-u.START)//o.FIVE
         rates = e.rates_for(feed["funding"][s]["ticks"], grid[offset:])
         market[s] = (np.pad(frame.close.values, (offset,0), constant_values=np.nan), np.pad(rates,(offset,0)))
+    return market, grid
+
+
+def december(replay, feed, events):
+    market, grid = marks(replay, feed)
     fresh = {t["event"] for t in events if t["t"] >= u.SPLIT}
     tickets = replay["tickets"]
     pos = int(grid.searchsorted(u.SPLIT))
