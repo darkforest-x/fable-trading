@@ -62,6 +62,8 @@ def reference(name,feeds,wanted):
             if b["period"]!=name:
                 continue
             for r in b["rows"]:
+                if "levels" not in r:
+                    continue
                 k = prefix+r["event"]
                 if k not in wanted or (j is not None and picks[name][r["event"]]!=j):
                     continue

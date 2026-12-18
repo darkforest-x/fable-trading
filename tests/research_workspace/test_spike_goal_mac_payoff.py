@@ -15,7 +15,8 @@ def test_symmetric_midpoint_loses_room_after_execution_costs(side):
 
 def test_same_origin_clock_uses_archived_pick_and_namespaces():
     def batch(value):
-        return [dict(period="winter",rows=[dict(event="e",model="M1-C",close=value)])]
+        return [dict(period="winter",rows=[dict(event="e",model="M1-C",close=value,levels=[1,2,3]),
+                                         dict(event="e",model="M1-C",close=0,skip="repeat")])]
     feeds = batch(7),batch(8),[batch(9),batch(10)],{"winter":{"e":1}}
     ids = {"e","Mac15/e","Weekly/e"}
     got = study.reference("winter",feeds,ids)
