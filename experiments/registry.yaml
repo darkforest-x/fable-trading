@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-chart-btc-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 79734d2e711fe90a8e681651f191b2af03b0c2a6
+    status: active
+    question: "Does adding the original BTC reference as a tradable native chart improve the net result or reach the six-month target?"
+    single_variable: "Admit BTC itself in addition to the original 25 tradables of exp-spike-chart-monday-okx26-20261219-v1. Keep BTC as the reference, NY calendar, all three independent 15m chart arms, H1 ranges, live plans, risk, execution, costs, controls and marks unchanged. Reproduce ETH observations as a negative control."
+    result: "Pending."
+    notes: "Prior and primary six months from Dec 1 2025 and Jun 1 2026 UTC plus overlapping Jun 18 to Dec 18 2026 UTC. OKX realized funding, two same symbol, local block, minute, trailing volatility and horizon matched controls. Research history only, no fresh forward evidence."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-leader-close-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: b9af838bae6cf773129516cca2c0460a51c2448d
