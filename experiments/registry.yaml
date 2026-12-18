@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-week-lower-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8a5f7932f1265c6cad576ec7452a894a2dedf369
+    status: active
+    question: "Does the native Monday lower 1.618 sweep tag separate stronger first-arrival V3 M1-C plans before entry?"
+    single_variable: "Within first-arrival M1-C, compare the full stream to the tag visible at the first eligible decision. No later clock can retag a prior decision. Keep tickets, scores, two-slot budget and matched draws fixed."
+    result: "Pending."
+    notes: "Use the actual Mac weekly range, not V4.2. Verify original clock and quote against native feeds. Report independent paid midpoint and far targets separately from funded outcomes, controls and capacity. Exploratory historical comparison."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-week-frontier-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 4d9ce6e5f13012eaf60737b519b5f2befa0aa0eb
