@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-four-omit-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_four_omit
+    source_repo: darkforest-x/fable-trading
+    source_commit: f47acfc38dacaebb4b35541ea4e0944a4356303d
+    generator_commit: f47acfc38dacaebb4b35541ea4e0944a4356303d
+    source_path: experiments/active/exp-spike-local-four-omit-okx26-20261219-v1/okx26-local-four-omit.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-four-omit-okx26-20261219-v1/okx26-local-four-omit.json.gz
+    sha256: 96d1b25fe0d803ed894473777de4572cfb741eaac1a9f8b5d354ddc84970bede
+    size_bytes: 168863
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "local_four_omit. Frozen shared native receipts. Verify both standalone ledgers and the prior combined account, preserve lower-timeframe M4-A. Full marked calendar changes, exposure displacement and paired controls."
+
   - artifact_id: spike-waves-pooled-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_waves_pooled
