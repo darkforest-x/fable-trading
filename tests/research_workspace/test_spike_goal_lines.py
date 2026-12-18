@@ -43,3 +43,15 @@ def test_support_is_scoped_to_the_prebreak_observer():
     a, b = l.observer_source(False), l.observer_source(True)
     assert b.count("tlShowSupport: true") == 1
     assert b.replace("settings: CloudV19Settings(tlShowSupport: true), ", "") == a == l.INC.read_text()
+
+
+def test_auxiliary_support_does_not_rewrite_the_resistance_stream():
+    data = l.p.archive(l.p.ROOT / "exp-spike-m2-support-okx26-20261219-v1/okx26-m2-support.json.gz",
+                       "dc98e33a612e2a3f919527cb5a52d2560bd729c3dd8e72b3f99dad602c7ce1e3")
+    old = l.p.archive(l.p.ROOT / "exp-spike-m2-lines-okx26-20261219-v1/okx26-m2-lines.json.gz", data["control"])
+    assert len(old["batches"]) == len(data["batches"]) == 54
+    for before,after in zip(old["batches"],data["batches"]):
+        assert before == dict(after,events=[e for e in after["events"] if e["raw"]["model"]=="M2-B"])
+    for name,n,final in (("primary",148,9),("preceding",180,6)):
+        short = [e for b in data["batches"] if b["period"]==name for e in b["events"] if e["raw"]["model"]=="M2-C"]
+        assert len(short) == n and sum(l.verdict(e)=="review" for e in short) == final

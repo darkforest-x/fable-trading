@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m2-support-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 2e700ec54e094c4a8491184a16be6f4faf272ed4
-    status: active
+    source_commit: 224d3c60c177766ba47f7a35ad9c74f3c1cd600b
+    status: inconclusive
     question: "Is the absence of M2-C in the auxiliary watch stream explained by the native chart omitting support lines?"
     single_variable: "Compute support lines for the isolated 4H observer only. No saved setting, threshold or trade change. Keep the prior M2-B sequence as the negative control and all underlying paper decisions identical."
-    result: "Pending."
+    result: "Support inputs produce 148 M2-C crosses and 9 closed follow-up reviews in primary, 180 and 6 preceding. Original M2-B crosses and reviews 229/13 and 222/12 remain identical, 4478 original paper decisions unchanged. Neither a trading score nor an economic test."
     notes: "Coverage diagnostic only on the same two OKX26 time slices. Retain full evidence and verify the registered pre-break line, timing, retest and all clock checks. No executable signals, orders, PnL or ranking."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m2-support-okx26-20261219-v1]
 
   - experiment_id: exp-spike-m2-lines-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
