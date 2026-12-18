@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-first-cross-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a6d6b142f678fb9906e0350638eb2089cf2164c6
+    status: active
+    question: "Does observing the first raw M15 downside crossing of the displayed H1 single 1.618 instead of an executable M1-C help later M15 weekly M2-A admissions?"
+    single_variable: "Only replace the M15 V4.2 precursor in mac-m2-echo with the first strict crossing from above per single box per NY week. Lock the most recent displayed box at the start of each 15m candle, including after invalidation until superseded. No V4 order is funded."
+    result: "Pending."
+    notes: "Use the original Mac M15 calendar, unchanged weekly expiries, same-symbol strict later M2-A in the same NY week. Evaluate closed M15 lows, exact prior closes, frozen levels, truncation parity, original V3 receipts and random clocks. Already reviewed ETH example is diagnostic only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-half-runway-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 0bc940f589d30672f10d153ce7916b606312d94b
