@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-after-m1-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_after_m1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7bbc675df484cf2d3a6fe2bfc343bfcb10eaab81
+    generator_commit: 7bbc675df484cf2d3a6fe2bfc343bfcb10eaab81
+    source_path: experiments/active/exp-spike-after-m1-okx26-20261219-v1/okx26-after-m1.json.gz
+    storage_uri: repo://experiments/active/exp-spike-after-m1-okx26-20261219-v1/okx26-after-m1.json.gz
+    sha256: 242d5d1d846cd1bfe605d5b0caa9f43552fd36a53d9542006f2e06fed956b8c4
+    size_bytes: 240443
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run after_m1 with output directory and the early-week capital digest. Reconciles both parent accounts, prior signal visibility, next quote, matched controls and displacement. No forward claim."
+
   - artifact_id: spike-early-week-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_early_week

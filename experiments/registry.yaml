@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-after-m1-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: b11cc69dee203e6542dc73bde55b2d0ec20947a8
-    status: active
+    source_commit: 7bbc675df484cf2d3a6fe2bfc343bfcb10eaab81
+    status: rejected
     question: "Does adding an earlier-clock breakout or recovery after an eligible M1 long improve the frozen dual-local and H4 account?"
     single_variable: "One addition to local-four-omit: within a single instrument and NY week, also admit first-arrival weekly V3 M2-A or M4-A only if a base M1 long already had its quote by the later decision. Use the following quote and native terms. Never condition on future payouts or the available budget of another simulation."
-    result: "Pending."
+    result: "Adding fast M2-A or M4-A after a prior eligible M1 long funded 25/26/26/28 trades in four independent half-years, 26 wins total. Account deltas -85.58/-127.25/+3.10/+4.19. Recent 36 extra funded, -94.64 direct, -93.30 account to 1199.18, DD 12.76 pct. Recent matched 1267.94 vs 887.99/803.79."
     notes: "Keep original candidate priority, same-instrument and exposure limits. Separate duplicate economic contracts and namespace events. Reconcile both source portfolios, each matched clock and attribution across four nonoverlapping half-years plus overlapping recent. Prior eligible M1 need not have a funded slot. Historical only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-after-m1-okx26-20261219-v1]
 
   - experiment_id: exp-spike-early-week-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
