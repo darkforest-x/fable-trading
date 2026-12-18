@@ -52,13 +52,13 @@ def check(t):
             assert t["reference"] == t["close"]
 
 
-def scan(exe, fw, symbols, batch, at, exhaustive=False):
+def scan(exe, fw, symbols, batch, at, exhaustive=False, *, validate=check):
     raw, expires, n = radar.payload(fw, symbols, batch, at)
     cmd = [exe]+(["--exhaustive"] if exhaustive else [])
     result = json.loads(subprocess.check_output(cmd, input=raw))
     assert result["decisions"] == (n-1)*((at-batch["start"])//o.QUARTER-96)
     for t in result["rows"]:
-        check(t)
+        validate(t)
     result.update(feed_sha=hashlib.sha256(raw).hexdigest(), expires=expires)
     return result
 
@@ -94,7 +94,7 @@ def review(data):
     return audit
 
 
-def run(body=BRIDGE):
+def run(body=BRIDGE, *, validate=check):
     prior = p.archive(l.BASE/"okx26-quarter.json.gz", qc.FEED)
     recent = p.archive(wide.BASE/"okx26-recent.json.gz", uc.FEED)
     assert prior["symbols"] == recent["symbols"] and prior["first"] == recent["first"]
@@ -104,11 +104,11 @@ def run(body=BRIDGE):
         exe, sources = native(build, Path(scratch), body)
 
         def job(b):
-            result = scan(exe,fw,prior["symbols"],b,b["cutoff"])
+            result = scan(exe,fw,prior["symbols"],b,b["cutoff"],validate=validate)
             assert result["feed_sha"] == b["feed_sha"]
             if b["prefix_check"]:
                 at = b["prefix_check"]
-                clip = scan(exe,fw,prior["symbols"],b,at,True)
+                clip = scan(exe,fw,prior["symbols"],b,at,True,validate=validate)
                 assert clip["rows"] == [r for r in result["rows"] if r["t"] <= at]
                 assert clip["steps"] == [r for r in result["steps"] if r["t"] <= at]
                 result["clip_sha"] = clip["feed_sha"]
