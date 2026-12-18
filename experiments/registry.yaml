@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-chart-monday-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 561b6785363822ae10226b8867d2948fc3379ba5
+    status: active
+    question: "Do the missing NY Monday clocks change either structural 15m account enough to meet the six-month capital goal?"
+    single_variable: "Change only the weekly start of the two standalone V4.2 charts in exp-spike-chart-quarter-okx26-20261219-v1 to the first closed NY Monday quarter used in exp-spike-monday-reclaim-okx26-20261219-v1. Keep V3, native H1 boxes, eligibility, slot risk, exits, warmup, fee and timing rules fixed."
+    result: "Pending."
+    notes: "Exclude Monday price fields from the V4 probe. Validate earlier first reviews, no repeated event at Tuesday, identical prior executions, shared M1-C recovery contracts, two matched draws, rolling overlap and fixed-pool terminal bounds. Do not combine timeframes or select a policy on December."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-chart-quarter-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: a39d51f70bdd51da5af07fae77a75f621c77a75a
