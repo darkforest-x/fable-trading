@@ -27,7 +27,23 @@ ENGINES = {
 }
 
 
-def compile_native(build, root, depth=False):
+def retest_clock(body):
+    """Let the M15 evaluator consume the observed prefix, keeping the H1 context unchanged."""
+    for old, new in [
+        ("return closeSec <= lastClosedCloseTime + 1.0",
+         "return closeSec <= (cutoffTime ?? lastClosedCloseTime) + 1.0"),
+        ("m15Candles.filter { $0.confirmed && $0.time + 900 <= end }",
+         "m15Candles.filter { $0.confirmed && $0.time + 900 <= cutoffTime }"),
+        ("settings: settings, isLastEvalBarLive: false, cutoffTime: end",
+         "settings: settings, isLastEvalBarLive: false, cutoffTime: cutoffTime"),
+    ]:
+        if body.count(old) != 1:
+            raise ValueError("Unexpected M15 cutoff in native source")
+        body = body.replace(old, new)
+    return body
+
+
+def compile_native(build, root, depth=False, quarters=False):
     for name, expected in ENGINES.items():
         if o.sha(build.CORE / (name + ".swift")) != expected:
             raise ValueError("Changed native source: " + name)
@@ -43,7 +59,9 @@ def compile_native(build, root, depth=False):
     hook = ('    assert v3.count(marker) == 1\n'
             '    v3 = v3.replace(marker, probe + marker)\n'
             '    v3 += "\\n" + "\\n".join(source(name) for name in additions)\n')
-    namespace = dict(vars(build), BRIDGE=BRIDGE, probe=probe, marker=marker,
+    if quarters:
+        hook += '    v3 = retest_clock(v3)\n'
+    namespace = dict(vars(build), BRIDGE=BRIDGE, probe=probe, marker=marker, retest_clock=retest_clock,
                      additions=["StructureRangeEngine", "StructureRangeConfirmation", "PlaybookModelV4Engine"])
     exec(compile(source[:left] + hook + source[right:], "<native-radar>", "exec"), namespace)
     return namespace["build"](root)
@@ -83,7 +101,7 @@ def reason(row, minimum):
     return None
 
 
-def scan(exe, fw, symbols, batch, cut, compare=False, traps=False, depth=False):
+def scan(exe, fw, symbols, batch, cut, compare=False, traps=False, depth=False, quarters=False):
     start = batch["start"]
     book = {s: fw.Prefix(o.RUNTIME, s, start, cut).advance(cut)
             for s in symbols if s not in batch["missing"]}
@@ -94,6 +112,9 @@ def scan(exe, fw, symbols, batch, cut, compare=False, traps=False, depth=False):
     args = [exe] + (["--compare"] if compare else []) + (["--traps"] if traps else [])
     if depth:
         args += ["--depth"]
+    if quarters:
+        assert depth
+        args += ["--quarters"]
     run = subprocess.run(args, input=blob, stdout=subprocess.PIPE, check=True)
     result = json.loads(run.stdout)
     result.update(expires=expires, feed_sha=hashlib.sha256(blob).hexdigest())
@@ -135,24 +156,26 @@ def decisions(batches, fw, minimum):
                 row["levels"] = plan
 
 
-def run(compare=False, traps=False, depth=False):
+def run(compare=False, traps=False, depth=False, quarters=False):
     data = p.archive(p.REVIEWS, p.INPUTS["reviews"])
     build, fw, paper = o.load_adapter()
     assert {k: tuple(v) for k, v in data["windows"].items()} == o.PERIODS
     with tempfile.TemporaryDirectory() as root:
-        exe = compile_native(build, Path(root), depth)
+        exe = compile_native(build, Path(root), depth, quarters)
         sources = dict(engines=ENGINES, bridge=o.sha(BRIDGE), generated=o.sha(exe.parent / "Source.swift"),
                        desk=o.DESK, schedule=p.INPUTS["reviews"], version=subprocess.check_output(
                            ["swiftc", "--version"], text=True))
 
         def job(prior):
-            result = scan(exe, fw, data["symbols"], prior, prior["cutoff"], compare, traps, depth)
+            result = scan(exe, fw, data["symbols"], prior, prior["cutoff"], compare, traps, depth, quarters)
             at = prior["prefix_check"]
             if at is not None:
-                earlier = scan(exe, fw, data["symbols"], prior, at, compare, traps, depth)
+                earlier = scan(exe, fw, data["symbols"], prior, at, compare, traps, depth, quarters)
                 assert earlier["rows"] == [r for r in result["rows"] if r["t"] <= at]
                 if depth:
                     assert earlier["expanded"] == [r for r in result["expanded"] if r["t"] <= at]
+                if quarters:
+                    assert earlier["early"] == [r for r in result["early"] if r["t"] <= at]
                 result["prefix_sha"] = earlier["feed_sha"]
             return dict({k: v for k, v in prior.items() if k != "rows"}, **result)
 

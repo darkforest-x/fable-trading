@@ -9,6 +9,12 @@ enum RadarProbe {
         latest = nil
         tail.removeAll(keepingCapacity: true)
     }
+
+    static func ranked(_ head: PlaybookV3LiveRadar?) -> [(PlaybookV3Annotation, PlaybookV3LiveRadar)] {
+        guard let latest, let head else { return [] }
+        precondition(latest.rangeKey == head.rangeKey && latest.kind == head.kind)
+        return [(latest, head)] + tail
+    }
 }
 
 struct Bars: Decodable {
@@ -83,8 +89,10 @@ let reference = msg.book["BTC-USDT-SWAP"]!
 let compare = CommandLine.arguments.contains("--compare")
 let traps = CommandLine.arguments.contains("--traps")
 let depth = CommandLine.arguments.contains("--depth")
+let quarters = CommandLine.arguments.contains("--quarters")
 var observer = Observer()
 var expanded = Observer()
+var early = Observer()
 func record(_ arm: String, _ symbol: String, _ cut: Double, _ price: Double,
             _ head: PlaybookV3LiveRadar?) {
     observer.capture(arm, symbol, cut, price, head)
@@ -92,6 +100,28 @@ func record(_ arm: String, _ symbol: String, _ cut: Double, _ price: Double,
     expanded.capture(arm, symbol, cut, price, head, rank: 1, head: head)
     for (i, item) in RadarProbe.tail.enumerated() {
         expanded.capture(arm, symbol, cut, price, item.1, origin: item.0, rank: i+2, head: head)
+    }
+}
+// Reuse the confirmed H1 range and tracker. Only the closed M15 input advances.
+func advanceRetests(_ arm: String, _ symbol: String, _ cut: Double, _ bars: [Candle],
+                    _ head: PlaybookV3LiveRadar?, _ evaluate: ([Candle], Double) -> PlaybookV3LiveRadar?) {
+    guard quarters else { return }
+    let pending = RadarProbe.ranked(head).filter {
+        $0.1.stage == .msbConfirmed && $0.0.kind.rawValue.hasPrefix("M1-")
+    }
+    guard !pending.isEmpty else { return }
+    for at in stride(from: cut + 900, through: min(msg.cut, cut + 2700), by: 900.0) {
+        let q = closed(bars, 900, at)
+        guard let live = evaluate(q, at) else { continue }
+        for (i, pair) in RadarProbe.ranked(live).enumerated() {
+            let (a, r) = pair
+            guard r.stage == .active, r.tradePlan?.entryTime == at - 900,
+                  let original = pending.first(where: { $0.0.id == a.id })?.0 else { continue }
+            precondition(original.msbConfirmedTime == a.msbConfirmedTime && a.msbConfirmedTime! <= cut)
+            precondition(original.originPrice == a.originPrice && original.deepRetestPrice == a.deepRetestPrice)
+            precondition(original.isRecovery == a.isRecovery && r.tradePlan!.entryPrice == q.last!.close)
+            early.capture(arm, symbol, at, q.last!.close, r, origin: a, rank: i+1, head: live)
+        }
     }
 }
 var checks = 0
@@ -105,26 +135,33 @@ for sym in msg.book.keys.sorted() where sym != "BTC-USDT-SWAP" {
         let btc = closed(reference.h, 3600, cut)
         let lines = SpikeCloudV19Engine.compute4HTrendlines(
             chartCandles: h, chartPeriod: .h1, nativeH4Candles: closed(a.f, 14400, cut), cutoffTime: cut)
-        RadarProbe.reset()
-        let v3 = PlaybookModelV3Engine.compute(
-            symbol: sym, chartPeriod: .h1, evalCandles: h, evalPeriod: .h1, m15Candles: q,
-            weeks: [wk], trendlines: lines, btcH1Candles: btc, isLastEvalBarLive: false, cutoffTime: cut)
-        record("V3", sym, cut, h.last!.close, v3.liveRadar)
+        func v3(_ sub: [Candle], _ at: Double) -> PlaybookV3LiveRadar? {
+            RadarProbe.reset()
+            return PlaybookModelV3Engine.compute(
+                symbol: sym, chartPeriod: .h1, evalCandles: h, evalPeriod: .h1, m15Candles: sub,
+                weeks: [wk], trendlines: lines, btcH1Candles: btc, isLastEvalBarLive: false, cutoffTime: at).liveRadar
+        }
+        let monday = v3(q, cut)
+        record("V3", sym, cut, h.last!.close, monday)
+        advanceRetests("V3", sym, cut, a.q, monday, v3)
         let modes: [StructureConfirmationMode] = compare ? [.singleSide, .bothSides] : [.singleSide]
         for mode in modes {
             let boxes = StructureRangeEngine.compute(
                 candles: h, period: .h1, cutoffTime: cut, useLastTest: true, confirmationMode: mode)
-            func v4(_ ranges: [StructureRange]) -> PlaybookV3LiveRadar? {
+            func v4(_ ranges: [StructureRange], _ sub: [Candle], _ at: Double) -> PlaybookV3LiveRadar? {
                 RadarProbe.reset()
                 return PlaybookModelV4Engine.compute(
-                    symbol: sym, period: .h1, candles: h, ranges: ranges, m15Candles: q,
-                    trendlines: lines, btcH1Candles: btc, cutoffTime: cut, confirmationMode: mode,
+                    symbol: sym, period: .h1, candles: h, ranges: ranges, m15Candles: sub,
+                    trendlines: lines, btcH1Candles: btc, cutoffTime: at, confirmationMode: mode,
                     rangePeriod: .h1).liveRadar
             }
-            let latest = v4(Array(boxes.suffix(1)))
-            record(mode == .singleSide ? "V4.2" : "V4.2-both", sym, cut, h.last!.close, latest)
+            let arm = mode == .singleSide ? "V4.2" : "V4.2-both"
+            let last = Array(boxes.suffix(1))
+            let latest = v4(last, q, cut)
+            record(arm, sym, cut, h.last!.close, latest)
+            advanceRetests(arm, sym, cut, a.q, latest) { sub, at in v4(last, sub, at) }
             if boxes.count > 1 && Int(cut) % 86400 == 0 {
-                precondition(latest == v4(boxes), "An older box affected the live radar")
+                precondition(latest == v4(boxes, q, cut), "An older box affected the live radar")
                 checks += 1
             }
         }
@@ -132,4 +169,5 @@ for sym in msg.book.keys.sorted() where sym != "BTC-USDT-SWAP" {
 }
 var result: [String: Any] = ["rows": observer.rows, "clocks": observer.counts, "history_checks": checks]
 if depth { result["expanded"] = expanded.rows }
+if quarters { result["early"] = early.rows }
 FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: result))

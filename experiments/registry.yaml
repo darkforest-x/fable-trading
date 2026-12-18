@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1-quarter-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7578621c06a03e4f350ec303a95688c64f0d124c
+    status: active
+    question: "Does evaluating the existing closed M15 M1 retest immediately after a visible H1 confirmation improve net capital to >100x with 5m MTM drawdown <50.1%?"
+    single_variable: "M1 retest observation clock only: add intervening closed quarters for existing live H1 pending waves, retaining H1 structure and every original non-M1 decision. Baseline exp-spike-radar-depth-okx26-20261219-v1."
+    result: "Pending."
+    notes: "No timeframe extensions. Preserve the native H1 context, same M15 scanBars retest rule, weekly warmup, 12h expiry, quality, risk, costs, original next-5m execution and controls. Eligibility only on observed retest closes. Validate all H1 winners and ranked lists and truncated prefixes. Restrict to the existing confirmed pending set. Keep historical H1 and quarterly decisions separate. Research only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-radar-depth-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: b7ef88430d16469497bedb165fc6547b2f9e7e2f
