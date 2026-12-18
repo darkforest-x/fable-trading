@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-local-wick-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e4a0d4160475736b02d9254c8b595471e3466d12
+    status: active
+    question: "Does the existing highest-or-lowest-wick anchor improve the 15m same-period V4.2 single and both-side ledgers versus the last same-zone test?"
+    single_variable: "Only the existing extreme-wick anchor replaces last-test at the original 15m chart period, in isolated research. Both native confirmation modes remain separate. No changed thresholds, charts, desktop defaults, exits, funding, risk or order timing."
+    result: "Pending."
+    notes: "Use verified same-period 15m packets. Compare active range histories at each cutoff and model observations, then independent lower-sweep M1-C payments and financed accounts with original matched draws on unchanged terms. Do not infer all touch reversals from eligible setups."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-week-five-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: a93822fcb4238916bf01e9bd9660c5adbbdb3d36

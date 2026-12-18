@@ -41,14 +41,14 @@ def scan(exe,fw,symbols,b,short=False):
     return result
 
 
-def extract(old,digest,period,scanner,build,fw,paper):
+def extract(old,digest,period,scanner,build,fw,paper,*,source_factory=source):
     assert old["minimum_stop"]==paper.MIN_STOP_FRACTION
     assert {k:tuple(v) for k,v in old["windows"].items()}==x.WINDOWS
     unique = {b["feed_sha"]:b for b in old["batches"]}
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         path = root/"main.swift"
-        path.write_text(source(period))
+        path.write_text(source_factory(period))
         exe = radar.compile_native(build,root,depth=True,bridge=path)
         meta = dict(bridge=o.sha(path),generated=o.sha(root/"Source.swift"),engines=radar.ENGINES,
                     desk=o.DESK,swift=subprocess.check_output(["swiftc","--version"],text=True))
