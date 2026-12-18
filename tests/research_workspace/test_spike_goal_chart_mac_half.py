@@ -30,3 +30,16 @@ def test_equal_signal_key_with_a_different_stop_is_a_changed_order():
     assert cap.compare(a,b)["V4.2"]["modified"]==["V4.2/a"]
     with pytest.raises(AssertionError):
         cap.compare(a,a)
+
+
+def test_score_is_current_for_controls_and_ambiguous_paths_without_changing_prior():
+    from yoyo.research_workspace.spike_goal import chart_mac_half_capital as cap
+    t = dict(event="V4.2/a",model="M1-C",score=75,draw=0,stop=1)
+    old = dict(tickets=[t,dict(t,draw=1)],alternative=[t])
+    fresh = [dict(t,score=85,arm="V4.2",stop=2)]
+    new,changed = cap.priority_view(old,fresh)
+    assert changed=={"V4.2/a":[75,85]}
+    assert all(v["score"]==85 and v["stop"]==1 for v in new["tickets"]+new["alternative"])
+    assert old["tickets"][0]["score"]==75
+    with pytest.raises(AssertionError):
+        cap.priority_view(old,[dict(t,score=85,arm="V3")])

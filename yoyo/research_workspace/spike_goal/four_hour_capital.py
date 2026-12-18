@@ -92,7 +92,7 @@ def same_cohort(previous,fallback):
     return copy
 
 
-def run(root,feed,digest,producer,previous=None,previous_hash=None):
+def run(root,feed,digest,producer,previous=None,previous_hash=None,*,partial_sources=None):
     import nautilus_trader
     from yoyo.layers.l3_backtest import nautilus_independent as nt
     old = p.archive(cf.BASE/"okx26-chart-monday-capital.json.gz",cf.CAPITAL)
@@ -117,6 +117,13 @@ def run(root,feed,digest,producer,previous=None,previous_hash=None):
         assert item["risk"]==[c.CAPITAL,c.SLOTS,c.RISK,c.CAP] and item["costs"]==[c.MAKER,c.TAKER,c.SLIP]
     assert {k:tuple(v) for k,v in feed["windows"].items()}==x.WINDOWS
     result = dict(engine=engine,risk=old["risk"],costs=old["costs"],seed=20261219,periods={})
+    cache = engine
+    if partial_sources:
+        # Only a prior orchestration namespace may be resumed. The native
+        # engine, actual requests, input bars and costs are still in each key.
+        assert set(partial_sources)=={Path(__file__).name,Path(producer).name}
+        cache = dict(engine,sources={**engine["sources"],**partial_sources})
+        result["partial_sources"] = partial_sources
     caches = []
     for name in x.WINDOWS:
         existing = old["periods"][name]
@@ -136,7 +143,7 @@ def run(root,feed,digest,producer,previous=None,previous_hash=None):
             prior = previous["periods"][name]
             reference = prior["accounts"]
             reuse = same_cohort(prior,rc.actuals(prior,reuse))
-        replay,used = cap.period(name,feed,prices,root,engine,arms=chart.ARMS,reuse=reuse,
+        replay,used = cap.period(name,feed,prices,root,cache,arms=chart.ARMS,reuse=reuse,
                                  windows=x.WINDOWS,partial=True,tradables=feed["symbols"])
         assert common <= set(replay["reused"])
         caches.extend(used)

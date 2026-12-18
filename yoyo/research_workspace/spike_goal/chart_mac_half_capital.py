@@ -14,6 +14,30 @@ from . import local_boxes_capital as lb
 from . import observe as o
 from . import peers as p
 
+PARTIAL = {"four_hour_capital.py":"e5f918b7558de993c5a33ee8b785bc902d6d23b0a74f64de6354017393534079",
+           "chart_mac_half_capital.py":"26aeb2861e5e7bccd79b1979918af5a2132f42448d748a989e50ddd32768fdf3"}
+
+
+def priority_view(book,rows):
+    """Attach the newly observed score to donor receipts before matching terms.
+
+    The native adapter still verifies the entire economic contract before
+    reuse. Scores only affect account priority. Preserve donor accounts.
+    """
+    current = {r["event"]:r for r in rows}
+    changed = {}
+    def apply(t):
+        r = current.get(t["event"])
+        if r is None or r["score"]==t["score"]:
+            return t
+        assert r["arm"]!="V3" and r["model"]==t["model"]
+        if not t["draw"]:
+            changed[t["event"]] = [t["score"],r["score"]]
+        return dict(t,score=r["score"])
+    view = dict(book,tickets=[apply(t) for t in book["tickets"]],
+                alternative=[apply(t) for t in book["alternative"]])
+    return view,changed
+
 
 def compare(a,b):
     result = {}
@@ -42,11 +66,20 @@ def run(root,digest,reference):
     original = p.archive(m.BASE/"okx26-chart-half-capital.json.gz",reference)
     assert original["period"]=="m30" and original["engine"]["inputs"][0]==m.AUX
     eligible,excluded = lb.executable(feed)
-    result,caches = h.run(root,eligible,digest,__file__,previous=original,previous_hash=reference)
+    views,changes = {},{}
+    for name,book in original["periods"].items():
+        rows = [r for b in eligible["batches"] if b["period"]==name for r in b["rows"]]
+        views[name],changes[name] = priority_view(book,rows)
+    result,caches = h.run(root,eligible,digest,__file__,previous=dict(original,periods=views),
+                          previous_hash=reference,partial_sources=PARTIAL)
     result.update(period=feed["period"],excluded=excluded,reference=reference,routing=feed["routing"],
                   eligibility=o.sha(Path(lb.__file__)))
     for name,b in result["periods"].items():
         b["differences"] = compare(original["periods"][name],b)
+        seen = {r["event"]:r["score"] for block in eligible["batches"]
+                if block["period"]==name for r in block["rows"]}
+        assert all(t["score"]==seen[t["event"]] for k in ("tickets","alternative") for t in b[k])
+        b["score_changes"] = changes[name]
         for arm in chart.ARMS:
             v = b["accounts"][arm]
             r = v["all"]
