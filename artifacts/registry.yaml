@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-local-quarter-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_quarter
+    source_repo: darkforest-x/fable-trading
+    source_commit: 16772be8aa8d3b298b7a584c2e2e5ee3574a76b6
+    generator_commit: 16772be8aa8d3b298b7a584c2e2e5ee3574a76b6
+    source_path: experiments/active/exp-spike-local-quarter-okx26-20261219-v1/okx26-local-quarter.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-quarter-okx26-20261219-v1/okx26-local-quarter.json.gz
+    sha256: 18abde758c0c03086f5a5c729c75ae1ead243bbc4e4f0415ed36589fea351d0b
+    size_bytes: 815079
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Closed same-period V4.2 boxes observed on native chart prefixes with full input parity and no production edits."
+
+  - artifact_id: spike-local-quarter-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_local_quarter_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2f14d2830718a91ed94e964c574e83a27961b41e
+    generator_commit: 2f14d2830718a91ed94e964c574e83a27961b41e
+    source_path: experiments/active/exp-spike-local-quarter-okx26-20261219-v1/okx26-local-quarter-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-local-quarter-okx26-20261219-v1/okx26-local-quarter-capital.json.gz
+    sha256: 96ddc5b18585a82224235a50ed8045d93ca0e071706a5dfdfc25d8b80fcc9293
+    size_bytes: 1111164
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run local_boxes_capital with m15 and the local-quarter input SHA256. Signed costs, paid target counts, matched controls and exact quote exclusions."
+
   - artifact_id: spike-chart-attainable-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_chart_attainable

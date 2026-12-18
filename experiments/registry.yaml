@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-local-quarter-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 9cf04a02b96df29ede074d7d9173b78c7a65809c
-    status: active
+    source_commit: 2f14d2830718a91ed94e964c574e83a27961b41e
+    status: rejected
     question: "Can the Mac V4.2 15m chart achieve the net six-month goal with its own structures instead of fixed hourly reference ranges?"
     single_variable: "Only turn off the chart-only fixed H1 option in a temporary native observer. Compare with the established 15m warning-only ledger separately within both modes. Preserve BTC and other peers, dates, first-signal rule, risk, fills and costs."
-    result: "Pending."
+    result: "939937 15m closes, 78642 direct clipped checks. Rejected one repeated-window DOGE midpoint tied to the quote at request precision. Single 628.83/591.55/682.22, both 874.70/1108.93/1165.83 vs H1 reference 971.26/1060.20/1011.34. Recent both DD 6.78%, matched 1162.07 vs 865.90/917.59. 23 lower M1-C plans paid 19/7 vs 14/4 and 15/6. Pooled peak ceilings 3224/2685/2900. Not stable or close to goal."
     notes: "No pooled trading or model expansion. Verify all 15m inputs against the Mac chart archives, compare direct and clipped prefixes and preserve the first signal per range. M2-D is a warning. Same registered matched control protocol and overlapping histories. No production action."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-local-quarter-okx26-20261219-v1, spike-local-quarter-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-local-five-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
