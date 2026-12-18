@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-four-concentration-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e7043b8fb95f7e55c4146346b0d980daf9ad8e09
-    status: active
+    source_commit: 0eec7a60d2ad8e010dbb7d08eb3480a9d7429205
+    status: rejected
     question: "Is the positive V3 four-hour result without M2-D dependent on VVV, the largest recent net contributor, after slots and equity are recalculated?"
     single_variable: "Omit only VVV-USDT-SWAP and its matched controls from both fixed V3 clocks of exp-spike-four-warning-okx26-20261219-v1. The omitted contract was identified post hoc from its recent net contribution. Stress diagnosis only, never a proposed blacklist."
-    result: "Pending."
+    result: "Reallocating the four-hour V3 retest ledger without VVV changes recent 1060.99 to 993.15, 59 wins in 115 admissions, DD 14.11 percent, matched 999.61 vs 815.41/870.28. Removed direct net 70.81 partially offset by 2.97 from other positions. Prior ends 1050.82/1019.38 vs 867.22/892.80 and 773.96/799.07. No target or robust positive recent net."
     notes: "Use the same executed orders, fees, risk, paired timing draws, original 5m marks and holding deadlines in each historical six-month window. The original and overlapping periods have already been observed. No training or policy selection."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-four-concentration-okx26-20261219-v1]
 
   - experiment_id: exp-spike-four-warning-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
