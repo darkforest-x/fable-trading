@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-supplement-access-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: b055729bcf7d17a70d14384b6a0d13f534707fa0
-    status: active
+    source_commit: 0bd16f6a1481bf9f4b358b9c4d7d9dd6c4e477bd
+    status: rejected
     question: "Can any subset of the calendar plus the four already archived supplements exceed 100000 U at fixed native terms, and how many winners outside their entire unfiltered source union are necessary?"
     single_variable: "Count positive net settlements outside the frozen supply of existing candidate lists. Charge zero for any core, failed-anchor, stop-reclaim, monthly H8 or weekly payoff source regardless of original eligibility."
-    result: "Pending."
+    result: "The four archived supplement lists plus calendar have recent eligible and raw peak caps of 8041.07 and 21405.52 U. At least 32 outside winners are necessary for terminal 100x and 29 for a sampled peak within the complete 8530-offer reservoir. No policy or trading witnesses."
     notes: "Post hoc supply bound only, no combined trading rules. Verify each earlier account and keep one economic representative, corresponding paired draws and original risk. Report the eligible and raw availability envelopes and outside winner budgets on the six-clock plus H8 universe. No new orders or tuning."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-supplement-access-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-weekly-payoff-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
