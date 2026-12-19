@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-dual-middle-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_dual_middle_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: c107908e4b3eaea665d95f4888e127d0d67dee35
+    generator_commit: c107908e4b3eaea665d95f4888e127d0d67dee35
+    source_path: experiments/active/exp-spike-mac-dual-middle-okx26-20261219-v1/okx26-mac-dual-middle-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-dual-middle-okx26-20261219-v1/okx26-mac-dual-middle-capital.json.gz
+    sha256: 063d692ca33f6053044e761dee95d20f6e0a4eb32cbdfd448738ce812addd86d
+    size_bytes: 1116582
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen M4-A, same M15 V3 orders, all single-mode contracts reproduced. Outcomes separated from actual funded targets. Overlapping rolling window."
+
+  - artifact_id: spike-mac-dual-middle-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_dual_middle
+    source_repo: darkforest-x/fable-trading
+    source_commit: 004e8ab6b525d8a9211fa218869d74b022927094
+    generator_commit: 004e8ab6b525d8a9211fa218869d74b022927094
+    source_path: experiments/active/exp-spike-mac-dual-middle-okx26-20261219-v1/okx26-mac-dual-middle.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-dual-middle-okx26-20261219-v1/okx26-mac-dual-middle.json.gz
+    sha256: 7717551e375afcd20f28d30f81c27e5ff432106a7bf66bed41c28d0886006b97
+    size_bytes: 71122
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Native dual H1 lower extension first wick before M15 confirmation. 219 identical packets, 21 truncated, 1636845 instrument clocks."
+
   - artifact_id: spike-mac-busy-peers-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_busy_peers
