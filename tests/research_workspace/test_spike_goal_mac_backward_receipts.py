@@ -14,10 +14,8 @@ def test_prior_books_do_not_collapse_distinct_clocks_before_first_arrival():
 
 def test_h4_full_history_recovers_the_same_v3_decisions_independently():
     data = m.p.archive(m.context.SOURCE,m.context.SHA)
-    _,fw,_ = m.o.load_adapter()
-    packets = data["batches"][:3]
-    meta = {k:v for k,v in data.items() if k!="batches"}
+    packets = data["batches"]
     extra = {k:dict(batches=[]) for k in ("fixed","two","half","hour","five")}
-    rows = dict((k,rows) for k,rows,_ in m.additional(dict(meta,batches=packets),extra,fw))
+    rows = dict((k,rows) for k,rows,_ in m.additional(data,extra))
     assert rows["four"] and all(r["arm"]!="V3" for r in rows["four"])
     assert all("entry" not in r for b in packets for r in b["four"])

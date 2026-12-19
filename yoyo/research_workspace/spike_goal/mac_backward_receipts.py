@@ -6,8 +6,11 @@ Use original price-grid checks, clock-specific matching, native fills and
 entry-time identity. Never choose a representative by its realized payout.
 """
 from copy import deepcopy
+import gzip
+import json
 from pathlib import Path
 import platform
+import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -41,11 +44,29 @@ def primary(ledger):
     yield "weekly",rows,removed
 
 
-def additional(ledger,extra,fw):
+def four_rows(ledger):
+    """Run only in the desk environment. Quote against its validated read-only store."""
+    _,fw,_ = o.load_adapter()
+    batches = [dict(b,rows=deepcopy(b["four"])) for b in ledger["batches"]]
+    radar.decisions(batches,fw,ledger["minimum_stop"],BASE.WINDOWS)
+    four.signal.verify(ledger["batches"],batches)
+    return [dict(period=b["period"],rows=b["rows"]) for b in batches]
+
+
+def desk_quotes():
+    script = """from yoyo.research_workspace.spike_goal import mac_backward_receipts as m
+ledger = m.p.archive(m.context.SOURCE,m.context.SHA)
+m.sys.stdout.buffer.write(m.c.pack(m.four_rows(ledger)))"""
+    payload = subprocess.check_output([".venv/bin/python","-c",script])
+    return json.loads(gzip.decompress(payload))
+
+
+def additional(ledger,extra):
     for name in ("fixed",*PREFIXES):
         if name=="four":
-            batches = [dict(b,rows=deepcopy(b["four"])) for b in ledger["batches"]]
-            radar.decisions(batches,fw,ledger["minimum_stop"],BASE.WINDOWS)
+            packets = desk_quotes()
+            assert len(packets)==len(ledger["batches"])
+            batches = [dict(b,rows=packet["rows"]) for b,packet in zip(ledger["batches"],packets)]
             four.signal.verify(ledger["batches"],batches)
         else:
             batches = extra[name]["batches"]
@@ -135,15 +156,18 @@ def main(root,digest=None):
             caches.extend(used)
             removed[kind] = excluded
             broad,audits[kind] = merge(books,kind,broad)
-    settle(primary(ledger),engine)
+    # The initial native execution predates the desk-only H4 quote handoff.
+    # Retain its exact request key, including each parent, price tape and rate vector.
+    initial = dict(engine,sources={**engine["sources"],Path(__file__).name:
+                   "dbfcd2fd614b96eb28bf0ff44f03ba2f7ec52c12216f57534092343cc1a69e54"})
+    settle(primary(ledger),initial)
     if not digest:
         return
     extra = p.archive(SOURCE,digest)
     assert extra["inputs"][0]==context.SHA and extra["sources"]["mac_backward_context.py"]==engine["sources"]["mac_backward_context.py"]
     assert all(extra[k]==ledger[k] for k in ("symbols","first","windows","versions","risk","costs","minimum_stop"))
-    _,fw,_ = o.load_adapter()
     full = dict(engine,inputs=engine["inputs"]+[digest])
-    settle(additional(ledger,extra,fw),full)
+    settle(additional(ledger,extra),full)
     meta = chain.instruments(*books.values())
     market_for = BASE.scope.scoped(chain.old.market_for,h=SimpleNamespace(WINDOWS=BASE.WINDOWS))
     market,grid = market_for(NAME,dict(instruments=meta),prior["funding"])
@@ -153,7 +177,7 @@ def main(root,digest=None):
     assert not chain.cp.representatives(broad["tickets"])
     counts = {k:len(v) for k,v in groups.items()}
     print("pool",counts,flush=True)
-    result = dict(full,books=books,removed=removed,audits=audits,counts=counts,paired=sample)
+    result = dict(full,initial_engine=initial,books=books,removed=removed,audits=audits,counts=counts,paired=sample)
     with out.open("xb") as stream:
         stream.write(c.pack(result))
     for path in set(caches):
