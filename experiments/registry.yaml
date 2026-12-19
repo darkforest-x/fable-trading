@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-backward-native-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 02cdbdc7cabffee49303279c36bd04c363e8939a
-    status: active
+    source_commit: 991d0fea9ce78a005916e49bc8d40c08296ffd96
+    status: inconclusive
     question: "Can the frozen Mac daily payer candidate reproduce its original weekly, local and daily signal clocks on the earlier half?"
     single_variable: "Earlier historical calendar only, UTC 2024-06-01 to 2024-12-01. Hold all native presets, entry delays, risk, costs and exit semantics fixed."
-    result: "Pending."
+    result: "Replayed 53 packets, 27 post-Monday V3 dual clocks and 18 daily histories. Original reference rows and sampled truncated sources matched. 79 symbol days had recovery watches. No fills or return estimate."
     notes: "Capture raw V4.2 M15 and H4 radar, V3 weekly M5, M15 and H4, and daily recovery watches. Check archived parity and truncated histories. No fills, selection by outcome, fitting or deployment."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-backward-native-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-backward-inputs-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
