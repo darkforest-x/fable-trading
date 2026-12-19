@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-smt-anchor-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_smt_anchor
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6ef9879eb9f727619b1f890a80e32248d5b32650
+    generator_commit: 6ef9879eb9f727619b1f890a80e32248d5b32650
+    source_path: experiments/active/exp-spike-mac-smt-anchor-okx26-20261219-v1/okx26-mac-smt-anchor.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-smt-anchor-okx26-20261219-v1/okx26-mac-smt-anchor.json.gz
+    sha256: eb1f7c23bfe2f9e30e0f39db5ba9d87caa8b6726a9ddaa00360ea3e3aa7fd70f
+    size_bytes: 1423651
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_smt_anchor under nautilus-python using the local .venv desk for read-only packets. Verify the Mac native SMT function, price support, two-low timestamps and matched native contracts. All historical only."
+
   - artifact_id: spike-mac-half-runway-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_half_runway
