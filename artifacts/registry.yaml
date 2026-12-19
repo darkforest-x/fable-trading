@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-relay-prefix-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_relay_prefix
+    source_repo: darkforest-x/fable-trading
+    source_commit: a5db1ba246b6085260247dccf34f1a30658f6e48
+    generator_commit: a5db1ba246b6085260247dccf34f1a30658f6e48
+    source_path: experiments/active/exp-spike-mac-relay-prefix-okx26-20261219-v1/okx26-mac-relay-prefix.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-relay-prefix-okx26-20261219-v1/okx26-mac-relay-prefix.json.gz
+    sha256: 86f9af7205c9c17d492bd2bc7f8ebc79ab89ec2dbcc9c6faede21e74e75dfffc
+    size_bytes: 11081
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Source hashes, two physical input prefixes per weekly publication and 34 truncated native daily captures. Historical mechanical coverage only, no new fills or deployment."
+
   - artifact_id: spike-mac-paid-agreement-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_paid_agreement

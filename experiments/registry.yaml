@@ -16,18 +16,19 @@ schema_version: 1
 experiments:
 
   - experiment_id: exp-spike-mac-relay-prefix-okx26-20261219-v1
+    canonical_report: docs/learnings/spike-mac-relay-prefix.md
     source_repo: darkforest-x/fable-trading
-    source_commit: 73b2a9878e38f2a4cbc4f7b9828144c6638f5be4
-    status: active
+    source_commit: a5db1ba246b6085260247dccf34f1a30658f6e48
+    status: accepted
     question: "Can the current Mac engines reproduce each recent daily M1-C to weekly V3 relay when input ends exactly at its confirmation, with no delayed quote or later candle available? Which ones rely on direct M5 versus the auxiliary M15 clock?"
     single_variable: "Vary only the visible price-history endpoint. Rebuild the native D1 observation and both weekly clocks at each source close and one M5 bar earlier; compare against frozen full-run first publication, then verify the separately delayed quote."
-    result: "Pending."
+    result: "Native prefix parity only. All 42 recent D1 to weekly V3 sources reproduced before their delayed quotes. 32 direct M5 and 10 auxiliary M15. Seven of nine added-source funded plans used direct M5 including ETH 09:05. No execution or return claim."
     notes: "Mechanical audit of all 42 recent daily-watch weekly candidates including ETH on December 17. Only use realized quote and paid status after verification. No new PnL, order selection, tuning, account or desktop changes. Check direct and auxiliary timing without assuming that the default Mac chart displays both."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-relay-prefix-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-paid-agreement-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
