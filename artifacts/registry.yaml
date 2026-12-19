@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-extension-edge-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_extension_edge
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5615b9c247c3ca342e111314613d783384744793
+    generator_commit: 5615b9c247c3ca342e111314613d783384744793
+    source_path: experiments/active/exp-spike-mac-extension-edge-okx26-20261219-v1/okx26-mac-extension-edge.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-extension-edge-okx26-20261219-v1/okx26-mac-extension-edge.json.gz
+    sha256: a5561054237bc76ae906a06e39bb14981d5ee96bfc80aecdf2548c40f2e419e8
+    size_bytes: 815762
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Five native Mac calendar comparisons with signed H1 extension edge confirmations, control clocks, seat effects and a separate hindsight-only raw supply envelope. No deployment or training."
+
   - artifact_id: spike-mac-supplement-access-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_supplement_access
