@@ -3,6 +3,13 @@ import pytest
 from yoyo.research_workspace.spike_goal import mac_watch_four as m
 
 
+def test_report_distinguishes_the_daily_entry_and_later_occupied_signal():
+    account = dict(accepted=[dict(event=m.EARLY,net=2,equity=1000)],
+                   skips=[[m.mid.mixed.ETH,"busy"]])
+    assert m.eth_case(account)==dict(first=dict(net=2,equity=1000),later=dict(skip="busy"))
+    assert m.mid.mixed.ETH!=m.EARLY
+
+
 def test_daily_mode_must_survive_until_signal_and_may_not_appear_at_first_close():
     step = m.p.DAY
     grid = [i*m.o.FIVE for i in range(6*288)]

@@ -7,10 +7,12 @@ Swift reservation replay. The eligible envelope is an offline diagnostic only.
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 
 from . import after_m1 as chain
 from . import capital as c
 from . import mac_daily_watch as watch
+from . import mac_half_follow as scope
 from . import mac_preserve_watch as history
 from . import mac_watch_payer as policy
 from . import observe as o
@@ -18,6 +20,14 @@ from . import peers as p
 
 PREFIX = "D1WatchFour/"
 ARMS = {"V4.2","V4.2-both"}
+EARLY = "D1Watch/Weekly/V3/ETH-USDT-SWAP/2026-12-14/M2-A/1797467400"
+mid = watch.prior.seat.mid
+
+
+def eth_case(account):
+    """The daily baseline admitted 09:05 and skipped the older 09:45 reference."""
+    disposition = mid.half.add.obs.disposition
+    return dict(first=disposition(account,EARLY),later=disposition(account,mid.mixed.ETH))
 
 
 def confirmations(items,lookup,grid):
@@ -64,7 +74,16 @@ def evaluate(name,inputs,daily,gates,lookup,exe,prior):
     base = policy.weeks.recover(raw,broad,daily["added"])
     proof = confirmations(broad["tickets"],lookup,grid)
     current = (base,daily["accounts"],broad,market,grid)
-    merged = watch.prior.seat.mid.extension(name,current,broad,set(proof),PREFIX)
+    # Bind only the reporting reference on the archived comparison helper.
+    extension = scope.scoped(mid.extension,mixed=SimpleNamespace(ETH=EARLY))
+    merged = extension(name,current,broad,set(proof),PREFIX)
+    cases = {}
+    if name=="recent":
+        before = eth_case(daily["accounts"]["all"])
+        after = eth_case(merged["accounts"]["all"])
+        assert "net" in before["first"] and before["later"]=={"skip":"busy"}
+        assert before["first"]==merged["eth"]["before"] and after["first"]==merged["eth"]["after"]
+        cases = dict(before=before,after=after)
     added = set(merged["added"])
     book,eligible = join(base,broad,added,prior["proof"],gates["full"]["proof"])
     assert eligible-added==set(prior["eligible"])
@@ -81,7 +100,7 @@ def evaluate(name,inputs,daily,gates,lookup,exe,prior):
         assert new["highest"]<=new["bound"]["peak"]+1.e-5<=ceiling["peak"]+2.e-5
         accounts[label] = dict(new,prior_end=before["end"],prior_dd=before["max_dd"],
                                extension=impact,eligible_bound=ceiling)
-    return dict(proof=proof,eligible=sorted(eligible),accounts=accounts,shadow=merged["accounts"],
+    return dict(proof=proof,eligible=sorted(eligible),accounts=accounts,shadow=merged["accounts"],eth=cases,
                 **{k:merged[k] for k in ("added","copies","aliases","models","btc_roundoff")})
 
 
@@ -104,7 +123,7 @@ def main(root):
     result["inputs"].extend([history.SHA,policy.weeks.SHA,policy.shadow.SHA,policy.SHA])
     result["sources"].update({f.name:o.sha(f) for f in map(Path,[__file__,policy.__file__,watch.__file__,
         policy.shadow.__file__,policy.weeks.__file__,policy.shadow.seat.RULE,history.__file__,
-        chain.__file__,chain.mk.__file__,c.__file__])})
+        chain.__file__,chain.mk.__file__,scope.__file__,mid.__file__,mid.mixed.__file__,c.__file__])})
     lookup = watch.calendar(daily["daily"]["watch"])
     with tempfile.TemporaryDirectory() as folder:
         exe = policy.shadow.seat.build(Path(folder))
