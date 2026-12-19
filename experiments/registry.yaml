@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-settled-peers-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 993233eec8b980a2fba9afe4cbce8c0ee4bc457d
+    status: active
+    question: "Can recent realized breadth on the same native M subtype support execution in the full six-clock Mac book?"
+    single_variable: "Admit only when other coins have more profitable than nonprofitable latest closed proposals of the same model and side since the NY week began. No vote for a missing prior completion or a tie."
+    result: "Pending."
+    notes: "Use final receipt time and net sign only after both legs close. Count one latest receipt per other symbol, standing score and event order for ties. Independent Swift and truncated stream replay, fixed orders and matched controls. Recompute observations for same-bar sensitivity. No parameter search or training."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-session-direction-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ed592d7bd3182cfb5a6136b02bfb56e76df79996
