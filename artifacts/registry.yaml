@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-origin-vwap-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_origin_vwap
+    source_repo: darkforest-x/fable-trading
+    source_commit: e5e01f8adfce17f7c8240babb749b5e1b6d228de
+    generator_commit: e5e01f8adfce17f7c8240babb749b5e1b6d228de
+    source_path: experiments/active/exp-spike-mac-origin-vwap-okx26-20261219-v1/okx26-mac-origin-vwap.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-origin-vwap-okx26-20261219-v1/okx26-mac-origin-vwap.json.gz
+    sha256: 11e6a9bf68ff63aafe0fe2ec78103b31e395f4d0bf6dfca920b1a7df763ca26c
+    size_bytes: 2814480
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Anchored HLC3 from M5 candles strictly before the quote, direct SQLite checks, native and independent direction and prefix checks. Reuse registered matched receipts and original alternative-leg costs."
+
   - artifact_id: spike-mac-upper-alone-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_upper_alone
