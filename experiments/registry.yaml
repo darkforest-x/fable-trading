@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-four-follow-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 07c0e619e5291171849b711e84f41aaeebd578cd
+    status: active
+    question: "Can the original weekly V3 H4 M3 break on the standing Mac chart become a funded follow-up under the existing desk monitor?"
+    single_variable: "Arm only observed H4 V3 M3 contexts at their first closed radar times, keeping the standing parent account and all other rules unchanged."
+    result: "Pending."
+    notes: "Use the only H4 branch retained in all disjoint halves, with original M15 follow-up, unchanged H1/H4 volume rules and fees. Audit at shortened prefixes. Test only incremental plans against the standing account and both matched draws."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-long-budget-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c706d43c4b26ec8cb8a5830603b1f86a94c9b5f5
