@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-peer-first-exit-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_peer_first_exit
+    source_repo: darkforest-x/fable-trading
+    source_commit: e38e3b76cde04a1bef96995ca34f65febea47106
+    generator_commit: e38e3b76cde04a1bef96995ca34f65febea47106
+    source_path: experiments/active/exp-spike-mac-peer-first-exit-okx26-20261219-v1/okx26-mac-peer-first-exit.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-peer-first-exit-okx26-20261219-v1/okx26-mac-peer-first-exit.json.gz
+    sha256: 04f5620798aea6814afec8d9a1213396a5f35fa2369a95d95052087277ad8e12
+    size_bytes: 1411202
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Swift and prefix-verified peer first-leg receipts. Includes control accounts, alternative receipts, placement effects and five-minute bounds. No application changes."
+
   - artifact_id: spike-mac-priority-bound-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_priority_bound
