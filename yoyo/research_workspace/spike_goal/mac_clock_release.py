@@ -16,8 +16,14 @@ from . import peers as p
 
 SOURCE = p.ROOT/"exp-spike-mac-clock-spares-okx26-20261219-v1"/"okx26-mac-clock-spares.json.gz"
 SHA = "0a032659e17d9f56745f2b0ad98858f04f0c4922b7e871f580aa62e192e65891"
-ETH = "Weekly/V3/ETH-USDT-SWAP/2026-12-14/M2-A/1797467400"
 prior,clock,policy = frozen.pins.prior,frozen.clock,frozen.policy
+ETH = policy.weeks.watch.PREFIX+"Weekly/V3/ETH-USDT-SWAP/2026-12-14/M2-A/1797467400"
+
+
+def eth_case(ref,account):
+    """Check the daily relay's source identity, not the broad pool's display ID."""
+    assert ref["proof"][ETH]["signal"]==1797469500000
+    return next((v for v in account["accepted"] if v["event"]==ETH),None)
 
 
 def refilled(items,eligible,alt,market,grid,seat):
@@ -110,6 +116,8 @@ def main(root):
     old = p.archive(clock.SOURCE,clock.SHA)
     daily = p.archive(policy.weeks.SOURCE,policy.weeks.SHA)
     original = p.archive(frozen.extra.frozen.SOURCE,frozen.extra.frozen.SHA)
+    paid = timing["periods"]["recent"]["accounts"]["all"]
+    assert eth_case(original["periods"]["recent"],paid)
     result,start = policy.weeks.watch.prior.baseline()
     assert all(o.sha(Path(path))==archive["sources"][Path(path).name] for path in
                (frozen.__file__,clock.__file__,clock.RULE,prior.__file__,policy.shadow.__file__,c.__file__))
@@ -130,10 +138,9 @@ def main(root):
             print(name,before["trades"],after["trades"],round(after["end"],2),round(after["max_dd"]*100,2),
                   flush=True)
             if name=="recent":
-                def pick(account):
-                    return next((v for v in account["accepted"] if v["event"]==ETH),None)
-                assert pick(before) and ref["proof"][ETH]["signal"]==1797469500000
-                result["eth"] = dict(before=pick(before),after=pick(after),signal=ref["proof"][ETH]["signal"])
+                assert eth_case(ref,before)==eth_case(ref,paid)
+                result["eth"] = dict(before=eth_case(ref,before),after=eth_case(ref,after),
+                                     signal=ref["proof"][ETH]["signal"])
             periods[name] = capacity(book,broad,results,archived,market,grid,seat)
             a = periods[name]["all"]
             print(name,"oracle",round(a["paid_only"]["terminal"],2),

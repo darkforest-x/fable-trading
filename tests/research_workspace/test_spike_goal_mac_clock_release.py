@@ -4,6 +4,15 @@ import pytest
 from yoyo.research_workspace.spike_goal import mac_clock_release as m
 
 
+def test_eth_receipt_is_the_daily_relay_not_its_pool_alias():
+    key = "D1Watch/Weekly/V3/ETH-USDT-SWAP/2026-12-14/M2-A/1797467400"
+    ref = dict(proof={key:dict(signal=1797469500000)})
+    original = dict(event=key)
+    alias = dict(event=key.removeprefix("D1Watch/"))
+    assert m.eth_case(ref,dict(accepted=[alias,original]))==original
+    assert m.eth_case(ref,dict(accepted=[alias])) is None
+
+
 def test_earlier_payer_may_displace_a_different_symbol_after_refill(tmp_path):
     grid = np.arange(11)*m.o.FIVE
     market = {s:(np.full(11,100.),np.zeros(11)) for s in "ABCD"}
