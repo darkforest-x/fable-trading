@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-watch-own-cloud-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: af5e939718665656ef8c6d17873121638885dd24
+    status: active
+    question: "Does admitting a six-clock setup while the same coin has a currently visible and aligned weekly M15 M3 improve the daily payer account?"
+    single_variable: "Add only paid-policy source eligibility for existing same-coin aligned M3 setups in the six-clock pool. Retain original signals, contract precedence, fills, costs, shadow reservations and funding direction."
+    result: "Pending."
+    notes: "M3 is context only. Require current completed M15 live state after NY Monday, no stale labels. Unchanged native plan and its paired clocks. Historical exploration across five disjoint halves and a rolling half, no new entry levels, training or desktop changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-watch-midpoint-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: d31897251127735085662b43699d34b821835dd7
