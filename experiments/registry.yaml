@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-opposing-stop-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1131ce29a5e91b91df2d5306516a0e5b364a5f79
+    status: active
+    question: "Does a same-coin stop on the opposing side help free earlier commitments for high-return Mac signals?"
+    single_variable: "Fund a plan only when the latest first-leg settlement batch of the other direction on this coin in the same NY week consists exclusively of original stops. Include all independent original tickets as observers. No quote change or retry."
+    result: "Pending."
+    notes: "Use completed M5 receipt times and native OHLC, replay alternate path admissions separately. Count hits on the previously unavailable two-slot cohort only after settlement. Preserve two matched draws by source. Historical fixed rules only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-blocked-budget-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 357df4083be55fe440d1ed5fe0c018b98425420a
