@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-watch-excursion-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6aaa666c4a19c93af368240a4d449b780e824f40
-    status: active
+    source_commit: fc21cf389ab67b1ba7f2de73803924b3bd2dc43d
+    status: inconclusive
     question: "Can the fixed funded entries of the daily-watch payer have enough favorable price excursion for the objective, even ignoring whether the extreme is tradable?"
     single_variable: "Ex-post geometric diagnostic on fixed funded entries. Compute contribution envelopes through each original leg end and to contractual expiry, separately identifying the room in the second half. No alternate orders, fills, cost configuration, barriers, sizing, or stop policies."
-    result: "Pending."
+    result: "Fixed funded entries recent optimistic price envelopes 4064.26 over held intervals, 20085.94 allowing second half through expiry, 104781.94 for both through expiry before capacity. Earlier four full-expiry bounds all below 61000. No alternate fills or policy."
     notes: "Use only verified native five-minute OHLC, the original funding vector and receipts. Omit unfavorable terms solely in upper inequalities. Count each full exit bar, exclude entry bar, check all realized gross marks and cash paths, and compare both matched controls. No foresight features, trading decisions or scan."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-watch-excursion-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-twelve-watch-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
