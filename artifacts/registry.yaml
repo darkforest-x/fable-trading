@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-day-bound-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_day_bound
+    source_repo: darkforest-x/fable-trading
+    source_commit: af0774722b349e1fe9a06c4526101be6493aeb55
+    generator_commit: af0774722b349e1fe9a06c4526101be6493aeb55
+    source_path: experiments/active/exp-spike-mac-day-bound-okx26-20261219-v1/okx26-mac-day-bound.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-day-bound-okx26-20261219-v1/okx26-mac-day-bound.json.gz
+    sha256: 0bbe6cd7c3dc320f180f5ce2ed061b06b0a8ed93e662e264ec56d4befbb728af
+    size_bytes: 9551
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Non-executable day participation ceiling only. Signed five-minute marks, positions held through disabled dates, original costs and independent matched clocks. No executable ranking or future paths."
+
   - artifact_id: spike-mac-peer-first-exit-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_peer_first_exit
