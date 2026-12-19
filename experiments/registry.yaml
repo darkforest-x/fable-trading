@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-day-bound-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3369c4f21805f7ad3e9121f13062b2d57a9ab663
+    status: active
+    question: "Can even a perfect daily market participation switch plus perfect within-batch ranking make 100x on the complete Mac pool?"
+    single_variable: "Add only an on or off decision for all entries on each New York signal date to the prior mandatory priority envelope. Keep every open contract until original settlement and force all possible admissions on enabled dates."
+    result: "Pending."
+    notes: "Optimistic diagnosis for timing, not an executable entry rule. Signed marks and constant exposure, calendar DST, matched cohorts and controls on their own clocks. Check against exhaustive tiny daily paths and the archived no-abstention envelopes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-peer-first-exit-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: e38e3b76cde04a1bef96995ca34f65febea47106
