@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-paid-agreement-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_paid_agreement
+    source_repo: darkforest-x/fable-trading
+    source_commit: 80fccf7adcf3202b852f12f74b1a18436d4c0e78
+    generator_commit: 80fccf7adcf3202b852f12f74b1a18436d4c0e78
+    source_path: experiments/active/exp-spike-mac-paid-agreement-okx26-20261219-v1/okx26-mac-paid-agreement.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-paid-agreement-okx26-20261219-v1/okx26-mac-paid-agreement.json.gz
+    sha256: a6276024b58e43047043f6f047da8690b75b9a7bd3d5e40697cacad3cd96a1b6
+    size_bytes: 16084
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original and corroborated six-clock paid rosters, contemporaneous vote counts, matched and shifted schedules, fixed-vote stress and separate hindsight ceilings. No optimizer order IDs."
+
   - artifact_id: spike-mac-switch-ceiling-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_switch_ceiling

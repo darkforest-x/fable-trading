@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-paid-agreement-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6548ccaad6daee5a99a1a044118cca2ed07204d9
-    status: active
+    source_commit: 80fccf7adcf3202b852f12f74b1a18436d4c0e78
+    status: rejected
     question: "Can requiring a second distinct policy to make the same economic allocation at quote time improve results across the 27 frozen Mac accounts? Can freely mixing the individual paid tickets or only their shared subset possibly hit the target?"
     single_variable: "Change only quote eligibility from at least one historical portfolio funding the exact native plan to corroboration by another of the fixed policies. Reconstruct both on the broad six-clock execution tape; compare both with relaxed subset ceilings."
-    result: "Pending."
+    result: "Shared quotes lost in every window. Recent 466.49 U at 55.77% DD, matched 452.21 vs 578.15 and 322.23. ETH got four related votes but no slot. First two shared hindsight peak ceilings below target. No deployable result."
     notes: "Frozen accounting decisions at quote time only. Project original source flags to both matched controls and settle separately. Reuse native exits, order, risk and costs. Check ETH after allocation. Keep the heuristic separate from hindsight limits, no futures used as votes, no tuning or deployment."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-paid-agreement-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-switch-ceiling-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
