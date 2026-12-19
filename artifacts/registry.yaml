@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-recovery-sides-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_recovery_sides
+    source_repo: darkforest-x/fable-trading
+    source_commit: f30010c0fa59ea0ce884d4f0cddec2581e0d8edf
+    generator_commit: f30010c0fa59ea0ce884d4f0cddec2581e0d8edf
+    source_path: experiments/active/exp-spike-mac-recovery-sides-okx26-20261219-v1/okx26-mac-recovery-sides.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-recovery-sides-okx26-20261219-v1/okx26-mac-recovery-sides.json.gz
+    sha256: 801e5d3cfee26086d53095324afdb4d8139e7dea6efe37b77f32910a5e7548dd
+    size_bytes: 79732
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Source events, native partial receipts and matched draws using the same single-side H1 schedule on M15. Distinct samples by direction, one recent overlap, no chart extremum counted as payment."
+
   - artifact_id: spike-mac-local-five-union-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_local_five_union

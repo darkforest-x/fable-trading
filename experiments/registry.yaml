@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-recovery-sides-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 3127325b221df3732ce382e7bc7b446ac2a2cb41
-    status: active
+    source_commit: f30010c0fa59ea0ce884d4f0cddec2581e0d8edf
+    status: rejected
     question: "For the same H1 single-box recovery on M15, which side actually earns the midpoint and opposite edge and why can frequent winners still lose?"
     single_variable: "Direction of the post-break recovery only. Contrast the archived lower M1-C with the checked upper M1-D mirror. Keep the same five packet schedules, original quote terms, native partial receipts and two matched clock controls."
-    result: "Pending."
+    result: "Four non-overlapping halves. Lower 85/150 midpoint, 28/150 opposite, -21.33R. Upper 91/128 midpoint, 48/128 opposite, +7.35R, matched +7.03R vs +1.39/+10.23R. Upper standalone ends 1015.28/1029.06/1037.43/992.73 and recent 1013.45. Same feed verified including separately merged BTC. No established timing advantage or 100x result."
     notes: "Read-only attribution of existing settlement receipts. Verify original and mirrored packet coverage, marks and source identity. Report independent target fills, net R, win/loss asymmetry and each side held alone. Distinct events, different samples and overlapping windows. No new training, optimization or risk change."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-recovery-sides-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-local-five-union-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
