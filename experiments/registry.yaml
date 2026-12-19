@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-upper-alone-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3d7f87fe663e6f365dcd5b841e0e2e139066494c
+    status: active
+    question: "Do post-break M1-D single-side upper plans without a simultaneous double-side M1-D add net value after capital competition?"
+    single_variable: "Remove a single-mode add-on only if both-side emits the same-symbol fresh upper trigger at the exact M15 decision close. Never inspect its delayed quote or any future event to veto. Same terms, allocation, controls, fees and windows."
+    result: "Pending."
+    notes: "Post-selection diagnostic motivated by realized overlap in mac-upper-both. Recover the book with every single-mode candidate first, compare same-timestamp stream membership and recompute all four accounts. Not fresh confirmation, no settings or UI changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-upper-both-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 4384939d58a7cc3fa1798cb4e1c82c23cfaeb9b7
