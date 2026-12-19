@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v4-before-v3-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9672828ffd183a2504555b32dfe08c8ee6b8e4a0
+    status: active
+    question: "Does restricting only new cross-version admissions to an earlier V4.2 and later V3 improve realized outcomes and preserve the ETH morning confirmation?"
+    single_variable: "Relative to the two-way extension remove only new V4.2 followers. Keep both modes of V4.2 as observers, preserve every original daily book proposal, reserve both slots independently for every clock and reapply the identical funding filter and exits."
+    result: "Pending."
+    notes: "Exploratory after the two-way attribution. Rebuild both frozen portfolios and verify membership as an exact subtraction before repricing exposure. Report each of four chronological half years with the overlapping recent half, matching draw clocks, ETH timing, displacement, downside replay and diagnostic upper bound."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-version-follow-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 9457973c5c42403c3d6e7de3d9f75bd614d0d261
