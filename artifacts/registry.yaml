@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-overlap-attribution-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_overlap_attribution
+    source_repo: darkforest-x/fable-trading
+    source_commit: d1d0c6facee0805d378b6ad44ca7f88488f70343
+    generator_commit: d1d0c6facee0805d378b6ad44ca7f88488f70343
+    source_path: experiments/active/exp-spike-mac-overlap-attribution-okx26-20261219-v1/okx26-mac-overlap-attribution.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-overlap-attribution-okx26-20261219-v1/okx26-mac-overlap-attribution.json.gz
+    sha256: 9e27cb4966aef2f41eedd9543362c1c7be0d901279edf9f174db8478df76e0d7
+    size_bytes: 7406
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Existing signed mark paths by original clock and policy with exact account checks and shared signal, economic term, funding and occupancy mismatch counts. No new trades or parameter selection."
+
   - artifact_id: spike-mac-five-follow-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_five_follow

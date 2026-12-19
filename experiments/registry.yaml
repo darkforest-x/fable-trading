@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-overlap-attribution-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: b3fbff4ef9abc76f26840f82b3bb4324322f4c58
-    status: active
+    source_commit: d1d0c6facee0805d378b6ad44ca7f88488f70343
+    status: inconclusive
     question: "Why does the V4-first supplement lag the daily payer book in June to November but exceed it in the overlapping June 18 to December 18 window?"
     single_variable: "Vary only the original historical window, keeping each existing Mac policy and all native receipts fixed. Audit the shared actual quotes, prior funding decisions, virtual seats and cash selections. Decompose the relative terminal change into the two 17-day edges and common time."
-    result: "Pending."
+    result: "Original and V4-first expanded policies have identical actual admissions across both runs of their shared 166 days. The relative balance flip is explained by rolling out the first 17 days of June. The added December span gains 8.13 percent versus 8.87 percent for the original. All 46381 common complete-week marks agree within 4e-15 after normalization."
     notes: "No new fills, optimization or arbitrary start dates. Check full closed NY weeks inside the overlap for point-in-time consistency. Normalize existing marked paths from common timestamps, including both matched controls. Compare policies within each clock. Reconcile compounded ratios to original account balances. Historical diagnostic only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-overlap-attribution-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-five-follow-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
