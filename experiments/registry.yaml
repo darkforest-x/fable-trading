@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-union-miss-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 40204928b9cbb0fdce025b78fa188ae9614b28fe
+    status: active
+    question: "Can the hindsight union of the 27 frozen Mac policies still clear 100000 USDT when any single economic quote is missing and every remaining choice may be reoptimized?"
+    single_variable: "Omit one economic quote at a time from the frozen union with all other receipt terms fixed."
+    result: "Pending."
+    notes: "Post hoc capacity diagnostic only. Five existing halves, same matched and two shifted clocks. Certify drops with surviving flat-block witnesses or signed reoptimization, bound early peaks separately, never export optimal selections or adjust risk."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-relay-auxiliary-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7a3d3fabab554526c0678dd256bbe87917120111
