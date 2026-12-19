@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-upper-recovery-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_upper_recovery_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 85d554274c23bb4f5f8317975d20b8afbe3aa11b
+    generator_commit: 85d554274c23bb4f5f8317975d20b8afbe3aa11b
+    source_path: experiments/active/exp-spike-mac-upper-recovery-okx26-20261219-v1/okx26-mac-upper-recovery-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-upper-recovery-okx26-20261219-v1/okx26-mac-upper-recovery-capital.json.gz
+    sha256: b54fc74e68a3f30e7e0ab2415a1ae1f09f8ca20799d3440f2f48a6a80fe1b96d
+    size_bytes: 382294
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original Nautilus plan, midpoint and far target receipts, alternative paths, matched draws, signed M5 MTM and opportunity costs versus the locked midpoint baseline. No risk change."
+
+  - artifact_id: spike-mac-upper-recovery-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_upper_recovery
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8e92104ad5d0442a78960c039d75c39394731d9e
+    generator_commit: 8e92104ad5d0442a78960c039d75c39394731d9e
+    source_path: experiments/active/exp-spike-mac-upper-recovery-okx26-20261219-v1/okx26-mac-upper-recovery.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-upper-recovery-okx26-20261219-v1/okx26-mac-upper-recovery.json.gz
+    sha256: ee053102c76493da3cc5dec5def0e2772ba757fbb6844b440b30323673bab59c
+    size_bytes: 51298
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Research-only checked Swift delta for the original supply-side M1-D path after two closed H1 breaks. Same M15 schedule, Monday missing weekly prices optional, delayed quotes, 21 clipped prefixes."
+
   - artifact_id: spike-mac-core-paid-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_core_paid
