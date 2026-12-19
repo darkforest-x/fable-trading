@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-calendar-protection-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0018aadf3fae252011bd19212a66d244f2a10c8f
+    status: active
+    question: "Could either Mac calendar roster reach 100000 U if every eligible quote had free hindsight selection and access to the best favorable excursion before its original protection, even keeping the first exit?"
+    single_variable: "Apply the same nested opportunity inequalities to the calendar and expanded failed-anchor eligible rosters. The only roster difference is the prior failed-anchor source."
+    result: "Pending."
+    notes: "Use restored fixed risk, protected price horizon, shared two seats and collision rules. Include every eligible source and controls. Report outer and first-exit envelopes without proposing fills or new exit rules. Compare archived calendar and expanded actuals, validate all OHLC digests."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-variance-time-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 83168d580e50e40b6654b126a85ad75a18cf63c1
