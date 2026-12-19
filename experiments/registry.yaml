@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-winner-deferrals-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 69bac3edcc3d50cb28310723556fc6a9772354b0
-    status: active
+    source_commit: f421aefa7f6a0ce2f64110e227d6a7a806d3056e
+    status: inconclusive
     question: "Even with perfect net signs, how many separate positive-quote batches must leave a compatible slot unfilled for the historical six-clock Mac book to exceed 100000 USDT?"
     single_variable: "Count one deferral per positive quote timestamp with unused compatible capacity after releases and admissions. Permit arbitrary within-batch ranking and otherwise retain the fixed two-slot native receipts."
-    result: "Pending."
+    result: "Under perfect signs and arbitrary batch ranking, at least 24 distinct deferrals are necessary for terminal 100x and 23 for a sampled peak in the latest window. Summer 2025 needs at least 118 for either. Necessary bounds only, no deployable rule."
     notes: "Anonymous mathematical upper envelopes only. Prior sign routing is the zero-deferral check. Restore all six historical windows and matched clocks. Relax negative marks, margin and synchronous peaks, prove by exhaustive small cases. No order path, strategy parameters or deployment."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-winner-deferrals-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-calendar-eight-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
