@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-coin-placebo-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_coin_placebo
+    source_repo: darkforest-x/fable-trading
+    source_commit: ba2b55534da6b3c8faae29f01dcc2301777046c7
+    generator_commit: ba2b55534da6b3c8faae29f01dcc2301777046c7
+    source_path: experiments/active/exp-spike-mac-coin-placebo-okx26-20261219-v1/okx26-mac-coin-placebo.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-coin-placebo-okx26-20261219-v1/okx26-mac-coin-placebo.json.gz
+    sha256: e09aa0310389833bee0301bd92b44051479834cc2d68915da82f5912dededddb
+    size_bytes: 2334
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Conditional source-symbol identity controls on precomputed account receipts, two random calendars and leave-one-half sensitivity. No additional trade simulations."
+
   - artifact_id: spike-mac-watch-coin-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_watch_coin
