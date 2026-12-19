@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-btc-hour-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_btc_hour_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 993233eec8b980a2fba9afe4cbce8c0ee4bc457d
+    generator_commit: 993233eec8b980a2fba9afe4cbce8c0ee4bc457d
+    source_path: experiments/active/exp-spike-mac-btc-hour-okx26-20261219-v1/okx26-mac-btc-hour-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-btc-hour-okx26-20261219-v1/okx26-mac-btc-hour-capital.json.gz
+    sha256: 7ee5f04ba9770ea4c0628ab9e2b08604f7651a9d70eb12b1fecd345adc251c50
+    size_bytes: 387839
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Nautilus binary quote precision, prior receipt checks, standalone and incremental matched accounts. Rolling overlaps primary."
+
+  - artifact_id: spike-mac-btc-hour-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_btc_hour
+    source_repo: darkforest-x/fable-trading
+    source_commit: 95e4245b0032a7cd82a2bd29086048006882c7a9
+    generator_commit: 95e4245b0032a7cd82a2bd29086048006882c7a9
+    source_path: experiments/active/exp-spike-mac-btc-hour-okx26-20261219-v1/okx26-mac-btc-hour.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-btc-hour-okx26-20261219-v1/okx26-mac-btc-hour.json.gz
+    sha256: da98c611fb26fd95be5d0c83058054ccfbc4ff3af7819d74b155e1cd817a6684
+    size_bytes: 67628
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "266 H1 BTC chart batches and 25 prefix comparisons. BTC remains the benchmark. Monday weekly prices withheld."
+
   - artifact_id: spike-mac-open-votes-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_open_votes

@@ -45,17 +45,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-btc-hour-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: cf52d3662f3555edd2ab1dfab0860478085ea603
-    status: active
+    source_commit: 993233eec8b980a2fba9afe4cbce8c0ee4bc457d
+    status: rejected
     question: "Does adding all direct H1 BTC chart activations to the fixed midpoint and M4-A book help while keeping BTC as the H1 reference?"
     single_variable: "Add only BTC H1 active V3 weekly and both structural arms with the original quarter-hour pending retest. No Monday V3. Keep the saved portfolio independent of the non-BTC Monday study."
-    result: "Pending."
+    result: "Incremental BTC H1 entries lost directly in all four historical halves. Merged ends 1015.98, 853.15, 1178.73 and 1211.61 U. Rolling 22 new fills lost 85.28 U directly, total decline 173.43 U. End 1294.88 drawdown 13.43 pct. Matched 1319.62 vs 897.68 and 760.30. No goal."
     notes: "Use the original weekly batches and clipped inputs. Remove duplicate economic terms before allocation, keep binary BTC execution precision, fixed funding, five-minute delay, two controls and no change to risks. Four separate historical halves plus overlapping recent."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-btc-hour-okx26-20261219-v1, spike-mac-btc-hour-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-open-votes-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
