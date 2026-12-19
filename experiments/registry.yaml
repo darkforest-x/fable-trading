@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-prior-channel-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b204c13e2a086d87c226d8f5c5f8cb19016a44ef
+    status: active
+    question: "Does prior profitability of an exact symbol, subtype and side improve the full six-clock Mac portfolio and retain any 100x terminal capacity?"
+    single_variable: "One binary admission on the raw economic representatives before allocation. Require positive aggregate isolated net return for that channel in the latest strictly earlier closed fixed UTC half-year. No history, flat or negative fails."
+    result: "Pending."
+    notes: "Freeze June and December updates and sizing per independent plan at unit equity. Use the June 2024 half as initial history. Audit four sequential windows plus the overlapping rolling window with original paired controls and adverse-path replay. Separate perfect-foresight terminal ceiling without DD. Reuse frozen Nautilus receipts. No training, risk, entry, exit or product changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-coin-miss-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 0d0987c80669b8c90515390252c1f66790944ec9
