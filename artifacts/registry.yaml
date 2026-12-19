@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-coin-miss-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_coin_miss
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0d0987c80669b8c90515390252c1f66790944ec9
+    generator_commit: 0d0987c80669b8c90515390252c1f66790944ec9
+    source_path: experiments/active/exp-spike-mac-coin-miss-okx26-20261219-v1/okx26-mac-coin-miss.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-coin-miss-okx26-20261219-v1/okx26-mac-coin-miss.json.gz
+    sha256: b7af0c146fd0353853e7932d15665b8225020562f7a8b403c15d717c6ea7c76a
+    size_bytes: 17327
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Single reference allocation stress with resized subsequent orders and fixed shadow seats, four fixed successors and one rolling replay across two publication times."
+
   - artifact_id: spike-mac-coin-clock-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_coin_clock

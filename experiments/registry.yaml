@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-coin-miss-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1d3c389ad3a52fbee2c29b51d2968419606a3ba4
-    status: active
+    source_commit: 0d0987c80669b8c90515390252c1f66790944ec9
+    status: inconclusive
     question: "How often does a single missed paid trade in the independent reference change the next fixed-half omission or the most recent rolling account?"
     single_variable: "Drop exactly one funded reference allocation while retaining its virtual seat until normal release. Revalue later sizing and recompute net rankings. Leave the evaluated account and its prior signals untouched."
-    result: "Pending."
+    result: "One missed paid reference changed 16 of 520 rankings. Rolling 210 single omissions yielded 1595.80 to 1703.94 USDT. Four early changes erased the advantage over the original unfiltered calendar."
     notes: "Five reference halves, four complete successor windows plus rolling across two ranking dates. Verify archived single-loss valuations where available, compare net changes across both random controls and replay even when the active previous choice changes. No hindsight decisions, repricing or changes to risk."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-coin-miss-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-coin-clock-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
