@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-relay-auxiliary-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_relay_auxiliary
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7a3d3fabab554526c0678dd256bbe87917120111
+    generator_commit: 7a3d3fabab554526c0678dd256bbe87917120111
+    source_path: experiments/active/exp-spike-mac-relay-auxiliary-okx26-20261219-v1/okx26-mac-relay-auxiliary.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-relay-auxiliary-okx26-20261219-v1/okx26-mac-relay-auxiliary.json.gz
+    sha256: 4559660e80ffb978d111c264c541455fea0ae0169b381940e9cf88030df44c21
+    size_bytes: 16466
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Full auxiliary weekly restoration within the daily relay, immutable reference ranks, independently valued booked and virtual positions, matched controls, release effects and marked peak budgets. Historical only."
+
   - artifact_id: spike-mac-relay-prefix-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_relay_prefix
