@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-reclaim-middle-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 3fd6dc9629620036a09a0f8b7e4af6ec977819ae
-    status: active
+    source_commit: f498f70136bef7f1b7d94e209f67b131ee8398cd
+    status: rejected
     question: "After the original V4.2 lower sweep and a V3 M15 M2-A close back inside, does a close reclaiming the frozen V4.2 midpoint improve the established account?"
     single_variable: "Add one gate to mac-cross-reclaim only. The later V3 confirmation close must be at or above the midpoint of the same pre-sweep H1 structure. Baseline orders, links, priority, clock, terms, controls and costs stay fixed."
-    result: "Pending."
+    result: "All four disjoint ends improved vs the low-only gate, by 11.44/32.15/1.54/36.46 U. Ends 1083.22/905.94/1020.21/1257.26. Recent 1426.60 DD 6.10%, paired 1456.89 vs 916.89/925.92. Ten funded supplements, three paid final, only ETH paid Monday high. Peak ceiling 2591.28 U."
     notes: "Motivated by ETH Dec 17 timing in the runner study. Verify frozen lower and upper against the raw crossing, the later candle close against market data, paid targets versus labels, individual R and account displacement. Historical exploratory only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-reclaim-middle-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-month-four-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

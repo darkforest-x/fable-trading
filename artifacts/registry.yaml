@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-reclaim-middle-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_reclaim_middle
+    source_repo: darkforest-x/fable-trading
+    source_commit: f498f70136bef7f1b7d94e209f67b131ee8398cd
+    generator_commit: f498f70136bef7f1b7d94e209f67b131ee8398cd
+    source_path: experiments/active/exp-spike-mac-reclaim-middle-okx26-20261219-v1/okx26-mac-reclaim-middle.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-reclaim-middle-okx26-20261219-v1/okx26-mac-reclaim-middle.json.gz
+    sha256: d985f4b29df7562b7a3dd3ced6294673fc983cad9f10f18b349ee4eff6b227ff
+    size_bytes: 260437
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Prior lower sweep and NY weekly M2-A with frozen structural midpoint and causal Swift gate. Paired clocks, paid exits and post-entry close labels separated. Selected after viewing ETH, no forward eligibility."
+
   - artifact_id: spike-mac-live-runner-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_live_runner
