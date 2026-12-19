@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-day-room-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6a53be7e917b45bc52ef5e1157a70609220bc3c2
-    status: active
+    source_commit: 1285cc4d5009fdc5768733c0407bdf6e2c94d902
+    status: rejected
     question: "Can a native plan that offers a full day of the 100x objective at the decision close improve net returns and recover large skipped wins?"
     single_variable: "Require projected full two-leg net gain at original nominal sizing to cover one calendar day of 100x growth, using the next six calendar months at signal time. Use existing stops and targets, impute neither funding nor a holding time. Keep the original delay and two seats."
-    result: "Pending."
+    result: "Disjoint ends 241.05/313.51/690.39/580.00 U. Recent 2745 plans and 419 trades, gross 8.58 before 368.91 fees and friction, end 637.44 DD 40.81%, paired 626.19 vs 664.29/534.38. Recovered 259 former pre-batch capacity misses with 78 wins but -35.55 U."
     notes: "Restore all full Mac decisions from the raw weekly, M5, M15, M30, H1, H2 and H4 sources. Use closed marks only in Swift. Check the later actual quote separately, include both controls and classify prior slot conflicts ex post. No parameter search or production setting change."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-day-room-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-opposing-stop-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

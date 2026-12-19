@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-day-room-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_day_room
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1285cc4d5009fdc5768733c0407bdf6e2c94d902
+    generator_commit: 1285cc4d5009fdc5768733c0407bdf6e2c94d902
+    source_path: experiments/active/exp-spike-mac-day-room-okx26-20261219-v1/okx26-mac-day-room.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-day-room-okx26-20261219-v1/okx26-mac-day-room.json.gz
+    sha256: fa5f2400a9fce5adb2ad4c0b673d537f570d01a4ed9707d284b7d14b5ea009b5
+    size_bytes: 1770344
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Verified plan and price provenance across full Mac pool, 7139 aligned decisions. No future quote in the Swift condition. Nominal target room only, realized paths include funding."
+
   - artifact_id: spike-mac-opposing-stop-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_opposing_stop
