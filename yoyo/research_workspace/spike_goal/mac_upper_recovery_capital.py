@@ -25,10 +25,10 @@ def verify(r,start,end,minimum):
     assert r["levels"]==signal.radar.levels(r,r["entry"],minimum)==[r["stop"],r["mid"],r["low"]]
 
 
-def prepare(root,digest):
+def prepare(root,digest,*,feed_name="okx26-mac-upper-recovery.json.gz"):
     from yoyo.layers.l3_backtest import nautilus_independent as nt
     result,opening = prior.load()
-    raw = p.archive(root/"okx26-mac-upper-recovery.json.gz",digest)
+    raw = p.archive(root/feed_name,digest)
     assert raw["native"]["engines"]==signal.radar.ENGINES
     assert raw["sources"][Path(signal.__file__).name]==o.sha(Path(signal.__file__))
     assert {k:tuple(v) for k,v in raw["windows"].items()}==chain.WINDOWS
@@ -46,11 +46,9 @@ def prepare(root,digest):
     return result,opening,feed,early,rates,books["4H"],fees,rolling
 
 
-def main(root,digest):
-    out = root/"okx26-mac-upper-recovery-capital.json.gz"
-    if out.exists():
-        raise FileExistsError(out)
-    result,opening,feed,early,rates,late,fees,rolling = prepare(root,digest)
+def settle(root,state,*,previous=None):
+    """Replay the same contract terms under either source. Reuse identical fills only."""
+    result,opening,feed,early,rates,late,fees,rolling = state
     caches = []
     for name,(start,end) in chain.WINDOWS.items():
         inputs = opening(name)
@@ -69,6 +67,8 @@ def main(root,digest):
                       and t["event"] in {r["event"] for r in same}}
             shared = chain.uc.reuse_shared(primary,rolling,lookup,same,rates=fees)
             common = set(lookup)
+        if previous is not None:
+            shared = chain.rc.actuals(previous[name],shared)
         reuse = chain.rc.actuals(dict(broad,instruments=meta),shared)
         book,used = chain.cap.period(name,feed,funding,root,result["engine"],arms=(),windows=chain.WINDOWS,
                     reuse=reuse,partial=True,tradables=feed["symbols"],binary_btc=True)
@@ -85,6 +85,14 @@ def main(root,digest):
         result["recovery"][name] = book
         a = record["accounts"]["all"]["impact"]
         print(name,len(rows),len(common),len(record["added"]),a["added"],round(a["net"],2),round(a["delta"],2),flush=True)
+    return result,caches
+
+
+def main(root,digest):
+    out = root/"okx26-mac-upper-recovery-capital.json.gz"
+    if out.exists():
+        raise FileExistsError(out)
+    result,caches = settle(root,prepare(root,digest))
     with out.open("xb") as stream:
         stream.write(c.pack(result))
     for path in caches:
