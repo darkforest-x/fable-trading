@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-calendar-eight-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1b21f9e2a90b63f3e552fa6695034ece8fe744be
+    status: active
+    question: "Does admitting the native H8 V3 monthly M2-A and M4-A stream expand attainable wealth and improve net calendar returns beyond the six-clock candidate?"
+    single_variable: "Append only the existing H8 monthly source to the fixed calendar portfolio at its original confirmation and quote times."
+    result: "Pending."
+    notes: "Reconcile pinned standalone receipts, deduplicate on economics, retain fixed deadlines, two seats, virtual slots, ranking, prior payer, execution costs, controls and size. Inspect the added capacity after causal accounting without exporting hindsight choices."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-stop-reclaim-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 434ac6ec7ea05a6d26491ba6fc71cd216fbf1feb
