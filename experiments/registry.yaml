@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-day-family-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 15f8487949197b1cad8bde771129ce566c722c24
+    status: active
+    question: "Can even perfect daily M-family selection plus perfect same-clock ordering reach the six-month objective on the frozen Mac pool?"
+    single_variable: "Replace the shared daily on-off choice by independent daily on-off choices for each available top-level M family. Never suppress an individual compatible signal inside an active family."
+    result: "Pending."
+    notes: "Hindsight-only reachability bound. Preserve all active positions, signed M5 marks, costs, weekly horizons and two slots. No new entries for M3 annotations without executable plans. Include two independent matched control envelopes, four separate halves and overlapping recent. No policy exported."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-swing-pool-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 50679074be15f7a0934a68babbb6da823b65c672
