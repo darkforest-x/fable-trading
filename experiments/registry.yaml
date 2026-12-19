@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-clock-release-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 384ad45413fbe0a44b55825b4407ffeb931ea14d
-    status: active
+    source_commit: 2703a4d69eb7540d0c1dff3cb1d3ee9c5a4eca41
+    status: rejected
     question: "Does skipping non-paying virtual admissions improve the fixed calendar Mac account or preserve enough space for other six-clock trades?"
     single_variable: "Only move the same previously settled funding eligibility test ahead of reservation. The separate reference portfolio for coin ranking, fee inputs, risk and order timing stay fixed."
-    result: "Pending."
+    result: "Immediate release underperformed in four consecutive halves and the rolling half. Recent 146 fills 89 wins, 1655.44 USDT vs 1684.97, 10.43 pct DD. Matched 1692.22 vs 747.19 and 711.12. Later M30 ETH replaced the daily early relay. Hindsight extras cannot count toward the target."
     notes: "Verify each original and refilled account with Swift and native receipt allocation, matched time controls, dual-path adverse order, displacement decomposition and the Dec 17 ETH case. Diagnose full spare capacity just after removing virtual seats and after actual chronological refills. Hypothetical perfect choices cannot enter the chronological test."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-clock-release-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-clock-spares-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
