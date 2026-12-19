@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-calendar-cohort-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: c826f00a3b5b00bd4f83a138201318e18ebb5703
+    status: active
+    question: "How much do the two Mac calendar candidates rely on contracts that lacked a full warm-up at the December 2024 start?"
+    single_variable: "Freeze the admission universe at the 18 names with the original H4 H1 and M5 warmup before 2024-12-01. Omit other proposals before reservation equally in both recorded books."
+    result: "Pending."
+    notes: "Keep original OKX26 peer observations and reference rankings, prior funding and all native terms. No current instrument list or substitute market. Reallocate matched clocks independently and split removed profits, replacement, indirect displacement and resizing across four fixed halves and the overlapping recent window. No deployment."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-quote-gap-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 81007aed0f4ed7313fdbe458c2829967a4ea58a1
