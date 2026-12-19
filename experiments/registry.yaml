@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-clock-attribution-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 2b13ee049c17f383c7da641ac3f736eb3f0f4aec
-    status: active
+    source_commit: 96f1396eca9b0325ef8d23dafe0fc3623b489523
+    status: inconclusive
     question: "How much of the current Mac calendar candidate gain depends on the 17-day shift of the last half-year and on overlapping paid seats?"
     single_variable: "Accounting-only comparison of two pinned six-month windows with a 17-day calendar displacement. No new signals or filtering. Split starting, common and ending intervals at original five-minute equity marks."
-    result: "Pending."
+    result: "Accounting only. The last two half-years share 295 retained signals and 104 paid trades with identical 54.774049 pct common-period growth. Rolling uplift 212.57 USDT reconciles to endpoints and carry. Second funded positions contributed 325.65 of 684.97 net over the rolling half; matched 327.10 vs -34.16 and -56.29."
     notes: "Audit original virtual reservations, reference cutoffs, paid identities, seat status, six- or seven-part calendar paths and matched controls. Profit by admission type is descriptive. Preserve all costs, priorities and adverse receipts. No promotion, no fitting."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-clock-attribution-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-room-votes-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

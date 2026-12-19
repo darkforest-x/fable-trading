@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-clock-attribution-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_clock_attribution
+    source_repo: darkforest-x/fable-trading
+    source_commit: 96f1396eca9b0325ef8d23dafe0fc3623b489523
+    generator_commit: 96f1396eca9b0325ef8d23dafe0fc3623b489523
+    source_path: experiments/active/exp-spike-mac-clock-attribution-okx26-20261219-v1/okx26-mac-clock-attribution.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-clock-attribution-okx26-20261219-v1/okx26-mac-clock-attribution.json.gz
+    sha256: 807c6ee287e50aff5138d9e82dc8fe68a242c96be32dc16696bfb5862410fdad
+    size_bytes: 24719
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen calendar replay. Includes marked monthly endpoints, peer clock decomposition, admission occupancy, Dec 17 and the common interval bridge. No additional strategy trials or forward evidence."
+
   - artifact_id: spike-mac-room-votes-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_room_votes
