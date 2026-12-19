@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-own-m3-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_own_m3
+    source_repo: darkforest-x/fable-trading
+    source_commit: ecae81fd4da62227a42c051f724591ecf7731fec
+    generator_commit: ecae81fd4da62227a42c051f724591ecf7731fec
+    source_path: experiments/active/exp-spike-mac-own-m3-okx26-20261219-v1/okx26-mac-own-m3.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-own-m3-okx26-20261219-v1/okx26-mac-own-m3.json.gz
+    sha256: 42b2affeedd60b00cb4808eb4ec37491e03173e854d24bd9080ce4a2662245b6
+    size_bytes: 1622049
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_own_m3 under nautilus-python with archived M15 weekly radar states. Current symbol only, no peer info. Verify active closes against completed NY Monday and earlier weekly source evidence. Historical diagnostic."
+
   - artifact_id: spike-mac-smt-anchor-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_smt_anchor
