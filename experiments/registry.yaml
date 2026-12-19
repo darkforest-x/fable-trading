@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-cross-active-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 839400dc45393daddb7f8b4d8fbf77932f45854e
-    status: active
+    source_commit: 7d2276ca96318059908db7b7b4001c538af22d86
+    status: rejected
     question: "Does requiring the original single-side H1 box to remain active before the upper or lower wick improve the paired M15 cross portfolio?"
     single_variable: "Reject a supplemental M15 cross only when its own frozen parent was inactive before the wick. Keep all original standing trades and the chosen parent identity, with no fallback or retrospective parent replacement."
-    result: "Pending."
+    result: "900 disjoint supplemental parent states verified against closed-hour pairs. Only 12 of 69 lower and 145 of 831 upper setups still active at wick open. Filtered ends 1114.79/897.90/969.68/1127.07, up versus both-side supplements but below standing in three halves. Rolling 1260.27 DD 8.34%, paired 1300.66 vs 842.80/909.61. ETH inactive from 00:00 UTC+8 on Dec17, before 00:30 crossing. Uniform veto discards it."
     notes: "Post-hoc on registered lower reclaim and upper M1-D ledgers. Independently reconstruct the first two consecutive closed H1 escapes at or before the M15 open using immutable 5m bars, reconcile native state and check parent clocks. Distinguish both directions, paired and funded results, and the ETH exception."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-cross-active-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-upper-cross-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

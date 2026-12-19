@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-cross-active-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_cross_active
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7d2276ca96318059908db7b7b4001c538af22d86
+    generator_commit: 7d2276ca96318059908db7b7b4001c538af22d86
+    source_path: experiments/active/exp-spike-mac-cross-active-okx26-20261219-v1/okx26-mac-cross-active.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-cross-active-okx26-20261219-v1/okx26-mac-cross-active.json.gz
+    sha256: c0de9f6a22546af76cdfc1917e0c816c39031afedb2960fba87f23ac0e11d685
+    size_bytes: 322835
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_cross_active under nautilus-python. Original active states reconciled with the last two known hourly closes, using the fixed original M15 cross parents, paired records and account effects."
+
   - artifact_id: spike-mac-upper-cross-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_upper_cross
