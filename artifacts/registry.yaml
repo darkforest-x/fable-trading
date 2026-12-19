@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-watch-midpoint-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_watch_midpoint
+    source_repo: darkforest-x/fable-trading
+    source_commit: d31897251127735085662b43699d34b821835dd7
+    generator_commit: d31897251127735085662b43699d34b821835dd7
+    source_path: experiments/active/exp-spike-mac-watch-midpoint-okx26-20261219-v1/okx26-mac-watch-midpoint.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-watch-midpoint-okx26-20261219-v1/okx26-mac-watch-midpoint.json.gz
+    sha256: d76a7154baaa9f6e3466c7b9532fe6c3a0a4f0e4c5641d9fee275a31b6752f95
+    size_bytes: 182348
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Historical eligibility and matched account replays for daily payer versus H1 midpoint prerequisite. Later close paths versus frozen levels are descriptive only. No training or promotion."
+
   - artifact_id: spike-mac-funding-direction-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_funding_direction
