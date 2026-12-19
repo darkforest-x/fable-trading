@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-backward-inputs-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_backward_inputs
+    source_repo: darkforest-x/fable-trading
+    source_commit: e88224fd5b0654dba9e182823ea343965b71483a
+    generator_commit: e88224fd5b0654dba9e182823ea343965b71483a
+    source_path: experiments/active/exp-spike-mac-backward-inputs-okx26-20261219-v1/okx26-mac-backward-inputs.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-backward-inputs-okx26-20261219-v1/okx26-mac-backward-inputs.json.gz
+    sha256: 3de9db7bb682b46513dc3eb0fa6aa305563fbb679cc644d274896cb5ea0266c6
+    size_bytes: 118524
+    data_cutoff: "2024-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Pinned retrospective calendar, active cohort, M5 OHLC fingerprints, daily provenance exceptions, exact public OKX funding timestamps and checksums. No prospective claim."
+
   - artifact_id: spike-mac-overlap-attribution-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_overlap_attribution
