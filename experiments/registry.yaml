@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-visible-swing-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: eacb01918ba78d26e76cc9584830bc6e4ec96051
+    status: active
+    question: "Among full-day reward plans, is the final target realistic relative to a directional swing already completed in the previous day?"
+    single_variable: "Add only the trailing 24-hour directional excursion check to mac-day-room. The same coin must already have traveled at least the remaining proportional distance from the decision close to the last target, in the plan direction. Read only 289 closed M5 marks."
+    result: "Pending."
+    notes: "Use an ordered low-before-high move for longs or high-before-low for shorts. No high-low spans without chronology, no extension to a later signal. Reconstruct the prior portfolio and timing controls. Report missed full-slot winners only after settlement. No new settings or costs."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-eight-month-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 2d649783a8cd87f3ea60229738523043d3377345
