@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-month-two-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_month_two_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 50679074be15f7a0934a68babbb6da823b65c672
+    generator_commit: 50679074be15f7a0934a68babbb6da823b65c672
+    source_path: experiments/active/exp-spike-mac-month-two-okx26-20261219-v1/okx26-mac-month-two-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-month-two-okx26-20261219-v1/okx26-mac-month-two-capital.json.gz
+    sha256: ea44cab427537ec733fef801bd8c7cf9ad4d5ffaa6465751de0f5a0605f9043c
+    size_bytes: 301691
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Nautilus M2-A receipts, matched clocks, original midpoint account plus monthly orders, ETH event disposition, exclusions and capacity."
+
+  - artifact_id: spike-mac-month-two-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_month_two
+    source_repo: darkforest-x/fable-trading
+    source_commit: f55cd0aef93e487d4533e75ff3e139000fffcd87
+    generator_commit: f55cd0aef93e487d4533e75ff3e139000fffcd87
+    source_path: experiments/active/exp-spike-mac-month-two-okx26-20261219-v1/okx26-mac-month-two.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-month-two-okx26-20261219-v1/okx26-mac-month-two.json.gz
+    sha256: a47216f6dae6655c9e604bc13654299c996a03c442f8a52a80480affdabb625c
+    size_bytes: 69671
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "H12 monthly-first-week radar with 209 unchanged M4-A witnesses. Candidates and exclusions for M2-A with clipped inputs."
+
   - artifact_id: spike-mac-peer-majority-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_peer_majority

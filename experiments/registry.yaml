@@ -45,17 +45,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-month-two-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ea005af02fea9725f573126357b3bcc31f9e0c48
-    status: active
+    source_commit: 50679074be15f7a0934a68babbb6da823b65c672
+    status: rejected
     question: "Can the missing H12 monthly V3 M2-A plans add useful opportunity to the original midpoint recovery account?"
     single_variable: "Add only the active native H12 M2-A source to the unchanged midpoint portfolio. Verify the earlier M4-A radar on identical inputs but never admit it here."
-    result: "Pending."
+    result: "H12 M2-A added 89 distinct executable plans. Separate half-year deltas +9.31, -12.51, -33.21, -61.26 U. Rolling 16 new fills lost 92.53 directly, total change -135.72, end 1290.87 U with 13.31% DD. Matched 1319.48 vs 818.06 and 976.46. Peak bound 2709.27 U."
     notes: "26 OKX swaps where available. Frozen H12 calendar, NY weekly horizon, one M5 delayed fills, existing account, costs and two matched draws. Four separate halves plus overlapping rolling view. No training or production."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-month-two-okx26-20261219-v1, spike-mac-month-two-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-peer-majority-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
