@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-marked-votes-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_marked_votes
+    source_repo: darkforest-x/fable-trading
+    source_commit: bd061a09c35a8b41c275213a35999c46379f5823
+    generator_commit: bd061a09c35a8b41c275213a35999c46379f5823
+    source_path: experiments/active/exp-spike-mac-marked-votes-okx26-20261219-v1/okx26-mac-marked-votes.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-marked-votes-okx26-20261219-v1/okx26-mac-marked-votes.json.gz
+    sha256: 9b8d5bc8e02099e6d41df775c5fdb0d71b23b37d5b3c07c5a676cf1b24057292
+    size_bytes: 1574767
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Six-clock peer vote contrast. Source and accrued marks reconciled, prior and matched cohorts, clipped Swift checks, adverse replay and loose peak bounds. Historical only."
+
   - artifact_id: spike-mac-clock-release-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_clock_release

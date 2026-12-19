@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-marked-votes-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: abfec2911b0beae950d64a69914af6c1005fe675
-    status: active
+    source_commit: bd061a09c35a8b41c275213a35999c46379f5823
+    status: rejected
     question: "Does the signed marked performance of the latest active plan per other symbol improve the six-clock Mac peer direction filter?"
     single_variable: "Replace each prior open-plan side vote by its side times the sign of its isolated marked gain after settled costs as of signal close. Flat abstains. Same latest quote, other symbols, ties and strict majority as the archived open votes."
-    result: "Pending."
+    result: "Marked peer votes lost money in all five historical windows. Recent 3951 of 8390 plans, 163 wins in 407 fills, 623.30 USDT vs 596.63 for open votes, 40.04 pct marked DD. Matched 609.12 vs 532.69 and 1011.08. Every December ETH M2-A passed but lacked a seat."
     notes: "On full six-clock Mac pool. One historical contrast, no parameter sweep. Reuse signed Nautilus five-minute marks, verify from prefix-only settled legs and open entry costs. Restore original and matched receipts. Include adverse sequencing, the rolling ETH example and optimistic account ceiling. No change to the daily candidate or account rules."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-marked-votes-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-clock-release-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
