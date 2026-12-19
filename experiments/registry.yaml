@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-distinct-m4-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: cf07583eb49186352064cddcea158078d64f03ba
-    status: active
+    source_commit: bbebd3636aaa4567919a999e1088b01ea44adfc0
+    status: rejected
     question: "Can native M4-A plans with distinct BTC SMT lows add growth to the prior M15 reclaim account without sacrificing its existing opportunities?"
     single_variable: "Add only previously observed M4-A plans whose native SMT has two distinct BTC minimum supports from the fixed Mac union. Preserve all existing M15 reclaim book memberships and control clocks for aliases. All position and exit rules unchanged."
-    result: "Pending."
+    result: "Distinct-support M4-A added 59/73/69/89 funded orders over four disjoint halves, changing the M15 reclaim ends by -37.90/-149.20/+61.32/-54.49 to 1033.88/724.59/1079.99/1166.31. Overlapping Jun18-Dec18: 86 of 273 funded, 30 winners, direct -57.47 U, 53 displaced worth 81.60 including ETH on Dec17, 13 indirect -13.85, common resizing -24.41. End 1228.86 vs 1406.19, DD 15.03%, paired 1224.81 vs 874.63/700.83. Even the optimistic fixed-book peak bound is only 5312.78."
     notes: "Post-hoc after the BTC anchor study. Reconcile the unfiltered union, its first M4 audit and the full standing book before admission. Separate direct M4 profit from orders displaced, freed and resized on actual and paired clocks. Historical, no training."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-distinct-m4-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-own-m3-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
