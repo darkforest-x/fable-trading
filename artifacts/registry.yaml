@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-anchor-miss-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_anchor_miss
+    source_repo: darkforest-x/fable-trading
+    source_commit: 97071f4ff0436868e26216d3e99ebc0aa20a6033
+    generator_commit: 97071f4ff0436868e26216d3e99ebc0aa20a6033
+    source_path: experiments/active/exp-spike-mac-anchor-miss-okx26-20261219-v1/okx26-mac-anchor-miss.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-anchor-miss-okx26-20261219-v1/okx26-mac-anchor-miss.json.gz
+    sha256: 11499998a4afd22bddcd317da001fc31d5f151a068279e7d262444f7eed40fde
+    size_bytes: 330817
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "All one-source payment failures for both admission policies with unchanged reservations, matched clocks, adverse outcomes and signed Nautilus receipts. Diagnostic only."
+
   - artifact_id: spike-mac-failed-anchor-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_failed_anchor
