@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-prior-payer-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_prior_payer
+    source_repo: darkforest-x/fable-trading
+    source_commit: a66ad279bbb5d0b24d1082b923c8b13b5089abb4
+    generator_commit: a66ad279bbb5d0b24d1082b923c8b13b5089abb4
+    source_path: experiments/active/exp-spike-mac-prior-payer-okx26-20261219-v1/okx26-mac-prior-payer.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-prior-payer-okx26-20261219-v1/okx26-mac-prior-payer.json.gz
+    sha256: 5371e6989982976c14225f6b4dc2d102b3ff84f849d7c7d4a1eb0d239597b1b0
+    size_bytes: 2389400
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Post-hoc reverse of prior settlement direction using archived Mac order clocks, displacements, receipts and original controls. No policy or fee changes."
+
   - artifact_id: spike-mac-prior-funding-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_prior_funding
