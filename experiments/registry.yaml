@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-runner-cost-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3ee82f404d584d78aee68d0eb605462f1f0bed32
+    status: active
+    question: "How much of the frozen Mac result survives on the second half after a first partial target and how often is native fee protection a net loss?"
+    single_variable: "Classify funded pairs by the native second exit after the first target. Reconcile original leg, parent and account costs. Separate equal targets and unsuccessful first legs. Do not alter policy, size, fills, or signals."
+    result: "Pending."
+    notes: "Receipt attribution only. Same five historical windows, matched plans and both original random clocks. Conditioned outcome counts are descriptive, not entry filters or comparisons between randomized post-target groups. No optimization or new trade matching."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-middle-omit-coin-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 9ba05366d34b189b5ca44297f0e1f76ba1de5c83
