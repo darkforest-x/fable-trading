@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-open-votes-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e080a0fd65803a0be8c33f142e466549f490261c
-    status: active
+    source_commit: 6a1843163b727cd8070db1322b6f246763e88ec5
+    status: rejected
     question: "Does a majority of outstanding Mac plan directions on other coins at confirmation improve admissions in the full six-clock M1-M4 book?"
     single_variable: "Require more votes aligned than opposed among other symbols, one most recently quoted still-open actual proposal per peer, with standing score and event tie-breaks. No peer fund allocation. Ties abstain."
-    result: "Pending."
+    result: "Other open symbols voted to keep 5676 of 8390. Rolling ended 596.63 after 454 trades with DD 46.55 pct. Matched 622.13 vs 434.99 and 698.80. Four separate half ends 501.40, 530.77, 909.24, 472.99. No deployment."
     notes: "Only quotes strictly before the decision and final legs settled by that close are visible. Swift and independent prefix checks. Preserve original matching and replay alternate ordering for observation changes. Four historical halves, overlapping rolling and exploratory only. No threshold, stop, cost or risk changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-open-votes-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-monday-hour-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
