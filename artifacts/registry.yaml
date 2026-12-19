@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-four-follow-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_four_follow
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6994adaf18678eec5de76b76849878b99789d1c6
+    generator_commit: 6994adaf18678eec5de76b76849878b99789d1c6
+    source_path: experiments/active/exp-spike-mac-four-follow-okx26-20261219-v1/okx26-mac-four-follow.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-four-follow-okx26-20261219-v1/okx26-mac-four-follow.json.gz
+    sha256: 8c349521bf5bc904dc9a5ce1b9b2264dd2c3a4c27bd2e6272cbd03c75d10d7f3
+    size_bytes: 458934
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_four_follow with desk Python. Weekly H4 V3 M3 paths and unchanged follow-up plan checks."
+
+  - artifact_id: spike-mac-four-follow-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_four_follow_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7c91a8272bf44fe16e470c2645fcb3fc881dce08
+    generator_commit: 7c91a8272bf44fe16e470c2645fcb3fc881dce08
+    source_path: experiments/active/exp-spike-mac-four-follow-okx26-20261219-v1/okx26-mac-four-follow-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-four-follow-okx26-20261219-v1/okx26-mac-four-follow-capital.json.gz
+    sha256: 9b95df546f897c4c617c9bf88b609052783713686cb085e8ea2cf0d6cbb670f3
+    size_bytes: 50083
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_four_follow_capital with nautilus-python, feed digest, and the frozen H1 ledger. Original and control terms independently regenerated before reusing fills."
+
   - artifact_id: spike-mac-two-follow-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_two_follow
