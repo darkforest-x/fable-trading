@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-middle-monday-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 36d92d6a9b4cff9b9c09fb4c527bc8141e349641
-    status: active
+    source_commit: 8f558fd8cb6e7284a6708c7d3ccb80342b3df537
+    status: rejected
     question: "Is the ETH pattern stronger when the final native V3 M2-A target is the known Monday high itself?"
     single_variable: "Retain a midpoint supplement only when the original M15 V3 M2-A plan quotes the Monday high as its final target on the confirmation close. Keep the standing account and all trade terms intact."
-    result: "Pending."
+    result: "Six eligible plans across disjoint halves, four funded, one final paid. Ends 1094.26/926.85/1016.13/1216.05. Recent three funded +71.71, only ETH paid final. End 1379.84 DD 6.34%, -46.75 vs midpoint, matched 1409.14 vs 948.48/916.66."
     notes: "Check the original V3 plan field and frozen Monday range before any later fill. Compare with all midpoint supplements and separate paid targets from chart crossings. Repeated history, one gate, no new targets."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-middle-monday-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-middle-clocks-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
