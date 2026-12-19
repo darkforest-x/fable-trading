@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-watch-payer-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: c5b7c628aa0575895ec0afdd2f51d356e35fb63a
+    status: active
+    question: "Can allocating only previous funding payers during the fixed daily recovery portfolio improve the losing second half and control recent drawdown?"
+    single_variable: "Apply one previously frozen eligibility gate after the unfiltered daily watch shadow admits orders. Use strictly earlier paid-side labels for every original and daily addition. Keep the unfiltered shadow calendar, costs, side, sizing, quote priority, stops and exits fixed."
+    result: "Pending."
+    notes: "Verify the pinned shadow baseline and the expanded daily ledger, reconcile each absolute and matched control calendar, and assess the five windows, dual path outcomes, PEPE additions and December ETH confirmations. Historical comparison only, no scan or live changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-watch-weeks-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c06618f394ed2b8c3ec44fd245f236c8132ae8a6
