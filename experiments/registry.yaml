@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-first-funded-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 734f5c4665a2f4926ff7958ddc164e0d71ced5b6
+    status: active
+    question: "Can the weekly V4.2 anchor portfolio avoid recycling old signals without losing retry access for earlier unfilled V3 confirmations?"
+    single_variable: "Allow one funded V3 confirmation per prior V4.2 source. A busy or capacity rejection never consumes an anchor. V4.2 orders, quotes, costs, rankings and exits are unchanged."
+    result: "Pending."
+    notes: "Rebuild pinned week-anchor groups and account before comparison. Replay each clock independently with native terms and two seats. Check Swift quote-only admission and truncated prefixes, adverse receipts, ETH opportunity, genuinely recycled fills and first paid retries."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-week-anchor-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 826c3623d1b54f6163196aae0ef779ad419a78f7
