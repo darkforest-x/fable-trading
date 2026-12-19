@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-watch-one-miss-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 86c87ef1c480347a2e5e9ae4ca0c34a82c1d7233
+    status: active
+    question: "Would any individual missed fill turn a profitable half-year into a loss under the daily-watch payer policy?"
+    single_variable: "One funded source order at a time receives no cash allocation. Keep the entire Swift shadow schedule unchanged and apply the same source omission to matched calendars. No reassignment, priority, fee, market, exit or size rule changes."
+    result: "Pending."
+    notes: "Check original and adverse account replays, revalue all later quantities and five-minute drawdowns. Report worst and break-even failures for each of four adjacent halves and the overlapping recent. These are dependent sensitivities, not forward observations or policy selection."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-preserve-watch-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: daca441717ce6610171640ac88f72f3586a9e907
