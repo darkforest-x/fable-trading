@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-origin-divergence-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_origin_divergence
+    source_repo: darkforest-x/fable-trading
+    source_commit: 60b475135e260313f8acaa7360ddda08a3770df4
+    generator_commit: 60b475135e260313f8acaa7360ddda08a3770df4
+    source_path: experiments/active/exp-spike-mac-origin-divergence-okx26-20261219-v1/okx26-mac-origin-divergence.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-origin-divergence-okx26-20261219-v1/okx26-mac-origin-divergence.json.gz
+    sha256: 337f267e50cbdfb66165954d6f2e2bcbf4d3701592d9784dfe5e4be8e2ade93b
+    size_bytes: 2080476
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Synchronized origin and decision marks, no next quote. Native Swift and clipped tape checks plus matched allocations."
+
   - artifact_id: spike-mac-dual-wick-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_dual_wick
