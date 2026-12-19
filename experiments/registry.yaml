@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-relative-fade-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6108aafbaa94147412940f41363ca93078fc15cc
+    status: active
+    question: "Can signals against the last 24h cross-sectional move recover enough displaced winners on the full native pool?"
+    single_variable: "Reverse only the peer comparison sign from mac-relative-day at observation, never the trade side, price or entry. Require strict relative weakness for longs or strength for shorts against all other available coins including BTC."
+    result: "Pending."
+    notes: "Exploratory follow-up motivated by excluded ETH, no holdout. Keep ties out in both directions, reconcile the original proof and realized freed admissions versus the necessary count and controls. No change to slots or execution."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-winner-budget-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: fb3a82f13505d46661a4be4b72d8ffd4e4d48c84
