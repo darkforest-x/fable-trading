@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-slow-charts-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_slow_charts
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1e3c48c75044bcb187cefb8e8b28c61cec580fe2
+    generator_commit: 1e3c48c75044bcb187cefb8e8b28c61cec580fe2
+    source_path: experiments/active/exp-spike-mac-slow-charts-okx26-20261219-v1/okx26-mac-slow-charts.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-slow-charts-okx26-20261219-v1/okx26-mac-slow-charts.json.gz
+    sha256: 064fbb19dec192035ef551c8afe3d31b282558d0da4bf6c8138444b21f83c94a
+    size_bytes: 925666
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original H1/H2/H4 membership including faster representatives, chronological receipts, omitted orders and upper bounds. Reused historical data only."
+
   - artifact_id: spike-mac-hour-pool-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_hour_pool

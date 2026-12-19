@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-slow-charts-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 7567a0aef8e55282ce5a1532d8759783b99bf0b5
-    status: active
+    source_commit: 1e3c48c75044bcb187cefb8e8b28c61cec580fe2
+    status: rejected
     question: "How much does the complete Mac portfolio retain if only H1, H2 and H4 chart orders can occupy a slot?"
     single_variable: "Admit a contract only if an hourly or slower chart also offers its exact terms at the same clock. Preserve original representatives, precedence, matching, risk, fees, exits and all chart-internal auxiliary M15 observations."
-    result: "Pending."
+    result: "Retained 1200/1491/1703/1896 unique hourly contracts, including 276/354/365/401 stored under faster names. Ends rose to 730.78/812.41/936.27/683.12 but even relaxed hindsight peak bounds stay below 16300. Recent 295 funded, end 649.29 DD 37.36%, paired 654.50 vs 542.35/494.77; peak upper 20116.08. ETH H1/H2 identical and both slots occupied."
     notes: "Single source gate against the H1-complete account. Include earlier V3 H4 and all registered H2, H1 and H4 structural entries, even if an identical order was already kept under a faster name. No hindsight used to select. Historical, overlapping recent."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-slow-charts-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-hour-pool-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
