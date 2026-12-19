@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-watch-weeks-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 56de698dbeed9095b91eedd5bfa9c2c19491ff69
+    status: active
+    question: "Does the daily recovery watch still improve on the original midpoint portfolio when any one NY signal week, especially December 14, is absent?"
+    single_variable: "Single post-hoc leave-one-source-week-out sensitivity. Remove the same NY source week at allocation for the baseline, combined book and their matched groups. Keep market context, shadow observers, control clocks and all economic terms fixed."
+    result: "Pending."
+    notes: "Verify original accounts and native membership before removal, preserve cross-week positions and full candidate ordering. Compare incremental results, costs and five-minute risk under dependent deletions in all windows. No rule selection, parameter scan or fresh evidence."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-daily-watch-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: afdc7f63cc24f80771bb80c126591d44a6b67587
