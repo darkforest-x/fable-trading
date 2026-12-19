@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-blocked-budget-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 357df4083be55fe440d1ed5fe0c018b98425420a
+    status: active
+    question: "How many wins hidden by two already occupied slots must be recovered for 100x even if every other profitable source is free?"
+    single_variable: "Partition previously missed orders once by the pre-batch open set, after booked exits. Attribute same coin first, then full earlier slots, then same-clock crowding. Run the existing optimistic count bound with all but earlier cross-coin capacity misses free."
+    result: "Pending."
+    notes: "Reconcile the original skip reason and all-win curve per source and draw. Keep simultaneous rankings distinct from earlier admissions. Measure occupancy and necessary counts only, no hindsight order list or candidate selection. Frozen full Mac M5-complete tape and two matched controls."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-extension-middle-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 65fe6c8dab112b497f2df84434a574f9458c0a60
