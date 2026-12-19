@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-last-extension-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8e4055335f78d58e6f210fa61bf18ac1a2eb08b1
+    status: active
+    question: "Can the latest earlier H1 single-box extension crossing determine a reversal side for the broad M1-M4 tape?"
+    single_variable: "Admit only signals opposed to the last distinct M15 extension crossing for this coin within the same NY week, lower for longs and upper for shorts. Use the original first crossing per box and side. Simultaneous opposite wicks clear direction. No change to execution or sizing."
+    result: "Pending."
+    notes: "Retain all fixed sources in the existing broad M5-complete book. Check chronological Swift and independently reconstruct strictly earlier links. Paired controls inherit membership. Observe both ETH decisions and displacement. No changes to thresholds, stops or the app."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-middle-month-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: a22d439d24deda1bfe50c766b0e4e1cc6803fafa
