@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-daily-structure-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: a5c27f48172888d18f2cf425e4edf7db8b1e6190
-    status: active
+    source_commit: 2c6e89dbb043a6f5194cca43e98afde15f34a048
+    status: rejected
     question: "Can the native D1 V4.2 structure source seen on the PEPE chart add fresh executable M1-M4 signals and improve the original midpoint plus M4-A account?"
     single_variable: "Add only the D1 structure source, retaining both native confirmation modes under their original contracts. No change to freshness, latest retest setting, five-minute delay, controls, same-candle semantics, stops, sizing, costs or weekly expiry."
-    result: "Pending."
+    result: "All four disjoint halves declined to 972.07, 869.62, 1230.75 and 1335.45. Recent 1431.04 DD 9.06 pct vs original 1468.31, paired 1450.12 vs 925.20 and 818.26. Four daily additions displaced nine originals. Both PEPE arms remained watching."
     notes: "Observe complete UTC daily closes only. Verify available OHLC against hourly data, check clipped inputs, and retain PEPE visible structure history. Compare against the unrestricted midpoint seat baseline over four adjacent half-years plus the overlapping recent half. Reuse identical contracts, settle new plans through Nautilus and reconcile replacements. No scan or forward claim."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-daily-structure-okx26-20261219-v1, spike-mac-daily-structure-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-payer-shadow-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

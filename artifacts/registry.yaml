@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-daily-structure-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_daily_structure
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6b8e353e98e4afb8088508292c28f8dc043faefb
+    generator_commit: 6b8e353e98e4afb8088508292c28f8dc043faefb
+    source_path: experiments/active/exp-spike-mac-daily-structure-okx26-20261219-v1/okx26-mac-daily-structure.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-daily-structure-okx26-20261219-v1/okx26-mac-daily-structure.json.gz
+    sha256: e732119936fd869f8003680e2c1fc59b4e2b1eedcdbfa098ba4a2916531d81df
+    size_bytes: 59575
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Native UTC D1 structure modes observed at each completed close. Clipped-prefix checks, pre-study OHLC divergences, daily PEPE trace and weekly execution exclusions. Research only."
+
+  - artifact_id: spike-mac-daily-structure-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_daily_structure_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2c6e89dbb043a6f5194cca43e98afde15f34a048
+    generator_commit: 2c6e89dbb043a6f5194cca43e98afde15f34a048
+    source_path: experiments/active/exp-spike-mac-daily-structure-okx26-20261219-v1/okx26-mac-daily-structure-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-daily-structure-okx26-20261219-v1/okx26-mac-daily-structure-capital.json.gz
+    sha256: f31627bd526f79a1862ee5b0d37fca753321f839fed39566ff68b0279d77b3fc
+    size_bytes: 258288
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Incremental daily contracts with matched controls, reused shared-window actual receipts, Nautilus executions, account impact and optimistic capacity. Research only."
+
   - artifact_id: spike-mac-payer-shadow-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_payer_shadow
