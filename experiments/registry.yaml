@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-hour-pool-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 0fe4ce8117f3bdbf5407e54e2955154173769839
-    status: active
+    source_commit: 528e11016ec764dd905fb3a9a436302810bbdc56
+    status: rejected
     question: "What does the registered H1 radar add beyond the H4-complete shared account on four halves and the December roll?"
     single_variable: "Add only the quarter H1 feed with its original ranked V3 and both V4.2 arms and closed M15 pending observation, excluding M2-D. Preserve NY clock, first quote, costs, sizing, order, two slots, exits and matching."
-    result: "Pending."
+    result: "Verified 416 later rows and 169 clipped rows. Four disjoint halves: 4279 eligible H1 plans, 2108 incremental, 82 funded, 36 positive, direct -93.06 U; ends 634.94/452.39/802.13/498.59. Recent 636 new, 39 funded, direct +10.12 U but whole account -22.14 U versus H4 complete. End 554.46 DD 49.99%, paired 550.72 vs 557.42/413.69."
     notes: "BTC remains the H1 benchmark. Restore the two early halves with the same generated Swift and archived input hashes. Keep the original actual and matched receipts for later halves. All windows reused, recent overlaps primary. Offline only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-hour-pool-okx26-20261219-v1, spike-mac-hour-pool-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-four-structures-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

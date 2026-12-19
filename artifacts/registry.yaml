@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-hour-pool-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_hour_pool
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4e1cb5a94dc2adcb78cfd9c8f7f689d70b944f1d
+    generator_commit: 4e1cb5a94dc2adcb78cfd9c8f7f689d70b944f1d
+    source_path: experiments/active/exp-spike-mac-hour-pool-okx26-20261219-v1/okx26-mac-hour-pool.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-hour-pool-okx26-20261219-v1/okx26-mac-hour-pool.json.gz
+    sha256: c8b72e42c28616896950a9261bbe641aa5299a24a8b9a2164b6db8cd5458d4a4
+    size_bytes: 333065
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same hourly ranked Swift radar and closed M15 pending observer. Restored NY packets, clipped checks and delayed quotes."
+
+  - artifact_id: spike-mac-hour-pool-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_hour_pool_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 528e11016ec764dd905fb3a9a436302810bbdc56
+    generator_commit: 528e11016ec764dd905fb3a9a436302810bbdc56
+    source_path: experiments/active/exp-spike-mac-hour-pool-okx26-20261219-v1/okx26-mac-hour-pool-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-hour-pool-okx26-20261219-v1/okx26-mac-hour-pool-capital.json.gz
+    sha256: ab5a00b9ad81f8d0b292b521f49a1a0842ef0a90eb1a85cbbd1fdca9818afc7f
+    size_bytes: 2316132
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Early native executions and timing controls, archived complete later unions, contract overlap and whole-account displacement."
+
   - artifact_id: spike-mac-four-structures-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_four_structures
