@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-extension-middle-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_extension_middle
+    source_repo: darkforest-x/fable-trading
+    source_commit: 65fe6c8dab112b497f2df84434a574f9458c0a60
+    generator_commit: 65fe6c8dab112b497f2df84434a574f9458c0a60
+    source_path: experiments/active/exp-spike-mac-extension-middle-okx26-20261219-v1/okx26-mac-extension-middle.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-extension-middle-okx26-20261219-v1/okx26-mac-extension-middle.json.gz
+    sha256: 61a873229018a0b02738c0b0991211ac97d294bbc1c9ead6731d1399324bc8b1
+    size_bytes: 800294
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Signed midpoint reclaim after prior extension at unchanged confirmation. Full controls, alternate paths, 3760 aligned overlapping decisions. Historical only, ETH used in design."
+
   - artifact_id: spike-mac-last-extension-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_last_extension
