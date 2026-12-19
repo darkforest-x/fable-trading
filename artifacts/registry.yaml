@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-prior-channel-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_prior_channel
+    source_repo: darkforest-x/fable-trading
+    source_commit: b06e40ffe4342801a616f83c46ba0cd445edf8d7
+    generator_commit: b06e40ffe4342801a616f83c46ba0cd445edf8d7
+    source_path: experiments/active/exp-spike-mac-prior-channel-okx26-20261219-v1/okx26-mac-prior-channel.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-prior-channel-okx26-20261219-v1/okx26-mac-prior-channel.json.gz
+    sha256: 5271ad96e51a201f07082d3673d1850972dabde80d316eeec4753475cf7821e0
+    size_bytes: 536567
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "One registered prior-return gate. Includes 36646 decisions, matched accounts, dual-path stress and separate perfect-foresight terminal diagnostics. No hindsight lists. Historical only."
+
   - artifact_id: spike-mac-coin-miss-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_coin_miss
