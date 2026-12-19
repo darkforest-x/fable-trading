@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-peer-majority-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: db3e9348a2aa192b0cf93da47d50205be7235bc0
-    status: active
+    source_commit: 7fe9807d23ab190bdede001b6d097a6bce7c8813
+    status: rejected
     question: "Does full-pool admission by the current net direction of other coins' live native M3 states improve turnover and return?"
     single_variable: "Only require an absolute majority by direction amongst active M3 votes, excluding self, at last closed M15. Ties or unavailable snapshots abstain. Map the original decision to both matched control clocks. No tradePlan added to M3."
-    result: "Pending."
+    result: "The closed M3 majority among peers retained 2019 of 8390 rolling plans. End 975.40 U on 325 fills with 17.89% DD, paired 989.34 vs 605.55 and 662.14. Even the relaxed hindsight peak bound was 22009.50 U. Separate halves ended 923.68, 934.20, 1024.54, 1076.61."
     notes: "Complete latest broad Mac universe and locked execution semantics, unlike earlier V3 subset. Validate snapshots against independent truncation, native Swift, known week entries and signal grid. OKX26 four fixed periods plus recent overlap. Historical only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-peer-majority-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-binding-limit-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
