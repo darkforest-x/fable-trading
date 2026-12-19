@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-month-two-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ea005af02fea9725f573126357b3bcc31f9e0c48
+    status: active
+    question: "Can the missing H12 monthly V3 M2-A plans add useful opportunity to the original midpoint recovery account?"
+    single_variable: "Add only the active native H12 M2-A source to the unchanged midpoint portfolio. Verify the earlier M4-A radar on identical inputs but never admit it here."
+    result: "Pending."
+    notes: "26 OKX swaps where available. Frozen H12 calendar, NY weekly horizon, one M5 delayed fills, existing account, costs and two matched draws. Four separate halves plus overlapping rolling view. No training or production."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-peer-majority-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7fe9807d23ab190bdede001b6d097a6bce7c8813
