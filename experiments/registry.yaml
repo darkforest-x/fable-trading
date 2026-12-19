@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-long-budget-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: c706d43c4b26ec8cb8a5830603b1f86a94c9b5f5
+    status: active
+    question: "Can the M1-M4 Mac pool reach the goal on rebounds alone, and how many expiry blocks must admit shorts even with perfect information?"
+    single_variable: "Restrict original broad Mac union admissions to positive direction at the original decision clock. Leave all prices, leverage, occupancy, eligibility, exits and matched control mappings intact."
+    result: "Pending."
+    notes: "Separate chronological long-only returns from a non-tradable upper bound. Split existing receipt paths at flat weekly boundaries and compare each exact long-only maximum against its registered unrestricted maximum. No outcome or oracle identifier enters trading. Random-clock accounts retain baseline matching."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-two-follow-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 0b805514f5aeaad2127ebd771b340ccd4aed4595
