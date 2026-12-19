@@ -37,3 +37,14 @@ def test_first_possible_signal_is_strictly_after_both_break_and_msb():
                 ("mid",115),("stop",134),("swept",False),("close",121),("side",1)):
         with pytest.raises(AssertionError):
             x.check(dict(r,**{k:v}),0,r["t"])
+
+
+def test_orders_keep_freshness_delay_and_short_exit_prices():
+    from yoyo.research_workspace.spike_goal import mac_upper_recovery_capital as book
+    r = example()
+    r.update(entry=118,score=65,entry_time=r["t"]+x.o.FIVE,expires=r["t"]+x.radar.HOUR,
+             levels=[r["stop"],r["mid"],r["low"]])
+    book.verify(r,0,r["expires"],0.)
+    for k,v in (("entry_time",r["t"]),("levels",[r["stop"],109,100]),("entry",110)):
+        with pytest.raises(AssertionError):
+            book.verify(dict(r,**{k:v}),0,r["expires"],0.)
