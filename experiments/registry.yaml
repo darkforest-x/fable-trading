@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-quote-gap-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f3f5f74b5ce8c91a48ded902e6bd4b69263ce2a7
+    status: active
+    question: "Do admissible V3 proposals see a free seat at confirmation and lose it before their next five-minute quote in the two candidates or the failed higher-chart screen?"
+    single_variable: "Compare occupancy at the previous close against the existing quote-order decision with an offline Swift observer. Keep every native allocation, matching time, order priority, cost, reservation and release unchanged."
+    result: "Pending."
+    notes: "Reconcile funded and virtual IDs in three frozen books across the five historical windows and both matched clocks. Check exact releases versus same-batch crowding and the Dec 17 ETH case. Probe prior state only, never reserve the next bar or infer an offer from a later fill."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-higher-anchor-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: b7ee3ba5b404ce909e5fdc0e2f07bfa49e1c8578
