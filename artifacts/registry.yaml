@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-runner-cost-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_runner_cost
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1cd735be3699e9ee4f858d78e3fa01f599c6c4b3
+    generator_commit: 1cd735be3699e9ee4f858d78e3fa01f599c6c4b3
+    source_path: experiments/active/exp-spike-mac-runner-cost-okx26-20261219-v1/okx26-mac-runner-cost.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-runner-cost-okx26-20261219-v1/okx26-mac-runner-cost.json.gz
+    sha256: 96b49416b38c5a7e8a4c5efccf9f04995def19a7fc8c3f607189f53ab4ba9ea7
+    size_bytes: 362143
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Accounted split targets by native leg key, equal targets, fees, friction and funding for all accepted parents across five periods and all four clocks. Historical diagnostic only."
+
   - artifact_id: spike-mac-middle-omit-coin-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_middle_omit_coin
