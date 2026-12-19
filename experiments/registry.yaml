@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-weekly-breadth-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: c1e5f74bebda2ee65afc217aea757a4f4ff20f7c
-    status: active
+    source_commit: dd8f0d68f9b563cb126b6106e55326ad1193e882
+    status: rejected
     question: "Can perfect choice of just two symbols per NY signal week and arbitrary selection among their original M1-M4 tickets reach the capital target?"
     single_variable: "Limit only the number of distinct symbols allowed per NY signal week. Hold the original two slots, deadlines, fee, funding, entry delay and stop rules; bound all admissible subsets, including arbitrary skips. Scope is the frozen six-clock Mac universe."
-    result: "Pending."
+    result: "Weekly two-symbol limit excludes the objective on all original windows. Optimistic terminal bounds 39550.55, 22986.90, 42119.86 and 50907.01 U, rolling 57086.27 U. Matched rolling 52978.63 vs foresight controls 100199.75 and 139440.60. Summer three names still capped at 72912.15. No tradable selection."
     notes: "Hindsight exclusion only. Bound each symbol and week using nonoverlapping interval weights from the registered optimistic signed-receipt credit bound. Ignore cross-week interference and losses. Compare the same upper calculation on each of two matched clocks, four disjoint halves plus overlapping recent. No decision schedule, model training, risk or app changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-weekly-breadth-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-origin-divergence-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
