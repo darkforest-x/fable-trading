@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-relative-fade-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_relative_fade
+    source_repo: darkforest-x/fable-trading
+    source_commit: fb96b2bd90ebb882ce73820a4c3741db5d2c5ef3
+    generator_commit: fb96b2bd90ebb882ce73820a4c3741db5d2c5ef3
+    source_path: experiments/active/exp-spike-mac-relative-fade-okx26-20261219-v1/okx26-mac-relative-fade.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-relative-fade-okx26-20261219-v1/okx26-mac-relative-fade.json.gz
+    sha256: cedcdc32000e5f7ec3606dac5cdc221db6e6708d7422f28ec14ccb43be4799f1
+    size_bytes: 2173570
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Immutable real order sides, strict opposite comparison direction, neutral outcomes, matched clocks and ex-post attribution. No settings changed."
+
   - artifact_id: spike-mac-winner-budget-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_winner_budget

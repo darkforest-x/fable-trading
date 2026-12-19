@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-relative-fade-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6108aafbaa94147412940f41363ca93078fc15cc
-    status: active
+    source_commit: fb96b2bd90ebb882ce73820a4c3741db5d2c5ef3
+    status: rejected
     question: "Can signals against the last 24h cross-sectional move recover enough displaced winners on the full native pool?"
     single_variable: "Reverse only the peer comparison sign from mac-relative-day at observation, never the trade side, price or entry. Require strict relative weakness for longs or strength for shorts against all other available coins including BTC."
-    result: "Pending."
+    result: "Disjoint ends 439.44/513.34/736.81/659.31. Summer upper peak 77994.35. Recent end 736.12 DD 32.62%, matched 865.74 vs 455.40/305.27. 113 wins in 264 previously skipped tickets contributed only 32.03 U. Gross 164.30 below fees 219.00 before slip and funding."
     notes: "Exploratory follow-up motivated by excluded ETH, no holdout. Keep ties out in both directions, reconcile the original proof and realized freed admissions versus the necessary count and controls. No change to slots or execution."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-relative-fade-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-winner-budget-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
