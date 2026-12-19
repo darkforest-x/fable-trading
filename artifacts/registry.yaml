@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-watch-own-cloud-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_watch_own_cloud
+    source_repo: darkforest-x/fable-trading
+    source_commit: cc826214022449287bf63b15dfb22d24c7014e17
+    generator_commit: cc826214022449287bf63b15dfb22d24c7014e17
+    source_path: experiments/active/exp-spike-mac-watch-own-cloud-okx26-20261219-v1/okx26-mac-watch-own-cloud.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-watch-own-cloud-okx26-20261219-v1/okx26-mac-watch-own-cloud.json.gz
+    sha256: 285b7bbc59c5e8c123d6d803db1e52c9a79d86681c2645c106dfa27d0e475279
+    size_bytes: 910188
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Six historical windows with same-symbol M3 additions, matched controls, reservation changes and adverse paths."
+
   - artifact_id: spike-mac-watch-midpoint-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_watch_midpoint
