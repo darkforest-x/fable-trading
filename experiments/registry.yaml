@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-eth-week-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f8893eadfbe7a4772c2ee7876b725c9cc415c972
+    status: active
+    question: "How much of the apparent recent gain of V3 after live V4.2 survives deleting all ETH opportunities in the discovery NY week?"
+    single_variable: "Historical sensitivity only. Remove ETH decisions from the NY week of Dec 14 2026 from the confirmed portfolio including both matched draws of each parent. Reallocate all remaining original contracts under the unchanged allocation rules."
+    result: "Pending."
+    notes: "Explicit post hoc deletion of a user-selected week. Only recent intersects. Check the original ETH signal, first 5m high and close crossings through its actual final exit, direct versus displacement effects, and unchanged disjoint windows. No eligibility recommendation."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-live-structure-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5acc9c83fe0bf80e3d174ac8d3726b3521c2200f
