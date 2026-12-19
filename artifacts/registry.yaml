@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-calendar-cohort-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_calendar_cohort
+    source_repo: darkforest-x/fable-trading
+    source_commit: 47d7ee2565e44d2f4fda557e572d3cc0fee6fdc5
+    generator_commit: 47d7ee2565e44d2f4fda557e572d3cc0fee6fdc5
+    source_path: experiments/active/exp-spike-mac-calendar-cohort-okx26-20261219-v1/okx26-mac-calendar-cohort.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-calendar-cohort-okx26-20261219-v1/okx26-mac-calendar-cohort.json.gz
+    sha256: c6d3d2392d0a364da7d28888c0f04883bc3bb8946b46aead86d3c870d873d8cd
+    size_bytes: 219799
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Source warmup cutoff, full reference context, signed cash allocation and virtual seat migration for both fixed candidates. Paired and adverse clock replays."
+
   - artifact_id: spike-mac-quote-gap-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_quote_gap

@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-calendar-cohort-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: c826f00a3b5b00bd4f83a138201318e18ebb5703
-    status: active
+    source_commit: 47d7ee2565e44d2f4fda557e572d3cc0fee6fdc5
+    status: inconclusive
     question: "How much do the two Mac calendar candidates rely on contracts that lacked a full warm-up at the December 2024 start?"
     single_variable: "Freeze the admission universe at the 18 names with the original H4 H1 and M5 warmup before 2024-12-01. Omit other proposals before reservation equally in both recorded books."
-    result: "Pending."
+    result: "Restricting reservations to the original 18 warm names cuts recent calendar to 1443.88 and expanded to 1516.99. VVV alone contributed 155.75 and 176.15 directly. Dec 2025 calendar barely positive at 1000.62. Historical roster bias remains."
     notes: "Keep original OKX26 peer observations and reference rankings, prior funding and all native terms. No current instrument list or substitute market. Reallocate matched clocks independently and split removed profits, replacement, indirect displacement and resizing across four fixed halves and the overlapping recent window. No deployment."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-calendar-cohort-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-quote-gap-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
