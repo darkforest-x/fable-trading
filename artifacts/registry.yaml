@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-watch-four-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_watch_four
+    source_repo: darkforest-x/fable-trading
+    source_commit: aea5e584416668b7d9b1cdc1f94ea9935d8e35b9
+    generator_commit: aea5e584416668b7d9b1cdc1f94ea9935d8e35b9
+    source_path: experiments/active/exp-spike-mac-watch-four-okx26-20261219-v1/okx26-mac-watch-four.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-watch-four-okx26-20261219-v1/okx26-mac-watch-four.json.gz
+    sha256: 2273ec56126c098f27c13ffe030e6b113c9433d0ab111e774ce17afacbee4fa6
+    size_bytes: 444457
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen OKX26 daily recovery and V4.2 follow-through, reconciled prior book and paired controls, shadow reservations, ETH dispositions and hindsight-only peak bounds."
+
   - artifact_id: spike-mac-excursion-seats-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_excursion_seats
