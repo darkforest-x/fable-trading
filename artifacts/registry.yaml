@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-watch-veto-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_watch_veto
+    source_repo: darkforest-x/fable-trading
+    source_commit: 84a253c32fd013844a14d53d6930268009baa3b1
+    generator_commit: 84a253c32fd013844a14d53d6930268009baa3b1
+    source_path: experiments/active/exp-spike-mac-watch-veto-okx26-20261219-v1/okx26-mac-watch-veto.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-watch-veto-okx26-20261219-v1/okx26-mac-watch-veto.json.gz
+    sha256: 2fed47afb9ff9b83fa07e739f4c2dcaefa1f8155ce5ba5cbff4ad822cbddec56
+    size_bytes: 180285
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same-coin Swift M3 decisions before reservation, separate direct and indirect displacement, signed native receipts and matched clocks on six windows."
+
   - artifact_id: spike-mac-all-spares-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_all_spares
