@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-four-structures-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_four_structures
+    source_repo: darkforest-x/fable-trading
+    source_commit: 221094d0b0a467b907538918b8949f8c67fe2c2e
+    generator_commit: 221094d0b0a467b907538918b8949f8c67fe2c2e
+    source_path: experiments/active/exp-spike-mac-four-structures-okx26-20261219-v1/okx26-mac-four-structures.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-four-structures-okx26-20261219-v1/okx26-mac-four-structures.json.gz
+    sha256: 4b96c455cd3e44186e722dd421671d1957a54acf419fa8a2775fd31d167f038b
+    size_bytes: 157590
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_four_structures with desk Python. Pin the same H4 chart, both structural modes and M15 retests in winter and summer, verify V3 rows."
+
+  - artifact_id: spike-mac-four-structures-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_four_structures_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: eb895bb2bd760991e6923195281f3ef073211824
+    generator_commit: eb895bb2bd760991e6923195281f3ef073211824
+    source_path: experiments/active/exp-spike-mac-four-structures-okx26-20261219-v1/okx26-mac-four-structures-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-four-structures-okx26-20261219-v1/okx26-mac-four-structures-capital.json.gz
+    sha256: 8caf4dd64d6d8b23d1b92cb1003597c89f1790822e38c79d58cb9edd62222f5a
+    size_bytes: 1383084
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_four_structures_capital under nautilus-python with feed SHA. Preserve late controls and early duplicate terms before valuing new H4 orders."
+
   - artifact_id: spike-mac-peer-marks-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_peer_marks

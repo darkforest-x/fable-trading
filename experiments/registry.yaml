@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-four-structures-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f422152ec0595ab13d245c8c16aeb37306c0bbbc
-    status: active
+    source_commit: eb895bb2bd760991e6923195281f3ef073211824
+    status: rejected
     question: "Do the native H4 V4.2 single and dual structural plans add independent, profitable opportunities to the archived multi-source Mac union?"
     single_variable: "Complete the H4 structural source using both existing V4.2 modes and original M15 retest visibility. Keep the existing H4 V3 list unchanged. Add only previously absent economic contracts, with identical admission order, exit, sizing and fees."
-    result: "Pending."
+    result: "Recovered H4 structural rows with 2067 V3 and 55 clipped records agreeing. 201 plans over four disjoint halves added 151 distinct contracts, only 14 funded (10 wins). Net ends 576.97/475.22/793.70/504.62. Rolling adds 56 plans, four funded, direct +30.78 U, end 576.59 DD 44.01%, paired 583.07 vs 578.24/429.67. Incremental paired sum -3.36 R vs -1.94/+2.86."
     notes: "Reproduce every H4 V3 archived row over the two early half-years before accepting any new V4.2 output. Use existing H4 ledgers unchanged over the later windows. Measure actual admissions, both timing controls, overlap effects and incremental performance. No M2-D trap admissions or training."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-four-structures-okx26-20261219-v1, spike-mac-four-structures-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-peer-marks-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
