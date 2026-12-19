@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-lower-half-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e8e16305a0216498129f74e4cfc83642d3713d46
-    status: active
+    source_commit: 94e730cd53b4ef617c83e6aaeae5294c5e79c46d
+    status: rejected
     question: "Does the Dec 17 ETH pattern of V3 M2-A confirmed inside the original lower half after a single-side H1 sweep add independent paid recoveries to the daily watch account?"
     single_variable: "Admit an additional V3 M2-A when the signal close is at or above the frozen bottom and below its midpoint after the latest strictly earlier same-coin same-week lower 1.618 first sweep. Other orders, settlement, exits and seats stay fixed."
-    result: "Pending."
+    result: "Lower-half M2-A additions reduced three of five independent periods and the rolling half to 1560.94 USDT. The ETH case already traded. Only 11 of 41 first confirmations closed at the original upper edge versus 6 and 6 controls."
     notes: "Five disjoint periods and one overlapping rolling period. Use native plans with past-only H1/M15 inputs, no entry at a future quote in the decision. Reconcile virtual seats and random clocks. Report all pattern paths, matched equal-distance hits and funded increments separately. ETH motivated this retrospective rule."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-lower-half-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-joint-sweep-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

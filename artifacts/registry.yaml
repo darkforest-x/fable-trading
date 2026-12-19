@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-lower-half-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_lower_half
+    source_repo: darkforest-x/fable-trading
+    source_commit: 94e730cd53b4ef617c83e6aaeae5294c5e79c46d
+    generator_commit: 94e730cd53b4ef617c83e6aaeae5294c5e79c46d
+    source_path: experiments/active/exp-spike-mac-lower-half-okx26-20261219-v1/okx26-mac-lower-half.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-lower-half-okx26-20261219-v1/okx26-mac-lower-half.json.gz
+    sha256: 66ca543435a780299cbead9288dee965d64a23e925d5d1411842b88069c05910
+    size_bytes: 232242
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "V3 lower-half confirmations and separate post-quote target paths with matched native receipts and replayed funded accounts. Same-coin sweep clusters, historical observations only."
+
   - artifact_id: spike-mac-joint-sweep-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_joint_sweep
