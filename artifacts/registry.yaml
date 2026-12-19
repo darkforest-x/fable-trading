@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-clock-spares-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_clock_spares
+    source_repo: darkforest-x/fable-trading
+    source_commit: fbe9d550c06341fe0117daf895d7f9e56806d5b6
+    generator_commit: fbe9d550c06341fe0117daf895d7f9e56806d5b6
+    source_path: experiments/active/exp-spike-mac-clock-spares-okx26-20261219-v1/okx26-mac-clock-spares.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-clock-spares-okx26-20261219-v1/okx26-mac-clock-spares.json.gz
+    sha256: 0a032659e17d9f56745f2b0ad98858f04f0c4922b7e871f580aa62e192e65891
+    size_bytes: 14112
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Five historical windows. Frozen Swift reservations and Nautilus cash reconciled. No oracle trade lists. Retrospective aggregate ceilings only."
+
   - artifact_id: spike-mac-prior-channel-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_prior_channel
