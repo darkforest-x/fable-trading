@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-origin-divergence-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 140ecfd44c787766a4b903b72c09ad6735ee882d
+    status: active
+    question: "Can idiosyncratic moves from the original M1-M4 origin to the confirmed signal improve the full Mac universe?"
+    single_variable: "Require movement in the plan direction while the reference does not move in that direction on exactly the same interval. BTC is the reference except for BTC plans which use ETH. No other filter."
+    result: "Pending."
+    notes: "Use the closed five-minute price immediately before the origin bar opens and the last confirmed mark before the delayed quote. No later prices, no trade side change, no changes to controls, fees, stops or risk. Four separate halves plus overlapping recent, independent Swift replay and truncated inputs."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-dual-wick-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 8b2846b54ea9f21ecd713ff854216acb458d443a
