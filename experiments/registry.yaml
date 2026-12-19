@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-relative-day-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e10f77049d448a8d464446f76da679d4bc6967e3
+    status: active
+    question: "Does 24h cross-sectional price leadership in the signal direction improve the full M5-complete Mac book?"
+    single_variable: "Admit only if the symbol outperformed a strict majority of its other warm peers over the existing 24h desk lookback on longs, or underperformed them on shorts, ending at the signal close. No change to terms, slots, sizing, priority, costs or matched clocks."
+    result: "Pending."
+    notes: "All original charts and BTC admitted symmetrically. Universe determined by NY weekly warmup, equal returns never count. Verify shortened observations, paired draws, overlapping clocks and ETH. Historical only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-strong-m4-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: bf971cf1d9eb6dd57e951cbf251412daadd22551
