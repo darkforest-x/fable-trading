@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-stop-reclaim-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_stop_reclaim
+    source_repo: darkforest-x/fable-trading
+    source_commit: 434ac6ec7ea05a6d26491ba6fc71cd216fbf1feb
+    generator_commit: 434ac6ec7ea05a6d26491ba6fc71cd216fbf1feb
+    source_path: experiments/active/exp-spike-mac-stop-reclaim-okx26-20261219-v1/okx26-mac-stop-reclaim.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-stop-reclaim-okx26-20261219-v1/okx26-mac-stop-reclaim.json.gz
+    sha256: 300d9282a7e46a88861cadec19543ca6f68e97d54227a47f4b0300697195d0fa
+    size_bytes: 495536
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Strict same-week published parent and closed-price prefix checks. Five frozen calendar comparisons with independent control clocks, reservations and costs."
+
   - artifact_id: spike-mac-union-miss-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_union_miss
