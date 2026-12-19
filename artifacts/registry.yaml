@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-day-direction-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_day_direction
+    source_repo: darkforest-x/fable-trading
+    source_commit: 927645726d6c6ad3b3d33c6eee8060f70cd13a96
+    generator_commit: 927645726d6c6ad3b3d33c6eee8060f70cd13a96
+    source_path: experiments/active/exp-spike-mac-day-direction-okx26-20261219-v1/okx26-mac-day-direction.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-day-direction-okx26-20261219-v1/okx26-mac-day-direction.json.gz
+    sha256: ade197ee5352a848ba85bdfff766f12df7060f214a71771233f2bd358660ecbc
+    size_bytes: 10395
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Signed five-minute marks under ex-post daily side selection, same-clock rank freedom, preserved existing positions. Matched controls solve the same hindsight problem. Aggregate ceilings only, no strategy."
+
   - artifact_id: spike-mac-origin-vwap-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_origin_vwap

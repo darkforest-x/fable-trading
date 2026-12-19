@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-day-direction-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e5e01f8adfce17f7c8240babb749b5e1b6d228de
-    status: active
+    source_commit: 927645726d6c6ad3b3d33c6eee8060f70cd13a96
+    status: inconclusive
     question: "Could any marketwide daily directional regime plus perfect prioritization achieve the required half-year result from all original Mac plans?"
     single_variable: "Relax the archived day participation envelope only by allowing independent on or off for each sign on each NY signal date. Preserves within-clock arbitrary ordering, existing holdings, costs, limits, actual receipt paths and signed M5 marks."
-    result: "Pending."
+    result: "Foresight ceiling, unrestricted drawdown. All days chose either or both sides independently. Four disjoint peak bounds 19904.16/12674.85/19061.03/19469.64, recent 19626.97 terminal 19507.80. Matched peak 18996.52 vs 47387.69/38050.30. No margin relaxation. Only excludes common daily sign decisions on full pool with mandatory admissions."
     notes: "Hindsight-only opportunity diagnostic on OKX26, four disjoint blocks plus overlapping recent and independently optimistic matched controls. Do not export an optimal sequence or use in signals. No parameter search, risk changes, training or UI."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-day-direction-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-origin-vwap-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
