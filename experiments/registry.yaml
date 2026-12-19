@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-cross-active-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 839400dc45393daddb7f8b4d8fbf77932f45854e
+    status: active
+    question: "Does requiring the original single-side H1 box to remain active before the upper or lower wick improve the paired M15 cross portfolio?"
+    single_variable: "Reject a supplemental M15 cross only when its own frozen parent was inactive before the wick. Keep all original standing trades and the chosen parent identity, with no fallback or retrospective parent replacement."
+    result: "Pending."
+    notes: "Post-hoc on registered lower reclaim and upper M1-D ledgers. Independently reconstruct the first two consecutive closed H1 escapes at or before the M15 open using immutable 5m bars, reconcile native state and check parent clocks. Distinguish both directions, paired and funded results, and the ETH exception."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-upper-cross-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 429eb7fa03ac246d47d3d2285ca7d15f42168198
