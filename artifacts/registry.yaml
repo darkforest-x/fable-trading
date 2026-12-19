@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-watch-one-miss-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_watch_one_miss
+    source_repo: darkforest-x/fable-trading
+    source_commit: 557dc10ca8c7121392f4b80e016cb20c6ec9a83c
+    generator_commit: 557dc10ca8c7121392f4b80e016cb20c6ec9a83c
+    source_path: experiments/active/exp-spike-mac-watch-one-miss-okx26-20261219-v1/okx26-mac-watch-one-miss.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-watch-one-miss-okx26-20261219-v1/okx26-mac-watch-one-miss.json.gz
+    sha256: 231ef29396681c871bb0c0d579a09a8877302af928fc244ba879de1cc1746530
+    size_bytes: 162413
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Each single source omitted on all four original clocks. Frozen shadow admissions, recomputed account sizing, actual costs and five-minute drawdown with adverse-path comparison."
+
   - artifact_id: spike-mac-preserve-watch-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_preserve_watch

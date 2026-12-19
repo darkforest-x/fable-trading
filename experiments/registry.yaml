@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-watch-one-miss-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 86c87ef1c480347a2e5e9ae4ca0c34a82c1d7233
-    status: active
+    source_commit: 557dc10ca8c7121392f4b80e016cb20c6ec9a83c
+    status: inconclusive
     question: "Would any individual missed fill turn a profitable half-year into a loss under the daily-watch payer policy?"
     single_variable: "One funded source order at a time receives no cash allocation. Keep the entire Swift shadow schedule unchanged and apply the same source omission to matched calendars. No reassignment, priority, fee, market, exit or size rule changes."
-    result: "Pending."
+    result: "Missing one previously funded order flips four of 95 first-half cases and one of 119 second-half cases into losses. Worst rolling end 1527.28 with VVV missing. Missing Dec 17 ETH alone ends 1576.33. No replacement allowed by existing shadow. Dependent sensitivities only."
     notes: "Check original and adverse account replays, revalue all later quantities and five-minute drawdowns. Report worst and break-even failures for each of four adjacent halves and the overlapping recent. These are dependent sensitivities, not forward observations or policy selection."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-watch-one-miss-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-preserve-watch-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
