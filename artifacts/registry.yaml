@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-start-cohort-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_start_cohort
+    source_repo: darkforest-x/fable-trading
+    source_commit: e75bf5508537856e09dfd082a8353319eeee1f4a
+    generator_commit: e75bf5508537856e09dfd082a8353319eeee1f4a
+    source_path: experiments/active/exp-spike-mac-start-cohort-okx26-20261219-v1/okx26-mac-start-cohort.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-start-cohort-okx26-20261219-v1/okx26-mac-start-cohort.json.gz
+    sha256: 094edc34ec07d2548ce4c536303439e857a6ef39b88ddaacf7d29367c1c1fec3
+    size_bytes: 1508489
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Fixed first-cutoff funding stress for both frozen Mac books. Original observation sets unchanged. Native receipt controls and reallocation, including direct and displaced trades. Prior symbol selection bias remains."
+
   - artifact_id: spike-mac-cross-family-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_cross_family
