@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-coin-clock-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 141463fc7546484af6337bd0806199d02aae4972
-    status: active
+    source_commit: 7db8a7071217d39cb5e6c2e8d9c67e41cc5a0398
+    status: inconclusive
     question: "What does the prior-worst coin filter actually produce when a rolling six-month simulation crosses a fixed June or December change date?"
     single_variable: "Apply each latest strictly completed fixed-half reference ranking to new native signals, instead of freezing the ranking at rolling-window inception. Preserve reservations through the switch."
-    result: "Pending."
+    result: "Swift fixed-calendar update matched 1522 fixed signals. One rolling boundary restored 12 DOGE candidates, 2 funded. Rolling end 1684.97 vs 1656.45 USDT, 7.24 percent marked drawdown. No forward claim."
     notes: "Offline Swift observer consumes only settled fixed-period baseline summaries and source signal clocks. Reconcile all prior fixed-window choices, current positions across the cutoff, paired random calendars, adverse paths and the original rolling case. No live account or UI changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-coin-clock-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-coin-placebo-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
