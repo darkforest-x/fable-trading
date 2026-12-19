@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-anchor-miss-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: d202dd19c9a4acaeea6cc34be93c121cc404b25b
+    status: active
+    question: "Does one missed allocation reverse the failed-anchor expansion versus its calendar baseline, or erase half-year profits?"
+    single_variable: "Suppress one source allocation at a time in both chronological accounts and each matched clock wherever originally paid. Retain original reservations, original releases and fixed reference lists. Resize remaining orders."
+    result: "Pending."
+    notes: "All source events paid by either policy in each of four sequential windows and the overlapping recent half. Reuse signed Nautilus receipts, same costs and adverse paths. Historical sensitivity only. Include the previously identified December UNI and ETH examples. No admission tuning."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-failed-anchor-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 88787ca09439588c1e3cfe6735db3d4674aa2b1c
