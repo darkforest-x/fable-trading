@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-backward-inputs-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: cbb24cc9a542b4aad7677fbeb51ee29a89f464d3
+    status: active
+    question: "Is the immediately preceding disjoint half year covered for a fixed-rule retrospective replication of the original daily Mac payer portfolio?"
+    single_variable: "Shift only the input window to UTC 2024-06-01 through 2024-12-01. Freeze the original daily payer recipe, OKX26 members subject to original per-week history, no prior settlement outside the window, same signed two-seat accounting, fee basis, horizons and controls."
+    result: "Pending."
+    notes: "Coverage stage only. Validate read-only native M5, H1, H4 and daily inputs and public OKX monthly funding ticks with original time and gap checks, including agreement at the old boundary. No trade or profit result. The validation is backward historical and subject to cohort selection, not fresh prospective evidence."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-overlap-attribution-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: d1d0c6facee0805d378b6ad44ca7f88488f70343
