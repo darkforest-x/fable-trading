@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-middle-clocks-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_middle_clocks
+    source_repo: darkforest-x/fable-trading
+    source_commit: de2e6e7957dbccbccdea19af1b14a39e6824b171
+    generator_commit: de2e6e7957dbccbccdea19af1b14a39e6824b171
+    source_path: experiments/active/exp-spike-mac-middle-clocks-okx26-20261219-v1/okx26-mac-middle-clocks.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-middle-clocks-okx26-20261219-v1/okx26-mac-middle-clocks.json.gz
+    sha256: 0513d3ae1342ff55d4c0e4e3473caa29aa3d19f241fb3f45b82f9ac595c9417b
+    size_bytes: 268693
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Fixed M15 portfolio plus other weekly V3 M2-A clocks on the same historical lower sweep and midpoint rule. Includes exact economic copies, matched clocks, displaced settlements, bounds and ETH disposition."
+
   - artifact_id: spike-mac-eight-month-capital-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_eight_month_capital

@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-middle-clocks-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ad3086b623f062feb1edf0b627ed9a345dab9a67
-    status: active
+    source_commit: de2e6e7957dbccbccdea19af1b14a39e6824b171
+    status: rejected
     question: "Does expanding only the M15 post-sweep midpoint supplement to the other established weekly M2-A chart clocks improve the fixed account?"
     single_variable: "Retain all original midpoint orders. Add the other V3 weekly M2-A confirmations on the frozen multi-chart tape using the same latest strictly earlier lower H1 box crossing and midpoint test as M15. No upper-sweep veto or other new gate."
-    result: "Pending."
+    result: "106 distinct additions over four disjoint halves, 45 funded. All four deltas negative -35.80/-1.00/-36.82/-41.79. Recent 16 added fills returned 5.40 but displaced 11 worth 46.41. End 1379.21 DD 6.10%, paired 1408.50 vs 844.17/771.79. ETH H2 and M30 blocked by M15."
     notes: "Use prior single-box lower records by same instrument and NY week and confirm with the earlier Swift rule. Preserve the original M15 quote semantics, separate simultaneous contracts, keep current control rows for true aliases. Explicit ETH disposition."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-middle-clocks-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-middle-swing-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
