@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-visible-swing-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_visible_swing
+    source_repo: darkforest-x/fable-trading
+    source_commit: d7eb221e70e658eadf09da86b78577929aff21d9
+    generator_commit: d7eb221e70e658eadf09da86b78577929aff21d9
+    source_path: experiments/active/exp-spike-mac-visible-swing-okx26-20261219-v1/okx26-mac-visible-swing.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-visible-swing-okx26-20261219-v1/okx26-mac-visible-swing.json.gz
+    sha256: a57f7470f421e5efdc3db5d6ad6c48c155c372805dff81db78f95b3fb4268f58
+    size_bytes: 615531
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Ordered same-coin 24h evidence from 289 closed price points for day-room candidates. Verify Swift against reverse suffix extrema, original clocks and paired controls. Exploratory only."
+
   - artifact_id: spike-mac-day-room-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_day_room
