@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-backward-context-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 975a64fbd17185d3962d6e0b322a3f58378ea002
+    status: active
+    question: "Do all remaining native clocks, peer M3 snapshots and first H1 extension crossings survive the frozen earlier window?"
+    single_variable: "Earlier historical calendar only, UTC 2024-06-01 to 2024-12-01. Preserve all original Mac clocks, quotes and decision semantics."
+    result: "Pending."
+    notes: "Same registered earlier packets. Verify each bridge, cross-timeframe agreement and prefix truncations before fills. No scoring or retuning."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-backward-native-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 991d0fea9ce78a005916e49bc8d40c08296ffd96
