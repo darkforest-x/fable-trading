@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-payer-shadow-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_payer_shadow
+    source_repo: darkforest-x/fable-trading
+    source_commit: e692eafcce9d931f3192193bcb67618636338625
+    generator_commit: e692eafcce9d931f3192193bcb67618636338625
+    source_path: experiments/active/exp-spike-mac-payer-shadow-okx26-20261219-v1/okx26-mac-payer-shadow.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-payer-shadow-okx26-20261219-v1/okx26-mac-payer-shadow.json.gz
+    sha256: 1f90da7ea032bf3657d3d62caf32c5dabc3614036ca5a432d8cbe289ec50571a
+    size_bytes: 732023
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Verified Swift reservation by portfolio and adverse path, frozen prior payer labels, original and payer deltas, native receipts revalued with existing costs and independent control calendars."
+
   - artifact_id: spike-mac-prior-payer-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_prior_payer
