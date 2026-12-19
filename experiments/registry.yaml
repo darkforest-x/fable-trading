@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-either-middle-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ac232ed7a62abaa0b2f6f256f9598a2b69763df7
+    status: active
+    question: "Does the union of single and dual H1 lower sweeps add economic value to the original V3 M15 midpoint reclaim and shadow M4-A portfolio?"
+    single_variable: "Only accept a V3 M2-A when either independently linked prior box passes its own midpoint test. Pay a shared V3 order once, giving the frozen single account precedence. All other entries and prices stay fixed."
+    result: "Pending."
+    notes: "Reconcile both archived M15 arms before union. Measure filled increments and displacement, paired controls, full NY signal-week deletion influence on both accounts, rolling ETH and separate historical halves. All selections exploratory with no risk changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-dual-middle-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c107908e4b3eaea665d95f4888e127d0d67dee35
