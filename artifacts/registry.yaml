@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-upper-both-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_upper_both_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4384939d58a7cc3fa1798cb4e1c82c23cfaeb9b7
+    generator_commit: 4384939d58a7cc3fa1798cb4e1c82c23cfaeb9b7
+    source_path: experiments/active/exp-spike-mac-upper-both-okx26-20261219-v1/okx26-mac-upper-both-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-upper-both-okx26-20261219-v1/okx26-mac-upper-both-capital.json.gz
+    sha256: aaee68a73c621eb6be5dabfd97df473624dd626eb14c0da4da58309bd6762798
+    size_bytes: 280101
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same execution conditions, instrument marks and original midpoint capital base. Distinguish shared contracts from distinct quotes. Compare actual target payments and matched random time controls."
+
+  - artifact_id: spike-mac-upper-both-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_upper_both
+    source_repo: darkforest-x/fable-trading
+    source_commit: e870682067e40bc37d68e8cdb90f317e29c9c8fb
+    generator_commit: e870682067e40bc37d68e8cdb90f317e29c9c8fb
+    source_path: experiments/active/exp-spike-mac-upper-both-okx26-20261219-v1/okx26-mac-upper-both.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-upper-both-okx26-20261219-v1/okx26-mac-upper-both.json.gz
+    sha256: ba432cc76b06cdc07499fd705c3df94cd4b94bd723e8d4ef1087ba2937af799a
+    size_bytes: 27934
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same compiled upper M1-D engine on identical M15 clocks, change H1 structure confirmation mode only. Recheck all prefixes and delayed quotes."
+
   - artifact_id: spike-mac-recovery-sides-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_recovery_sides

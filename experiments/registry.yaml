@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-upper-both-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 5f6b10f8cc9f3ddc49b88ab05b656d3be8214ea1
-    status: active
+    source_commit: 4384939d58a7cc3fa1798cb4e1c82c23cfaeb9b7
+    status: rejected
     question: "Does double instead of single H1 confirmation improve paid midpoint and opposite exits of the research upper M1-D and its marginal value to the locked midpoint account?"
     single_variable: "Only change the additional upper M1-D H1 reference box confirmation from single to both sides. Same compiled tracker, 219 packets, M15 clocks, delayed M5 quotes, original terms, capital priority and controls. Test each separately against midpoint."
-    result: "Pending."
+    result: "44 across four disjoint halves, 25 paid midpoint and 13 opposite, -6.91R vs -5.39/-5.13R. 29 shared with single -4.06R. Ends 1093.56/870.13/1047.06/1243.60. Recent 7 funded added +20.40, account -12.76 to 1413.83 with DD 6.02%, matched 1443.85 vs 889.44/932.52."
     notes: "Same four disjoint half-years Dec 2024 to Dec 2026 plus overlapping recent. Compare rates conditional on executable confirmations and decompose economic overlap. No threshold search, training, change to risk or UI."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-upper-both-okx26-20261219-v1, spike-mac-upper-both-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-recovery-sides-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
