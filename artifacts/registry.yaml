@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-quote-gap-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_quote_gap
+    source_repo: darkforest-x/fable-trading
+    source_commit: 81007aed0f4ed7313fdbe458c2829967a4ea58a1
+    generator_commit: 81007aed0f4ed7313fdbe458c2829967a4ea58a1
+    source_path: experiments/active/exp-spike-mac-quote-gap-okx26-20261219-v1/okx26-mac-quote-gap.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-quote-gap-okx26-20261219-v1/okx26-mac-quote-gap.json.gz
+    sha256: 2a11c1dc071ffce2b0798921cdab35d62816957bc7b8b2935d649b59e0a6d054
+    size_bytes: 18409
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Offline Swift three-stage availability, original signed accounts, matched clocks and occupied identifiers for the preselected ETH observation. Historical only."
+
   - artifact_id: spike-mac-higher-anchor-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_higher_anchor
