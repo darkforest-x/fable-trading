@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-upper-cross-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: aceee685385d26ac87b35d7d27bfc1f14bbd7d5e
+    status: active
+    question: "Can an earlier H1 V4.2 upper 1.618 sweep followed by an actionable weekly M15 V3 M1-D improve the existing lower reclaim portfolio?"
+    single_variable: "Supplement only first-arrival short M1-D plans from the same symbol and NY week after a strictly earlier observed crossing of the original single-side upper extension. No contemporaneous alert, price filter, score change, slot reservation or new exit."
+    result: "Pending."
+    notes: "Exploratory symmetry test after the lower ETH example and long-only study. Pin each box before the wick, retain M15 quote delay, recheck both original and clipped feeds. Keep the lower reclaim positions and matched draws intact, decompose opportunity costs in all five historical windows."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-four-follow-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7c91a8272bf44fe16e470c2645fcb3fc881dce08
