@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-winner-budget-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 431e0ff4080faec4932ad8a049eae26b360c1409
+    status: active
+    question: "At fixed two-slot sizing, how many profitable orders, including previously skipped ones, are mathematically necessary for 100x on the full native pool?"
+    single_variable: "Cardinality accounting only. Optimistically remove every loss, bound sizing from simultaneous open gains, enforce original intervals, two slots and symbol exclusion. Compare counting all winners vs giving originally funded winners free."
+    result: "Pending."
+    notes: "Non-tradeable hindsight bounds only. Check exhaustive synthetic subsets, signed funded accounts, early peaks, expiry, and matched controls. No signals, new fills, parameters, or eligibility changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-relative-day-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 86076d376463e016ba4eb19452c922d78ae1d87e
