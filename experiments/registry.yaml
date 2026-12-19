@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-rank-change-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1b0106bd3b72dab7b4e5b92bfe969ff867689d12
+    status: active
+    question: "Does improving directional peer rank in the last hour allow M1-M4 reversals such as ETH on December 17 to compete earlier while meeting the six-month target?"
+    single_variable: "On the full six-clock roster replace absolute peer majority by strict improvement in directional win count over the last 12 M5 closes. Both ranks use the same 24h origin and warm peers. Ties are not wins."
+    result: "Pending."
+    notes: "Five historical OKX26 windows, unchanged signal priority, next close, two seats, risk, exits, costs and matched clocks. Verify both rank snapshots at the original close before allocation. Isolate ETH after settlement and quantify the relaxed ceiling only to rule out unreachable windows. No scanning, fitting or deployment."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-calendar-admission-okx26-20261219-v1
     canonical_report: docs/learnings/spike-mac-calendar-admission.md
     source_repo: darkforest-x/fable-trading
