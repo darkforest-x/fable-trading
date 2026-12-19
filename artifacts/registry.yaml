@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-middle-seat-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_middle_seat
+    source_repo: darkforest-x/fable-trading
+    source_commit: cdc229a3b460efd1142c95d2d6fb609c723e8d57
+    generator_commit: cdc229a3b460efd1142c95d2d6fb609c723e8d57
+    source_path: experiments/active/exp-spike-mac-middle-seat-okx26-20261219-v1/okx26-mac-middle-seat.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-middle-seat-okx26-20261219-v1/okx26-mac-middle-seat.json.gz
+    sha256: 3d7e5f4a422abd94f92ee78862284f1156aff520cb97bb14c20ad97ab308a742
+    size_bytes: 369996
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Joint account including frozen shadow-seat candidates, displaced and replacement receipts, matched controls, ETH disposition and source-week influence with observation stream fixed."
+
   - artifact_id: spike-mac-seat-at-close-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_seat_at_close
