@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-live-runner-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 62a113006d58ddb3e46835fc87d99a8b18c28501
+    status: active
+    question: "Can a later same-side order on the same coin profit while an earlier independent plan has paid its first target but its second half remains open?"
+    single_variable: "Admit only if any earlier independent plan on that coin and side has a completed target-one receipt and a still-live final leg at decision. Keep original order sides, terms, model priority, costs, slots and controls."
+    result: "Pending."
+    notes: "Apply to the complete Mac ledger. Earlier plans need not have been funded. Only observable leg events through the closed signal, retire before observing and miss same-close round trips. Verify truncated replay, ETH, alternate paths and overlaps."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-day-bound-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: af0774722b349e1fe9a06c4526101be6493aeb55
