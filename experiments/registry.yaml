@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-peer-marks-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b2963b85150a124ea231f0897e3355d1e62b9da5
+    status: active
+    question: "At a Mac signal close does a majority of same-direction open plans on other coins already moving in favor improve the complete M1-M4 portfolio?"
+    single_variable: "Gate admissions on a strict majority of favorable pre-fee price changes among other symbols with an earlier same-side, still-open candidate at the signal close. One latest open plan per peer with the existing score and ID tie order. Do not allocate peer observations or change any position rule."
+    result: "Pending."
+    notes: "Frozen multi-source book. Use prior quotes strictly before the current signal close, consume completed exit events at or before it, and never expose future exits to the Swift selector. Independently check shortened streams, control mapping and signed occupancy bounds, including the December ETH candidate. No fitting."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-cross-active-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7d2276ca96318059908db7b7b4001c538af22d86
