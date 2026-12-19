@@ -24,3 +24,12 @@ def test_hour_cannot_rewrite_quarter_or_reactivate_an_invalid_quote():
     assert m.h.prefix(packet,dict(packet,expanded=[]),r["t"])==1
     with pytest.raises(AssertionError):
         m.h.prefix(packet,dict(rows=[],early=[],expanded=[]),r["t"])
+
+
+def test_dual_h1_copies_keep_one_whole_random_cohort():
+    from yoyo.research_workspace.spike_goal import mac_monday_hour_capital as cash
+    ticket = dict(i=2,score=45,symbol="A",time=600000,end_i=50,side=1,price=15,stop=14,targets=[16,17])
+    cohort = [dict(ticket,event=k,draw=d) for k in ["single","dual"] for d in [0,1,2]]
+    reduced,duplicates = cash.unique(dict(tickets=cohort,alternative=cohort))
+    assert duplicates=={"single":"dual"}
+    assert reduced["tickets"]==reduced["alternative"]==cohort[3:]
