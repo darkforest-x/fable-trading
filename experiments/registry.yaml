@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-dual-wick-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 7fa707c4e53a32516c5590abadba959af420fb8b
-    status: active
+    source_commit: 8b2846b54ea9f21ecd713ff854216acb458d443a
+    status: inconclusive
     question: "On the exact same first M15 down wick which frozen H1 1.618 line is nearer to the observed low?"
     single_variable: "Compare the singleSide and bothSides lines only, pairing by symbol and M15 close on the existing all-wick observer archive before any V3 or funding selection."
-    result: "Pending."
+    result: "Geometry only. Of 505 paired first wicks across four disjoint halves 448 had identical 1.618 levels. Single closer on 40 vs 17 dual among differences, whole-week symmetry reference p 0.000948. Only 4 different pairs were both active. Recent 10 vs 5 with 133 ties. No price direction or profitability inference."
     notes: "Descriptive geometry at the wick close, no forward prices, returns, or trades. Relative overshoot per line, identical levels separated. Exact paired sign-flip reference by whole NY week, no randomized data split. Four disjoint halves, combined and overlapping recent separate. Conditional on both lines being crossed, no forecast or activation."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-dual-wick-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-either-middle-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
