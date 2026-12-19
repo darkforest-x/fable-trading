@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-calendar-protection-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_calendar_protection
+    source_repo: darkforest-x/fable-trading
+    source_commit: 46be017785665ddecada42fef896a993b830d5d5
+    generator_commit: 46be017785665ddecada42fef896a993b830d5d5
+    source_path: experiments/active/exp-spike-mac-calendar-protection-okx26-20261219-v1/okx26-mac-calendar-protection.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-calendar-protection-okx26-20261219-v1/okx26-mac-calendar-protection.json.gz
+    sha256: 571a79250cd770e7898551cfbf3fa6080a44f071b8c32e7c5a49d60326135cb9
+    size_bytes: 15865
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Paired six-month protected inequalities on calendar and failed-anchor authorizations. Reconciled native allocations and OHLC, including summer ENA. Kept both first-leg and relaxed envelopes."
+
   - artifact_id: spike-mac-variance-time-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_variance_time
