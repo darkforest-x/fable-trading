@@ -69,7 +69,8 @@ def main(root):
         assert native["generated"]==before["native"]["generated"]
         with ThreadPoolExecutor(max_workers=3) as workers:
             packets = list(workers.map(lambda job:scan(exe,fw,symbols,first,job),old.months(chain.WINDOWS)))
-    keep = [separate(now,prior) for now,prior in zip(packets,before["packets"],strict=True)]
+    assert len(packets)==len(before["packets"])
+    keep = [separate(now,prior) for now,prior in zip(packets,before["packets"])]
     batches,missing = old.schedule(keep,chain.WINDOWS,first)
     radar.decisions(batches,fw,paper.MIN_STOP_FRACTION,windows=chain.WINDOWS)
     shared,stats = {},Counter()
