@@ -42,10 +42,14 @@ def compare(name,inputs,daily,gates,prior,reference,exe):
     join = ext.scope.scoped(ext.join,PREFIX=both.PREFIX)
     full,eligible = join(base,broad,reference["added"],prior["proof"],gates["full"]["proof"])
     assert eligible==set(reference["eligible"])
-    chain.check_book(full,reference["shadow"],market,grid)
     alt = {chain.cap.key(t):t for t in full["alternative"]}
     for k,items in chain.cc.groups(full["tickets"]):
-        original = policy.finance(items,eligible,reference["shadow"][k],alt,market,grid,exe)
+        # JSON converts NumPy net values to Python floats. Rebuild and compare
+        # every field first to keep the original scalar type during attribution.
+        stored = reference["shadow"][k]
+        current = chain.fv.value(items,alt,market,grid)
+        assert all(stored[key]==v for key,v in current.items())
+        original = policy.finance(items,eligible,dict(stored,**current),alt,market,grid,exe)
         assert all(reference["accounts"][k][key]==v for key,v in original.items())
     evaluate = ext.scope.scoped(ext.evaluate,PREFIX=both.PREFIX,join=join,confirmations=forward)
     result = evaluate(name,inputs,daily,gates,proof,exe,prior)
