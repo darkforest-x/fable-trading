@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-binding-limit-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 06641f982f65f6eb426506a9f7cc4db390aa5f26
+    status: active
+    question: "Do trades whose existing stop distance permits the original risk size without hitting the per-ticket notional cap at decision time have more usable returns?"
+    single_variable: "Require only that original 1 percent stop-based size not exceed existing 0.75 notional cap at signal close. No change to budget, rounding, delayed price, order size or margin. Use original native plans, never later receipt sizing as a filter."
+    result: "Pending."
+    notes: "Full M1-M4 OKX26 pool five intervals. Unrounded closed plans and independent Swift comparison. Separate cap status at later quote for audit only. Same native receipts, alternative paths and two matched clock controls. No parameter scan."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-origin-pullback-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6febcbfa94ac8f9713f1aee2cca7f969802dcc42
