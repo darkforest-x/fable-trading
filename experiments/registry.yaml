@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-virtual-budget-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2b01d8c835c5216f3a7463b395e45f12b1e36d81
+    status: active
+    question: "Keeping every funded calendar contract, what minimum number of its virtual reservations must be forfeited for even a clairvoyant six-clock plus H8 portfolio to exceed 100000 U?"
+    single_variable: "Only the number of previously mandatory zero-capital reservations released varies. All original funded contracts are mandatory. A released reservation can be skipped or funded, giving an optimistic lower bound."
+    result: "Pending."
+    notes: "Offline exclusion test only, no change of policy. Verify the original calendar and existing six-clock endpoints. Keep all signed native marks, fees and slot limits, waive drawdown and supplementary filters. Combine exact release choices at verified flat boundaries, compare the same two endpoint constraints on each control clock. No per-order hindsight output."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-extension-edge-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5615b9c247c3ca342e111314613d783384744793
