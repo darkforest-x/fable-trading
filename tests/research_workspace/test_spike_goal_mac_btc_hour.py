@@ -21,3 +21,16 @@ def test_structural_only_monday_and_first_weekly_close():
         b.clocks(w,d)
     with pytest.raises(AssertionError):
         b.clocks(dict(w,monday=True),d+h)
+
+
+def test_only_btc_structure_can_be_priced_before_monday_close():
+    from yoyo.research_workspace.spike_goal import mac_btc_hour_capital as cash
+    row = dict(t=b.radar.HOUR,event="BTCH1/entry",arm="V4.2",symbol=b.BTC)
+    feed = dict(symbols=[b.BTC],batches=[dict(monday=True,start=0,cutoff=b.p.DAY,rows=[row])])
+    cash.validate(feed)
+    row["arm"] = "V3"
+    with pytest.raises(AssertionError):
+        cash.validate(feed)
+    row.update(arm="V4.2",symbol="ETH-USDT-SWAP")
+    with pytest.raises(AssertionError):
+        cash.validate(feed)
