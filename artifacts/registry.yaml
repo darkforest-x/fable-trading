@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-backward-receipts-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_backward_receipts
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1072e522aed6de9513689645c2b2f80d457d081c
+    generator_commit: 1072e522aed6de9513689645c2b2f80d457d081c
+    source_path: experiments/active/exp-spike-mac-backward-receipts-okx26-20261219-v1/okx26-mac-backward-receipts.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-backward-receipts-okx26-20261219-v1/okx26-mac-backward-receipts.json.gz
+    sha256: 374eff6b727a2df2e99cbf687fd544ee958053f3bda3adc837b83a0ed5410aac
+    size_bytes: 2856966
+    data_cutoff: "2024-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Earlier native desk clocks settled with registered costs and funding, original control clocks, quote checks, execution reuse and adverse paths. Preserves eight ordered sources from six timeframes."
+
   - artifact_id: spike-mac-backward-context-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_backward_context

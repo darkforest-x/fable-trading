@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-backward-receipts-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ca2e30af08d16b9649e578dc5223c322a258c0ab
-    status: active
+    source_commit: 1072e522aed6de9513689645c2b2f80d457d081c
+    status: inconclusive
     question: "Can the original Mac six-clock books be independently settled for the earlier historical half without changing order eligibility or control matching?"
     single_variable: "Earlier calendar only, UTC 2024-06-01 to 2024-12-01, same 1000 USDT origin, fee, slippage, funding, stop and seat policies."
-    result: "Pending."
+    result: "NautilusTrader 1.231.0 returned all 6492 submitted historical candidates and clock-matched draws. The original merge retained 5213 unique plans of which 5178 had both matched controls. No funded-result selection."
     notes: "NautilusTrader execution only. Retain matched clocks, alternate ambiguous fills and source contract identity. Recover the full original six-clock pool before reapplying any voter or daily watch selection. No fitting or promotion."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-backward-receipts-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-backward-context-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
