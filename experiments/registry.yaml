@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-upper-both-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5f6b10f8cc9f3ddc49b88ab05b656d3be8214ea1
+    status: active
+    question: "Does double instead of single H1 confirmation improve paid midpoint and opposite exits of the research upper M1-D and its marginal value to the locked midpoint account?"
+    single_variable: "Only change the additional upper M1-D H1 reference box confirmation from single to both sides. Same compiled tracker, 219 packets, M15 clocks, delayed M5 quotes, original terms, capital priority and controls. Test each separately against midpoint."
+    result: "Pending."
+    notes: "Same four disjoint half-years Dec 2024 to Dec 2026 plus overlapping recent. Compare rates conditional on executable confirmations and decompose economic overlap. No threshold search, training, change to risk or UI."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-recovery-sides-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f30010c0fa59ea0ce884d4f0cddec2581e0d8edf
