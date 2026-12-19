@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-room-votes-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4dc955661ef2606d8c512fb1f2c94b3a34aba436
+    status: active
+    question: "Can relative target room select better opportunities on both vacant and occupied six-clock Mac books?"
+    single_variable: "Replace the absolute one-day target-room predicate with a strict majority comparison against the latest strictly earlier signal per other coin in the same NY week. Reject no peers and ties."
+    result: "Pending."
+    notes: "Restore the archived native target projections. Potential reward uses the signal close, both exit targets, original entry and limit costs, size presets and no future funding. Execute unchanged Nautilus receipts including actual funding. Compare with the absolute rule, matched clocks, first versus second admissions and adverse exits."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-sign-routing-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f980261318ab0bd674f4b6cf3a2608011389fa90
