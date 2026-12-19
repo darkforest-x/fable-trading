@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-joint-sweep-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4d91ca4612c25be04b9618864d133b2467768e3c
+    status: active
+    question: "Does allowing subsequent same-symbol V3 longs after synchronous single and dual H1 lower-extension sweeps add value to the daily watch payer account?"
+    single_variable: "Supplement the unchanged account when both latest strictly earlier V4.2 H1 lower 1.618 first sweeps share the M15 wick, coin and NY week. Identical boxes are one observation. No new entry prices or thresholds."
+    result: "Pending."
+    notes: "Use the five archived dual-mode windows only. Verify strict prefix decisions, matched calendars, economic duplicates, native costs and adverse replay. Attribute same and different boxes and report displacement of the Dec 17 ETH plan. No training or change to original orders."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-major-recovery-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: d7f1fa8f69636b6d5508e85f4c6b905181cfc9aa
