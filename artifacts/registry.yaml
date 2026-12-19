@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-relative-variance-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_relative_variance
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2cad19bb592cfc09184fe528771f0821bbec1092
+    generator_commit: 2cad19bb592cfc09184fe528771f0821bbec1092
+    source_path: experiments/active/exp-spike-mac-relative-variance-okx26-20261219-v1/okx26-mac-relative-variance.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-relative-variance-okx26-20261219-v1/okx26-mac-relative-variance.json.gz
+    sha256: 6b67cfc20b8dc9d8ce0b00a7afdc2feb1f4ab1418c3506ce6bcb0acafd3ae6bb
+    size_bytes: 2995751
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Closed relative variance shares and Swift majority decisions. Signed native chronological accounts, controls, overlap and optimistic capacity diagnostics."
+
   - artifact_id: spike-mac-calendar-cohort-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_calendar_cohort
