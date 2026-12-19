@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-failed-anchor-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_failed_anchor
+    source_repo: darkforest-x/fable-trading
+    source_commit: 88787ca09439588c1e3cfe6735db3d4674aa2b1c
+    generator_commit: 88787ca09439588c1e3cfe6735db3d4674aa2b1c
+    source_path: experiments/active/exp-spike-mac-failed-anchor-okx26-20261219-v1/okx26-mac-failed-anchor.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-failed-anchor-okx26-20261219-v1/okx26-mac-failed-anchor.json.gz
+    sha256: c87357811bc6f28c01779d9448ae2b5789bf645ee231948a7979b3e5cf9886cc
+    size_bytes: 311419
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Signed Nautilus account reallocation, Swift opposite quote references, stable priors, two random clocks and separate optimistic bounds. Retrospective only."
+
   - artifact_id: spike-mac-clock-attribution-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_clock_attribution
