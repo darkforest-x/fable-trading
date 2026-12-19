@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-stop-reclaim-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4499a8f297b2ba35ea92f8d6ef0f69088d9671ed
+    status: active
+    question: "Does a V3 close back across the latest same-side V4.2 protection after an intervening adverse 5m close add robust opportunities to the calendar portfolio?"
+    single_variable: "Append only existing same-week V3 plans with a strictly earlier same-symbol same-side V4.2 quote, a strictly adverse 5m close after publication and before the signal, and a signal close strictly back on the intended side of that stop."
+    result: "Pending."
+    notes: "Compare to the unchanged calendar baseline in five halves using native receipts and independent paired controls. No actual stop, parent allocation or parent outcome required. Keep V3 delayed quote, simultaneous order, prior payer, exclusion list, virtual seats, costs, exits and risk."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-union-miss-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6718e3b9fd25762be296208e1a34c3bd53de6177
