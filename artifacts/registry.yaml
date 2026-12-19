@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-month-four-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_month_four_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3fd6dc9629620036a09a0f8b7e4af6ec977819ae
+    generator_commit: 3fd6dc9629620036a09a0f8b7e4af6ec977819ae
+    source_path: experiments/active/exp-spike-mac-month-four-okx26-20261219-v1/okx26-mac-month-four-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-month-four-okx26-20261219-v1/okx26-mac-month-four-capital.json.gz
+    sha256: be53c047645af6ad35ae9d347cb02e45276b30daa5be800d691e1734f6787fc8
+    size_bytes: 1723243
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Weekly horizon, independent NautilusTrader tickets with funding, control accounts, downside paths, standalone and portfolio displacement. Recent overlaps primary."
+
+  - artifact_id: spike-mac-month-four-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_month_four
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4435a5a1d8575fbe161ed1e72bdecfe208f43325
+    generator_commit: 4435a5a1d8575fbe161ed1e72bdecfe208f43325
+    source_path: experiments/active/exp-spike-mac-month-four-okx26-20261219-v1/okx26-mac-month-four.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-month-four-okx26-20261219-v1/okx26-mac-month-four.json.gz
+    sha256: 3348b13d4589aebade4f44cfeac3f00f3e2b345cd8c93683fc6d792e9bcba3e1
+    size_bytes: 60888
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "H12 Mac V3 first-week M4-A radar. 26 monthly packets, 33544 decisions, 26841 clipped checks and 98180 H12 OHLC matches including warmups. Missing months recorded."
+
   - artifact_id: spike-mac-reclaim-calendar-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_reclaim_calendar
