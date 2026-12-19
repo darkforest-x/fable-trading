@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-weekly-payoff-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: d98851a9dfd0c1d64dbf3769bdb806e658f93e8d
-    status: active
+    source_commit: e31f9771a14578497ef5783787692c8afd42fd01
+    status: rejected
     question: "Do strict new weekly highs in native projected net reward relative to the full stop loss supply useful new entries to the calendar candidate?"
     single_variable: "Append a six-clock plan only if its confirmation-close net reward to loss ratio strictly exceeds every earlier published native plan in the same New York signal week, with at least one earlier quote."
-    result: "Pending."
+    result: "Weekly projected net reward to stop loss records reduced every half. Recent 1328.52 vs 1684.97 U, DD 12.78%, matched 1287.51 vs 789.37 and 682.83. Added 83 fills, 14 wins and net -300.70 U. ETH entered through the original daily relay only."
     notes: "Use both native targets net of entry and limit costs over loss at protection net of entry and stop costs. Compare across symbols and directions, only quotations published strictly before the signal. Keep duration, funding gates, exclusions, calendar, original two-seat allocation, controls and risk fixed. No fitted cutoff."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-weekly-payoff-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-calendar-protection-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

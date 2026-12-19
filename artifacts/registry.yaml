@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-weekly-payoff-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_weekly_payoff
+    source_repo: darkforest-x/fable-trading
+    source_commit: e31f9771a14578497ef5783787692c8afd42fd01
+    generator_commit: e31f9771a14578497ef5783787692c8afd42fd01
+    source_path: experiments/active/exp-spike-mac-weekly-payoff-okx26-20261219-v1/okx26-mac-weekly-payoff.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-weekly-payoff-okx26-20261219-v1/okx26-mac-weekly-payoff.json.gz
+    sha256: 88a4dd17252c43c0987b4718563f7fc563e2fb84e21f48dd285036a052330207
+    size_bytes: 1007779
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original calendar and matched clocks. Strict prior publication only with signal-close costs, prefix checks and independent allocation. No fitted threshold or executable promotion."
+
   - artifact_id: spike-mac-calendar-protection-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_calendar_protection
