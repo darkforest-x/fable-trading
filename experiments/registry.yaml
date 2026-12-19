@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-hour-pool-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0fe4ce8117f3bdbf5407e54e2955154173769839
+    status: active
+    question: "What does the registered H1 radar add beyond the H4-complete shared account on four halves and the December roll?"
+    single_variable: "Add only the quarter H1 feed with its original ranked V3 and both V4.2 arms and closed M15 pending observation, excluding M2-D. Preserve NY clock, first quote, costs, sizing, order, two slots, exits and matching."
+    result: "Pending."
+    notes: "BTC remains the H1 benchmark. Restore the two early halves with the same generated Swift and archived input hashes. Keep the original actual and matched receipts for later halves. All windows reused, recent overlaps primary. Offline only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-four-structures-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: eb895bb2bd760991e6923195281f3ef073211824
