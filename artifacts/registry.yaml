@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-version-access-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_version_access
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0502df8eccdc934b471128874810037dcdc011ac
+    generator_commit: 0502df8eccdc934b471128874810037dcdc011ac
+    source_path: experiments/active/exp-spike-mac-version-access-okx26-20261219-v1/okx26-mac-version-access.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-version-access-okx26-20261219-v1/okx26-mac-version-access.json.gz
+    sha256: fe5c4dac8bba9a8a7de472e245305a0a2e98cf3557528986f1cea28dbf28bcd4
+    size_bytes: 2257098
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Chronological full prior-payer accounts by representative engine with matched controls. Hindsight terminal access bounds are separate, without order selections or a drawdown constraint."
+
   - artifact_id: spike-mac-watch-four-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_watch_four
