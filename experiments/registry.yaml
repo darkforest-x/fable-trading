@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-backward-capacity-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 900b32be0c4b575ddd7bd35956fd302c90cccf82
+    status: active
+    question: "Can the entire six-clock pool on the newly replicated earlier half reach 100000 in terminal wealth through selection alone with or without the last published payer gate?"
+    single_variable: "Eligibility by prior payment only against the complete pool. Keep the earlier calendar, original execution receipts, slot limits and costs fixed. No other screens."
+    result: "Pending."
+    notes: "Replay actual, matched and both random clocks with native receipts. Separately compute a hindsight-only maximum terminal equity with the same slots and marks, unconstrained drawdown. No selected IDs, models or signals exported from optimization."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-backward-payer-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5b532fe588581fb8bf911c2ca1cad35714394962
