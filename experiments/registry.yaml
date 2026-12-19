@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-live-runner-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 62a113006d58ddb3e46835fc87d99a8b18c28501
-    status: active
+    source_commit: 7a728338bbb75e9084a99cb9f5ab90528383e88b
+    status: rejected
     question: "Can a later same-side order on the same coin profit while an earlier independent plan has paid its first target but its second half remains open?"
     single_variable: "Admit only if any earlier independent plan on that coin and side has a completed target-one receipt and a still-live final leg at decision. Keep original order sides, terms, model priority, costs, slots and controls."
-    result: "Pending."
+    result: "Disjoint ends 704.14/983.96/841.42/854.95. Recent 646 candidates and 231 funded, gross 23.79 below fees, end 828.56 DD 32.60%, paired 885.55 vs 876.55/576.05. Both ETH observers paid at 09:40, then 09:45 M2-A net +26.81. All 7139 shared votes agree, no ambiguous changes."
     notes: "Apply to the complete Mac ledger. Earlier plans need not have been funded. Only observable leg events through the closed signal, retire before observing and miss same-close round trips. Verify truncated replay, ETH, alternate paths and overlaps."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-live-runner-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-day-bound-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
