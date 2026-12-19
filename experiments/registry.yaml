@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-reclaim-calendar-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 86de5b0f34525973ea37d5b4597a1bf90032af4a
+    status: active
+    question: "Does the midpoint improvement over the low-only rule survive deleting a whole NY signal week, especially the Dec 14 discovery week, in both accounts?"
+    single_variable: "Omit one entire signal week at a time, including standing orders and both matched controls by parent ID. Rebuild the midpoint and low-only ledgers from the same remaining opportunities. No parameter selection or altered contract."
+    result: "Pending."
+    notes: "Reconcile both original cohorts including displacement, alternate fills and controls. Track the worst and best week omission, and whether gains depend on a single week. Historical influence only. Overlapping trials never count as independent."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-reclaim-middle-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f498f70136bef7f1b7d94e209f67b131ee8398cd
