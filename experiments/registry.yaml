@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-weekly-payoff-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: d98851a9dfd0c1d64dbf3769bdb806e658f93e8d
+    status: active
+    question: "Do strict new weekly highs in native projected net reward relative to the full stop loss supply useful new entries to the calendar candidate?"
+    single_variable: "Append a six-clock plan only if its confirmation-close net reward to loss ratio strictly exceeds every earlier published native plan in the same New York signal week, with at least one earlier quote."
+    result: "Pending."
+    notes: "Use both native targets net of entry and limit costs over loss at protection net of entry and stop costs. Compare across symbols and directions, only quotations published strictly before the signal. Keep duration, funding gates, exclusions, calendar, original two-seat allocation, controls and risk fixed. No fitted cutoff."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-calendar-protection-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 46be017785665ddecada42fef896a993b830d5d5
