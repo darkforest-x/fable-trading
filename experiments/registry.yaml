@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-sign-routing-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ec97e6d6e1b4b580270aa66b398efb19a6d33cfc
+    status: active
+    question: "Can perfect binary prediction of net-positive trades and perfect same-quote ordering alone carry the complete Mac six-clock pool over 100000?"
+    single_variable: "One information relaxation conditional on net-positive plans. Compare mandatory first-compatible winners including best simultaneous ordering with permission to defer a winning opportunity. Determine the minimum number of flat expiry blocks needing the latter permission."
+    result: "Pending."
+    notes: "Pure retrospective diagnostic on registered Nautilus receipts and actual signed five-minute sizing. No cross-clock reuse of profits. Matched timelines have their own future information. Restore original baseline, audit ordering extrema and counterfactual favorable selection without DD. No entry policy, forecast, hindsight IDs or new training."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-first-funded-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7372e6aeaabd379bfbb7eef407d45e28aad5156e
