@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-reserve-core-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_reserve_core
+    source_repo: darkforest-x/fable-trading
+    source_commit: 13d5e9e90028e6daa448ee7baa9c90ccd41626c9
+    generator_commit: 13d5e9e90028e6daa448ee7baa9c90ccd41626c9
+    source_path: experiments/active/exp-spike-mac-reserve-core-okx26-20261219-v1/okx26-mac-reserve-core.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-reserve-core-okx26-20261219-v1/okx26-mac-reserve-core.json.gz
+    sha256: 9b1eb744456c15aabac511ab12c94ee48c9cffe80f697db03f752f51ef7d42fb
+    size_bytes: 1543118
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Causal Swift and Python reservation decisions, independent original controls, marked funded ledger, core displacement bridge and separate optimistic schedule ceilings for five half years. Rejected."
+
   - artifact_id: spike-mac-first-monday-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_first_monday

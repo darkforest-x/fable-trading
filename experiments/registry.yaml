@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-reserve-core-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 07dbc32416f2bc3960cef0b4baa0a0b142cb63c0
-    status: active
+    source_commit: 13d5e9e90028e6daa448ee7baa9c90ccd41626c9
+    status: rejected
     question: "Will preserving one slot for the existing midpoint plus shadow M4-A Mac contracts prevent displacement while retaining enough opportunity from the six-clock pool?"
     single_variable: "Only change admission at each quote. Allow at most one non-core open position. Original two seats, same-symbol exclusion, quote order, costs, risk and native exit rules unchanged. Core membership by same-quote contract equality. No forced early exit."
-    result: "Pending."
+    result: "Reserve one core seat. Four disjoint half ends 794.71, 587.62, 996.34 and 666.82. Second end upper 46546.83. Recent end 732.12 DD 32.67 pct, paired 767.55 vs 731.79 and 513.71. Outside net -467.06, displaced 73 original core trades worth 209.31. ETH M15 blocked by capacity. No approval."
     notes: "All original and matched clocks plus both controls use their own funding state. Verify a Swift receipt stream and independent Python check. Measure displacement and ETH Dec 17. Separately bound any selection subject to this restriction using positive terminal credits from mac_winner_budget and synchronous peak allowance. Four disjoint halves and overlapping recent, exploratory only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-reserve-core-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-first-monday-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
