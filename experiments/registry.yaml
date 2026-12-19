@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-middle-seat-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f5d47d7736521ad9f6a37335b31e856b7e824d57
+    status: active
+    question: "Can the fixed as-of-close M3-supported M4-A stream improve the original midpoint reclaim portfolio after real slot contention?"
+    single_variable: "Add only the registered shadow-seat M4-A stream to the original midpoint portfolio, retaining identical decision terms and existing priority."
+    result: "Pending."
+    notes: "Original risk and costs, one M5 delayed quote, separate halves and overlapping recent. Preserve control membership. Remove each signal week from the two allocation books for influence only, leaving causal shadow observations fixed. Compare the Dec 17 ETH disposition. Historical exploratory test only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-seat-at-close-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c3217063800a8b66602d1903569025edc54ef6ba
