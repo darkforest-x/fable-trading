@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-swing-pool-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 50679074be15f7a0934a68babbb6da823b65c672
-    status: active
+    source_commit: 15f8487949197b1cad8bde771129ce566c722c24
+    status: rejected
     question: "Does the prior ordered same-direction 24h move cover the remaining final target well enough to trade the full native pool?"
     single_variable: "Only require the existing closed M5 visible-swing predicate on the entire original Mac pool. No minimum daily projected return gate."
-    result: "Pending."
+    result: "Ordered swing alone ended 586.08 U with 52.71% DD, paired 564.81 vs 620.15 and 556.50. Paired final limits 373 of 1646 vs 383 and 364. Four separate halves ended 758.11, 698.53, 692.52 and 612.86 U. Relaxed rolling peak 20654.15 U."
     notes: "Compare frozen Mac source eligibility with every earlier conditional witness. Actual Nautilus receipts, original two slots and costs, two matched clocks, four separate half-years and one overlapping rolling window. No training or changes to thresholds."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-swing-pool-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-month-two-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

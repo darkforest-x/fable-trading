@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-swing-pool-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_swing_pool
+    source_repo: darkforest-x/fable-trading
+    source_commit: 15f8487949197b1cad8bde771129ce566c722c24
+    generator_commit: 15f8487949197b1cad8bde771129ce566c722c24
+    source_path: experiments/active/exp-spike-mac-swing-pool-okx26-20261219-v1/okx26-mac-swing-pool.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-swing-pool-okx26-20261219-v1/okx26-mac-swing-pool.json.gz
+    sha256: dafacb3596903397801bda43811bf170f5db3ffcd819fe1c8edbf35836e7e41e
+    size_bytes: 2111962
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Actual first and final limit payment counts in eligible, excluded and funded groups, matched controls, causal ordered witnesses, costs and ceilings."
+
   - artifact_id: spike-mac-month-two-capital-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_month_two_capital
