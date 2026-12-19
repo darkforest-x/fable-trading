@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-once-structure-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_once_structure
+    source_repo: darkforest-x/fable-trading
+    source_commit: bc2fe3934a8c85d6cb40d4e931ee4a144d3b0963
+    generator_commit: bc2fe3934a8c85d6cb40d4e931ee4a144d3b0963
+    source_path: experiments/active/exp-spike-mac-once-structure-okx26-20261219-v1/okx26-mac-once-structure.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-once-structure-okx26-20261219-v1/okx26-mac-once-structure.json.gz
+    sha256: 30db2d8aadbb1b4f7e5c89de37893d91682aad61800b238b00800bbcd1b3ff3c
+    size_bytes: 173357
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "First eligible confirmation per active observation, immutable quote order and shared-slot reallocation; no outcome-based gating or changes to the trading app."
+
   - artifact_id: spike-mac-eth-week-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_eth_week

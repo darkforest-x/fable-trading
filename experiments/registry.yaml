@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-once-structure-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6fafb6a922cf607c0e6a29bbae6f1f6850c91c73
-    status: active
+    source_commit: bc2fe3934a8c85d6cb40d4e931ee4a144d3b0963
+    status: rejected
     question: "Does consuming each live structural observation only once improve the V3 portfolio and prevent repeated entries following the same reversal?"
     single_variable: "Admit only the first executable V3 per prior active V4.2 observation, consuming all newly supporting parents on that clock even if full. Original quote, score and event order, no new freshness, unchanged risk and original paired controls."
-    result: "Pending."
+    result: "First quotes only cut disjoint ends to 813.30/940.47/1000.89/873.41, better in two halves and worse in two. Recent 143 fewer candidates but only two fewer fills. Eight omitted funded parents had earned 92.16, seven unlocked lost 23.36. ETH still traded. End 951.64 vs 1060.51, DD 17.74% vs 12.03%, paired 982.00 vs 835.81/973.17. Verified 548 shortened and 253 common decisions."
     notes: "Compare with all V3 confirmations while a same-side V4.2 plan remains open. Coverage and replacement counts, earlier closed prefixes, overlap and ETH day. Same reviewed histories, no fitting or deployment."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-once-structure-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-eth-week-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
