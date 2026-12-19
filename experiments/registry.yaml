@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-peer-four-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b562dcebce5200e993829067760ed5d3fe7e9d0c
+    status: active
+    question: "Does the positive M4-A contribution with aligned peer M3 persist as a two-slot standalone account across all Mac chart sources?"
+    single_variable: "Retain only M4-A in the complete peer-majority book. All clock, stop, priority, cost and capital settings unchanged."
+    result: "Pending."
+    notes: "Exploratory selection after looking at six family subtype contributions. Reconcile displacement. Delete each signal week in turn as a dependence check, carrying original membership to matched controls. Four nonoverlapping halves and an overlapping recent sample. No training."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-day-family-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 15f8487949197b1cad8bde771129ce566c722c24
