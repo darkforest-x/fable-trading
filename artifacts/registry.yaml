@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-five-follow-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_five_follow
+    source_repo: darkforest-x/fable-trading
+    source_commit: c2fe9362d95ed67be0982220c0fd379a0a6d4a7a
+    generator_commit: c2fe9362d95ed67be0982220c0fd379a0a6d4a7a
+    source_path: experiments/active/exp-spike-mac-five-follow-okx26-20261219-v1/okx26-mac-five-follow.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-five-follow-okx26-20261219-v1/okx26-mac-five-follow.json.gz
+    sha256: 7f852d56da6e03829d2da87fa7a4ede54d714f50f91537c23681c4b7437f175d
+    size_bytes: 895301
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen desk M3 observer paths at the first complete M15 clock after or at M5 visibility with original H1 pivots. No fills, profit claims or eligibility changes."
+
   - artifact_id: spike-mac-v4-before-v3-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_v4_before_v3

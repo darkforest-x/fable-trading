@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-five-follow-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: fed7cfa88a62425b3f80958a1ffaf34716a959fe
-    status: active
+    source_commit: c2fe9362d95ed67be0982220c0fd379a0a6d4a7a
+    status: rejected
     question: "Does the previously unmonitored structural M5 M3 stream supply executable retests under the unchanged Mac follow-up rules?"
     single_variable: "Change only the source chart to archived H1-range M5 V4.2 events, single and both modes. Publish the first visible signal to the existing M15 monitor at the first complete review clock at or after observation. No partial M15 bar or retroactive signal."
-    result: "Pending."
+    result: "Across four nonoverlapping OKX26 halves, 5252 structural M5 M3 signals yield 5249 complete desk starts, 409 retests, five internal breaks, four reviews and zero eligible orders. No capital simulation is warranted. Verified 358 prefix paths and 1406 overlapping paths."
     notes: "Verify five-minute origin, signal close and hourly pivot levels against the pinned history. Reconcile truncated and overlapping windows, counts and missed final clocks. Run the unchanged desk policy first. No PnL or direction claim in this stage. If orders qualify, require a separate Nautilus capital evaluation and controls."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-five-follow-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-v4-before-v3-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
