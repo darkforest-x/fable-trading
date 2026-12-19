@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-version-follow-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_version_follow
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9457973c5c42403c3d6e7de3d9f75bd614d0d261
+    generator_commit: 9457973c5c42403c3d6e7de3d9f75bd614d0d261
+    source_path: experiments/active/exp-spike-mac-version-follow-okx26-20261219-v1/okx26-mac-version-follow.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-version-follow-okx26-20261219-v1/okx26-mac-version-follow.json.gz
+    sha256: 3842c1b6dd6479c0fdcc460283cd653d76d1dcb2301673e368ddf914559cf5fb
+    size_bytes: 1398894
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen six-clock Mac follow-through stream with same-coin Swift and independent event checks, original daily control, adverse fills, reservation accounting and matched clock controls."
+
   - artifact_id: spike-mac-version-access-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_version_access

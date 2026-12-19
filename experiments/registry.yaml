@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-version-follow-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 508267889d9ba522d7e67ad53f3b92f73022f14d
-    status: active
+    source_commit: 9457973c5c42403c3d6e7de3d9f75bd614d0d261
+    status: rejected
     question: "Can the daily payer portfolio gain usable entries from earlier same-symbol quotes of the other Mac version while retaining the December ETH setup?"
     single_variable: "Only widen the existing daily payer candidate stream with six-clock proposals agreeing with the latest still-open same-symbol quote from the other version. V4.2 includes both modes. Require a strictly earlier quote, independent of funding or allocation. Keep all original representatives, two shadow seats, funding rule, costs, size and exits."
-    result: "Pending."
+    result: "Requiring a prior independent quote of the other version for supplemental trades lowers all four disjoint half-year endings. Recent end falls to 1339.86 USDT at 15.39 percent marked drawdown. Both morning ETH confirmations are blocked by occupied seats. Contributions by direction are not standalone returns."
     notes: "Verify both Swift streams against independent chronological observers plus truncated inputs and adverse exit notifications. Report matched controls, displaced orders, cross-version direction, December ETH handling and the eligible signed-mark envelope on four disjoint OKX26 halves plus the overlapping six months. Historical only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-version-follow-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-version-access-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
