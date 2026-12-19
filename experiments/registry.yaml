@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-week-anchor-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 219a8b65daa78a816c5ac97e9e68702a5732c873
+    status: active
+    question: "Can taking all independent V4.2 plans plus any later same-coin same-side V3 confirmation in their New York week support the goal under original seats and exits?"
+    single_variable: "One admission against the full economic six-clock pool. V4.2 single and dual remain available. V3 needs at least one strictly earlier V4.2 quote in the same symbol, side and signal week even if already closed. No funding gate or compulsory core."
+    result: "Pending."
+    notes: "Keep original source representatives and clipped history. Label earliest versus repeated V3 confirmations of the latest compatible anchor for attribution only. Verify prior still-live matches, snapshot prefixes, normal and adverse matched accounts, and separate hindsight terminal and optimistic five-minute peak ceilings. No parameter search."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-marked-votes-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: bd061a09c35a8b41c275213a35999c46379f5823
