@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-peer-four-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: b562dcebce5200e993829067760ed5d3fe7e9d0c
-    status: active
+    source_commit: 0faeb9a8a537291583bd2cd08e83583a29a3c1ec
+    status: rejected
     question: "Does the positive M4-A contribution with aligned peer M3 persist as a two-slot standalone account across all Mac chart sources?"
     single_variable: "Retain only M4-A in the complete peer-majority book. All clock, stop, priority, cost and capital settings unchanged."
-    result: "Pending."
+    result: "M4-A with supporting peers had positive contribution in all four shared accounts but isolated ends were 825.31, 1112.08, 1049.12 and 954.89. Rolling 351 proposals, 122 fills, 97 newly funded lost 168.89 U. End and matched 928.10 vs 861.59 and 799.18, DD 19.96%. All 25 weekly deletions still lost."
     notes: "Exploratory selection after looking at six family subtype contributions. Reconcile displacement. Delete each signal week in turn as a dependence check, carrying original membership to matched controls. Four nonoverlapping halves and an overlapping recent sample. No training."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-peer-four-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-day-family-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
