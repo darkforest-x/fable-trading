@@ -51,3 +51,14 @@ def test_forced_orders_on_a_shared_coin_must_not_overlap():
     ts = rows([("B",1,3),("B",2,3)])
     with pytest.raises(ValueError):
         m.solve(ts,[[0,0,.1],[0,.1]],[[.5,.5],[.5]],{0,1})
+
+
+def test_repeated_display_id_is_not_an_economic_duplicate():
+    fixed = dict(event="a",symbol="X",i=2,time=2,end_i=10,score=66,side=1,draw=0,
+                 price=100,stop=95,targets=[104,110])
+    other = dict(fixed,i=1,time=1)
+    joined,n = m.combine([fixed],[other,dict(fixed,event="b")],{"b"})
+    assert n==1 and other["event"]=="a" and joined[0]==fixed
+    assert joined[1]==dict(other,event="a#supplement")
+    with pytest.raises(AssertionError):
+        m.combine([fixed],[fixed],set())

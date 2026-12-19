@@ -105,6 +105,33 @@ def roles(items,account):
     return out
 
 
+def combine(frozen,items,keys):
+    """Cross-source display IDs may repeat even though quote contracts differ.
+
+    Keep original economic order. Only disambiguate an optional namesake.
+    The same symbol cannot take both simultaneous quotes in any event.
+    """
+    fixed = {t["event"]:t for t in frozen}
+    assert len(fixed)==len(frozen)
+    joint = list(frozen)
+    collisions = 0
+    for t in items:
+        k = t["event"]
+        if k in keys:
+            continue
+        if k in fixed:
+            assert t["symbol"]==fixed[k]["symbol"]
+            if not t["draw"]:
+                assert chain.cc.contract(t)!=chain.cc.contract(fixed[k])
+            t = dict(t,event=k+"#supplement")
+            collisions += 1
+        joint.append(t)
+    assert len({t["event"] for t in joint})==len(joint)
+    assert sorted(range(len(joint)),key=lambda j:limit.order(joint[j]))==sorted(
+        range(len(joint)),key=lambda j:(joint[j]["i"],-joint[j]["score"],joint[j]["event"].removesuffix("#supplement")))
+    return joint,collisions
+
+
 def evaluate(core,base,items,record,keys,market,grid):
     kept = {r["event"] for r in base["accepted"]}
     frozen = [t for t in core if t["event"] in kept]
@@ -112,8 +139,7 @@ def evaluate(core,base,items,record,keys,market,grid):
     original = c.allocate(frozen,market,grid)
     assert not original["skips"] and original["accepted"]==base["accepted"]
     cost.check(original["end"],base["end"])
-    joint = frozen+[t for t in items if t["event"] not in keys]
-    assert len({t["event"] for t in joint})==len(joint)
+    joint,collisions = combine(frozen,items,keys)
     must = set(range(len(frozen)))
     paths = [limit.hull.signed(t,market,grid) for t in joint]
     sizes = [limit.rank.exposure(t,market) for t in joint]
@@ -122,7 +148,7 @@ def evaluate(core,base,items,record,keys,market,grid):
     assert not paid["skips"] and len(ids)==paid["trades"] and end>=base["end"]-1e-6
     assert kept<={r["event"] for r in paid["accepted"]}
     cost.check(end,paid["end"])
-    return dict(original=base["end"],required=len(kept),optional=len(joint)-len(kept),
+    return dict(original=base["end"],required=len(kept),optional=len(joint)-len(kept),collisions=collisions,
                 checked=checked,terminal=end,reserved=roles(items,record),
                 witness={k:paid[k] for k in ("trades","win","max_dd","components","end")})
 
