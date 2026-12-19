@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-first-lower-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 54e228bc16f01bd4ccd54876fc85e71709e64bdc
-    status: active
+    source_commit: f40cc59e678bb99a91ca00d1cda56f9699e559b9
+    status: rejected
     question: "Can restricting the lower-half M2-A supplement to its first eligible confirmation per sweep cut repeated admissions and improve the original daily payer candidate?"
     single_variable: "Keep only the first executable supplemental confirmation batch per coin and lower sweep before funding and seat allocation. The original account retains its own orders. No rearming after a missed payment gate."
-    result: "Pending."
+    result: "First-batch-only admission avoided one rolling loss but ended at 1578.86 vs the original 1633.44 USDT. Weekly paired sign-swap references for 11 vs 6 upper hits were 0.234 and 0.273."
     notes: "Reproduce prior lower-half decisions and merge identities. Chronological prefix checks and matched replay over five disjoint historical windows plus overlapping recent. Report paired week-level sign exchangeability of the earlier upper edge observation as a diagnostic only. No change to exits or risk."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-first-lower-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-lower-half-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

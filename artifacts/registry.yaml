@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-first-lower-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_first_lower
+    source_repo: darkforest-x/fable-trading
+    source_commit: f40cc59e678bb99a91ca00d1cda56f9699e559b9
+    generator_commit: f40cc59e678bb99a91ca00d1cda56f9699e559b9
+    source_path: experiments/active/exp-spike-mac-first-lower-okx26-20261219-v1/okx26-mac-first-lower.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-first-lower-okx26-20261219-v1/okx26-mac-first-lower.json.gz
+    sha256: 2bffd0a0d541ac8315f68138e66ea8cf29a9dddd409ef0f5c118782643ca7716
+    size_bytes: 210144
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Causal first lower-half batches and matched accounts. Weekly label swaps are retrospective diagnostics, not entry inputs."
+
   - artifact_id: spike-mac-lower-half-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_lower_half
