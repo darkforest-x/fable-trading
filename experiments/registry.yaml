@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-session-direction-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ed592d7bd3182cfb5a6136b02bfb56e76df79996
+    status: active
+    question: "Could advance knowledge of the preferred direction in each eight-hour New York session suffice on the full native universe?"
+    single_variable: "Change only the oracle daily gating clock to the three local H8 sessions per day. Keep existing position carry, forced compatible admissions, favorable simultaneous ordering and actual costs."
+    result: "Pending."
+    notes: "Hindsight exclusion only. No future schedule is retained. Test aggregation across DST and earlier five-minute signal clocks. Compare all four groups with the frozen daily envelope, four historical halves plus overlapping recent. No risk or execution changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-btc-hour-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: cf52d3662f3555edd2ab1dfab0860478085ea603
