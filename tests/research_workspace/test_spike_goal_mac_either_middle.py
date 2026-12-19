@@ -25,3 +25,15 @@ def test_simultaneous_sweep_or_mixed_box_is_rejected():
         row = dict(a,proof={"q":dict(a["proof"]["q"],**{field:value})})
         with pytest.raises(AssertionError):
             m.qualify(row)
+
+
+def test_existing_weekly_orders_and_their_controls_survive_increment():
+    def group(key):
+        return [dict(event=key,draw=i) for i in range(3)]
+    earlier = group("H4")+group(m.chain.PREFIX+"A")
+    extra = group(m.chain.PREFIX+"B")
+    saved = dict(tickets=earlier,alternative=earlier[:1])
+    merged = dict(tickets=extra+earlier,alternative=earlier[:1]+extra[:1])
+    assert m.increment(saved,merged,{"B":1,"C":2},{"C":"H4"})=={m.chain.PREFIX+"B"}
+    with pytest.raises(AssertionError):
+        m.increment(saved,dict(merged,tickets=merged["tickets"][:-1]),{"B":1},{})

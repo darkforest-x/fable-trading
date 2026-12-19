@@ -37,6 +37,16 @@ def union(single,dual_mode):
     return {**b,**a}
 
 
+def increment(saved,total,added,copies):
+    """Remove only new, nonduplicated contracts to reproduce all original parent cohorts."""
+    extra = {chain.PREFIX+k for k in added.keys()-copies.keys()}
+    for key in ("tickets","alternative"):
+        restored = [t for t in total[key] if t["event"] not in extra]
+        assert sorted(restored,key=chain.cap.key)==sorted(saved[key],key=chain.cap.key)
+    assert extra=={t["event"] for t in total["tickets"] if not t["draw"] and t["event"] in extra}
+    return extra
+
+
 def compare(name,inputs,small,previous):
     saved,ref,_,market,grid = inputs
     times,weekly = small[5:7]
@@ -53,17 +63,21 @@ def compare(name,inputs,small,previous):
     parents = union(a,b)
     added = {k:v for k,v in parents.items() if k not in a["parents"]}
     assert sorted(added)==previous["added"]
-    merged,aliases = chain.extend(saved,weekly,added)
-    total,copies = chain.extend(fixed,weekly,parents)
+    merged,copies = chain.extend(fixed,weekly,parents)
+    aliases = {k:v for k,v in copies.items() if k in added}
     assert copies==dict(a["copies"],**aliases)
-    for key in ("tickets","alternative"):
-        assert sorted(total[key],key=chain.cap.key)==sorted(merged[key],key=chain.cap.key)
-    result = chain.evaluate(name,saved,weekly,ref,market,grid,added)
-    chain.check_book(total,result["accounts"],market,grid)
+    ids = increment(saved,merged,added,copies)
+    result = chain.measure(name,merged,market,grid)
+    result.update(parents=added,copies=aliases)
+    for label,account in result["accounts"].items():
+        prior = ref[label]
+        account.update(prior_end=prior["end"],prior_dd=prior["max_dd"],impact=chain.effect(prior,account,ids))
+        assert account["bound"]["peak"]>=prior["bound"]["peak"]-1.e-5
+    print(name,len(added),len(ids),[round(v["end"],2) for v in result["accounts"].values()],flush=True)
     info = {k:b["reference"][k] for k in added}
     extra = dual.mac.pc.subset(weekly,set(added))
     details = dual.mac.fast.details(result,extra,info,market,grid)
-    blocks = cal.blocks(total["tickets"])
+    blocks = cal.blocks(merged["tickets"])
     influence = {}
     for week,omit in sorted(blocks.items()):
         left = cal.settle(saved,omit,market,grid)
