@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-protected-watch-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f2d9f39426b94abc8781072a60cf281936d59777
+    status: active
+    question: "Can the daily watch pool still support 100x if favorable excursions respect the original protective stop, even granting perfect optional selection and exit timing?"
+    single_variable: "Truncate the existing two-seat favorable excursion envelope at the first post-entry protective touch inclusive. Preserve the original risk, fees, timeline and the full touching bar."
+    result: "Pending."
+    notes: "Historical inequalities only on the same five archived periods, original funded and eligible sets plus all daily watch plans as an outer relaxation. Verify against archived pre-truncation seat envelopes and native exits, include matched and two random clocks. No fills, exit policy or signal changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-watch-own-cloud-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: cc826214022449287bf63b15dfb22d24c7014e17
