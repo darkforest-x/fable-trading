@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-volume-share-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 2c71dd407c2c34fec966a3eeb60dafb861cae9d6
-    status: active
+    source_commit: 20e9e2798c4006186c92ecdb1d2a49088c7c4853
+    status: rejected
     question: "Can the two-slot Mac account recover enough blocked winners by admitting only the leaders in recent volume concentration?"
     single_variable: "One selection variable on the full M5-complete pool. Rank the trailing closed hour share of the trailing 24h contract volume among all eligible peers, including BTC. Keep rank within the existing seat count, with fixed source order for ties."
-    result: "Pending."
+    result: "Disjoint ends 505.57/465.63/893.38/846.23. Recent 1000 plans, 321 funded, 146 wins. Gross 125.37 below fees alone. End 862.70 DD 22.55%, matched 836.50 vs 618.02/1004.41. Recovered 238 full-slot misses net -133.47. Peak ceiling 15102.74."
     notes: "Use only the same local OKX five-minute history. Reconcile prices, clocks and weekly warmup, keep volume digests and audit clipped signals. Matched controls inherit original selection. No tuning, no size, priority, stop or target change."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-volume-share-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-middle-monday-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

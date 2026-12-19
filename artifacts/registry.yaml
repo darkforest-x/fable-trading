@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-volume-share-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_volume_share
+    source_repo: darkforest-x/fable-trading
+    source_commit: 20e9e2798c4006186c92ecdb1d2a49088c7c4853
+    generator_commit: 20e9e2798c4006186c92ecdb1d2a49088c7c4853
+    source_path: experiments/active/exp-spike-mac-volume-share-okx26-20261219-v1/okx26-mac-volume-share.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-volume-share-okx26-20261219-v1/okx26-mac-volume-share.json.gz
+    sha256: 828371fdfa2143a82557a91639143e4d22aeb26dce86c902c069de3d9c4d175c
+    size_bytes: 1789677
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Closed M5 hourly share of trailing day ranking, universe warmups, per-symbol digests, prefix checks, matched settlement and attribution of recovered original misses."
+
   - artifact_id: spike-mac-middle-monday-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_middle_monday
