@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-all-spares-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2d26e26d3c906387b282e80e214dccb591a753be
+    status: active
+    question: "If every funded daily-watch trade is mandatory, can optional plans from the entire six-clock native pool fill compatible gaps to reach 100x?"
+    single_variable: "Expand only the optional plan universe outside the prior payer filter in the existing mandatory-order terminal bound. Preserve every funded order, economics, sizing and chronological two-seat restrictions."
+    result: "Pending."
+    notes: "Hindsight diagnostic only. Recheck original funded orders, prior payer bounds, whole-window revaluation of optimal signed allocations, weekly access counts when flat, matched and independently optimized random calendars. No per-trade hindsight selections or production changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-first-lower-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f40cc59e678bb99a91ca00d1cda56f9699e559b9
