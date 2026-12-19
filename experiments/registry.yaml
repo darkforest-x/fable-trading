@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-relative-day-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e10f77049d448a8d464446f76da679d4bc6967e3
-    status: active
+    source_commit: 86076d376463e016ba4eb19452c922d78ae1d87e
+    status: rejected
     question: "Does 24h cross-sectional price leadership in the signal direction improve the full M5-complete Mac book?"
     single_variable: "Admit only if the symbol outperformed a strict majority of its other warm peers over the existing 24h desk lookback on longs, or underperformed them on shorts, ending at the signal close. No change to terms, slots, sizing, priority, costs or matched clocks."
-    result: "Pending."
+    result: "All five 5m upper peaks below target. Ends 321.29/303.51/517.35/454.95 and 468.48 recent, DD 55.73% recent, paired 478.26 vs 572.56/656.62. All 7339 shared decisions agree. Dec 17 ETH M1-C and M2-A fail this vote."
     notes: "All original charts and BTC admitted symmetrically. Universe determined by NY weekly warmup, equal returns never count. Verify shortened observations, paired draws, overlapping clocks and ETH. Historical only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-relative-day-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-strong-m4-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
