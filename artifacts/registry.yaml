@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-protected-watch-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_protected_watch
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2ac55e540c2177675cf80755ca48fcd77cd9a3de
+    generator_commit: 2ac55e540c2177675cf80755ca48fcd77cd9a3de
+    source_path: experiments/active/exp-spike-mac-protected-watch-okx26-20261219-v1/okx26-mac-protected-watch.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-protected-watch-okx26-20261219-v1/okx26-mac-protected-watch.json.gz
+    sha256: c98212f31361c59c7d1beaa127759d7cab2bc12447e3de75a8b240912eb9ecca
+    size_bytes: 8246
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Aggregate protected opportunity bounds on frozen funded, eligible and full watch quotes. Five windows with matched and both randomized calendars. No alternate fills."
+
   - artifact_id: spike-mac-watch-own-cloud-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_watch_own_cloud
