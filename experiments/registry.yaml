@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-origin-vwap-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a8641ef8c91b9e5197dda693717f0860a259002d
+    status: active
+    question: "Can an origin-anchored directional VWAP check at native confirmation improve the full M1-M4 admission stream enough to approach 100x?"
+    single_variable: "Only require the signal close strictly on the trade side of volume-weighted HLC3 from native origin open through confirmation, using the same closed M5 bars for all sources. Zero volume does not qualify. Unchanged orders, fees, partial exits, simultaneous slots and all four accounts."
+    result: "Pending."
+    notes: "OKX26 Dec 2024 to Dec 2026 four consecutive intervals and rolling Jun18-Dec18. Original 5m execution ledger, actual and two matched clock controls, alternate paths. Reconcile raw plan times, OHLCV and independent Swift/Python decisions before allocation. No search, training, threshold, risk or interface change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-upper-alone-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 61cf84b19933f5420a5a040e9e18d2db251b49ef
