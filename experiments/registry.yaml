@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-higher-anchor-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f541e5c42f13a0650ea9a07c7a34454a7e75db52
+    status: active
+    question: "Can a same-direction earlier higher-timeframe quote salvage the chronological calendar pool, including the December ETH M2-A?"
+    single_variable: "Before any reservation require agreement with the latest strictly earlier same-coin quote on a strictly longer chart in the same NY signal week. No earlier higher quote means no qualification."
+    result: "Pending."
+    notes: "Use source-clock provenance of six-clock representatives including weekly first-arrival picks. Retain published ranking, funding, source IDs, original matched clocks, prior costs, order terms and sizing. Four fixed halves and overlapping recent window. Diagnose price capacity only after allocation."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-calendar-pool-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ca3818d1bac3563a94cb6687c1a0ee9a271b608b
