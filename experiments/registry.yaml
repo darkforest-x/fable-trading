@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-reserve-core-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 07dbc32416f2bc3960cef0b4baa0a0b142cb63c0
+    status: active
+    question: "Will preserving one slot for the existing midpoint plus shadow M4-A Mac contracts prevent displacement while retaining enough opportunity from the six-clock pool?"
+    single_variable: "Only change admission at each quote. Allow at most one non-core open position. Original two seats, same-symbol exclusion, quote order, costs, risk and native exit rules unchanged. Core membership by same-quote contract equality. No forced early exit."
+    result: "Pending."
+    notes: "All original and matched clocks plus both controls use their own funding state. Verify a Swift receipt stream and independent Python check. Measure displacement and ETH Dec 17. Separately bound any selection subject to this restriction using positive terminal credits from mac_winner_budget and synchronous peak allowance. Four disjoint halves and overlapping recent, exploratory only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-first-monday-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 01016965bd0b9a80a0a4423fdfb9bc5d79c9808f
