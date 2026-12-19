@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-backward-payer-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1c501afad4dd36ed52481ef486c03cf3fa00f53e
-    status: active
+    source_commit: 5b532fe588581fb8bf911c2ca1cad35714394962
+    status: rejected
     question: "Does the frozen daily watch payer candidate hold up on the adjacent earlier historical half after reproducing the archived winter orders exactly?"
     single_variable: "Change only the UTC half-year to 2024-06-01 through 2024-12-01. Keep the prior daily watch payer rule, 1000 USDT start, 1 percent risk, two seats, 0.75 notional per slot, exits and costs."
-    result: "Pending."
+    result: "Exact archived winter replay succeeded. Earlier half-year 2024-06 to 2024-12 lost 185.89 USDT after costs on 96 funded orders, end 814.11, drawdown 23.56 percent. Matched 814.11 versus 1127.76 and 1012.75 random. Reject persistent profitability and target."
     notes: "Reconstruct the known winter signals and all funded and matched accounts before reading prior-half returns. Use registered Nautilus receipts, adverse same-bar stress, five-minute marks and two matched controls. Historical diagnostic only, no retuning, training or promotion."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-backward-payer-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-backward-receipts-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
