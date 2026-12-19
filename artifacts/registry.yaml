@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-backward-capacity-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_backward_capacity
+    source_repo: darkforest-x/fable-trading
+    source_commit: 04d5171e5c30b3a0405e4b8cbe7169f67211bba1
+    generator_commit: 04d5171e5c30b3a0405e4b8cbe7169f67211bba1
+    source_path: experiments/active/exp-spike-mac-backward-capacity-okx26-20261219-v1/okx26-mac-backward-capacity.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-backward-capacity-okx26-20261219-v1/okx26-mac-backward-capacity.json.gz
+    sha256: cd5201d13587451cf4b095412e5d8ad5ccb23bcb572f3d67f127aa78f767f81d
+    size_bytes: 2996
+    data_cutoff: "2024-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Historical 2024-06-01 through 2024-12-01 actual chronological desk and matched random outcomes. Hindsight-only terminal upper bounds separated. No future decisions saved."
+
   - artifact_id: spike-mac-backward-payer-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_backward_payer
