@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-opposing-stop-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1131ce29a5e91b91df2d5306516a0e5b364a5f79
-    status: active
+    source_commit: 72180f30cde22938592c8d7700d6308de6538367
+    status: rejected
     question: "Does a same-coin stop on the opposing side help free earlier commitments for high-return Mac signals?"
     single_variable: "Fund a plan only when the latest first-leg settlement batch of the other direction on this coin in the same NY week consists exclusively of original stops. Include all independent original tickets as observers. No quote change or retry."
-    result: "Pending."
+    result: "Ends 847.81/573.23/978.45/871.30. Recent 878 plans, 266 trades. Of 224 recovered cross-coin capacity misses 102 won but the group lost 67.17 U. Gross 98.09 below fees alone. End 860.04, DD 27.28%, paired 858.60 vs 756.92/652.34. ETH excluded."
     notes: "Use completed M5 receipt times and native OHLC, replay alternate path admissions separately. Count hits on the previously unavailable two-slot cohort only after settlement. Preserve two matched draws by source. Historical fixed rules only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-opposing-stop-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-blocked-budget-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-opposing-stop-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_opposing_stop
+    source_repo: darkforest-x/fable-trading
+    source_commit: 72180f30cde22938592c8d7700d6308de6538367
+    generator_commit: 72180f30cde22938592c8d7700d6308de6538367
+    source_path: experiments/active/exp-spike-mac-opposing-stop-okx26-20261219-v1/okx26-mac-opposing-stop.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-opposing-stop-okx26-20261219-v1/okx26-mac-opposing-stop.json.gz
+    sha256: 435277d2fcbd649bc07a1439e230b3bcc3e1d69c2f32e81428884a3346fcbefc
+    size_bytes: 1394894
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "First-leg latest opposite stop by original NY week, replayed against completed M5 closes, clipped versions, independent plans, paired and alternate paths. 7139 aligned decisions."
+
   - artifact_id: spike-mac-blocked-budget-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_blocked_budget
