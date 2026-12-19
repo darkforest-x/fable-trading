@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-rank-change-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_rank_change
+    source_repo: darkforest-x/fable-trading
+    source_commit: 058093a035484bea71ebb51b98c37f0c5fea7ec6
+    generator_commit: 058093a035484bea71ebb51b98c37f0c5fea7ec6
+    source_path: experiments/active/exp-spike-mac-rank-change-okx26-20261219-v1/okx26-mac-rank-change.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-rank-change-okx26-20261219-v1/okx26-mac-rank-change.json.gz
+    sha256: 66f2793b8398c947702b17d4a9ec4ab252efa3749f7f9e86f39d4989d4a37825
+    size_bytes: 2018042
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original and one-hour ranks, prefix counts, previous majority comparison, six-clock native accounts with matched draws and adverse outcomes. Reused historical windows, no fitted parameters."
+
   - artifact_id: spike-mac-calendar-admission-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_calendar_admission
