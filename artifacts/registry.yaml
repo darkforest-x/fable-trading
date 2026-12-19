@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-winner-budget-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_winner_budget
+    source_repo: darkforest-x/fable-trading
+    source_commit: fb3a82f13505d46661a4be4b72d8ffd4e4d48c84
+    generator_commit: fb3a82f13505d46661a4be4b72d8ffd4e4d48c84
+    source_path: experiments/active/exp-spike-mac-winner-budget-okx26-20261219-v1/okx26-mac-winner-budget.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-winner-budget-okx26-20261219-v1/okx26-mac-winner-budget.json.gz
+    sha256: 6fb93a939216c6bc2daac3316f73036d2be92a43dec932576bdaec349cbc9018
+    size_bytes: 196314
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Offline only. Necessary counts with positive-credit sizing, common-time excess allowance, simultaneous slots and coin exclusion. Includes real, paired and two control curves. No policy or winner paths."
+
   - artifact_id: spike-mac-relative-day-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_relative_day
