@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-settled-peers-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_settled_peers
+    source_repo: darkforest-x/fable-trading
+    source_commit: bdb2dfc205133dede5e3c6e90f37525720e43a92
+    generator_commit: bdb2dfc205133dede5e3c6e90f37525720e43a92
+    source_path: experiments/active/exp-spike-mac-settled-peers-okx26-20261219-v1/okx26-mac-settled-peers.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-settled-peers-okx26-20261219-v1/okx26-mac-settled-peers.json.gz
+    sha256: 1d6d51d4abee9320f131b65cf66af04b4f8eb803e0b466f6eb524f1e4abb6cea
+    size_bytes: 1154885
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Current NY week, one latest receipt per other symbol with same subtype and side. Fully closed legs only. Prefix checks, alternate exits and matched controls."
+
   - artifact_id: spike-mac-btc-hour-capital-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_btc_hour_capital

@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-settled-peers-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 993233eec8b980a2fba9afe4cbce8c0ee4bc457d
-    status: active
+    source_commit: bdb2dfc205133dede5e3c6e90f37525720e43a92
+    status: rejected
     question: "Can recent realized breadth on the same native M subtype support execution in the full six-clock Mac book?"
     single_variable: "Admit only when other coins have more profitable than nonprofitable latest closed proposals of the same model and side since the NY week began. No vote for a missing prior completion or a tie."
-    result: "Pending."
+    result: "Latest fully closed peer win signs improved over the unfocused book but ended below 1000 each half at 950.69, 696.42, 852.26 and 744.38. Rolling 1635 chosen, 343 funded, end 623.55 DD 42.31 pct, matched 571.88 vs 614.74 and 492.58. ETH M2-A tied. No goal."
     notes: "Use final receipt time and net sign only after both legs close. Count one latest receipt per other symbol, standing score and event order for ties. Independent Swift and truncated stream replay, fixed orders and matched controls. Recompute observations for same-bar sensitivity. No parameter search or training."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-settled-peers-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-session-direction-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
