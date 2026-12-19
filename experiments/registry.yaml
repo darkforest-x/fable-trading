@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-calendar-admission-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 061bbbee12fc36c2e58b711df99af21753cfcc38
+    status: active
+    question: "Can a single offline Swift admission component reproduce both calendar candidate portfolios from original signal rosters, unlabelled funding ticks, prior reference closes and scheduled quote and release notifications?"
+    single_variable: "Replace only the existing split eligibility and reservation orchestration with Swift. Require every source verdict, seat and receipt allocation to agree across original, matched, both control clocks and adverse paths."
+    result: "Pending."
+    notes: "Mechanical parity only. Preserve fixed and recent OKX26 windows, source labels for shifted controls, same-close signal precedence, native receipts, risk, fees and exits. Truncate the actual timeline to verify causality. No training, promotion or desktop entry."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-relative-variance-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 2cad19bb592cfc09184fe528771f0821bbec1092
