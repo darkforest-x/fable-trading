@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-calendar-pool-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: add6b35ba779f68b5573c55a9928d895385ca90a
+    status: active
+    question: "With the fixed-calendar coin and prior funding rules held constant, does opening the six native clocks to all M1-M4 tickets make the target reachable?"
+    single_variable: "Replace the restricted calendar source roster by the full union, preserving core economic representatives, quote order, shadow slots, original withdrawals and costs."
+    result: "Pending."
+    notes: "One chronological admission change, four sequential UTC half-years and an overlapping recent window, signed native receipts and independent matched clocks. Separately bound the minimum number of settlement blocks requiring changed paid orders and dropped original payments under perfect selection. Ignore virtual slots and drawdown only in the hindsight bound. No approval to deploy."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-anchor-miss-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 97071f4ff0436868e26216d3e99ebc0aa20a6033
