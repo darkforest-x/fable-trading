@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-upper-cross-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_upper_cross
+    source_repo: darkforest-x/fable-trading
+    source_commit: 64204ab6fc86db1395314673789fd9057cba47a7
+    generator_commit: 64204ab6fc86db1395314673789fd9057cba47a7
+    source_path: experiments/active/exp-spike-mac-upper-cross-okx26-20261219-v1/okx26-mac-upper-cross.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-upper-cross-okx26-20261219-v1/okx26-mac-upper-cross.json.gz
+    sha256: 9c430ac0df3833047b27dcf8fe434dac58d43afaa322c1c4b501860c12fb49cc
+    size_bytes: 121852
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_upper_cross under desk Python. Original range computed before the upper wick, aligned to lower study and independent clipped scans."
+
+  - artifact_id: spike-mac-upper-cross-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_upper_cross_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 429eb7fa03ac246d47d3d2285ca7d15f42168198
+    generator_commit: 429eb7fa03ac246d47d3d2285ca7d15f42168198
+    source_path: experiments/active/exp-spike-mac-upper-cross-okx26-20261219-v1/okx26-mac-upper-cross-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-upper-cross-okx26-20261219-v1/okx26-mac-upper-cross-capital.json.gz
+    sha256: 4f072a568e93fc0ada98e3747ca02deebf65c808164897c6ab7683984fbb2eb0
+    size_bytes: 505823
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Run mac_upper_cross_capital under nautilus-python with signal digest. Preserve economic duplicates, matched controls and full admission effects."
+
   - artifact_id: spike-mac-long-budget-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_long_budget
