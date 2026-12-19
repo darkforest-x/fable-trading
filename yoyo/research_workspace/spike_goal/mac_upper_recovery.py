@@ -80,7 +80,8 @@ def mirror(text):
 
 
 def source():
-    head = radar.BRIDGE.read_text().split("let msg = try JSONDecoder()",1)[0]
+    # Monday packets omit both unavailable weekly prices. A structure never needs them.
+    head = low.source().split("let msg = try JSONDecoder()",1)[0]
     body = reclaim.BRIDGE.read_text()
     left,right = body.index("            if sym =="),body.index("            let prior =")
     return head+apply_once(body[:left]+body[right:],[
@@ -125,7 +126,7 @@ def main(root):
     data = {k:first[k] for k in ("symbols","first","minimum_stop","chart_tab")}
     data.update(inputs=[low.mac.FEED,low.mac.s.ll.FIXED["15m"][1],low.packets.FEED,low.packets.fixed.FEED],
                 windows=chain.WINDOWS,batches=[],sources={v.name:o.sha(v) for v in map(Path,
-                [__file__,low.__file__,m.__file__,low.packets.__file__,low.packets.fixed.__file__,
+                [__file__,low.__file__,low.mac.s.chart.__file__,m.__file__,low.packets.__file__,low.packets.fixed.__file__,
                  radar.__file__,radar.BRIDGE,reclaim.BRIDGE])})
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)

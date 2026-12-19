@@ -19,6 +19,8 @@ def test_swift_delta_is_pinned_and_leaves_original_short_plan():
     with pytest.raises(ValueError):
         x.mirror(mod)
     assert "a.isRecovery && a.kind == .m1d" in x.source()
+    assert "let low, high: Double?" in x.source()
+    assert "a.low" not in x.source() and "a.high" not in x.source()
 
 
 def example():
