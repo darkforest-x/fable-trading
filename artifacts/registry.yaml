@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-eight-month-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_eight_month_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: eacb01918ba78d26e76cc9584830bc6e4ec96051
+    generator_commit: eacb01918ba78d26e76cc9584830bc6e4ec96051
+    source_path: experiments/active/exp-spike-mac-eight-month-okx26-20261219-v1/okx26-mac-eight-month-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-eight-month-okx26-20261219-v1/okx26-mac-eight-month-capital.json.gz
+    sha256: ca1c89f1989f1babd352cef5e8a79dd2fc99cd5ec2544edf2b1c34349e9d2056
+    size_bytes: 1875067
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original weekly deadlines, 5m quotes, actual funding, two paired clocks and alternate paths. Reuse verified H12 or shared receipts only at identical terms. Independent H8 and augmented broad accounts."
+
+  - artifact_id: spike-mac-eight-month-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_eight_month
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5edc1455be01d688af1ea2a8e125e613d7134c5d
+    generator_commit: 5edc1455be01d688af1ea2a8e125e613d7134c5d
+    source_path: experiments/active/exp-spike-mac-eight-month-okx26-20261219-v1/okx26-mac-eight-month.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-eight-month-okx26-20261219-v1/okx26-mac-eight-month.json.gz
+    sha256: c785e92a8e9a52a7e3b91f156725e2d171e8b2d117f14d4c2e6bbd413f2f53c9
+    size_bytes: 235317
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Mac H8 V3 ranked decisions, 50329 observations with 47807 clipped checks and 147569 native H8 aggregation matches including repeated warmups. Missing symbol-months, stale retests and unpriced rows retained."
+
   - artifact_id: spike-mac-middle-swing-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_middle_swing

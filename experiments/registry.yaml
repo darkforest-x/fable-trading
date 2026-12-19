@@ -59,17 +59,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-eight-month-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 2d649783a8cd87f3ea60229738523043d3377345
-    status: active
+    source_commit: eacb01918ba78d26e76cc9584830bc6e4ec96051
+    status: rejected
     question: "Does the missing native Mac H8 V3 monthly first-week chart add profitable executable M1-M4 plans to the shared account?"
     single_variable: "Add only the standalone H8 V3 source to the fixed full M5-complete tape. Aggregate adjacent 4H pairs in the desktop UTC buckets, compare to H1 and the unmodified Swift CandleAggregator. Original ranked active signals only, the existing eligibility logic and weekly trade expiry."
-    result: "Pending."
+    result: "405 disjoint H8 plans, 403 distinct additions, 38 funded net -99.48 U. Ends 582.80/476.16/745.07/480.13. Recent 140 additions, nine funded -34.43, end 498.08 DD 52.77%, paired 518.76 vs 545.12/407.13. Standalone 845.41."
     notes: "Restore all 26 contracts and five windows. Keep first visible observation, no M15 auxiliary retest, BTC H1 context and H4 lines. Audit missing warmups, clipped prefixes, unpriced rows and deduplication. Preserve all execution parameters and matched draws."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-eight-month-okx26-20261219-v1, spike-mac-eight-month-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-day-room-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
