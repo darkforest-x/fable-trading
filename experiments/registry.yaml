@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-funding-direction-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 20408f2a97ad01d109670a78ff693bf5a2fe9c01
+    status: active
+    question: "Does aligning six-clock entries with the direction of change in the last two published hourly-normalized funding rates improve access and chronological outcomes?"
+    single_variable: "Replace the published-payer sign condition only with the sign of the change in realized rate per elapsed hour between the last two complete settlements. Long if rising, short if falling, ties or missing interval abstain."
+    result: "Pending."
+    notes: "Use three strictly preceding settlement stamps inside each half for two elapsed intervals. Never consume a same-close rate. No fit or sweep. Keep the full pool timing, two seats, native receipts, controls and costs. Historical diagnostic across five nonoverlapping half-years and one overlapping recent window."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-backward-capacity-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 04d5171e5c30b3a0405e4b8cbe7169f67211bba1
