@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-core-paid-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_core_paid
+    source_repo: darkforest-x/fable-trading
+    source_commit: df367d0eeef565939faa19632d63ae79d247a133
+    generator_commit: df367d0eeef565939faa19632d63ae79d247a133
+    source_path: experiments/active/exp-spike-mac-core-paid-okx26-20261219-v1/okx26-mac-core-paid.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-core-paid-okx26-20261219-v1/okx26-mac-core-paid.json.gz
+    sha256: d14b1f4840969ac91e2cb7abb14b6ff1c27bd19522f003b2a3ecca6d40003909
+    size_bytes: 321956
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "One fixed waiting rule on the core pool. Reproduced both surrounding accounts, full-tape contract aliases, controls, standalone representation effects and ETH disposition."
+
   - artifact_id: spike-mac-second-limit-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_second_limit

@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-core-paid-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 521debec2603b73c937ef91ae26b60e649d4280e
-    status: active
+    source_commit: df367d0eeef565939faa19632d63ae79d247a133
+    status: rejected
     question: "How much of the midpoint loss is caused by requiring a first payment before opening another core position?"
     single_variable: "Apply only the same prior first-target gate to midpoint contracts represented on the full tape. No outside orders. Hold all economic terms fixed, measuring any priority or matched-draw changes separately."
-    result: "Pending."
+    result: "Waiting in the core pool changed the four ends by -44.47/+72.07/+16.70/-207.62. Recent waiting alone -260.64 to 1165.96 DD 8.22%, paired 1186.71 vs 984.40/976.46. Outside competition then cost 182.35. ETH M15 paid 37.80 before outside competition."
     notes: "Recreate the paid-first mixed book and reconstruct all references. Decompose the gap in order into representation, waiting and incremental outside competition. Check the ETH M15 disposition at each step with the original ID remapped."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-core-paid-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-midpoint-first-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
