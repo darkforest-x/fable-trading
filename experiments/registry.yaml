@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-version-access-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7985b5da04a14e62e8ebd5966836e4aab72f6eaa
+    status: active
+    question: "Can either recorded Mac version alone cover the target in the six-clock prior-payer universe, and how often is the other version indispensable even with perfect selection?"
+    single_variable: "Partition the frozen full prior-payer pool solely by the version of each retained representative. Reallocate each family against the same full-pool chronological baseline without adding reservations. Keep costs, controls, two seats, risk and exits unchanged."
+    result: "Pending."
+    notes: "Reconcile original OKX26 Nautilus receipts for the full chronological payer pool, not the smaller daily watch portfolio. Compute signed terminal maxima with hindsight separately from causal accounts and derive necessary access by nonoverlapping expiry blocks. Report both matched clocks for all five windows and retain only aggregate hindsight results."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-watch-four-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: aea5e584416668b7d9b1cdc1f94ea9935d8e35b9
