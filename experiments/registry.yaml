@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-native-traps-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e1ea64fba1c8926d16e7bdbdfcc953970c98fcce
+    status: active
+    question: "Does adding the offline M2-D fakeout shorts from the normal Mac M5 through H4 charts improve the frozen midpoint and M4 seat portfolio?"
+    single_variable: "Only add currently visible native M2-D trap plans. Retain weekly deadlines, fixed targets, costs, slot policy and M5 quote delay. The live and paper warning rules stay untouched."
+    result: "Pending."
+    notes: "Only one feed per actual chart, never the fallback V3 five-minute evaluation. Deduplicate identical economic orders before funding. Reuse verified Nautilus receipts and draw two matched controls. Four separate historical halves plus overlapping rolling window. No new training, risk or permission changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-middle-seat-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: cdc229a3b460efd1142c95d2d6fb609c723e8d57
