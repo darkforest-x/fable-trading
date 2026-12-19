@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-extension-limit-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_extension_limit
+    source_repo: darkforest-x/fable-trading
+    source_commit: d8cfa32f810403bbcf3879a1abcfb837e9121647
+    generator_commit: d8cfa32f810403bbcf3879a1abcfb837e9121647
+    source_path: experiments/active/exp-spike-mac-extension-limit-okx26-20261219-v1/okx26-mac-extension-limit.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-extension-limit-okx26-20261219-v1/okx26-mac-extension-limit.json.gz
+    sha256: 1ffd4aea38544379760610703dbf15a12081973ccdf3a7d5c0437a505239d64f
+    size_bytes: 12325
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Aggregate signed synchronous ceilings, restored allocations, paired controls, leave-one-block sensitivity and prefix budgets. Future-aware exclusion diagnostic only. No executable selections."
+
   - artifact_id: spike-mac-volume-share-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_volume_share
