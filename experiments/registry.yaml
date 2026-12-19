@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-midpoint-first-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 89e696f86d075739cbc6235f30b537f57a984865
+    status: active
+    question: "Does requiring the established midpoint account as the source of every flat entry restore returns without removing the broader concurrent opportunities?"
+    single_variable: "Only restrict flat entries of mac-paid-second to the exact tradable contracts also qualified by mac-reclaim-middle. Keep the receipt condition on concurrent admissions, original full-pool score order, controls, terms, costs and slots."
+    result: "Pending."
+    notes: "Reconcile the original paid-second and midpoint accounts first. Link only contract-identical orders at a common quote. Inherit original parent membership on both matched clocks. Report core trades displaced, outside return and December ETH."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-paid-second-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: a4bff07a4cad5089c494faf73cd814678ffde98e
