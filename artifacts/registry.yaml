@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-origin-pullback-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_origin_pullback
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6febcbfa94ac8f9713f1aee2cca7f969802dcc42
+    generator_commit: 6febcbfa94ac8f9713f1aee2cca7f969802dcc42
+    source_path: experiments/active/exp-spike-mac-origin-pullback-okx26-20261219-v1/okx26-mac-origin-pullback.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-origin-pullback-okx26-20261219-v1/okx26-mac-origin-pullback.json.gz
+    sha256: 79ad0293679334b2c5b0effd6775cffc5d62073f08f5be71abe777aefa0ca6c8
+    size_bytes: 1248571
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Only the strict direction versus VWAP changes. Actual execution and alternative paths unchanged. Reconcile every counterpart and both clock controls. Counterfactual full payout is descriptive only."
+
   - artifact_id: spike-mac-day-direction-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_day_direction

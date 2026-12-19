@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-origin-pullback-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: be2010cff69225fbaa16451b3a7097878659751f
-    status: active
+    source_commit: 6febcbfa94ac8f9713f1aee2cca7f969802dcc42
+    status: rejected
     question: "Does admitting only native plans on the discount side of their own origin VWAP recover better payoff and use of scarce slots?"
     single_variable: "Invert only the direction of the strict confirmation-close versus origin HLC3 VWAP comparison in mac-origin-vwap. No waiting, signal substitution or limit order. Retain timing, costs, sizing, slots, native horizons and matched controls."
-    result: "Pending."
+    result: "No ties. Ends 726.35/672.61/580.11/727.92. Recent 1360 selected, 434 funded, 168 profitable. Full targets 3.56R on average vs -0.123R paid. Gross 329.68 < fees plus slippage 432.56. End 896.47 DD 25.59%, matched 868.08 vs 977.80/399.74. Arbitrary subset peak upper 22870.77."
     notes: "Same OKX26 five windows, verify archived directional book and centered comparisons, include entry reward and cost asymmetry for accepted positions. Post-selection, no fresh test, no training or promotion."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-origin-pullback-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-day-direction-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
