@@ -20,3 +20,10 @@ def test_far_exit_without_midpoint_or_repriced_legs_is_rejected():
         s.receipts([ticket([1,4],[0.,1.])])
     with pytest.raises(AssertionError):
         s.receipts([dict(ticket([4,4],[.5,1.]),net_r=1.)])
+
+
+def test_late_btc_counter_is_exactly_one_symbol_and_only_when_separate():
+    b = dict(monday=True,start=0,cutoff=4*s.o.QUARTER,missing=["other"],decisions=8)
+    assert s.checked_clocks(b,4,True)==s.checked_clocks(dict(b,decisions=12),4,False)==12
+    with pytest.raises(AssertionError):
+        s.checked_clocks(b,4,False)

@@ -9,6 +9,7 @@ import sys
 
 from . import after_m1 as chain
 from . import capital as c
+from . import chart_demand as desk
 from . import early_mac_capital as mac
 from . import mac_two_hour_capital as quote
 from . import mac_union as union
@@ -69,6 +70,14 @@ def evaluate(rows,source,market,grid):
     return dict(groups=result,events=[r["event"] for r in rows],paired=chain.study.paired_sample(groups))
 
 
+def checked_clocks(b,n,btc_separate):
+    """The late merged archive retained the ex-BTC counter but included BTC rows."""
+    begin = b["start"]+(0 if b.get("monday") else p.DAY)
+    count = (b["cutoff"]-begin)//o.QUARTER
+    assert b["decisions"]==(n-len(b["missing"])-int(btc_separate))*count
+    return b["decisions"]+int(btc_separate)*count
+
+
 def main(root):
     out = root/"okx26-mac-recovery-sides.json.gz"
     if out.exists():
@@ -78,11 +87,18 @@ def main(root):
     upper_paid = p.archive(BASE/"okx26-mac-upper-recovery-capital.json.gz",PAID)
     assert FEED in upper_paid["inputs"] and all(result[k]==upper_paid[k] for k in ("risk","costs","versions"))
     lower = [b for doc,_ in upper.signal.low.inputs() for b in doc["batches"]]
-    def schedule(batches):
-        return sorted((b["period"],b["week"],b["feed_sha"],b["cutoff"],b["decisions"]) for b in batches)
-    assert schedule(lower)==schedule(raw["batches"])
+    merged = desk.merge(p.archive(desk.cf.BASE/"okx26-chart-monday.json.gz",desk.cm.FEED),
+                        p.archive(desk.mk.BASE/"okx26-chart-btc.json.gz",desk.bc.FEED))
+    for key in chain.x.WINDOWS:
+        assert sample(key,lower,1)==sample(key,merged["batches"],1)
+    def schedule(batches,is_lower):
+        return sorted((b["period"],b["week"],b["feed_sha"],b["cutoff"],
+                       checked_clocks(b,len(raw["symbols"]),is_lower and b["period"] in chain.x.WINDOWS))
+                      for b in batches)
+    assert schedule(lower,True)==schedule(raw["batches"],False)
     result.update(windows=chain.WINDOWS,packets=len(lower))
-    result["inputs"].extend([FEED,PAID,*raw["inputs"]])
+    result["inputs"].extend([FEED,PAID,desk.cm.FEED,desk.bc.FEED,*raw["inputs"]])
+    result["sources"][Path(desk.__file__).name] = o.sha(Path(desk.__file__))
     result["sources"].update({q.name:o.sha(q) for q in map(Path,[__file__,mac.__file__,mac.pc.__file__,
         union.__file__,upper.__file__,upper.signal.low.__file__,chain.__file__,chain.cc.__file__,quote.__file__,
         chain.fv.__file__,chain.study.__file__,c.__file__])})
