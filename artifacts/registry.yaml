@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-reclaim-calendar-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_reclaim_calendar
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2cdc6dca6de5ff22a4877fe7e751c3a99ab7b590
+    generator_commit: 2cdc6dca6de5ff22a4877fe7e751c3a99ab7b590
+    source_path: experiments/active/exp-spike-mac-reclaim-calendar-okx26-20261219-v1/okx26-mac-reclaim-calendar.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-reclaim-calendar-okx26-20261219-v1/okx26-mac-reclaim-calendar.json.gz
+    sha256: aeba145b3e3e89b1cd644c952a8f8f803b5037b596f68131f2b88e88c0f28eee
+    size_bytes: 99106
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Omit whole NY signal cohorts and refit no parameters. Recompute original signed receipts, normal and alternative paths and both control allocations. Not independent validation."
+
   - artifact_id: spike-mac-reclaim-middle-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_reclaim_middle
