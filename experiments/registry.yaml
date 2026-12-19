@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-calendar-pool-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: add6b35ba779f68b5573c55a9928d895385ca90a
-    status: active
+    source_commit: ca3818d1bac3563a94cb6687c1a0ee9a271b608b
+    status: rejected
     question: "With the fixed-calendar coin and prior funding rules held constant, does opening the six native clocks to all M1-M4 tickets make the target reachable?"
     single_variable: "Replace the restricted calendar source roster by the full union, preserving core economic representatives, quote order, shadow slots, original withdrawals and costs."
-    result: "Pending."
+    result: "All five chronological expansions lose money. Recent 685.53 vs 1684.97, DD 34.44%, matched 702.71 vs 738.30 and 603.80. Hindsight peak excludes first three halves. Recent mandatory terminal 42942.05, free 219547.03. At least 20 of 27 expiry blocks must change for terminal target, at least 6 must drop core orders."
     notes: "One chronological admission change, four sequential UTC half-years and an overlapping recent window, signed native receipts and independent matched clocks. Separately bound the minimum number of settlement blocks requiring changed paid orders and dropped original payments under perfect selection. Ignore virtual slots and drawdown only in the hindsight bound. No approval to deploy."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-calendar-pool-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-anchor-miss-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

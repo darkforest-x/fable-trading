@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-calendar-pool-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_calendar_pool
+    source_repo: darkforest-x/fable-trading
+    source_commit: ca3818d1bac3563a94cb6687c1a0ee9a271b608b
+    generator_commit: ca3818d1bac3563a94cb6687c1a0ee9a271b608b
+    source_path: experiments/active/exp-spike-mac-calendar-pool-okx26-20261219-v1/okx26-mac-calendar-pool.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-calendar-pool-okx26-20261219-v1/okx26-mac-calendar-pool.json.gz
+    sha256: 326c54b56ad97be8473fca32aebe7d6bd16f58bbbe6d80e4473a4f88f5d12b1f
+    size_bytes: 374288
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen calendar union, native signed cash flows, shadow decisions and paired clocks. Hindsight summaries and change-count envelopes are diagnostic only."
+
   - artifact_id: spike-mac-anchor-miss-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_anchor_miss
