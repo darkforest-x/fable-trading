@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-watch-coin-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: fc12e4ed43e04b5048c37e8c4d19f347c3f189b9
-    status: active
+    source_commit: 416fc0c7bb4b551947ed68afa1377ea679633c7c
+    status: inconclusive
     question: "Does excluding the single worst net contributor from the latest completed fixed half improve the next daily watch payer account after reallocation?"
     single_variable: "Remove one coin from all order calendars before reservation, chosen only from original funded net contribution in the latest closed fixed half. Leave market context, risk, receipts and all other symbols unchanged."
-    result: "Pending."
+    result: "Excluding the original prior fixed-half worst contributor improved three of four subsequent disjoint halves. Recent 1656.45 USDT with 7.58% marked drawdown, but only four sequential choices and no fresh confirmation."
     notes: "Six-window leave-one-coin-out dependence diagnostic with matched and adverse rerouting. Only the past-net choice is causal. No future omission ranking for selection, no participation if prior half unavailable, no training or new threshold."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-watch-coin-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-watch-veto-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
