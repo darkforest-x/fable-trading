@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-seat-at-close-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 8d554fc09c5255fdd6192af569f4c6dcb92d564f
-    status: active
+    source_commit: c3217063800a8b66602d1903569025edc54ef6ba
+    status: rejected
     question: "Can virtual occupancy of the full peer-majority book at the signal close filter harmful freed M4-A orders without knowing their next quote?"
     single_variable: "Only require a free compatible seat as of confirmation in the existing two-slot peer-majority shadow book. Keep all M4-A sources and original real-account allocation independently."
-    result: "Pending."
+    result: "As-of-close shadow availability led to separate M4-A ends 1085.17, 1010.20, 1173.06, 1108.12 U. Rolling 47 eligible and 38 fills, 1064.12 vs 928.10 before, matched 1064.12 vs 863.34 and 866.35, DD 7.27%. Deleting one week erased profit. Relaxed peak 1338.71 U."
     notes: "Closed M5 receipts for prior shadow proposals only. Recompute shadow admissions in Swift, compare to funded positions as of each decision and prefix truncation. Use prior signal IDs for the random clocks. Post-selection after six observed labels. Historical simulation only. No parameter changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-seat-at-close-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-peer-four-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
