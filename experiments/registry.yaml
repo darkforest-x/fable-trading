@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-eth-week-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f8893eadfbe7a4772c2ee7876b725c9cc415c972
-    status: active
+    source_commit: 70ef7c828981aac3c886fbfb1ca3c55382f0fd59
+    status: rejected
     question: "How much of the apparent recent gain of V3 after live V4.2 survives deleting all ETH opportunities in the discovery NY week?"
     single_variable: "Historical sensitivity only. Remove ETH decisions from the NY week of Dec 14 2026 from the confirmed portfolio including both matched draws of each parent. Reallocate all remaining original contracts under the unchanged allocation rules."
-    result: "Pending."
+    result: "Post hoc deletion of four discovery-week ETH plans removed one funded order and unlocked none. Recent end 1023.07 vs 1060.51, DD 12.03%, paired 1069.07 vs 688.82/844.93. Dec17 M5 V3 M2-A delivered +5.0575 R, +37.44 U or 61.9% of net gains. 5m close above V4.2 high and V3 midpoint, touch of Monday high. Other four halves unchanged."
     notes: "Explicit post hoc deletion of a user-selected week. Only recent intersects. Check the original ETH signal, first 5m high and close crossings through its actual final exit, direct versus displacement effects, and unchanged disjoint windows. No eligibility recommendation."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-eth-week-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-live-structure-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
