@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-extension-middle-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e2274ad573ad631dae46a5348839780768b60c13
+    status: active
+    question: "Does requiring recovery through the frozen midpoint generalize from M15 M2-A supplements to the entire last-extension reversal portfolio?"
+    single_variable: "Add only a midpoint condition to mac-last-extension. At the existing decision close require longs at or above the frozen prior H1 midpoint and shorts at or below. No later retry. Same risk, fills, priorities and matched clocks."
+    result: "Pending."
+    notes: "Compare against the exact prior portfolio and retain the last-extension linkage. Verify original midpoint and last completed M5 marks without exposing quote prices. Track the ETH sequence. Historical generalization only, no deployment."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-last-extension-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 9e21ffcd1d00cba10d24fd3036a083066d8e68dd
