@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-middle-omit-coin-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_middle_omit_coin
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9ba05366d34b189b5ca44297f0e1f76ba1de5c83
+    generator_commit: 9ba05366d34b189b5ca44297f0e1f76ba1de5c83
+    source_path: experiments/active/exp-spike-mac-middle-omit-coin-okx26-20261219-v1/okx26-mac-middle-omit-coin.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-middle-omit-coin-okx26-20261219-v1/okx26-mac-middle-omit-coin.json.gz
+    sha256: 48c8e3ecc53b73fcde51c036878798083070e6def111271f02c0f13d05256d62
+    size_bytes: 121394
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Historical concentration diagnostic only. Freeze all market context and remove one symbol from funding, including its paired controls. No prospective coin exclusions."
+
   - artifact_id: spike-mac-weekly-breadth-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_weekly_breadth

@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-middle-omit-coin-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 12e99e60e8e933f2c1cd63f5b6227a2237529e7e
-    status: active
+    source_commit: 9ba05366d34b189b5ca44297f0e1f76ba1de5c83
+    status: inconclusive
     question: "Would the frozen midpoint plus M4-A Mac candidate still grow if any single coin could not be funded?"
     single_variable: "One historical symbol omission at a time at final funding only. Keep each original native signal, BTC and M3 market context, prior shadow seats, fees and risk settings fixed. No ranking rule or recommended blacklist."
-    result: "Pending."
+    result: "Single-symbol funding omission left 8 of 20, 0 of 20, 25 of 25 and 26 of 26 separate-half cases profitable. Recent 26 of 26. Without ETH end 1333.77 DD 8.77 pct vs original 1468.31. Matched 1351.56 vs 940.61 and 853.93. No omission or goal approved."
     notes: "Allocation influence diagnostic, not a parameter scan. Reallocate all unremoved proposals and both originally matched control clocks using the archived native settlements. Decompose missing and replacement fills and marked size effects. Four disjoint halves plus overlapping recent. Do not trade the hindsight omission."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-middle-omit-coin-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-weekly-breadth-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
