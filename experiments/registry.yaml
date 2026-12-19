@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-day-room-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6a53be7e917b45bc52ef5e1157a70609220bc3c2
+    status: active
+    question: "Can a native plan that offers a full day of the 100x objective at the decision close improve net returns and recover large skipped wins?"
+    single_variable: "Require projected full two-leg net gain at original nominal sizing to cover one calendar day of 100x growth, using the next six calendar months at signal time. Use existing stops and targets, impute neither funding nor a holding time. Keep the original delay and two seats."
+    result: "Pending."
+    notes: "Restore all full Mac decisions from the raw weekly, M5, M15, M30, H1, H2 and H4 sources. Use closed marks only in Swift. Check the later actual quote separately, include both controls and classify prior slot conflicts ex post. No parameter search or production setting change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-opposing-stop-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 72180f30cde22938592c8d7700d6308de6538367
