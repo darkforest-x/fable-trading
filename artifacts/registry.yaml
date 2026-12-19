@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v4-before-v3-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v4_before_v3
+    source_repo: darkforest-x/fable-trading
+    source_commit: 07b86a9a35cad2b8eeddb411b0872a996d56baee
+    generator_commit: 07b86a9a35cad2b8eeddb411b0872a996d56baee
+    source_path: experiments/active/exp-spike-mac-v4-before-v3-okx26-20261219-v1/okx26-mac-v4-before-v3.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v4-before-v3-okx26-20261219-v1/okx26-mac-v4-before-v3.json.gz
+    sha256: e8efcac26d37146af0adc92221c4f8506ade32859c14fc235efb9f1c2495b3d2
+    size_bytes: 730481
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "One-way supplement versus the two-way shadow book and the original daily payer portfolio. Reconciled frozen fills with native scalar arithmetic and retained paired controls and diagnostic ceilings."
+
   - artifact_id: spike-mac-version-follow-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_version_follow
