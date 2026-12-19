@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-session-direction-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_session_direction
+    source_repo: darkforest-x/fable-trading
+    source_commit: a21fcdb268256b1a6c8fe7ce6d5af6f75e345c07
+    generator_commit: a21fcdb268256b1a6c8fe7ce6d5af6f75e345c07
+    source_path: experiments/active/exp-spike-mac-session-direction-okx26-20261219-v1/okx26-mac-session-direction.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-session-direction-okx26-20261219-v1/okx26-mac-session-direction.json.gz
+    sha256: 645c2b4ff3442fe24af944d4ee1b16132d5cd1d4ee725364920fc8f5e818b8a9
+    size_bytes: 11269
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Exclusion only. Hindsight summary across 20 original and control streams without margin relaxation. No choice path, policy, new fill or risk change."
+
   - artifact_id: spike-mac-settled-peers-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_settled_peers
