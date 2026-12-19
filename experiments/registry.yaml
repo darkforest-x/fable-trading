@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-volume-share-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2c71dd407c2c34fec966a3eeb60dafb861cae9d6
+    status: active
+    question: "Can the two-slot Mac account recover enough blocked winners by admitting only the leaders in recent volume concentration?"
+    single_variable: "One selection variable on the full M5-complete pool. Rank the trailing closed hour share of the trailing 24h contract volume among all eligible peers, including BTC. Keep rank within the existing seat count, with fixed source order for ties."
+    result: "Pending."
+    notes: "Use only the same local OKX five-minute history. Reconcile prices, clocks and weekly warmup, keep volume digests and audit clipped signals. Matched controls inherit original selection. No tuning, no size, priority, stop or target change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-middle-monday-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 8f558fd8cb6e7284a6708c7d3ccb80342b3df537
