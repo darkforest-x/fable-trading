@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-switch-ceiling-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f51d4c0d2a41f6f26e47f6da62c180a8033a07af
-    status: active
+    source_commit: 9cf33694cfcb83b1ff99b615344d7dc6a278fea0
+    status: rejected
     question: "Could rotating known Mac policies at contractual week boundaries reach the six-month target even with perfect foresight? How far does the ceiling rise if the same account can rotate on any flat close?"
     single_variable: "Only vary permitted switch times between independently maintained historical policy books. Compare weekly to every flat opportunity on the identical 27 books and cash. Maximize terminal and five-minute peak separately, ignoring drawdown."
-    result: "Pending."
+    result: "Even perfect switching among 27 frozen policies at weekly expiry or any flat close missed the target in all five windows. Recent peak ceilings 5775.06 and 33822.03, matched flat 33830.77 vs 15184.11 and 16805.81. Historical diagnostic only."
     notes: "Hindsight feasibility only. Fixed core and six-clock books, both with receiver, payer and virtual payer variants, 15 archived broad filters, daily, daily payer, calendar and expanded. Each account must be flat on departure and arrival. Same fully costed native receipts, matched plus two shifted controls; no new orders, no fitted routing or exported selection."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-switch-ceiling-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-rank-change-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

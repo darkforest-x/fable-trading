@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-switch-ceiling-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_switch_ceiling
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9cf33694cfcb83b1ff99b615344d7dc6a278fea0
+    generator_commit: 9cf33694cfcb83b1ff99b615344d7dc6a278fea0
+    source_path: experiments/active/exp-spike-mac-switch-ceiling-okx26-20261219-v1/okx26-mac-switch-ceiling.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-switch-ceiling-okx26-20261219-v1/okx26-mac-switch-ceiling.json.gz
+    sha256: a0f1b5cfdd3c08af383a85262c037be822738e70820bba7017953414c9e4d5a6
+    size_bytes: 29242
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Separate terminal and marked peak hindsight ceilings over existing flat policy intervals with signed costs and independent matched controls. No decision paths, no live use."
+
   - artifact_id: spike-mac-rank-change-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_rank_change
