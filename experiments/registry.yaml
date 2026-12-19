@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-peer-first-exit-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a33399e61ce77e020c9493f469002aa03c5be5bf
+    status: active
+    question: "Does waiting for a first target on another instrument of the same native model improve the full Mac pool?"
+    single_variable: "Gate entry only on the latest completed peer first-leg exit batch of this exact model and direction in the NY week. Require a strict majority of distinct peers to have paid target one. No peer, tie or loss means wait. Prices, priority, slots, controls and costs stay frozen."
+    result: "Pending."
+    notes: "Use only published independent exits through the signal close, excluding the instrument itself and previous weeks. At one peer clock prefer most recent entry then original score and key. Check clipped prefixes, ambiguous receipts, overlap and ETH. No fitting or size change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-priority-bound-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: e1aa83505dc4313a3b728b95ea76c7605293fa71
