@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-watch-veto-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4e0f056d5c22c6ba14536e9fc3e266107b4d6145
+    status: active
+    question: "Does excluding a live opposing same-coin M15 M3 at confirmation improve the original daily payer candidate?"
+    single_variable: "Apply the native same-coin M3 veto before virtual seat reservation on the daily payer account only. Missing votes are neutral, matching and all execution terms are unchanged."
+    result: "Pending."
+    notes: "Chronological native Swift observations, no new signal or exit preset, five non-overlapping halves plus the rolling window. Verify every mapped native decision, clipped prefixes, both random clocks, displaced profits and adverse execution paths. No training or UI change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-all-spares-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: a76b4f3745b0544ef87a52961a8a1af1e66ea32a
