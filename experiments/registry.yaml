@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-start-cohort-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7ecb67d9c86238517c0e25973d7b6b0c3f68a8be
+    status: active
+    question: "How much of recent Mac growth survives if the same set of symbols is eligible for funding from the first half-year onward?"
+    single_variable: "Freeze funding membership at the first UTC evaluation instant using only existing desk 4H, 1H and M5 warmup coverage in the pinned archive. Apply identically to the original midpoint plus M4-A portfolio and the full six-clock reference. Keep all charts, observer context, prices, risks, priorities and original matching unchanged."
+    result: "Pending."
+    notes: "Historical availability stress within the fixed OKX26 sample, not a point-in-time listing reconstruction. Reallocate funded trades and both matched controls with archived native costs. Reconcile direct losses, displacement, replacement and size effects. Four separate halves and overlapping rolling window. No performance-based membership."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-cross-family-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 9c3656ad43e6246639ff39b1b42499447966e429
