@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-month-four-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7577f98344b4bc83c42013eafebf243ce8ef99d7
+    status: active
+    question: "Does the existing V3 H12 monthly-first-week M4-A source contribute independently to the complete Mac book at the original weekly position horizon?"
+    single_variable: "Add only M4-A from the existing standalone H12 preset, with the New York first full week from completed H1 bars. Require a fresh confirmed break and original stop and targets, then the normal delayed M5 quote and original NY weekly expiry."
+    result: "Pending."
+    notes: "Use the same 26 contracts and five periods. Exclude missing warmups explicitly, verify H12 and H1 parity, native ranked decisions and independently shortened inputs. Preserve the prior priority, real and matched clocks, two slots, sizing and all costs. No preset change."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-live-runner-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7a728338bbb75e9084a99cb9f5ab90528383e88b
