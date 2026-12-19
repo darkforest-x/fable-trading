@@ -59,17 +59,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-second-limit-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: d13f88bcacee882e62ee7630e5724ba13efb1b0b
-    status: active
+    source_commit: 50779e447a68b092d9fc67e98e078f03623e0719
+    status: inconclusive
     question: "Does the frozen Mac pool leave enough room if the first slot always opens normally but the second slot can be reserved at will?"
     single_variable: "Only allow withholding a second concurrent order. With no position after exits the first available quote in original priority is mandatory. Bound end wealth with hindsight under this restriction using original signed five-minute marks."
-    result: "Pending."
+    result: "With hindsight only on discretionary concurrent orders, terminal maxima 129949.41/55750.24/275989.60/496117.76 U across four disjoint halves. Recent original 416.82, hindsight 655225.15 U on 572 fills. Matched ceiling 593602.66 vs 11533251.13/12632610.51. No executable policy."
     notes: "Test exhaustive small sets including fee ordering and the empty state. Recover and verify maximizing paths with the original allocator without exporting order membership. Bound terminal wealth, not interim peaks. Same diagnostic on the matched tape and controls."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-second-limit-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-extension-limit-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

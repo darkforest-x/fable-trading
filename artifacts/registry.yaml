@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-second-limit-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_second_limit
+    source_repo: darkforest-x/fable-trading
+    source_commit: 50779e447a68b092d9fc67e98e078f03623e0719
+    generator_commit: 50779e447a68b092d9fc67e98e078f03623e0719
+    source_path: experiments/active/exp-spike-mac-second-limit-okx26-20261219-v1/okx26-mac-second-limit.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-second-limit-okx26-20261219-v1/okx26-mac-second-limit.json.gz
+    sha256: 4c247c98c0b8d61570339f3366d51bc17b383993de2bfaf085f1c8cf43dd7704
+    size_bytes: 10082
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Hindsight only. Signed entry wealth hulls, verified original and terminal witnesses, anonymous totals of forced and optional admissions, margin checks and paired time controls. Does not bound intraperiod peaks."
+
   - artifact_id: spike-mac-midpoint-first-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_midpoint_first
