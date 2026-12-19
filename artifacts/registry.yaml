@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-upper-alone-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_upper_alone
+    source_repo: darkforest-x/fable-trading
+    source_commit: 61cf84b19933f5420a5a040e9e18d2db251b49ef
+    generator_commit: 61cf84b19933f5420a5a040e9e18d2db251b49ef
+    source_path: experiments/active/exp-spike-mac-upper-alone-okx26-20261219-v1/okx26-mac-upper-alone.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-upper-alone-okx26-20261219-v1/okx26-mac-upper-alone.json.gz
+    sha256: 536b2843cb766332987f44fe85f2ddecc52cc3e7c7f6d4e577815609f455f753
+    size_bytes: 268665
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same-close veto before double-side quote eligibility, exact overlap reconciliation, prior receipt reconstruction, signed displacement, standalone and merged accounts. No production use."
+
   - artifact_id: spike-mac-upper-both-capital-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_upper_both_capital
