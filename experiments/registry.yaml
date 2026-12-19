@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-middle-month-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1442c24e6adfc6e937a293cf333a6b8f77975dd6
-    status: active
+    source_commit: a22d439d24deda1bfe50c766b0e4e1cc6803fafa
+    status: rejected
     question: "Does admitting the existing H12 M4-A stream into the M15 structural midpoint reclaim portfolio improve results when congestion is lower?"
     single_variable: "Add only H12 monthly M4-A to mac-reclaim-middle. Prior terms, two slots, ranking, execution, weekly expiry, original quotes, costs and controls are unchanged. Dedupe by economic terms."
-    result: "Pending."
+    result: "68 of 183 new plans funded across four disjoint halves. Ends 1097.22/957.03/933.24/1128.18. Recent 24 of 54 funded, direct -8.33 U, 38 displaced worth +137.63. Account delta -166.19 to 1260.40, DD 11.60%, paired 1268.67 vs 1001.78/957.71. Dec 17 ETH retained +40.34."
     notes: "Reproduce both component accounts, compare direct contributions and displaced orders. Report whether the Dec 17 ETH order survives. Historical only, no settings or risk changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-middle-month-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-reclaim-calendar-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

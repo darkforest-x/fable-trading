@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-middle-month-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_middle_month
+    source_repo: darkforest-x/fable-trading
+    source_commit: a22d439d24deda1bfe50c766b0e4e1cc6803fafa
+    generator_commit: a22d439d24deda1bfe50c766b0e4e1cc6803fafa
+    source_path: experiments/active/exp-spike-mac-middle-month-okx26-20261219-v1/okx26-mac-middle-month.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-middle-month-okx26-20261219-v1/okx26-mac-middle-month.json.gz
+    sha256: 793e4daebc96020393a2a8bf4b40c285944f9cbda4bd376fd0e2e1b5dfb1d970
+    size_bytes: 230558
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Existing NautilusTrader receipts and paired controls with unchanged exposure. Independently restore midpoint and standalone H12 accounts before measuring displacement. The recent window overlaps primary."
+
   - artifact_id: spike-mac-month-four-capital-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_month_four_capital
