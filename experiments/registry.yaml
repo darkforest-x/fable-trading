@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-supplement-access-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b055729bcf7d17a70d14384b6a0d13f534707fa0
+    status: active
+    question: "Can any subset of the calendar plus the four already archived supplements exceed 100000 U at fixed native terms, and how many winners outside their entire unfiltered source union are necessary?"
+    single_variable: "Count positive net settlements outside the frozen supply of existing candidate lists. Charge zero for any core, failed-anchor, stop-reclaim, monthly H8 or weekly payoff source regardless of original eligibility."
+    result: "Pending."
+    notes: "Post hoc supply bound only, no combined trading rules. Verify each earlier account and keep one economic representative, corresponding paired draws and original risk. Report the eligible and raw availability envelopes and outside winner budgets on the six-clock plus H8 universe. No new orders or tuning."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-weekly-payoff-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: e31f9771a14578497ef5783787692c8afd42fd01
