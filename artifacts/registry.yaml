@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-union-miss-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_union_miss
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6718e3b9fd25762be296208e1a34c3bd53de6177
+    generator_commit: 6718e3b9fd25762be296208e1a34c3bd53de6177
+    source_path: experiments/active/exp-spike-mac-union-miss-okx26-20261219-v1/okx26-mac-union-miss.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-union-miss-okx26-20261219-v1/okx26-mac-union-miss.json.gz
+    sha256: 782e55b808f376368b9489a6a8653778b193a2517c195e6e2c00b0f840ef454e
+    size_bytes: 7850
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Five historical single-omission capacity tests including paired and shifted controls. No portfolios or future-derived choices exported."
+
   - artifact_id: spike-mac-relay-auxiliary-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_relay_auxiliary
