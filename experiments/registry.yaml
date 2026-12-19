@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-last-extension-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 8e4055335f78d58e6f210fa61bf18ac1a2eb08b1
-    status: active
+    source_commit: 9e21ffcd1d00cba10d24fd3036a083066d8e68dd
+    status: rejected
     question: "Can the latest earlier H1 single-box extension crossing determine a reversal side for the broad M1-M4 tape?"
     single_variable: "Admit only signals opposed to the last distinct M15 extension crossing for this coin within the same NY week, lower for longs and upper for shorts. Use the original first crossing per box and side. Simultaneous opposite wicks clear direction. No change to execution or sizing."
-    result: "Pending."
+    result: "Reversal side only ends 491.34/494.99/739.29/486.62 U, all four disjoint peak bounds below target. Recent 4435 of 8390 pass, 401 trades, gross -70.74 U, end 650.23, DD 45.16%, paired 638.11 vs 488.40/608.34. Six ETH signals passed, M30 M2-A funded +20.42."
     notes: "Retain all fixed sources in the existing broad M5-complete book. Check chronological Swift and independently reconstruct strictly earlier links. Paired controls inherit membership. Observe both ETH decisions and displacement. No changes to thresholds, stops or the app."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-last-extension-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-middle-month-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

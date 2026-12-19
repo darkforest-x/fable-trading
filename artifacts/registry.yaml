@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-last-extension-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_last_extension
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9e21ffcd1d00cba10d24fd3036a083066d8e68dd
+    generator_commit: 9e21ffcd1d00cba10d24fd3036a083066d8e68dd
+    source_path: experiments/active/exp-spike-mac-last-extension-okx26-20261219-v1/okx26-mac-last-extension.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-last-extension-okx26-20261219-v1/okx26-mac-last-extension.json.gz
+    sha256: c260eda019feee94bb81796a96afce3812c505a8345b4cfc41939051261b4a59
+    size_bytes: 1530235
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Reconstruct strictly earlier first crossings per side and box, Swift chronology and independent truncated checks. 7139 shared decisions. No new executions. Hindsight upper bound is not a return."
+
   - artifact_id: spike-mac-middle-month-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_middle_month
