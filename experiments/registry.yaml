@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-middle-monday-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 36d92d6a9b4cff9b9c09fb4c527bc8141e349641
+    status: active
+    question: "Is the ETH pattern stronger when the final native V3 M2-A target is the known Monday high itself?"
+    single_variable: "Retain a midpoint supplement only when the original M15 V3 M2-A plan quotes the Monday high as its final target on the confirmation close. Keep the standing account and all trade terms intact."
+    result: "Pending."
+    notes: "Check the original V3 plan field and frozen Monday range before any later fill. Compare with all midpoint supplements and separate paid targets from chart crossings. Repeated history, one gate, no new targets."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-middle-clocks-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: de2e6e7957dbccbccdea19af1b14a39e6824b171
