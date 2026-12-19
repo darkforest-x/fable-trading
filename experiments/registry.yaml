@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-either-middle-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ac232ed7a62abaa0b2f6f256f9598a2b69763df7
-    status: active
+    source_commit: 7fa707c4e53a32516c5590abadba959af420fb8b
+    status: rejected
     question: "Does the union of single and dual H1 lower sweeps add economic value to the original V3 M15 midpoint reclaim and shadow M4-A portfolio?"
     single_variable: "Only accept a V3 M2-A when either independently linked prior box passes its own midpoint test. Pay a shared V3 order once, giving the frozen single account precedence. All other entries and prices stay fixed."
-    result: "Pending."
+    result: "Eight dual-only M15 eligibility additions over four historical halves included one standing duplicate. Seven funded, four won. Ends 1034.14, 907.95, 1282.30 and 1360.16. Rolling extra XRP lost 8.63 U, total decline 10.79 U to 1457.52 at DD 9.06 pct. Matched 1476.96 vs 903.67 and 816.63. No goal."
     notes: "Reconcile both archived M15 arms before union. Measure filled increments and displacement, paired controls, full NY signal-week deletion influence on both accounts, rolling ETH and separate historical halves. All selections exploratory with no risk changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-either-middle-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-dual-middle-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

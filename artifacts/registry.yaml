@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-either-middle-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_either_middle
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7fa707c4e53a32516c5590abadba959af420fb8b
+    generator_commit: 7fa707c4e53a32516c5590abadba959af420fb8b
+    source_path: experiments/active/exp-spike-mac-either-middle-okx26-20261219-v1/okx26-mac-either-middle.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-either-middle-okx26-20261219-v1/okx26-mac-either-middle.json.gz
+    sha256: b9bd574307b739232674e1abcab6b316446ee16e02a7450427ce5d9350b6fd32
+    size_bytes: 370160
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Reproduce single and dual capital before union, preserve shared V3 payments and controls once. Delete NY weeks from allocations for influence only."
+
   - artifact_id: spike-mac-dual-middle-capital-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_dual_middle_capital
