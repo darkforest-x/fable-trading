@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-same-coin-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_same_coin
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9232911f1d71a18240e53bbec5fb1df80f1c1243
+    generator_commit: 9232911f1d71a18240e53bbec5fb1df80f1c1243
+    source_path: experiments/active/exp-spike-mac-same-coin-okx26-20261219-v1/okx26-mac-same-coin.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-same-coin-okx26-20261219-v1/okx26-mac-same-coin.json.gz
+    sha256: efee90cfeda24aec585e8849d99fa3e8021d90e0d3258edc312f35b5f57f15c8
+    size_bytes: 1640841
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Offline Swift native same-coin voting checked against independent replay, prefix and adverse streams, core coverage and full matched accounts. No production changes."
+
   - artifact_id: spike-mac-preserve-core-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_preserve_core
