@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-live-structure-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: bb43439ba5fabac69707fd0f665fa152155f3a18
+    status: active
+    question: "Do independently open V4.2 plans support later same-direction V3 orders across all registered clocks, including the ETH reversal?"
+    single_variable: "One sequential admission rule on the H1-complete account: observe both V4.2 arms without funding and route a V3 contract only if a strictly earlier same-symbol same-direction V4.2 observation remains open at its signal. Keep original orders and controls."
+    result: "Pending."
+    notes: "Resolve arm aliases within each chart and across charts. A shared order cannot confirm itself. Process closures before signal reads before quotes. No mark filter, new exit, sizing, training or deployment. All histories reused, rolling window overlaps primary."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-slow-charts-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 1e3c48c75044bcb187cefb8e8b28c61cec580fe2
