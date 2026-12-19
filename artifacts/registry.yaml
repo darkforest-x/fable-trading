@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-week-anchor-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_week_anchor
+    source_repo: darkforest-x/fable-trading
+    source_commit: 826c3623d1b54f6163196aae0ef779ad419a78f7
+    generator_commit: 826c3623d1b54f6163196aae0ef779ad419a78f7
+    source_path: experiments/active/exp-spike-mac-week-anchor-okx26-20261219-v1/okx26-mac-week-anchor.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-week-anchor-okx26-20261219-v1/okx26-mac-week-anchor.json.gz
+    sha256: 6ea5092a3da9a84a132c87970a8e1b09238cd16708fc5f0f5ca2c716694a953e
+    size_bytes: 390057
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Strict as-of V4 anchors across single and dual engine sources, first-batch and later confirmation attribution, paired controls and hypothetical ceilings. No oracle lists or production eligibility."
+
   - artifact_id: spike-mac-marked-votes-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_marked_votes
