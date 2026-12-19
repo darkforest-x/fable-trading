@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-cross-family-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 04cdb5759d40bcde8fdf532c780fe6faca4e2087
-    status: active
+    source_commit: 9c3656ad43e6246639ff39b1b42499447966e429
+    status: rejected
     question: "When M1, M2 and M4 repeat, does the latest still-live plan from a different M family on the same coin confirm entry better than the latest of any family?"
     single_variable: "Only exclude the current M family from the earlier same-coin observer. Retain last active quote then score and identifier priority before checking the side. M1-A through M1-D share one family. M3 stays direction context only."
-    result: "Pending."
+    result: "Cross-family entry lost before fees in each disjoint half. Recent end 731.02 DD 33.95 pct, matched 728.25 vs 851.34 and 791.54. M1-C before M2-A contributed 18.08 on 12 trades, including 24.98 on the earlier ETH signal. Peak ceiling 10504.26. No approval."
     notes: "Compare against the previous same-coin tape, not a filtered subset of paid winners. Validate original and truncated Swift queries against Python, stress native legs and preserve matched control clocks and all execution terms. Five historical windows with recent overlap. Audit the M1-C to M2-A ETH example separately."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-cross-family-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-same-coin-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-cross-family-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_cross_family
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9c3656ad43e6246639ff39b1b42499447966e429
+    generator_commit: 9c3656ad43e6246639ff39b1b42499447966e429
+    source_path: experiments/active/exp-spike-mac-cross-family-okx26-20261219-v1/okx26-mac-cross-family.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-cross-family-okx26-20261219-v1/okx26-mac-cross-family.json.gz
+    sha256: c9f9d276e050b681f2529973cccad83a6d86eb3562422b2b43f164a19e308447
+    size_bytes: 1148173
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same-coin cross-family source identities, causal Swift eligibility, prior book verification, matched accounts, later ETH crowding and independent opportunity bounds. Historical research only."
+
   - artifact_id: spike-mac-same-coin-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_same_coin
