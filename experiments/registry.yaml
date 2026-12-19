@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-watch-midpoint-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 192c62e82df8399156dda23b3a892aad46e630cb
+    status: active
+    question: "On the frozen daily-watch payer account, does enforcing the existing H1 recovery midpoint on all V3 longs after a same-week lower sweep improve funded outcomes and preserve the December ETH follow-through?"
+    single_variable: "For each V3 long after a strictly earlier New York week H1 single-side lower sweep, require its signal close at or above the frozen midpoint before reserving a seat. Unlinked signals unchanged."
+    result: "Pending."
+    notes: "Use six historical windows. Hold virtual reservation, funding, native orders, costs, M3 context and risk fixed. Compare original and two matched random clocks. After decisions only, measure confirmed closes versus frozen V4 high and Monday levels. Do not train or change the desktop."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-funding-direction-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f955a8c16141f40a4b0a276b188ce5447190dfbe
