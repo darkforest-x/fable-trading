@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-priority-bound-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a9266866a68b1897bf52c99a6270ce612df1500d
+    status: active
+    question: "Could any ranking of simultaneous Mac tickets alone suffice when every nonconflicting free slot must take a plan?"
+    single_variable: "Only the order among tickets with the same execution timestamp can vary. Bound the best five-minute peak and endpoint using signed native marks, forcing nonconflicting admissions before advancing. Keep original slots, risk, contracts and costs."
+    result: "Pending."
+    notes: "Hindsight diagnostic only, no ranking used for trading. Check exhaustive tiny permutations, capital limits on the reachable hull and the original deterministic account. Reconcile matched cohorts and random clocks. Report any capacity relaxations."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-relative-fade-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: fb96b2bd90ebb882ce73820a4c3741db5d2c5ef3
