@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-volatility-expansion-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_volatility_expansion
+    source_repo: darkforest-x/fable-trading
+    source_commit: 05adac1a59043f0ad534bde7636018e3054aef45
+    generator_commit: 05adac1a59043f0ad534bde7636018e3054aef45
+    source_path: experiments/active/exp-spike-mac-volatility-expansion-okx26-20261219-v1/okx26-mac-volatility-expansion.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-volatility-expansion-okx26-20261219-v1/okx26-mac-volatility-expansion.json.gz
+    sha256: 163931c3c2a26844fdc0390bc5e6c162c494f9347a77520629c06cdfd278f66b
+    size_bytes: 2673124
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Historical M5 variance comparison in Swift and Python with prefix validation, full and midpoint funded books, earlier seat influence and original random controls. Rejected."
+
   - artifact_id: spike-mac-start-cohort-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_start_cohort

@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-volatility-expansion-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 4b4b95069823946abff15919cb973b2e684f8a0f
-    status: active
+    source_commit: 05adac1a59043f0ad534bde7636018e3054aef45
+    status: rejected
     question: "Can an expansion in the same-coin realized variance before a Mac confirmation improve both the broad pool and the existing candidate while retaining ETH December 17?"
     single_variable: "Add just a directional-neutral timing gate. At the signal M5 close require mean squared log returns in the latest 12 M5 returns strictly above the previous 276 M5 returns on that symbol. The 1h versus trailing day clocks follow the registered hourly volume comparison. No relative ranking, threshold search, size or exit change."
-    result: "Pending."
+    result: "Core ends 795.57, 1018.90, 1067.62 and 1244.35. Recent 1311.78 DD 6.18 pct vs 1468.31 DD 9.06 pct. Matched 1325.37 vs 929.28 and 943.82. ETH paid 42.73. Broad pool lost in every window. First core half DD increased to 23.79 pct. No approval."
     notes: "Test both original six-clock and midpoint plus M4-A books. Each source controls its own two matched clocks. Check rolling prefix and cross-window decisions. No execution quote, volatility scaling or forward returns in the signal. Four disjoint halves and overlapping recent. Historical exploration."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-volatility-expansion-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-start-cohort-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
