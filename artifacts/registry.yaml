@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-twelve-watch-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_twelve_watch
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9ad111d65d3ee9d4ee01cf2408c5a72b475089c4
+    generator_commit: 9ad111d65d3ee9d4ee01cf2408c5a72b475089c4
+    source_path: experiments/active/exp-spike-mac-twelve-watch-okx26-20261219-v1/okx26-mac-twelve-watch.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-twelve-watch-okx26-20261219-v1/okx26-mac-twelve-watch.json.gz
+    sha256: 119f9857fafe9ebead8d5429391de104ae0e62a93a31ed02fc3d4c6cf2f024da
+    size_bytes: 93204
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "UTC native 12H recovery windows and same-mode prefixes. Historical composition differences, visible PEPE boxes, confirmed H4 and BTC H1 inputs. Research only."
+
+  - artifact_id: spike-mac-twelve-watch-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_twelve_watch_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 59eae6e654337bf697cd58cecda605bd86d9c3bc
+    generator_commit: 59eae6e654337bf697cd58cecda605bd86d9c3bc
+    source_path: experiments/active/exp-spike-mac-twelve-watch-okx26-20261219-v1/okx26-mac-twelve-watch-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-twelve-watch-okx26-20261219-v1/okx26-mac-twelve-watch-capital.json.gz
+    sha256: 1bc5efb8b47834d9eeea1694035b681895ef6d5502f4e21f26e75cca563c79cb
+    size_bytes: 456637
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Daily baseline reconstruction then H12 observation substitution with frozen prior-payer proof, native lower-clock matched cohorts, Swift shadow allocation and adverse-path checks."
+
   - artifact_id: spike-mac-watch-one-miss-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_watch_one_miss

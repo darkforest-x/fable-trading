@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-twelve-watch-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 2b5a63440dd1e686494f7fdada1aad73555bb028
-    status: active
+    source_commit: 59eae6e654337bf697cd58cecda605bd86d9c3bc
+    status: rejected
     question: "Does using the independent native H12 V4.2 recovery radar instead of the D1 radar improve the six-clock V3 continuation payer policy?"
     single_variable: "Replace only the native watch source with the completed 12H structure chart. Use the identical original live M1-C recovery state and both modes, lower-clock V3 entries, previous payer gate, shadow seats, delays, stops, size, costs and exits."
-    result: "Pending."
+    result: "H12 observation replacement ends 1022.85, 969.28, 1100.30 and 1406.57, below D1 in all four halves. Recent 1575.63 DD 7.24 pct, matched 1621.91 vs 875.49 and 873.37. ETH skipped the first two confirmations at capacity."
     notes: "Replay unpinned H12 chart from the native UTC history with closed H4 and BTC H1. Audit hourly composition and truncated prefixes. Compare both original and replacement clock decisions, PEPE and ETH cases, account displacements and two matched controls over four non-overlapping halves plus recent. No threshold scan or forward claim."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-twelve-watch-okx26-20261219-v1, spike-mac-twelve-watch-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-watch-one-miss-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
