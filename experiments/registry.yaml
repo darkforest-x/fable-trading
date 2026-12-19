@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-excursion-seats-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5924b7eb76ca1625426c7b4eaa89195209f9c3bc
+    status: active
+    question: "After accounting for two seats, can favorable price movement on the current funded entries still span the target before the original contractual deadlines?"
+    single_variable: "Tighten only the prior both-halves price envelope by enforcing simultaneous occupancy and symbol exclusivity. Report the same inequality for both the fixed funded list and its existing eligible source universe as a coverage diagnostic, each with independent matched controls."
+    result: "Pending."
+    notes: "Enumerate release classes at future quote times and contractual end only. Exclude entry candles, allow maximum favorable intrabar movement and positive funding, and advance all positive contributions in the mathematical inequality. Validate small jobs by exhaustive end times and reconcile the unconstrained bound. Do not generate fills, exit policies or lists."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-watch-excursion-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: fc21cf389ab67b1ba7f2de73803924b3bd2dc43d
