@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-monday-hour-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_monday_hour_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: e080a0fd65803a0be8c33f142e466549f490261c
+    generator_commit: e080a0fd65803a0be8c33f142e466549f490261c
+    source_path: experiments/active/exp-spike-mac-monday-hour-okx26-20261219-v1/okx26-mac-monday-hour-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-monday-hour-okx26-20261219-v1/okx26-mac-monday-hour-capital.json.gz
+    sha256: fe5e09fa1b1d9feb6b5474cd7db8efeedb627ccacc05eeb4fd6fac4fb229a699
+    size_bytes: 344875
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Nautilus funding and closed marks, new and displaced events, standalone and merged matching. Overlapping rolling window."
+
+  - artifact_id: spike-mac-monday-hour-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_monday_hour
+    source_repo: darkforest-x/fable-trading
+    source_commit: c0ab902b6c2dc044417b43cef8198d01fdb31f3e
+    generator_commit: c0ab902b6c2dc044417b43cef8198d01fdb31f3e
+    source_path: experiments/active/exp-spike-mac-monday-hour-okx26-20261219-v1/okx26-mac-monday-hour.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-monday-hour-okx26-20261219-v1/okx26-mac-monday-hour.json.gz
+    sha256: 4803c1a5a4d18e42eea64f1d09e13468a8daf33a4392ddc72beab832a2b15828
+    size_bytes: 78871
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Monday H1 native structural decisions, no weekly prices. 131 batches including rolling and 12 prefix checks."
+
   - artifact_id: spike-mac-native-traps-capital-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_native_traps_capital

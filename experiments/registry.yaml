@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-monday-hour-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: faf67ce89f01e35a4a04629430a0446f9685314d
-    status: active
+    source_commit: e080a0fd65803a0be8c33f142e466549f490261c
+    status: rejected
     question: "Can New York Monday H1 structural entries missing from the regular hourly stream improve the frozen Mac midpoint portfolio?"
     single_variable: "Only add M1, M2-A and M4-A active plans on the Monday H1 structural charts. Same non-BTC radar universe and M15 retest clock. No V3 on incomplete Mondays."
-    result: "Pending."
+    result: "Four separate halves ended 1037.37, 853.68, 1204.37 and 1395.00. Rolling 21 Monday additions lost 17.65 directly. Net effect plus 3.50 ending 1471.81 with DD 11.10 pct vs 9.06 pct. Matched 1439.27 vs 903.92 and 736.37. Optimistic rolling peak bound 3533.63. Goal missed."
     notes: "Strip future high and low and compare clipped schedules against archived packet hashes. Four disjoint halves and rolling overlap, Nautilus with identical costs, two matched controls and original two slots. Remove identical contracts before admission. No training or production changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-monday-hour-okx26-20261219-v1, spike-mac-monday-hour-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-native-traps-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
