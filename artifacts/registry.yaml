@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-paid-second-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_paid_second
+    source_repo: darkforest-x/fable-trading
+    source_commit: a4bff07a4cad5089c494faf73cd814678ffde98e
+    generator_commit: a4bff07a4cad5089c494faf73cd814678ffde98e
+    source_path: experiments/active/exp-spike-mac-paid-second-okx26-20261219-v1/okx26-mac-paid-second.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-paid-second-okx26-20261219-v1/okx26-mac-paid-second.json.gz
+    sha256: b4ddbd9cedaabf387a830544ddb7bcea895bf65803b9b5b18688b77ee4c2b931
+    size_bytes: 1445431
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Independent funded listeners for controls and primary. Includes truncated stream checks, per-slot admission, lost and recovered plans, original fill attribution and adverse rerouting."
+
   - artifact_id: spike-mac-extension-limit-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_extension_limit
