@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-binding-limit-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_binding_limit
+    source_repo: darkforest-x/fable-trading
+    source_commit: db3e9348a2aa192b0cf93da47d50205be7235bc0
+    generator_commit: db3e9348a2aa192b0cf93da47d50205be7235bc0
+    source_path: experiments/active/exp-spike-mac-binding-limit-okx26-20261219-v1/okx26-mac-binding-limit.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-binding-limit-okx26-20261219-v1/okx26-mac-binding-limit.json.gz
+    sha256: 34d96f4cc3549ee18adc11af972c687e030568daeae8e217d14d79007fab31c0
+    size_bytes: 2565946
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original close and stop comparisons, actual quote changes, funded cost reconciliation, four account groups and M5 marks. No allocation or cap change."
+
   - artifact_id: spike-mac-origin-pullback-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_origin_pullback
