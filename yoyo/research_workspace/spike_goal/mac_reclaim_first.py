@@ -73,12 +73,12 @@ def load():
         assert {t["event"]:t["source"] for t in selected}==picks
         assert {t["event"] for t in b["tickets"] if not t["draw"]}==picks.keys()
         watch = crossed["periods"][name]["observed"]
-        return a,b,left,market,grid,ref,watch,selected,removed
+        return a,b,left,market,grid,ref,watch,selected,removed,feeds,picks
     return result,start
 
 
 def evaluate(name,inputs,exe):
-    a,b,left,market,grid,ref,watch,selected,removed = inputs
+    a,b,left,market,grid,ref,watch,selected,removed,feeds,picks = inputs
     linked,aliases = base.cross.earlier.links(watch,b)
     rows = {r["event"]:r for r in selected}
     probes = {k:query(rows[k],watch[w]) for k,w in linked.items()}
@@ -93,10 +93,9 @@ def evaluate(name,inputs,exe):
         assert vote==(price>=q["bottom"])
         if vote:
             parents[k] = linked[k]
-    info = mac.fast.references(name,[[dict(period=name,rows=selected)]],dict.fromkeys(parents,0),
-              dict(tickets=list(watch.values())),b,parents,clocks=("first",))
+    info = mac.fast.references(name,feeds,picks,dict(tickets=list(watch.values())),b,parents)
     for k,rec in info.items():
-        rec["clock"] = ("15m","5m")[rows[k]["source"]]
+        assert rec["clock"]==("15m","5m")[rows[k]["source"]]
         if rec["clock"]=="15m":
             assert rec==ref["reference"][k]
     record = chain.evaluate(name,a,b,left,market,grid,parents)
