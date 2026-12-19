@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-watch-four-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b8ac8f0ab53a9446dae9fa9e59a392cbb4da6aa4
+    status: active
+    question: "Does admitting native lower-clock V4.2 long confirmations under the existing daily M1-C watch improve the payer book relative to V3 follow-through alone?"
+    single_variable: "Keep the original core and daily V3 representatives first. Add only native long V4.2 confirmations in either mode with the same strictly earlier same-symbol daily recovery, funding rule, delay, two shadow seats, allowance, native barriers, expiry and costs."
+    result: "Pending."
+    notes: "Reuse existing OKX26 Nautilus receipts and compare four disjoint halves plus the overlapping recent window, matching both independent clock controls. Reconcile the full baseline and duplicate orders, and measure seat displacement, stress and the opportunity bound before accepting any improvement. Historical research only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-excursion-seats-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 53cdd23edb51c67ec281b451a620f4a76fcfee87
