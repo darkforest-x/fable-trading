@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-payer-shadow-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ec2a4e6ec80bef490e9a373c933b5fa5b86837b3
+    status: active
+    question: "Can the prior-payer selection retain the original Mac portfolio calendar and avoid the losses caused by replacement orders?"
+    single_variable: "One post-hoc change to the prior payer. Allocate all original quotes in a shadow book, then fund only accepted payer tickets. Preserve payer labels, execution, sizing, fees, tie ordering, both controls and all exits."
+    result: "Pending."
+    notes: "Verify Swift admission without realized allocation input, test prefixes and reconcile every shadow fill to the original book. Rebuild shadow occupancy independently for each control and adverse path. Evaluate both books over four adjacent halves and one overlapping recent window. No scan or forward claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-prior-payer-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: a66ad279bbb5d0b24d1082b923c8b13b5089abb4
