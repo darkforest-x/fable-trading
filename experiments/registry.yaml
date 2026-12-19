@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-core-paid-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 521debec2603b73c937ef91ae26b60e649d4280e
+    status: active
+    question: "How much of the midpoint loss is caused by requiring a first payment before opening another core position?"
+    single_variable: "Apply only the same prior first-target gate to midpoint contracts represented on the full tape. No outside orders. Hold all economic terms fixed, measuring any priority or matched-draw changes separately."
+    result: "Pending."
+    notes: "Recreate the paid-first mixed book and reconstruct all references. Decompose the gap in order into representation, waiting and incremental outside competition. Check the ETH M15 disposition at each step with the original ID remapped."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-midpoint-first-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 8acdd0b11256b86988d6491a40cbc086db71bb50
