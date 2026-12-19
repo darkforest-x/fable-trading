@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-daily-watch-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2f2200a8879924c73054e79efa906cd02ac55f76
+    status: active
+    question: "After a visible D1 V4.2 M1-C recovery watch, does a later same-coin long V3 plan on a lower clock improve the original midpoint plus M4-A account?"
+    single_variable: "Add only existing eligible long V3 plans from the frozen six-clock pool while either mode shows a daily M1-C recovery watch after the lower 1.618 sweep. Require the watch to precede the signal and remain visible at the last daily close. No changes to exits, timeouts, freshness, costs, size or priority."
+    result: "Pending."
+    notes: "PEPE motivated the rule. Reconcile native daily input and every previous chart event, replay truncated histories, preserve the two matched clocks per event, deduplicate contracts, and reconcile admission and displacement over four adjacent halves plus overlapping recent. No daily execution or parameter scan."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-daily-structure-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 2c6e89dbb043a6f5194cca43e98afde15f34a048
