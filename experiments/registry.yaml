@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-five-pool-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 69870396a9d2ec128b7999bb6b8d15bc58d22b07
+    status: active
+    question: "Do native five-minute structural orders with the default H1 reference add independently funded trades to the full H1-complete Mac account?"
+    single_variable: "Add only the previously isolated V4.2 fixed-H1 M5 stream with both confirmation modes. Preserve the fast V3 and existing structural plans, warning-only M2-D, original delayed orders, priority, stops, exits, costs, risk, slots and two matched timing draws."
+    result: "Pending."
+    notes: "Recover two earlier halves using the existing 5m replay and archived native hashes. Verify the latest-box projection against unpinned desktop calls on clipped packets, reuse later receipts and audit exact overlaps. Reused OKX26 histories. No settings or execution changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-once-structure-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: bc2fe3934a8c85d6cb40d4e931ee4a144d3b0963

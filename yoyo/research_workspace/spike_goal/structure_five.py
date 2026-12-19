@@ -35,9 +35,9 @@ def source():
     return head.replace("    let low, high: Double","")+BRIDGE.read_text()
 
 
-def boundary(b,short):
+def boundary(b,short,*,windows=None):
     at = b["prefix_check" if short else "cutoff"]
-    limit = min(b["expires"],x.WINDOWS[b["period"]][1])
+    limit = min(b["expires"],(x.WINDOWS if windows is None else windows)[b["period"]][1])
     if b.get("monday"):
         assert at<=b["start"]+p.DAY
     if not short and at<limit-o.QUARTER:
@@ -56,8 +56,8 @@ def constituents(fw,rows,old):
             for t,a,b,d,e,v in rows]
 
 
-def scan(exe,fw,symbols,b,short=False):
-    at,end = boundary(b,short)
+def scan(exe,fw,symbols,b,short=False,*,windows=None):
+    at,end = boundary(b,short,windows=windows)
     raw,expiry,n = radar.payload(fw,symbols,b,at)
     args = [exe]
     if b.get("monday"):
