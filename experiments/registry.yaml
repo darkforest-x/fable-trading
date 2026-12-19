@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-preserve-core-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: c60b2ca83d4ac078f1df3d32b0cf951ba81801d8
+    status: active
+    question: "Can any six-clock supplement reach the terminal objective without sacrificing a single actual funded midpoint plus M4-A entry?"
+    single_variable: "Require every original funded core entry on its own clock while allowing arbitrary hindsight subsets of all non-core proposals in either slot. Original economic terms, two seats, calendar, quote ordering, signed M5 marks, risk, costs and matched clocks stay unchanged."
+    result: "Pending."
+    notes: "Hindsight terminal diagnostic only. No admission list or future features. Reconcile original core and prior reserved-slot receipts, including gross and net by role. Recompute the funded witness through the original allocator after independently testing mandatory admission states by exhaustive small sets. Four disjoint halves and overlapping recent. No claim about peaks or tradability."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-reserve-core-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 13d5e9e90028e6daa448ee7baa9c90ccd41626c9
