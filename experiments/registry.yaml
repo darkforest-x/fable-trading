@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-higher-anchor-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f541e5c42f13a0650ea9a07c7a34454a7e75db52
-    status: active
+    source_commit: b7ee3ba5b404ce909e5fdc0e2f07bfa49e1c8578
+    status: rejected
     question: "Can a same-direction earlier higher-timeframe quote salvage the chronological calendar pool, including the December ETH M2-A?"
     single_variable: "Before any reservation require agreement with the latest strictly earlier same-coin quote on a strictly longer chart in the same NY signal week. No earlier higher quote means no qualification."
-    result: "Pending."
+    result: "All five gross results negative. Rolling 647.19 vs 685.53, DD 37.48%, paired 648.97 vs 673.00 and 816.82, eligible peak upper 25745.88. ETH M15 to M5 passes but the ENA shadow and funded MOODENG fill both slots."
     notes: "Use source-clock provenance of six-clock representatives including weekly first-arrival picks. Retain published ranking, funding, source IDs, original matched clocks, prior costs, order terms and sizing. Four fixed halves and overlapping recent window. Diagnose price capacity only after allocation."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-higher-anchor-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-calendar-pool-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
