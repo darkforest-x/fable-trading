@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-local-five-union-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 85d554274c23bb4f5f8317975d20b8afbe3aa11b
-    status: active
+    source_commit: b40d7bf7fd08b889507240323de9750daeb7678c
+    status: rejected
     question: "Can the omitted same-chart M5 structures improve the full fixed-H1 Mac book under current capital limits?"
     single_variable: "Admit existing local M5 plans as one additional source, single-side and both-sides separately against the identical broad baseline. No mixed arm, reranking, new coefficients or repricing."
-    result: "Pending."
+    result: "Single/both separate ends 505.44/563.24 then 392.49/381.51. Recent base 416.82, single 440.99 DD 58.49%, matched 452.09 vs 416.97/361.53, additional trades -62.66, displaced -139.19. Both 392.06 DD 64.95%, matched 407.71 vs 484.44/342.56. All M5 terms and original arm accounts reconciled."
     notes: "Use only the three available OKX26 local-M5 windows Dec 2025 to Dec 2026 and overlapping recent. Reconcile all native orders, control clocks, fees, duplicate terms, original arm receipts, displacement, MTM drawdown and both random controls. No training or production change."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-local-five-union-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-upper-recovery-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-local-five-union-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_local_five_union
+    source_repo: darkforest-x/fable-trading
+    source_commit: b40d7bf7fd08b889507240323de9750daeb7678c
+    generator_commit: b40d7bf7fd08b889507240323de9750daeb7678c
+    source_path: experiments/active/exp-spike-mac-local-five-union-okx26-20261219-v1/okx26-mac-local-five-union.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-local-five-union-okx26-20261219-v1/okx26-mac-local-five-union.json.gz
+    sha256: e948e691b8d54b56d3ba5eb41afed58f67e36b32664dcfe4034810ede767b896
+    size_bytes: 2435794
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Independent same-period V4.2 single and double confirmation streams versus the same broad fixed-hour book, matched controls, original partial fills, displacement and five-minute MTM. Earlier local M5 ledger absent, no interpolation."
+
   - artifact_id: spike-mac-upper-recovery-capital-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_upper_recovery_capital
