@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-variance-time-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_variance_time
+    source_repo: darkforest-x/fable-trading
+    source_commit: 83168d580e50e40b6654b126a85ad75a18cf63c1
+    generator_commit: 83168d580e50e40b6654b126a85ad75a18cf63c1
+    source_path: experiments/active/exp-spike-mac-variance-time-okx26-20261219-v1/okx26-mac-variance-time.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-variance-time-okx26-20261219-v1/okx26-mac-variance-time.json.gz
+    sha256: ae6b10f525e45bdf47dce80a27287f25ffe20f3eef0bd04390502f48526787d0
+    size_bytes: 4139042
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Only the signal-time projected span varies. Six native clocks, original alternative receipts and controls, no early forced exit. Settled durations used only for ex-post diagnostic errors."
+
   - artifact_id: spike-mac-winner-deferrals-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_winner_deferrals

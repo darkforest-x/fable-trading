@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-variance-time-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 9bc2584566a4ce8b15d2c3412fe207745c5a812f
-    status: active
+    source_commit: 83168d580e50e40b6654b126a85ad75a18cf63c1
+    status: rejected
     question: "Can an ex-ante occupancy estimate from realized variance retain enough fast opportunities for the six-clock 100x pace rule to be profitable?"
     single_variable: "Replace the projected full weekly duration in the goal-pace predicate only with the shorter of that span and the product of log distances to stop and final target divided by mean squared 5m log return over the prior 24h, rounded up to whole bars."
-    result: "Pending."
+    result: "The 24h variance proxy reduced recent duration MAE from 64.62 to 12.89 hours but lowered net results in every half. Recent 479.20 vs 703.32 U with 58.20% DD. Matched 507.94 vs 383.88 and 268.42. ETH passed but found no free slot."
     notes: "Use the same signal-relative six-calendar-month budget for both arms, no fitted constants. Restore all six-clock sources, native risk, deadlines, actual costs, matched random clocks, alternatives. Compare predicted versus realized duration only after selection, no new exit policy."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-variance-time-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-winner-deferrals-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
