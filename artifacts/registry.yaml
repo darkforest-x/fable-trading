@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-middle-swing-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_middle_swing
+    source_repo: darkforest-x/fable-trading
+    source_commit: ad3086b623f062feb1edf0b627ed9a345dab9a67
+    generator_commit: ad3086b623f062feb1edf0b627ed9a345dab9a67
+    source_path: experiments/active/exp-spike-mac-middle-swing-okx26-20261219-v1/okx26-mac-middle-swing.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-middle-swing-okx26-20261219-v1/okx26-mac-middle-swing.json.gz
+    sha256: 0114d523efed202cda1b3066c82acbf614dbecc70f47713541d1d475586dafc1
+    size_bytes: 308580
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen swing source and original M15 midpoint account with contract-level alias checks. Baseline and controls reproduced separately. No new executions or risk changes."
+
   - artifact_id: spike-mac-visible-swing-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_visible_swing

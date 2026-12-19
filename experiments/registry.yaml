@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-middle-swing-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 43cefd1d9252008364ff427e3af6b8b977bd3e15
-    status: active
+    source_commit: ad3086b623f062feb1edf0b627ed9a345dab9a67
+    status: rejected
     question: "Can visible-swing plans add independent cash returns to the established M15 midpoint account without blocking its strongest opportunities?"
     single_variable: "Add the frozen mac-visible-swing source to mac-reclaim-middle. Preserve existing economic representatives and their paired draws. Keep distinct contractual clocks, priority and all settlement semantics."
-    result: "Pending."
+    result: "Disjoint deltas vs midpoint -157.43/-207.67/-88.29/-196.27 U. Recent 118 distinct additions, 52 funded, direct -67.82. End 1323.32 DD 14.56%, paired 1282.55 vs 813.65/929.26. ETH M15 earned 42.35 and H2 was blocked by the existing ETH position."
     notes: "Reproduce the source books, report direct new fills versus displaced and resized previous fills, plus paired controls. Attribute Dec 17 ETH at M15 and H2 without double counting. No threshold or risk changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-middle-swing-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-visible-swing-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
