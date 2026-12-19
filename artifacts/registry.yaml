@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-prior-funding-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_prior_funding
+    source_repo: darkforest-x/fable-trading
+    source_commit: d07db748ce61ac2f0538c8e47d43824051c4f6ea
+    generator_commit: d07db748ce61ac2f0538c8e47d43824051c4f6ea
+    source_path: experiments/active/exp-spike-mac-prior-funding-okx26-20261219-v1/okx26-mac-prior-funding.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-prior-funding-okx26-20261219-v1/okx26-mac-prior-funding.json.gz
+    sha256: 1d2a37a675bd8bf14161adaa7fc0378553b3666e57bf07d597b6d439b0179e1d
+    size_bytes: 2160433
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Prior settled funding stream and matched native receipts. Zero and exact-boundary treatment tested. Both prior schedules and order-level costs retained. No promotion."
+
   - artifact_id: spike-mac-volatility-expansion-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_volatility_expansion

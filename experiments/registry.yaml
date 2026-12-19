@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-prior-funding-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1fdc71496c64058aede03e05aaf84355757aba67
-    status: active
+    source_commit: d07db748ce61ac2f0538c8e47d43824051c4f6ea
+    status: rejected
     question: "Does restricting Mac plans to the receiving side at the prior completed funding settlement improve the existing candidate or six-clock pool?"
     single_variable: "One admission test only. The last actual OKX settlement strictly before the signal close must favor the proposed side. Exact ties and unavailable history do not qualify. No forecast of next funding. Preserve original M5 execution, holdings, charged funding, risk and controls."
-    result: "Pending."
+    result: "Previous funding receiver gate. Core ends 1048.07, 977.33, 991.19 and 926.42. Recent 925.30 DD 12.48 pct despite 1.70 U funding received, matched 924.51 vs 805.19 and 914.13. Full recent 380.05 DD 63.08 pct. ETH excluded. Six full-pool signals at window starts had no prior in-window tick."
     notes: "Use the registered funding ticks including zero, not sparse padded mark arrays for event detection. Require strict pre-signal timing. Compare original and truncated Swift and Python. Matched controls inherit original eligibility and pay their actual historical costs. Four consecutive halves and overlapping recent. No optimization."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-prior-funding-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-volatility-expansion-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
