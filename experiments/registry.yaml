@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-two-follow-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 5928638445f6f1d0317cc7f317d7f549edac14cb
-    status: active
+    source_commit: 0b805514f5aeaad2127ebd771b340ccd4aed4595
+    status: rejected
     question: "Can native H2 M3 observations in the archived Mac signal pool contribute any executable cloud-follow contracts?"
     single_variable: "Arm only the original M3 follow monitor on the native H2 radar, using its own H2 origin and structural range. All M15 follow-up, confirmation, volume and cost rules remain frozen."
-    result: "Pending."
+    result: "4486 disjoint H2 watches, 815 pullbacks, 14 internal breaks and 10 reviews gave one eligible V3 PEPE short on Sep16 2026. Same plan in recent. Isolated net -1.148 R vs -1.124/-1.148 R. Busy on PEPE in both actual accounts, both draws full, no capital gain. Primary 474.08 DD 56.03%, recent 542.93 DD 47.28%, paired 546.25 vs 569.48/428.16. Verified 414 shorter prefix paths and 1210 overlapping paths."
     notes: "Use H1 warmup pairs aligned to UTC, independently reconcile visible M15 bars and verify prefix identity. Track review failures by cause before adding any executable contract to the existing account. The zero-addition null leaves actual and matched control accounts identical."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-two-follow-okx26-20261219-v1, spike-mac-two-follow-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-half-follow-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
