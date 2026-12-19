@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-preserve-watch-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ff436b2504e443c5c38afefaa98b1e996c155061
+    status: active
+    question: "Can extra plans from the entire six-clock payer set ever attain the target if all actual daily-watch payer fills must survive?"
+    single_variable: "Single offline feasibility contrast. Hold the union of original economic quotes fixed, prefer the current daily-watch representative, and compare unrestricted hindsight subsets with mandatory inclusion of every funded candidate. Ignore virtual reservations outside funded orders to grant all spare capacity."
+    result: "Pending."
+    notes: "Reconcile actual funded orders and all matched controls by original settlement timing. Use signed five-minute marks, native exits and two-seat constraints. Independently verify each terminal objective with the existing account. No drawdown constraint in optimization, no witnesses exported, no strategy or forward claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-watch-payer-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 174cd1f555cddb18a6649b3ff15229a437985bf7
