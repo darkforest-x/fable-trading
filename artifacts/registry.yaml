@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-funding-direction-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_funding_direction
+    source_repo: darkforest-x/fable-trading
+    source_commit: f955a8c16141f40a4b0a276b188ce5447190dfbe
+    generator_commit: f955a8c16141f40a4b0a276b188ce5447190dfbe
+    source_path: experiments/active/exp-spike-mac-funding-direction-okx26-20261219-v1/okx26-mac-funding-direction.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-funding-direction-okx26-20261219-v1/okx26-mac-funding-direction.json.gz
+    sha256: f392b13d6b688a71c4a04eca5788a0b9efa043066d3e8fe3da144cfee1fdaf33
+    size_bytes: 598715
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Historical signed settlement comparisons before each close, clipped Swift replay, retained native costs, full and paired account summaries with two matched controls. No fitting or production use."
+
   - artifact_id: spike-mac-backward-capacity-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_backward_capacity
