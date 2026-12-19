@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-all-spares-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_all_spares
+    source_repo: darkforest-x/fable-trading
+    source_commit: a76b4f3745b0544ef87a52961a8a1af1e66ea32a
+    generator_commit: a76b4f3745b0544ef87a52961a8a1af1e66ea32a
+    source_path: experiments/active/exp-spike-mac-all-spares-okx26-20261219-v1/okx26-mac-all-spares.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-all-spares-okx26-20261219-v1/okx26-mac-all-spares.json.gz
+    sha256: 4d5a11f858ed198c60932ae0304104ff67ebe11e14342239fdfc28174738d3c9
+    size_bytes: 14601
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Aggregate mandatory-order terminal diagnostics with verified native signed allocations, aggregate access limits and two matched random calendars. No per-event future labels exported."
+
   - artifact_id: spike-mac-first-lower-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_first_lower
