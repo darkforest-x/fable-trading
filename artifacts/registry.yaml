@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-reclaim-first-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_reclaim_first
+    source_repo: darkforest-x/fable-trading
+    source_commit: 04410ca4a022b27daa1497fccbadb20b50a5c776
+    generator_commit: 04410ca4a022b27daa1497fccbadb20b50a5c776
+    source_path: experiments/active/exp-spike-mac-reclaim-first-okx26-20261219-v1/okx26-mac-reclaim-first.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-reclaim-first-okx26-20261219-v1/okx26-mac-reclaim-first.json.gz
+    sha256: d1a53909a25a7fb35c4d952d98d2057b0216649ebf0d6407ace905cb029f0455
+    size_bytes: 347918
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen M15 sweep observer, first M5 or M15 weekly M2-A confirmation before the reclaim check. Original NY packets, receipts, account and controls."
+
   - artifact_id: spike-mac-once-structure-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_once_structure

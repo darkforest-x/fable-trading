@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-reclaim-first-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: d64b8c0854eb65cf683f99dd1b1bf63d8d4af9f0
-    status: active
+    source_commit: 04410ca4a022b27daa1497fccbadb20b50a5c776
+    status: rejected
     question: "Does the first eligible V3 M2-A on M5 or M15 improve the existing M15 reclaim account while retaining its H1 range and M15 sweep?"
     single_variable: "Only replace the M15 V3 order source by the prior first-arrival V3 source. Lock first by original quarter before checking the prior M15 crossing and reclaim at the actual signal close. Keep the M15 observer and standing account, price delay, exits, risk and controls intact."
-    result: "Pending."
+    result: "100 eligible early confirmations in four disjoint halves, 56 funded and four final target payments. Ends 1074.03/867.88/1003.64/1166.98, worse than standard M15 in three halves. Recent 43 signals, 19 funded, 3 final fills. ETH at 1378.62 paid 45.87 U. Whole account 1335.28 vs 1406.19, DD 6.10%, paired 1363.63 vs 878.97/805.76."
     notes: "Validate the original account and every archived first choice. Earlier rejections still consume that setup, even if a later clock passes. Report paid targets, actual funded orders, displacement and ETH. Four reviewed disjoint windows, overlapping recent. No new costs or configuration."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-reclaim-first-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-five-pool-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
