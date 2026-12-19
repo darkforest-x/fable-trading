@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-failed-anchor-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b1357c557d703e1cd4d2f7f11964fc89c8229b9b
+    status: active
+    question: "Does adding fresh six-clock V3 signals across an opposite V4.2 protection level improve the fixed-calendar daily payer candidate?"
+    single_variable: "Extend admissions only when the V3 confirmation close is strictly beyond the stop of the latest strictly earlier opposite same-symbol V4.2 quote in the same signal week. Use its known stop regardless of eventual fills."
+    result: "Pending."
+    notes: "Original calendar reference, reservations, sizing, costs, contracts and independent random clocks. Reuse signed Nautilus receipts across four fixed halves and the overlapping recent window. Check the eligible price ceiling separately after selection. No approval to deploy or change exit terms."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-clock-attribution-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 96f1396eca9b0325ef8d23dafe0fc3623b489523
