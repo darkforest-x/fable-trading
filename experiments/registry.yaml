@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-paid-second-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 50779e447a68b092d9fc67e98e078f03623e0719
+    status: active
+    question: "Does waiting for an earlier first-target receipt on the live funded position improve the second admission in the full Mac account?"
+    single_variable: "Require a completed first target by the signal close on a still-funded position to admit a concurrent second order. Retain forced flat entries, same-quote exit priority and all published native admission and settlement terms."
+    result: "Pending."
+    notes: "Pre-batch full exits free positions normally. Same-quote partial exits cannot confirm the next ticket until the next quote. Apply independently to matched and both control clocks. Verify a Swift state machine against prefix and separate Python observer. Reroute adverse receipt stress from scratch."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-second-limit-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: d13f88bcacee882e62ee7630e5724ba13efb1b0b
