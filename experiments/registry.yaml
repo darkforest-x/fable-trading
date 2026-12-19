@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-busy-peers-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 53b6e5b864f9a99c73e8c37c2a7bd99cdf78f290
-    status: active
+    source_commit: 9ba53d9e12a338b8a98d2842ceebdf15e3607ada
+    status: rejected
     question: "Is the broad stream missed while two other coins occupy the original account at signal close profitable in an independent account?"
     single_variable: "Accept only if both frozen full-pool shadow seats are already held by other coins at the confirmed signal close, before the future quote. Use all six native clocks, with the original real allocation independent."
-    result: "Pending."
+    result: "At signal close 6921 plans saw two other holdings but 68 of those did not see two at their quote. Independent rolling account 464 trades, gross 218.55 U, terminal 827.86 DD 27.09 pct. Matched 936.09 vs 474.50 and 460.70. Four disjoint ends 597.60, 373.12, 386.89, 782.98. No goal."
     notes: "Validate all completed releases and earlier quoted proposals against the Swift monitor and the full historical book. Treat the later actual skip reason only as attribution. Preserve control memberships, fees, five-minute marks and alternate exit sensitivity. No training or risk changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-busy-peers-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-settled-peers-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

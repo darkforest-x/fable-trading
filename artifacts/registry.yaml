@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-busy-peers-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_busy_peers
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9ba53d9e12a338b8a98d2842ceebdf15e3607ada
+    generator_commit: 9ba53d9e12a338b8a98d2842ceebdf15e3607ada
+    source_path: experiments/active/exp-spike-mac-busy-peers-okx26-20261219-v1/okx26-mac-busy-peers.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-busy-peers-okx26-20261219-v1/okx26-mac-busy-peers.json.gz
+    sha256: a82a74428d29a0891e8a8216fb642eb3bfa6cead30dc7982ec43213bd3c5db77
+    size_bytes: 1847529
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Swift full shadow check and earlier quote stream. Original quote-time disposition used only as a label after settlement. Two independent matched controls and overlapping rolling window."
+
   - artifact_id: spike-mac-session-direction-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_session_direction
