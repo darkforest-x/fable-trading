@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-own-m3-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6ef9879eb9f727619b1f890a80e32248d5b32650
+    status: active
+    question: "Does avoiding trades against the same instrument's currently active weekly M3 on the standard Mac 15m chart improve the complete account?"
+    single_variable: "Veto only an opposite active M3-A/B on the original symbol at the last completed M15 close of the current NY week. No veto before the first post-Monday observation or after disappearance. Keep all original orders, other conditions and account constraints of mac-add-half."
+    result: "Pending."
+    notes: "Independent of the M4 overlap test. Use the original Mac M3 state packets, check prices against Monday extremes on available prefixes and compare the earlier archived clock. Preserve native receipts and matched control identities. Report the four disjoint periods, rolling overlap, removed-model mix and target capacity."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-smt-anchor-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: d8fb40a49bbbdea0c270451d77ef9a061e7979b7
