@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-peer-marks-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: b2963b85150a124ea231f0897e3355d1e62b9da5
-    status: active
+    source_commit: d903592913a38163d48ce8301baab62b38b58b4e
+    status: rejected
     question: "At a Mac signal close does a majority of same-direction open plans on other coins already moving in favor improve the complete M1-M4 portfolio?"
     single_variable: "Gate admissions on a strict majority of favorable pre-fee price changes among other symbols with an earlier same-side, still-open candidate at the signal close. One latest open plan per peer with the existing score and ID tie order. Do not allocate peer observations or change any position rule."
-    result: "Pending."
+    result: "Chronological ends 414.52/589.47/647.53/884.55 on disjoint halves. Recent 4033 admitted out of 6854, 340 funded, 148 positive. Gross +237.82, net -43.98, end 956.02 DD 24.58%, paired 989.34 vs 574.60/643.92. ETH passes 12/14 but is busy. Verified 14372 prefix decisions and 5841 common clocks. No half exceeded opening equity."
     notes: "Frozen multi-source book. Use prior quotes strictly before the current signal close, consume completed exit events at or before it, and never expose future exits to the Swift selector. Independently check shortened streams, control mapping and signed occupancy bounds, including the December ETH candidate. No fitting."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-peer-marks-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-cross-active-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
