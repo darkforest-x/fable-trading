@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-dual-middle-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7ab3fb07b3d877f9a4c5a588cbd1c22e786b7344
+    status: active
+    question: "Does requiring a dual-confirmed H1 box instead of the single-confirmed one for the M15 lower 1.618 sweep and V3 M2-A midpoint reclaim improve the latest frozen Mac book?"
+    single_variable: "Only switch the H1 sweep observer to bothSides. Keep first wick per displayed box and week, strict predecessor, same model, M15 decision and original midpoint, unchanged standing contracts and shadow M4-A membership."
+    result: "Pending."
+    notes: "First reconstruct the single-side control, then compare double using the same 219 archived native packets and paired weekly receipts. Audit overlapping confirmations and Dec 17 ETH. Keep original delays, deadlines, costs, signs, two controls and five minute marks. Four disjoint halves plus rolling overlap. No standalone sweep entries or tuning."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-busy-peers-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 53b6e5b864f9a99c73e8c37c2a7bd99cdf78f290
