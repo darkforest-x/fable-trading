@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-priority-bound-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_priority_bound
+    source_repo: darkforest-x/fable-trading
+    source_commit: e1aa83505dc4313a3b728b95ea76c7605293fa71
+    generator_commit: e1aa83505dc4313a3b728b95ea76c7605293fa71
+    source_path: experiments/active/exp-spike-mac-priority-bound-okx26-20261219-v1/okx26-mac-priority-bound.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-priority-bound-okx26-20261219-v1/okx26-mac-priority-bound.json.gz
+    sha256: 797289d0908cacafcae9d9ac256f132b300c52a069737823f60c5c638a96d583
+    size_bytes: 8755
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Signed marks, forced admissible orders and exact hull orientation. Hindsight ceiling for reordering only. Not a new execution policy."
+
   - artifact_id: spike-mac-relative-fade-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_relative_fade
