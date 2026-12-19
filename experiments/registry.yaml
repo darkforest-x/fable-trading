@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-half-follow-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 57a12967ae1541e80a636e58ed1536825737e9a9
-    status: active
+    source_commit: ad3d5d6af45af5c4e39a1dc59301ed4d2409e3ec
+    status: rejected
     question: "Does the native M3 cloud follow-up on the archived fixed M30 Mac radar produce any additional executable M1-M4 opportunities?"
     single_variable: "Follow the M30 M3 contexts in the existing full account with the unchanged desktop M15 monitor and its exact H1/H4 checks after first visibility. Keep all other contracts, risk, expiry and costs fixed."
-    result: "Pending."
+    result: "Four disjoint halves: 7618 watches, 593 retests, 8 internal breaks, 7 reviews, no executable plans. Each reviewed pullback had relative volume above one. Recent 2272/185/1/1 with the same PIPPIN review as primary. Verified 666 paths in 16 shorter prefixes and 2006 overlapping paths. Original account and both paired draws unchanged by identity."
     notes: "Freeze the M30 origin over closed M15 pairs. Verify separately clipped weekly prefixes and overlapping clocks. Count alerts, reviews and plans separately. Only admit net-new executable plans, then revalue shared capital with original matched controls if any exist."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-half-follow-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-distinct-m4-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
