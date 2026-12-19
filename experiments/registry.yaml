@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-watch-coin-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: fc12e4ed43e04b5048c37e8c4d19f347c3f189b9
+    status: active
+    question: "Does excluding the single worst net contributor from the latest completed fixed half improve the next daily watch payer account after reallocation?"
+    single_variable: "Remove one coin from all order calendars before reservation, chosen only from original funded net contribution in the latest closed fixed half. Leave market context, risk, receipts and all other symbols unchanged."
+    result: "Pending."
+    notes: "Six-window leave-one-coin-out dependence diagnostic with matched and adverse rerouting. Only the past-net choice is causal. No future omission ranking for selection, no participation if prior half unavailable, no training or new threshold."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-watch-veto-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 84a253c32fd013844a14d53d6930268009baa3b1
