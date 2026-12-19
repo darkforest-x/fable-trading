@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-five-pool-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_five_pool
+    source_repo: darkforest-x/fable-trading
+    source_commit: d64b8c0854eb65cf683f99dd1b1bf63d8d4af9f0
+    generator_commit: d64b8c0854eb65cf683f99dd1b1bf63d8d4af9f0
+    source_path: experiments/active/exp-spike-mac-five-pool-okx26-20261219-v1/okx26-mac-five-pool.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-five-pool-okx26-20261219-v1/okx26-mac-five-pool.json.gz
+    sha256: 663aebc18cdd6401ad977c1bd2a3e4e12619de877ae7741d9764224cd7109ed7
+    size_bytes: 278373
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Early H1-based structural M5 clocks, verified clipping and exact source identity, including NY Mondays."
+
+  - artifact_id: spike-mac-five-pool-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_five_pool_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 50db34482acc5d72d429cac28684b9325b50ee89
+    generator_commit: 50db34482acc5d72d429cac28684b9325b50ee89
+    source_path: experiments/active/exp-spike-mac-five-pool-okx26-20261219-v1/okx26-mac-five-pool-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-five-pool-okx26-20261219-v1/okx26-mac-five-pool-capital.json.gz
+    sha256: 593c65136d22459cee17bd972c2643b0c2744277e744e55c16a19d2dabd2ddeb
+    size_bytes: 2292014
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Early receipts, later chart fills, duplicate reconciliation and slot displacement on five historical windows."
+
   - artifact_id: spike-mac-reclaim-first-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_reclaim_first
