@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-daily-watch-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_daily_watch
+    source_repo: darkforest-x/fable-trading
+    source_commit: afdc7f63cc24f80771bb80c126591d44a6b67587
+    generator_commit: afdc7f63cc24f80771bb80c126591d44a6b67587
+    source_path: experiments/active/exp-spike-mac-daily-watch-okx26-20261219-v1/okx26-mac-daily-watch.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-daily-watch-okx26-20261219-v1/okx26-mac-daily-watch.json.gz
+    sha256: 5c7e3d99636761fa514eab07786b9e80d3bf001a781a035fbc7f0475f40da9f2
+    size_bytes: 356706
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Daily head recovery probes verified against pinned native inputs and clipped results, original lower-clock receipts, control groups, displacement, standalone and incremental effects."
+
   - artifact_id: spike-mac-daily-structure-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_daily_structure
