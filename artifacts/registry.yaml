@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-native-traps-capital-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_native_traps_capital
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6b89f8faa3cc17faa89bdf44e6329e760dc2bb49
+    generator_commit: 6b89f8faa3cc17faa89bdf44e6329e760dc2bb49
+    source_path: experiments/active/exp-spike-mac-native-traps-okx26-20261219-v1/okx26-mac-native-traps-capital.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-native-traps-okx26-20261219-v1/okx26-mac-native-traps-capital.json.gz
+    sha256: 3b6e84401074022d793704ea412a2c9bb950c8e58d1868811a1c1fc278bee2d5
+    size_bytes: 609145
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen five-minute marks, Nautilus orders, displaced tickets and two matched controls. The rolling window overlaps."
+
+  - artifact_id: spike-mac-native-traps-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_native_traps
+    source_repo: darkforest-x/fable-trading
+    source_commit: 01b71bc157314caf844b9b3262d8dd7eba1e6685
+    generator_commit: 01b71bc157314caf844b9b3262d8dd7eba1e6685
+    source_path: experiments/active/exp-spike-mac-native-traps-okx26-20261219-v1/okx26-mac-native-traps.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-native-traps-okx26-20261219-v1/okx26-mac-native-traps.json.gz
+    sha256: fd221e71b31717d0f146dc9e27a778a9f1e6e45531a64a59355e059e31222b93
+    size_bytes: 55807
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Deduplicated six-clock native warning plans with delayed quotes and source hashes. Offline only."
+
   - artifact_id: spike-mac-middle-seat-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_middle_seat

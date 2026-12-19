@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-native-traps-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e1ea64fba1c8926d16e7bdbdfcc953970c98fcce
-    status: active
+    source_commit: 6b89f8faa3cc17faa89bdf44e6329e760dc2bb49
+    status: rejected
     question: "Does adding the offline M2-D fakeout shorts from the normal Mac M5 through H4 charts improve the frozen midpoint and M4 seat portfolio?"
     single_variable: "Only add currently visible native M2-D trap plans. Retain weekly deadlines, fixed targets, costs, slot policy and M5 quote delay. The live and paper warning rules stay untouched."
-    result: "Pending."
+    result: "M2-D added 23.21 and 38.02 USDT early but lost 172.98 and 86.66 later relative to the frozen portfolio. Rolling 41 added trades won 23 and lost 73.11 directly. End 1364.77 with 13.82 pct drawdown, matched 1367.99 vs 1098.94 and 767.33. Rolling oracle peak bound 3952.09. No goal or deployment."
     notes: "Only one feed per actual chart, never the fallback V3 five-minute evaluation. Deduplicate identical economic orders before funding. Reuse verified Nautilus receipts and draw two matched controls. Four separate historical halves plus overlapping rolling window. No new training, risk or permission changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-native-traps-okx26-20261219-v1, spike-mac-native-traps-capital-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-middle-seat-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
