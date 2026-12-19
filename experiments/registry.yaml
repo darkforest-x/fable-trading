@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-relative-variance-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9fdca4cfb5c98b25a7428c06fb149249fbe44da6
+    status: active
+    question: "On all six Mac charts does admitting plans with a higher recent share of variance than a strict majority of warm peers improve the chronological M1-M4 account?"
+    single_variable: "Only change admission by comparing the last hour share of 24h realized variance against contemporaneous peers at the confirmation close in the existing Mac relative-majority vote. Same activity condition for either order side."
+    result: "Pending."
+    notes: "Same full six-clock economic roster, unaltered two slots, costs, native receipts, controls and expiry. Verify 289 closed M5 samples, Swift parity and the overlapping period. Attribute VVV and ETH only after selection. No fitting or changing risk."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-calendar-cohort-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 47d7ee2565e44d2f4fda557e572d3cc0fee6fdc5
