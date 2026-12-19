@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-first-monday-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: bded41d504c3a56b1fbc5c28b78dd25382f36a38
-    status: active
+    source_commit: 01016965bd0b9a80a0a4423fdfb9bc5d79c9808f
+    status: rejected
     question: "Can a first limit inside the completed New York Monday range reduce unfunded and funded misses on the six-clock Mac tape enough for the growth objective?"
     single_variable: "Only accept a plan whose signal-close first target lies inside its own completed NY Monday range, inclusive. No completed Monday means no eligibility. Use native M1 midpoint, M2-A signal 2R, M4-A final. Never read the later quote for eligibility or adjust exits."
-    result: "Pending."
+    result: "All four disjoint halves lost before costs. End 673.23, 427.03, 541.40 and 637.51. Recent first targets 152 of 444 funded vs 216 of 583 before. End 688.83 DD 37.77 pct. Matched end 673.16 vs 578.55 and 471.05. ETH M15 eligible but blocked, later M30 paid 21.23. No approval."
     notes: "Existing native receipts on four consecutive halves and overlapping recent. Reallocate by original priorities and both matched clocks with unchanged risk, funding, fees, M5 and OHLC conventions. Compare paid first targets, displaced fills, ETH Dec 17 and optimistic bounds. Exploratory historical test only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-first-monday-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-runner-cost-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
