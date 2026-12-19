@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-cross-family-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 04cdb5759d40bcde8fdf532c780fe6faca4e2087
+    status: active
+    question: "When M1, M2 and M4 repeat, does the latest still-live plan from a different M family on the same coin confirm entry better than the latest of any family?"
+    single_variable: "Only exclude the current M family from the earlier same-coin observer. Retain last active quote then score and identifier priority before checking the side. M1-A through M1-D share one family. M3 stays direction context only."
+    result: "Pending."
+    notes: "Compare against the previous same-coin tape, not a filtered subset of paid winners. Validate original and truncated Swift queries against Python, stress native legs and preserve matched control clocks and all execution terms. Five historical windows with recent overlap. Audit the M1-C to M2-A ETH example separately."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-same-coin-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 9232911f1d71a18240e53bbec5fb1df80f1c1243
