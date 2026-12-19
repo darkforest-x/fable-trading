@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-upper-recovery-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 30b47a45bea67736d8a48a1ade7e92c654d9c0e8
+    status: active
+    question: "Does admitting the missing post-break single H1 upper M1-D recovery on M15 alongside the locked midpoint book improve the 1000 to over 100000 half-year objective?"
+    single_variable: "Admit only the research mirror of the existing post-break M1-C flow, using the existing short tracker, MSB, original high reclaim, supply retest and M1-D contract. Unmodified base, costs, slots, stop, targets, expiry, clock and priority."
+    result: "Pending."
+    notes: "Same five OKX26 intervals Dec 2024 to Dec 2026 and overlapping recent. Closed H1 and M15 prefixes, separate clipped scans, existing first delayed M5 quote, matched controls and strict marks. Temporary compiled research variant only. No production edits, training or promotion."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-core-paid-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: df367d0eeef565939faa19632d63ae79d247a133
