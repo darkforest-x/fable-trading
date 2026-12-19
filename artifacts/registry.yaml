@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-live-structure-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_live_structure
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5acc9c83fe0bf80e3d174ac8d3726b3521c2200f
+    generator_commit: 5acc9c83fe0bf80e3d174ac8d3726b3521c2200f
+    source_path: experiments/active/exp-spike-mac-live-structure-okx26-20261219-v1/okx26-mac-live-structure.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-live-structure-okx26-20261219-v1/okx26-mac-live-structure.json.gz
+    sha256: 3bb725d28dc95ce369359e2593dbdd9248fef9464bdde54694783420814718e2
+    size_bytes: 556005
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Weekly confirmation while a strictly earlier structural quote remains open. Causal desktop observer, delayed fills and matched controls. No fitting or deployment."
+
   - artifact_id: spike-mac-slow-charts-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_slow_charts

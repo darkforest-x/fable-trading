@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-live-structure-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: bb43439ba5fabac69707fd0f665fa152155f3a18
-    status: active
+    source_commit: 5acc9c83fe0bf80e3d174ac8d3726b3521c2200f
+    status: rejected
     question: "Do independently open V4.2 plans support later same-direction V3 orders across all registered clocks, including the ETH reversal?"
     single_variable: "One sequential admission rule on the H1-complete account: observe both V4.2 arms without funding and route a V3 contract only if a strictly earlier same-symbol same-direction V4.2 observation remains open at its signal. Keep original orders and controls."
-    result: "Pending."
+    result: "13782 clipped and 5571 overlapping decisions identical. Four disjoint ends 793.81/1024.55/963.26/973.18. Recent V3 after active V4.2: 302 of 6549 plans, 111 funded, 45 positive, gross +160.41 U, end 1060.51 DD 12.03%, paired 1108.20 vs 677.43/821.79. ETH M5 M2-A +37.44 U. Even relaxed recent peak bound 2310.72."
     notes: "Resolve arm aliases within each chart and across charts. A shared order cannot confirm itself. Process closures before signal reads before quotes. No mark filter, new exit, sizing, training or deployment. All histories reused, rolling window overlaps primary."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-live-structure-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-slow-charts-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
