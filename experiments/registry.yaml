@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-prior-payer-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4f5e81f24aa8536178a8e1944063c72df31acc91
+    status: active
+    question: "After the receiving side failed, does requiring the paying side of the last strictly prior settlement improve both the Mac midpoint candidate and the broad book?"
+    single_variable: "Single post-hoc categorical contrast against the frozen prior funding experiment. Accept only side times historical rate positive, keep zeros and missing history out, preserve signals, funding payments, exit rules, controls, and allocation order."
+    result: "Pending."
+    notes: "Reuse verified settlement proofs from both native books. Reconcile earlier receiver accounts and compare to unrestricted baseline. For the core separate original paid contribution from replacement, displacement and resizing. Inspect four nonoverlapping halves and overlapping recent. No new threshold, scan or forward claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-prior-funding-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: d07db748ce61ac2f0538c8e47d43824051c4f6ea
