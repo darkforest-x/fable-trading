@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-major-recovery-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_major_recovery
+    source_repo: darkforest-x/fable-trading
+    source_commit: d7f1fa8f69636b6d5508e85f4c6b905181cfc9aa
+    generator_commit: d7f1fa8f69636b6d5508e85f4c6b905181cfc9aa
+    source_path: experiments/active/exp-spike-mac-major-recovery-okx26-20261219-v1/okx26-mac-major-recovery.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-major-recovery-okx26-20261219-v1/okx26-mac-major-recovery.json.gz
+    sha256: 513597e34e85acdc4b4beb4cf199e381c9a067d58a4582da133ad6d67d313f53
+    size_bytes: 671185
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen same-coin and cross-coin daily watches, strict close continuity and independently replayed reservations with matched random clocks, five disjoint periods plus recent."
+
   - artifact_id: spike-mac-protected-first-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_protected_first

@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-major-recovery-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: cb29186461edfa449ca2158e4be7462585f9e23a
-    status: active
+    source_commit: d7f1fa8f69636b6d5508e85f4c6b905181cfc9aa
+    status: rejected
     question: "Do BTC or ETH daily V4.2 M1-C recoveries support subsequent V3 long confirmations in other coins beyond the same-symbol daily watch account?"
     single_variable: "Extend only the allowed daily anchor to either BTC or ETH for an otherwise unqualified V3 long. Keep the active same-symbol account, daily snapshot semantics, execution terms, payer and virtual seats unchanged."
-    result: "Pending."
+    result: "BTC or ETH daily recovery spillover reduced every changed half. Recent 1411.02 vs 1633.44 USDT, 13 added trades lost 97.17 USDT and crowded out ETH on Dec 17."
     notes: "Five disjoint half-years plus the rolling ETH case. Use strictly earlier closed daily observations, no current births, prefix checks, duplicate protection, native costs, actual opportunity displacement and matched random controls. Thin major events and overlapping periods are exploratory. No training or version change."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-major-recovery-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-protected-first-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
