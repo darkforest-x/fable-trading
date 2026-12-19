@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-protected-first-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_protected_first
+    source_repo: darkforest-x/fable-trading
+    source_commit: 33525a143c96353d4bf5d563b84f17d1cf86cf37
+    generator_commit: 33525a143c96353d4bf5d563b84f17d1cf86cf37
+    source_path: experiments/active/exp-spike-mac-protected-first-okx26-20261219-v1/okx26-mac-protected-first.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-protected-first-okx26-20261219-v1/okx26-mac-protected-first.json.gz
+    sha256: acdfa08e63c8bccaa8edb1a41ec63d7ea3ad89535010212229a7d3328a93f6f0
+    size_bytes: 5888
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "One unresolved rolling period with matched and randomized calendars. First leg keeps its seat through its native exit. Aggregate bounds only, no simulated replacement orders."
+
   - artifact_id: spike-mac-protected-watch-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_protected_watch

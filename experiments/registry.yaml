@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-protected-first-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1db0d5a6b3dd6885d8c62b6610c61c6094e821d0
-    status: active
+    source_commit: 33525a143c96353d4bf5d563b84f17d1cf86cf37
+    status: rejected
     question: "Can the only unresolved full watch window reach the goal while the first half keeps its original exit and the other half retains the original stop?"
     single_variable: "Keep the existing first leg through its native exit in the protected two-seat bound. All quotes remain optional and the runner still receives the full favorable excursion until the protective touch."
-    result: "Pending."
+    result: "Keeping the native first exit bounds the full rolling watch pool at 36886.34 USDT with optional entries and idealized runner excursions. Four disjoint halves were already excluded by the looser bound."
     notes: "Historical inequalities on the unresolved rolling window only. Reproduce the prior daily watch envelope for all 427 plans, matched and random clocks and inherit four already excluded disjoint periods. No changes to any trading rule, no alternate fills or future order exports."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-protected-first-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-protected-watch-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
