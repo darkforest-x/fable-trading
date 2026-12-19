@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-first-funded-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_first_funded
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7372e6aeaabd379bfbb7eef407d45e28aad5156e
+    generator_commit: 7372e6aeaabd379bfbb7eef407d45e28aad5156e
+    source_path: experiments/active/exp-spike-mac-first-funded-okx26-20261219-v1/okx26-mac-first-funded.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-first-funded-okx26-20261219-v1/okx26-mac-first-funded.json.gz
+    sha256: eabfbcf0d23537babdd4cbfc15583a1ae49c9fbbffe2c0c42e72391e027a9a37
+    size_bytes: 653882
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Native chronological accounts with independent admission replay and matched and adverse clocks. Frozen anchor membership, migration and the December ETH example. No operational or account changes."
+
   - artifact_id: spike-mac-week-anchor-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_week_anchor

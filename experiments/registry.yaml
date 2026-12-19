@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-first-funded-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 734f5c4665a2f4926ff7958ddc164e0d71ced5b6
-    status: active
+    source_commit: 7372e6aeaabd379bfbb7eef407d45e28aad5156e
+    status: rejected
     question: "Can the weekly V4.2 anchor portfolio avoid recycling old signals without losing retry access for earlier unfilled V3 confirmations?"
     single_variable: "Allow one funded V3 confirmation per prior V4.2 source. A busy or capacity rejection never consumes an anchor. V4.2 orders, quotes, costs, rankings and exits are unchanged."
-    result: "Pending."
+    result: "One paid V3 confirmation per weekly V4.2 anchor preserved the December ETH M30 admission but all five windows had negative gross results. Recent 476.59 USDT vs 417.10, 59.46 pct DD, matched 496.79 vs 468.49 and 484.59. Only 63 of 152 later confirmations were repeat fills."
     notes: "Rebuild pinned week-anchor groups and account before comparison. Replay each clock independently with native terms and two seats. Check Swift quote-only admission and truncated prefixes, adverse receipts, ETH opportunity, genuinely recycled fills and first paid retries."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-first-funded-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-week-anchor-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
