@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-joint-sweep-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_joint_sweep
+    source_repo: darkforest-x/fable-trading
+    source_commit: 769ca77a2204234f0f10c07aa78dc4be4a4dd529
+    generator_commit: 769ca77a2204234f0f10c07aa78dc4be4a4dd529
+    source_path: experiments/active/exp-spike-mac-joint-sweep-okx26-20261219-v1/okx26-mac-joint-sweep.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-joint-sweep-okx26-20261219-v1/okx26-mac-joint-sweep.json.gz
+    sha256: 44aa4d062949abcb0374fb8f1c460889645373b32eff04988c77d825edcaf0ff
+    size_bytes: 737321
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Latest synchronous single and dual lower sweeps with matched calendars, native receipts, paid and virtual seat accounting. Five windows with both feeds."
+
   - artifact_id: spike-mac-major-recovery-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_major_recovery
