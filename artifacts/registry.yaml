@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-excursion-seats-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_excursion_seats
+    source_repo: darkforest-x/fable-trading
+    source_commit: 53cdd23edb51c67ec281b451a620f4a76fcfee87
+    generator_commit: 53cdd23edb51c67ec281b451a620f4a76fcfee87
+    source_path: experiments/active/exp-spike-mac-excursion-seats-okx26-20261219-v1/okx26-mac-excursion-seats.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-excursion-seats-okx26-20261219-v1/okx26-mac-excursion-seats.json.gz
+    sha256: 0b421b3e28aaccaf1f95a0a2653554021d322d92b20719a0caa309890618c6d9
+    size_bytes: 6715
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Aggregate hindsight bounds by admission clock for two slots on financed and eligible events with paired and independent matched time controls. No exit list or forward signal."
+
   - artifact_id: spike-mac-watch-excursion-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_watch_excursion
