@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-room-votes-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 4dc955661ef2606d8c512fb1f2c94b3a34aba436
-    status: active
+    source_commit: 7b898a72764d1e148028f2389c3d51181358c8d3
+    status: rejected
     question: "Can relative target room select better opportunities on both vacant and occupied six-clock Mac books?"
     single_variable: "Replace the absolute one-day target-room predicate with a strict majority comparison against the latest strictly earlier signal per other coin in the same NY week. Reject no peers and ties."
-    result: "Pending."
+    result: "Relative target room lost in all five windows. Recent 389.04 USDT vs absolute 637.44, 65.92 pct DD. First slot minus 101.30, second minus 509.66. Matched 387.92 vs 768.53 and 579.55. All four ETH M2-A signals passed but could not enter."
     notes: "Restore the archived native target projections. Potential reward uses the signal close, both exit targets, original entry and limit costs, size presets and no future funding. Execute unchanged Nautilus receipts including actual funding. Compare with the absolute rule, matched clocks, first versus second admissions and adverse exits."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-room-votes-okx26-20261219-v1]
 
   - experiment_id: exp-spike-mac-sign-routing-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading

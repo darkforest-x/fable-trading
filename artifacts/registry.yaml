@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-room-votes-okx26-20261219-v1
+    artifact_type: dataset
+    role: spike_goal_mac_room_votes
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7b898a72764d1e148028f2389c3d51181358c8d3
+    generator_commit: 7b898a72764d1e148028f2389c3d51181358c8d3
+    source_path: experiments/active/exp-spike-mac-room-votes-okx26-20261219-v1/okx26-mac-room-votes.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-room-votes-okx26-20261219-v1/okx26-mac-room-votes.json.gz
+    sha256: d813b83bbc7da29a99f4ca4b4b4d2d1df2208710d2401933f18c49c363787253
+    size_bytes: 1634610
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Earlier NY-week peer room ranks at original signal. Includes matched controls, adverse sensitivity, seat attribution, Swift prefix and overlap checks. Historical only."
+
   - artifact_id: spike-mac-sign-routing-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_sign_routing
