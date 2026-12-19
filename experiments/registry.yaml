@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-strong-m4-okx26-20261219-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 50db34482acc5d72d429cac28684b9325b50ee89
+    status: active
+    question: "Does the existing 24h top-two M4-A condition add funded opportunities to the M15 reclaim portfolio when sourced from the complete Mac signal pool?"
+    single_variable: "Add only M4-A signals from the expanded pool ranked in the existing non-BTC top two at the closed signal. Keep the original M15 reclaim and standing tickets intact, and preserve delayed quote, risk, costs, expiry and matched controls."
+    result: "Pending."
+    notes: "Use NY-week availability and stable desk symbols, no future ranking, no claim of satisfying the separate paper follow-up. Rebuild the complete book and every baseline. Four disjoint historical halves plus the overlapping December window."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-reclaim-first-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 04410ca4a022b27daa1497fccbadb20b50a5c776
