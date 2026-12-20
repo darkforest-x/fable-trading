@@ -234,6 +234,22 @@ def evaluate(folder, all_entries=False):
     if before:
         assert before["runtime"] == runtime and before["locked"] == locked and before["hindsight"] == hindsight
         result["all_entries"] = True
+
+    def solve(name, label, key, rows, tape, grid, legs, bars):
+        baseline = scan["periods"][name][label][key]
+        receipts = scan["receipts"][name].get(key) if label == "all" else None
+        previous = prior["periods"][name][label] if key == locked else None
+        second = before["periods"][name][label]["accounts"][key] if before else None
+        return compare(folder, key, rows, tape, grid, legs, bars, baseline, receipts, previous, second=second)
+
+    matrix(folder, result, solve)
+
+
+def matrix(folder, result, solve):
+    """Check every reconstructed account on the same VectorBT clock."""
+    import pandas as pd
+    import vectorbt as vbt  # Register DataFrame accessors for both callers.
+    locked, hindsight = result["locked"], result["hindsight"]
     for name in m.EARLIER+m.LATER:
         groups = json.loads((folder/f"{name}.json").read_bytes())
         assert groups.keys() == set(cover.CLOCKS)
@@ -246,13 +262,8 @@ def evaluate(folder, all_entries=False):
                 tape, grid = data[label], data["grid"]
                 accounts, replayed = {}, []
                 for key in [locked, *hindsight]:
-                    baseline = scan["periods"][name][label][key]
-                    receipts = scan["receipts"][name].get(key) if label == "all" else None
-                    previous = prior["periods"][name][label] if key == locked else None
-                    second = before["periods"][name][label]["accounts"][key] if before else None
-                    accounts[key], checked = compare(folder, key, groups[label], tape, grid, legs,
-                                                     bars if label == "all" else None, baseline, receipts, previous,
-                                                     second=second)
+                    accounts[key], checked = solve(name, label, key, groups[label], tape, grid, legs,
+                                                   bars if label == "all" else None)
                     replayed.extend(checked)
                 frame = pd.DataFrame({i: v[1] for i, v in enumerate(replayed)})
                 returns = frame.vbt.to_returns().vbt.returns(freq="5min")
@@ -267,6 +278,13 @@ def evaluate(folder, all_entries=False):
 def main(root, all_entries=False):
     label = "entry" if all_entries else "second"
     target = root/f"okx26-mac-v6-{label}-frontier.json.gz"
+    flags = ["--all-entries"] if all_entries else []
+    inputs = [DIGEST, ALL_SHA, SECOND_SHA] if all_entries else [DIGEST]
+    generate(target, MODULE, flags, inputs)
+
+
+def generate(target, module, flags, inputs_sha, extra_sources=()):
+    """Export immutable native receipts once per study and check the original accounts."""
     if target.exists():
         raise FileExistsError(target)
     scan = m.p.archive(verify.FILE, verify.DIGEST)
@@ -284,9 +302,9 @@ def main(root, all_entries=False):
     sources = dict(scan["sources"])
     for path in map(Path, [m.src.__file__, m.RULE, m.c.__file__, m.rule.clock.RULE]):
         assert sources[path.name] == m.o.sha(path)
-    for path in map(Path, [__file__, m.__file__, week.__file__, cover.__file__, verify.__file__]):
+    for path in map(Path, [__file__, m.__file__, week.__file__, cover.__file__, verify.__file__, *extra_sources]):
         sources[path.name] = m.o.sha(path)
-    result.update(sources=sources, windows=m.chain.WINDOWS, inputs=[*scan["inputs"], verify.DIGEST, DIGEST],
+    result.update(sources=sources, windows=m.chain.WINDOWS, inputs=[*scan["inputs"], verify.DIGEST, *inputs_sha],
                   max_dd=m.src.MAX_DD, target=m.TARGET, stress_bars={}, counts={},
                   swift_version=subprocess.check_output(["swiftc", "--version"], text=True))
     closed = {k: (end, fixed["periods"][k]["contributions"])
@@ -315,10 +333,7 @@ def main(root, all_entries=False):
                 assert result["stress_bars"][name] == scan["stress_bars"][name]
             (folder/f"{name}-meta.gz").write_bytes(m.c.pack(legs))
             print("verified", name, len(allowed), flush=True)
-        flags = ["--all-entries"] if all_entries else []
-        if all_entries:
-            result["inputs"].extend([ALL_SHA, SECOND_SHA])
-        subprocess.run([m.src.VBT, "-m", MODULE, "--vectorbt", *flags, folder], check=True)
+        subprocess.run([m.src.VBT, "-m", module, "--vectorbt", *flags, folder], check=True)
         result.update(json.loads(gzip.decompress((folder/"out.gz").read_bytes())))
     with target.open("xb") as stream:
         stream.write(m.c.pack(result))

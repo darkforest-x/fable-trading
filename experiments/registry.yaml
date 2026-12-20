@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-open-frontier-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9fe1e73785501387c97f2fe141ac4e302c178311
+    status: active
+    question: "If every passed payer quote can be skipped without reserving a seat, is a 100x path even feasible at the fixed two-seat accounts under strict five-minute drawdown?"
+    single_variable: "Relative to entry-frontier, release the reservation on any skipped quote including non-payers. Keep the payer filter, original quote order, symbol exclusion, both seats, costs, exits and all seven pre-existing account sizes. Do not fit a policy."
+    result: "Pending."
+    notes: "Hindsight upper bound only. Enumerate connected portfolios, merge only at strictly later flat boundaries and carry the peak. Require dominance over the old constrained maxima, exhaustive small-book checks, full native account and Swift replay, VectorBT confirmation and both random clocks."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-symbol-replace-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 1a3992ebf58928ef390914d0f7ecfc6aa0c7508e
