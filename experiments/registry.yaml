@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-cross-boundary-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 161bdb7c34390ec6bee9e7785341e34db09d8a1b
-    status: active
+    source_commit: 12a6af1b43bd1950d7d138a729260f27d3cc4874
+    status: inconclusive
     question: "Can the four first-M5 exceptions be recovered using only completed pre-Monday candles, without inventing a Monday range?"
     single_variable: "Supply the native Mac5 observer exactly at Monday open from closed five-minute history with identical H1 and H4 warmup. At the next close independently match the generic observer packet and native publication. Leave all 499 existing passes untouched."
-    result: "Pending."
+    result: "Four exceptions recovered, including the same SUI in both overlapping windows. WIF and PIPPIN each publish one row at the first close, SUI two. All 503 archived invitations including 26 duplicates and 152 funded additions reconcile. This tests observed positives only."
     notes: "Timing audit of four existing exceptions only. Preserve the failure archive, cross-check the two deadlines, local prior close, native publication, quote and original contract, then reconcile all 503 invitation IDs. No risk, signal, source or account changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-cross-boundary-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-cross-prefix-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
