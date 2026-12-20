@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-opposite-open-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 30e237d5f695587e38fc05e85843ae29471e0174
+    status: active
+    question: "Can a standing Mac plan avoid adverse entry when an opposite quote in the broad native book is still open for the same symbol?"
+    single_variable: "Only admit existing ranked plans with no same-symbol opposite broad observation open as of the delayed quote. Include simultaneous native quotes and release both legs completed by that close first. Do not use admission, funding, score or eventual return of a broad plan."
+    result: "Pending."
+    notes: "Use the signed original book only. Construct a Swift stream of openings and published final releases and compare against independent prefix projections. Keep same-close versus earlier conflicts distinct. Six halves, three fixed keys and all four inherited clocks. No added plans, duration, risk or price threshold."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-room-debit-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: a1caa8853865fd305e442ec04f80dd6f1504fb18
