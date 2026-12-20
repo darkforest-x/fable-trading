@@ -23,11 +23,29 @@ PREFIX = "D1Upper/"
 MODULE = "yoyo.research_workspace.spike_goal.mac_v6_upper_relay"
 
 
+def instrument(text):
+    """Read the chosen range directly. Its short watch annotation omits the recovery flag."""
+    return upper.apply_once(text, [
+        ("RadarProbe.latest = first.ann }",
+         "RadarProbe.latest = first.ann; RadarProbe.upperSweep = range.recoverySweepTime }"),
+    ])
+
+
+def transform(text):
+    return instrument(upper.mirror(text))
+
+
 def source():
     """Read only the current watching head of the isolated upper mirror."""
     return upper.apply_once(watch.source(), [
+        ("enum RadarProbe {", "enum RadarProbe {\n    static var upperSweep: Double?"),
+        ("static func reset() {", "static func reset() {\n        upperSweep = nil"),
         ("head.kind == .m1c", "head.kind == .m1d"),
-        ("a.isLiveRange && a.isLong", "a.isLiveRange && !a.isLong"),
+        ("let a = RadarProbe.latest, a.isRecovery, let box",
+         "let a = RadarProbe.latest, let sweep = RadarProbe.upperSweep, let box"),
+        ("a.isLiveRange && a.isLong && head.tradePlan == nil", "a.isLiveRange && !a.isLong && sweep < cut"),
+        ('trace.append(["watch":arm,', 'trace.append(["watch":arm, "sweep":Int(sweep)*1000, '
+         '"annotated":a.isRecovery, "preview":head.tradePlan != nil,'),
         ('"lower":box.lower, "mid":box.midpoint])', '"upper":box.upper, "mid":box.midpoint])'),
     ])
 
@@ -36,8 +54,8 @@ def calendar(series):
     out = defaultdict(list)
     for s, rows in series.items():
         for r in rows:
-            assert r["ready"] < r["broken"] <= r["origin"]+D <= r["t"]
-            assert r["origin"] % D == r["t"] % D == 0
+            assert r["ready"] < r["broken"] <= r["sweep"]+D <= r["origin"]+D <= r["t"]
+            assert r["sweep"] % D == r["origin"] % D == r["t"] % D == 0
             assert 0 < r["low"] < r["mid"] < r["high"] < r["upper"]
             assert r["extreme"] > r["high"]
             group = out[s, r["t"]]
@@ -71,7 +89,7 @@ def capture(target):
         folder = Path(tmp)
         bridge = folder/"main.swift"
         bridge.write_text(source())
-        exe = watch.radar.compile_native(build, folder, depth=True, bridge=bridge, transform=upper.mirror)
+        exe = watch.radar.compile_native(build, folder, depth=True, bridge=bridge, transform=transform)
         snapshots, checks, series = {}, {}, {}
         packets = pool.map(lambda s: day.scan(exe, fw, s, raw["first"], btc), raw["symbols"])
         for packet, old in zip(packets, raw["packets"]):

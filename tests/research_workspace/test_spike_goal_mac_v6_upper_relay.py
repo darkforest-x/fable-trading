@@ -7,7 +7,7 @@ D, FIVE = study.D, study.o.FIVE
 
 
 def upper(at, arm="V4.2", key="A", origin=3*D):
-    return dict(watch=arm, key=key, t=at, ready=D, broken=2*D, origin=origin, low=10., mid=15.,
+    return dict(watch=arm, key=key, t=at, ready=D, broken=2*D, sweep=origin, origin=origin, low=10., mid=15.,
                 high=20., upper=26.18, extreme=27.)
 
 
@@ -47,9 +47,22 @@ def test_only_source_shorts_are_eligible_and_missing_history_is_distinct():
 def test_native_bridge_observes_only_an_unfunded_short_recovery_and_no_model_promotion():
     code = study.source()
     assert "head.kind == .m1d, head.stage == .watching" in code
-    assert "a.isLiveRange && !a.isLong && head.tradePlan == nil" in code
-    assert '"upper":box.upper' in code and "a.isRecovery" in code
+    assert "a.isLiveRange && !a.isLong && sweep < cut" in code
+    assert '"upper":box.upper' in code and 'let sweep = RadarProbe.upperSweep' in code
+    assert "upperSweep = nil" in code and 'let a = RadarProbe.latest, a.isRecovery,' not in code
     assert "head.kind == .m1c" in study.watch.source()
+
+
+def test_probe_records_the_range_even_when_annotation_has_no_recovery_flag_or_has_a_preview():
+    marker = "if isLiveRange, let first = radarCands.first { RadarProbe.latest = first.ann }"
+    assert "RadarProbe.upperSweep = range.recoverySweepTime" in study.instrument(marker)
+    with pytest.raises(ValueError):
+        study.instrument(marker+marker)
+    row = dict(upper(5*D), annotated=False, preview=True)
+    ticket_time = 5*D+FIVE
+    assert decide([row], [ticket("V3/a", ticket_time)])["V3/a"]["supplement"]
+    with pytest.raises(AssertionError):
+        study.calendar({"X": [dict(row, sweep=6*D)]})
 
 
 def test_sqlite_warmup_tuple_matches_json_but_changed_prices_and_future_dates_fail():
