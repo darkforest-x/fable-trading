@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-maker-touch-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6659ffe0ab6db51fab55e172a60bd2759ab9bfa2
+    status: active
+    question: "How often does a recorded maker target lack a strict trade-through of its resting limit on the assigned five-minute bar?"
+    single_variable: "Observe only signed favorable excursion past the existing target at its archived exit index. No price, fee, size, order, time or cashflow changes. Separate touches, crossings and misses for both half legs."
+    result: "Pending."
+    notes: "Non-directional execution evidence on the fixed original accounts, archived matched and random clocks. Compare each reported limit and fill to the exact OHLC and check cost identities. Report entry and exit amounts separately and retain all discrepancies. No assumptions on queue depth or real fills."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-delay-price-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c5255182819ca4e8fe4c28a56e0d481a95853660
