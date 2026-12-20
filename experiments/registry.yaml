@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-anchor-paid-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: c0beaabb52e332bcfae2d5e31977ae90f576c0a1
+    status: active
+    question: "Can the latest higher-chart proposal with a strictly prior unambiguous first target support new same-symbol, same-direction quotes in the original two-seat calendar?"
+    single_variable: "Only supplement when the existing latest strictly earlier higher-chart quote in the same NY signal week is aligned and its native TP1 has already closed unambiguously before confirmation, strictly before contractual expiry. No use of runner performance, funding assignment or earlier substitute anchors."
+    result: "Pending."
+    notes: "Original calendar plus one independent invitation on broad representatives. Frozen 4/8@2x7, four clocks and five historical windows. Check original lead selection and causal Swift receipt publication with prefix truncation. Record cold-start disagreements separately for the first partial overlap week."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-runner-order-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 0c98876518d76b85a9d42a20b7f4537f40f034a6

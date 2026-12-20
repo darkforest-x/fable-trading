@@ -155,7 +155,7 @@ def main(root):
     generate(root/"okx26-mac-v6-upper-relay.json.gz", PREFIX, daily_observer, files, [watch.native.DIGEST])
 
 
-def generate(target, prefix, observer, files, digests):
+def generate(target, prefix, observer, files, digests, *, overlap_check=None):
     """Supply one source-only invitation observer to the unmodified calendar and book."""
     if target.exists():
         raise FileExistsError(target)
@@ -202,6 +202,9 @@ def generate(target, prefix, observer, files, digests):
                   round(a["supplemented"]["end"], 2), round(a["supplemented"]["max_dd"]*100, 2), flush=True)
     x, y = (result["periods"][n]["evidence"] for n in ("primary", "recent"))
     shared = [k for k in x.keys() & y.keys() if x[k]["signal"] == y[k]["signal"]]
+    assert shared
+    if overlap_check is not None:
+        shared = overlap_check(result, x, y, shared)
     assert shared and all(x[k] == y[k] for k in shared)
     result["shared"] = len(shared)
     with target.open("xb") as stream:
