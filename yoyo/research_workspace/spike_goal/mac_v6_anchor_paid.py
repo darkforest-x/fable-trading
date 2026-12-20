@@ -4,6 +4,7 @@
 Only the original first leg can publish. No runner status, future outcome,
 later funding, score re-ranking or search for an older winning anchor.
 """
+from decimal import Decimal
 import json
 from math import ulp
 from pathlib import Path
@@ -34,7 +35,17 @@ FileHandle.standardOutput.write(try JSONEncoder().encode(decisions))
     return exe
 
 
-def messages(tickets, leads, grid):
+def verify_limit(symbol, target, fill):
+    """Compare native quote units after the BTC scale round trip. Retain both raw numbers."""
+    tick = Decimal("1e-10") if symbol == "PEPE-USDT-SWAP" else Decimal("1e-7")
+    posted, actual = Decimal(str(target)), Decimal(str(fill))
+    if posted.quantize(tick) != posted or actual.quantize(tick) != posted:
+        raise ValueError("Native TP1 is not on the same research tick as its target")
+    if fill != target:
+        return dict(target=target, fill=fill, tick=str(tick), ulps=abs(fill-target)/ulp(target))
+
+
+def messages(tickets, leads, grid, differences=None):
     """Send queries at original confirmation and TP1 evidence at its native M5 close."""
     originals = {t["event"]: t for t in tickets if not t["draw"]}
     assert originals.keys() == leads.keys()
@@ -58,7 +69,9 @@ def messages(tickets, leads, grid):
         close = int(grid[first["j"]])
         assert t["i"] < first["j"] <= t["end_i"] and t["time"] <= first["exit_time"] <= close
         if first["reason"] == 4:
-            assert abs(first["exit_price"]-t["targets"][0]) <= ulp(t["targets"][0])
+            delta = verify_limit(t["symbol"], t["targets"][0], first["exit_price"])
+            if delta is not None and differences is not None:
+                differences[k] = delta
         updates.append(dict(event=k, time=close, kind=1, paid=first["reason"] == 4 and not first["ambiguous"]))
     return sorted(updates, key=lambda r: (r["time"], r["kind"], r["event"]))
 
@@ -110,12 +123,14 @@ def observer(folder, result):
     for path in map(Path, (higher.__file__, anchor.__file__, anchor.RULE)):
         assert reference["sources"][path.name] == o.sha(path)
     selector, listener = anchor.build(folder), build(folder)
+    result["raw_differences"] = {}
 
     def observe(name, tickets, grid):
         src = early if name in m.chain.early.history.WINDOWS else later
         leads = higher.observe(tickets, grid, src["periods"][name]["picks"], selector)
         assert leads == reference["periods"][name]["observed"]
-        return verify(messages(tickets, leads, grid), listener)
+        differences = result["raw_differences"][name] = {}
+        return verify(messages(tickets, leads, grid, differences), listener)
 
     return observe
 

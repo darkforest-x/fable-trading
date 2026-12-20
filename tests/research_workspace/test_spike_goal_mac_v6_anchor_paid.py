@@ -3,6 +3,15 @@ import pytest
 from yoyo.research_workspace.spike_goal import mac_v6_anchor_paid as study
 
 
+def test_preserve_binary_scale_round_trip_but_reject_different_ticks():
+    row = study.verify_limit("BTC-USDT-SWAP", 115785.1, 115785.09999999998)
+    assert row["ulps"] == 2 and row["fill"] != row["target"]
+    with pytest.raises(ValueError):
+        study.verify_limit("BTC-USDT-SWAP", 115785.1, 115785.1000001)
+    with pytest.raises(ValueError):
+        study.verify_limit("PEPE-USDT-SWAP", .000001, .0000010001)
+
+
 def query(k, time, source="a", active=True, aligned=True):
     return dict(event=k, time=time, kind=0, symbol="s", chart=15, side=1, source=source,
                 aligned=aligned, active=active)
