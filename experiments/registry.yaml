@@ -15,6 +15,34 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-tiers-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e1960fbed8a1ffc2fe532e8c0a3e6b1430d138a7
+    status: active
+    question: "Which of the six registered Mac grid histories and their locked chronological choices meet the four Owner-approved performance tiers?"
+    single_variable: "Evaluate existing immutable marks only. Do not change a single setting, cost, candidate or ranking rule. Separate each tier and its intersection with basic, by period and by identical configuration over disjoint and all periods."
+    result: "Pending."
+    notes: "Basic requires positive original and matched net profit and matched equity above both controls. Stable requires at least 10x and drawdown at most 30 percent, advanced at least 30x and at most 40 percent, challenge strictly above 100x and below 50.1 percent. No new forward claims."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
+  - experiment_id: exp-spike-mac-v6-btc-direction-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e1960fbed8a1ffc2fe532e8c0a3e6b1430d138a7
+    status: active
+    question: "Does ignoring paid invitations opposing the previous day of BTC movement at signal time improve the weak books while retaining profitable periods?"
+    single_variable: "Before seat allocation discard only payable candidates with a strictly opposite BTC move from confirmation minus 24 hours to confirmation. Keep ties and virtual candidates. No adjustments to existing roles, costs or risk."
+    result: "Pending."
+    notes: "All six historical windows, three fixed books. The same rule uses each control clock one M5 before its own quote. Record baseline funded M1-M4 groups and identical-ID net R with both controls as attribution only. No fitting by family, direction or window."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-first-span-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 893d11f898491456b620c2567dd10dfd6363b985
