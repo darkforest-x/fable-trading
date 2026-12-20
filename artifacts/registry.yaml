@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-virtual-ceiling-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_virtual_ceiling
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0d62ea4731fa643a8ca8248844b937f1d5cdd39a
+    generator_commit: 0d62ea4731fa643a8ca8248844b937f1d5cdd39a
+    source_path: experiments/active/exp-spike-mac-v6-virtual-ceiling-okx26-20261220-v1/okx26-mac-v6-virtual-ceiling.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-virtual-ceiling-okx26-20261220-v1/okx26-mac-v6-virtual-ceiling.json.gz
+    sha256: 32a0831d664587660d35300d91aba58f12e1737fc5c280d717fc8883a37e8f27
+    size_bytes: 172568
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Hindsight only. All legal full-book virtual evictions across 6394 historical quotes, 8982 local sequences, 20 original and score-policy replays. Never use witness actions for entry."
+
   - artifact_id: spike-mac-v6-virtual-priority-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_virtual_priority

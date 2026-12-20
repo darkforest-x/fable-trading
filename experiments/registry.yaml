@@ -15,19 +15,33 @@ schema_version: 1
 
 experiments:
 
-  - experiment_id: exp-spike-mac-v6-virtual-ceiling-okx26-20261220-v1
+  - experiment_id: exp-spike-mac-v6-peer-profit-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 7fb03c5a8ad1e34b82d20879a1d3e4bcbee47e9d
+    source_commit: 0d62ea4731fa643a8ca8248844b937f1d5cdd39a
     status: active
-    question: "Does any choice of virtual eviction on a blocked payer quote have enough capacity at 4/8@2x7?"
-    single_variable: "Allow arbitrary keep or replace decisions only on full-book payer-vs-other-symbol virtual conflicts. Mandatory admission on free seats, original same-symbol rejection, no funded eviction, all existing rates and sizing."
+    question: "Can requiring an open funded peer to be net positive at the prior five-minute close reduce second-entry drawdowns across periods?"
+    single_variable: "Veto a second funding request unless the still-open funded peer has strictly positive signed net contribution at the preceding close. Same-batch peers have no prior mark. Vetoes keep the original virtual seat."
     result: "Pending."
-    notes: "Hindsight upper bound. Exhaust all legal continuations to common flat boundaries. Reproduce both original and strict-score calendars on all four clocks per window."
+    notes: "Original two-seat calendar. Fixed 4/8@2x7 primary, 8/8@2x1 V5 control and previously seen 2/8@2x19 stress only. No sizing selection, new thresholds or changes to native exits and costs."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
     artifacts: []
+
+  - experiment_id: exp-spike-mac-v6-virtual-ceiling-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0d62ea4731fa643a8ca8248844b937f1d5cdd39a
+    status: rejected
+    question: "Does any choice of virtual eviction on a blocked payer quote have enough capacity at 4/8@2x7?"
+    single_variable: "Allow arbitrary keep or replace decisions only on full-book payer-vs-other-symbol virtual conflicts. Mandatory admission on free seats, original same-symbol rejection, no funded eviction, all existing rates and sizing."
+    result: "At 4/8@2x7 the five upper bounds were 1540.00 / 1893.94 / 3528.09 / 9595.86 / 26844.43 USDT, even before a drawdown constraint. Reject virtual evictions alone."
+    notes: "Hindsight upper bound. Exhaust all legal continuations to common flat boundaries. Reproduce both original and strict-score calendars on all four clocks per window."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: [spike-mac-v6-virtual-ceiling-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-virtual-priority-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
