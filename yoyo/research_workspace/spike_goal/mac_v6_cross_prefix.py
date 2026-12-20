@@ -151,12 +151,12 @@ def weekly_choice(batch, expected, at):
     return ("reference", "rows")[pick[1]], sum(map(len, streams))
 
 
-def verify(fw, exe, routed, evidence, minimum):
+def verify(fw, exe, routed, evidence, minimum, *, observer=observe):
     target, clock, batch, expected = routed
     symbol, at = evidence["symbol"], evidence["signal"]
     observations, digests = [], []
     for end in (at-o.FIVE, at):
-        output, digest = observe(exe, fw, target, batch, symbol, end)
+        output, digest = observer(exe, fw, target, batch, symbol, end)
         ref.check_history(output, batch, target, symbol, end)
         observations.append(output)
         digests.append(digest)
