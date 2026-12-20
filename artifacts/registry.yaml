@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-first-span-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_first_span
+    source_repo: darkforest-x/fable-trading
+    source_commit: 893d11f898491456b620c2567dd10dfd6363b985
+    generator_commit: 893d11f898491456b620c2567dd10dfd6363b985
+    source_path: experiments/active/exp-spike-mac-v6-first-span-okx26-20261220-v1/okx26-mac-v6-first-span.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-first-span-okx26-20261220-v1/okx26-mac-v6-first-span.json.gz
+    sha256: 3caf5b4bfc8a358fdb73ad4285066991171563819cd92b8d50a2807720110575
+    size_bytes: 1154888
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original quote bars and independently shifted controls, inclusive signed barrier checks in Python and Swift, original allocation feedback and paired account curves. All 410 native terms reconciled. Historical research only."
+
   - artifact_id: spike-mac-v6-quarter-marks-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_quarter_marks

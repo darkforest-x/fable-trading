@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-first-span-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 8ffa1f1129e2dd9ce168d73c9d74b48451274c4b
-    status: active
+    source_commit: 893d11f898491456b620c2567dd10dfd6363b985
+    status: rejected
     question: "Can a first paid order avoid a stale setup if its just-closed delayed quote bar already reached either signed initial barrier?"
     single_variable: "Only when an otherwise available payment would start a funded book, reject it without taking a seat if the completed delayed M5 bar reached the original stop or first target evaluated at the delayed quote. No second-order or virtual-order screen."
-    result: "Pending."
+    result: "Only 9 first requests screened in 446 across six overlapping account histories. All reached target one. No stop touch on 1880 original quotes. Worst locked drawdown still 72.55 percent, recent equity 12124.26 at 25.92 percent. Hindsight stress still exceeds drawdown in five earlier starts. Reject."
     notes: "No change to levels, timing, exits, funding, fee rates or budget. First role follows actual original releases and allocation feedback. Recheck 410 native identities, separating provisional versus quoted M2-A targets. Six windows and three keys, paired and both shifted controls each use their own completed bar and scaled levels."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-first-span-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-quarter-marks-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
