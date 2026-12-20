@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-peer-lead-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 890cbcf7c53cdb683153fcb24fce311bfe9344b1
+    status: active
+    question: "Can a same-direction second request earn its seat by outperforming the already funded coin since the incumbent entry on the same clock?"
+    single_variable: "Skip a same-direction second payer before reservation unless its directional price ratio strictly beats that of the held coin from its admission through the current delayed quote. Opposite pairs unchanged."
+    result: "Pending."
+    notes: "Release only at final exit. Equal or missing history fails the comparison. Keep all nonpayer reservations. Use existing 4/8@2x7, V5 reference and 2/8@2x19 historical stress only, with independent paths on each matched clock."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-alert-interval-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 803a6de7e07113d0f74b2df1d01ed5b981e1eebe
