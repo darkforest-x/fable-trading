@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-peer-profit-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 0d62ea4731fa643a8ca8248844b937f1d5cdd39a
-    status: active
+    source_commit: 00c6ec0dc9a5d41f3389cc716bf0e147ccc815ec
+    status: rejected
     question: "Can requiring an open funded peer to be net positive at the prior five-minute close reduce second-entry drawdowns across periods?"
     single_variable: "Veto a second funding request unless the still-open funded peer has strictly positive signed net contribution at the preceding close. Same-batch peers have no prior mark. Vetoes keep the original virtual seat."
-    result: "Pending."
+    result: "Locked DD fell in five windows but net equity fell in four, recent 12129.44 to 5378.34 USDT. Rejected 15 recent second requests including 12 winners. Hindsight stress ended 21037.69, with 84.42 / 54.94 / 61.78 percent earlier drawdowns. Rejected."
     notes: "Original two-seat calendar. Fixed 4/8@2x7 primary, 8/8@2x1 V5 control and previously seen 2/8@2x19 stress only. No sizing selection, new thresholds or changes to native exits and costs."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-peer-profit-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-virtual-ceiling-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

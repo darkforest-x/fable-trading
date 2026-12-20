@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-peer-profit-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_peer_profit
+    source_repo: darkforest-x/fable-trading
+    source_commit: 00c6ec0dc9a5d41f3389cc716bf0e147ccc815ec
+    generator_commit: 00c6ec0dc9a5d41f3389cc716bf0e147ccc815ec
+    source_path: experiments/active/exp-spike-mac-v6-peer-profit-okx26-20261220-v1/okx26-mac-v6-peer-profit.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-peer-profit-okx26-20261220-v1/okx26-mac-v6-peer-profit.json.gz
+    sha256: c5fb3e91e468ca9994d36ad29f6165c9bd6903527abbe5ec9227e090300b1f50
+    size_bytes: 2549363
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Prior-close peer net contribution and native signed increment checks at 2136 prefixes, 6219 Swift sizing checks, matched controls, original zero-budget refusal and all negative results retained. Repeated historical windows."
+
   - artifact_id: spike-mac-v6-virtual-ceiling-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_virtual_ceiling
