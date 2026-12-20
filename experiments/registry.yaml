@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-prior-half-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 530e973855d717ced968b07aaa78441b85d1e75e
-    status: active
+    source_commit: 86b86465eb766324137a8b205b81d8548fbdb2ec
+    status: rejected
     question: "How does the previously fixed Mac two-seat V6 book behave in the earlier historical half from 2024-06-01 to 2024-12-01?"
     single_variable: "Only move the evaluation window to the registered prior half. Recover the original calendar roster including the initial no-rank state. Use its native payer labels, signed legs, original eligibility, same controls, orders, fees, sizing and marks. No search."
-    result: "Pending."
+    result: "Rejected. Fixed 4/8@2x7 lost 666.00 U ending at 334.00 U with 73.02% MTM drawdown. Strict V5 ended 814.07 U. Six retrospective high-return settings lost money with 94.11% to 96.19% drawdown. This historical half predates selection."
     notes: "Score the frozen 4/8@2x7 as a backward stress only. Compare V5 8/8@2x1 and all six existing later-selected hindsight tiers without selecting on this earlier window. Reconcile unscaled original receipts, prior settlement timestamps, pair coverage, controls, Swift sizing and VectorBT curves. Not independent forward data."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-prior-half-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-anchor-paid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
