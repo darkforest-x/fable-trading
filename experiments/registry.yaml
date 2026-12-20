@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-relative-break-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b1d7eee505007642916140f7eac297a5d2e83a1f
+    status: active
+    question: "Can a fresh 24-hour extreme versus BTC at native confirmation supply profitable additional opportunities beyond the Mac calendar?"
+    single_variable: "Supplement the unchanged calendar only with original broad M1-M4 proposals whose asset-to-BTC close ratio at confirmation is strictly higher for longs or lower for shorts than every one of the prior 288 M5 closes. Reject equal or incomplete references. Keep two-seat 4/8@2x7, rank, payment, delayed quote, exits and costs unchanged."
+    result: "Pending."
+    notes: "Six historic halves on OKX26. Compare native candidates, unique timestamps, funded additions, displacement, repricing and matched controls with original eligibility inherited before control retiming. Verify Swift and as-of inputs. No new parameters or forward claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-tiers-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: d2f33988b8facfba9812cdaae806c8c77d4f94c8
