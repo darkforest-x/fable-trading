@@ -115,7 +115,7 @@ def main(root):
     result.update(inputs=list(dict.fromkeys([*first["inputs"], *old["inputs"], history.SHA, previous.SECOND_SHA,
                                               edge.receipts.SHA, m.policy.weeks.SHA])),
                   sources={v.name: m.o.sha(v) for v in files}, windows={**first["windows"], **old["windows"]},
-                  keys=keys, locked=old["locked"], hindsight=[STRESS], max_dd=LIMIT, target=m.TARGET)
+                  keys=keys, locked=old["locked"], hindsight=[STRESS], max_dd=m.src.MAX_DD, target=m.TARGET)
     assert first["sources"]["capital.py"] == result["sources"]["capital.py"]
     for name in history.NAMES:
         if name == history.prior.NAME:
