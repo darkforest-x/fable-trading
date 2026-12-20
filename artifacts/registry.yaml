@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-calendar-frontier-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_calendar_frontier
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3ce3eb2ac7d24a8781bebac07d8ec359f5cf452f
+    generator_commit: 3ce3eb2ac7d24a8781bebac07d8ec359f5cf452f
+    source_path: experiments/active/exp-spike-mac-v6-calendar-frontier-okx26-20261220-v1/okx26-mac-v6-calendar-frontier.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-calendar-frontier-okx26-20261220-v1/okx26-mac-v6-calendar-frontier.json.gz
+    sha256: 31523c4255c687280edcd0f582610dbd347a3122e2258ca77e0b035dbb14d10d
+    size_bytes: 477491
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Chronological and hindsight results kept separate. All 20 original and payer-restricted witnesses reconciled. Strict two-seat locked sizing and actual funding on all contracts."
+
   - artifact_id: spike-mac-v6-upper-relay-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_upper_relay
