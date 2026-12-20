@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-calendar-prefix-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_calendar_prefix
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1f5504874ac3392ae2543859ff33a891f74b53bf
+    generator_commit: 1f5504874ac3392ae2543859ff33a891f74b53bf
+    source_path: experiments/active/exp-spike-mac-v6-calendar-prefix-okx26-20261220-v1/okx26-mac-v6-calendar-prefix.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-calendar-prefix-okx26-20261220-v1/okx26-mac-v6-calendar-prefix.json.gz
+    sha256: 77c4d1464d5f49ac98ee1b40178b662e98e86fb6fc8e084f147a7ea9f4551f3e
+    size_bytes: 395784
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Full original Mac calendar timing checks. Retains two missing-source exceptions for H4 structural rows in the prior window."
+
+  - artifact_id: spike-mac-v6-calendar-h4-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_calendar_h4
+    source_repo: darkforest-x/fable-trading
+    source_commit: 065cc99640b21915dbaf533c0be6b5dec3db1141
+    generator_commit: 065cc99640b21915dbaf533c0be6b5dec3db1141
+    source_path: experiments/active/exp-spike-mac-v6-calendar-prefix-okx26-20261220-v1/okx26-mac-v6-calendar-h4.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-calendar-prefix-okx26-20261220-v1/okx26-mac-v6-calendar-h4.json.gz
+    sha256: c86b4eb87f9ba12b10d9d62d1762132088cc58b9d32b70101dbdd74d4b344d3f
+    size_bytes: 1887
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Append-only native receipts for the missing INJ and LINK H4 M4-A observations. Pinned to the retained first pass."
+
   - artifact_id: spike-mac-v6-cell-history-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_cell_history

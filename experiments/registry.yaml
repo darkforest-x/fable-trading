@@ -17,17 +17,18 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-calendar-prefix-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 17196fdad143e49b00385cee12b8836ae1674ff6
-    status: active
+    source_commit: 065cc99640b21915dbaf533c0be6b5dec3db1141
+    status: accepted
+    canonical_report: docs/learnings/spike-mac-v6-calendar-prefix.md
     question: "For the full pre-rotation calendar, can every native publication be reproduced at confirmation, including rejected and unfunded plans?"
     single_variable: "Expand native as-of verification from funded plans to the original unfiltered calendar. Check full branch, mode, symbol, confirmation, score and delayed contract, binding each prior proof to the same window and event. No trade replay."
-    result: "Pending."
-    notes: "Read truncated input through the preceding close and confirmation, then the delayed quote. Keep discrepancies, observed arm and lifecycle separate. Cross-check recent simulated quote archive and overlap identity. Timing audit only, not a test of PnL."
+    result: "1947/1949 in the initial pass. Both missing prior-window H4 routes independently resolved from the original separate four stream. All 625 funded records and 1324 others reconciled. The delayed first target differed from the confirmation-price calculation in 264/273 M2-A cases, including 94/96 funded."
+    notes: "Six windows including 166 days of overlap. The shared 312 events agree on original observations and delayed terms, with three window-clipped expiries. The recent chart projects 410 quotes including 122 funded. Only historical publication timing and identities are accepted. No new performance, fill or independent forward evidence."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-calendar-prefix-okx26-20261220-v1, spike-mac-v6-calendar-h4-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-cell-history-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
