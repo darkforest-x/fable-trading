@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-opposite-prefix-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 97f0c2e56ab3ae591d0adf1d0210a9bff5b9522c
+    status: active
+    question: "Were all native signals named in a recorded same-symbol veto already published at their archived confirmation, and executable under their original delayed terms?"
+    single_variable: "Clip each named native source to five minutes before its archived signal and then to confirmation. Only then reconcile the delayed quote and contract."
+    result: "Pending."
+    notes: "Historical reconstruction of recorded positives only. Preserve distinct window and source identities and require every referenced opposite to be published. No allocation, return, completeness or real fill claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-opposite-grid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 61ef04a3185aa4a17ac0444e4ea12df2a797b609
