@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-cross-attribution-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_cross_attribution
+    source_repo: darkforest-x/fable-trading
+    source_commit: cd85aaeee2423b81407c2003ae725eb177bbfe50
+    generator_commit: cd85aaeee2423b81407c2003ae725eb177bbfe50
+    source_path: experiments/active/exp-spike-mac-v6-cross-attribution-okx26-20261220-v1/okx26-mac-v6-cross-attribution.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-cross-attribution-okx26-20261220-v1/okx26-mac-v6-cross-attribution.json.gz
+    sha256: ce7853845ed80bfa484572d759b5b8a7d1f6b69e65744e6db5d224d01d634aac
+    size_bytes: 5440929
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Disjoint occupation intervals with local growth and native signed cashflows. All 19200 pairs match wins and counts. Two tiny random balances retain a log residual above 1e-8, absolute cash error 8.04e-12 USDT."
+
   - artifact_id: spike-mac-v6-support-seats-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_support_seats

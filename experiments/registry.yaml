@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-cross-attribution-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ca3821fdb8634c211aa036023a06b030a443f6f6
-    status: active
+    source_commit: cd85aaeee2423b81407c2003ae725eb177bbfe50
+    status: inconclusive
     question: "Do added week-cross positions or changes to the original book explain opposite 800-key results in consecutive halves?"
     single_variable: "Reconcile the already measured calendar differences on disjoint flat boundaries, preserving both portfolios. Split the log change by newly invited receipts, original replacements, original displacement and common order sizing."
-    result: "Pending."
+    result: "New receipts explain opposite directions on all 800 keys in the first two halves even after omitting the strongest favorable or adverse block. In both later overlapping windows all keys have positive direct contributions and negative displacement. Only 371 recent accounts improve, 25 without their own best block. Retrospective attribution only."
     notes: "Post hoc only. Group with every potential reservation, even a rejected quote. Reuse identical local blocks. Check aggregate growth ratio, number of fills and number of wins at each original key. Six windows, all and paired and two random clocks. No changes to decisions or settings."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-cross-attribution-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-support-seats-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
