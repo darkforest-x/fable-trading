@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-funding-distance-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: a6b4f12e4db218700ec4179f459813d5eca99678
-    status: active
+    source_commit: 15873f043fb3e76b1d13a0b60969f4304dff99a6
+    status: rejected
     question: "How many funding decisions must differ from the original two-seat calendar before 100000 USDT is even possible?"
     single_variable: "Number of changes to the payer yes/no decision on reserved opportunities. All other requests, slot releases, locked 4/8@2x7 sizing and execution unchanged."
-    result: "Pending."
+    result: "The fixed schedule cannot meet the target across known windows even with hindsight. All four fixed halves top out below 100000. Recent requires at least 30 funding changes: 96360.16 at 29, 100289.84 at 30, best 234726.55 at 70. No causal or forward pass."
     notes: "Hindsight upper envelope by exact Hamming distance. Check both one-sided envelopes first. No claim of an executable entry signal. Preserve matched and random clocks."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-funding-distance-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-peer-payer-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
