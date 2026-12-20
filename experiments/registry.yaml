@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-volume-floor-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 23351cb22352662473a59f4ef14352e0bda793e6
+    status: active
+    question: "What minimum underlying amount per reported OKX vol unit would the archived fills require within the original five-minute candles?"
+    single_variable: "Execution evidence only. Aggregate planned underlying quantities by account, symbol and observed candle. Use the following bar for entries after the delayed close and the original exit bar for each half. No fills, costs, selections or budgets change."
+    result: "Pending."
+    notes: "Reconcile six windows, eight keys and four clocks with original receipts, price hashes, fees and turnover. Check zero volume, same-bar overlap, entry budget conflicts and the necessary per-unit conversion. No inferred contract value, realized participation, queue or book depth."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-window-identity-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f44b80edf2de139993fad9534a08e612da42b7dc
