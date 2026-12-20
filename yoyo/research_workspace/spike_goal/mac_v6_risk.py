@@ -1,6 +1,7 @@
 """Mac V6.0. Size at visible quotes, never rank opportunities by future payout.
 
 ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.mac_v6_risk <directory>
+Add --cushion before the directory for the separately registered drawdown response.
 Prepare the frozen native cashflows and run the parameter grid exclusively in
 the isolated VectorBT environment. Lock selection before later account scans.
 """
@@ -58,11 +59,12 @@ def pick(earlier):
     return max(scores,key=scores.get) if scores else None
 
 
-def weights(rows,tape,n,slots,scale,observer=None):
+def weights(rows,tape,n,slots,scale,observer=None,cushion=False):
     """Apply one scale to all four V5.0 constraints. Only current marks size entries."""
     assert scale in SCALES and slots in src.LIMITS
     cash,used,nominal = np.zeros((3,n))
     active,status,fills = {},{},[]
+    peak,prior,first = c.CAPITAL,c.CAPITAL,0
     for row in rows:
         key,s,i = row["event"],row["symbol"],row["i"]
         active = {k:z for k,z in active.items() if z>i}
@@ -73,14 +75,27 @@ def weights(rows,tape,n,slots,scale,observer=None):
             status[key] = "virtual"
             active[s] = row["last"]
             continue
-        equity = c.CAPITAL+float(cash[:i+1].sum())
+        if cushion:
+            # Finalize only earlier closes. Same-batch entries may change cash[i].
+            if first<i:
+                past = prior+np.cumsum(cash[first:i])
+                peak,prior,first = max(peak,float(past.max())),float(past[-1]),i
+            equity = prior+float(cash[i])
+            peak = max(peak,equity)
+        else:
+            equity = c.CAPITAL+float(cash[:i+1].sum())
         if equity<=0:
             break
         price,distance = row["price"],row["risk"]
-        risk,_,base = src.dollars(equity*scale,used[i],nominal[i],price,distance)
+        sizing = max(0.,2.*equity-peak) if cushion else equity
+        if sizing>0:
+            risk,_,base = src.dollars(sizing*scale,used[i],nominal[i],price,distance)
+        else:
+            risk = 0.
         if observer is not None:
             observer.append((dict(scale=scale,equity=equity,reserved=float(used[i]),
-                             nominal=float(nominal[i]),price=price,stopDistance=distance),risk))
+                             nominal=float(nominal[i]),price=price,stopDistance=distance,
+                             highWater=peak if cushion else None),risk))
         if not risk:
             status[key] = "budget"
             continue
@@ -123,7 +138,7 @@ def metrics(rows,nav,nominal,fills,status,slots,scale):
                 turnover=fsum(v["units"]*lookup[v["event"]]["price"] for v in fills))
 
 
-def scan(rows,tape,grid,reference,details):
+def scan(rows,tape,grid,reference,details,cushion=False):
     import vectorbt as vbt
     import pandas as pd
     stats = {}
@@ -131,11 +146,11 @@ def scan(rows,tape,grid,reference,details):
         def apply(clock,multiple):
             scale = int(multiple)
             key = identifier(limit,scale)
-            nav,nominal,fills,status = weights(rows,tape,len(clock),limit,scale)
+            nav,nominal,fills,status = weights(rows,tape,len(clock),limit,scale,cushion=cushion)
             stats[key] = metrics(rows,nav,nominal,fills,status,limit,scale)
             if details is not None:
                 details[key] = fills
-            if scale==1:
+            if scale==1 and not cushion:
                 ref = reference[str(limit or "unlimited")]
                 assert abs(stats[key]["end"]-ref["end"])<1.e-6
                 assert abs(stats[key]["max_dd"]-ref["max_dd"])<1.e-9
@@ -158,13 +173,13 @@ def scan(rows,tape,grid,reference,details):
     return stats
 
 
-def audit(rows,tape,grid,key,expected,exe,seat):
+def audit(rows,tape,grid,key,expected,exe,seat,cushion=False):
     """Physically remove future quotes and marks, then verify Swift sizing."""
     slots,number = key.split("x")
     limit = int(slots) if slots!="unlimited" else 0
     scale = int(number)
     checks = []
-    nav,_,fills,status = weights(rows,tape,len(grid),limit,scale,checks)
+    nav,_,fills,status = weights(rows,tape,len(grid),limit,scale,checks,cushion)
     assert fills==expected and nav[-1]>0
     src.check_seats(rows,{k:("risk" if v=="budget" else v) for k,v in status.items()},limit,seat)
     values = json.loads(subprocess.check_output([exe],input=json.dumps([x for x,_ in checks]).encode()))
@@ -183,7 +198,7 @@ def audit(rows,tape,grid,key,expected,exe,seat):
                 piece = np.vstack([piece,np.zeros((1,3))])
             clips.append(piece)
             offset += len(piece)
-    early,_,book,_ = weights(past,np.vstack(clips),cut+2,limit,scale)
+    early,_,book,_ = weights(past,np.vstack(clips),cut+2,limit,scale,cushion=cushion)
     assert book==[v for v in fills if v["i"]<=cut]
     np.testing.assert_allclose(early[:cut+1],nav[:cut+1],atol=1.e-9,rtol=0)
     return dict(prefix=len(book),swift=len(checks))
@@ -194,7 +209,7 @@ def best(group):
     return max(viable,key=lambda k:group[k]["end"]) if viable else None
 
 
-def vectorbt(root):
+def vectorbt(root,cushion=False):
     import vectorbt as vbt
     import pandas as pd
     base = p.archive(SOURCE,SHA)
@@ -214,7 +229,7 @@ def vectorbt(root):
                 initial = ref[label.removesuffix("_adverse")]
                 if adverse:
                     initial = {k:v["stress"] for k,v in initial.items()}
-                outputs[label] = scan(rows,tapes[label],grid,initial,details if label=="all" else None)
+                outputs[label] = scan(rows,tapes[label],grid,initial,details if label=="all" else None,cushion)
             for label in ref:
                 normal,adverse = outputs[label],outputs.pop(label+"_adverse",outputs[label])
                 for key,r in normal.items():
@@ -226,7 +241,7 @@ def vectorbt(root):
             for key in sorted(keys):
                 if outputs["all"][key]["insolvent"]:
                     continue
-                checks[key] = audit(data["all"],tapes["all"],grid,key,details[key],root/"risk",root/"seat")
+                checks[key] = audit(data["all"],tapes["all"],grid,key,details[key],root/"risk",root/"seat",cushion)
                 receipts[key] = [dict(v,symbol=lookup[v["event"]]["symbol"],
                     net=v["risk"]*lookup[v["event"]]["pnl"]["net"]) for v in details[key]]
             result["checks"][name],result["receipts"][name] = checks,receipts
@@ -285,8 +300,8 @@ def intrabar(nav,receipts,lookup,ohlc):
     return dict(wick_dd=float(worst.max()),minimum=float(floor.min()),trough=int(worst.argmax()))
 
 
-def main(root):
-    out = root/"okx26-mac-v6-risk.json.gz"
+def main(root,cushion=False):
+    out = root/("okx26-mac-v6-cushion.json.gz" if cushion else "okx26-mac-v6-risk.json.gz")
     if out.exists():
         raise FileExistsError(out)
     prior = p.archive(SOURCE,SHA)
@@ -303,6 +318,12 @@ def main(root):
                   scales=SCALES,slots=src.LIMITS,max_dd=src.MAX_DD,target=TARGET,stress_bars={},
                   reference_risk=result.pop("risk"))
     result["sources"].update({v.name:o.sha(v) for v in (RULE,Path(__file__))})
+    if cushion:
+        baseline = "3d485ed1ec59bb25175b5d75af1f3fd2ed864041be721f88ec4b57610c03f8dc"
+        old = p.archive(p.ROOT/"exp-spike-mac-v6-risk-okx26-20261220-v1"/"okx26-mac-v6-risk.json.gz",baseline)
+        assert all(tuple(old[k])==tuple(result[k]) for k in ("scales","slots","costs","versions","reference_risk"))
+        result["inputs"].append(baseline)
+        result["sizing"] = "max(0, 2 * current equity - high water)"
     closed = {k:(end,fixed["periods"][k]["contributions"]) for k,(_,end) in rule.source.WINDOWS.items()
               if k!="recent"}
     with tempfile.TemporaryDirectory() as tmp:
@@ -322,7 +343,7 @@ def main(root):
                         release=[leg["j"] for leg in v["legs"]]) for v in book["tickets"] if not v["draw"]}
                 (folder/f"{name}-legs.json.gz").write_bytes(c.pack(info))
             print("checked V5",name,flush=True)
-        subprocess.run([src.VBT,"-m",MODULE,"--vectorbt",folder],check=True)
+        subprocess.run([src.VBT,"-m",MODULE,"--vectorbt",folder]+(["--cushion"] if cushion else []),check=True)
         result.update(json.loads(gzip.decompress((folder/"result.gz").read_bytes())))
         for name in LATER:
             lookup = json.loads(gzip.decompress((folder/f"{name}-legs.json.gz").read_bytes()))
@@ -350,6 +371,6 @@ def main(root):
 
 if __name__=="__main__":
     if sys.argv[1]=="--vectorbt":
-        vectorbt(Path(sys.argv[2]))
+        vectorbt(Path(sys.argv[2]),"--cushion" in sys.argv)
     else:
-        main(Path(sys.argv[1]))
+        main(Path(sys.argv[-1]),"--cushion" in sys.argv)

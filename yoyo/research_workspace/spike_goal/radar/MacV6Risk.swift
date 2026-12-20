@@ -2,13 +2,16 @@
 struct MacV6Risk: Decodable {
     let scale: Int
     let equity, reserved, nominal, price, stopDistance: Double
+    let highWater: Double?
 
     var budget: Double {
         guard (1...20).contains(scale), equity > 0, price > 0, stopDistance > 0,
               reserved >= 0, nominal >= 0,
               [equity, reserved, nominal, price, stopDistance].allSatisfy({ $0.isFinite })
         else { return 0 }
-        let basis = equity * Double(scale)
+        if let highWater, !highWater.isFinite || highWater < equity { return 0 }
+        let sizing = highWater.map { max(0, 2 * equity - $0) } ?? equity
+        let basis = sizing * Double(scale)
         let unit = min(0.01, 0.75 * stopDistance / price)
         let margin = max(0, 3 * basis - nominal) * stopDistance / price
         let room = max(0, 0.02 * basis - reserved)

@@ -49,3 +49,27 @@ def test_native_sizing_matches_dynamic_caps_and_invalid_fails_closed(tmp_path):
     items = [row,dict(row,reserved=80.),dict(row,scale=0),dict(row,nominal=11999.)]
     reply = json.loads(subprocess.check_output([exe],input=json.dumps(items).encode()))
     assert reply==pytest.approx([20.,0.,0.,.02])
+
+
+def test_dynamic_peak_uses_intermediate_mark_and_no_future_cash():
+    rows = [dict(event="a",i=1,last=3,offset=0,price=100,risk=2,symbol="A",payer=True),
+            dict(event="b",i=3,last=4,offset=3,price=100,risk=2,symbol="B",payer=True)]
+    tape = np.array([[0.,.5,1.],[.1,.5,1.],[-.2,0.,0.],[0.,.5,1.],[.01,0.,0.]])
+    _,_,orders,_ = m.weights(rows,tape,5,2,1,cushion=True)
+    assert orders[1]["equity"]==900 and orders[1]["risk"]==7
+    tape[4,0] = 3.
+    assert m.weights(rows,tape,5,2,1,cushion=True)[2]==orders
+    tape[2,0] = -.6
+    _,_,orders,why = m.weights(rows,tape,5,2,1,cushion=True)
+    assert len(orders)==1 and why["b"]=="budget"
+
+
+def test_dynamic_size_uses_same_clock_cost_once(tmp_path):
+    rows = [dict(event=s,i=1,last=2,offset=0,price=100,risk=2,symbol=s,payer=True) for s in "ab"]
+    tape = np.array([[-.01,.5,1.],[.02,0.,0.]])
+    checks = []
+    _,_,orders,_ = m.weights(rows,tape,3,2,1,checks,True)
+    assert orders[1]["equity"]==990 and orders[1]["risk"]==pytest.approx(9.6)
+    exe=m.swift(tmp_path)
+    result=json.loads(subprocess.check_output([exe],input=json.dumps([v for v,_ in checks]).encode()))
+    assert result==pytest.approx([10.,9.6])
