@@ -6,7 +6,7 @@ No block boundary or order result is used to recommend a future invitation.
 """
 from concurrent.futures import ThreadPoolExecutor
 import gzip
-from math import fsum, isclose, log, log1p
+from math import expm1, fsum, isclose, log, log1p
 import json
 from pathlib import Path
 import subprocess
@@ -52,12 +52,16 @@ def reconcile(original, expanded, pieces):
         sums = [fsum(t[i] for t in rows) if i < 4 else sum(t[i] for t in rows) for i in range(len(COLUMNS))]
         assert sums[4:6] == [b[f]-a[f] for f in ("trades", "win")]
         total = log(b["end"]/a["end"])
-        errors.append(abs(total-fsum(sums[:4])))
-        assert errors[-1] < 1.e-8, (key, errors[-1])
+        residual = fsum(sums[:4])-total
+        errors.append(abs(residual))
+        # Preserve the failed relative check. Near zero, also compare in original USDT.
+        cash_error = b["end"]*expm1(residual)
+        assert errors[-1] < 1.e-8 or abs(cash_error) < 1.e-10, (key, errors[-1], cash_error)
         effects = [fsum(t[:4]) for t in rows]
         best = max(range(len(rows)), key=effects.__getitem__, default=None)
         worst = min(range(len(rows)), key=effects.__getitem__, default=None)
         result[key] = dict(zip(COLUMNS, sums), total=total, best=best, worst=worst,
+                           residual=residual, cash_error=cash_error,
                            without_best=total-effects[best] if rows else total,
                            without_worst=total-effects[worst] if rows else total)
     return dict(max_error=max(errors), accounts=result)

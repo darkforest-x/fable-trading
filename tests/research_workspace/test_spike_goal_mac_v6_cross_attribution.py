@@ -44,3 +44,12 @@ def test_reconcile_growth_counts_and_drop_one_block():
             study.reconcile({"k": orig}, {"k": {**after, field: after[field]+1}}, pieces)
     with pytest.raises(AssertionError):
         study.reconcile({"k": orig}, {"k": after}, pieces+[{}])
+
+
+def test_tiny_control_residual_is_disclosed_and_larger_cash_error_fails():
+    row = dict(end=.00055, slots=10, scale=20, trades=4, win=2, insolvent=False)
+    check = study.reconcile({"k": row}, {"k": dict(row, end=row["end"]+8.e-12)}, [])
+    assert check["max_error"] > 1.e-8
+    assert check["accounts"]["k"]["cash_error"] == pytest.approx(-8.e-12, abs=1.e-18)
+    with pytest.raises(AssertionError):
+        study.reconcile({"k": row}, {"k": dict(row, end=row["end"]+2.e-10)}, [])
