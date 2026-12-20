@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-chart-agreement-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_chart_agreement
+    source_repo: darkforest-x/fable-trading
+    source_commit: f88a47b125ca562abcefb2275d454e680056aa4d
+    generator_commit: f88a47b125ca562abcefb2275d454e680056aa4d
+    source_path: experiments/active/exp-spike-mac-v6-chart-agreement-okx26-20261220-v1/okx26-mac-v6-chart-agreement.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-chart-agreement-okx26-20261220-v1/okx26-mac-v6-chart-agreement.json.gz
+    sha256: 23bd31edabcee08793689adbfce9ff2a70e47d95fa32ca470baa8b944672b1d1
+    size_bytes: 1130384
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original and expanded books across five reused halves and four clocks. Distinct contemporaneous native chart durations checked in 26235 isolated batches. No queue or live execution claim."
+
   - artifact_id: spike-mac-v6-calendar-frontier-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_calendar_frontier

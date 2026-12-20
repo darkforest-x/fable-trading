@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-chart-agreement-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 3ce3eb2ac7d24a8781bebac07d8ec359f5cf452f
-    status: active
+    source_commit: f88a47b125ca562abcefb2275d454e680056aa4d
+    status: rejected
     question: "Can same-symbol same-side quotes from two distinct native chart periods at one delayed close add useful opportunities to the existing locked calendar?"
     single_variable: "Only supplement the original roster when two or more distinct chart durations publish different economic contracts for the same symbol and side at the same five-minute quote. Count original broad representatives only, once per duration. Keep original seats, priority, payer direction, sizing, exits and actual costs unchanged."
-    result: "Pending."
+    result: "Rejected. Directly added trades lost in all five windows. Recent 41 direct trades lost 2843.93 U, end 8050.12 U with 46.52% drawdown. Summer drawdown 50.11008% fails strictly. Only the first window improved through indirect displacement and sizing effects."
     notes: "No combination with upper relay or relaxed funding. Use actual Weekly pick metadata and one closed batch at a time. Verify Swift and clipped batch results, contract uniqueness, original relabeling and common dates. Preserve matched and both random clocks on the original signal membership."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-chart-agreement-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-calendar-frontier-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
