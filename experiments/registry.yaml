@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-cushion-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 156e51dcab0d328e3608c790b5974538f6bf2832
-    status: active
+    source_commit: 71c4ddbf2234159b66705bf1f0ef0da40d6f72df
+    status: rejected
     question: "Does automatically scaling down new risk after drawdowns let V6.0 reach 100x within the 50.1 percent drawdown limit?"
     single_variable: "Replace current equity as the sizing base with positive twice-equity minus the prior running peak. Use the same predeclared 100 risk and seat combinations, fees and signals as V6.0."
-    result: "Pending."
+    result: "Peak-dependent sizing raises the number of sub-50.1 percent drawdown variants from 33 to 92 recently, but none exceed 100000 U. Best recent 32296.46 U. Early lock 5987.74 U with 23.92 percent drawdown."
     notes: "Offline follow-up authorized within the V6.0 sizing study. Only past equity and the present pre-order mark affect sizing. Preserve three earlier selection windows, next two tests, original clock, control cohorts, adverse path and eligibility restrictions. No deployment."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-cushion-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-risk-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

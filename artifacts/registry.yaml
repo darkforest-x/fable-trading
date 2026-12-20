@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-cushion-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_cushion
+    source_repo: darkforest-x/fable-trading
+    source_commit: 71c4ddbf2234159b66705bf1f0ef0da40d6f72df
+    generator_commit: 71c4ddbf2234159b66705bf1f0ef0da40d6f72df
+    source_path: experiments/active/exp-spike-mac-v6-cushion-okx26-20261220-v1/okx26-mac-v6-cushion.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-cushion-okx26-20261220-v1/okx26-mac-v6-cushion.json.gz
+    sha256: fc7fa147a6b12e9604e23244a2a6211b8a121347f4b46fdc50fc7fcc75390c29
+    size_bytes: 211665
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "V6.0 drawdown response. All trials, earlier selection, paired controls and conservative wick stress. No deployment."
+
   - artifact_id: spike-mac-v6-risk-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_risk
