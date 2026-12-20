@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-second-frontier-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_second_frontier
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4ec35f16bdb385170ee44db0484ba53de5ff3f15
+    generator_commit: 4ec35f16bdb385170ee44db0484ba53de5ff3f15
+    source_path: experiments/active/exp-spike-mac-v6-second-frontier-okx26-20261220-v1/okx26-mac-v6-second-frontier.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-second-frontier-okx26-20261220-v1/okx26-mac-v6-second-frontier.json.gz
+    sha256: fd88cb73037a3856ed50331a60c2c8bd075ad5299a44fa8ef1c1ee693783517f
+    size_bytes: 3058538
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Hindsight-only concurrent-payer branches and carried-peak non-dominated paths. Includes unconstrained optima, strict drawdown optima or empty sets and full calendar receipts across all 140 accounts."
+
   - artifact_id: spike-mac-v6-peer-relative-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_peer_relative

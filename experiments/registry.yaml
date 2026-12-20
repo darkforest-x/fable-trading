@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-second-frontier-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ee509d56b6d8baac69c9219f9f54d2a647b44131
-    status: active
+    source_commit: 4ec35f16bdb385170ee44db0484ba53de5ff3f15
+    status: rejected
     question: "Even with hindsight can a second-only veto keep five-minute drawdown strictly below 50.1% and reach more than 100000 in other halves for the six known recent hits?"
     single_variable: "Only second-payer permission can vary, retaining virtual reservations on veto and all existing budget refusals. Enumerate contingent choices, join flat blocks with carried peaks and compute the maximum net wealth under the original strict DD plus a terminal-only comparator."
-    result: "Pending."
+    result: "Reject second-only vetoes for earlier halves. Even dropping the DD constraint, the six known hits peak at 6301.03, 52740.34 and 14340.99 in the three earlier periods. Both later windows have hindsight hits with 10 common vetoes out of 11. No causal strategy."
     notes: "Hindsight diagnostic only. Fixed locked and six previously identified configurations, all registered five calendars and four clocks. No selection or change of risk, timing, execution or fees. Verify strict DD with full-path replay. Report empty feasible sets explicitly."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-second-frontier-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-peer-relative-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
