@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-week-cross-grid-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ace70ad3664502b5a3c196453069eeddb5e08fa0
+    status: active
+    question: "Does adding week-boundary confirmations alter the original chronological 800-key selection and risk profile?"
+    single_variable: "Replace just the offer calendar with the registered full week-cross supplement including its original virtual seats. Preserve prior payer checks, seat order, parameters, risk, native receipts, cost and three-half scoring."
+    result: "Pending."
+    notes: "Reuse 24 full week-cross reference accounts. Extend via VectorBT in the same six windows and four clocks, including random controls. Fold cutoff must precede the original and supplemental signals. Trace chronological picks, hindsight crossings and common-risk extrema separately."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-week-cross-paid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c29477a699c53dbe5fdbe96fb7041e67c90ced05
