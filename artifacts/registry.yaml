@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-opening-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_opening
+    source_repo: darkforest-x/fable-trading
+    source_commit: e5c9d2203912e0d1c75bdc791cb5279722aaf65b
+    generator_commit: e5c9d2203912e0d1c75bdc791cb5279722aaf65b
+    source_path: experiments/active/exp-spike-mac-v6-opening-okx26-20261220-v1/okx26-mac-v6-opening.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-opening-okx26-20261220-v1/okx26-mac-v6-opening.json.gz
+    sha256: 6b84d0f3cb64d0a017f6cc6adbae851c704bc9a9f3f6c635c8c77c83b36bf6e8
+    size_bytes: 216377
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "V6.0 half size on a flat funded book. Historical matched and random controls, Swift cross-check and five-minute extrema stress. No promotion."
+
   - artifact_id: spike-mac-v6-parity-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_parity
