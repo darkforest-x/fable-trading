@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-open-gap-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_open_gap
+    source_repo: darkforest-x/fable-trading
+    source_commit: f457c239655e8f0e9763e07a067ff55254b3c3b4
+    generator_commit: f457c239655e8f0e9763e07a067ff55254b3c3b4
+    source_path: experiments/active/exp-spike-mac-v6-open-gap-okx26-20261220-v1/okx26-mac-v6-open-gap.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-open-gap-okx26-20261220-v1/okx26-mac-v6-open-gap.json.gz
+    sha256: 650d91b1d65faf9591f7ab0a57fdcc542f6525da2c7546951cc0d678bc6877dd
+    size_bytes: 386111
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Signed next M5 open and best observed price versus delayed entry quote for five calendars with controls. Includes original funded rosters and recent notional exposure, no alternate fills or PnL."
+
   - artifact_id: spike-mac-v6-native-prefix-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_native_prefix
