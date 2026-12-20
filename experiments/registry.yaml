@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-m1-pair-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2eff7f9d12a456db16fa7712e14ee1249e0d584e
+    status: active
+    question: "Does the first distinct same-direction M1 subtype provide balanced incremental supply where later cross-family confirmation cannot?"
+    single_variable: "Replace the family invitation by the first strictly later different native M1 subtype per symbol, side and New York confirmation week. Keep M2 and M4 in the original calendar and M3 as context only."
+    result: "Pending."
+    notes: "M1-A/C long and M1-B/D short. A same-batch pair cannot confirm itself. One invitation spent at confirmation before routing. Incomplete first week excluded. Original account and fees, four clocks on six windows. Separate incremental directions and downstream net changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-family-first-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 48d6e9c5105bb18a4f528ebec9abc91536dc31ff
