@@ -18,16 +18,16 @@ experiments:
   - experiment_id: exp-spike-mac-v6-semivariance-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 74d6e0759c6cdb6a8edce00d016bcbd04484c371
-    status: active
+    status: rejected
     question: "Can realized adverse versus favorable semivariance on the traded contract distinguish costly reversals from useful Mac M1-M4 exposure?"
     single_variable: "Skip only a payer with strictly larger adverse than favorable 24h sum of squared five-minute log changes at confirmation. No extra threshold or allocation changes. Keep virtual reservations."
-    result: "Pending."
+    result: "Locked 4/8@2x7 passed basic in 3/6 versus 5/6, no higher tiers. Earliest 446.89 U at 58.87% MTM drawdown. Recent 2853.63 U at 27.40% versus 12129.44 U at 25.92%. The original 45 directly excluded positions earned 7688.83 U net, including the Dec 17 ETH M2-A."
     notes: "Six historical half-years, the original three fixed configurations, all/matched and two independently timed controls. Reconcile the original first and second funded IDs and separate queue effects. No training or production use."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-semivariance-okx26-20261221-v1]
 
   - experiment_id: exp-spike-mac-v6-calendar-prefix-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
