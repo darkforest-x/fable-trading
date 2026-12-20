@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-daily-routing-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6de9a8cabb5d3c4f1591a3da4694c0fc29e58616
+    status: active
+    question: "Can the complete recent D1Watch admission list and exclusions be reconstructed from the broad Mac union without starting from admitted IDs?"
+    single_variable: "Replay the decision using physically truncated native daily inputs for every distinct eligible symbol and day, including absent states. Use only the current quote terms to remove duplicate contracts. Compare with the archived full-history decisions after classification. No PnL or alternative ranking."
+    result: "Pending."
+    notes: "Fix the registered broad union and standing base. Check all V3 long candidates on their real clocks, then compare positive and negative membership, aliases, standing collisions, prior-coin exclusions and funded IDs. The upstream union itself is outside this check."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-quote-spacing-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 8110e8d9940c799aaed4336b4f48306d8907caec
