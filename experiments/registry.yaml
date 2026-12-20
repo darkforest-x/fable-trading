@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-stop-volatility-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e561f1f842ce2a4b6b64fda3c294cae32e11e833
+    status: active
+    question: "How does trailing volatility in initial-stop units relate to realized net R, carrying costs and original peak-to-trough drawdown, separately for initial and concurrent entries?"
+    single_variable: "One continuous input at the delayed quote, root sum of 288 squared M5 log returns divided by initial stop width as a fraction of price. No fitted cutoff or admission change."
+    result: "Pending."
+    notes: "Historical attribution only. Fixed V5, locked 4/8@2x7 and retrospective 2/8@2x19. Recover each signed net and peak-to-trough contribution on all four clocks. Midrank correlations within each period and role, including zero contribution outside the drawdown. No pooled inference."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-day-reentry-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 3c74dd06798a6b57bdd6e7e57b484a1557af8326
