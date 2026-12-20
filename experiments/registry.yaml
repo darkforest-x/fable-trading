@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-window-identity-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: bd3836bd282ccbab13587f708c1d1e01856e91e6
-    status: active
+    source_commit: f44b80edf2de139993fad9534a08e612da42b7dc
+    status: inconclusive
     question: "Can the same broad source ID represent different entry times or expiries in different half years, and do those differences enter the original candidate books, funding lists or the three historical selectors?"
     single_variable: "Audit identities only. Join raw ID, confirmation, normalized original terms, end clipping, calendar membership and archived funded IDs. No execution, sizing, order choice or performance change."
-    result: "Pending."
+    result: "1949 calendar offers map to the broad books. Five shifted IDs outside the original calendar, 17 clipped expiries including three on calendar. LINK had changed net but no allocation in the three keys. Three selector picks unchanged on truncated inputs and after future mutations."
     notes: "Check all 15 pairs of original native six-half books including the 166-day overlap. Distinguish shifted confirmation and clipped horizon from same-contract changes. Check each original fold with its earlier periods only and a mutated future. Controls are alternative identity keys and physical temporal cutoffs."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-window-identity-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-week-carry-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
