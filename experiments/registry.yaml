@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-opening-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 74db3cd242ed6e2cc610aed60aee1f5696128948
+    status: active
+    question: "Can a smaller first position improve the V6.0 six-month return under 50.1 percent drawdown?"
+    single_variable: "Only halve the size request with zero funded open risk. A virtual seat cannot unlock full size. Keep fixed V6.0 stop and notional caps, scale and seat grid, ordering and exits."
+    result: "Pending."
+    notes: "Exploratory after prior calendar attribution, no independent holdout. Three earlier halves choose one setting for later tests with matched and random clocks, same costs. No account or app changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-parity-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 2ac19cfb6996d27cfbda2c18d529afb817d58836

@@ -55,12 +55,12 @@ def test_dynamic_peak_uses_intermediate_mark_and_no_future_cash():
     rows = [dict(event="a",i=1,last=3,offset=0,price=100,risk=2,symbol="A",payer=True),
             dict(event="b",i=3,last=4,offset=3,price=100,risk=2,symbol="B",payer=True)]
     tape = np.array([[0.,.5,1.],[.1,.5,1.],[-.2,0.,0.],[0.,.5,1.],[.01,0.,0.]])
-    _,_,orders,_ = m.weights(rows,tape,5,2,1,cushion=True)
+    _,_,orders,_ = m.weights(rows,tape,5,2,1,variant="cushion")
     assert orders[1]["equity"]==900 and orders[1]["risk"]==7
     tape[4,0] = 3.
-    assert m.weights(rows,tape,5,2,1,cushion=True)[2]==orders
+    assert m.weights(rows,tape,5,2,1,variant="cushion")[2]==orders
     tape[2,0] = -.6
-    _,_,orders,why = m.weights(rows,tape,5,2,1,cushion=True)
+    _,_,orders,why = m.weights(rows,tape,5,2,1,variant="cushion")
     assert len(orders)==1 and why["b"]=="budget"
 
 
@@ -68,7 +68,7 @@ def test_dynamic_size_uses_same_clock_cost_once(tmp_path):
     rows = [dict(event=s,i=1,last=2,offset=0,price=100,risk=2,symbol=s,payer=True) for s in "ab"]
     tape = np.array([[-.01,.5,1.],[.02,0.,0.]])
     checks = []
-    _,_,orders,_ = m.weights(rows,tape,3,2,1,checks,True)
+    _,_,orders,_ = m.weights(rows,tape,3,2,1,checks,"cushion")
     assert orders[1]["equity"]==990 and orders[1]["risk"]==pytest.approx(9.6)
     exe=m.swift(tmp_path)
     result=json.loads(subprocess.check_output([exe],input=json.dumps([v for v,_ in checks]).encode()))
@@ -80,12 +80,31 @@ def test_parity_keeps_account_caps_and_frozen_tape_units(tmp_path):
     tape = np.array([[0.,.75,1.],[.00375,0.,0.]])
     checks = []
     assert m.weights(rows,tape,3,2,1)[2][0]["risk"]==3.75
-    nav,nominal,orders,_ = m.weights(rows,tape,3,2,1,checks,parity=True)
+    nav,nominal,orders,_ = m.weights(rows,tape,3,2,1,checks,variant="parity")
     assert [t["risk"] for t in orders]==pytest.approx([10.,5.])
     assert nominal[1]==3000. and nav[-1]==1015.
     exe = m.swift(tmp_path)
     items = [v for v,_ in checks]+[dict(checks[0][0],reserved=19.),dict(checks[0][0],highWater=1000.)]
     reply = json.loads(subprocess.check_output([exe],input=json.dumps(items).encode()))
     assert reply==pytest.approx([10.,5.,1.,0.])
-    with pytest.raises(ValueError):
-        m.main(tmp_path,cushion=True,parity=True)
+
+
+def test_variants_are_exclusive():
+    assert m.parse_args(["scratch"]).variant=="risk"
+    assert m.parse_args(["--vectorbt","scratch","--parity"]).variant=="parity"
+    with pytest.raises(SystemExit):
+        m.parse_args(["--cushion","--opening","scratch"])
+
+
+def test_opening_requires_funded_risk_and_resets_on_exit(tmp_path):
+    rows = [dict(event=s,i=i,last=i+1,offset=0,price=100,risk=2,symbol=s,payer=s!="v")
+            for s,i in (("v",1),("a",1),("b",1),("c",2))]
+    tape = np.array([[0.,.5,1.],[0.,0.,0.]])
+    checks = []
+    nav,_,orders,status = m.weights(rows,tape,4,4,1,checks,"opening")
+    assert status["v"]=="virtual" and [t["risk"] for t in orders]==[5.,10.,5.]
+    assert np.all(nav==1000.)
+    exe = m.swift(tmp_path)
+    items = [v for v,_ in checks]+[dict(checks[0][0],parity=True)]
+    actual = json.loads(subprocess.check_output([exe],input=json.dumps(items).encode()))
+    assert actual==pytest.approx([5.,10.,5.,0.])

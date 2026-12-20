@@ -3,9 +3,11 @@
 ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.mac_v6_risk <directory>
 Add --cushion before the directory for the separately registered drawdown response.
 Use --parity instead to remove the individual nominal cap.
+Use --opening to halve the request only when no funded position remains.
 Prepare the frozen native cashflows and run the parameter grid exclusively in
 the isolated VectorBT environment. Lock selection before later account scans.
 """
+import argparse
 from collections import Counter
 import gzip
 import json
@@ -29,6 +31,12 @@ EARLIER = ("winter","summer","preceding")
 LATER = ("primary","recent")
 SCALES = tuple(range(1,21))
 TARGET = 100000.
+VARIANTS = {
+    "risk":"fixed current equity",
+    "cushion":"max(0, 2 * current equity - high water)",
+    "parity":"initial stop risk, individual nominal cap disabled",
+    "opening":"half request when there is no funded risk",
+}
 
 
 def swift(folder):
@@ -60,9 +68,10 @@ def pick(earlier):
     return max(scores,key=scores.get) if scores else None
 
 
-def weights(rows,tape,n,slots,scale,observer=None,cushion=False,parity=False):
+def weights(rows,tape,n,slots,scale,observer=None,variant="risk"):
     """Apply one scale to all four V5.0 constraints. Only current marks size entries."""
-    assert not (cushion and parity)
+    assert variant in VARIANTS
+    cushion = variant=="cushion"
     assert scale in SCALES and slots in src.LIMITS
     cash,used,nominal = np.zeros((3,n))
     active,status,fills = {},{},[]
@@ -93,17 +102,20 @@ def weights(rows,tape,n,slots,scale,observer=None,cushion=False,parity=False):
         if sizing>0:
             basis = sizing*scale
             risk,_,base = src.dollars(basis,used[i],nominal[i],price,distance)
-            if parity:
+            if variant=="parity":
                 # Keep the immutable unit tape denominator even for tight stops.
                 requested = min(c.RISK*basis,max(0.,3.*basis-nominal[i])*distance/price)
                 amount = min(requested,max(0.,src.BUDGET*basis-used[i]))
                 risk = amount if amount>src.EPS else 0.
+            elif variant=="opening" and used[i]<=src.EPS:
+                risk = .5*risk if risk>2.*src.EPS else 0.
         else:
             risk = 0.
         if observer is not None:
             observer.append((dict(scale=scale,equity=equity,reserved=float(used[i]),
                              nominal=float(nominal[i]),price=price,stopDistance=distance,
-                             highWater=peak if cushion else None,parity=parity),risk))
+                             highWater=peak if cushion else None,parity=variant=="parity",
+                             opening=variant=="opening"),risk))
         if not risk:
             status[key] = "budget"
             continue
@@ -146,7 +158,7 @@ def metrics(rows,nav,nominal,fills,status,slots,scale):
                 turnover=fsum(v["units"]*lookup[v["event"]]["price"] for v in fills))
 
 
-def scan(rows,tape,grid,reference,details,cushion=False,parity=False):
+def scan(rows,tape,grid,reference,details,variant="risk"):
     import vectorbt as vbt
     import pandas as pd
     stats = {}
@@ -154,11 +166,11 @@ def scan(rows,tape,grid,reference,details,cushion=False,parity=False):
         def apply(clock,multiple):
             scale = int(multiple)
             key = identifier(limit,scale)
-            nav,nominal,fills,status = weights(rows,tape,len(clock),limit,scale,cushion=cushion,parity=parity)
+            nav,nominal,fills,status = weights(rows,tape,len(clock),limit,scale,variant=variant)
             stats[key] = metrics(rows,nav,nominal,fills,status,limit,scale)
             if details is not None:
                 details[key] = fills
-            if scale==1 and not (cushion or parity):
+            if scale==1 and variant=="risk":
                 ref = reference[str(limit or "unlimited")]
                 assert abs(stats[key]["end"]-ref["end"])<1.e-6
                 assert abs(stats[key]["max_dd"]-ref["max_dd"])<1.e-9
@@ -181,13 +193,13 @@ def scan(rows,tape,grid,reference,details,cushion=False,parity=False):
     return stats
 
 
-def audit(rows,tape,grid,key,expected,exe,seat,cushion=False,parity=False):
+def audit(rows,tape,grid,key,expected,exe,seat,variant="risk"):
     """Physically remove future quotes and marks, then verify Swift sizing."""
     slots,number = key.split("x")
     limit = int(slots) if slots!="unlimited" else 0
     scale = int(number)
     checks = []
-    nav,_,fills,status = weights(rows,tape,len(grid),limit,scale,checks,cushion,parity)
+    nav,_,fills,status = weights(rows,tape,len(grid),limit,scale,checks,variant)
     assert fills==expected and nav[-1]>0
     src.check_seats(rows,{k:("risk" if v=="budget" else v) for k,v in status.items()},limit,seat)
     values = json.loads(subprocess.check_output([exe],input=json.dumps([x for x,_ in checks]).encode()))
@@ -206,7 +218,7 @@ def audit(rows,tape,grid,key,expected,exe,seat,cushion=False,parity=False):
                 piece = np.vstack([piece,np.zeros((1,3))])
             clips.append(piece)
             offset += len(piece)
-    early,_,book,_ = weights(past,np.vstack(clips),cut+2,limit,scale,cushion=cushion,parity=parity)
+    early,_,book,_ = weights(past,np.vstack(clips),cut+2,limit,scale,variant=variant)
     assert book==[v for v in fills if v["i"]<=cut]
     np.testing.assert_allclose(early[:cut+1],nav[:cut+1],atol=1.e-9,rtol=0)
     return dict(prefix=len(book),swift=len(checks))
@@ -217,7 +229,7 @@ def best(group):
     return max(viable,key=lambda k:group[k]["end"]) if viable else None
 
 
-def vectorbt(root,cushion=False,parity=False):
+def vectorbt(root,variant="risk"):
     import vectorbt as vbt
     import pandas as pd
     base = p.archive(SOURCE,SHA)
@@ -237,7 +249,7 @@ def vectorbt(root,cushion=False,parity=False):
                 initial = ref[label.removesuffix("_adverse")]
                 if adverse:
                     initial = {k:v["stress"] for k,v in initial.items()}
-                outputs[label] = scan(rows,tapes[label],grid,initial,details if label=="all" else None,cushion,parity)
+                outputs[label] = scan(rows,tapes[label],grid,initial,details if label=="all" else None,variant)
             for label in ref:
                 normal,adverse = outputs[label],outputs.pop(label+"_adverse",outputs[label])
                 for key,r in normal.items():
@@ -252,7 +264,7 @@ def vectorbt(root,cushion=False,parity=False):
             for key in sorted(keys):
                 if outputs["all"][key]["insolvent"]:
                     continue
-                checks[key] = audit(data["all"],tapes["all"],grid,key,details[key],root/"risk",root/"seat",cushion,parity)
+                checks[key] = audit(data["all"],tapes["all"],grid,key,details[key],root/"risk",root/"seat",variant)
                 receipts[key] = [dict(v,symbol=lookup[v["event"]]["symbol"],
                     net=v["risk"]*lookup[v["event"]]["pnl"]["net"]) for v in details[key]]
             result["checks"][name],result["receipts"][name] = checks,receipts
@@ -311,10 +323,9 @@ def intrabar(nav,receipts,lookup,ohlc):
     return dict(wick_dd=float(worst.max()),minimum=float(floor.min()),trough=int(worst.argmax()))
 
 
-def main(root,cushion=False,parity=False):
-    if cushion and parity:
-        raise ValueError("Separate sizing experiments cannot be combined")
-    variant = "cushion" if cushion else "parity" if parity else "risk"
+def main(root,variant="risk"):
+    if variant not in VARIANTS:
+        raise ValueError("Unknown sizing experiment")
     out = root/f"okx26-mac-v6-{variant}.json.gz"
     if out.exists():
         raise FileExistsError(out)
@@ -332,13 +343,12 @@ def main(root,cushion=False,parity=False):
                   scales=SCALES,slots=src.LIMITS,max_dd=src.MAX_DD,target=TARGET,stress_bars={},
                   reference_risk=result.pop("risk"))
     result["sources"].update({v.name:o.sha(v) for v in (RULE,Path(__file__))})
-    if cushion or parity:
+    if variant!="risk":
         baseline = "3d485ed1ec59bb25175b5d75af1f3fd2ed864041be721f88ec4b57610c03f8dc"
         old = p.archive(p.ROOT/"exp-spike-mac-v6-risk-okx26-20261220-v1"/"okx26-mac-v6-risk.json.gz",baseline)
         assert all(tuple(old[k])==tuple(result[k]) for k in ("scales","slots","costs","versions","reference_risk"))
         result["inputs"].append(baseline)
-        result["sizing"] = ("max(0, 2 * current equity - high water)" if cushion else
-                            "initial stop risk, individual nominal cap disabled")
+        result["sizing"] = VARIANTS[variant]
     closed = {k:(end,fixed["periods"][k]["contributions"]) for k,(_,end) in rule.source.WINDOWS.items()
               if k!="recent"}
     with tempfile.TemporaryDirectory() as tmp:
@@ -384,8 +394,18 @@ def main(root,cushion=False,parity=False):
         stream.write(c.pack(result))
 
 
+def parse_args(args):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--vectorbt",action="store_true",help=argparse.SUPPRESS)
+    group = parser.add_mutually_exclusive_group()
+    for name,description in VARIANTS.items():
+        group.add_argument("--"+name,dest="variant",action="store_const",const=name,help=description)
+    parser.set_defaults(variant="risk")
+    parser.add_argument("directory",type=Path)
+    return parser.parse_args(args)
+
+
 if __name__=="__main__":
-    if sys.argv[1]=="--vectorbt":
-        vectorbt(Path(sys.argv[2]),"--cushion" in sys.argv,"--parity" in sys.argv)
-    else:
-        main(Path(sys.argv[-1]),"--cushion" in sys.argv,"--parity" in sys.argv)
+    args = parse_args(sys.argv[1:])
+    runner = vectorbt if args.vectorbt else main
+    runner(args.directory,args.variant)
