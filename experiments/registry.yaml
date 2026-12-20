@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-day-reentry-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9e917d7f4c00822ba89e619a0048050c3597ad76
+    status: active
+    question: "Can existing native confirmations reclaiming the previous UTC daily extreme improve the fixed two-seat historical accounts?"
+    single_variable: "Invite a broad candidate only for a long confirmed back above the previous complete UTC day low after a lower close, or a short back below the prior high after a higher close. Both comparisons are strict."
+    result: "Pending."
+    notes: "Single addition to the original ranked book, without the prior vetoes or weekly invitations. Anchor the reference day at the open of the confirmation bar. No missing-day substitution. Preserve original quote, rank, payer, two legs, costs, 4/8@2x7, virtual seats and matched clocks."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-opposite-prefix-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: b8e59ee575d5608baa9d20d71827aeeeffc12cb8
