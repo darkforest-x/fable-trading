@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-week-influence-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_week_influence
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8323b381f8396b3abefacb5657cb11306a19786c
+    generator_commit: 8323b381f8396b3abefacb5657cb11306a19786c
+    source_path: experiments/active/exp-spike-mac-v6-week-influence-okx26-20261220-v1/okx26-mac-v6-week-influence.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-week-influence-okx26-20261220-v1/okx26-mac-v6-week-influence.json.gz
+    sha256: 3533ad11ff5d48cab55026ca41df7841ca2a4ddb74ccadb231cb3dbc7492d3ff
+    size_bytes: 563008
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Historical influence only. 44 original paths and 1184 single source week omissions, four clocks, 152990 Swift sizing checks. No risk selection. All omissions retained."
+
   - artifact_id: spike-mac-v6-m3-release-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_m3_release
