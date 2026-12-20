@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-minute-order-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: fdfc3747ccbeac656981fcd9185b5eb5bb3a691d
-    status: active
+    source_commit: 0519bc8cc58f92a79113bcc2a264a2c168066fc9
+    status: inconclusive
     question: "Do available finer offline bars determine whether protection was reached after TP1 in the uncovered same-bar sibling set?"
     single_variable: "Keep all orders fixed. Join the registered OKX ETH one-minute source by time and require exact M5 reconstruction. Separately bound order using local two-minute aggregates on other coins only after aligned M10 reconciliation, never assigning an edge extreme to a particular minute."
-    result: "Pending."
+    result: "One confirmed conflict among 51 distinct witnesses. ETH 2026-08-07 first hit TP1 at 08:42 UTC minute, while the protected exit price occurred only in the 08:40 minute. Four provisional 2m conflicts, four uncertain, 42 missing. Existing receipt-based returns remain unverified."
     notes: "All unresolved historical sibling witnesses and all clocks, deduplicated with the original memberships. Record missing, conflicting and ambiguous evidence. Two-minute provenance remains unverified. No alternative fees, price path, PnL or exit changes."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-minute-order-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-m3-onset-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

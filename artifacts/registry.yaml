@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-minute-order-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_minute_order
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0519bc8cc58f92a79113bcc2a264a2c168066fc9
+    generator_commit: 0519bc8cc58f92a79113bcc2a264a2c168066fc9
+    source_path: experiments/active/exp-spike-mac-v6-minute-order-okx26-20261220-v1/okx26-mac-v6-minute-order.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-minute-order-okx26-20261220-v1/okx26-mac-v6-minute-order.json.gz
+    sha256: bb05a540867b2a2cfde5c1285223be675bd2e30a5f5fd8378acf62effe38b9e2
+    size_bytes: 17378
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Separate evidence grades. Registered OKX ETH 1m with exact M5 reconstruction. Local 2m intervals conditional on M10 alignment have unverified provenance. Fixed parent receipts only, with no replacement fills."
+
   - artifact_id: spike-mac-v6-m3-onset-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_m3_onset
