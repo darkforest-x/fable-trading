@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-family-first-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4b77f760f1a021e0d2dd4fd5d3c131e5d26557f0
+    status: active
+    question: "Can the first strictly later model family confirmation alone expand the original Mac calendar without repeated endorsements?"
+    single_variable: "Per symbol, side and New York signal week, anchor the first confirmation batch. Invite at most one plan from the first later batch with a family absent from that anchor. Use native score then ID for ties and spend the opportunity before contract deduplication or allocation."
+    result: "Pending."
+    notes: "Exclude left-truncated weeks. M1 variants share a family, M3 stays directional. Clip confirmation batches, compare Swift with Python, preserve original routing, payer gate, two seats, 4/8@2x7, native receipts, six windows, paired and both matched random clocks. No fitting."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-joint-fills-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 4941be28efc5dc92a10b232bdb6cbf810a139c2b
