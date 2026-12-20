@@ -15,7 +15,22 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-open-gap-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ca7ac35143147eb846b50bc8bff123e40c9ac198
+    status: active
+    question: "Does the first observed next-bar print already move beyond the assumed entry slippage after a delayed quote?"
+    single_variable: "Compare the original delayed close against the immediately following five-minute open and entire high-low envelope, in signed execution direction. No alternate fills, cost changes, size choices, or admission changes."
+    result: "Pending."
+    notes: "All five historical calendars and matched/random clocks. Report quote-level and original funded-event counts, plus recent size-weighted exposure to gaps. Price availability only. No PnL model or order book claims."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-native-prefix-okx26-20261220-v1
+    canonical_report: docs/learnings/spike-mac-v6-native-prefix.md
     source_repo: darkforest-x/fable-trading
     source_commit: 0fd9a9aac8fc9d2fabb5b318efea923827a0da19
     status: accepted
