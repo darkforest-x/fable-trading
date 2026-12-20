@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-maker-touch-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_maker_touch
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3348265b6d3a767e96d4aeb88279eddb0fb07400
+    generator_commit: 3348265b6d3a767e96d4aeb88279eddb0fb07400
+    source_path: experiments/active/exp-spike-mac-v6-maker-touch-okx26-20261220-v1/okx26-mac-v6-maker-touch.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-maker-touch-okx26-20261220-v1/okx26-mac-v6-maker-touch.json.gz
+    sha256: 9464d52b767032c59a28ce090a5f6004c865bc797cbce336c74ce0e571ed68e9
+    size_bytes: 216922
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Execution evidence only. Original three fixed accounts with paired and shifted clocks. Native leg IDs, fees, turnover, posted prices, fill prices and verified M5 ranges. No rebooking."
+
   - artifact_id: spike-mac-v6-delay-price-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_delay_price
