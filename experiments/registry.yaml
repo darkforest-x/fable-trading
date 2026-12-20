@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-m3-release-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ad6ca4d9c8b1640eb3d8761785476b5157fc1337
+    status: active
+    question: "Does adding executable plans when the preceding contrary M3 state turns neutral improve the two-seat Mac calendar?"
+    single_variable: "Supplement original candidates only when the last two closed same-coin M15 cells at signal confirmation in the same NY week go from opposite to neutral. All current M1/M2/M4 contracts, original calendar exclusions, settlement labels, seats, sizing, terms and fees unchanged."
+    result: "Pending."
+    notes: "Use only the existing broad native pool. Deduplicate against the original. Confirm current and preceding M3 clocks, matched control membership, chronological seat and sizing checks. Locked 4/8@2x7 only, historical exploration."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-peer-profit-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 00c6ec0dc9a5d41f3389cc716bf0e147ccc815ec
