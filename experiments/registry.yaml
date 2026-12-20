@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-opposite-grid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: d9bf962a9eb0cfe7f55520f1a5524fdb78b61c08
-    status: active
+    source_commit: 61ef04a3185aa4a17ac0444e4ea12df2a797b609
+    status: rejected
     question: "Do five improved locked drawdowns after the opposing-plan check carry to the 800 registered account keys, including a chronological pick and matched-only false positives?"
     single_variable: "Preserve the single opposing-plan exclusion and all reported prices, costs and budget scales. Rebuild every decision and reuse the three published keys. Evaluate only the other 797 original keys per clock. No extra gates or concurrent experiments."
-    result: "Pending."
+    result: "Folds selected 1/8@2x5, 7/8@2x6 and 7/8@2x6. The last ended at 11395.67 with 34.50% M5 drawdown. Zero full-book passes. Seven paired-only passes, four also under wick pressure. 164 settings satisfied the M5 risk cap across all six, none profitable in every window."
     notes: "Three adjacent earlier halves only for selection. Verify each lock before test results are read. Keep six windows, four clocks and every outcome. Audit extrema, all source and matched passers, plus the preset pressure key with physical prefixes and intrabar stress. No unused forward history."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-opposite-grid-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-opposite-open-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
