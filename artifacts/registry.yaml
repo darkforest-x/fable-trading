@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-quote-spacing-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_quote_spacing
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8110e8d9940c799aaed4336b4f48306d8907caec
+    generator_commit: 8110e8d9940c799aaed4336b4f48306d8907caec
+    source_path: experiments/active/exp-spike-mac-v6-quote-spacing-okx26-20261220-v1/okx26-mac-v6-quote-spacing.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-quote-spacing-okx26-20261220-v1/okx26-mac-v6-quote-spacing.json.gz
+    sha256: 3a9117e68a4904c74000213fde5b02ad98817cd647c90811066f2915941add4f
+    size_bytes: 758120
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Locked two-seat account and two fixed references with original signed legs. Contains 6394 trailing quote observations, funded receipts, opening labels, controls and displacement attribution."
+
   - artifact_id: spike-mac-v6-open-gap-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_open_gap

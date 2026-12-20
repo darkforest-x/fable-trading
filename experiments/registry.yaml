@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-quote-spacing-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e07cc60dd9a44b4be8d2b65c99256dc5cadd3b66
-    status: active
+    source_commit: 8110e8d9940c799aaed4336b4f48306d8907caec
+    status: rejected
     question: "Can observed spacing at the quote avoid later adverse opening gaps without losing net returns or increasing drawdown?"
     single_variable: "Before any seat decision, skip a quote when the minimum positive difference between distinct M5 closes over the trailing day exceeds existing market slippage in price units, or no difference is observable. No new execution prices, cost or size settings."
-    result: "Pending."
+    result: "Recent funded adverse gaps fell from 10/122 to 3/110 and DD from 25.92% to 24.60%, but locked equity fell from 12129.44 to 7346.35. Retained orders account for 75.95% of the equity loss. Earlier two gains and one tie did not persist. Reject."
     notes: "Use 289 closes ending at each delayed quote. Freeze the original ranks, clocks, payer status, exits and three previously registered sizes. Compare actual, matched and both random clocks in each half. Next opens are labels only. Observed spacing is not the contract tick."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-quote-spacing-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-open-gap-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
