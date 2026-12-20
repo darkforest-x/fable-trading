@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-match-coverage-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_match_coverage
+    source_repo: darkforest-x/fable-trading
+    source_commit: cc8d728cf7c10dfc7a02e04eda0c185ede924358
+    generator_commit: cc8d728cf7c10dfc7a02e04eda0c185ede924358
+    source_path: experiments/active/exp-spike-mac-v6-match-coverage-okx26-20261220-v1/okx26-mac-v6-match-coverage.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-match-coverage-okx26-20261220-v1/okx26-mac-v6-match-coverage.json.gz
+    sha256: 265da59457bc25e8f643f07c4fd5964d36e58efec454317b48566e769d8522cb
+    size_bytes: 114699
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Retrospective matched coverage across original 800 keys in six windows, exact status and amount attribution on eight two-seat keys. Pairing availability is not an entry feature. No new selection or returns."
+
   - artifact_id: spike-mac-v6-calendar-reclaim-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_calendar_reclaim
