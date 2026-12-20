@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-settlement-move-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_settlement_move
+    source_repo: darkforest-x/fable-trading
+    source_commit: d552b0b5db5bcb6d082caff891147302a2500d81
+    generator_commit: d552b0b5db5bcb6d082caff891147302a2500d81
+    source_path: experiments/active/exp-spike-mac-v6-settlement-move-okx26-20261220-v1/okx26-mac-v6-settlement-move.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-settlement-move-okx26-20261220-v1/okx26-mac-v6-settlement-move.json.gz
+    sha256: ad31cd20c12b265d6de7e1792e3c42eda50f0fdef10b1e3a8aca57aaa136385d
+    size_bytes: 362577
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Strictly earlier settlement and signal-close checks on 1880 ranked plans, source labels shared by controls. Native amounts, Swift screen and sizing checks, VectorBT reconciliation and adverse extremes. Rejected."
+
   - artifact_id: spike-mac-v6-paired-gap-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_paired_gap
