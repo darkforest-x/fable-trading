@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-first-span-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8ffa1f1129e2dd9ce168d73c9d74b48451274c4b
+    status: active
+    question: "Can a first paid order avoid a stale setup if its just-closed delayed quote bar already reached either signed initial barrier?"
+    single_variable: "Only when an otherwise available payment would start a funded book, reject it without taking a seat if the completed delayed M5 bar reached the original stop or first target evaluated at the delayed quote. No second-order or virtual-order screen."
+    result: "Pending."
+    notes: "No change to levels, timing, exits, funding, fee rates or budget. First role follows actual original releases and allocation feedback. Recheck 410 native identities, separating provisional versus quoted M2-A targets. Six windows and three keys, paired and both shifted controls each use their own completed bar and scaled levels."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-quarter-marks-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 295fa47813e6f433310c2ed931452c8a5da7a89e
