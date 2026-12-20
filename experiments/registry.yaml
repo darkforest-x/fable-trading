@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-prior-payers-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e22ba5a830c70202f0f097533174a1aef3a621c4
-    status: active
+    source_commit: 692c2bf763d0e80f7467c04eefe1e3573031ce04
+    status: inconclusive
     question: "Which if any of all 160 authorized two-seat settings have enough original paid opportunities to reach the objective in the earliest half, even with future knowledge?"
     single_variable: "Extend the prior paid-only upper bound to all remaining two-seat keys, with arbitrary omission, original native tickets, original sizing and strict M5 drawdown. Reuse the eight certified keys on all four clocks."
-    result: "Pending."
+    result: "Perfect hindsight rules out 126 of 160 payer-only two-seat settings in the first half. All 34 remaining maxima used 54 wins in 54 or 55 trades. Their original chronological accounts ended at most 47.46 U with drawdown at least 97.04 percent. Both matched random clocks passed more hindsight cases. No new causal decision."
     notes: "UTC 2024-06-01 to 2024-12-01. Compare each maximum with its same-key chronological ledger. Preserve every maximizing witness, its independent Swift allocation and extreme stress. No oracle choice may feed selection. Distinguish strict M5 infeasibility from stress on a particular witness."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-prior-payers-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-m1-pair-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

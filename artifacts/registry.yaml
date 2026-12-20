@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-prior-payers-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_prior_payers
+    source_repo: darkforest-x/fable-trading
+    source_commit: 692c2bf763d0e80f7467c04eefe1e3573031ce04
+    generator_commit: 692c2bf763d0e80f7467c04eefe1e3573031ce04
+    source_path: experiments/active/exp-spike-mac-v6-prior-payers-okx26-20261220-v1/okx26-mac-v6-prior-payers.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-prior-payers-okx26-20261220-v1/okx26-mac-v6-prior-payers.json.gz
+    sha256: 77d61fa1e5c0e5462c0b8794c73a16fcf3a65c4d6e3672093ec2a824be012a73
+    size_bytes: 1925608
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Earliest UTC half only. All 160 original two-seat settings per clock, 32 reused certificates and 608 new ones. Hindsight omission may not create new payers. Extreme stress is measured on the M5 maximizer, not optimized separately. No deployable parameters."
+
   - artifact_id: spike-mac-v6-m1-pair-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_m1_pair
