@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-alert-interval-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_alert_interval
+    source_repo: darkforest-x/fable-trading
+    source_commit: 803a6de7e07113d0f74b2df1d01ed5b981e1eebe
+    generator_commit: 803a6de7e07113d0f74b2df1d01ed5b981e1eebe
+    source_path: experiments/active/exp-spike-mac-v6-alert-interval-okx26-20261220-v1/okx26-mac-v6-alert-interval.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-alert-interval-okx26-20261220-v1/okx26-mac-v6-alert-interval.json.gz
+    sha256: 6aae340c6ae4cc34a5d278fd46cabba2bcf4ade53a73a7355fdb1471c361309f
+    size_bytes: 2034734
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Reconciled 8839 intervals on 192 original ledgers including the original peak, right-end admission costs and separately signed open-position changes. No counterfactual capital."
+
   - artifact_id: spike-mac-v6-target-distance-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_target_distance
