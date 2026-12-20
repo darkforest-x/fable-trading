@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-cross-prefix-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: a15d03e0ae7fb8d676c10c1360c621c4d783f3ee
-    status: active
+    source_commit: 11500b432fa07b6a67fac9676a213e5bf5773c70
+    status: inconclusive
     question: "Do all 503 existing weekly-cross invitations have an independently reproducible native publication before their delayed quote, including Mac5, duplicate contracts and the earlier half?"
     single_variable: "Physically clip local native data to each signal and five minutes earlier. Compare the complete branch history for its symbol and both weekly clocks, then the first publication, weekly reference, signed close pair, score, delayed quote and original rounded contract. Do not change any trading decisions."
-    result: "Pending."
+    result: "499 of 503 invitations and 150 of 152 funded additions pass both physical cutoffs and contract identity. Four Mac5 exceptions represent WIF, PIPPIN and SUI twice. The reference candle at Monday open cannot form intraday high and low. All 206 weekly records and 30 quote-dependent M2-A levels are accounted for."
     notes: "Freeze all six-window broad invitation IDs before examining routes or receipts. Include removed duplicates and preserve any mismatch. Read registered Swift bridges and local closed candles only. Timing and identity audit, no return inference or proof of exhaustive candidate search."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-cross-prefix-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-cross-vacancy-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-cross-prefix-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_cross_prefix
+    source_repo: darkforest-x/fable-trading
+    source_commit: 11500b432fa07b6a67fac9676a213e5bf5773c70
+    generator_commit: 11500b432fa07b6a67fac9676a213e5bf5773c70
+    source_path: experiments/active/exp-spike-mac-v6-cross-prefix-okx26-20261220-v1/okx26-mac-v6-cross-prefix.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-cross-prefix-okx26-20261220-v1/okx26-mac-v6-cross-prefix.json.gz
+    sha256: c85b7c0567a908de8b0d468f7b8811b16c8da2cca68229854d1e805f39539435
+    size_bytes: 119978
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Audit positives only, not coverage. Preserve window identifiers when joining the same native payload. Rebuild before and at each confirmation before verifying the delayed quote. Four first-M5 cases fail at Monday open in the generic OHLC reader."
+
   - artifact_id: spike-mac-v6-cross-vacancy-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_cross_vacancy
