@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-m3-onset-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 402ce4e6536c21cf2719c3d29612dcd050b268b1
+    status: active
+    question: "Does a fresh neutral-to-aligned same-coin M3 breakout supply useful independent quotes to the original locked calendar?"
+    single_variable: "Only invite broad representatives whose same-symbol M3 was neutral at the penultimate closed M15 and aligned at the last closed M15 of the same NY week at source confirmation. No vote before two post-Monday closes. No previous V6 supplement or veto is active."
+    result: "Pending."
+    notes: "One historical admission test at fixed 4/8@2x7. Require prior signed breakout receipts, physical truncation of M15 states, independent Swift decisions and matching identities. Keep original payer, calendar, seat budget, exits and costs. Compare baseline plus matched and both control clocks."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-sibling-order-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 0cc9d554c44cbaf22b2b2a3ec636b558b32462e0
