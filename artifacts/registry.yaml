@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-single-miss-okx26-20261221-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_single_miss
+    source_repo: darkforest-x/fable-trading
+    source_commit: a24188ac8cb56a2a994b742a0b39e61bf9cb18e5
+    generator_commit: a24188ac8cb56a2a994b742a0b39e61bf9cb18e5
+    source_path: experiments/active/exp-spike-mac-v6-single-miss-okx26-20261221-v1/okx26-mac-v6-single-miss.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-single-miss-okx26-20261221-v1/okx26-mac-v6-single-miss.json.gz
+    sha256: 5bf9b038afaa78c194087987f54225d205ca205a297c917f536e2ef5db39892b
+    size_bytes: 1047423
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Ex-post single-parent sensitivity. 32 reference accounts, 3856 available clock scenarios, 48 absent control slots. No entry policy, forward or execution claim."
+
   - artifact_id: spike-mac-v6-semivariance-okx26-20261221-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_semivariance
