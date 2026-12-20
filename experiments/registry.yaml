@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-support-overlap-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6864b622506b383431fc685fe191792f717ac5cd
-    status: active
+    source_commit: 62bec3bf72fab6e5c6beda482a65a4901e965085
+    status: inconclusive
     question: "Do the apparent warm successes add any joint pass outside the old retrospective paired subset?"
     single_variable: "Compare four archived full or paired and before or warmed memberships at identical account keys. Reconcile the three observed portfolio differences only. Pair availability is never an entry rule."
-    result: "Pending."
+    result: "All 17 recent warm passes were among the 19 historical paired passes. Removing one additional winning TRUMP trade reduced every paired end balance with unchanged M5 drawdown. Recent full lock gain 723.02 follows the two known HYPE omissions and one TRUMP win forgone including sizing changes."
     notes: "No new trades or masks. Inspect set nesting before interpreting additive bridges. Retain two random controls in both archives and all six windows. Use original event ledgers only where both archives carry fills."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-support-overlap-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-support-drawdown-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-support-overlap-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_support_overlap
+    source_repo: darkforest-x/fable-trading
+    source_commit: 62bec3bf72fab6e5c6beda482a65a4901e965085
+    generator_commit: 62bec3bf72fab6e5c6beda482a65a4901e965085
+    source_path: experiments/active/exp-spike-mac-v6-support-overlap-okx26-20261220-v1/okx26-mac-v6-support-overlap.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-support-overlap-okx26-20261220-v1/okx26-mac-v6-support-overlap.json.gz
+    sha256: 91151d9c46c56e146cb2043ef866d5ac724c49576a2a88411a972b8943a112db
+    size_bytes: 46213
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Four archived memberships reconciled over 800 fixed account settings, six starts and two random clocks before and after the mask. Eighteen order-level comparisons. Pair availability remains retrospective and never selects a trade."
+
   - artifact_id: spike-mac-v6-support-drawdown-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_support_drawdown
