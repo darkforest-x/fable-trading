@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-entry-frontier-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8ac5d3fbb13b66bed1b47ddf0958fca9cc5b1288
+    status: active
+    question: "Does the strict hindsight ceiling change materially when a flat-book payer may also take only a virtual reservation?"
+    single_variable: "Extend the previous second-only rejection space to all payer requests. Hold the same full quote order, virtual reservations, forced budget refusals, exposure constraints, costs and exits fixed. Do not promote receivers."
+    result: "Pending."
+    notes: "Reuse seven registered configurations, five periods and all four clocks. Check the new envelope dominates the second-only one, locked paths match the earlier unconstrained all-entry study, and replay complete witnesses. Never feed a hindsight choice into trade selection."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-second-frontier-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 4ec35f16bdb385170ee44db0484ba53de5ff3f15

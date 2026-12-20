@@ -75,3 +75,26 @@ def test_contingent_branches_include_budget_refusal_and_forced_flat_entry():
         option, = [v for v in choices if v["veto"] == veto]
         assert option["funded"] == len(fills) and option["end"] == pytest.approx(nav[-1]/1000)
         assert states["d"] == "funded"
+
+    expanded = bound.choices(rows, tape, 19, "2/8", 1., all_entries=True)
+    expected = {}
+    for masks in product([False, True], repeat=len(rows)):
+        quotes = [dict(t, payer=allowed) for t, allowed in zip(rows, masks)]
+        nav, _, fills, states = bound.m.weights(quotes, tape, 6, 2, 19, variant="2/8")
+        veto = tuple(i for i, k in enumerate("abcd") if states[k] == "virtual")
+        expected[veto] = (len(fills), nav[-1]/1000)
+    assert len(expanded) == len(expected) > len(choices)
+    for branch in expanded:
+        assert expected[branch["veto"]] == pytest.approx((branch["funded"], branch["end"]))
+
+
+def test_vetoed_first_still_reserves_its_seat_and_does_not_promote_receivers():
+    rows = [dict(event=k, symbol=k, i=i, last=4, score=60, payer=paid, price=100., risk=2., offset=0)
+            for k, i, paid in [("a", 1, True), ("b", 2, False), ("c", 3, True)]]
+    tape = np.array([[0., .5, 1.], [0., .5, 1.], [0., .5, 1.], [-.01, 0., 0.]])
+    choices = bound.choices(rows, tape, 7, "4/8", 1., all_entries=True)
+    assert [v["veto"] for v in choices] == [(), (0,)]
+    assert [v["funded"] for v in choices] == [1, 0]
+    assert choices[1]["end"] == 1.
+    assert len(bound.choices(rows, tape, 7, "4/8", 1.)) == 1
+    assert rows[0]["payer"] and not rows[1]["payer"]

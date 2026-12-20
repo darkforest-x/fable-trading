@@ -1,6 +1,7 @@
 """Hindsight-only wealth ceilings for the second payer with a carried equity peak.
 
 ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.mac_v6_second_frontier <directory>
+Add --all-entries for the separately registered extension to flat-book payers.
 The native loader exports signed receipts. Isolated VectorBT evaluates fixed
 accounts, never an entry policy inferred from the maximizing decisions.
 """
@@ -21,6 +22,10 @@ MODULE = "yoyo.research_workspace.spike_goal.mac_v6_second_frontier"
 CAP, LIMIT = m.c.CAPITAL, m.src.MAX_DD
 REFERENCE = m.p.ROOT/"exp-spike-mac-v6-second-ceiling-okx26-20261220-v1"/"okx26-mac-v6-second-ceiling.json.gz"
 DIGEST = "ed747e5c28d454d0c270ab3150fc665d71dc850dbe117a1276c2d779cd2960ec"
+ALL_FILE = m.p.ROOT/"exp-spike-mac-v6-all-ceiling-okx26-20261220-v1"/"okx26-mac-v6-all-ceiling.json.gz"
+ALL_SHA = "01e223770418dea0a0656769ccd75fc55a6b77858b75da6ba9fda2299004c0a3"
+SECOND_FILE = m.p.ROOT/"exp-spike-mac-v6-second-frontier-okx26-20261220-v1"/"okx26-mac-v6-second-frontier.json.gz"
+SECOND_SHA = "fd88cb73037a3856ed50331a60c2c8bd075ad5299a44fa8ef1c1ee693783517f"
 
 
 def split(rows):
@@ -42,17 +47,17 @@ def profile(nav):
                 dd=m.c.drawdown(nav)[0])
 
 
-def next_choices(rows, statuses, veto):
+def next_choices(rows, statuses, veto, *, all_entries=False):
     """A budget refusal may turn into a virtual seat, affecting subsequent admission."""
     paid_until = -1
     for i, row in enumerate(rows):
         state = statuses[row["event"]]
         concurrent = row["i"] < paid_until
         if i in veto:
-            assert row["payer"] and concurrent and state == "virtual"
+            assert row["payer"] and (concurrent or all_entries) and state == "virtual"
         elif state in ("funded", "budget"):
             assert row["payer"]
-            if concurrent:
+            if concurrent or all_entries:
                 yield i
             if state == "funded":
                 paid_until = max(paid_until, row["last"])
@@ -60,7 +65,12 @@ def next_choices(rows, statuses, veto):
             assert not row["payer"]
 
 
-def choices(block, tape, scale, fraction, lower):
+def reservations(rows, denied):
+    """Never remove quotes or promote non-payers when testing arbitrary vetoes."""
+    return [dict(t, payer=False) if t["event"] in denied else t for t in rows]
+
+
+def choices(block, tape, scale, fraction, lower, *, all_entries=False):
     """Branch on the next actual second request, then replay the rest with default permission.
 
     All absolute epsilon comparisons must be invariant even at the smallest
@@ -75,7 +85,8 @@ def choices(block, tape, scale, fraction, lower):
         veto = pending.pop()
         gate = {r["event"]: i not in veto for i, r in enumerate(rows)}
         checks = []
-        nav, _, fills, states = m.weights(rows, tape, n, 2, scale, checks, fraction, second_eligible=gate)
+        quotes = reservations(rows, {rows[i]["event"] for i in veto}) if all_entries else rows
+        nav, _, fills, states = m.weights(quotes, tape, n, 2, scale, checks, fraction, second_eligible=gate)
         assert len(states) == len(rows) and nav.min() > 0
         for ask, risk in checks:
             if risk:
@@ -83,7 +94,7 @@ def choices(block, tape, scale, fraction, lower):
             else:
                 basis = scale*ask["equity"]
                 assert (m.src.BUDGET*basis < ask["reserved"] or 3*basis < ask["nominal"])
-        for i in next_choices(rows, states, veto):
+        for i in next_choices(rows, states, veto, all_entries=all_entries):
             if not veto or i > veto[-1]:
                 pending.append(veto+(i,))
         choices.append(dict(profile(nav), veto=veto, funded=len(fills),
@@ -117,22 +128,25 @@ def join(blocks, limit=LIMIT):
     return (frontier[0] if frontier else None), widths
 
 
-def build(rows, tape, scale, fraction):
+def build(rows, tape, scale, fraction, *, all_entries=False):
     blocks, lower = [], 1.
     for left, right in split(rows):
-        options = choices(rows[left:right], tape, scale, fraction, lower)
+        options = choices(rows[left:right], tape, scale, fraction, lower, all_entries=all_entries)
         blocks.append(dict(left=left, right=right, choices=options))
         lower *= min(v["end"] for v in options)
     return blocks
 
 
-def replay(folder, key, rows, tape, grid, legs, bars, blocks, route, *, audit):
+def replay(folder, key, rows, tape, grid, legs, bars, blocks, route, *, audit, all_entries=False):
     """Verify both prefix sizing and every normalized block against a full chronological replay."""
     fraction, cfg = key.split("@")
     scale = int(cfg.split("x")[1])
     selected = [b["choices"][j] for b, j in zip(blocks, route, strict=True)]
     denied = [rows[b["left"]+v]["event"] for b, path in zip(blocks, selected) for v in path["veto"]]
     excluded = set(denied)
+    if all_entries:
+        assert excluded <= {t["event"] for t in rows if t["payer"]}
+        rows = reservations(rows, excluded)
     gate = {t["event"]: t["event"] not in excluded for t in rows}
     nav, nominal, fills, states = m.weights(rows, tape, len(grid), 2, scale, variant=fraction, second_eligible=gate)
     actual = m.metrics(rows, nav, nominal, fills, states, 2, scale)
@@ -164,11 +178,11 @@ def replay(folder, key, rows, tape, grid, legs, bars, blocks, route, *, audit):
     return actual, nav
 
 
-def compare(folder, key, rows, tape, grid, legs, bars, baseline, receipts, old):
+def compare(folder, key, rows, tape, grid, legs, bars, baseline, receipts, old, *, second=None):
     fraction, cfg = key.split("@")
     scale = int(cfg.split("x")[1])
     assert rows == sorted(rows, key=m.frozen.exact.limit.order) and cfg.startswith("2x")
-    blocks = build(rows, tape, scale, fraction)
+    blocks = build(rows, tape, scale, fraction, all_entries=second is not None)
     best, widths = join(blocks)
     routes = dict(base=(0,)*len(blocks),
                   free=tuple(max(range(len(b["choices"])), key=lambda i: b["choices"][i]["end"]) for b in blocks))
@@ -179,11 +193,18 @@ def compare(folder, key, rows, tape, grid, legs, bars, baseline, receipts, old):
     cache = {}
     for label, route in routes.items():
         if route not in cache:
-            cache[route] = replay(folder, key, rows, tape, grid, legs, bars, blocks, route, audit=label != "base")
+            cache[route] = replay(folder, key, rows, tape, grid, legs, bars, blocks, route,
+                                  audit=label != "base", all_entries=second is not None)
         output[label] = cache[route][0]
     week.check_full(output["base"], baseline, receipts)
     if old:
         assert isclose(output["free"]["end"], old["upper"], rel_tol=1e-9)
+    if second is not None:
+        assert best and output["bounded"]["end"] >= CAP-1e-7
+        for name in ("free", "bounded"):
+            if second[name]:
+                assert output[name]["end"]+1e-7 >= second[name]["end"]
+        assert output["paths"] >= second["paths"]
     assert output["free"]["end"]+1e-7 >= output["base"]["end"]
     if best is None:
         assert output["base"]["max_dd"] >= LIMIT and output["free"]["max_dd"] >= LIMIT
@@ -197,11 +218,12 @@ def compare(folder, key, rows, tape, grid, legs, bars, baseline, receipts, old):
     return output, list(cache.values())
 
 
-def evaluate(folder):
+def evaluate(folder, all_entries=False):
     import pandas as pd
     import vectorbt as vbt
     scan = m.p.archive(verify.FILE, verify.DIGEST)
-    prior = m.p.archive(REFERENCE, DIGEST)
+    prior = m.p.archive(ALL_FILE, ALL_SHA) if all_entries else m.p.archive(REFERENCE, DIGEST)
+    before = m.p.archive(SECOND_FILE, SECOND_SHA) if all_entries else None
     runtime = [sys.version.split()[0], vbt.__version__, np.__version__, pd.__version__]
     assert runtime == scan["runtime"] == prior["runtime"]
     locked = m.pick({k: scan["periods"][k] for k in m.EARLIER})
@@ -209,6 +231,9 @@ def evaluate(folder):
     hindsight = sorted(k for k, r in scan["periods"]["recent"]["all"].items() if week.qualified(r))
     assert len(hindsight) == 6 and set(hindsight) | {locked} == scan["receipts"]["recent"].keys()
     result = dict(runtime=runtime, locked=locked, hindsight=hindsight, periods={}, hindsight_only=True)
+    if before:
+        assert before["runtime"] == runtime and before["locked"] == locked and before["hindsight"] == hindsight
+        result["all_entries"] = True
     for name in m.EARLIER+m.LATER:
         groups = json.loads((folder/f"{name}.json").read_bytes())
         assert groups.keys() == set(cover.CLOCKS)
@@ -224,8 +249,10 @@ def evaluate(folder):
                     baseline = scan["periods"][name][label][key]
                     receipts = scan["receipts"][name].get(key) if label == "all" else None
                     previous = prior["periods"][name][label] if key == locked else None
+                    second = before["periods"][name][label]["accounts"][key] if before else None
                     accounts[key], checked = compare(folder, key, groups[label], tape, grid, legs,
-                                                     bars if label == "all" else None, baseline, receipts, previous)
+                                                     bars if label == "all" else None, baseline, receipts, previous,
+                                                     second=second)
                     replayed.extend(checked)
                 frame = pd.DataFrame({i: v[1] for i, v in enumerate(replayed)})
                 returns = frame.vbt.to_returns().vbt.returns(freq="5min")
@@ -237,8 +264,9 @@ def evaluate(folder):
     (folder/"out.gz").write_bytes(m.c.pack(result))
 
 
-def main(root):
-    target = root/"okx26-mac-v6-second-frontier.json.gz"
+def main(root, all_entries=False):
+    label = "entry" if all_entries else "second"
+    target = root/f"okx26-mac-v6-{label}-frontier.json.gz"
     if target.exists():
         raise FileExistsError(target)
     scan = m.p.archive(verify.FILE, verify.DIGEST)
@@ -287,14 +315,20 @@ def main(root):
                 assert result["stress_bars"][name] == scan["stress_bars"][name]
             (folder/f"{name}-meta.gz").write_bytes(m.c.pack(legs))
             print("verified", name, len(allowed), flush=True)
-        subprocess.run([m.src.VBT, "-m", MODULE, "--vectorbt", folder], check=True)
+        flags = ["--all-entries"] if all_entries else []
+        if all_entries:
+            result["inputs"].extend([ALL_SHA, SECOND_SHA])
+        subprocess.run([m.src.VBT, "-m", MODULE, "--vectorbt", *flags, folder], check=True)
         result.update(json.loads(gzip.decompress((folder/"out.gz").read_bytes())))
     with target.open("xb") as stream:
         stream.write(m.c.pack(result))
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--vectorbt"]:
-        evaluate(Path(sys.argv[2]))
-    else:
-        main(Path(sys.argv[1]))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--vectorbt", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--all-entries", action="store_true")
+    parser.add_argument("folder", type=Path)
+    args = parser.parse_args()
+    (evaluate if args.vectorbt else main)(args.folder, args.all_entries)
