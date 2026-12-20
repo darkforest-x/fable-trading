@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-past-support-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7c6e950a707ac888a2d098e2e6e948636d9be9d1
+    status: active
+    question: "Can requiring two comparable historical quotes before admission remove retrospective pairing dependence without destroying the fixed Mac return?"
+    single_variable: "Before seating each original candidate, require two matching historical quote times already observed within the existing 30 days and six-hour New York block, minute and rolling RV bucket. Their full nominal horizon through NY week end must fit strictly before this quote. Reuse original controls and existing payer tags."
+    result: "Pending."
+    notes: "Six independent starts at the original local clock origin. Use uncut NY expiry for admission. Audit clipped matching and all options later using a separate full-clock pass. Controls inherit the source decision, never vote. Fixed V5 reference, 4/8@2x7 and retrospective 2/8@2x19. HYPE impact already known, historical exploration only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-match-coverage-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: cc8d728cf7c10dfc7a02e04eda0c185ede924358
