@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-funded-prefix-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 763c45ccf773abb943c987bbb6db5757e2bf6bea
+    status: active
+    question: "Did each funded native Mac plan actually publish at its recorded confirmation with unchanged score and delayed terms on both the original and relative-break accounts?"
+    single_variable: "Audit the union of all actual funded IDs at 4/8@2x7 across six histories. Reuse pinned matching full and truncated proofs. Otherwise run the original Swift branch at confirmation minus five minutes and confirmation, then read the delayed quote separately. Check the supplement ratio only through confirmation."
+    result: "Pending."
+    notes: "Include displaced originals, added and restored fills without net or win filtering. Keep separate branches, window identities, contract copies and unresolved discrepancies. A causal replay check only, no new trade or performance result."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-relative-break-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5ca740222bd250145a69097d67316225154f4281
