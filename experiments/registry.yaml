@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-week-influence-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: bba1fb6ffd69dc5dace3a660f157f9f62d594dbb
+    status: active
+    question: "Do the six historical winners retain both targets when any one NY source signal week and its controls are omitted?"
+    single_variable: "Omit each NY confirmation week once before reservations, including both funded and virtual invitations and the source-linked draws. Leave the market, prior calendar rankings, earlier positions, sizing, exits and all costs unchanged."
+    result: "Pending."
+    notes: "Influence only. No rule search or reselection. Four clocks in each of five windows at the locked size, plus the six already known recent winners in the recent window. Reconcile full calendars, changes in other trades, five-minute DD and intrabar stress."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-m3-release-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 369f4c85ce8c0d305cd78af7d0af9a679940bce5
