@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-m3-release-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_m3_release
+    source_repo: darkforest-x/fable-trading
+    source_commit: 369f4c85ce8c0d305cd78af7d0af9a679940bce5
+    generator_commit: 369f4c85ce8c0d305cd78af7d0af9a679940bce5
+    source_path: experiments/active/exp-spike-mac-v6-m3-release-okx26-20261220-v1/okx26-mac-v6-m3-release.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-m3-release-okx26-20261220-v1/okx26-mac-v6-m3-release.json.gz
+    sha256: 26367076b895d23062e7cd044f9bc62d5803f20a1cb159194a5f6e4da5535409
+    size_bytes: 1308609
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same-coin M3 transition for the original calendar. 36646 candidate checks, 7339 overlapping confirmations, 20 clocks, native receipt and matching control membership retained. All five funded supplements lost on aggregate."
+
   - artifact_id: spike-mac-v6-peer-profit-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_peer_profit
