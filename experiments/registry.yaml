@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-symbol-replace-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f73bb9e2b7c44c214361eac42853e97919824b60
-    status: active
+    source_commit: 1a3992ebf58928ef390914d0f7ecfc6aa0c7508e
+    status: rejected
     question: "Can an incoming payer replace its own symbol's virtual reservation at its original quote without displacing a funded position?"
     single_variable: "Only change the response to a same-symbol collision between a new eligible payer and a prior virtual order. On positive available budget replace the virtual seat and fund the new quote. Keep all real positions and all other collisions intact. No cancellation on budget refusal."
-    result: "Pending."
+    result: "Rejected. At locked 4/8@2x7, five recent same-symbol replacements added seven trades, one winner, net -2297.90 plus -1132.26 on common orders. End 8699.28 versus 12129.44, DD 32.07% versus 25.92%. The later three windows all declined. Hindsight 2/8@2x19 ended 53714.17 with 58.79% DD."
     notes: "Five periods with original matched and shifted clocks. Separate same-symbol, full-book and replacement counts, budget and time of replacement. Main locked x7, V5 reference and historical x19 stress. No parameter selection or delayed entries."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-symbol-replace-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-virtual-first-exit-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-symbol-replace-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_symbol_replace
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1a3992ebf58928ef390914d0f7ecfc6aa0c7508e
+    generator_commit: 1a3992ebf58928ef390914d0f7ecfc6aa0c7508e
+    source_path: experiments/active/exp-spike-mac-v6-symbol-replace-okx26-20261220-v1/okx26-mac-v6-symbol-replace.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-symbol-replace-okx26-20261220-v1/okx26-mac-v6-symbol-replace.json.gz
+    sha256: fc3dbd28d8dae3d496bcf418fe713e3399dabe706b91a81042c0b0c295ab734d
+    size_bytes: 592217
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Five closed historical windows, four clocks and three fixed accounts. Original and replacement orders, collisions, prefix comparisons and Swift sizing checks."
+
   - artifact_id: spike-mac-v6-virtual-first-exit-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_virtual_first_exit
