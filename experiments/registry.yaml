@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-target-cover-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5bc75876c5785966a539e599b63a4063cd069ca0
+    status: active
+    question: "Does quoted net upside at both original targets covering a full initial stop improve the three fixed accounts without reducing the early-window protection?"
+    single_variable: "Only add a quote-time admission check before seat requests. Two equal maker exits net of entry costs must cover the net loss at the original taker stop. No runner assumption, future funding, tuning, resizing or stop change."
+    result: "Pending."
+    notes: "Compare to the unscreened books including unpaid placeholders, six historical starts and all four clocks. Keep the locked, V5 and retrospective stress keys fixed. Reconcile Swift and VectorBT, stress, lost fills and additions. No exemptions for known events."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-room-blocks-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c6c3ae0f6f70805f62f56f0229faabbc9611c1a1
