@@ -50,3 +50,18 @@ def test_native_bridge_observes_only_an_unfunded_short_recovery_and_no_model_pro
     assert "a.isLiveRange && !a.isLong && head.tradePlan == nil" in code
     assert '"upper":box.upper' in code and "a.isRecovery" in code
     assert "head.kind == .m1c" in study.watch.source()
+
+
+def test_sqlite_warmup_tuple_matches_json_but_changed_prices_and_future_dates_fail():
+    item = dict(time=1671321600000, daily=(1186.77, 1195., 1174.54, 1182.6),
+                hourly=[1186.77, 1196., 1174.54, 1182.6])
+    packet = dict(symbol="ETH", first_day=0, first_cut=D, sha="a", clip="b", cut=2*D,
+                  checked=1, clocks=2, clocks_checked=2, unchecked=0, differences=[item])
+    old = dict(packet, differences=[dict(item, daily=list(item["daily"]))])
+    assert study.snapshot(packet, old) == old
+    old["differences"][0]["daily"][1] += .01
+    with pytest.raises(AssertionError):
+        study.snapshot(packet, old)
+    item["time"] = study.day.START-D
+    with pytest.raises(AssertionError):
+        study.snapshot(packet, dict(packet, differences=[dict(item, daily=list(item["daily"]))]))

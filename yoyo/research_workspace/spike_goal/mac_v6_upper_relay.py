@@ -46,6 +46,18 @@ def calendar(series):
     return dict(out)
 
 
+def snapshot(packet, old):
+    """Compare SQLite OHLC tuples with the original JSON representation, without rounding."""
+    keys = ("symbol", "first_day", "first_cut", "sha", "clip", "cut", "checked",
+            "clocks", "clocks_checked", "unchecked")
+    for k in keys:
+        assert packet[k] == old[k], (packet["symbol"], k)
+    diffs = [dict(v, daily=list(v["daily"])) for v in packet["differences"]]
+    assert diffs == old["differences"], packet["symbol"]
+    assert all(v["time"]+D < day.START for v in diffs)
+    return dict({k: packet[k] for k in keys}, differences=diffs)
+
+
 def capture(target):
     """Verify original OHLC packets and recheck every positive watch on truncated inputs."""
     raw = m.p.archive(watch.SOURCE, watch.native.DIGEST)
@@ -64,10 +76,7 @@ def capture(target):
         packets = pool.map(lambda s: day.scan(exe, fw, s, raw["first"], btc), raw["symbols"])
         for packet, old in zip(packets, raw["packets"]):
             s = packet["symbol"]
-            keys = ("symbol", "first_day", "first_cut", "sha", "clip", "cut", "checked",
-                    "clocks", "clocks_checked", "unchecked", "differences")
-            assert all(packet[k] == old[k] for k in keys)
-            snapshots[s] = {k: packet[k] for k in keys if k != "differences"}
+            snapshots[s] = snapshot(packet, old)
             series[s] = [a for a in packet["trace"] if "watch" in a]
         assert len(snapshots) == len(raw["symbols"]) == len(raw["packets"])
         days = calendar(series)
