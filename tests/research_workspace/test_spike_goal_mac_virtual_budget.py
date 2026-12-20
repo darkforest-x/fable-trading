@@ -54,3 +54,14 @@ def test_peak_uses_only_settled_prefix_and_grants_current_component_for_free():
     assert m.threshold([99999.]) is None
     with pytest.raises(AssertionError):
         m.threshold([100000.])
+
+
+def test_witness_uses_whole_equity_peak_not_drawdown_start(monkeypatch):
+    def allocate(rows,market,grid,*,sample_at):
+        equity = np.array([1000.,1100.,900.,1200.])
+        return dict(skips=[],trades=1,win=1,end=1200.,components={},max_dd=2/11,
+                    peak_equity=1100.,sampled_equity=equity[sample_at])
+    monkeypatch.setattr(m.c,"allocate",allocate)
+    monkeypatch.setattr(m.policy.shadow,"reserve",lambda rows,ids,*args:(ids,rows))
+    out = m.verify([ticket("x",1,3)],set(),{"x"},{},[],None,1200.)
+    assert out["highest"]==1200.

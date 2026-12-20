@@ -95,10 +95,11 @@ def verify(rows,shadow,paid,market,grid,seat,expected):
     assert len(ids)==len(rows) and shadow<=ids and paid<=ids-shadow
     admitted,financed = policy.shadow.reserve(rows,ids-shadow,grid,seat)
     assert admitted==ids
-    account = c.allocate(financed,market,grid)
+    account = c.allocate(financed,market,grid,sample_at=slice(None))
     assert not account["skips"] and account["trades"]==len(ids-shadow)
     check(account["end"],expected)
-    return {k:account[k] for k in ("end","trades","win","max_dd","highest","components")}
+    summary = {k:account[k] for k in ("end","trades","win","max_dd","components")}
+    return dict(summary,highest=float(account["sampled_equity"].max()))
 
 
 def measure(items,record,old,market,grid,seat,real):
