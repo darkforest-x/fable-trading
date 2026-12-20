@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-m3-supply-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 75094838666ba45c8306e07e31e3d0f600b385a8
-    status: active
+    source_commit: 14288cb1cd86fc13db4625699e75e477c3d1e906
+    status: rejected
     question: "Can all same-symbol M3-aligned native additions close the locked Mac calendar shortfall under the existing two-seat account?"
     single_variable: "Supplement the fixed original calendar with the previously registered aligned M3 opportunities. Reconcile the original and augmented chronological accounts and their hindsight ceilings separately."
-    result: "Pending."
+    result: "Rejected. Direct additions lost money in every window. Recent x7 fell to 8783.74 with 31.72% DD. Even the four earlier original-clock oracle ceilings only reached 14364.29 through 50825.65."
     notes: "Use the last confirmed New York weekly M15 state on each original signal. M3 supplies no standalone orders. Same settlement, eligibility, controls, costs and 4/8@2x7 across all six halves."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-m3-supply-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-prior-frontier-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
