@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-week-cross-paid-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 90b587f169005f44ee974c8731115b484d278c58
+    status: active
+    question: "How much does allowing new non-paying week-cross plans to occupy virtual seats change outcomes?"
+    single_variable: "Only remove non-paying supplements before their admission. Preserve every original plan, the entire paid supplemental set, all event identifiers, calendar ranking, risk and cost settings."
+    result: "Pending."
+    notes: "Replay the same confirmation prefixes and pre-signal payer check in Swift, verify original membership, clock and all paid identifiers before comparing full versus payer-only additions to identical matched and random controls."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-week-cross-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ae52e4f08da7e5f341e1eb2a6699821b4cba585e
