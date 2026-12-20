@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-risk-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: c59e2f5dcf2d8803cba71ea2f39b002b8aa52aa5
-    status: active
+    source_commit: 7355baed62f7113d6f97542be8e8648651bb4a31
+    status: rejected
     question: "Can V6.0 exceed 100000 USDT in six months at less than 50.1 percent five-minute drawdown by relaxing the V5.0 size limits on the already authorized seat grid?"
     single_variable: "Offline sizing scale 1 through 20 on the same five V5.0 capacity scenarios. Scale the original single and aggregate percentage limits together, revalue equity at each admission. See PROJECT_PLAN.md."
-    result: "Pending."
+    result: "Earlier lock 2x4 ends recent at 6867.95 U with 26.69 percent DD. Recent grid best under the DD limit ends at 32415.10 U. All 16 configurations above 100000 U fail DD, minimum 64.07 percent."
     notes: "V5.0 preserved. No hindsight trades. Lock a configuration using three earlier completed halves before applying to the two overlapping later windows. Retain all failures and original matched cohort plus two control clocks and downside checks. No historical tier liquidation or trading authorization."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-risk-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-seat-scan-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

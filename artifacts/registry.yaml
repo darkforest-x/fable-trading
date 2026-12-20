@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-risk-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_risk
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7355baed62f7113d6f97542be8e8648651bb4a31
+    generator_commit: 7355baed62f7113d6f97542be8e8648651bb4a31
+    source_path: experiments/active/exp-spike-mac-v6-risk-okx26-20261220-v1/okx26-mac-v6-risk.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-risk-okx26-20261220-v1/okx26-mac-v6-risk.json.gz
+    sha256: 3d485ed1ec59bb25175b5d75af1f3fd2ed864041be721f88ec4b57610c03f8dc
+    size_bytes: 213277
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Full offline sizing grid, three-period early lock, two later tests and stress, original and matched controls. No broker margin or liquidation verification."
+
   - artifact_id: spike-mac-seat-scan-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_seat_scan
