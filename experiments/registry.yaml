@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-support-grid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1719dba66f6ee855a55d3850931f726099d427e4
-    status: active
+    source_commit: 91ab31a0dbefed53c7f06e8679a2d54f8dc3e477
+    status: rejected
     question: "Can causal warm support improve the original three-half selector or yield an account that passes risk across six starts?"
     single_variable: "Apply only the registered warm quote support mask to the same 800 account keys and existing chronological folds. Keep full-clock admission for candidates without matched draws."
-    result: "Pending."
+    result: "No chronological change in any fold. Recent lock 12852.46 with 23.25% M5 drawdown. Recent post hoc passes 6 to 17, 13 still pass adverse ranges, but all 17 share 119 trades and failed both hurdles in each of the five other halves. Common risk keys 155 to 152 with recent peak 4832.18."
     notes: "Reuse warm support proof, three cached settings and native receipts. VectorBT for the remaining 797 columns per window and clock. Separate full, matched and two inherited random clocks, retrospective hurdle crossings, common-risk ceilings and earlier blockers. Historical only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-support-grid-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-warm-support-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

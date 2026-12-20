@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-support-grid-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_support_grid
+    source_repo: darkforest-x/fable-trading
+    source_commit: 91ab31a0dbefed53c7f06e8679a2d54f8dc3e477
+    generator_commit: 91ab31a0dbefed53c7f06e8679a2d54f8dc3e477
+    source_path: experiments/active/exp-spike-mac-v6-support-grid-okx26-20261220-v1/okx26-mac-v6-support-grid.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-support-grid-okx26-20261220-v1/okx26-mac-v6-support-grid.json.gz
+    sha256: 325ff68de008c944ead9165393d08c73841eb5a482202173a7d70c20e4b37c21
+    size_bytes: 5198572
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Historical full and paired receipts plus two random controls with the warm mask. VectorBT added 19128 accounts and reused 72. Recorded fold decisions, all fixed-key risk intersections, order checksums, 720 stress and prefix audits and same-key failures. No forward evidence."
+
   - artifact_id: spike-mac-v6-warm-support-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_warm_support
