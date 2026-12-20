@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-family-first-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_family_first
+    source_repo: darkforest-x/fable-trading
+    source_commit: 48d6e9c5105bb18a4f528ebec9abc91536dc31ff
+    generator_commit: 48d6e9c5105bb18a4f528ebec9abc91536dc31ff
+    source_path: experiments/active/exp-spike-mac-v6-family-first-okx26-20261220-v1/okx26-mac-v6-family-first.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-family-first-okx26-20261220-v1/okx26-mac-v6-family-first.json.gz
+    sha256: 40754a82f626ad56f922a8ab3bae52f598820461ffab990abcea3c3abdb47829
+    size_bytes: 1208038
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "First strictly later family per New York week, symbol and side. Original native quotes, fee gate, routing, two seats and 4/8@2x7. Six historical windows, four clocks, disjoint gross and direct net accounting. All observed short candidates are M1. No training or forward data."
+
   - artifact_id: spike-mac-v6-joint-fills-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_joint_fills
