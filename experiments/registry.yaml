@@ -18,16 +18,17 @@ experiments:
   - experiment_id: exp-spike-mac-v6-contract-units-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 63e3f6815946c1a5c138ab02f1d71f1e513a964d
-    status: active
+    status: accepted
+    canonical_report: docs/learnings/spike-mac-v6-contract-units.md
     question: "Under dated contract units, which original orders require more than the whole recorded entry candle, and are any consequential for all six historical passes?"
     single_variable: "Translate the existing raw volume floor with the latest of three earlier dated swap snapshots. Only prior UTC dates qualify. Do not backfill missing instruments or change orders."
-    result: "Pending."
-    notes: "Conditional feasibility diagnostic only. Retain unsupported windows, historic tick conflicts, same-candle exits and joint quantity. No assumption of event-time book depth or unchanged terms."
+    result: "Under prior dated units, four of nine common single-miss failures also exceed the entire entry candle in every hindsight pass. Original locked book exceeds it on 9/48 covered entries. 74/122 lack earlier terms. Two covered candles conflict with dated ticks."
+    notes: "Accepted only as conditional arithmetic, not as proof of execution, contract validity or returns. Conditional feasibility diagnostic only. Retain unsupported windows, historic tick conflicts, same-candle exits and joint quantity. No assumption of event-time book depth or unchanged terms."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-contract-units-okx26-20261221-v1]
 
   - experiment_id: exp-spike-mac-v6-single-miss-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading
