@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-peer-lead-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_peer_lead
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6624711ae5cc2eb90ab2496352d985ef4ff94a5e
+    generator_commit: 6624711ae5cc2eb90ab2496352d985ef4ff94a5e
+    source_path: experiments/active/exp-spike-mac-v6-peer-lead-okx26-20261220-v1/okx26-mac-v6-peer-lead.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-peer-lead-okx26-20261220-v1/okx26-mac-v6-peer-lead.json.gz
+    sha256: 9acd370e047bbe959be5e0ab65c86403ba15afe92695d0a1238df5b897948edb
+    size_bytes: 819149
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Six starts with independent matched clocks, fixed original sizing and native signs. Decimal prices, exact truncated ratios and Swift compared on each second request. Rejected requests leave no reservation."
+
   - artifact_id: spike-mac-v6-alert-interval-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_alert_interval

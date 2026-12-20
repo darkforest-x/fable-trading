@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-peer-lead-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 890cbcf7c53cdb683153fcb24fce311bfe9344b1
-    status: active
+    source_commit: 6624711ae5cc2eb90ab2496352d985ef4ff94a5e
+    status: rejected
     question: "Can a same-direction second request earn its seat by outperforming the already funded coin since the incumbent entry on the same clock?"
     single_variable: "Skip a same-direction second payer before reservation unless its directional price ratio strictly beats that of the held coin from its admission through the current delayed quote. Opposite pairs unchanged."
-    result: "Pending."
+    result: "Rejected. Four locked windows fell below baseline. Recent 5815.20 at 27.39% DD, stressed historical profile 24173.84 at 45.00%. ETH retained by 4.04 bp relative strength but resized. Original locked first half still breached the limit after filtering."
     notes: "Release only at final exit. Equal or missing history fails the comparison. Keep all nonpayer reservations. Use existing 4/8@2x7, V5 reference and 2/8@2x19 historical stress only, with independent paths on each matched clock."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-peer-lead-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-alert-interval-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
