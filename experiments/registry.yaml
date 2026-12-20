@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-room-blocks-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: db58aa6549cfd75d3b8954365d3c86923bcb0dab
-    status: active
+    source_commit: c6c3ae0f6f70805f62f56f0229faabbc9611c1a1
+    status: inconclusive
     question: "Which fully separated native ticket intervals explain the different terminal effects of the same quote screen at two versus more seats?"
     single_variable: "Decompose only the registered paired room-screen delta. Same chronological order, funding, costs, exits, risk and unchanged account keys. No new signal or parameter."
-    result: "Pending."
+    result: "All 19200 stored account ratios and trade and win differences reconcile. The same XRP interval drove all 556 declines in each of two overlapping later windows. Two seats never funded XRP. No independent replication."
     notes: "Form connected intervals of all original tickets including virtual occupancy. Normalize only affected flat-to-flat intervals and verify the product, trade count and wins against both stored panels on all clocks. Separate direct dropped exposure from common sizing and substitutions. No hindsight exclusions for admission."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-room-blocks-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-room-grid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

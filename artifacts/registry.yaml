@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-room-blocks-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_room_blocks
+    source_repo: darkforest-x/fable-trading
+    source_commit: c6c3ae0f6f70805f62f56f0229faabbc9611c1a1
+    generator_commit: c6c3ae0f6f70805f62f56f0229faabbc9611c1a1
+    source_path: experiments/active/exp-spike-mac-v6-room-blocks-okx26-20261220-v1/okx26-mac-v6-room-blocks.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-room-blocks-okx26-20261220-v1/okx26-mac-v6-room-blocks.json.gz
+    sha256: fe0858c943c74b6420be3e6f8f621177aef18095981cff53bdbfd8fd5fa1868b
+    size_bytes: 1487865
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Post hoc attribution only. All original intervals include even unpaid and rejected tickets. 120 affected blocks, 85 distinct. No timing or decision change."
+
   - artifact_id: spike-mac-v6-room-grid-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_room_grid
