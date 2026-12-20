@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-virtual-priority-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_virtual_priority
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7fb03c5a8ad1e34b82d20879a1d3e4bcbee47e9d
+    generator_commit: 7fb03c5a8ad1e34b82d20879a1d3e4bcbee47e9d
+    source_path: experiments/active/exp-spike-mac-v6-virtual-priority-okx26-20261220-v1/okx26-mac-v6-virtual-priority.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-virtual-priority-okx26-20261220-v1/okx26-mac-v6-virtual-priority.json.gz
+    sha256: a4929fff79ab8edacb7c1857b7feb29446a1160cbe276123a2c82f77d074f395
+    size_bytes: 495058
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Offline two-seat priority comparison at 4/8@2x7. 6394 quote decisions, 208 truncations, independent Swift parity and all original receipts reconciled. Earliest drawdown failed."
+
   - artifact_id: spike-mac-v6-funding-distance-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_funding_distance

@@ -66,11 +66,17 @@ def test_equal_lowest_virtual_score_evicts_later_accepted_seat(observer_binary):
         [
             update(1, 1, "V1", "ETH", 30),
             update(2, 1, "V2", "BTC", 30),
-            update(3, 1, "P", "SOL", 31, True),
+            update(3, 1, "P0", "SOL", 30, True),
+            update(4, 1, "P", "XRP", 31, True),
         ],
     )
 
-    assert result[-1] == {"event": "P", "status": "funded", "evicted": "V2"}
+    assert result == [
+        {"event": "V1", "status": "virtual", "evicted": ""},
+        {"event": "V2", "status": "virtual", "evicted": ""},
+        {"event": "P0", "status": "capacity", "evicted": ""},
+        {"event": "P", "status": "funded", "evicted": "V2"},
+    ]
 
 
 def test_funded_seats_are_protected_and_virtual_cannot_replace_virtual(observer_binary):

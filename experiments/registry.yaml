@@ -15,19 +15,33 @@ schema_version: 1
 
 experiments:
 
-  - experiment_id: exp-spike-mac-v6-virtual-priority-okx26-20261220-v1
+  - experiment_id: exp-spike-mac-v6-virtual-ceiling-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 9d552cf62d47c82d9ff144b5d3b084601a265b23
+    source_commit: 7fb03c5a8ad1e34b82d20879a1d3e4bcbee47e9d
     status: active
-    question: "Can a higher-scoring payer displace a lower-scoring virtual occupant and improve the locked calendar account?"
-    single_variable: "Only on a full two-seat book, replace the lowest-scoring virtual occupant with a strictly higher-scoring payer of a different symbol. Break virtual ties by evicting the later admission. Preserve all funded positions, sizing and exits."
+    question: "Does any choice of virtual eviction on a blocked payer quote have enough capacity at 4/8@2x7?"
+    single_variable: "Allow arbitrary keep or replace decisions only on full-book payer-vs-other-symbol virtual conflicts. Mandatory admission on free seats, original same-symbol rejection, no funded eviction, all existing rates and sizing."
     result: "Pending."
-    notes: "Fixed 4/8@2x7. Native archived receipts, five known historical windows with four independent calendars per window. Compare chronological Swift and Python decisions, reconcile displaced and added positions. No score fitting."
+    notes: "Hindsight upper bound. Exhaust all legal continuations to common flat boundaries. Reproduce both original and strict-score calendars on all four clocks per window."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
     artifacts: []
+
+  - experiment_id: exp-spike-mac-v6-virtual-priority-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7fb03c5a8ad1e34b82d20879a1d3e4bcbee47e9d
+    status: rejected
+    question: "Can a higher-scoring payer displace a lower-scoring virtual occupant and improve the locked calendar account?"
+    single_variable: "Only on a full two-seat book, replace the lowest-scoring virtual occupant with a strictly higher-scoring payer of a different symbol. Break virtual ties by evicting the later admission. Preserve all funded positions, sizing and exits."
+    result: "Four period gains but winter lost money with 52.80 percent drawdown. Recent 13458.66 at 24.39 percent, 11 added orders and one missed ETH order. No 100x window."
+    notes: "Fixed 4/8@2x7. Native archived receipts, five known historical windows with four independent calendars per window. Compare chronological Swift and Python decisions, reconcile displaced and added positions. No score fitting."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: [spike-mac-v6-virtual-priority-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-funding-distance-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
