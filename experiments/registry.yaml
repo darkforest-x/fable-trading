@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-peer-relative-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 4afefa68b154a9d3c22e60e902066ee83abda08a
-    status: active
+    source_commit: 01edc225ad5f47a5017ee655410c9727b809e3a7
+    status: rejected
     question: "Does rejecting a second payer with positively aligned BTC-relative changes control overlapping drawdown while retaining net returns?"
     single_variable: "Use 288 completed M5 intervals through each original delayed quote. For the incoming and held asset multiply the log return minus BTC log return by the trade side. On a positive sum of paired products retain only a virtual reservation. No changes to payout, funding, ordering or account limits."
-    result: "Pending."
+    result: "Winter x19 original interval fell from 84.45% to 30.95% but February DD reached 58.82% and summer DD was 76.87%. Recent locked account dropped to 3671.25, 20 of 26 vetoes removed profitable entries including ETH. Reject."
     notes: "Predefined second-only comparison on 4/8@2x7, V5 reference and hindsight x19 stress. Five known halves with independent matched and shifted clocks. Measure DD and net effect, especially previous peak-to-trough contributions and the strongest historical week. No tuning or selection."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-peer-relative-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-daily-routing-okx26-20261220-v1
     canonical_report: docs/learnings/spike-mac-v6-daily-routing.md

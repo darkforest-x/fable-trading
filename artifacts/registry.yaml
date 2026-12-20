@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-peer-relative-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_peer_relative
+    source_repo: darkforest-x/fable-trading
+    source_commit: 01edc225ad5f47a5017ee655410c9727b809e3a7
+    generator_commit: 01edc225ad5f47a5017ee655410c9727b809e3a7
+    source_path: experiments/active/exp-spike-mac-v6-peer-relative-okx26-20261220-v1/okx26-mac-v6-peer-relative.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-peer-relative-okx26-20261220-v1/okx26-mac-v6-peer-relative.json.gz
+    sha256: 4e22cd24a5174bacacdcfd9dd975fc074d6f36b65de148ec68af6f550e82dd13
+    size_bytes: 2466977
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Second-payer comparison across five halves and four clocks, including independent log-return checks, old peak-to-trough change, actual worst drawdown, fixed account movements and controls."
+
   - artifact_id: spike-mac-v6-daily-routing-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_daily_routing
