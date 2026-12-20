@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-cell-history-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: c99f208aabb400a6496b792ce0b90fccbd494ac5
+    status: active
+    question: "Can the latest strictly settled batch of original payable plans in the same contract, full subtype and side protect against persistent losses?"
+    single_variable: "At confirmation, skip a payable application only if every payoff of the last settled batch in its exact cell was strictly negative. Observe the unfiltered native calendar, including unallocated IDs. Reset at each window. Do not change virtual seats or any other decision."
+    result: "Pending."
+    notes: "All and matched calendars plus two shifted controls use independent histories and both legs. Test same-time embargo, Swift, prefix and future mutation, and quantify overlapping-window changes. Attribute on stored original funded IDs. Historical only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-mix-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 0f44064ae6243e5c9d2d7ecbd8690725d026d27e
