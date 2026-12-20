@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-prior-retention-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_prior_retention
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7c8c6cf8266726edec4c0327d4aa257e1d1a84d3
+    generator_commit: 7c8c6cf8266726edec4c0327d4aa257e1d1a84d3
+    source_path: experiments/active/exp-spike-mac-v6-prior-retention-okx26-20261220-v1/okx26-mac-v6-prior-retention.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-prior-retention-okx26-20261220-v1/okx26-mac-v6-prior-retention.json.gz
+    sha256: 5119678537a1e2c34444e97e70bb14b79a160808e7e01992ee81366ece2333f8
+    size_bytes: 989933
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Hindsight maximum by exact chronological paid-ID retention count, for the earliest 34 feasible two-seat keys on all four clocks. All other payer-only replacements free. Bounds do not count explicit vetoes or prove an implementable policy. Same fixed cost, marks and risk."
+
   - artifact_id: spike-mac-v6-prior-payers-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_prior_payers
