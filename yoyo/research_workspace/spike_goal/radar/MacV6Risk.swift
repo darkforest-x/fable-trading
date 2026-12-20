@@ -1,0 +1,18 @@
+// V6.0 research sizing only. No broker or deployment hooks.
+struct MacV6Risk: Decodable {
+    let scale: Int
+    let equity, reserved, nominal, price, stopDistance: Double
+
+    var budget: Double {
+        guard (1...20).contains(scale), equity > 0, price > 0, stopDistance > 0,
+              reserved >= 0, nominal >= 0,
+              [equity, reserved, nominal, price, stopDistance].allSatisfy({ $0.isFinite })
+        else { return 0 }
+        let basis = equity * Double(scale)
+        let unit = min(0.01, 0.75 * stopDistance / price)
+        let margin = max(0, 3 * basis - nominal) * stopDistance / price
+        let room = max(0, 0.02 * basis - reserved)
+        let amount = min(unit * basis, margin, room)
+        return amount.isFinite && amount > 1e-9 ? amount : 0
+    }
+}
