@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-prior-retention-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: fd03ee66cd74c82ec93e84e3f0aea21687200c9e
+    status: active
+    question: "How many original funded IDs must be absent to meet both strict gates in the earliest two-seat Mac payer pool, even with unrestricted hindsight replacement?"
+    single_variable: "Stratify the existing drawdown-constrained hindsight frontier by the exact number of chronological funded IDs retained. Permit any replacement from the same payer set. One extra retained ID must make the goal infeasible at the extremum."
+    result: "Pending."
+    notes: "Only the 34 M5-feasible keys from the original first-half upper bound, same keys for the matched clock and both random clocks. Check the global maximum, strict threshold, all larger counts and the selected witness against original marks and Swift. This is not a deletion policy or a minimum count of veto messages."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-prior-payers-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 692c2bf763d0e80f7467c04eefe1e3573031ce04
