@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-week-carry-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_week_carry
+    source_repo: darkforest-x/fable-trading
+    source_commit: 521575aa89de0f7e949a359053bcf368d43846e7
+    generator_commit: 521575aa89de0f7e949a359053bcf368d43846e7
+    source_path: experiments/active/exp-spike-mac-v6-week-carry-okx26-20261220-v1/okx26-mac-v6-week-carry.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-week-carry-okx26-20261220-v1/okx26-mac-v6-week-carry.json.gz
+    sha256: 7fd5bf233b94b274a3192afbfbf30743af489e0743ab88b70dff2284b53c4fe7
+    size_bytes: 4391230
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "All native model-side offers at one stop unit, complete prior New York signal weeks only. Historical fixed two-seat accounts with matched clocks and original exits."
+
   - artifact_id: spike-mac-v6-target-payers-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_target_payers
