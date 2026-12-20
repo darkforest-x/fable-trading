@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-quarter-marks-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_quarter_marks
+    source_repo: darkforest-x/fable-trading
+    source_commit: 295fa47813e6f433310c2ed931452c8a5da7a89e
+    generator_commit: 295fa47813e6f433310c2ed931452c8a5da7a89e
+    source_path: experiments/active/exp-spike-mac-v6-quarter-marks-okx26-20261220-v1/okx26-mac-v6-quarter-marks.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-quarter-marks-okx26-20261220-v1/okx26-mac-v6-quarter-marks.json.gz
+    sha256: 12a6b56c32d47e5c24716cdf85535bfc8873b22003310bb9c95d8cacd6f5848e
+    size_bytes: 311764
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "UTC three-calendar-month checkpoints within 72 original six-month accounts. Signed M5 marks matched independently against 3987 entry instances including 96 open legs. No forced exit, reset, fresh window or change to the original objective."
+
   - artifact_id: spike-mac-v6-first-loss-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_first_loss
