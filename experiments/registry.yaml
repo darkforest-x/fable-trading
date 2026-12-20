@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-joint-fills-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 519cb6fec9fe270422daee4f23dd63de59c69055
-    status: active
+    source_commit: 4941be28efc5dc92a10b232bdb6cbf810a139c2b
+    status: inconclusive
     question: "Do the chronologically chosen and retrospective joint-stop accounts have original entry and exit prices supported by the registered bars?"
     single_variable: "Hold orders fixed. Reconcile archived sizes against next M5 price availability, passive targets and the one-minute protected-exit conflict identified by exact contract identity."
-    result: "Pending."
+    result: "The recent chronological pick and all 18 full-clock retrospective passers have the same 112 orders. Ten next opens and three entire M5 bars exceed 5 bp. Three passive legs only touch and one ETH protected exit conflicts with registered minutes. Direct fee estimates failed on 22 of 528 ledgers but native reference commissions reconcile all 56400 order instances. Depth and margin remain unverified."
     notes: "Audit the three original keys, chronological locks and all recent full-clock passers across six windows and four clocks. Measure affected notional separately from PnL. No correction to charges, event ordering, release or allocations. Same-symbol quote prices are locked before reading the next bar."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-joint-fills-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-joint-grid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

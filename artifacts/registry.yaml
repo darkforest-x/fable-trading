@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-joint-fills-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_joint_fills
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4941be28efc5dc92a10b232bdb6cbf810a139c2b
+    generator_commit: 4941be28efc5dc92a10b232bdb6cbf810a139c2b
+    source_path: experiments/active/exp-spike-mac-v6-joint-fills-okx26-20261220-v1/okx26-mac-v6-joint-fills.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-joint-fills-okx26-20261220-v1/okx26-mac-v6-joint-fills.json.gz
+    sha256: 0c5d2848b0004bb08ab344f0622fac53166361c0273f08fdfa8191a1ba00f4d8
+    size_bytes: 752740
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original native execution evidence for 22 joint-stop keys across six historical windows and four clocks. Reference-size commission reconstruction, direct fee residuals including failed checks, entry ranges, maker touches and registered ETH minute ordering. No repricing, retiming or alternate PnL."
+
   - artifact_id: spike-mac-v6-joint-grid-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_joint_grid
