@@ -15,19 +15,33 @@ schema_version: 1
 
 experiments:
 
-  - experiment_id: exp-spike-mac-v6-no-relay-okx26-20261220-v1
+  - experiment_id: exp-spike-mac-v6-second-ceiling-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: d43f89076b235484d85419e9c37ad44b1997fe2d
+    source_commit: 1dae82b26a33f72983d3f6e0a8f3b33ab6991150
     status: active
-    question: "Can preventing overlap of two funded second entries limit marked drawdown without sacrificing returns?"
-    single_variable: "Allow a second funded entry only alongside an order originally opened with no funded position. Reserve a virtual seat otherwise. Never apply the TP1 coverage gate in this arm."
+    question: "Can any second-entry veto with virtual seat retention reach 100000 USDT at the prior-selected risk setting?"
+    single_variable: "Relax only concurrent funding to arbitrary hindsight vetoes. Keep 4/8@2x7, forced flat entries, slot occupancy, quotes, costs, funding and native releases. Maximize net terminal equity without a drawdown filter."
     result: "Pending."
-    notes: "Motivated by the TRX and WIF drawdown. Same two seats, original sizing, five known periods, primary locked 4/8@2x7, V5 and hindsight 2/8@2x19 diagnostics. Independent clocks and no refit."
+    notes: "Diagnostic upper bound only. Enumerate each funded overlap component independently, verify the full calendar witness, check matched and random clocks. No trading rule or parameter selection."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
     artifacts: []
+
+  - experiment_id: exp-spike-mac-v6-no-relay-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1dae82b26a33f72983d3f6e0a8f3b33ab6991150
+    status: rejected
+    question: "Can preventing overlap of two funded second entries limit marked drawdown without sacrificing returns?"
+    single_variable: "Allow a second funded entry only alongside an order originally opened with no funded position. Reserve a virtual seat otherwise. Never apply the TP1 coverage gate in this arm."
+    result: "Locked recent 11060.21 with 25.92 percent drawdown. Hindsight 114160.29 at 46.60 percent, wick stress 46.87 percent. Other drawdowns 74.32, 65.77, 66.59 and 52.86 percent. All 60 base accounts reproduced."
+    notes: "Motivated by the TRX and WIF drawdown. Same two seats, original sizing, five known periods, primary locked 4/8@2x7, V5 and hindsight 2/8@2x19 diagnostics. Independent clocks and no refit."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: [spike-mac-v6-no-relay-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-second-cover-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
