@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-room-grid-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_room_grid
+    source_repo: darkforest-x/fable-trading
+    source_commit: 356697a74cbb2c8c9f9d5ea5fd8d2d9543cd04b0
+    generator_commit: 356697a74cbb2c8c9f9d5ea5fd8d2d9543cd04b0
+    source_path: experiments/active/exp-spike-mac-v6-room-grid-okx26-20261220-v1/okx26-mac-v6-room-grid.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-room-grid-okx26-20261220-v1/okx26-mac-v6-room-grid.json.gz
+    sha256: 8aa620bab998cdffd044231ac06f9db18134eb6a3bb858bfe696e00099f72f4d
+    size_bytes: 4130128
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Six starts and 800 identical portfolio keys with only the quoted room screen changed. 72 cached accounts, 19128 new paths. Matched controls and earlier-only selections kept distinct from hindsight."
+
   - artifact_id: spike-mac-v6-protected-room-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_protected_room
