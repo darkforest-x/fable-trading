@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-first-loss-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ffb06d8e1113c8ab7b1d35e5ed02502f0020afcc
+    status: active
+    question: "How much of the original Mac first-order loss was already negative before costs and how do the same funded IDs compare at matched random times?"
+    single_variable: "Hold the original paid first-order IDs and sizes fixed for attribution. Split gross-negative net losses from nonnegative gross turned negative after costs. Compare unit R on the same IDs across the original and both random clocks, regardless of shifted occupancy."
+    result: "Pending."
+    notes: "Existing original native receipts only. Distinguish unmatched originals and cost rescues. Reconcile first and concurrent cohorts to realized components and peak-to-trough contributions. Six windows and three fixed keys. Shifted receipts do not define new entry signals or balances."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-prior-retention-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7c8c6cf8266726edec4c0327d4aa257e1d1a84d3
