@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-week-cross-paid-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_week_cross_paid
+    source_repo: darkforest-x/fable-trading
+    source_commit: c29477a699c53dbe5fdbe96fb7041e67c90ced05
+    generator_commit: c29477a699c53dbe5fdbe96fb7041e67c90ced05
+    source_path: experiments/active/exp-spike-mac-v6-week-cross-paid-okx26-20261220-v1/okx26-mac-v6-week-cross-paid.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-week-cross-paid-okx26-20261220-v1/okx26-mac-v6-week-cross-paid.json.gz
+    sha256: 4fb818320e0771964e1e483c0d8a89d898de2db0216ab63821fdcff633f38e85
+    size_bytes: 1176396
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Kept all 224 ranked paying additions, their identifiers, prior eligibility and the original calendar. Compared with and without adding unpaid virtual reservations. Six historical halves and four clocks. No forward observations."
+
   - artifact_id: spike-mac-v6-week-cross-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_week_cross
