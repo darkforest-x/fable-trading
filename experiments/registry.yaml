@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-calendar-prefix-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 17196fdad143e49b00385cee12b8836ae1674ff6
+    status: active
+    question: "For the full pre-rotation calendar, can every native publication be reproduced at confirmation, including rejected and unfunded plans?"
+    single_variable: "Expand native as-of verification from funded plans to the original unfiltered calendar. Check full branch, mode, symbol, confirmation, score and delayed contract, binding each prior proof to the same window and event. No trade replay."
+    result: "Pending."
+    notes: "Read truncated input through the preceding close and confirmation, then the delayed quote. Keep discrepancies, observed arm and lifecycle separate. Cross-check recent simulated quote archive and overlap identity. Timing audit only, not a test of PnL."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-cell-history-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: e9a9c296442a984b6c3f46f3e7f35cafe2eaad0c
