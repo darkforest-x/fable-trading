@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-daily-routing-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_daily_routing
+    source_repo: darkforest-x/fable-trading
+    source_commit: a54d55a3eda1656d33f2ea8a7286f8f023e89ce4
+    generator_commit: a54d55a3eda1656d33f2ea8a7286f8f023e89ce4
+    source_path: experiments/active/exp-spike-mac-v6-daily-routing-okx26-20261220-v1/okx26-mac-v6-daily-routing.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-daily-routing-okx26-20261220-v1/okx26-mac-v6-daily-routing.json.gz
+    sha256: b9876180bc7db0a4525c01a8f19657ee3480abc24f01035fb73ac7ead07e740a
+    size_bytes: 201842
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "All 8390 broad real-clock plans classified, with physical native cutoffs on 1765 symbol days. Includes empty observations, aliases, standing collisions and prior-coin decisions. Historical membership only."
+
   - artifact_id: spike-mac-v6-quote-spacing-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_quote_spacing
