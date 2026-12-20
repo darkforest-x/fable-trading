@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-stop-distance-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6e1386397fd8aea6e8e5dd51f02743791de68902
-    status: active
+    source_commit: 9ffadc7039d184da5d11e1c9f62b91a869ffde8a
+    status: inconclusive
     question: "At the final funded admission before the first strict drawdown failure, did live units marked back to their original stops already exhaust the allowance?"
     single_variable: "Measure the original stop distance and exit friction on each open half at every close, including current admissions, against the running marked peak. Original sizing and fills only."
-    result: "Pending."
+    result: "Last admission warned in 25 of 30 earlier failures of the six retrospective winners. Five had no entry warning and required a higher subsequent peak. All six recent accounts had warnings without failing. Historical diagnostic only."
     notes: "Six historical halves, eight archived two-seat ledgers and all matched clocks. Keep the original stop even for protected halves as a conservative distance diagnostic. Track prior warnings and peak growth. No orders, changed exits or policy."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-stop-distance-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-stop-flip-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
