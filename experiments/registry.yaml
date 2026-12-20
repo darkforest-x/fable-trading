@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-stop-flip-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 89ef10fd4b63b9d077cb039d426ff5ad9f13bdff
+    status: active
+    question: "Can the first opposite Mac confirmation after a fully closed native stop supplement the locked calendar across six half years?"
+    single_variable: "Add only opposite native contracts in the first same-symbol NY source-week confirmation batch strictly after a unanimous latest batch of clean two-leg initial stops. Other finals supersede, any query batch consumes."
+    result: "Pending."
+    notes: "Use all original broad observations as context. Require M5 stop reach without target overlap. No parameter sweep. Compare chronology, displacement and matched controls with existing payer and seat rules."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-window-edges-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ea2eaad2322b8e483b208d6ecd93a0265249a6c9
