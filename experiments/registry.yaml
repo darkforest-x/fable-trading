@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-week-carry-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 36a0beae639e2f4d7811d3b3681675ee3d253e3c
+    status: active
+    question: "Can positive net R of the same model and side in the immediately preceding complete New York signal week admit useful extra native opportunities?"
+    single_variable: "Supplement the fixed calendar only when every previous-week native offer of that subtype and direction has settled by the weekly boundary and their sum after all costs is strictly positive. One unit of initial stop per offer. No new parameters or allocation changes."
+    result: "Pending."
+    notes: "Six historical starts and four clocks, original 4/8@2x7. Exclude partial and empty predecessor weeks, including simultaneous boundary decisions. Track original offers regardless of funding. Compare true and truncated event streams, independent joins, controls, substitutions and overlaps."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-target-payers-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 71f0beb550be0fff14d3dbd0e71ae994dc4b7804
