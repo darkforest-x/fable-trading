@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-volume-floor-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 23351cb22352662473a59f4ef14352e0bda793e6
-    status: active
+    source_commit: 29ff3fd4ec9be47fd6bd87fa545f8c281f554d84
+    status: inconclusive
     question: "What minimum underlying amount per reported OKX vol unit would the archived fills require within the original five-minute candles?"
     single_variable: "Execution evidence only. Aggregate planned underlying quantities by account, symbol and observed candle. Use the following bar for entries after the delayed close and the original exit bar for each half. No fills, costs, selections or budgets change."
-    result: "Pending."
+    result: "Reconciled 21850 parent orders across 192 books with 4491 unique bars. 464 same-bar entries and exits, 120 adverse full-bar entry conflicts with repetitions. Dec 14 PIPPIN needs 62120.51 USDT gross at the locked key and 1324511.38 at retrospective 2/8@2x19, requiring at least 637.0773 and 13583.5357 underlying per reported unit under full turnover access. No inferred multiplier or fill changes."
     notes: "Reconcile six windows, eight keys and four clocks with original receipts, price hashes, fees and turnover. Check zero volume, same-bar overlap, entry budget conflicts and the necessary per-unit conversion. No inferred contract value, realized participation, queue or book depth."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-volume-floor-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-window-identity-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-volume-floor-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_volume_floor
+    source_repo: darkforest-x/fable-trading
+    source_commit: 29ff3fd4ec9be47fd6bd87fa545f8c281f554d84
+    generator_commit: 29ff3fd4ec9be47fd6bd87fa545f8c281f554d84
+    source_path: experiments/active/exp-spike-mac-v6-volume-floor-okx26-20261220-v1/okx26-mac-v6-volume-floor.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-volume-floor-okx26-20261220-v1/okx26-mac-v6-volume-floor.json.gz
+    sha256: 33a2657c37fc08d9f9851c3dac66ed240920df9f0a2903c59572f6229baf70fa
+    size_bytes: 3365163
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Historical gross demand by account, instrument and five-minute bar, signed receipt legs, raw OKX vol and source checks. Unknown timestamped unit conversions. No depth, matching, margin or performance claims."
+
   - artifact_id: spike-mac-v6-window-identity-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_window_identity
