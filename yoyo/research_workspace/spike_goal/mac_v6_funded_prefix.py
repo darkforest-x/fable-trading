@@ -54,6 +54,18 @@ def path(name):
     return p.ROOT/f"exp-spike-{name}-okx26-20261220-v1"/f"okx26-{name}.json.gz"
 
 
+def previous_observer(code):
+    """Undo only the two changes that introduced the boundary observer argument."""
+    for new, old in (
+        ("minimum, *, observer=observe):", "minimum):"),
+        ("output, digest = observer(exe,", "output, digest = observe(exe,"),
+    ):
+        if code.count(new) != 1:
+            raise ValueError("Unexpected observer signature or invocation")
+        code = code.replace(new, old)
+    return sha256(code.encode()).hexdigest()
+
+
 def accounts(ledger, entry):
     """Union on window-qualified native IDs, before any net or win lookup."""
     before = {k for k, v in ledger["calendar"].items() if "4/8@2x7" in v["funded"]}
@@ -180,9 +192,11 @@ def main(root):
              fw.__file__, ref.radar.BRIDGE, check.five.__file__, check.five.five.__file__, check.five.five.BRIDGE,
              check.context.__file__, check.boxes.__file__, ref.ref.week.first.__file__]
     sources = {f.name: o.sha(f) for f in map(Path, files)}
+    version = previous_observer(Path(check.__file__).read_text())
     for src in (prior, native, raw, recovered):
         for k in src["sources"].keys() & sources.keys():
-            assert src["sources"][k] == sources[k], k
+            digest = version if src is prior and k == "mac_v6_cross_prefix.py" else sources[k]
+            assert src["sources"][k] == digest, k
     periods, jobs = {}, []
     for n in raw["windows"]:
         ledger = identity["periods"][n]
@@ -255,7 +269,8 @@ def main(root):
     for entry in periods.values():
         assert entry["proof"].keys() | entry["failures"].keys() == entry["roles"].keys()
         entry["counts"] = dict(Counter(v["source"] for v in entry["proof"].values()))
-    result = dict(inputs=inputs, sources=sources, chart=chart, engines=ref.radar.ENGINES, desk=o.DESK,
+    result = dict(inputs=inputs, sources=sources, chart=chart, original_observer=version,
+                  engines=ref.radar.ENGINES, desk=o.DESK,
                   swift_version=swift, minimum_stop=minimum, windows=raw["windows"], periods=periods)
     with target.open("xb") as stream:
         stream.write(m.c.pack(result))

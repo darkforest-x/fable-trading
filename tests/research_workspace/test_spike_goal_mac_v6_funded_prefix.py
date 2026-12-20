@@ -1,9 +1,19 @@
 from hashlib import sha256
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from yoyo.research_workspace.spike_goal import mac_v6_funded_prefix as audit
+
+
+def test_boundary_change_only_allows_native_observer_injection():
+    source = Path(audit.check.__file__).read_text()
+    digest = "18903964d97676340e43c06271f1b714a6374a9f845da865f590fffbe49e8683"
+    assert audit.previous_observer(source) == digest
+    assert audit.previous_observer(source+"\n") != digest
+    with pytest.raises(ValueError):
+        audit.previous_observer(source.replace("observer=observe", "observer=None"))
 
 
 def test_funded_union_keeps_losses_and_displacements_without_using_profit():
