@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-cross-prefix-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a15d03e0ae7fb8d676c10c1360c621c4d783f3ee
+    status: active
+    question: "Do all 503 existing weekly-cross invitations have an independently reproducible native publication before their delayed quote, including Mac5, duplicate contracts and the earlier half?"
+    single_variable: "Physically clip local native data to each signal and five minutes earlier. Compare the complete branch history for its symbol and both weekly clocks, then the first publication, weekly reference, signed close pair, score, delayed quote and original rounded contract. Do not change any trading decisions."
+    result: "Pending."
+    notes: "Freeze all six-window broad invitation IDs before examining routes or receipts. Include removed duplicates and preserve any mismatch. Read registered Swift bridges and local closed candles only. Timing and identity audit, no return inference or proof of exhaustive candidate search."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-cross-vacancy-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 1a5bb1551e39472962ba20c98fc01689ecb8d389
