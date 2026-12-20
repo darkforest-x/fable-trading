@@ -77,7 +77,7 @@ def pick(earlier):
     return max(scores,key=scores.get) if scores else None
 
 
-def weights(rows,tape,n,slots,scale,observer=None,variant="risk"):
+def weights(rows,tape,n,slots,scale,observer=None,variant="risk",*,second_eligible=None):
     """Apply one scale to all four V5.0 constraints. Only current marks size entries."""
     assert variant in EIGHTHS or (variant in VARIANTS and variant!="fractions")
     eighths = EIGHTHS.get(variant,4 if variant=="opening" else None)
@@ -92,7 +92,8 @@ def weights(rows,tape,n,slots,scale,observer=None,variant="risk"):
         if s in active or (slots and len(active)>=slots):
             status[key] = "symbol" if s in active else "capacity"
             continue
-        if not row["payer"]:
+        if not row["payer"] or (second_eligible is not None and used[i]>src.EPS
+                               and not second_eligible[key]):
             status[key] = "virtual"
             active[s] = row["last"]
             continue
@@ -205,13 +206,14 @@ def scan(rows,tape,grid,reference,details,variant="risk"):
     return stats
 
 
-def audit(rows,tape,grid,key,expected,exe,seat,variant="risk"):
+def audit(rows,tape,grid,key,expected,exe,seat,variant="risk",*,second_eligible=None):
     """Physically remove future quotes and marks, then verify Swift sizing."""
     slots,number = key.split("x")
     limit = int(slots) if slots!="unlimited" else 0
     scale = int(number)
     checks = []
-    nav,_,fills,status = weights(rows,tape,len(grid),limit,scale,checks,variant)
+    nav,_,fills,status = weights(rows,tape,len(grid),limit,scale,checks,variant,
+                                 second_eligible=second_eligible)
     assert fills==expected and nav[-1]>0
     src.check_seats(rows,{k:("risk" if v=="budget" else v) for k,v in status.items()},limit,seat)
     values = json.loads(subprocess.check_output([exe],input=json.dumps([x for x,_ in checks]).encode()))
@@ -230,7 +232,10 @@ def audit(rows,tape,grid,key,expected,exe,seat,variant="risk"):
                 piece = np.vstack([piece,np.zeros((1,3))])
             clips.append(piece)
             offset += len(piece)
-    early,_,book,_ = weights(past,np.vstack(clips),cut+2,limit,scale,variant=variant)
+    prefix = None if second_eligible is None else {r["event"]:second_eligible[r["event"]] for r in past}
+    early,_,book,states = weights(past,np.vstack(clips),cut+2,limit,scale,variant=variant,
+                                   second_eligible=prefix)
+    assert states=={r["event"]:status[r["event"]] for r in past}
     assert book==[v for v in fills if v["i"]<=cut]
     np.testing.assert_allclose(early[:cut+1],nav[:cut+1],atol=1.e-9,rtol=0)
     return dict(prefix=len(book),swift=len(checks))

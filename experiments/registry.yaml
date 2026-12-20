@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-second-cover-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1d4dcb3f85d8cb073c85c398fda6eade4e9e96a0
+    status: active
+    question: "Do concurrent orders amplify peak-to-trough losses, and does first-target cost coverage improve admission?"
+    single_variable: "On funded overlap only, reserve without funding if per-unit net TP1 payoff is smaller than stop loss including entry and exit fees and slippage. Preserve quotes, seats, sizes, exits and actual funding."
+    result: "Pending."
+    notes: "Fixed two-seat V5, prior-selected 4/8@2x7 primary, post-hoc 2/8@2x19 stress. Five known historical windows. Compare matched and two random clocks without refitting."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-fractions-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7c1681a272e1afdc0cc59414f86a7e7103700d53
