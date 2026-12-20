@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-m1-pair-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_m1_pair
+    source_repo: darkforest-x/fable-trading
+    source_commit: 228205e6c028d6bcaebd3a18ea28e29759743099
+    generator_commit: 228205e6c028d6bcaebd3a18ea28e29759743099
+    source_path: experiments/active/exp-spike-mac-v6-m1-pair-okx26-20261220-v1/okx26-mac-v6-m1-pair.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-m1-pair-okx26-20261220-v1/okx26-mac-v6-m1-pair.json.gz
+    sha256: 9fdd5834e7a072eab8768d10c721facdc5feb9fd98dc47ca731133e993dd63f6
+    size_bytes: 1281210
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original two-seat Mac account with at most one additional distinct M1 subtype per NY week, coin and side. Native confirmations, receipt identities, matched controls, fixed fees and chronological funding. Non-M1 calendar entries unchanged. Historical evidence only."
+
   - artifact_id: spike-mac-v6-family-first-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_family_first
