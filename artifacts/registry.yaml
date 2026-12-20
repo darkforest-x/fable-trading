@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-relative-paid-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_relative_paid
+    source_repo: darkforest-x/fable-trading
+    source_commit: 51bc03c5939ba062031abaab3d328632aba4cdcc
+    generator_commit: 51bc03c5939ba062031abaab3d328632aba4cdcc
+    source_path: experiments/active/exp-spike-mac-v6-relative-paid-okx26-20261220-v1/okx26-mac-v6-relative-paid.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-relative-paid-okx26-20261220-v1/okx26-mac-v6-relative-paid.json.gz
+    sha256: 4389268c28c1d8987ba5cafc59e227a42a90047b44fbcc6546de995a6cc89351
+    size_bytes: 3701152
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Six historical windows with four account clocks each. Only new unpaid ratio invitations withheld. Retains orders, matched and random controls, eligibility, displacement witnesses and drawdown stress. No forward or fill certification."
+
   - artifact_id: spike-mac-v6-funded-prefix-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_funded_prefix

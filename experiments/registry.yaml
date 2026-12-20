@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-relative-paid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: bdf2e2d9ab4e57481ab89feb87bddf5fec3e4648
-    status: active
+    source_commit: 51bc03c5939ba062031abaab3d328632aba4cdcc
+    status: rejected
     question: "How many originals displaced by the Mac relative break are recovered if only new non-paying reservations are withheld?"
     single_variable: "Against the frozen relative-break account with all other rules unchanged, admit its supplementary signals only when the original strictly prior settled funding gate permits payment. Keep all standing real and virtual orders, chronology, terms, risk, allocation and costs."
-    result: "Pending."
+    result: "Removed 543 supplementary non-paying reservations. Restored 13 of the 44 missing recent originals. ETH remained blocked by funded YB and UNI. Recent end 2977.47 vs 2145.54 previously and 12129.44 without additions. Close drawdown worsened from 46.11% to 59.83%. Three losing periods, zero reached tenfold."
     notes: "Reconfirm the old invitation IDs and eligibility before replay. Distinguish full seats strictly before the quote from ordered arrivals at the same close. Identify funded, existing virtual and new virtual occupants, then reconcile restored and newly displaced fills at 4/8@2x7 on six windows and four independent account clocks."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-relative-paid-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-funded-prefix-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
