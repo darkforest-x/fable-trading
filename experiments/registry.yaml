@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-daily-receiver-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 95c1d8b196c4652cba78d7fb1720fd0fa9af2e00
+    status: active
+    question: "Can allowing prior receiving-side V3 longs under a strictly prior same-coin daily M1-C recovery turn existing virtual reservations into useful capital without displacing calendar trades?"
+    single_variable: "Fund the prior receiving direction only for V3 longs with a confirmed D1 recovery observation. Apply to all coins and all matching economic representatives. Zero and missing settlements still fail."
+    result: "Pending."
+    notes: "Post hoc single admission experiment. Freeze original calendar rankings, virtual seat and release times, execution, costs, exposure and native receipts. Verify unchanged occupancy, matched controls and downside replay. No tuning or deployment."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-virtual-budget-okx26-20261219-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 2b01d8c835c5216f3a7463b395e45f12b1e36d81
