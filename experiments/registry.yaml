@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-breadth-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 550ac8139f1c31a52864df2aaf6fe32738904cb6
+    status: active
+    question: "Does opposing 24-hour breadth among other fixed OKX26 contracts protect the original Mac account across regimes?"
+    single_variable: "Before the delayed quote, reject only original payable applications whose side opposes the net count of rising minus falling peers over 288 M5 intervals at confirmation. Exclude the candidate from the fixed desk list. Ties pass. Unwarmed peers abstain. No new invitations or other rule changes."
+    result: "Pending."
+    notes: "Read all 26 histories independently of trade availability. Reconcile published M5 closes and compare repeated observations across windows, including their active sets. Verify in Swift and replay fixed clocks with the original costs, risk and virtual seats. Attribute common and changed decisions against the BTC check post hoc, not for entry."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-relative-paid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 51bc03c5939ba062031abaab3d328632aba4cdcc
