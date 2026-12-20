@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-prior-payers-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e22ba5a830c70202f0f097533174a1aef3a621c4
+    status: active
+    question: "Which if any of all 160 authorized two-seat settings have enough original paid opportunities to reach the objective in the earliest half, even with future knowledge?"
+    single_variable: "Extend the prior paid-only upper bound to all remaining two-seat keys, with arbitrary omission, original native tickets, original sizing and strict M5 drawdown. Reuse the eight certified keys on all four clocks."
+    result: "Pending."
+    notes: "UTC 2024-06-01 to 2024-12-01. Compare each maximum with its same-key chronological ledger. Preserve every maximizing witness, its independent Swift allocation and extreme stress. No oracle choice may feed selection. Distinguish strict M5 infeasibility from stress on a particular witness."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-m1-pair-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 228205e6c028d6bcaebd3a18ea28e29759743099
