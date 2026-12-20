@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-anchor-paid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: c0beaabb52e332bcfae2d5e31977ae90f576c0a1
-    status: active
+    source_commit: 5d0873cde61bbf9fc18715f8b91bd91ec861d658
+    status: rejected
     question: "Can the latest higher-chart proposal with a strictly prior unambiguous first target support new same-symbol, same-direction quotes in the original two-seat calendar?"
     single_variable: "Only supplement when the existing latest strictly earlier higher-chart quote in the same NY signal week is aligned and its native TP1 has already closed unambiguously before confirmation, strictly before contractual expiry. No use of runner performance, funding assignment or earlier substitute anchors."
-    result: "Pending."
+    result: "Rejected. All five direct additions lost on aggregate and all five drawdowns exceeded 66%. Recent 85 new funded trades lost 1039.24 U, end 2861.51 U, drawdown 66.50%. Existing bar ordering limitations remain."
     notes: "Original calendar plus one independent invitation on broad representatives. Frozen 4/8@2x7, four clocks and five historical windows. Check original lead selection and causal Swift receipt publication with prefix truncation. Record cold-start disagreements separately for the first partial overlap week."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-anchor-paid-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-runner-order-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

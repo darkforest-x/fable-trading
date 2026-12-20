@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-anchor-paid-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_anchor_paid
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5d0873cde61bbf9fc18715f8b91bd91ec861d658
+    generator_commit: 5d0873cde61bbf9fc18715f8b91bd91ec861d658
+    source_path: experiments/active/exp-spike-mac-v6-anchor-paid-okx26-20261220-v1/okx26-mac-v6-anchor-paid.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-anchor-paid-okx26-20261220-v1/okx26-mac-v6-anchor-paid.json.gz
+    sha256: 4e13b26e9bf7442e75d85d05e33eb08dd1e0d85b74da5f33f7207bc370412cc7
+    size_bytes: 1189671
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Signed TP1 observer with a strict earlier cutoff and larger chart selection. 7139 shared full-week decisions identical. 30 anchor ID differences on the partial start week, two invitation differences. All raw differences preserved."
+
   - artifact_id: spike-mac-v6-runner-order-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_runner_order
