@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-sibling-order-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_sibling_order
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0cc9d554c44cbaf22b2b2a3ec636b558b32462e0
+    generator_commit: 0cc9d554c44cbaf22b2b2a3ec636b558b32462e0
+    source_path: experiments/active/exp-spike-mac-v6-sibling-order-okx26-20261220-v1/okx26-mac-v6-sibling-order.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-sibling-order-okx26-20261220-v1/okx26-mac-v6-sibling-order.json.gz
+    sha256: 688027cceba527d604766587685dd7927579ccb3cae585002b41f118fadda999
+    size_bytes: 17630
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same-bar sibling protection coverage only. Native order policy, remaining receipts, fixed assignments, fees and PnL unchanged. Price inequalities are not liquidity evidence."
+
   - artifact_id: spike-mac-v6-stop-range-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_stop_range

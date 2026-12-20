@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-sibling-order-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ce984d200e48fb883c5b3ba09b3f530d1198ff27
-    status: active
+    source_commit: 0cc9d554c44cbaf22b2b2a3ec636b558b32462e0
+    status: inconclusive
     question: "Does the stored dual-touch stress cover the ordering of a first target and a newly protected sibling exit on the very same bar?"
     single_variable: "Audit recorded sibling same-bar exits only. Check the strict price inequalities for a still-open runner to be compatible with the same M5 extremes and close, plus the presence of archived reverse receipts. Keep all prices, path policies, gate, risks and assignments unchanged."
-    result: "Pending."
+    result: "Of 84 same-bar protective exits, 76 including all seven recent originals allow a different ordering consistent with the M5 envelope. None had a per-leg dual-touch flag or reverse receipt. The 7 cover 37257.67 U locked and 562376.29 U retrospective notional. Actual price order unknown."
     notes: "Fixed five historical windows, four clocks, three original books. No path replay, new fills, changed order policy or hypothetical PnL. Include non-same-bar guards, native timestamps, expiry, quantity, and contemporaneous funded quote overlap."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-sibling-order-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-stop-range-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
