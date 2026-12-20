@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-room-grid-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: fd6dbd3ced32b96565d38b88dcdbdedfd6f69fc0
+    status: active
+    question: "Does positive first-target room improve the original fixed 800-cell panel and three-half chronological picks across six windows?"
+    single_variable: "Change only the protected-room screen per paired account key. Reuse the original 800 keys and selection logic. No additional tunable settings or changes to risk or exits."
+    result: "Pending."
+    notes: "Reuse all 72 registered filtered ledgers. Compare within identical keys for the original clocks, matched clocks and both random controls. Separate historical chronological selection from ex-post common feasible sets, recent winners and stress checks."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-protected-room-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ea8168f7580588f4cbceb4e70f1e89e7464a27c9
