@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-protected-room-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 25468a0a1354b9a91632fa3972be020385fcc471
+    status: active
+    question: "Does positive quoted net room at the first target with a protected runner remove cost-only losses while preserving the strongest trades?"
+    single_variable: "Before seat reservation keep only contracts with positive static two-half net room. Same limit on both legs uses maker on both, otherwise value the runner at the existing fee-only protection level with market friction."
+    result: "Pending."
+    notes: "Quotes and posted targets at each native delayed clock only. No future funding in this test, unchanged actual charges and original realized exit paths. Reconcile fixed V5, locked and stress accounts over six windows and matched clocks."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-peer-lead-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6624711ae5cc2eb90ab2496352d985ef4ff94a5e
