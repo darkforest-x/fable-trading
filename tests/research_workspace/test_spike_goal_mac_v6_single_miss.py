@@ -75,12 +75,12 @@ def test_split_effect_accepts_an_unfunded_omission_with_no_account_change():
 def test_split_effect_rejects_duplicate_event_ids(side):
     base = account(100.0, 0.10, orders=[order("drop", 1.0), order("keep", 2.0)])
     changed = account(99.0, 0.10, orders=[order("keep", 2.0)])
-    repeated = account(100.0, 0.10, orders=[order("drop", 1.0), order("keep", 2.0),
-                                             order("keep", 3.0)])
+    # A silent dictionary overwrite would still reconcile the end-equity delta.
     if side == "base":
-        base = repeated
+        base = account(100.0, 0.10, orders=[order("drop", 1.0), order("keep", 2.0),
+                                            order("keep", 2.0)])
     else:
-        changed = repeated
+        changed = account(99.0, 0.10, orders=[order("keep", 2.0), order("keep", 2.0)])
 
     with pytest.raises((ValueError, AssertionError)):
         study.split_effect(base, changed, "drop")
