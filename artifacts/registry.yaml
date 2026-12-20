@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-cross-quote-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_cross_quote
+    source_repo: darkforest-x/fable-trading
+    source_commit: da77de5def3421c23381ee220f599518755077d6
+    generator_commit: da77de5def3421c23381ee220f599518755077d6
+    source_path: experiments/active/exp-spike-mac-v6-cross-quote-okx26-20261220-v1/okx26-mac-v6-cross-quote.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-cross-quote-okx26-20261220-v1/okx26-mac-v6-cross-quote.json.gz
+    sha256: 104ce83103df01cbdda53aa3dea58dbf7234f7188ea85fc9954c093d0cae9dfa
+    size_bytes: 1163549
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Pre-admission check only on native delayed quotes. All 503 cross requests matched both physical prefix archives, including first-M5 and duplicates. Paired and randomized controls inherit the original invitation label. Both prior baselines retained."
+
   - artifact_id: spike-mac-v6-cross-boundary-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_cross_boundary
