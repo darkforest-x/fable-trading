@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-risk-recurrence-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 594fddc1df51c7f305a267262d9bf9647afc4973
-    status: active
+    source_commit: f943e8303d8bfe297d457df35aa5ff25b32d0c52
+    status: inconclusive
     question: "Are the 85 early drawdown failures unique to opening exposure or can the same archived curves breach again after every funding seat has emptied?"
     single_variable: "Partition unchanged historical marks into nonoverlapping drawdown intervals separated by an actual flat funded close. Check counts independently backwards and locate the latest possible start and the second half."
-    result: "Pending."
+    result: "Of 85 earlier failures in the 17 retrospective settings, 65 have later breaches using disjoint funded orders and 51 breach within the second half. The 200 repeat drops have 32 distinct largest contributors, disjoint from the seven initial ones. The June 2026 fixed start is uniquely sensitive to the June 13 peak among these five halves."
     notes: "Original 17 retrospective winners, V5 sizing and the three-half reference on the warm mask, six windows and four clocks. No new trades, orders, parameters, peak resets in reported performance or date selection. Pure path diagnostic."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-risk-recurrence-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-support-overlap-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

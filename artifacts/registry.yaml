@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-risk-recurrence-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_risk_recurrence
+    source_repo: darkforest-x/fable-trading
+    source_commit: f943e8303d8bfe297d457df35aa5ff25b32d0c52
+    generator_commit: f943e8303d8bfe297d457df35aa5ff25b32d0c52
+    source_path: experiments/active/exp-spike-mac-v6-risk-recurrence-okx26-20261220-v1/okx26-mac-v6-risk-recurrence.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-risk-recurrence-okx26-20261220-v1/okx26-mac-v6-risk-recurrence.json.gz
+    sha256: ea2b4b3095bdafc44c51dda273738e24f74d2a0967137ddd22516adcb5e0f117
+    size_bytes: 761222
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "456 existing accounts, four clocks, six windows. Native signed order marks with unchanged endpoint, fees, positions and drawdown. Forward and reverse scheduling agree on 1672 separated drops. No new trades."
+
   - artifact_id: spike-mac-v6-support-overlap-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_support_overlap
