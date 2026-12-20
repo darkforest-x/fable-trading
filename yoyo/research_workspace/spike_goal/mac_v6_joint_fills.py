@@ -4,7 +4,8 @@
 Only observe actual archived fill sizes. No replacement price, order, balance
 or decision is derived from a subsequent high, low or minute.
 """
-from math import fsum, isclose
+from decimal import Decimal
+from math import fsum, isclose, ulp
 from pathlib import Path
 import sys
 
@@ -57,6 +58,89 @@ def check_entry(info, recorded, ticket):
     assert [ticket["stop"], *ticket["targets"]] == [round(x*price/price, digits) for x in recorded["levels"]]
 
 
+def native_rate(price, quantity, rate, precision):
+    """Mirror ActualFillFee with the native quote and USDT money types."""
+    from nautilus_trader.model.currencies import USDT
+    from nautilus_trader.model.objects import Money, Price
+
+    assert USDT.precision == 8
+    return float(Money(Price(price, precision).as_decimal()*quantity*Decimal(str(rate)), USDT))
+
+
+def reference(ticket, charge=native_rate):
+    """Recover both reference-leg commissions before portfolio risk sizing."""
+    btc = ticket["symbol"] == "BTC-USDT-SWAP"
+    digits = 10 if ticket["symbol"] == "PEPE-USDT-SWAP" else 7
+    legs = sorted(ticket["legs"], key=lambda v: v["key"].rsplit("/", 1)[-1])
+    encodings = {}
+    # The two original BTC encodings in radar_capital are both allowed. Record
+    # every compatible encoding and require the same one for both sibling legs.
+    for scale in ((10**digits, 10**digits*2**-12) if btc else (1,)):
+        precision = (0 if scale == 10**digits else 12) if btc else digits
+
+        def quote(price):
+            return round(price*10**digits)*(scale/10**digits) if btc else price
+
+        entry = quote(ticket["price"])
+        risk = ticket["side"]*(entry-quote(ticket["stop"]))
+        quantity = max(1, int(1000/entry))
+        assert risk > 0 and (not btc or quantity == 1)
+        opened = charge(entry, quantity, m.c.TAKER, precision)
+        closed = [charge(quote(x["exit_price"]), quantity,
+                         m.c.MAKER if x["reason"] == 4 else m.c.TAKER, precision) for x in legs]
+        ratios = [(opened+fee)/(quantity*risk) for fee in closed]
+        distances = [abs(r-x["fees"])/ulp(x["fees"]) for x, r in zip(legs, ratios)]
+        if max(distances) <= 4:
+            encodings[str(scale)] = dict(quantity=quantity, entry=opened, exits=closed, risk=risk,
+                                         ratios=ratios, max_ulps=max(distances))
+    assert len(legs) == 2 and encodings, (ticket["event"], ticket["symbol"], ratios, [x["fees"] for x in legs])
+    return encodings
+
+
+def reconcile(orders, stats, records, lookup):
+    """Retain the old direct notional check separately from the native fee identity."""
+    events = [o["event"] for o in orders]
+    assert len(set(events)) == len(orders) == stats["trades"] and not stats["insolvent"]
+    entry, exits, limits, fees, rebuilt = [], [], [], [], []
+    parts = {f: [] for f in m.src.FIELDS}
+    for order in orders:
+        k = order["event"]
+        t, receipt = lookup[k], records[k]
+        assert order["i"] == receipt["i"] and isclose(order["units"]*t["risk"], order["risk"])
+        entry.append(order["units"]*receipt["entry"])
+        for leg in receipt["legs"]:
+            value = .5*order["units"]*leg["fill"]
+            exits.append(value)
+            fees.append(value*(m.c.MAKER if leg["maker"] else m.c.TAKER))
+            if leg["maker"]:
+                limits.append((k, leg, value))
+        for field in parts:
+            parts[field].extend(.5*order["risk"]*x[field] for x in t["legs"])
+        # Each compatible encoding has already matched both archived ratios.
+        ref = next(iter(receipt["reference"].values()))
+        rebuilt.extend(.5*order["risk"]*x for x in ref["ratios"])
+    assert len(exits) == 2*len(entry) and isclose(fsum(entry), stats["turnover"], rel_tol=1.e-10)
+    for field, values in parts.items():
+        assert isclose(fsum(values), stats["components"][field], abs_tol=1.e-6)
+    direct = fsum(entry)*m.c.TAKER+fsum(fees)
+    booked = fsum(parts["fees"])
+    assert isclose(fsum(rebuilt), booked, rel_tol=2.e-15, abs_tol=0.)
+    groups = {}
+    for name in ("through", "touch", "miss"):
+        subset = [(k, leg, v) for k, leg, v in limits if leg["classification"] == name]
+        groups[name] = dict(n=len(subset), parents=len({k for k, _, _ in subset}),
+                            first=sum(leg["part"] == 0 for _, leg, _ in subset),
+                            amount=fsum(v for _, _, v in subset))
+    assert sum(g["n"] for g in groups.values()) == len(limits)
+    return dict(events=events, trades=len(events), entry=fsum(entry), exits=fsum(exits),
+                maker_n=len(limits), maker_amount=fsum(v for _, _, v in limits), groups=groups,
+                outside=sum(not leg["fill_inside"] for _, leg, _ in limits),
+                off_limit=sum(not leg["fill_at_limit"] for _, leg, _ in limits),
+                worse=sum(leg["worse"] for _, leg, _ in limits),
+                direct=direct, booked=booked, rebuilt=fsum(rebuilt), residual=booked-direct,
+                direct_match=isclose(direct, booked, abs_tol=1.e-5))
+
+
 def exposure(orders, stats, records, lookup):
     fills = []
     for row in orders:
@@ -65,7 +149,7 @@ def exposure(orders, stats, records, lookup):
         fills.append(dict(row, net=amount))
     assert isclose(fsum(t["net"] for t in fills)+m.c.CAPITAL, stats["end"], abs_tol=1.e-6)
     assert sum(t["net"] > 0 for t in fills) == stats["win"]
-    balance = maker.exposure(dict(stats, orders=fills), lookup, records)
+    balance = reconcile(fills, stats, records, lookup)
     seen = {t["event"]: records[t["event"]]["next"] for t in fills}
     impact = gap.weight(seen, fills)
     assert isclose(impact["turnover"], balance["entry"])
@@ -137,7 +221,8 @@ def main(root):
                     first, prices = frames[t["symbol"]]
                     assert prices[t["last"]-first].tolist() == proof["bar"]
                     assert t["stop"] == proof["original"]
-                records[k] = dict(info, model=t["model"], next=gap.observed(t, frames, times), conflict=match)
+                records[k] = dict(info, model=t["model"], next=gap.observed(t, frames, times),
+                                  conflict=match, reference=reference(t))
             results = {k: exposure(v, raw["periods"][n][label][k], records, lookup) for k, v in accounts.items()}
             out[label] = dict(records=records, accounts=results)
         print(n, len(out["all"]["records"]), flush=True)

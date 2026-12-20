@@ -1,8 +1,40 @@
 from copy import deepcopy
+from decimal import Decimal, ROUND_HALF_UP
 
 import pytest
 
 from yoyo.research_workspace.spike_goal import mac_v6_joint_fills as study
+
+
+def rounded(price, quantity, rate, precision):
+    value = Decimal(str(price))*quantity*Decimal(str(rate))
+    return float(value.quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP))
+
+
+def test_commission_is_rounded_at_native_size_before_scaling_both_legs():
+    price, stop = .28061, .27847
+    risk, qty = price-stop, 3563
+    a = rounded(price, qty, .0005, 7)
+    b = rounded(stop, qty, .0005, 7)
+    c = rounded(.3, qty, .0002, 7)
+    ticket = dict(event="x", side=1, symbol="TRX-USDT-SWAP", stop=stop, price=price, legs=[
+        dict(key="x/1", exit_price=stop, reason=1, fees=(a+b)/(qty*risk)),
+        dict(key="x/0", exit_price=.3, reason=4, fees=(a+c)/(qty*risk))])
+    actual = study.reference(ticket, rounded)["1"]
+    assert actual["quantity"] == qty and actual["exits"] == [c, b]
+    assert actual["ratios"][1]*risk != (price+stop)*.0005
+    ticket["legs"][0]["fees"] += 1.e-11
+    with pytest.raises(AssertionError):
+        study.reference(ticket, rounded)
+
+
+def test_scaled_btc_risk_uses_exact_tick_difference():
+    ticket = dict(event="y", side=1, symbol="BTC-USDT-SWAP", price=76970.2, stop=76245.46,
+                  legs=[dict(key="y/"+str(i), exit_price=76245.46, reason=1, fees=.10570388001214229)
+                        for i in (0, 1)])
+    result = study.reference(ticket, rounded)
+    assert result["10000000"]["risk"] == 7247400000
+    assert all(r["quantity"] == 1 for r in result.values())
 
 
 def test_registered_case_requires_both_legs_and_identical_price_levels():
