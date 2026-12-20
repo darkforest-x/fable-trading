@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-calendar-reclaim-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_calendar_reclaim
+    source_repo: darkforest-x/fable-trading
+    source_commit: 155cb58927733c4c4c30b7a5bedf66984fb76ba8
+    generator_commit: 155cb58927733c4c4c30b7a5bedf66984fb76ba8
+    source_path: experiments/active/exp-spike-mac-v6-calendar-reclaim-okx26-20261220-v1/okx26-mac-v6-calendar-reclaim.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-calendar-reclaim-okx26-20261220-v1/okx26-mac-v6-calendar-reclaim.json.gz
+    sha256: b1a63340374f3ccfa9b58e20784b07c9540f2220760de8410e486e628adad503
+    size_bytes: 938116
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Historical original calendar settlement and first broad confirmation observer. Includes every decision, controls, deduplication, ranking, allocations and displacement. Negative result."
+
   - artifact_id: spike-mac-v6-second-release-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_second_release

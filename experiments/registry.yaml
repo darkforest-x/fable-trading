@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-calendar-reclaim-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 527e3ab57de9367ef669dd66ca84eacdb2ec7a74
-    status: active
+    source_commit: 155cb58927733c4c4c30b7a5bedf66984fb76ba8
+    status: rejected
     question: "Does a same-direction confirmation back through the original calendar entry after a clean full stop supply new opportunities outside the original calendar?"
     single_variable: "Supplement only the first same-coin confirmation batch strictly after an original calendar clean full stop within its NY signal week, and only in the stopped direction strictly back through every stopped entry. Keep all original plans, payment, ranking, two-seat sizing, barriers and costs."
-    result: "Pending."
+    result: "745 clean calendar stops, 79 invitations, 45 additions, 26 payable and 18 funded with 3 winners. Original and matched improved in one of six halves only. Recent added orders earned 74.77 USDT, displaced 188.55 and lost 392.57 from resizing. Recent end 11623.08, DD 25.92 percent. No qualifying window."
     notes: "Original calendar before ranking, including unpaid and unallocated tickets. Mixed or later exits replace earlier evidence. No added order can provide a parent. Six windows, 4/8@2x7, paired and both random controls, timestamp clipping and Swift verification."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-calendar-reclaim-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-second-release-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
