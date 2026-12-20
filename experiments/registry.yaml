@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-cross-quote-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 46068901cf47b0f73c987807dd6b82b9d13d0ac6
+    status: active
+    question: "Does requiring a weekly crossing to remain favorable at its first delayed quote avoid stale admissions without displacing valuable standing positions?"
+    single_variable: "Only suppress a weekly-cross invitation when the actual unslipped quote five minutes after confirmation is back at or beyond the same NY boundary against its side. Apply equally to funded and virtual additions, without the vacancy rule. No change to any prices, cost, barriers or priority."
+    result: "Pending."
+    notes: "Precheck against both physical-prefix archives. Preserve the original pool, 4/8@2x7, six halves, paired plans and two random clocks inheriting original inclusion. Compare to full-cross and unmodified parent in the same periods. Simulated close prices do not establish executable depth or latency."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-cross-boundary-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 12a6af1b43bd1950d7d138a729260f27d3cc4874
