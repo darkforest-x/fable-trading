@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-week-cross-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e7c7b43806db3f13cdee42d98589fa18754801ba
-    status: active
+    source_commit: ae52e4f08da7e5f341e1eb2a6699821b4cba585e
+    status: rejected
     question: "Does an existing broad M1-M4 confirmation that crosses the NY week boundary close add useful funded trades to the original calendar?"
     single_variable: "Invite a broad candidate only on a signed cross from at or behind the week boundary close to strictly ahead between the last two M5 closes ending at confirmation. No original candidates removed."
-    result: "Pending."
+    result: "503 of 41859 native confirmations crossed the boundary close. 152 new orders with 87 wins, 109 distinct symbol and signal times. Full and paired improved in two windows. Earliest 790.45 with 56.74% drawdown. Recent 9439.60 with 33.08% drawdown despite 1545.27 direct net from 44 added orders."
     notes: "Use pre-window local bars only for missing boundary closes. No future quote or final return in the invitation. Fixed 4/8@2x7, original payer and priority, costs and native legs unchanged, six windows with paired and random inherited invitations. Historical only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-week-cross-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-risk-recurrence-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
