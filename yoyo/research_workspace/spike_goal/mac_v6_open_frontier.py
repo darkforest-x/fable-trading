@@ -86,6 +86,7 @@ def optimize(rows, tape, scale, fraction, limit=LIMIT):
     widths, counts = [], Counter()
     for j in range(len(rows)):
         current = pareto(incoming[j])
+        incoming[j].clear()
         widths.append(len(current))
         incoming[j+1].extend(current)
         for path, end in connected(rows, j):
@@ -101,6 +102,9 @@ def optimize(rows, tape, scale, fraction, limit=LIMIT):
                 factor = info["end"]
                 updated = min(ratio*factor, factor/info["high"])
                 incoming[dest].append((equity*factor, updated, earlier+path))
+                # Bound storage on dense calendars without dropping any nondominated state.
+                if len(incoming[dest]) % 4096 == 0:
+                    incoming[dest] = pareto(incoming[dest])
     best = pareto(incoming[-1])[0]
     return best, dict(widths=widths, segments=dict(counts), evaluated=sum(counts.values()))
 

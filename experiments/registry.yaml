@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-calendar-frontier-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 15e1947e491f1410f1822f0b251cddcc9dd2b8fb
+    status: active
+    question: "Can the locked account reach 100x from any subset of the original retained calendar when payer eligibility is relaxed, and what happens under the chronological default?"
+    single_variable: "Change only the payer eligibility of retained quotes. Allow any original quote, preserving original last-settlement attribution, actual funding, signed receipts, quote priority, exits, same-symbol exclusion, both seats and locked 4/8@2x7 sizing. Compare both ordered default and prior free-skip upper bound under the same change."
+    result: "Pending."
+    notes: "No risk search. Compare five windows and four clocks. Verify both original default and payer-only maximizing witness, strict DD, original intrabar stress, immutable native tapes, full Swift and VectorBT ledger checks. Oracle decisions never enter the chronological account."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-upper-relay-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 060e9f831500b7fdb6f31bf81bb7d46817cd29dc
