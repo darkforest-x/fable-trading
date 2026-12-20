@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-prior-frontier-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_prior_frontier
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8b5db1635a2ed4e782c6231c7209411855153180
+    generator_commit: 8b5db1635a2ed4e782c6231c7209411855153180
+    source_path: experiments/active/exp-spike-mac-v6-prior-frontier-okx26-20261220-v1/okx26-mac-v6-prior-frontier.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-prior-frontier-okx26-20261220-v1/okx26-mac-v6-prior-frontier.json.gz
+    sha256: a7456c92f1a02536c03c6163471b345c2d208b8dc1384de77bd551423c97d46f
+    size_bytes: 185310
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original 2024 summer native legs. Payer and full-calendar hindsight paths separately verified after ledger reconciliation. Not a trading rule."
+
   - artifact_id: spike-mac-v6-settlement-move-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_settlement_move
