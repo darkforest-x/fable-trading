@@ -179,10 +179,16 @@ def main(root):
     assert tuple(old["keys"]) == cover.KEYS and result["costs"] == [m.c.MAKER, m.c.TAKER, m.c.SLIP]
     files = [Path(f) for f in (__file__, RULE, week.__file__, week.prior.__file__, m.__file__, m.RULE,
                                m.src.__file__, m.c.__file__, m.rule.clock.__file__, m.policy.shadow.__file__)]
-    assert all(old["sources"][f.name] == m.o.sha(f) for f in files if f.name in old["sources"])
+    # The later archive added an opt-in no-relay mode. Require exact baseline
+    # parity in every cell before using its current default sizing code.
+    archive = week.prior.ceiling
+    control = m.p.archive(archive.REFERENCE, archive.DIGEST)
+    assert all(control["periods"][n][c][k]["base"] == old["periods"][n][c][k]["base"]
+               for n in old["periods"] for c in cover.CLOCKS for k in cover.KEYS)
+    assert all(control["sources"][f.name] == m.o.sha(f) for f in files if f.name in control["sources"])
     result.update(windows={**earlier["windows"], **old["windows"]}, keys=cover.KEYS, locked=cover.KEYS[1],
-                  sources={**old["sources"], **{p.name: m.o.sha(p) for p in files}},
-                  inputs=list(dict.fromkeys([*old["inputs"], pair.SHA, history.SHA, m.rule.clock.SHA,
+                  sources={**control["sources"], **{p.name: m.o.sha(p) for p in files}},
+                  inputs=list(dict.fromkeys([*old["inputs"], pair.SHA, archive.DIGEST, history.SHA, m.rule.clock.SHA,
                                               base.SHA, m.policy.weeks.SHA])), selection={},
                   stress_bars={history.prior.NAME: earlier["stress_bars"], **old["stress_bars"]},
                   swift_version=subprocess.check_output(["swiftc", "--version"], text=True))
