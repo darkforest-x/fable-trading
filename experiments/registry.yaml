@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-single-miss-okx26-20261221-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 10f81743ad8fb6024824e59689b01225b374bbb4
+    status: active
+    question: "Which individual missed entry, if any, removes a recent historical challenge pass after exact reallocation, and how does this relate to recorded execution constraints?"
+    single_variable: "Omit one funded parent before allocation, retaining the same two-seat calendar, versions, simulated costs, risk and settlement semantics. Match the identical event ID on each shifted clock."
+    result: "Pending."
+    notes: "Diagnostic only. Same 122 recent parent IDs, strict V5 reference, locked 4/8@2x7 and all six hindsight passes. Preserve absent matches and present but unfunded controls separately. No rule or account changes."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-semivariance-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 74d6e0759c6cdb6a8edce00d016bcbd04484c371
