@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-alert-interval-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3cf8574f1c6358f2313f6e89c4b77f9332871328
+    status: active
+    question: "Which signed changes and high-water increases separate hits from misses on the same admission batch, and which positions explain the distance to the drawdown limit?"
+    single_variable: "Decompose observed worst drawdown from each funded batch through the next admission inclusive. Attribute net mark changes separately to incumbents, current orders and any arrival costs at the right endpoint."
+    result: "Pending."
+    notes: "Six historical starts, eight archived account settings and four clocks. Inspect full paths but score only batches strictly before the first breach. No new fills, trading rule, parameter or altered risk."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-target-distance-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 448e61e7e6e2bf546d3e73d43b851767ae10b83d
