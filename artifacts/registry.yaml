@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-tiers-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_tiers
+    source_repo: darkforest-x/fable-trading
+    source_commit: d2f33988b8facfba9812cdaae806c8c77d4f94c8
+    generator_commit: d2f33988b8facfba9812cdaae806c8c77d4f94c8
+    source_path: experiments/active/exp-spike-mac-v6-tiers-okx26-20261220-v1/okx26-mac-v6-tiers.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-tiers-okx26-20261220-v1/okx26-mac-v6-tiers.json.gz
+    sha256: 0cdf6f65af456dff5ba5c4a94e7977310d3bbd7131d77c147f40a783e344f007
+    size_bytes: 10536433
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Regrade six registered 800-setting families and three historical as-of choices per family using four independent tiers with matched controls. No reranking, new accounts, or forward evidence."
+
   - artifact_id: spike-mac-v6-btc-direction-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_btc_direction

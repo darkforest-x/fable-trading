@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-tiers-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e1960fbed8a1ffc2fe532e8c0a3e6b1430d138a7
-    status: active
+    source_commit: d2f33988b8facfba9812cdaae806c8c77d4f94c8
+    status: inconclusive
     question: "Which of the six registered Mac grid histories and their locked chronological choices meet the four Owner-approved performance tiers?"
     single_variable: "Evaluate existing immutable marks only. Do not change a single setting, cost, candidate or ranking rule. Separate each tier and its intersection with basic, by period and by identical configuration over disjoint and all periods."
-    result: "Pending."
+    result: "None of 4800 family-settings pass even basic on all five disjoint halves. Recent counts are 4800 basic, 106 stable, 79 advanced and 47 challenge. The six as-of picks give 6, 3, 0, 0 there and 6, 0, 0, 0 in the overlapping earlier half. Original pick 12129.44 U and 25.92% drawdown. Historical only."
     notes: "Basic requires positive original and matched net profit and matched equity above both controls. Stable requires at least 10x and drawdown at most 30 percent, advanced at least 30x and at most 40 percent, challenge strictly above 100x and below 50.1 percent. No new forward claims."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-tiers-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-btc-direction-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
