@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-target-cover-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_target_cover
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6955bedf1001ed33bfdbf69e6e7ba609bf6318a7
+    generator_commit: 6955bedf1001ed33bfdbf69e6e7ba609bf6318a7
+    source_path: experiments/active/exp-spike-mac-v6-target-cover-okx26-20261220-v1/okx26-mac-v6-target-cover.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-target-cover-okx26-20261220-v1/okx26-mac-v6-target-cover.json.gz
+    sha256: b62e67185558e71258fbeb9dadcf310e09538ab7493c07f73e7bd7761fd0e272
+    size_bytes: 860514
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "All six native starts on the three previously fixed accounts and four clocks. Both limits less costs versus full stop, including unpaid reservations. Original exits unchanged."
+
   - artifact_id: spike-mac-v6-room-blocks-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_room_blocks
