@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-stop-range-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5ddb7f9cf743fd2704a25389bb19e738c1fbd28c
+    status: active
+    question: "Are the archived original and protective stop receipts supported by the five-minute trade ranges at their own native exits?"
+    single_variable: "Only audit stop-exit price evidence on the fixed books. Compare raw native prices and the existing signed slippage allowance to that bar, and initial stops to adverse opening gaps. Validate market expiries against their close as a control. Never change a fill, fee or account."
+    result: "Pending."
+    notes: "Five reused windows, four independently booked clocks, V5 reference, fixed x7 and retrospective x19. Check leg identity, quantities and signed costs. Do not infer protection activation at the open, an executable order size or a new return."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-chart-agreement-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f88a47b125ca562abcefb2275d454e680056aa4d
