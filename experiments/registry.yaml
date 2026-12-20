@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-target-payers-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: a28fd5537f07344b0fad50757734bf03083da7e0
-    status: active
+    source_commit: 71f0beb550be0fff14d3dbd0e71ae994dc4b7804
+    status: rejected
     question: "Does retaining all unpaid reservations repair indirect seat displacement from the same two-limit net cover check?"
     single_variable: "Change only whether an unpaid potential reservation is screened. Every originally payable candidate still faces exactly the recorded two-target test. No other change to admission priority, fills, release clock, costs or risk."
-    result: "Pending."
+    result: "Rejected. The locked account improved over screening everyone in all six windows but beat the original unscreened account in only three. ETH re-entered. Recent 9425.35 at 31.02% DD, earliest 60.75% DD."
     notes: "Pair directly with the all-candidate target-cover archive. Also reconcile original unscreened controls. Independently verify capacity from published final exits and funded identities. Three fixed keys, six historical starts and four clocks. No event exemptions."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-target-payers-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-target-cover-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
