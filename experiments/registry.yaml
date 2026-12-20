@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-native-prefix-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 954ee2056e71d258da6886970049d929929e523c
-    status: active
+    source_commit: 0fd9a9aac8fc9d2fabb5b318efea923827a0da19
+    status: accepted
     question: "Can the native radar underlying every recent ranked Mac candidate reproduce its original signal from independently clipped input?"
     single_variable: "Change only the temporal extent of input. Compare native signal output at the last closed M5 before confirmation and at confirmation against the archived chosen clock. Check delayed quote and terms only after the signal. No return selection."
-    result: "Pending."
+    result: "410/410 native releases and contract terms reproduced, including all 122 funded IDs and all four influential weeks. 40 daily packets covered 106 watch candidates. 55 M2-A targets must be calculated after the quote. Accepted for signal timing only."
     notes: "Causality audit on the 410 ranked real-clock events, including the 122 actual V5 fills and the D1Watch condition. Do not infer completeness of the invitation list, fillability, peer routing or forward performance. Record exceptions by event."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-native-prefix-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-week-influence-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-native-prefix-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_native_prefix
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0fd9a9aac8fc9d2fabb5b318efea923827a0da19
+    generator_commit: 0fd9a9aac8fc9d2fabb5b318efea923827a0da19
+    source_path: experiments/active/exp-spike-mac-v6-native-prefix-okx26-20261220-v1/okx26-mac-v6-native-prefix.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-native-prefix-okx26-20261220-v1/okx26-mac-v6-native-prefix.json.gz
+    sha256: f1da9d8dc594d9faf85a2cc37d78836fdd2aabe97dbc91bc08c64facd50172a3
+    size_bytes: 89641
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Recent chosen clock timing audit only. Includes 820 independently clipped native observations, delayed terms, D1Watch conditions and IDs for all 122 funded candidates. No fresh returns, completeness or tradeability claim."
+
   - artifact_id: spike-mac-v6-week-influence-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_week_influence
