@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-stop-flip-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_stop_flip
+    source_repo: darkforest-x/fable-trading
+    source_commit: ee950e15e849d951f3e3105e7f9662e3906c0ced
+    generator_commit: ee950e15e849d951f3e3105e7f9662e3906c0ced
+    source_path: experiments/active/exp-spike-mac-v6-stop-flip-okx26-20261220-v1/okx26-mac-v6-stop-flip.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-stop-flip-okx26-20261220-v1/okx26-mac-v6-stop-flip.json.gz
+    sha256: 5dbcd8ced76949fdcc84ab3e24f70b19cf738ca837cda486a0f58173e8fa96e4
+    size_bytes: 1715805
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original broad native stop finalizations and first subsequent signal batches. Six independent starts with overlapping histories, base checks, funding eligibility and matched controls. No new parameters."
+
   - artifact_id: spike-mac-v6-window-edges-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_window_edges
