@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-runner-order-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 61d5cedb9d9efbfd689c3915be1ca27c481a76a8
+    status: active
+    question: "Do any other funded first-target bars also permit an unrecorded crossing of the newly active sibling stop?"
+    single_variable: "Audit price-order support only for original parents whose runner survived TP1, expired on the same bar, or reached a distinct TP2 on that bar. Verify a sufficient inequality with the original fee-breakeven research tick, and compare existing dual-touch receipt coverage. No replacement fills or alternative returns."
+    result: "Pending."
+    notes: "Five historical windows, fixed original and control clocks. Reconcile all previously counted same-bar protected parents as a guard. Keep activation deferrals, original-stop crossings and equal targets separate. Amounts are fixed historical attribution only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-release-gap-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 956360c838223b392f05505d0e9ebf48ba2830bb
