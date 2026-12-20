@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-second-volume-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_second_volume
+    source_repo: darkforest-x/fable-trading
+    source_commit: f3847c1837b2246f6e5d4dca379b226fec64aa63
+    generator_commit: f3847c1837b2246f6e5d4dca379b226fec64aa63
+    source_path: experiments/active/exp-spike-mac-v6-second-volume-okx26-20261220-v1/okx26-mac-v6-second-volume.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-second-volume-okx26-20261220-v1/okx26-mac-v6-second-volume.json.gz
+    sha256: 663793997ab5fffec033a549eed5cb47d64871ca8c7550b138a069b4f233749a
+    size_bytes: 1230326
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Fixed historical two-seat activity comparison. Volume snapshots at decision, actual releases, clipped comparisons, Swift checks, native receipt totals, matched and randomized clocks, replacements and stress. Rejected."
+
   - artifact_id: spike-mac-v6-volume-floor-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_volume_floor

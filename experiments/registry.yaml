@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-second-volume-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 81d9dd71a7a0e60aebb107d1f49da0fdc264cdc7
-    status: active
+    source_commit: f3847c1837b2246f6e5d4dca379b226fec64aa63
+    status: rejected
     question: "Can a second funded order with strictly rising reported five-minute activity reduce joint losses without suppressing high-return opportunities?"
     single_variable: "Only when a different funded symbol is still held at the original two-seat admission, require this candidate’s closed quote-bar vol to exceed its immediately preceding five-minute vol. No next candle, symbol exceptions, new multipliers, risk, fill or exit changes."
-    result: "Pending."
+    result: "Locked end improved on first three windows only. Recent 5271.89 USDT and 33.37 percent drawdown versus 12129.44 and 25.92 percent. Skipped both PIPPIN and ETH. 17 directly removed funded orders originally earned 4344.21, two displaced earned 1582.63. Retrospective 2/8@2x19 failed drawdown in all six windows. None of 72 paths qualified."
     notes: "Six windows and three fixed keys. Recompute each matched and random clock on its own closed volumes. Preserve virtual seats and final releases. Check clipped streams, Swift decisions, baseline parity, extreme drawdown and replacement attribution."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-second-volume-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-volume-floor-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
