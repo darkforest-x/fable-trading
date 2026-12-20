@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-day-reentry-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_day_reentry
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3c74dd06798a6b57bdd6e7e57b484a1557af8326
+    generator_commit: 3c74dd06798a6b57bdd6e7e57b484a1557af8326
+    source_path: experiments/active/exp-spike-mac-v6-day-reentry-okx26-20261220-v1/okx26-mac-v6-day-reentry.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-day-reentry-okx26-20261220-v1/okx26-mac-v6-day-reentry.json.gz
+    sha256: 617ca94f73a9c0b3c722183fb2cb6fffb476305a46c090b7ff26e20e25d2a6f9
+    size_bytes: 1385422
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Six historical books. Previous UTC day extreme invites at the native confirmation close only, 4/8@2x7 and all matched clocks unchanged. Six window-start incomplete references retained, offline same-source check found no additional signal."
+
   - artifact_id: spike-mac-v6-opposite-prefix-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_opposite_prefix
