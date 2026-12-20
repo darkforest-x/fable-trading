@@ -34,7 +34,7 @@ def previous(ticket, market, quote):
     return .5*fsum(leg["net"] if leg["j"] <= end else change/risk for leg in ticket["legs"])
 
 
-def decide(events, mark):
+def decide(events, mark, declined=frozenset()):
     """Handle current releases before quotes. Read a peer's previous mark only on an eligible request."""
     seats, decisions = {}, []
     for v in events:
@@ -55,8 +55,11 @@ def decide(events, mark):
                     value = mark(peer, now)
                     assert value is None or np.isfinite(value)
             allow = v["payer"] and (peer is None or (value is not None and value > 0))
-            status = "funded" if allow else "virtual"
-            seats[symbol] = (key, allow)
+            if allow and key in declined:
+                status = "budget"
+            else:
+                status = "funded" if allow else "virtual"
+                seats[symbol] = (key, allow)
         decisions.append(dict(event=key, i=now, status=status, peer=peer, prior_net_r=value))
     return decisions
 
@@ -76,8 +79,9 @@ def verify(rows, tape, events, decisions):
             coeff = min(m.c.RISK, m.c.CAP*t["risk"]/t["price"])
             return fsum(tape[start:start+diff, 0])/coeff
 
-        earlier = decide([e for e in events if e["time"] <= cut], mark)
         expected = [d for d in decisions if d["i"] <= cut]
+        declined = {d["event"] for d in expected if d["status"] == "budget"}
+        earlier = decide([e for e in events if e["time"] <= cut], mark, declined)
         assert len(earlier) == len(expected)
         for a, b in zip(earlier, expected):
             x = a.pop("prior_net_r")
@@ -87,31 +91,48 @@ def verify(rows, tape, events, decisions):
     return sorted(checks)
 
 
+def funded_path(events, mark, params, fraction):
+    """Resolve the earliest zero-budget refusal before using any later admission."""
+    declined = set()
+    while True:
+        decisions = decide(events, mark, declined)
+        states = {r["event"]: r["status"] for r in decisions}
+        gate = {k: status in ("funded", "budget") for k, status in states.items()}
+        ledger = m.weights(*params, variant=fraction, second_eligible=gate)
+        actual = ledger[3]
+        if actual == states:
+            return decisions, gate, ledger
+        key = next(k for k in states if states[k] != actual.get(k))
+        assert states[key] == "funded" and actual[key] == "budget" and key not in declined
+        declined.add(key)
+
+
 def compare(rows, tape, grid, events, tickets, market, ref, folder, bars):
     assert priority.stream(rows) == events
-    decisions = decide(events, lambda k, i: previous(tickets[k], market, i))
-    prefixes = verify(rows, tape, events, decisions)
-    states = {r["event"]: r["status"] for r in decisions}
-    gate = {k: status == "funded" for k, status in states.items()}
-    out = dict(decisions=decisions, prefixes=prefixes, accounts={})
+    terms = {k: cover.coverage(t) for k, t in tickets.items()}
+    out = dict(accounts={})
     for key in cover.KEYS:
         original = ref[key]["base"]
         fraction, cfg = key.split("@")
         scale = int(cfg.split("x")[1])
         params = rows, tape, len(grid), 2, scale
-        terms = {r["event"]: r["terms"] for r in original["orders"]}
         nav, nominal, fills, status = m.weights(*params, variant=fraction)
         base = m.metrics(rows, nav, nominal, fills, status, 2, scale)
         base.update(cover.attribution(rows, tape, fills, nav, grid, terms))
         cover.check_original(base, original, original["orders"])
-        assert "budget" not in status.values() and original["stress"]["end"] == original["end"]
-        nav, nominal, fills, status = m.weights(*params, variant=fraction, second_eligible=gate)
-        assert status == states and "budget" not in status.values()
+        assert original["stress"]["end"] == original["end"]
+        base["budget_skips"] = [k for k, v in status.items() if v == "budget"]
+        decisions, gate, ledger = funded_path(events, lambda k, i: previous(tickets[k], market, i),
+                                              params, fraction)
+        nav, nominal, fills, status = ledger
         result = m.metrics(rows, nav, nominal, fills, status, 2, scale)
         assert not result["insolvent"]
         result.update(cover.attribution(rows, tape, fills, nav, grid, terms))
         result["movement"] = priority.movement(base, result)
-        assert not result["movement"]["added"]
+        if not base["budget_skips"] and "budget" not in status.values():
+            assert not result["movement"]["added"]
+        result["decisions"] = decisions
+        result["prefixes"] = verify(rows, tape, events, decisions)
         result["audit"] = m.audit(rows, tape, grid, cfg, fills, folder/"risk", folder/"seat",
                                   fraction, second_eligible=gate)
         if bars is not None:
