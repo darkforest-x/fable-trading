@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-cell-history-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_cell_history
+    source_repo: darkforest-x/fable-trading
+    source_commit: e9a9c296442a984b6c3f46f3e7f35cafe2eaad0c
+    generator_commit: e9a9c296442a984b6c3f46f3e7f35cafe2eaad0c
+    source_path: experiments/active/exp-spike-mac-v6-cell-history-okx26-20261220-v1/okx26-mac-v6-cell-history.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-cell-history-okx26-20261220-v1/okx26-mac-v6-cell-history.json.gz
+    sha256: 7cd0a75ecb4796491609dc4a6afb199c46077de8fdc98d75fd18dbfde28161ab
+    size_bytes: 1013512
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Exact-cell last batch decisions on 4587 native hypothetical settlements and 7033 clock cuts. Includes clock-specific source receipts, overlap drift, three account comparisons, unit-R labels and missed ETH. Historical research only."
+
   - artifact_id: spike-mac-v6-mix-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_mix

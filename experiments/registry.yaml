@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-cell-history-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: c99f208aabb400a6496b792ce0b90fccbd494ac5
-    status: active
+    source_commit: e9a9c296442a984b6c3f46f3e7f35cafe2eaad0c
+    status: rejected
     question: "Can the latest strictly settled batch of original payable plans in the same contract, full subtype and side protect against persistent losses?"
     single_variable: "At confirmation, skip a payable application only if every payoff of the last settled batch in its exact cell was strictly negative. Observe the unfiltered native calendar, including unallocated IDs. Reset at each window. Do not change virtual seats or any other decision."
-    result: "Pending."
+    result: "369 of 1152 payable IDs removed, 212 originally funded. Earliest 4/8@2x7 improved to 546.97 U but still lost 56.06% peak to trough. Recent 5450.32 vs original 12129.44 U at 25.92% DD. Matched 5450.32 vs 441.53 and 820.39. Seven common decisions flipped at the rolling reset. All 18 full books missed 10x, 30x and 100x tiers."
     notes: "All and matched calendars plus two shifted controls use independent histories and both legs. Test same-time embargo, Swift, prefix and future mutation, and quantify overlapping-window changes. Attribute on stored original funded IDs. Historical only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-cell-history-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-mix-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
