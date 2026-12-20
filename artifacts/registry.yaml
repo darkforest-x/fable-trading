@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-parity-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_parity
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2ac19cfb6996d27cfbda2c18d529afb817d58836
+    generator_commit: 2ac19cfb6996d27cfbda2c18d529afb817d58836
+    source_path: experiments/active/exp-spike-mac-v6-parity-okx26-20261220-v1/okx26-mac-v6-parity.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-parity-okx26-20261220-v1/okx26-mac-v6-parity.json.gz
+    sha256: 43d88e48ae88810eb3934d79360824a7bf8ea8f3e3afe89b4377731228423197
+    size_bytes: 207725
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Separate V6.0 stop risk comparison, with the original nominal cap removed on individual orders only. Historical scan, matched and random controls, sizing checks, and extrema stress. No promotion."
+
   - artifact_id: spike-mac-v6-cushion-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_cushion

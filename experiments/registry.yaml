@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-parity-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 2be33e9f3d003b7d5fe0794f28100a203631ff3c
-    status: active
+    source_commit: 2ac19cfb6996d27cfbda2c18d529afb817d58836
+    status: rejected
     question: "Can dropping the individual notional cap on V6.0 at fixed initial stop risk lead to a 100x six-month return under the required 50.1 percent drawdown?"
     single_variable: "Remove the individual 75 percent times scale cap relative to the fixed-sizing V6.0 comparator. Keep portfolio risk, per-trade stop risk, portfolio exposure, all signals and exits unchanged."
-    result: "Pending."
+    result: "Locked 2x3 ended at 3079.82 and 5085.78. Recent best within five-minute drawdown was 44184.77, with 49.35 percent drawdown and 50.13 percent wick stress. All 19 recent six-figure accounts failed drawdown."
     notes: "Continuation of approved offline sizing comparison. Same registered seat and scale grid, three-period lock, two tests and two random controls. No additional high-water scaling. High exposure is research only. No trading or release."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-parity-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-cushion-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
