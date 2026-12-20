@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-daily-receiver-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_daily_receiver
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4d46fa85e126f8bd7ba368b7fbdb9db1129121c7
+    generator_commit: 4d46fa85e126f8bd7ba368b7fbdb9db1129121c7
+    source_path: experiments/active/exp-spike-mac-daily-receiver-okx26-20261220-v1/okx26-mac-daily-receiver.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-daily-receiver-okx26-20261220-v1/okx26-mac-daily-receiver.json.gz
+    sha256: f44cab2a20c427cd02df6c3dadc7deaab0c8a67f2d8e2f3e358fd6ff99cef201
+    size_bytes: 140088
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Mac chronological prior D1 watch, receiving-side funding exception, full calendar and seat parity, matched controls and adverse paths. Offline only."
+
   - artifact_id: spike-mac-virtual-budget-okx26-20261219-v1
     artifact_type: dataset
     role: spike_goal_mac_virtual_budget
