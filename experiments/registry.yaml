@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-target-distance-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 3eecf79a5bc80ae4b75aa2feb6cf1ad0840c2462
-    status: active
+    source_commit: 448e61e7e6e2bf546d3e73d43b851767ae10b83d
+    status: inconclusive
     question: "How much first-breach coverage and how many extra historical alerts come from allowing the peak to rise towards already posted first targets?"
     single_variable: "In the existing stop-distance diagnostic only, allow both still-intact positions to mark to just before their first posted targets. Hold remaining single legs at the current mark. No target fill."
-    result: "Pending."
+    result: "Six retrospective settings recovered five missed first failures at only two unique timestamps, adding 77 false alerts. Locked account added six false alerts only. Both matched random clocks added no hits. Diagnostic only."
     notes: "Use the full admission batch before seeing its next outcome. Only each strictly preceding batch gets the next first failure label. Preserve all ledgers, matched clocks and original stops. No modified entries or risk rules."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-target-distance-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-stop-distance-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
