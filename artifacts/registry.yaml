@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-open-frontier-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_open_frontier
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5e13823c76dea33771d2138b6994843d7b19f2b3
+    generator_commit: 5e13823c76dea33771d2138b6994843d7b19f2b3
+    source_path: experiments/active/exp-spike-mac-v6-open-frontier-okx26-20261220-v1/okx26-mac-v6-open-frontier.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-open-frontier-okx26-20261220-v1/okx26-mac-v6-open-frontier.json.gz
+    sha256: 1cff0f56af6e2d1134997e37a357d79b6033729d21e857def6dadbaa121244d6
+    size_bytes: 558615
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Hindsight feasibility only. Five periods by four clocks by seven fixed accounts. Native marks repriced on 216216 connected sequences and all witnesses checked by VectorBT and Swift."
+
   - artifact_id: spike-mac-v6-symbol-replace-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_symbol_replace
