@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-sibling-order-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ce984d200e48fb883c5b3ba09b3f530d1198ff27
+    status: active
+    question: "Does the stored dual-touch stress cover the ordering of a first target and a newly protected sibling exit on the very same bar?"
+    single_variable: "Audit recorded sibling same-bar exits only. Check the strict price inequalities for a still-open runner to be compatible with the same M5 extremes and close, plus the presence of archived reverse receipts. Keep all prices, path policies, gate, risks and assignments unchanged."
+    result: "Pending."
+    notes: "Fixed five historical windows, four clocks, three original books. No path replay, new fills, changed order policy or hypothetical PnL. Include non-same-bar guards, native timestamps, expiry, quantity, and contemporaneous funded quote overlap."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-stop-range-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c133a0174e0aac93031b0b036b0d4346e64505e5
