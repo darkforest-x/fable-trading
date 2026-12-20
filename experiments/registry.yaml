@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-quarter-marks-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 55c507724920e091ecd68d1eda3bfd47070c19fa
+    status: active
+    question: "Where were the original Mac six-month accounts after exactly three calendar months, and how much of the six-month result occurred later?"
+    single_variable: "Only change the reporting cutoff. Read equity, prior M5 peak, drawdown and open exposures at the UTC three-month anniversary from each original account. No reset, early exit or new selection."
+    result: "Pending."
+    notes: "Three existing settings including V5, original chronological choice and retrospective stress. Six windows and four clocks. Reconstruct original signed receipt paths, compare each endpoint, independently verify intermediate leg charges, funding, open PnL and net. Do not promote or change the six-month objective."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-first-loss-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6f9175586080801effd7a786d74078c9b39357a3
