@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-semivariance-okx26-20261221-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 74d6e0759c6cdb6a8edce00d016bcbd04484c371
+    status: active
+    question: "Can realized adverse versus favorable semivariance on the traded contract distinguish costly reversals from useful Mac M1-M4 exposure?"
+    single_variable: "Skip only a payer with strictly larger adverse than favorable 24h sum of squared five-minute log changes at confirmation. No extra threshold or allocation changes. Keep virtual reservations."
+    result: "Pending."
+    notes: "Six historical half-years, the original three fixed configurations, all/matched and two independently timed controls. Reconcile the original first and second funded IDs and separate queue effects. No training or production use."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-calendar-prefix-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 065cc99640b21915dbaf533c0be6b5dec3db1141
