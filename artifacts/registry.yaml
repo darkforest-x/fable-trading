@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-support-seats-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_support_seats
+    source_repo: darkforest-x/fable-trading
+    source_commit: 85d30f2b35e77a4d10e925f2a7dcf9c85faeae87
+    generator_commit: 85d30f2b35e77a4d10e925f2a7dcf9c85faeae87
+    source_path: experiments/active/exp-spike-mac-v6-support-seats-okx26-20261220-v1/okx26-mac-v6-support-seats.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-support-seats-okx26-20261220-v1/okx26-mac-v6-support-seats.json.gz
+    sha256: 88545f53c8dfe1c15d4c250d7d08c242b1a63286e3edfdc5da6519529b25b2d1
+    size_bytes: 644416
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Compared observed release-only occupancy and signed pre-quote ledgers with Swift across six halves, four clocks, two histories and three settings. 43533 decisions including two archived random clock budget refusals. No new trades."
+
   - artifact_id: spike-mac-v6-week-cross-grid-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_week_cross_grid
