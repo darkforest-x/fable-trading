@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-all-ceiling-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_all_ceiling
+    source_repo: darkforest-x/fable-trading
+    source_commit: aa048173a2a81f51744e9024b291f7ab1aaa56ff
+    generator_commit: aa048173a2a81f51744e9024b291f7ab1aaa56ff
+    source_path: experiments/active/exp-spike-mac-v6-all-ceiling-okx26-20261220-v1/okx26-mac-v6-all-ceiling.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-all-ceiling-okx26-20261220-v1/okx26-mac-v6-all-ceiling.json.gz
+    sha256: 01e223770418dea0a0656769ccd75fc55a6b77858b75da6ba9fda2299004c0a3
+    size_bytes: 92547
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "All original funding subsets on five known windows and four clocks, checked against prior concurrent-only ceiling. Future-informed, never a trading signal."
+
   - artifact_id: spike-mac-v6-second-ceiling-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_second_ceiling

@@ -15,19 +15,33 @@ schema_version: 1
 
 experiments:
 
-  - experiment_id: exp-spike-mac-v6-all-ceiling-okx26-20261220-v1
+  - experiment_id: exp-spike-mac-v6-peer-payer-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 4e6d1a1aedc1e1540d217314f67df42330be9e2f
+    source_commit: aa048173a2a81f51744e9024b291f7ab1aaa56ff
     status: active
-    question: "Can any funding subset within the original two-seat schedule reach 100000 USDT at locked 4/8@2x7?"
-    single_variable: "Relax funding also when flat, with virtual occupancy unchanged. Extend the prior concurrent-only ceiling to every subset with no sizing or execution changes."
+    question: "Can a previously funded same-side payer confirm an otherwise virtual receiver at the next quote?"
+    single_variable: "At locked 4/8@2x7 fund a virtual receiver only alongside an older, still-funded eligible payer of the same side. Retain all original seats, payer orders, rates, exits and account limits. Missing and zero rates remain virtual."
     result: "Pending."
-    notes: "Hindsight-only diagnostic. Reconcile with all 20 base clocks and verify each component count and witness. Never use future winners for admission."
+    notes: "Exploratory after the all-subset bound. No same-batch support or chaining. Five known windows with matched and random clocks, prefix and adverse checks. Bound optional virtual additions independently."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
     artifacts: []
+
+  - experiment_id: exp-spike-mac-v6-all-ceiling-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: aa048173a2a81f51744e9024b291f7ab1aaa56ff
+    status: rejected
+    question: "Can any funding subset within the original two-seat schedule reach 100000 USDT at locked 4/8@2x7?"
+    single_variable: "Relax funding also when flat, with virtual occupancy unchanged. Extend the prior concurrent-only ceiling to every subset with no sizing or execution changes."
+    result: "Rejected fixed-schedule pruning at locked 4/8@2x7. Even with hindsight, recent maximum 50713.62 after 392 local masks spanning all subsets of 122 orders. Other four ceilings no higher than 24631.63."
+    notes: "Hindsight-only diagnostic. Reconcile with all 20 base clocks and verify each component count and witness. Never use future winners for admission."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: [spike-mac-v6-all-ceiling-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-second-ceiling-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

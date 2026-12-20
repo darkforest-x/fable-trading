@@ -46,15 +46,17 @@ def run(rows, tape, n, gate=None, *, all_entries=False):
     return m.weights(rows, tape, n, 2, 7, variant="4/8", second_eligible=gate)
 
 
-def enumerate_block(block, tape, *, all_entries=False):
+def enumerate_block(block, tape, *, all_entries=False, mandatory=frozenset()):
     """Enumerate veto permissions. In the default arm a flat book must take its next payer."""
     start = block[0]["i"]
     rows = [dict(t, i=t["i"]-start, last=t["last"]-start) for t in block]
     size = 1+max(t["last"] for t in rows)
     factors, signatures = [], set()
-    optional = rows if all_entries else rows[1:]
+    if mandatory and not all_entries:
+        raise ValueError("Mandatory masks require explicit funding choices")
+    optional = [v for v in rows if v["event"] not in mandatory] if all_entries else rows[1:]
     for mask in range(1 << len(optional)):
-        gate = {rows[0]["event"]: True}
+        gate = {r["event"]: True for r in rows}
         gate.update({v["event"]: bool(mask & (1 << j)) for j, v in enumerate(optional)})
         nav, _, orders, states = run(rows, tape, size, gate, all_entries=all_entries)
         # No path can change the shadow schedule via a binding zero budget.
@@ -66,7 +68,9 @@ def enumerate_block(block, tape, *, all_entries=False):
         factors.append(float(nav[-1]/m.c.CAPITAL))
     best = int(np.argmax(factors))
     if all_entries:
-        assert len(signatures) == len(factors) and factors[0] == 1.
+        assert len(signatures) == len(factors)
+        if len(optional) == len(rows):
+            assert factors[0] == 1.
     veto = [t["event"] for j, t in enumerate(optional) if not (best & (1 << j))]
     return dict(events=[t["event"] for t in rows], factors=factors, outcomes=len(signatures),
                 best=best, veto_permissions=veto, terminal=factors[best], baseline=factors[-1])
