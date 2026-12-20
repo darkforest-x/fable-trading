@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-prior-grid-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_prior_grid
+    source_repo: darkforest-x/fable-trading
+    source_commit: e02fce6cd65c06ff1852d5383ff086f98b867a12
+    generator_commit: e02fce6cd65c06ff1852d5383ff086f98b867a12
+    source_path: experiments/active/exp-spike-mac-v6-prior-grid-okx26-20261220-v1/okx26-mac-v6-prior-grid.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-prior-grid-okx26-20261220-v1/okx26-mac-v6-prior-grid.json.gz
+    sha256: ac940d16890d1a613c6a28f3e77d031de4bff8584ed9daf1ce8c1ba44fab2dc3
+    size_bytes: 404734
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Prior native account extension with 3168 missing cells, 32 reused and three chronological locks. Later five periods by immutable fractions reference. Historical diagnostics only."
+
   - artifact_id: spike-mac-v6-prior-half-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_prior_half
