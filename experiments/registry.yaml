@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-settlement-move-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: f6a1ecb336d8478b784bd81822d28b0ffdcfc001
+    status: active
+    question: "Does confirmation in the trade direction since the last strictly earlier funding settlement improve the fixed Mac two-seat ledger?"
+    single_variable: "Before seat allocation retain a plan only when the M5 signal close moved strictly in its direction from the close at its already recorded prior settlement."
+    result: "Pending."
+    notes: "One source-time screen for both funded and virtual candidates. Same labels on both random clocks. No new levels, grid search, exit changes or risk choices. Reconcile all six windows and controls."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-paired-gap-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 0fca5807ed2b2ff6e3f880bc740c2ebd6a051e69
