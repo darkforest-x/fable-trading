@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-protected-room-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_protected_room
+    source_repo: darkforest-x/fable-trading
+    source_commit: ea8168f7580588f4cbceb4e70f1e89e7464a27c9
+    generator_commit: ea8168f7580588f4cbceb4e70f1e89e7464a27c9
+    source_path: experiments/active/exp-spike-mac-v6-protected-room-okx26-20261220-v1/okx26-mac-v6-protected-room.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-protected-room-okx26-20261220-v1/okx26-mac-v6-protected-room.json.gz
+    sha256: 076390ffe8f42f03e6c593d83da7466a4efeb315e4a2c6d72e085d8f71ad5e03
+    size_bytes: 976501
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Native two-half static first-limit net room using the original fee-only protection level. Six histories, three archived settings and matched clocks. Actual funding and exits unchanged."
+
   - artifact_id: spike-mac-v6-peer-lead-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_peer_lead
