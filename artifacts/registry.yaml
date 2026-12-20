@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-opposite-open-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_opposite_open
+    source_repo: darkforest-x/fable-trading
+    source_commit: 464778a16170867e9214bbce7e6f42dea2b43143
+    generator_commit: 464778a16170867e9214bbce7e6f42dea2b43143
+    source_path: experiments/active/exp-spike-mac-v6-opposite-open-okx26-20261220-v1/okx26-mac-v6-opposite-open.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-opposite-open-okx26-20261220-v1/okx26-mac-v6-opposite-open.json.gz
+    sha256: 0d7da02c3d8fced1462ffbb8dd1ca64764b271ecfa8a817fcb9dc986b1a3e4e9
+    size_bytes: 426657
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Stream only published broad openings, final releases and ranked queries. All 295 common observations agree, including open opposite IDs. Four same-close conflicts, 173 earlier, three overlap. Two unmatched HYPE losses drive a false pass on the matched subset."
+
   - artifact_id: spike-mac-v6-room-debit-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_room_debit
