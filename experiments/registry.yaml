@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-virtual-first-exit-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: c3786e81c121816ea9d247e5730f0f45a6869e29
-    status: active
+    source_commit: 2be7daa5805ba0a8f597c57ae3141be310d6dcab
+    status: rejected
     question: "Can releasing a virtual reservation on the first observed leg exit improve net equity without increasing maximum drawdown, while preserving every funded position through its own last leg?"
     single_variable: "Only the release notice for an unfunded reservation changes from the second observed exit to the first. Preserve the payer gate, full quote order, two seats, all funded exits, cumulative budgets and costs. A released seat may take any later eligible quote under the original order."
-    result: "Pending."
+    result: "Locked recent equity rose to 13084.14 with 23.25% DD, but all four new winter fills lost money, reducing equity to 949.04 with 53.89% DD. All three early periods had higher locked drawdown. Reject."
     notes: "Compare the locked x7 and original and stress reference accounts across five periods and four clocks. Verify release decisions on clipped streams and reconcile displaced, added and resized orders. Repeated historical exploration only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-virtual-first-exit-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-entry-frontier-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
