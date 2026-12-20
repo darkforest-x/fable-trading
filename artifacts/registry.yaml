@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-cross-vacancy-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_cross_vacancy
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1a5bb1551e39472962ba20c98fc01689ecb8d389
+    generator_commit: 1a5bb1551e39472962ba20c98fc01689ecb8d389
+    source_path: experiments/active/exp-spike-mac-v6-cross-vacancy-okx26-20261220-v1/okx26-mac-v6-cross-vacancy.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-cross-vacancy-okx26-20261220-v1/okx26-mac-v6-cross-vacancy.json.gz
+    sha256: e875d100b8a9b83bf7165a98d7a99eaf6387ab10af6c29efabbe220e0f12bbf2
+    size_bytes: 399077
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "All 24 signed books reproduce the two parents. Admit added weekly crosses only when both original seats are free. Retain funding status, priority, marked paths, matched clocks, per-quote observations and 2983 independent Swift sizing checks."
+
   - artifact_id: spike-mac-v6-cross-attribution-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_cross_attribution
