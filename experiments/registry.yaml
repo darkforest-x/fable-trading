@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-prior-half-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 530e973855d717ced968b07aaa78441b85d1e75e
+    status: active
+    question: "How does the previously fixed Mac two-seat V6 book behave in the earlier historical half from 2024-06-01 to 2024-12-01?"
+    single_variable: "Only move the evaluation window to the registered prior half. Recover the original calendar roster including the initial no-rank state. Use its native payer labels, signed legs, original eligibility, same controls, orders, fees, sizing and marks. No search."
+    result: "Pending."
+    notes: "Score the frozen 4/8@2x7 as a backward stress only. Compare V5 8/8@2x1 and all six existing later-selected hindsight tiers without selecting on this earlier window. Reconcile unscaled original receipts, prior settlement timestamps, pair coverage, controls, Swift sizing and VectorBT curves. Not independent forward data."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-anchor-paid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5d0873cde61bbf9fc18715f8b91bd91ec861d658
