@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-peer-payer-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_peer_payer
+    source_repo: darkforest-x/fable-trading
+    source_commit: a6b4f12e4db218700ec4179f459813d5eca99678
+    generator_commit: a6b4f12e4db218700ec4179f459813d5eca99678
+    source_path: experiments/active/exp-spike-mac-v6-peer-payer-okx26-20261220-v1/okx26-mac-v6-peer-payer.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-peer-payer-okx26-20261220-v1/okx26-mac-v6-peer-payer.json.gz
+    sha256: 9159bb775e512bbf119548f1e50bc7922229dd05a41bb7df921c451bc9214498
+    size_bytes: 497320
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same-side payer confirmation on otherwise virtual orders. Native receipts, timing controls, fully reconciled original holdings and separate hindsight ceiling with all original payers mandatory."
+
   - artifact_id: spike-mac-v6-all-ceiling-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_all_ceiling

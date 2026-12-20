@@ -15,19 +15,33 @@ schema_version: 1
 
 experiments:
 
-  - experiment_id: exp-spike-mac-v6-peer-payer-okx26-20261220-v1
+  - experiment_id: exp-spike-mac-v6-funding-distance-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: aa048173a2a81f51744e9024b291f7ab1aaa56ff
+    source_commit: a6b4f12e4db218700ec4179f459813d5eca99678
     status: active
-    question: "Can a previously funded same-side payer confirm an otherwise virtual receiver at the next quote?"
-    single_variable: "At locked 4/8@2x7 fund a virtual receiver only alongside an older, still-funded eligible payer of the same side. Retain all original seats, payer orders, rates, exits and account limits. Missing and zero rates remain virtual."
+    question: "How many funding decisions must differ from the original two-seat calendar before 100000 USDT is even possible?"
+    single_variable: "Number of changes to the payer yes/no decision on reserved opportunities. All other requests, slot releases, locked 4/8@2x7 sizing and execution unchanged."
     result: "Pending."
-    notes: "Exploratory after the all-subset bound. No same-batch support or chaining. Five known windows with matched and random clocks, prefix and adverse checks. Bound optional virtual additions independently."
+    notes: "Hindsight upper envelope by exact Hamming distance. Check both one-sided envelopes first. No claim of an executable entry signal. Preserve matched and random clocks."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
     artifacts: []
+
+  - experiment_id: exp-spike-mac-v6-peer-payer-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a6b4f12e4db218700ec4179f459813d5eca99678
+    status: rejected
+    question: "Can a previously funded same-side payer confirm an otherwise virtual receiver at the next quote?"
+    single_variable: "At locked 4/8@2x7 fund a virtual receiver only alongside an older, still-funded eligible payer of the same side. Retain all original seats, payer orders, rates, exits and account limits. Missing and zero rates remain virtual."
+    result: "Recent 7959.37 with 36.36 percent drawdown. Twelve new positions, four winners, -1550.63 net on additions. Even hindsight over all virtual additions with mandatory original funding reaches only 51725.83."
+    notes: "Exploratory after the all-subset bound. No same-batch support or chaining. Five known windows with matched and random clocks, prefix and adverse checks. Bound optional virtual additions independently."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: [spike-mac-v6-peer-payer-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-all-ceiling-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
