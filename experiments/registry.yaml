@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-btc-direction-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e1960fbed8a1ffc2fe532e8c0a3e6b1430d138a7
-    status: active
+    source_commit: cf4129dc28302ffd3be844077194bc81c1c53154
+    status: rejected
     question: "Does ignoring paid invitations opposing the previous day of BTC movement at signal time improve the weak books while retaining profitable periods?"
     single_variable: "Before seat allocation discard only payable candidates with a strictly opposite BTC move from confirmation minus 24 hours to confirmation. Keep ties and virtual candidates. No adjustments to existing roles, costs or risk."
-    result: "Pending."
+    result: "453 payable applications omitted, including 252 original payments across six windows. Main key lost in four windows. Recent equity fell from 12129.44 to 3151.71 and drawdown rose from 25.92 to 29.47 percent. No tested key reaches even 10x at 30 percent in any window. Reject."
     notes: "All six historical windows, three fixed books. The same rule uses each control clock one M5 before its own quote. Record baseline funded M1-M4 groups and identical-ID net R with both controls as attribution only. No fitting by family, direction or window."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-btc-direction-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-first-span-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
