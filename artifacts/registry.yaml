@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-upper-relay-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_upper_relay
+    source_repo: darkforest-x/fable-trading
+    source_commit: 060e9f831500b7fdb6f31bf81bb7d46817cd29dc
+    generator_commit: 060e9f831500b7fdb6f31bf81bb7d46817cd29dc
+    source_path: experiments/active/exp-spike-mac-v6-upper-relay-okx26-20261220-v1/okx26-mac-v6-upper-relay.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-upper-relay-okx26-20261220-v1/okx26-mac-v6-upper-relay.json.gz
+    sha256: 77e525a8b1f5911c56577cfaa8fcc8797dcdc668e36668bafa37be9213ed30e7
+    size_bytes: 869425
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Upper mirror for daily context only. Rebuilt positive symbol days on clipped input, retaining lower-clock native fills, both shifted clocks, base ledgers and adverse-order checks."
+
+  - artifact_id: spike-mac-v6-upper-relay-unmarked-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_upper_relay_unmarked
+    source_repo: darkforest-x/fable-trading
+    source_commit: 814b8e9998f2db2819edb2ef86b8fb807c03508d
+    generator_commit: 814b8e9998f2db2819edb2ef86b8fb807c03508d
+    source_path: experiments/active/exp-spike-mac-v6-upper-relay-okx26-20261220-v1/okx26-mac-v6-upper-relay-unmarked.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-upper-relay-okx26-20261220-v1/okx26-mac-v6-upper-relay-unmarked.json.gz
+    sha256: f3104cec49562dbeedb464e991231f1190216c39f3140f076246569d9737a47a
+    size_bytes: 850813
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Invalid preliminary upper-watch observer. The short watching annotation lacked a recovery flag. The empty supplement reproduced all 20 original books. Retained as a failed diagnostic only."
+
   - artifact_id: spike-mac-v6-maker-touch-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_maker_touch

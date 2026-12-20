@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-upper-relay-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 9413c9a57f3999c7e7c05883e7dc565af1bc8298
-    status: active
+    source_commit: 060e9f831500b7fdb6f31bf81bb7d46817cd29dc
+    status: rejected
     question: "Does adding existing lower-timeframe V3 short plans during a visible same-symbol daily upper M1-D recovery watch improve the locked two-seat book?"
     single_variable: "Only extend the calendar candidate source with the upper mirror of the standing D1Watch relay. Use the previously checked research mirror for context only. Preserve every base plan, existing order terms, funding direction, closed contribution calendars, accounting, risk, seats and costs."
-    result: "Pending."
+    result: "Rejected. 129 upper-watch symbol days. Only four directly funded additions in the four non-overlapping halves, all in the same week, net -146.49. Recent seven additions failed original payer eligibility, leaving 12129.44 and DD 25.92%. Invalid preliminary annotation-only run retained separately."
     notes: "Five windows and independent book replays for paired original and two shifted controls. Context is a temporary Swift build with clipped OHLC input checks. Verify strict confirmation precedence, midnight continuity, aliases, adverse double touches and original locked x7 account before interpreting additions."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-upper-relay-okx26-20261220-v1, spike-mac-v6-upper-relay-unmarked-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-maker-touch-okx26-20261220-v1
     canonical_report: docs/learnings/spike-mac-v6-maker-touch.md
