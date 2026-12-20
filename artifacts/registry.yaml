@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-release-gap-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_release_gap
+    source_repo: darkforest-x/fable-trading
+    source_commit: 956360c838223b392f05505d0e9ebf48ba2830bb
+    generator_commit: 956360c838223b392f05505d0e9ebf48ba2830bb
+    source_path: experiments/active/exp-spike-mac-v6-release-gap-okx26-20261220-v1/okx26-mac-v6-release-gap.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-release-gap-okx26-20261220-v1/okx26-mac-v6-release-gap.json.gz
+    sha256: 322c248e8b2cbce3213a0465f790d7eeaa1b7486bc5ab2cdac44019d6d1b52f1
+    size_bytes: 11414
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Direct seat exposure only, fixed original calendar and assignments. Exact M5 reconstruction on 205 registered ETH minutes, provisional other symbols. No hypothetical fills or account changes."
+
   - artifact_id: spike-mac-v6-minute-order-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_minute_order

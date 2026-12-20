@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-release-gap-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: eb4514a3862e962ff81f5e41e1a3017ffa731739
-    status: active
+    source_commit: 956360c838223b392f05505d0e9ebf48ba2830bb
+    status: inconclusive
     question: "Were other original calendar quotes or funded entries recorded while the sibling could not yet have reached a remaining exit level?"
     single_variable: "For each recorded price-order conflict, count only archived original quotes from the alleged release until the next possible protection, second target or expiry. Use the registered M1 window on ETH and timestamp-checked M5 on provisional cases. Do not book an alternate exit, change positions or estimate PnL."
-    result: "Pending."
+    result: "ETH first possible exit price after recorded release was the second target in the 12:08 UTC minute 203 minutes later. No original calendar quotes in that interval or at the boundary. Four provisional cases likewise had none. Subsequent compounding and realized fills unknown."
     notes: "Bound exposure to the uncertain release, not a new path. Retain all memberships, mark provisional two-minute origin separately, reconcile real quote states and controls and check complete M5 coverage. No claim on seat feasibility after the first possible touch."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-release-gap-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-minute-order-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
