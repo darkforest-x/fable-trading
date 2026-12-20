@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-cross-vacancy-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 441c96fdd4ccec1acefcb67512d22e48836254f3
+    status: active
+    question: "Does reserving the last available seat for the original calendar reduce displacement by week-cross supplements at the locked two-seat sizing?"
+    single_variable: "Relative to the registered week-cross book, admit an added quote only when both seats are free at its turn. Apply equally to paying and virtual additions. Keep all existing quotes and the original ordering, eligibility, risk, costs and exit semantics."
+    result: "Pending."
+    notes: "Six historical halves and four clocks independently, no grid. Same prior 4/8@2x7 lock. Require Swift agreement on previous releases and same-close priority, positive budget at every paid admission and equal full reference states. Compare both parent and unmodified account. No prospective claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-cross-attribution-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: cd85aaeee2423b81407c2003ae725eb177bbfe50
