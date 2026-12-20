@@ -15,19 +15,33 @@ schema_version: 1
 
 experiments:
 
-  - experiment_id: exp-spike-mac-v6-second-ceiling-okx26-20261220-v1
+  - experiment_id: exp-spike-mac-v6-all-ceiling-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1dae82b26a33f72983d3f6e0a8f3b33ab6991150
+    source_commit: 4e6d1a1aedc1e1540d217314f67df42330be9e2f
     status: active
-    question: "Can any second-entry veto with virtual seat retention reach 100000 USDT at the prior-selected risk setting?"
-    single_variable: "Relax only concurrent funding to arbitrary hindsight vetoes. Keep 4/8@2x7, forced flat entries, slot occupancy, quotes, costs, funding and native releases. Maximize net terminal equity without a drawdown filter."
+    question: "Can any funding subset within the original two-seat schedule reach 100000 USDT at locked 4/8@2x7?"
+    single_variable: "Relax funding also when flat, with virtual occupancy unchanged. Extend the prior concurrent-only ceiling to every subset with no sizing or execution changes."
     result: "Pending."
-    notes: "Diagnostic upper bound only. Enumerate each funded overlap component independently, verify the full calendar witness, check matched and random clocks. No trading rule or parameter selection."
+    notes: "Hindsight-only diagnostic. Reconcile with all 20 base clocks and verify each component count and witness. Never use future winners for admission."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
     artifacts: []
+
+  - experiment_id: exp-spike-mac-v6-second-ceiling-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4e6d1a1aedc1e1540d217314f67df42330be9e2f
+    status: rejected
+    question: "Can any second-entry veto with virtual seat retention reach 100000 USDT at the prior-selected risk setting?"
+    single_variable: "Relax only concurrent funding to arbitrary hindsight vetoes. Keep 4/8@2x7, forced flat entries, slot occupancy, quotes, costs, funding and native releases. Maximize net terminal equity without a drawdown filter."
+    result: "Even perfect hindsight cannot reach 100000 with only concurrent vetoes. The recent ceiling is 21408.90 after 196 local choices in 79 components, and the other four ceilings are at most 11147.74."
+    notes: "Diagnostic upper bound only. Enumerate each funded overlap component independently, verify the full calendar witness, check matched and random clocks. No trading rule or parameter selection."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: [spike-mac-v6-second-ceiling-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-no-relay-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

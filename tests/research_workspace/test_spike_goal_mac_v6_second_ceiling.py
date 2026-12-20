@@ -47,3 +47,21 @@ def test_budget_exhaustion_cannot_be_silently_treated_as_a_reservation():
     tape[1, 0] = -.23
     with pytest.raises(AssertionError):
         bound.enumerate_block(rows[:2], tape)
+
+
+def test_all_entries_matches_every_subset_without_opening_reserved_opportunities():
+    rows, tape = fixture()
+    nav, _, fills, _ = bound.run(rows, tape, 10)
+    ref = dict(trades=len(fills), end=nav[-1], max_dd=bound.m.c.drawdown(nav)[0])
+    record, _ = bound.ceiling(rows, tape, np.arange(10), ref, all_entries=True)
+    assert record["masks"] == 14 and record["components"][0]["outcomes"] == 8
+    assert record["skipped"] == ["d", "e"]
+    for block in record["components"]:
+        assert block["factors"][0] == 1.
+    outcomes = []
+    for flags in itertools.product((False, True), repeat=len(rows)):
+        shadow = [dict(r, payer=r["payer"] and allow) for r, allow in zip(rows, flags)]
+        value, _, _, states = bound.run(shadow, tape, 10)
+        assert states["v"] == "capacity" and states["f"] == "virtual"
+        outcomes.append(value[-1])
+    assert record["upper"] == pytest.approx(max(outcomes))

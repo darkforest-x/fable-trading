@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-second-ceiling-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_second_ceiling
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4e6d1a1aedc1e1540d217314f67df42330be9e2f
+    generator_commit: 4e6d1a1aedc1e1540d217314f67df42330be9e2f
+    source_path: experiments/active/exp-spike-mac-v6-second-ceiling-okx26-20261220-v1/okx26-mac-v6-second-ceiling.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-second-ceiling-okx26-20261220-v1/okx26-mac-v6-second-ceiling.json.gz
+    sha256: ed747e5c28d454d0c270ab3150fc665d71dc850dbe117a1276c2d779cd2960ec
+    size_bytes: 66431
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Hindsight diagnostic on locked 4/8@2x7. All concurrent masks by funded component and a full-clock witness on each of 20 clocks. No causal or deployable result."
+
   - artifact_id: spike-mac-v6-no-relay-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_no_relay
