@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-risk-recurrence-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 594fddc1df51c7f305a267262d9bf9647afc4973
+    status: active
+    question: "Are the 85 early drawdown failures unique to opening exposure or can the same archived curves breach again after every funding seat has emptied?"
+    single_variable: "Partition unchanged historical marks into nonoverlapping drawdown intervals separated by an actual flat funded close. Check counts independently backwards and locate the latest possible start and the second half."
+    result: "Pending."
+    notes: "Original 17 retrospective winners, V5 sizing and the three-half reference on the warm mask, six windows and four clocks. No new trades, orders, parameters, peak resets in reported performance or date selection. Pure path diagnostic."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-support-overlap-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 62bec3bf72fab6e5c6beda482a65a4901e965085
