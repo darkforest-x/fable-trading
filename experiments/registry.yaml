@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-match-coverage-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: d52cd0650b4582fd773432985476647b81a5ae3a
+    status: active
+    question: "Does exclusion of unpaired Mac quotes change apparent hurdle crossings, allocation or drawdown when comparing the archived all and paired clocks?"
+    single_variable: "Match availability attribution only. Reconcile identical registered account keys across all, matched and both random controls, then separate unpaired funded receipts, displacement, new orders and resizing on the eight archived two-seat keys. No rematching, new orders, altered risk, score, chronology or selected key."
+    result: "Pending."
+    notes: "Six historical windows. Retain unpaired virtual and unfunded records, pair timestamps and the original preselected accounts. Matched success depends on retrospective availability. Do not use it for selection."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-calendar-reclaim-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 155cb58927733c4c4c30b7a5bedf66984fb76ba8
