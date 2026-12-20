@@ -73,3 +73,19 @@ def test_dynamic_size_uses_same_clock_cost_once(tmp_path):
     exe=m.swift(tmp_path)
     result=json.loads(subprocess.check_output([exe],input=json.dumps([v for v,_ in checks]).encode()))
     assert result==pytest.approx([10.,9.6])
+
+
+def test_parity_keeps_account_caps_and_frozen_tape_units(tmp_path):
+    rows = [dict(event=s,i=1,last=2,offset=0,price=100,risk=.5,symbol=s,payer=True) for s in "ab"]
+    tape = np.array([[0.,.75,1.],[.00375,0.,0.]])
+    checks = []
+    assert m.weights(rows,tape,3,2,1)[2][0]["risk"]==3.75
+    nav,nominal,orders,_ = m.weights(rows,tape,3,2,1,checks,parity=True)
+    assert [t["risk"] for t in orders]==pytest.approx([10.,5.])
+    assert nominal[1]==3000. and nav[-1]==1015.
+    exe = m.swift(tmp_path)
+    items = [v for v,_ in checks]+[dict(checks[0][0],reserved=19.),dict(checks[0][0],highWater=1000.)]
+    reply = json.loads(subprocess.check_output([exe],input=json.dumps(items).encode()))
+    assert reply==pytest.approx([10.,5.,1.,0.])
+    with pytest.raises(ValueError):
+        m.main(tmp_path,cushion=True,parity=True)
