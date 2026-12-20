@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-native-prefix-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 954ee2056e71d258da6886970049d929929e523c
+    status: active
+    question: "Can the native radar underlying every recent ranked Mac candidate reproduce its original signal from independently clipped input?"
+    single_variable: "Change only the temporal extent of input. Compare native signal output at the last closed M5 before confirmation and at confirmation against the archived chosen clock. Check delayed quote and terms only after the signal. No return selection."
+    result: "Pending."
+    notes: "Causality audit on the 410 ranked real-clock events, including the 122 actual V5 fills and the D1Watch condition. Do not infer completeness of the invitation list, fillability, peer routing or forward performance. Record exceptions by event."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-week-influence-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 8323b381f8396b3abefacb5657cb11306a19786c
