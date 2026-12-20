@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-window-edges-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_window_edges
+    source_repo: darkforest-x/fable-trading
+    source_commit: ea2eaad2322b8e483b208d6ecd93a0265249a6c9
+    generator_commit: ea2eaad2322b8e483b208d6ecd93a0265249a6c9
+    source_path: experiments/active/exp-spike-mac-v6-window-edges-okx26-20261220-v1/okx26-mac-v6-window-edges.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-window-edges-okx26-20261220-v1/okx26-mac-v6-window-edges.json.gz
+    sha256: d2be9d35128345015d52ef02ff36f3765d87a8bceb3eef00acca99058a155517
+    size_bytes: 56203
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Two observed half years, eight archived accounts and four clocks. Normalized common marks, high-water carry and crossing times from native receipts. No new endpoints or trades."
+
   - artifact_id: spike-mac-v6-m3-supply-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_m3_supply

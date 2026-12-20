@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-window-edges-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ef4e8b30cebb7dc88f62c3a66bb5122df236a0d2
-    status: active
+    source_commit: ea2eaad2322b8e483b208d6ecd93a0265249a6c9
+    status: inconclusive
     question: "Why did the two later Mac windows disagree on the return and drawdown gates despite sharing 166 days?"
     single_variable: "Attribute the observed endpoints and marked drawdowns to the common interval and each original 17-day edge. Do not stitch, restart, reprice, or reselect any account."
-    result: "Pending."
+    result: "Inconclusive for independent validation. Six retrospective winners first met both marked gates within the final 24h. All six failed the fixed half with a shared June 13 peak and June 19 trough. Normalized marks agreed for 166 shared days."
     notes: "Use the three frozen references and the remaining five retrospective winners from registered receipts. Preserve historical marks, peak carry, controls and original half-year close. Intraperiod crossings are descriptive only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-window-edges-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-m3-supply-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
