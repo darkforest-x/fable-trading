@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-peer-relative-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4afefa68b154a9d3c22e60e902066ee83abda08a
+    status: active
+    question: "Does rejecting a second payer with positively aligned BTC-relative changes control overlapping drawdown while retaining net returns?"
+    single_variable: "Use 288 completed M5 intervals through each original delayed quote. For the incoming and held asset multiply the log return minus BTC log return by the trade side. On a positive sum of paired products retain only a virtual reservation. No changes to payout, funding, ordering or account limits."
+    result: "Pending."
+    notes: "Predefined second-only comparison on 4/8@2x7, V5 reference and hindsight x19 stress. Five known halves with independent matched and shifted clocks. Measure DD and net effect, especially previous peak-to-trough contributions and the strongest historical week. No tuning or selection."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-daily-routing-okx26-20261220-v1
     canonical_report: docs/learnings/spike-mac-v6-daily-routing.md
     source_repo: darkforest-x/fable-trading
