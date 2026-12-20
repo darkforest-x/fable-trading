@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-warm-support-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: b421a102c16ee0c2fc0d953d8830087688a428fa
-    status: active
+    source_commit: 8852955507d6e797bdfb175e2f333827f6f6e3f7
+    status: rejected
     question: "Does the same past clock support screen still help after using available pre-window bars to remove artificial start dependence?"
     single_variable: "Only extend the support history into the local pre-window M5 bars by up to the existing 30 days. Keep the same actual window, cold starting equity, quotes, group membership, holding horizons, costs, exits and risk. Count previous full weekly spans, never redraw matched controls."
-    result: "Pending."
+    result: "All 295 overlapping decisions agree after 1070905 earlier M5 bars. 1837/1880 retained, three without two paired controls. Recent locked 12852.46 with 23.25 percent DD, better than original in three halves. Retrospective 2/8@2x19 rises to 144545.76 but fails DD in all five other halves. Rejected."
     notes: "Six historical windows, fixed three keys and four clocks. Read the same registered full-history source and hash each extension. Report birth-limited histories and any raw gaps. Reconcile clocks, all changes, retained controls and two-window common observations."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-warm-support-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-past-support-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

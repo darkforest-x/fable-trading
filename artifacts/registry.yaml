@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-warm-support-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_warm_support
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8852955507d6e797bdfb175e2f333827f6f6e3f7
+    generator_commit: 8852955507d6e797bdfb175e2f333827f6f6e3f7
+    source_path: experiments/active/exp-spike-mac-v6-warm-support-okx26-20261220-v1/okx26-mac-v6-warm-support.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-warm-support-okx26-20261220-v1/okx26-mac-v6-warm-support.json.gz
+    sha256: 778ffaeaf3e88a53fe56e105ffb53ab6485fab526a3b456b2475d33c9b0f75ab
+    size_bytes: 512031
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Warm only existing clock support from original local full-history M5. Original account period, capital, controls and matched eligibility unchanged. Contains per-symbol boundaries, hashes, all decisions and controls."
+
   - artifact_id: spike-mac-v6-past-support-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_past_support
