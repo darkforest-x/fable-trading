@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-settled-return-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f3b2f6b2fc3c1aa02f04b7dddfb4a03fb8ffb8a1
-    status: active
+    source_commit: 7657630794cbce610b6066b8056a5a8f16766e64
+    status: rejected
     question: "Does the last completed funding interval show a strictly positive signed price return after its own settlement, before the original Mac signal?"
     single_variable: "Before reserving a ranked plan, require side times (last settlement close minus previous settlement close minus last settlement close times its published rate) strictly positive. Both ticks strictly precede the signal. No current quote or later outcome, no change to funding eligibility, actual debits or risk."
-    result: "Pending."
+    result: "Reject. 1079 of 1880 retained, 652 eligible and 434 funded on the locked real clock. Five admissions differ from price sign alone, only one a payer. Only the earliest of six windows improves for all three fixed keys. Recent locked balance 3209.73 versus 12129.44. 25.44 percent close drawdown."
     notes: "Unmodified V5 calendar, no weekly additions. Use adjacent historical ticks across the winter start only after reconciling the shared tick. Six halves, three fixed sizes, four clocks with inherited source labels. Check Swift, strict prefixes, original payer labels and overlap. Historical pressure only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-settled-return-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-cross-quote-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

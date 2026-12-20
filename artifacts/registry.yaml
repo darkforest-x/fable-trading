@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-settled-return-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_settled_return
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7657630794cbce610b6066b8056a5a8f16766e64
+    generator_commit: 7657630794cbce610b6066b8056a5a8f16766e64
+    source_path: experiments/active/exp-spike-mac-v6-settled-return-okx26-20261220-v1/okx26-mac-v6-settled-return.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-settled-return-okx26-20261220-v1/okx26-mac-v6-settled-return.json.gz
+    sha256: 913aca870c9cb93f447129373fe5e6e690575b2977ac9c91de1b1382f9d9f8ba
+    size_bytes: 426988
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Two strictly earlier settlements and signed M5 changes before the Mac confirmation. Winter uses two prior observations from the adjacent archive with verified common tick. Three fixed accounts and four clocks on six half years. No estimate changes any actual charge."
+
   - artifact_id: spike-mac-v6-cross-quote-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_cross_quote
