@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-virtual-priority-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9d552cf62d47c82d9ff144b5d3b084601a265b23
+    status: active
+    question: "Can a higher-scoring payer displace a lower-scoring virtual occupant and improve the locked calendar account?"
+    single_variable: "Only on a full two-seat book, replace the lowest-scoring virtual occupant with a strictly higher-scoring payer of a different symbol. Break virtual ties by evicting the later admission. Preserve all funded positions, sizing and exits."
+    result: "Pending."
+    notes: "Fixed 4/8@2x7. Native archived receipts, five known historical windows with four independent calendars per window. Compare chronological Swift and Python decisions, reconcile displaced and added positions. No score fitting."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-funding-distance-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 15873f043fb3e76b1d13a0b60969f4304dff99a6
