@@ -64,9 +64,10 @@ def gaps(records, account):
     return dict(**gap.summarize(labels), notional=gap.weight(labels, orders))
 
 
-def compare(rows, tape, grid, market, events, references, observed, folder, bars):
+def compare(rows, tape, grid, market, events, references, observed, folder, bars, *,
+            screen=select, arm="spacing"):
     assert prior.stream(rows) == events
-    proof, selected = select(rows, market, grid)
+    proof, selected = screen(rows, market, grid)
     excluded = {k for k, v in proof.items() if not v["keep"]}
     output = dict(proof=proof, accounts={})
     legs = {r["event"]: r for r in rows}
@@ -89,12 +90,16 @@ def compare(rows, tape, grid, market, events, references, observed, folder, bars
         if key == cover.KEYS[1]:
             assert [t["event"] for t in base["orders"]] == observed["funded"]
             assert base["gaps"] == dict(observed["funded_quotes"], notional=observed["notional"])
-        output["accounts"][key] = dict(base=base, spacing=test, influence=diff)
+        output["accounts"][key] = {"base": base, arm: test, "influence": diff}
     return output
 
 
 def main(root):
-    target = root/"okx26-mac-v6-quote-spacing.json.gz"
+    generate(root/"okx26-mac-v6-quote-spacing.json.gz", "spacing", compare)
+
+
+def generate(target, arm, evaluate, extra_sources=(), verify=None):
+    """Reuse quote-time admission, archived next-open labels and three fixed accounts."""
     if target.exists():
         raise FileExistsError(target)
     old = m.p.archive(gap.ref.REFERENCE, gap.ref.DIGEST)
@@ -110,7 +115,7 @@ def main(root):
     for path in map(Path, [prior.__file__, cover.__file__, gap.__file__, m.__file__, m.src.__file__,
                            m.c.__file__, m.RULE]):
         assert sources[path.name] == m.o.sha(path)
-    for path in map(Path, [week.__file__, __file__]):
+    for path in map(Path, [week.__file__, __file__, *extra_sources]):
         sources[path.name] = m.o.sha(path)
     result.update(inputs=[*labels["inputs"], DIGEST, prior.ceiling.DIGEST], sources=sources,
                   keys=cover.KEYS, locked=old["locked"], windows=old["windows"], counts=old["counts"],
@@ -140,10 +145,12 @@ def main(root):
                 for row in rows:
                     t = tickets[row["event"]]
                     row.update(side=t["side"], release=[leg["j"] for leg in t["legs"]])
-                output[label] = compare(rows, tape, grid, market, events, original["periods"][name][label],
-                                        labels["periods"][name][label], folder, bars if label == "all" else None)
-            print(name, [(k, round(v["spacing"]["end"], 2), round(v["spacing"]["max_dd"]*100, 2))
+                output[label] = evaluate(rows, tape, grid, market, events, original["periods"][name][label],
+                                         labels["periods"][name][label], folder, bars if label == "all" else None)
+            print(name, [(k, round(v[arm]["end"], 2), round(v[arm]["max_dd"]*100, 2))
                          for k, v in output["all"]["accounts"].items()], flush=True)
+    if verify:
+        verify(result)
     with target.open("xb") as stream:
         stream.write(m.c.pack(result))
 
