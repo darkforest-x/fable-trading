@@ -1,6 +1,20 @@
 import pytest
 
 from yoyo.research_workspace.spike_goal import mac_v6_calendar_prefix as audit
+from yoyo.research_workspace.spike_goal import mac_v6_calendar_h4 as supplement
+
+
+def test_supplement_rejects_a_cached_or_discrepant_receipt():
+    key = "Seat/H4Struct/V4.2/X"
+    failure = dict(error="ValueError", cached=False, detail=f"Source count 0 for H4 and {key}")
+    period = dict(proof={}, failures={key: failure})
+    assert supplement.missing({"prior": period}) == [key]
+    with pytest.raises(ValueError):
+        supplement.missing({"primary": period})
+    for change in [dict(cached=True), dict(error="AssertionError"), dict(detail="two sources")]:
+        period["failures"][key] = dict(failure, **change)
+        with pytest.raises(ValueError):
+            supplement.missing({"prior": period})
 
 
 def test_unfunded_ties_keep_identity_order_and_signal_is_not_the_chart_time():
