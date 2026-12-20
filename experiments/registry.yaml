@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-joint-stop-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6b2b1946505a8fefca4e755cd2b67f6071be7e05
-    status: active
+    source_commit: e1441764fe405821223486160f2ec02534f8f7cf
+    status: inconclusive
     question: "Does a shared historical stop-sized move help avoid adding drawdown without sacrificing profitable Mac second entries?"
     single_variable: "At a second funded request examine 289 M5 closes through the quote. Decline before reservation if a single pair of historical endpoints moves both current marks to or beyond their signed original stop levels."
-    result: "Pending."
+    result: "Locked 4/8@2x7 drawdowns fell in all six windows but recent ended at 10658.98 with 20.60% M5 drawdown and the first window still lost 60.73%. Retrospective 2/8@2x19 reached 106490.96 with 39.68% M5 and 45.78% wick drawdown, breaching M5 in the earliest three halves."
     notes: "Fixed 8/8@2x1, 4/8@2x7 and 2/8@2x19. Original virtual reservations, prior releases, native exits and payment unchanged. Original stops are a stress reference even on protected runners. Four clocks each use their own quotes and seats."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-joint-stop-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-stop-volatility-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

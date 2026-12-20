@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-joint-stop-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_joint_stop
+    source_repo: darkforest-x/fable-trading
+    source_commit: e1441764fe405821223486160f2ec02534f8f7cf
+    generator_commit: e1441764fe405821223486160f2ec02534f8f7cf
+    source_path: experiments/active/exp-spike-mac-v6-joint-stop-okx26-20261220-v1/okx26-mac-v6-joint-stop.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-joint-stop-okx26-20261220-v1/okx26-mac-v6-joint-stop.json.gz
+    sha256: 3f3ced9461fd30324882178fcaa11eb658be8fb83dc427a931a9977b7c3b05d8
+    size_bytes: 1040486
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Single historical admission screen on 289 M5 closes through the incoming quote. Use current marks and signed original stops. Shared interval witnesses use integer products in Python and Swift. No sizing or exit change."
+
   - artifact_id: spike-mac-v6-stop-volatility-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_stop_volatility
