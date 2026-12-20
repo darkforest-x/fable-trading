@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-breadth-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_breadth
+    source_repo: darkforest-x/fable-trading
+    source_commit: a1d70467f0cd27c8b59a60911d8ad44a91ce3f3d
+    generator_commit: a1d70467f0cd27c8b59a60911d8ad44a91ce3f3d
+    source_path: experiments/active/exp-spike-mac-v6-breadth-okx26-20261220-v1/okx26-mac-v6-breadth.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-breadth-okx26-20261220-v1/okx26-mac-v6-breadth.json.gz
+    sha256: 4daf4b0d48713cc03532c458b9870db90897c5697166910ab9b40f73f40c50e5
+    size_bytes: 2378997
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Fixed 26-symbol M5 source digests, 7436 clock-specific observation prefixes with endpoint votes and missing peers, three fixed accounts, matched alternatives, overlap reconciliation and post hoc BTC disagreements. Historical research only."
+
   - artifact_id: spike-mac-v6-relative-paid-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_relative_paid
