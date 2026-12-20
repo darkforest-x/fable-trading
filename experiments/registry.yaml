@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-upper-relay-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9413c9a57f3999c7e7c05883e7dc565af1bc8298
+    status: active
+    question: "Does adding existing lower-timeframe V3 short plans during a visible same-symbol daily upper M1-D recovery watch improve the locked two-seat book?"
+    single_variable: "Only extend the calendar candidate source with the upper mirror of the standing D1Watch relay. Use the previously checked research mirror for context only. Preserve every base plan, existing order terms, funding direction, closed contribution calendars, accounting, risk, seats and costs."
+    result: "Pending."
+    notes: "Five windows and independent book replays for paired original and two shifted controls. Context is a temporary Swift build with clipped OHLC input checks. Verify strict confirmation precedence, midnight continuity, aliases, adverse double touches and original locked x7 account before interpreting additions."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-maker-touch-okx26-20261220-v1
     canonical_report: docs/learnings/spike-mac-v6-maker-touch.md
     source_repo: darkforest-x/fable-trading

@@ -117,18 +117,23 @@ def compare(groups, labels, decisions, eligible, added, alt, grid, market, folde
 
 
 def evaluate(name, inputs, daily, labels, gates, closed, feed, previous, old, folder, obs, exe, bars):
+    evidence = select(name, inputs[2], inputs[3], inputs[4], feed, previous, exe)
+    return supplement(inputs, daily, labels, gates, closed, old, folder, obs, bars, evidence, PREFIX)
+
+
+def supplement(inputs, daily, labels, gates, closed, old, folder, obs, bars, evidence, prefix):
+    """Route only named additions. Preserve the original ledger and its frozen funding gates."""
     raw, _, broad, market, grid = inputs
     base = m.policy.weeks.recover(raw, broad, daily["added"])
     m.policy.shadow.labels(base, labels)
     m.policy.shadow.labels(broad, gates)
-    evidence = select(name, broad, market, grid, feed, previous, exe)
     ids = {k for k, q in evidence.items() if q["supplement"]}
-    full, route = m.rule.source.audit.append(base, broad, ids, PREFIX)
+    full, route = m.rule.source.audit.append(base, broad, ids, prefix)
     added = set(route["added"])
     extra = {}
     for key in sorted(added):
-        parent = key.removeprefix(PREFIX)
-        assert key.startswith(PREFIX) and parent in ids and key not in labels
+        parent = key.removeprefix(prefix)
+        assert key.startswith(prefix) and parent in ids and key not in labels
         assert evidence[parent]["signal"] == gates[parent]["signal"]
         extra[key] = gates[parent]
     labels = {**labels, **extra}

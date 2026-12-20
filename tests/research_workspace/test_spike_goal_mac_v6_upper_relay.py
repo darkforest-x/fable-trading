@@ -1,0 +1,52 @@
+import numpy as np
+import pytest
+
+from yoyo.research_workspace.spike_goal import mac_v6_upper_relay as study
+
+D, FIVE = study.D, study.o.FIVE
+
+
+def upper(at, arm="V4.2", key="A", origin=3*D):
+    return dict(watch=arm, key=key, t=at, ready=D, broken=2*D, origin=origin, low=10., mid=15.,
+                high=20., upper=26.18, extreme=27.)
+
+
+def ticket(key, signal, side=-1, draw=0, symbol="X"):
+    return dict(event=key, symbol=symbol, i=signal//FIVE+1, time=signal+FIVE, side=side, draw=draw)
+
+
+def decide(watches, tickets, first=D):
+    days = study.calendar({"X": watches})
+    return study.select(tickets, np.arange(0, 10*D, FIVE), days,
+                        {"X": dict(first_cut=first), "Y": dict(first_cut=first)})
+
+
+def test_requires_a_preexisting_same_identity_at_midnight_and_never_uses_a_later_quote():
+    tickets = [ticket("V3/a", 5*D-FIVE), ticket("V3/b", 5*D), ticket("Weekly/V3/c", 5*D+FIVE)]
+    watches = [upper(5*D), upper(5*D, "V4.2-both")]
+    result = decide(watches, tickets)
+    assert [v["reason"] for v in result.values()] == ["absent", "discontinuous", "allow"]
+    assert result["Weekly/V3/c"]["modes"] == ["V4.2", "V4.2-both"]
+    assert decide([upper(4*D), *watches], tickets)["V3/b"]["modes"] == ["V4.2"]
+    newer = [upper(4*D, key="B"), *watches]
+    assert not decide(newer, tickets)["V3/b"]["supplement"]
+    assert result == decide([*watches, upper(6*D, key="Z")], tickets)
+
+
+def test_only_source_shorts_are_eligible_and_missing_history_is_distinct():
+    tickets = [ticket("V3/a", 5*D+FIVE, 1), ticket("V4.2/B", 5*D+FIVE),
+               ticket("V3/c", 5*D+FIVE, symbol="Y"), ticket("V3/d", 5*D+FIVE, draw=1),
+               ticket("V3/e", 4*D), ticket("V3/f", 6*D+FIVE)]
+    result = decide([upper(5*D)], tickets, first=5*D)
+    assert [t["reason"] for t in result.values()] == ["direction", "source", "absent", "unavailable", "absent"]
+    assert not any(t["supplement"] for t in result.values())
+    with pytest.raises(AssertionError):
+        decide([upper(5*D), upper(5*D)], tickets)
+
+
+def test_native_bridge_observes_only_an_unfunded_short_recovery_and_no_model_promotion():
+    code = study.source()
+    assert "head.kind == .m1d, head.stage == .watching" in code
+    assert "a.isLiveRange && !a.isLong && head.tradePlan == nil" in code
+    assert '"upper":box.upper' in code and "a.isRecovery" in code
+    assert "head.kind == .m1c" in study.watch.source()
