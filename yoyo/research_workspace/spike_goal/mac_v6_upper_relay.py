@@ -140,8 +140,23 @@ def select(tickets, grid, days, snapshots):
     return result
 
 
+def daily_observer(folder, result):
+    path = folder/"daily.gz"
+    subprocess.run([o.ROOT/".venv/bin/python", "-m", MODULE, "--capture", path], check=True)
+    feed = result["daily"] = m.p.archive(path, o.sha(path))
+    days = calendar(feed["series"])
+    print("Verified daily upper watches", len(days), flush=True)
+    return lambda name, items, grid: select(items, grid, days, feed["snapshots"])
+
+
 def main(root):
-    target = root/"okx26-mac-v6-upper-relay.json.gz"
+    files = [upper.__file__, route.__file__, route.ref.__file__, day.__file__, day.BRIDGE,
+             watch.radar.__file__, watch.radar.BRIDGE, day.old.__file__]
+    generate(root/"okx26-mac-v6-upper-relay.json.gz", PREFIX, daily_observer, files, [watch.native.DIGEST])
+
+
+def generate(target, prefix, observer, files, digests):
+    """Supply one source-only invitation observer to the unmodified calendar and book."""
     if target.exists():
         raise FileExistsError(target)
     old = m.p.archive(ref.REFERENCE, ref.DIGEST)
@@ -158,11 +173,9 @@ def main(root):
     sources = dict(old["sources"])
     for path in map(Path, [prior.priority.__file__, m.__file__, m.src.__file__, m.c.__file__, m.RULE, m.rule.clock.RULE]):
         assert sources[path.name] == o.sha(path)
-    for path in map(Path, [__file__, prior.__file__, upper.__file__, route.__file__, route.ref.__file__,
-                           watch.__file__, day.__file__, day.BRIDGE, watch.radar.__file__, watch.radar.BRIDGE,
-                           day.old.__file__, m.rule.source.audit.__file__]):
+    for path in map(Path, [__file__, prior.__file__, watch.__file__, m.rule.source.audit.__file__, *files]):
         sources[path.name] = o.sha(path)
-    inputs = [*old["inputs"], ref.DIGEST, watch.native.DIGEST, m.rule.clock.SHA, m.policy.weeks.SHA,
+    inputs = [*old["inputs"], ref.DIGEST, *digests, m.rule.clock.SHA, m.policy.weeks.SHA,
               m.frozen.extra.frozen.SHA, m.policy.shadow.SHA]
     result.update(locked=old["locked"], windows=old["windows"], sources=sources, inputs=list(dict.fromkeys(inputs)),
                   stress_bars=old["stress_bars"], periods={}, swift_version=subprocess.check_output(["swiftc", "--version"], text=True))
@@ -170,11 +183,7 @@ def main(root):
               for k, (_, end) in m.rule.source.WINDOWS.items() if k != "recent"}
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        path = folder/"daily.gz"
-        subprocess.run([o.ROOT/".venv/bin/python", "-m", MODULE, "--capture", path], check=True)
-        feed = result["daily"] = m.p.archive(path, o.sha(path))
-        days = calendar(feed["series"])
-        print("Verified daily upper watches", len(days), flush=True)
+        observe = observer(folder, result)
         obs = m.rule.clock.build(folder)
         m.swift(folder)
         m.policy.shadow.seat.build(folder)
@@ -183,10 +192,10 @@ def main(root):
             assert m.ranges(data, folder, name) == old["stress_bars"][name]
             with np.load(folder/f"{name}-stress.npz", allow_pickle=False) as file:
                 bars = dict(file)
-            proof = select(data[2]["tickets"], data[4], days, feed["snapshots"])
+            proof = observe(name, data[2]["tickets"], data[4])
             row = prior.supplement(data, daily["periods"][name], base["periods"][name]["proof"],
                                    gates["periods"][name]["full"]["proof"], closed,
-                                   old["periods"][name], folder, obs, bars, proof, PREFIX)
+                                   old["periods"][name], folder, obs, bars, proof, prefix)
             result["periods"][name] = row
             a = row["accounts"]["all"]
             print(name, row["triggered"], len(row["added"]), a["movement"]["direct"],
