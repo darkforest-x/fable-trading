@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-mix-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 425233ac44e65dec06dc8d58431f43901f679116
-    status: active
+    source_commit: 0f44064ae6243e5c9d2d7ecbd8690725d026d27e
+    status: inconclusive
     question: "Relative to the earliest Mac window, how much of the change in mean net R occurs within the same contract, exact subtype and direction?"
     single_variable: "Decompose the historical difference in mean native R by exact contract, full model and side cells. Use symmetric midpoint weights on shared cells and isolate left-only and right-only contributions. No eligibility or account changes."
-    result: "Pending."
+    result: "1145 eligible and 620 funded matched observations. Mean funded net R improved by 0.7802 from earliest to recent, including 0.4465 within shared cells vs -0.2312 and 0.2450 in controls. Dropping the week of Dec 14 left 0.3906. 24/32 shared cells had a singleton on at least one side. The next window after earliest had negative within excess. Not a transferable entry rule."
     notes: "Compare each later period with the earliest, both before seat allocation and for the locked main account funded IDs with matches. Carry both shifted labels and their average residual on identical IDs. Drop one contract or one source UTC week at a time as sensitivity only. Overlapping windows and thin cells are not independent evidence."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-mix-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-breadth-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
