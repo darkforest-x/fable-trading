@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-support-seats-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 65a709ba913e8f0dbc63fabf71186bffca3f7c93
+    status: active
+    question: "Does warming only the support history alter admission through real or virtual seat collisions, and do the two final starts agree on all shared plans?"
+    single_variable: "Recover pre-quote occupancy and order identity under the registered cold and warm masks using actual release events and archived funding decisions. No counterfactual fills or new parameters."
+    result: "Pending."
+    notes: "All six periods, all four clocks and three fixed settings. Separate payer status from actual fills. Compare held IDs, decision and funded risk divided by entry equity on shared original quotes, including rejected plans. Use the archived budget refusal as an input and validate occupancy via Swift."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-week-cross-grid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: ef5b40e2996586d48919d912b37df3a5e95e4a90
