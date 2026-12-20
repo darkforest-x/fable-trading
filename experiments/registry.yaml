@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-delay-price-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: f65dc1cc81aebff18cf4fb706dd0498e4df197f6
-    status: active
+    source_commit: c5255182819ca4e8fe4c28a56e0d481a95853660
+    status: rejected
     question: "Does rejecting a worse delayed quote than the previous M5 close before reservation improve net equity, drawdown and next-open gap exposure?"
     single_variable: "Change only pre-reservation admission. Keep longs at or below the previous close and shorts at or above it, including ties for both payers and virtual plans. Same original delayed price, terms, clocks, allocation and costs."
-    result: "Pending."
+    result: "Rejected. All five locked x7 ends declined. Recent 5876.47 versus 12129.44 with DD 22.07% versus 25.92%. Entire-bar breaches still three, adverse opening notional fraction rose from 3.24% to 5.23%. Winter DD 57.74%. Hindsight x19 ended 26169.20 with intrabar stress 50.58%."
     notes: "No grid. Primary locked 4/8@2x7, controls V5 and hindsight x19. Use each shifted quote's own preceding close. Match the 410 recent original closes to the native prefix archive. After decisions, compare next-open and entire-bar labels separately for accepted and declined quotes and on funded books."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-delay-price-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-open-frontier-okx26-20261220-v1
     canonical_report: docs/learnings/spike-mac-v6-open-frontier.md

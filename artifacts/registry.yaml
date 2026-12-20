@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-delay-price-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_delay_price
+    source_repo: darkforest-x/fable-trading
+    source_commit: c5255182819ca4e8fe4c28a56e0d481a95853660
+    generator_commit: c5255182819ca4e8fe4c28a56e0d481a95853660
+    source_path: experiments/active/exp-spike-mac-v6-delay-price-okx26-20261220-v1/okx26-mac-v6-delay-price.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-delay-price-okx26-20261220-v1/okx26-mac-v6-delay-price.json.gz
+    sha256: 4073a325aa04ab1101c0460bec380a818d1823984310a89f0c9283e206b470f3
+    size_bytes: 852033
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Five periods and four clocks. Two closed M5 prices, admission decisions, gap labels joined after funding, three reference ledgers and Swift checks. Recent original 410 verified against native signal closes."
+
   - artifact_id: spike-mac-v6-open-frontier-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_open_frontier
