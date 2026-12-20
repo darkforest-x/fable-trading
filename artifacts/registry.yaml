@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-seat-scan-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_seat_scan
+    source_repo: darkforest-x/fable-trading
+    source_commit: ef084bb02ae8534df953891bc40dffba767be87d
+    generator_commit: ef084bb02ae8534df953891bc40dffba767be87d
+    source_path: experiments/active/exp-spike-mac-seat-scan-okx26-20261220-v1/okx26-mac-seat-scan.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-seat-scan-okx26-20261220-v1/okx26-mac-seat-scan.json.gz
+    sha256: 7721dc513113ace5d43a06881376159fde09f667801518689e69a145a338bc32
+    size_bytes: 1242071
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "VectorBT concurrent reservation scan of archived Mac calendar receipts. Shared initial stop-risk cap at admission. Five alternatives and independent matched clocks. Original and stress ledgers checked. Research only."
+
   - artifact_id: spike-mac-daily-receiver-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_daily_receiver

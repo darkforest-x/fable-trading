@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-seat-scan-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 53e5869526b089afe577c0bc662ffc2d5a8f71bf
-    status: active
+    source_commit: ef084bb02ae8534df953891bc40dffba767be87d
+    status: inconclusive
     question: "Which authorized V5.0 calendar concurrent seat limit maximizes recent net terminal equity below 50.1 percent marked drawdown for the same aggregate stop-risk budget?"
     single_variable: "Owner-approved offline comparison of 2, 4, 6, 10 and uncapped simultaneous reservations. At every entry cap allocated outstanding initial stop risk at 2 percent of marked equity for all configurations. Keep 1 percent per ticket, 75 percent nominal, two native halves, original funding reservations, one per symbol and original aggregate exposure check."
-    result: "Pending."
+    result: "Four seats led recent net equity at 1689.61 U with 8.77 percent drawdown. Two seats reached 1684.87 U with 7.23 percent drawdown, leading mean equity across the four earlier fixed windows. Ten and uncapped agreed trade for trade. No change to defaults."
     notes: "Chronological VectorBT scan over unchanged OKX native receipts. Prior funding and fixed reference calendar only, no hindsight selection. Each released half returns its own risk allocation. No risk room means skip. Reconcile old two-slot source and quantify any difference from introducing a strict common cap. Four adjacent halves and overlapping recent window with separate matched clocks and adverse order. User limit is for comparison only. No live or preset edits."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-seat-scan-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-daily-receiver-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
