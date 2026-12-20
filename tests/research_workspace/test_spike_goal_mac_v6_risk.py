@@ -108,3 +108,33 @@ def test_opening_requires_funded_risk_and_resets_on_exit(tmp_path):
     items = [v for v,_ in checks]+[dict(checks[0][0],parity=True)]
     actual = json.loads(subprocess.check_output([exe],input=json.dumps(items).encode()))
     assert actual==pytest.approx([5.,10.,5.,0.])
+
+
+def test_eighths_apply_only_to_first_funded_request(tmp_path):
+    rows = [dict(event=s,i=1,last=2,offset=0,price=100,risk=2,symbol=s,payer=True) for s in "ab"]
+    tape = np.array([[0.,.5,1.],[.01,0.,0.]])
+    checks = []
+    for fraction,i in m.EIGHTHS.items():
+        nav,_,orders,_ = m.weights(rows,tape,3,2,1,checks,variant=fraction)
+        assert [a["risk"] for a in orders]==pytest.approx([10.*i/8.,10.])
+        assert nav[-1]==pytest.approx(1010.+10.*i/8.)
+        if fraction in m.CACHED:
+            assert orders==m.weights(rows,tape,3,2,1,variant=m.CACHED[fraction][0])[2]
+    exe = m.swift(tmp_path)
+    items = [v for v,_ in checks]+[dict(checks[0][0],openingEighths=j) for j in (0,9)]
+    actual = json.loads(subprocess.check_output([exe],input=json.dumps(items).encode()))
+    assert actual==pytest.approx([amount for _,amount in checks]+[0.,0.])
+
+
+def test_cached_fractions_rank_together_without_reusing_stress():
+    a = dict(slots=2,scale=7,end=2000.,max_dd=.32)
+    cache = {"8/8":dict(periods={n:dict(all={"2x7":dict(a,intrabar={})}) for n in m.EARLIER})}
+    earlier = {}
+    for n in m.EARLIER:
+        group = {"all":{"1/8@2x7":a}}
+        m.merge_cached(group,cache,n)
+        assert group["all"]["8/8@2x7"]==a
+        earlier[n] = group
+    assert m.pick(earlier)=="1/8@2x7"
+    earlier["winter"]["all"]["1/8@2x7"]=dict(a,max_dd=.501)
+    assert m.pick(earlier)=="8/8@2x7"

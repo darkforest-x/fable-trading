@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-mac-v6-fractions-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 91e69d3175eba2b9e9b38c9cfa1a319e954b3977
+    status: active
+    question: "Does the amount risked on first entry give a robust range of six-month 100x candidates?"
+    single_variable: "Change only the first funded request fraction in equal eighths at unchanged V6.0 risk and capacity grids. Reuse the existing 4/8 and 8/8 results. No combined cushion or parity."
+    result: "Pending."
+    notes: "After half-size results, new exploratory scan of six other fractions, 600 new configurations and 200 reused. Lock on first three halves across 800. Use full-clock later results, stress all hits and compare matched and random clocks. No promotion."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-mac-v6-opening-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
     source_commit: e5c9d2203912e0d1c75bdc791cb5279722aaf65b

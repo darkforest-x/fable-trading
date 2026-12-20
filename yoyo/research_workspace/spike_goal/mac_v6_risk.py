@@ -4,6 +4,7 @@
 Add --cushion before the directory for the separately registered drawdown response.
 Use --parity instead to remove the individual nominal cap.
 Use --opening to halve the request only when no funded position remains.
+Use --fractions for the pooled comparison across opening sizes in eighths.
 Prepare the frozen native cashflows and run the parameter grid exclusively in
 the isolated VectorBT environment. Lock selection before later account scans.
 """
@@ -36,6 +37,13 @@ VARIANTS = {
     "cushion":"max(0, 2 * current equity - high water)",
     "parity":"initial stop risk, individual nominal cap disabled",
     "opening":"half request when there is no funded risk",
+    "fractions":"first funded request from 1/8 to 8/8, later requests unchanged",
+}
+EIGHTHS = {f"{i}/8":i for i in range(1,9)}
+FIXED_SHA = "3d485ed1ec59bb25175b5d75af1f3fd2ed864041be721f88ec4b57610c03f8dc"
+CACHED = {
+    "4/8":("opening","6b84d0f3cb64d0a017f6cc6adbae851c704bc9a9f3f6c635c8c77c83b36bf6e8"),
+    "8/8":("risk",FIXED_SHA),
 }
 
 
@@ -64,13 +72,15 @@ def pick(earlier):
     for k,v in groups[0].items():
         if all(g[k]["end"]>0 and g[k]["max_dd"]<src.MAX_DD for g in groups):
             scores[k] = (fsum(log(g[k]["end"]/c.CAPITAL) for g in groups)/len(groups),
-                         -v["scale"],-(v["slots"] or sys.maxsize))
+                         -v["scale"],-(v["slots"] or sys.maxsize),
+                         -EIGHTHS.get(k.partition("@")[0],8))
     return max(scores,key=scores.get) if scores else None
 
 
 def weights(rows,tape,n,slots,scale,observer=None,variant="risk"):
     """Apply one scale to all four V5.0 constraints. Only current marks size entries."""
-    assert variant in VARIANTS
+    assert variant in EIGHTHS or (variant in VARIANTS and variant!="fractions")
+    eighths = EIGHTHS.get(variant,4 if variant=="opening" else None)
     cushion = variant=="cushion"
     assert scale in SCALES and slots in src.LIMITS
     cash,used,nominal = np.zeros((3,n))
@@ -107,15 +117,17 @@ def weights(rows,tape,n,slots,scale,observer=None,variant="risk"):
                 requested = min(c.RISK*basis,max(0.,3.*basis-nominal[i])*distance/price)
                 amount = min(requested,max(0.,src.BUDGET*basis-used[i]))
                 risk = amount if amount>src.EPS else 0.
-            elif variant=="opening" and used[i]<=src.EPS:
-                risk = .5*risk if risk>2.*src.EPS else 0.
+            elif eighths and used[i]<=src.EPS:
+                risk *= eighths/8.
+                if risk<=src.EPS:
+                    risk = 0.
         else:
             risk = 0.
         if observer is not None:
             observer.append((dict(scale=scale,equity=equity,reserved=float(used[i]),
                              nominal=float(nominal[i]),price=price,stopDistance=distance,
                              highWater=peak if cushion else None,parity=variant=="parity",
-                             opening=variant=="opening"),risk))
+                             openingEighths=eighths),risk))
         if not risk:
             status[key] = "budget"
             continue
@@ -229,10 +241,45 @@ def best(group):
     return max(viable,key=lambda k:group[k]["end"]) if viable else None
 
 
+def pooled_scan(rows,tape,grid,initial,details):
+    """Scan new fractions only, with separate equity and reservations per column."""
+    combined = {}
+    for fraction in EIGHTHS:
+        if fraction in CACHED:
+            continue
+        fills = {} if details is not None else None
+        stats = scan(rows,tape,grid,initial,fills,fraction)
+        combined.update({fraction+"@"+k:v for k,v in stats.items()})
+        if fills is not None:
+            details.update({fraction+"@"+k:v for k,v in fills.items()})
+    return combined
+
+
+def merge_cached(outputs,cached,name):
+    """Read the current period only. Keep controls independent of the primary clock."""
+    for fraction,x in cached.items():
+        ref = x["periods"][name]
+        assert ref.keys()==outputs.keys()
+        for label,group in outputs.items():
+            for k,v in ref[label].items():
+                key = fraction+"@"+k
+                assert key not in group
+                group[key] = {f:a for f,a in v.items() if f!="intrabar"}
+
+
 def vectorbt(root,variant="risk"):
     import vectorbt as vbt
     import pandas as pd
     base = p.archive(SOURCE,SHA)
+    cached = {}
+    if variant=="fractions":
+        for fraction,(kind,digest) in CACHED.items():
+            folder = p.ROOT/f"exp-spike-mac-v6-{kind}-okx26-20261220-v1"
+            ref = p.archive(folder/f"okx26-mac-v6-{kind}.json.gz",digest)
+            assert SHA in ref["inputs"] and tuple(ref["scales"])==SCALES
+            assert tuple(ref["slots"])==src.LIMITS and ref["max_dd"]==src.MAX_DD
+            assert all(base[k]==ref[k] for k in ("costs","versions","reference_risk","windows"))
+            cached[fraction] = ref
     result = dict(runtime=[sys.version.split()[0],vbt.__version__,np.__version__,pd.__version__],
                   periods={},checks={},receipts={})
     for name in EARLIER+LATER:
@@ -249,11 +296,15 @@ def vectorbt(root,variant="risk"):
                 initial = ref[label.removesuffix("_adverse")]
                 if adverse:
                     initial = {k:v["stress"] for k,v in initial.items()}
-                outputs[label] = scan(rows,tapes[label],grid,initial,details if label=="all" else None,variant)
+                args = (rows,tapes[label],grid,initial,details if label=="all" else None)
+                outputs[label] = pooled_scan(*args) if cached else scan(*args,variant)
             for label in ref:
                 normal,adverse = outputs[label],outputs.pop(label+"_adverse",outputs[label])
                 for key,r in normal.items():
                     r["stress"] = {f:adverse[key][f] for f in ("end","max_dd","trades")}
+            if cached:
+                merge_cached(outputs,cached,name)
+                assert all(len(g)==len(EIGHTHS)*len(src.LIMITS)*len(SCALES) for g in outputs.values())
             winner = best(outputs["all"])
             keys = {winner,result.get("locked")}-{None}
             if name in LATER:
@@ -264,7 +315,15 @@ def vectorbt(root,variant="risk"):
             for key in sorted(keys):
                 if outputs["all"][key]["insolvent"]:
                     continue
-                checks[key] = audit(data["all"],tapes["all"],grid,key,details[key],root/"risk",root/"seat",variant)
+                mode,config = key.split("@") if cached else (variant,key)
+                if key not in details:
+                    assert mode in cached
+                    a = outputs["all"][key]
+                    nav,_,book,_ = weights(data["all"],tapes["all"],len(grid),a["slots"],a["scale"],variant=mode)
+                    assert abs(nav[-1]-a["end"])<1.e-6 and len(book)==a["trades"]
+                    assert abs(c.drawdown(nav)[0]-a["max_dd"])<1.e-9
+                    details[key] = book
+                checks[key] = audit(data["all"],tapes["all"],grid,config,details[key],root/"risk",root/"seat",mode)
                 receipts[key] = [dict(v,symbol=lookup[v["event"]]["symbol"],
                     net=v["risk"]*lookup[v["event"]]["pnl"]["net"]) for v in details[key]]
             result["checks"][name],result["receipts"][name] = checks,receipts
@@ -344,11 +403,14 @@ def main(root,variant="risk"):
                   reference_risk=result.pop("risk"))
     result["sources"].update({v.name:o.sha(v) for v in (RULE,Path(__file__))})
     if variant!="risk":
-        baseline = "3d485ed1ec59bb25175b5d75af1f3fd2ed864041be721f88ec4b57610c03f8dc"
+        baseline = FIXED_SHA
         old = p.archive(p.ROOT/"exp-spike-mac-v6-risk-okx26-20261220-v1"/"okx26-mac-v6-risk.json.gz",baseline)
         assert all(tuple(old[k])==tuple(result[k]) for k in ("scales","slots","costs","versions","reference_risk"))
         result["inputs"].append(baseline)
         result["sizing"] = VARIANTS[variant]
+        if variant=="fractions":
+            result["inputs"].append(CACHED["4/8"][1])
+            result["eighths"] = EIGHTHS
     closed = {k:(end,fixed["periods"][k]["contributions"]) for k,(_,end) in rule.source.WINDOWS.items()
               if k!="recent"}
     with tempfile.TemporaryDirectory() as tmp:
