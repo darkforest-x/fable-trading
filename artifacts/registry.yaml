@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-fractions-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_fractions
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7c1681a272e1afdc0cc59414f86a7e7103700d53
+    generator_commit: 7c1681a272e1afdc0cc59414f86a7e7103700d53
+    source_path: experiments/active/exp-spike-mac-v6-fractions-okx26-20261220-v1/okx26-mac-v6-fractions.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-fractions-okx26-20261220-v1/okx26-mac-v6-fractions.json.gz
+    sha256: dd3f895f4a6696811cfeef2bc4d2d161d54ff42dbfcc2569f145357d51a5d9aa
+    size_bytes: 1384824
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "V6.0 historical opening fraction comparison. Frozen native receipts, matched and random controls, six recent hits with Swift and prefix checks. No claim of independent validation or deployability."
+
   - artifact_id: spike-mac-v6-opening-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_opening
