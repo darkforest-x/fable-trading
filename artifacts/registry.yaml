@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-relative-break-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_relative_break
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5ca740222bd250145a69097d67316225154f4281
+    generator_commit: 5ca740222bd250145a69097d67316225154f4281
+    source_path: experiments/active/exp-spike-mac-v6-relative-break-okx26-20261220-v1/okx26-mac-v6-relative-break.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-relative-break-okx26-20261220-v1/okx26-mac-v6-relative-break.json.gz
+    sha256: 8b34110a97336c98c172790bd0b5a1a5c99959db299919359ab58d8d09981070
+    size_bytes: 3688624
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Fixed 4/8@2x7 with broad-pool confirmations strictly beyond the previous 288 M5 asset/BTC close ratios. Paired and control clocks inherit the invitation and run independently. Rejected."
+
   - artifact_id: spike-mac-v6-tiers-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_tiers
