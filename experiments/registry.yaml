@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-second-release-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 3e1cf65f9576781fcd91c0a46dac6e61c34c7a8a
-    status: active
+    source_commit: dca34752ee7cb4776ff194fc292690e58eff5dcc
+    status: inconclusive
     question: "With compulsory first orders, can any combination of funding, reserving or releasing a second request ever reach the hurdle on the original Mac calendar?"
     single_variable: "Hindsight bound only. Add the option of leaving no reservation after rejecting any actual second request. Preserve compulsory first funding, nonpayer reservations, receipt clocks, priority, costs and two-seat sizing."
-    result: "Pending."
+    result: "582092 block choices across 168 books. With future knowledge the locked original reaches at most 32515.95 USDT recently, up from 21408.90 with mandatory reservation. No original key among seven could cross 100000 in any of the four earlier halves. Two earliest keys had minimum drawdown above 50.1 percent. Only the overlapping last two halves permit hindsight passes."
     notes: "Six historical windows and four clocks, original locked and six retrospective keys. Recheck previously computed reserve-only bounds where available. Carry peaks across blocks, minimize possible drawdown separately and reconstruct witness accounts. No selection rule can read the maximizing paths."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-second-release-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-second-volume-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

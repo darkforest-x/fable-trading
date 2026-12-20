@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-second-release-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_second_release
+    source_repo: darkforest-x/fable-trading
+    source_commit: dca34752ee7cb4776ff194fc292690e58eff5dcc
+    generator_commit: dca34752ee7cb4776ff194fc292690e58eff5dcc
+    source_path: experiments/active/exp-spike-mac-v6-second-release-okx26-20261220-v1/okx26-mac-v6-second-release.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-second-release-okx26-20261220-v1/okx26-mac-v6-second-release.json.gz
+    sha256: c7ab3d3061a08738142711ec10a0e06eba75825a9bc5928998003563a4da5db8
+    size_bytes: 9341781
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Retrospective compulsory-first opportunity bounds, not causal decisions. Full ternary branches, independent carried-peak minimax and bounded wealth witnesses, native receipt totals and control clocks. No deployment."
+
   - artifact_id: spike-mac-v6-second-volume-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_second_volume
