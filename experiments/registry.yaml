@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-mac-v6-support-drawdown-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e7d24894cfc04becb0f829a438fb9bc8836ee6d6
-    status: active
+    source_commit: 7fa2959ca877f9e2903aaab53e94bbc9b6b1d980
+    status: inconclusive
     question: "Which funded orders explain the first risk breach and worst drawdown of the 17 warm-panel retrospective winners, and is the last-day gain independent?"
     single_variable: "Decompose the existing signed native marks at fixed archived sizes by concurrency at entry, by carried versus later orders and by change in positive and negative contributions. No alternative sizing or fills."
-    result: "Pending."
+    result: "Second admissions explain most of 80 out of 85 historical first breaches versus 63 worst drawdowns. Seven distinct largest first contributors. All 17 retrospective winners share the same largest winning second entry. All 13 passing adverse ranges started the final UTC day below target."
     notes: "All 17 recent retrospective passes and the chronological two-seat lock plus V5 reference sizing on the warmed calendar. Six windows, full sample and three controls. Check previous funding, maximum and first breach and terminal crossings independently. Descriptive only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-support-drawdown-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-support-grid-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
