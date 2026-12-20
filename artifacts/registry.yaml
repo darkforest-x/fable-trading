@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-room-debit-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_room_debit
+    source_repo: darkforest-x/fable-trading
+    source_commit: a1caa8853865fd305e442ec04f80dd6f1504fb18
+    generator_commit: a1caa8853865fd305e442ec04f80dd6f1504fb18
+    source_path: experiments/active/exp-spike-mac-v6-room-debit-okx26-20261220-v1/okx26-mac-v6-room-debit.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-room-debit-okx26-20261220-v1/okx26-mac-v6-room-debit.json.gz
+    sha256: 3398c09926babd548936ba6bd46149fc097ef715ea4d400c9300a71807db8efb
+    size_bytes: 762402
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Check an adverse known rate against static first-target room without changing actual debits. Reuse 23 identical signal groups. One random group loses one BNB trade, three isolated VectorBT balances revalued from native receipts."
+
   - artifact_id: spike-mac-v6-settled-return-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_settled_return
