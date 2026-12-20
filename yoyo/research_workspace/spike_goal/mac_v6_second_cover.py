@@ -1,9 +1,11 @@
 """Attribute archived Spike drawdowns and test one quote-time admission rule.
 
 ~/.local/bin/nautilus-python -m yoyo.research_workspace.spike_goal.mac_v6_second_cover <directory>
+Add --no-relay for the separate second-on-second overlap experiment.
 Native signed half-leg receipts supply every market path. Only admission can
 change. VectorBT compares the paired fixed accounts, with no parameter search.
 """
+import argparse
 import gzip
 import json
 from math import fsum, isclose
@@ -69,31 +71,58 @@ def attribution(rows, tape, orders, balance, grid, terms):
                 peak_equity=balance[peak], trough_equity=balance[trough], orders=ledger)
 
 
-def compare(folder, rows, tape, grid, key, terms, bars=None, releases=None, stress=False):
+def check_roles(rows, states):
+    """Audit no-relay from final release notices first, then original quote priority."""
+    events = [(r["last"], 0, 0, r["event"], r) for r in rows]
+    events += [(r["i"], 1, -r["score"], r["event"], r) for r in rows]
+    seated, funded = {}, {}
+    for _, quote, _, event, row in sorted(events):
+        if not quote:
+            seated.pop(event, None)
+            funded.pop(event, None)
+            continue
+        if row["symbol"] in seated.values() or len(seated) == 2:
+            assert states[event] in ("symbol", "capacity")
+            continue
+        if not row["payer"] or any(funded.values()):
+            assert states[event] == "virtual"
+        elif states[event] == "budget":
+            continue
+        else:
+            assert states[event] == "funded"
+            funded[event] = bool(funded)
+        seated[event] = row["symbol"]
+    assert not seated and not funded
+
+
+def compare(folder, rows, tape, grid, key, terms, bars=None, releases=None, stress=False, *, arm="cover"):
     import pandas as pd
     import vectorbt as vbt
     fraction, config = key.split("@")
     scale = int(config.split("x")[1])
     assert key in KEYS
-    keep = {k: t["keep"] for k, t in terms.items()}
+    assert arm in ("cover", "no_relay")
+    keep = {k: t["keep"] for k, t in terms.items()} if arm == "cover" else None
     stats = {}
 
     def apply(clock, enabled):
-        gate = keep if enabled else None
+        gate = dict(second_eligible=keep if enabled else None, no_relay=bool(enabled and arm == "no_relay"))
         nav, nominal, orders, states = m.weights(rows, tape, len(clock), 2, scale,
-                                                 variant=fraction, second_eligible=gate)
+                                                 variant=fraction, **gate)
+        if gate["no_relay"]:
+            check_roles(rows, states)
         summary = m.metrics(rows, nav, nominal, orders, states, 2, scale)
         assert not summary["insolvent"]
         if not stress:
             summary["veto"] = [r["event"] for r in rows
                                if r["payer"] and states[r["event"]] == "virtual"]
             summary["audit"] = m.audit(rows, tape, grid, config, orders, folder/"risk",
-                                       folder/"seat", fraction, second_eligible=gate)
+                                       folder/"seat", fraction, **gate)
             summary.update(attribution(rows, tape, orders, nav, grid, terms))
             if bars is not None:
                 summary["intrabar"] = m.intrabar(nav, orders, releases, bars)
                 assert summary["intrabar"]["wick_dd"] >= summary["max_dd"]-1e-9
-        stats["cover" if enabled else "base"] = summary
+        stats[arm if enabled else "base"] = summary
         return nav[:, None]
 
     indicator = vbt.IndicatorFactory(input_names=["clock"], param_names=["enabled"],
@@ -121,7 +150,7 @@ def check_original(actual, prior, original):
                 assert isclose(v[k], ref[k], abs_tol=1e-6)
 
 
-def evaluate(folder):
+def evaluate(folder, arm):
     import pandas as pd
     import vectorbt as vbt
     scan = m.p.archive(verify.FILE, verify.DIGEST)
@@ -129,7 +158,7 @@ def evaluate(folder):
     runtime = [sys.version.split()[0], vbt.__version__, np.__version__, pd.__version__]
     assert runtime == scan["runtime"]
     assert scan["locked"] == KEYS[1] == m.pick({n: scan["periods"][n] for n in m.EARLIER})
-    result = dict(runtime=runtime, periods={})
+    result = dict(runtime=runtime, periods={}, admission=arm)
     for name in m.EARLIER + m.LATER:
         meta = json.loads(gzip.decompress((folder/f"{name}-terms.gz").read_bytes()))
         groups = json.loads((folder/f"{name}.json").read_bytes())
@@ -145,26 +174,27 @@ def evaluate(folder):
                 records = out[label] = {}
                 for key in KEYS:
                     data = compare(folder, rows, tapes[label], grid, key, terms,
-                                   bars if label == "all" else None, meta["releases"])
+                                   bars if label == "all" else None, meta["releases"], arm=arm)
                     ref = scan["periods"][name][label][key]
                     prior = seat["periods"][name]["accounts"][label]["2"]["accepted"] if key == KEYS[0] else None
                     if label == "all" and key != KEYS[0]:
                         prior = scan["receipts"][name].get(key)
                     check_original(data["base"], ref, prior)
                     adverse = label+"_adverse"
-                    alt = (compare(folder, groups[adverse], tapes[adverse], grid, key, terms, stress=True)
+                    alt = (compare(folder, groups[adverse], tapes[adverse], grid, key, terms, stress=True, arm=arm)
                            if adverse in groups else data)
-                    for arm, account in data.items():
-                        account["stress"] = {k: alt[arm][k] for k in ("end", "max_dd", "trades")}
+                    for method, account in data.items():
+                        account["stress"] = {k: alt[method][k] for k in ("end", "max_dd", "trades")}
                     assert data["base"]["stress"] == ref["stress"]
                     records[key] = data
-        print(name, [(k, round(v["cover"]["end"], 2), round(v["cover"]["max_dd"]*100, 2))
+        print(name, [(k, round(v[arm]["end"], 2), round(v[arm]["max_dd"]*100, 2))
                      for k, v in out["all"].items()], flush=True)
     (folder/"output.gz").write_bytes(m.c.pack(result))
 
 
-def main(root):
-    target = root/"okx26-mac-v6-second-cover.json.gz"
+def main(root, arm):
+    slug = "no-relay" if arm == "no_relay" else "second-cover"
+    target = root/f"okx26-mac-v6-{slug}.json.gz"
     if target.exists():
         raise FileExistsError(target)
     seat = m.p.archive(m.SOURCE, m.SHA)
@@ -220,14 +250,18 @@ def main(root):
                 terms[label] = selected
             (folder/f"{name}-terms.gz").write_bytes(m.c.pack(dict(terms=terms, releases=releases)))
             print("verified V5", name, result["counts"][name], flush=True)
-        subprocess.run([m.src.VBT, "-m", MODULE, "--vectorbt", folder], check=True)
+        flag = ["--no-relay"] if arm == "no_relay" else []
+        subprocess.run([m.src.VBT, "-m", MODULE, "--vectorbt", *flag, folder], check=True)
         result.update(json.loads(gzip.decompress((folder/"output.gz").read_bytes())))
     with target.open("xb") as stream:
         stream.write(m.c.pack(result))
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "--vectorbt":
-        evaluate(Path(sys.argv[2]))
-    else:
-        main(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--vectorbt", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--no-relay", action="store_true")
+    parser.add_argument("directory", type=Path)
+    args = parser.parse_args()
+    run = evaluate if args.vectorbt else main
+    run(args.directory, "no_relay" if args.no_relay else "cover")

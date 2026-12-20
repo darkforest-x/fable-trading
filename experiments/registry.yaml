@@ -15,19 +15,33 @@ schema_version: 1
 
 experiments:
 
-  - experiment_id: exp-spike-mac-v6-second-cover-okx26-20261220-v1
+  - experiment_id: exp-spike-mac-v6-no-relay-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1d4dcb3f85d8cb073c85c398fda6eade4e9e96a0
+    source_commit: d43f89076b235484d85419e9c37ad44b1997fe2d
     status: active
-    question: "Do concurrent orders amplify peak-to-trough losses, and does first-target cost coverage improve admission?"
-    single_variable: "On funded overlap only, reserve without funding if per-unit net TP1 payoff is smaller than stop loss including entry and exit fees and slippage. Preserve quotes, seats, sizes, exits and actual funding."
+    question: "Can preventing overlap of two funded second entries limit marked drawdown without sacrificing returns?"
+    single_variable: "Allow a second funded entry only alongside an order originally opened with no funded position. Reserve a virtual seat otherwise. Never apply the TP1 coverage gate in this arm."
     result: "Pending."
-    notes: "Fixed two-seat V5, prior-selected 4/8@2x7 primary, post-hoc 2/8@2x19 stress. Five known historical windows. Compare matched and two random clocks without refitting."
+    notes: "Motivated by the TRX and WIF drawdown. Same two seats, original sizing, five known periods, primary locked 4/8@2x7, V5 and hindsight 2/8@2x19 diagnostics. Independent clocks and no refit."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
     artifacts: []
+
+  - experiment_id: exp-spike-mac-v6-second-cover-okx26-20261220-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: d43f89076b235484d85419e9c37ad44b1997fe2d
+    status: rejected
+    question: "Do concurrent orders amplify peak-to-trough losses, and does first-target cost coverage improve admission?"
+    single_variable: "On funded overlap only, reserve without funding if per-unit net TP1 payoff is smaller than stop loss including entry and exit fees and slippage. Preserve quotes, seats, sizes, exits and actual funding."
+    result: "Locked terminal equity declined in all five windows. Recent 12129.44 to 8925.89 and drawdown 25.92 to 28.43 percent. The rule removed 16 winners among 22 vetoes. Hindsight 2/8@2x19 fell to 67460.44 and still failed drawdown in the other four windows."
+    notes: "Fixed two-seat V5, prior-selected 4/8@2x7 primary, post-hoc 2/8@2x19 stress. Five known historical windows. Compare matched and two random clocks without refitting."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: [spike-mac-v6-second-cover-okx26-20261220-v1]
 
   - experiment_id: exp-spike-mac-v6-fractions-okx26-20261220-v1
     source_repo: darkforest-x/fable-trading

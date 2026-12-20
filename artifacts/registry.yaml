@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-second-cover-okx26-20261220-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_second_cover
+    source_repo: darkforest-x/fable-trading
+    source_commit: d43f89076b235484d85419e9c37ad44b1997fe2d
+    generator_commit: d43f89076b235484d85419e9c37ad44b1997fe2d
+    source_path: experiments/active/exp-spike-mac-v6-second-cover-okx26-20261220-v1/okx26-mac-v6-second-cover.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-second-cover-okx26-20261220-v1/okx26-mac-v6-second-cover.json.gz
+    sha256: 7cc7bfdee8b04e5fb3d5adb7794e70aa2420e76339d4b711b64953bbfb3833dd
+    size_bytes: 2178171
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Archived native receipts recomposed on five known periods with two seats. Peak-to-trough attribution, TP1 cover comparison, paired clocks and two random draws. Rejected."
+
   - artifact_id: spike-mac-v6-fractions-okx26-20261220-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_fractions

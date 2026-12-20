@@ -77,13 +77,16 @@ def pick(earlier):
     return max(scores,key=scores.get) if scores else None
 
 
-def weights(rows,tape,n,slots,scale,observer=None,variant="risk",*,second_eligible=None):
+def weights(rows,tape,n,slots,scale,observer=None,variant="risk",*,second_eligible=None,no_relay=False):
     """Apply one scale to all four V5.0 constraints. Only current marks size entries."""
     assert variant in EIGHTHS or (variant in VARIANTS and variant!="fractions")
     eighths = EIGHTHS.get(variant,4 if variant=="opening" else None)
     cushion = variant=="cushion"
     assert scale in SCALES and slots in src.LIMITS
+    if no_relay and (slots!=2 or second_eligible is not None):
+        raise ValueError("No-relay requires two seats and excludes other admission gates")
     cash,used,nominal = np.zeros((3,n))
+    second_until = -1
     active,status,fills = {},{},[]
     peak,prior,first = c.CAPITAL,c.CAPITAL,0
     for row in rows:
@@ -92,8 +95,9 @@ def weights(rows,tape,n,slots,scale,observer=None,variant="risk",*,second_eligib
         if s in active or (slots and len(active)>=slots):
             status[key] = "symbol" if s in active else "capacity"
             continue
-        if not row["payer"] or (second_eligible is not None and used[i]>src.EPS
-                               and not second_eligible[key]):
+        concurrent = used[i]>src.EPS
+        if not row["payer"] or i<second_until or (second_eligible is not None and concurrent
+                                                 and not second_eligible[key]):
             status[key] = "virtual"
             active[s] = row["last"]
             continue
@@ -135,6 +139,9 @@ def weights(rows,tape,n,slots,scale,observer=None,variant="risk",*,second_eligib
         assert used[i]+risk<=equity*src.BUDGET*scale+1.e-7
         assert risk<=equity*c.RISK*scale+1.e-7
         z,off = row["last"],row["offset"]
+        if no_relay and concurrent:
+            # Like symbol occupancy, only the arrival of a final exit releases this role.
+            second_until = z
         path = tape[off:off+z-i+1]
         segment = slice(i,z+1)
         cash[segment] += (risk/base)*path[:,0]
@@ -206,14 +213,14 @@ def scan(rows,tape,grid,reference,details,variant="risk"):
     return stats
 
 
-def audit(rows,tape,grid,key,expected,exe,seat,variant="risk",*,second_eligible=None):
+def audit(rows,tape,grid,key,expected,exe,seat,variant="risk",*,second_eligible=None,no_relay=False):
     """Physically remove future quotes and marks, then verify Swift sizing."""
     slots,number = key.split("x")
     limit = int(slots) if slots!="unlimited" else 0
     scale = int(number)
     checks = []
     nav,_,fills,status = weights(rows,tape,len(grid),limit,scale,checks,variant,
-                                 second_eligible=second_eligible)
+                                 second_eligible=second_eligible,no_relay=no_relay)
     assert fills==expected and nav[-1]>0
     src.check_seats(rows,{k:("risk" if v=="budget" else v) for k,v in status.items()},limit,seat)
     values = json.loads(subprocess.check_output([exe],input=json.dumps([x for x,_ in checks]).encode()))
@@ -234,7 +241,7 @@ def audit(rows,tape,grid,key,expected,exe,seat,variant="risk",*,second_eligible=
             offset += len(piece)
     prefix = None if second_eligible is None else {r["event"]:second_eligible[r["event"]] for r in past}
     early,_,book,states = weights(past,np.vstack(clips),cut+2,limit,scale,variant=variant,
-                                   second_eligible=prefix)
+                                   second_eligible=prefix,no_relay=no_relay)
     assert states=={r["event"]:status[r["event"]] for r in past}
     assert book==[v for v in fills if v["i"]<=cut]
     np.testing.assert_allclose(early[:cut+1],nav[:cut+1],atol=1.e-9,rtol=0)

@@ -58,3 +58,25 @@ def test_peak_to_trough_includes_open_positions_and_excludes_recovery():
     assert result["cohorts"]["first"]["peak_to_trough"] == pytest.approx(-30.)
     assert result["cohorts"]["second"]["peak_to_trough"] == pytest.approx(-10.1)
     assert result["orders"][1]["concurrent"] == "a"
+
+
+def test_no_relay_only_blocks_an_unreleased_second_order():
+    rows = [dict(event=s, symbol=s, i=i, last=z, price=100., risk=2., offset=off,
+                 score=4, payer=True) for s, i, z, off in
+            (("a", 1, 2, 0), ("b", 1, 4, 2), ("c", 2, 3, 0),
+             ("d", 3, 4, 0), ("e", 4, 5, 0), ("f", 4, 5, 0))]
+    tape = np.array([[0., .5, 1.], [0., 0., 0.],
+                     [0., .5, 1.], [0., .25, .5], [0., .25, .5], [0., 0., 0.]])
+    args = (rows, tape, 6, 2, 19)
+    _, _, fills, states = m.weights(*args, variant="2/8", no_relay=True)
+    cover.check_roles(rows, states)
+    assert [v["event"] for v in fills] == ["a", "b", "e", "f"]
+    assert [v["risk"] for v in fills] == [47.5, 190., 47.5, 190.]
+    assert states["c"] == states["d"] == "virtual"
+    assert len(m.weights(*args, variant="2/8")[2]) == 6
+    with pytest.raises(AssertionError):
+        cover.check_roles(rows, dict(states, c="funded"))
+    with pytest.raises(ValueError):
+        m.weights(*args, no_relay=True, second_eligible={})
+    with pytest.raises(ValueError):
+        m.weights(rows, tape, 6, 4, 19, no_relay=True)
