@@ -18,16 +18,17 @@ experiments:
   - experiment_id: exp-spike-three-tap-msb-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 12011dc6f51f26c98be0b7ece5abdd03f1ac6d62
-    status: active
+    status: inconclusive
     question: "Among the same M1-A/B zone retests, does a larger close past the pre-sweep MSB pivot predict a higher net win rate or payoff ratio?"
     single_variable: "Signed H1 confirmation close beyond the native pivot divided by mean H1 true range over the previous 14 completed hours, excluding the confirmation bar. Compare >=0.5 to <0.5. Descriptive bands 0, 0.25, 0.5, 1 and above. No tuning."
-    result: "Pending."
+    result: "459 zone plans, 918 matched controls. V3 weak to strong: long win 42.48 to 43.69 percent, payoff 0.818 to 0.727, short 58.59 to 52.78 percent, payoff 0.976 to 0.910. Both V3 payoff gaps are negative in each half. Adjusted net gaps -0.327 and -0.063 pp, both week intervals cross zero. V4.2 strong groups only 9 long and 7 short. No filter."
     notes: "Fixed OKX26 Dec 2025 to Nov 2026 UTC, Dec-May then Jun-Nov. Retest and Deep only, log OTE separately. V3 and single-side V4.2, longs and shorts separate. Use identical independent two-leg receipts and both matched timing draws. Bootstrap whole signal weeks 5000 times with seed 1221. Check split direction and influence of a symbol or extreme outcome. No new trades or forward claims."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-three-tap-msb-okx26-20261221-v1]
+    canonical_report: docs/learnings/spike-three-tap-msb.md
 
   - experiment_id: exp-spike-m1b-earlier-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-three-tap-msb-okx26-20261221-v1
+    artifact_type: dataset
+    role: spike_three_tap_msb
+    source_repo: darkforest-x/fable-trading
+    source_commit: 09c72c6ff194b65d350da25413cc7f199db4daf2
+    generator_commit: 09c72c6ff194b65d350da25413cc7f199db4daf2
+    source_path: experiments/active/exp-spike-three-tap-msb-okx26-20261221-v1/okx26-three-tap-msb.json.gz
+    storage_uri: repo://experiments/active/exp-spike-three-tap-msb-okx26-20261221-v1/okx26-three-tap-msb.json.gz
+    sha256: 157eb48f1089f848860d8d9af0a6afcdb6b823981d791c92705eb34c9757abb6
+    size_bytes: 178421
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "54 pinned H1 batches, 6195 rows reconciled. 477 M1-A/B independent plans with native annotations and matched draws. Summaries exclude the 18 OTE plans. No new execution."
+
   - artifact_id: spike-m1b-earlier-receipts-okx26-20261221-v1
     artifact_type: dataset
     role: spike_m1b_earlier_receipts
