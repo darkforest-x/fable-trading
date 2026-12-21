@@ -18,16 +18,17 @@ experiments:
   - experiment_id: exp-spike-mac-v6-m3-excursions-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 75ef7cdc99ed0a6d286a93d7e195b6c045f39998
-    status: active
+    status: inconclusive
     question: "What favorable and adverse price excursions and ordering occur after existing M3 break and initial retest fills, separately by side?"
     single_variable: "Entry stage from sealed okx26 M3 receipts. Describe only 288 subsequent 5m bars with price landmarks and original box geometry. No strategy parameters or exit changes."
-    result: "Pending."
+    result: "Structure, full year. Break long/short median MFE 2.34/2.77% and MAE 2.47/2.16%. First retest long/short 1.65/2.60% and 2.80/1.90%. With +2% and -1% as landmarks, favorable-first 207/607, 278/793, 32/121 and 37/134. No execution change."
     notes: "Two consecutive half years, overlapping recent period separate. Paired time controls inherit the same percentage distances. Keep same-bar order unknown, preserve original costs and all timed exits."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-mac-v6-m3-excursions-okx26-20261221-v1]
+    canonical_report: docs/learnings/spike-mac-v6-m3-excursions.md
 
   - experiment_id: exp-spike-mac-v6-m3-entries-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading
