@@ -18,16 +18,16 @@ experiments:
   - experiment_id: exp-spike-m1b-room-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 665c76d5842388a8fe6afc330bc25c90299e361c
-    status: active
+    status: inconclusive
     question: "Does at least as much room to the midpoint as to the stop at the M1-B signal identify better original short outcomes?"
     single_variable: "One descriptive split at equal distances using the confirmation close only. No change to signals, orders, barriers, sizing or costs."
-    result: "Pending attribution of previously inspected historical receipts."
+    result: "V3 42 vs 97, +1.329% vs -0.243% net per plan. Difference after matched controls +1.456pp. V4.2 19 vs 24, -0.263% vs +0.181%, adjusted difference -0.604pp. These are previously studied windows and the two range engines do not agree."
     notes: "Keep V3 and V4.2 and both fixed half years separate. Compare net returns and model minus its two time controls across groups. Check week cluster uncertainty, removal of best trade and one symbol, and continuous ordering without fitting a cutoff. No fresh holdout claim."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1b-room-okx26-20261221-v1]
 
   - experiment_id: exp-spike-playbook-paths-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading

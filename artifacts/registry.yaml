@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1b-room-okx26-20261221-v1
+    artifact_type: dataset
+    role: spike_m1b_signal_geometry
+    source_repo: darkforest-x/fable-trading
+    source_commit: f4535c52f99b01ba9f175bc5267dfffe80e51fd7
+    generator_commit: f4535c52f99b01ba9f175bc5267dfffe80e51fd7
+    source_path: experiments/active/exp-spike-m1b-room-okx26-20261221-v1/okx26-m1b-room.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m1b-room-okx26-20261221-v1/okx26-m1b-room.json.gz
+    sha256: 490562a4c92b62bb4ec8b96309418fb2c81f7faf947e25edb944fe2ea8789b6f
+    size_bytes: 29701
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "182 independent simulated plan records. Compare equal distance at the signal, before the next 5m quote. Per-plan net values include both halves. Weekly resampling is exploratory."
+
   - artifact_id: spike-playbook-paths-okx26-20261221-v1
     artifact_type: dataset
     role: spike_playbook_stage_paths
