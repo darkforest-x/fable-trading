@@ -1,19 +1,46 @@
 --- a/web/playbook-app/src/playbook.css
 +++ b/web/playbook-app/src/playbook.css
-@@ -94,4 +94,5 @@
+@@ -94,4 +94,13 @@
  .pb-zoom {position:absolute;bottom:14px;right:18px;box-shadow:0 2px 8px #00000007}
 -.pb-diagram .pb-canvas {max-height:clamp(315px,calc(100dvh - 492px),720px)}
 -.pb-diagram .pb-canvas[data-zoom=false]>div {max-width:calc(clamp(315px,100dvh - 492px,720px)*900/470)}
 +.pb-diagram .pb-canvas[data-zoom=false] {max-height:none}
 +.pb-diagram .pb-canvas[data-zoom=false]>div {max-width:none}
 +.pb-diagram .pb-canvas[data-zoom=true] {max-height:78dvh}
++@media (min-width:761px) {
++  .pb-models.is-wide .pb-stage {width:100%;max-width:max(980px,148dvh);margin-inline:auto}
++  .pb-diagram {--fit-height:max(230px,var(--diagram-height,55dvh))}
++  .pb-diagram .pb-canvas[data-zoom=false]>div {
++    max-width:calc(var(--fit-height) * 900 / 470);
++  }
++  .pb-diagram .pb-canvas[data-zoom=true] {max-height:var(--fit-height)}
++}
  .pb-transport {padding:15px 18px;gap:22px;border-top:1px solid var(--line);background:var(--paper)}
-@@ -243,2 +244,3 @@
+@@ -165,2 +174,14 @@
+ .pb-examples .pb-action:only-child {min-height:34px}
++@media (min-width:761px) and (max-height:920px) {
++  .pb-app:has(.pb-stage) .pb-header {padding-block:clamp(9px,3dvh - 14px,14px)}
++  .pb-models .pb-stage {padding-top:clamp(12px,8dvh - 48px,25px)}
++  .pb-heading p {margin-top:clamp(4px,2dvh - 11px,7px)}
++  .pb-stage .pb-scenarios {margin:clamp(10px,5dvh - 28px,16px) 0}
++  .pb-stage .pb-scenarios button {min-height:clamp(54px,8dvh - 6px,66px);padding-block:6px}
++  .pb-tools {padding-block:clamp(6px,4dvh - 24px,12px) 0}
++  .pb-transport {padding-block:clamp(7px,5dvh - 31px,15px)}
++  .pb-diagram:has(.pb-toggle[aria-checked=false]) .pb-canvas[data-zoom=false] svg text {
++    font-size:clamp(12px,30px - 2dvh,15px);
++  }
++}
+ @media (max-width:1220px){
+@@ -243,2 +264,3 @@
    .pb-canvas[data-zoom=false] svg {min-height:0}
 +  .pb-diagram:has(.pb-toggle[aria-checked=false]) .pb-canvas[data-zoom=false] svg text {font-size:20px}
    .pb-tools>div {justify-content:space-between;width:100%}
 --- a/web/playbook-app/src/components/BlueprintStage.tsx
 +++ b/web/playbook-app/src/components/BlueprintStage.tsx
+@@ -1,2 +1,2 @@
+-import { useEffect, useRef, useState } from 'react'
++import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+ import { HugeiconsIcon } from '@hugeicons/react'
 @@ -9,3 +9,3 @@
  import { CuratedRealCases } from './CuratedRealCases'
 -import { StudyEvidence } from './StudyEvidence'
@@ -39,11 +66,39 @@
 +  const [scenario, setScenario] = useState(() =>
 +    model.scenarios.find(item => item.id === initialScenario) ?? model.scenarios[0])
    const [step, setStep] = useState(scenario.steps.length)
-@@ -59,2 +64,3 @@
+@@ -58,3 +63,5 @@
+   const [playing, setPlaying] = useState(false)
++  const stage = useRef<HTMLDivElement>(null)
    const cases = useRef<HTMLDivElement>(null)
 +  const evidence = useRef<HTMLDivElement>(null)
    const stepList = useCenteredSelection(`${scenario.id}-${step}-${mode}`)
-@@ -105,6 +111,13 @@
+@@ -63,2 +70,20 @@
+   const jumpKind = HISTORY_SUPPORTED_KINDS.has(scenario.code) ? scenario.code : model.code
++
++  useLayoutEffect(() => {
++    const panel = stage.current!
++    const viewport = panel.parentElement!
++    const tools = panel.querySelector<HTMLElement>('.pb-tools')!
++    const transport = panel.querySelector<HTMLElement>('.pb-transport')!
++    // Measure from the top of the lesson even after the reader has scrolled.
++    const fit = () => {
++      const top = tools.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + panel.scrollTop
++      const height = viewport.clientHeight - top - transport.offsetHeight - 10
++      panel.style.setProperty('--diagram-height', Math.floor(height) + 'px')
++    }
++    fit()
++    const observer = new ResizeObserver(fit)
++    observer.observe(viewport)
++    panel.querySelectorAll('.pb-heading,.pb-scenarios,.pb-tools,.pb-transport').forEach(el => observer.observe(el))
++    return () => observer.disconnect()
++  }, [])
+
+@@ -99,3 +124,3 @@
+   return (
+-    <div className="pb-stage">
++    <div ref={stage} className="pb-stage">
+       <section className="pb-heading">
+@@ -105,6 +130,13 @@
          </div>
 -        <Action onClick={() => onJumpHistory({ symbol: 'ALL', kind: jumpKind })}>
 +        {onJumpHistory ? <Action onClick={() => onJumpHistory({ symbol: 'ALL', kind: jumpKind })}>
@@ -59,21 +114,21 @@
 +          {hasStudy(scenario.code,mode) ? t('研究记录与案例 ↓','Studies & cases ↓') : t('查看真实案例 ↓','Market cases ↓')}
 +        </Action>}
        </section>
-@@ -115,2 +128,3 @@
+@@ -115,2 +147,3 @@
            setScenario(next)
 +          onScenarioChange?.(next.id)
            setStep(next.steps.length)
-@@ -134,3 +148,3 @@
+@@ -134,3 +167,3 @@
                onChange={setShowTrap} label={t('叠加死亡陷阱', 'Death Trap Overlay')}/>
 -            <button type="button" className="pb-wide" aria-pressed={wideMode} onClick={onToggleWide}
 +            {onToggleWide && <button type="button" className="pb-wide" aria-pressed={wideMode} onClick={onToggleWide}
                aria-label={wideMode ? t('显示右侧栏','Show Sidebar') : t('全宽看图','Full Width')}
-@@ -138,3 +152,3 @@
+@@ -138,3 +171,3 @@
                <HugeiconsIcon icon={wideMode ? MinimizeScreenIcon : FullScreenIcon} size={17}/>
 -            </button>
 +            </button>}
            </div>
-@@ -171,5 +185,9 @@
+@@ -171,5 +204,9 @@
          <p>{isPure ? t('纯图无字模式','Pure visual') : t(scenario.cnNote,scenario.enNote)}</p>
 +        {onJumpHistory && <a className="shrink-0 font-semibold text-[var(--ink)]" target="_blank" rel="noopener noreferrer"
 +          href={`https://blog.spikeok.com/playbook/#${scenario.id}`}>{t('博客版 ↗','Journal ↗')}</a>}
