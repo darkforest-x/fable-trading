@@ -77,7 +77,7 @@ def draw(root, r, frame):
     note(.967,.922, f'OKX   /   5 min     ·     {start:%Y-%m-%d %H:%M}  UTC+8', MUTED,12,ha="right")
     note(.03,.819, "入场  " + price(entry), CYAN,14)
     note(.28,.819, f'最大浮盈  +{a["mfe"]:.2%}', UP,14)
-    note(.52,.819, f'最大浮亏  −{a["mae"]:.2%}', DOWN,14)
+    note(.52,.819, f'最大浮亏  -{a["mae"]:.2%}', DOWN,14)
     note(.967,.819, ("24h 净收益" if r["stage"]!="plan" else "原计划净收益")+f'  {a["net"]:+.2%}',
          UP if a["net"]>0 else DOWN,14,ha="right")
     low, high = min(l),max(h)
@@ -103,6 +103,12 @@ def draw(root, r, frame):
         caption = "原颈线  " + price(neck)
         if r.get("wick"):
             caption += "     ·     回踩极值  " + price(r["wick"])
+            ax.hlines(r["wick"], 0, 288, color=DOWN, lw=1, linestyle=":")
+        else:
+            ext = entry*(1+side*r["geom"][1])
+            if low < ext < high:
+                ax.hlines(ext, 0, 288, color=UP, lw=1, linestyle=":")
+                caption += "     ·     1.618  " + price(ext)
         ax.scatter([288],[close[-1]],s=49,color=TEXT,marker="D",edgecolor=BG,zorder=5)
         leg = "◆  24h 收盘"
     else:
