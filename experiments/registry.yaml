@@ -18,16 +18,16 @@ experiments:
   - experiment_id: exp-spike-m1b-earlier-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 665e4148bc5e27967d9fc41cb73a9c5efdd5efb0
-    status: active
+    status: inconclusive
     question: "Does signal-close M1-B midpoint room replicate in two earlier disjoint halves under the original H1 clock?"
     single_variable: "Move the fixed midpoint comparison to Dec 2024 through Nov 2025 UTC. Same H1 head only, NY Monday and single-side structure separate, same first plan, quote delay, exits, costs and time controls."
-    result: "Pending earlier historical replication."
+    result: "Across two earlier halves, paired V3 99 vs 75, -0.035% vs -0.934% net per plan. Adjusted gap +0.792pp, weekly 95% interval -0.293 to +1.936pp. V4.2 adjusted gap -0.113pp. Four unpaired plans retained. Historical only."
     notes: "Recover the pinned original bridge. Validate hourly signatures and feed prefixes. Keep every M1-B parent template in chronological order per instrument and use seed 20261219 for two matching clocks per signal. No account, tuning or fresh forward claim. Compare net and matched differences by half as well as full-year outcomes. A change in sign counts against stability."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1b-earlier-signals-okx26-20261221-v1, spike-m1b-earlier-receipts-okx26-20261221-v1]
 
   - experiment_id: exp-spike-m1b-room-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading

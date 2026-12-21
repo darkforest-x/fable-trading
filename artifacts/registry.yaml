@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1b-earlier-receipts-okx26-20261221-v1
+    artifact_type: dataset
+    role: spike_m1b_earlier_receipts
+    source_repo: darkforest-x/fable-trading
+    source_commit: 86be3a75e269c7098b10d461fc394cabc900fb0a
+    generator_commit: 86be3a75e269c7098b10d461fc394cabc900fb0a
+    source_path: experiments/active/exp-spike-m1b-earlier-okx26-20261221-v1/okx26-m1b-earlier-receipts.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m1b-earlier-okx26-20261221-v1/okx26-m1b-earlier-receipts.json.gz
+    sha256: 811995e59dc20ed3fe8bb29d95930b30fdff6297998cac0e9e9a33ba95530c13
+    size_bytes: 128474
+    data_cutoff: "2025-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "205 parent plans, 201 paired with two controls. Earlier H1 historical replication only. Reused 45 identical native receipts."
+
   - artifact_id: spike-m1b-earlier-signals-okx26-20261221-v1
     artifact_type: dataset
     role: spike_m1b_earlier_signals
