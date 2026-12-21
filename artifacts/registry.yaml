@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-mac-v6-m3-entries-okx26-20261221-v1
+    artifact_type: dataset
+    role: spike_goal_mac_v6_m3_entries
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9d5587849f85a277e3b4cb6c1ec56e224be63e29
+    generator_commit: 9d5587849f85a277e3b4cb6c1ec56e224be63e29
+    source_path: experiments/active/exp-spike-mac-v6-m3-entries-okx26-20261221-v1/okx26-m3-entries.json.gz
+    storage_uri: repo://experiments/active/exp-spike-mac-v6-m3-entries-okx26-20261221-v1/okx26-m3-entries.json.gz
+    sha256: d710a79e97dd8d221d866731bdc8b235f6b1de0b3df2610911e93a6dcc725fdb
+    size_bytes: 1007667
+    data_cutoff: "2026-12-18T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Three historical H1 M3 cohorts, two fixed halves and a rolling overlap. Includes 13086 distinct native timed executions including controls. Source paths, quote visibility, right-censoring and matching retained. No allocation."
+
   - artifact_id: spike-mac-v6-contract-units-okx26-20261221-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_contract_units
