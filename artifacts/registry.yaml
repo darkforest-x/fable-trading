@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1b-earlier-signals-okx26-20261221-v1
+    artifact_type: dataset
+    role: spike_m1b_earlier_signals
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2db3aeb5b99653e1ad9015c03109a27d15ad0d32
+    generator_commit: 2db3aeb5b99653e1ad9015c03109a27d15ad0d32
+    source_path: experiments/active/exp-spike-m1b-earlier-okx26-20261221-v1/okx26-m1b-earlier-signals.json.gz
+    storage_uri: repo://experiments/active/exp-spike-m1b-earlier-okx26-20261221-v1/okx26-m1b-earlier-signals.json.gz
+    sha256: 5adb584fae9825a39eba7ddc5819c4b43e2a107cbf9199dbd758353c1df3da34
+    size_bytes: 27788
+    data_cutoff: "2025-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "54 H1 weekly slices. Reproduced two archived reference weeks and verified six truncated prefixes. 177 Monday and 28 structure M1-B plans before outcome analysis."
+
   - artifact_id: spike-m1b-room-okx26-20261221-v1
     artifact_type: dataset
     role: spike_m1b_signal_geometry
