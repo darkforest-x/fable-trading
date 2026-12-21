@@ -1,0 +1,10 @@
+--- a/web/playbook-app/src/components/BlueprintStage.tsx
++++ b/web/playbook-app/src/components/BlueprintStage.tsx
+@@ -9,2 +9,3 @@
+ import { CuratedRealCases } from './CuratedRealCases'
++import { StudyEvidence } from './StudyEvidence'
+ import type { HistoryJumpFilter, LangMode, PlaybookModel, ThemeMode } from '@/types/playbook'
+@@ -172,2 +173,3 @@
+       </div>
++      <StudyEvidence key={scenario.code} code={scenario.code} mode={mode} />
+       <div ref={cases} className="pb-examples">

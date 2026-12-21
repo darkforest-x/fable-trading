@@ -19,6 +19,22 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-playbook-paths-okx26-20261221-v1
+    artifact_type: dataset
+    role: spike_playbook_stage_paths
+    source_repo: darkforest-x/fable-trading
+    source_commit: 91490467961eb6caf414cdb74d5244ea58ef1267
+    generator_commit: 91490467961eb6caf414cdb74d5244ea58ef1267
+    source_path: experiments/active/exp-spike-playbook-paths-okx26-20261221-v1/okx26-playbook-paths.json.gz
+    storage_uri: repo://experiments/active/exp-spike-playbook-paths-okx26-20261221-v1/okx26-playbook-paths.json.gz
+    sha256: e7c77e7dba0bd8ff380e0c8a6f4ac1078f93babb86d4d5ea9a9be6f339c51d67
+    size_bytes: 1405202
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Read-only attribution of 5774 historical source rows. M3 timed study separate from native plan receipts. Prior-volatility buckets, matched controls, labeled examples."
+
   - artifact_id: spike-mac-v6-m3-excursions-okx26-20261221-v1
     artifact_type: dataset
     role: spike_goal_mac_v6_m3_excursions
