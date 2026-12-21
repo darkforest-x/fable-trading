@@ -51,12 +51,12 @@ def collect():
         def run(b):
             full = radar.scan(exe, fw, symbols, b, b["cutoff"])
             assert full["feed_sha"] == b["feed_sha"] and full["expires"] == b["expires"]
-            if b["prefix_check"] is not None:
+            if b.get("prefix_check") is not None:
                 clip = radar.scan(exe, fw, symbols, b, b["prefix_check"])
                 assert clip["feed_sha"] == b["clip_sha"]
                 compare_prefix(full["rows"], clip["rows"], b["prefix_check"])
-            meta = ("week","period","start","cutoff","prefix_check","missing")
-            return dict({k:b[k] for k in meta}, **full)
+            meta = ("week","period","start","cutoff","missing")
+            return dict({k:b[k] for k in meta}, prefix_check=b.get("prefix_check"), **full)
 
         for name in ref["windows"]:
             sample = next(b for b in ref["batches"] if b["period"]==name
