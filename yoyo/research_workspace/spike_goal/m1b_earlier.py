@@ -41,7 +41,7 @@ def collect():
     assert windows["summer"][1] == ref["windows"]["preceding"][0]
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        bridge = root/"original.swift"
+        bridge = root/"main.swift"
         bridge.write_bytes(subprocess.check_output(["git","show", BRIDGE_COMMIT+":"+str(
             radar.BRIDGE.relative_to(observe.ROOT))]))
         assert observe.sha(bridge) == ref["sources"]["bridge"]
