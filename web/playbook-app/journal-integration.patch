@@ -1,0 +1,137 @@
+--- a/web/playbook-app/src/playbook.css
++++ b/web/playbook-app/src/playbook.css
+@@ -94,4 +94,5 @@
+ .pb-zoom {position:absolute;bottom:14px;right:18px;box-shadow:0 2px 8px #00000007}
+-.pb-diagram .pb-canvas {max-height:clamp(315px,calc(100dvh - 492px),720px)}
+-.pb-diagram .pb-canvas[data-zoom=false]>div {max-width:calc(clamp(315px,100dvh - 492px,720px)*900/470)}
++.pb-diagram .pb-canvas[data-zoom=false] {max-height:none}
++.pb-diagram .pb-canvas[data-zoom=false]>div {max-width:none}
++.pb-diagram .pb-canvas[data-zoom=true] {max-height:78dvh}
+ .pb-transport {padding:15px 18px;gap:22px;border-top:1px solid var(--line);background:var(--paper)}
+@@ -243,2 +244,3 @@
+   .pb-canvas[data-zoom=false] svg {min-height:0}
++  .pb-diagram:has(.pb-toggle[aria-checked=false]) .pb-canvas[data-zoom=false] svg text {font-size:20px}
+   .pb-tools>div {justify-content:space-between;width:100%}
+--- a/web/playbook-app/src/components/BlueprintStage.tsx
++++ b/web/playbook-app/src/components/BlueprintStage.tsx
+@@ -9,3 +9,3 @@
+ import { CuratedRealCases } from './CuratedRealCases'
+-import { StudyEvidence } from './StudyEvidence'
++import { hasStudy, StudyEvidence } from './StudyEvidence'
+ import type { HistoryJumpFilter, LangMode, PlaybookModel, ThemeMode } from '@/types/playbook'
+@@ -19,4 +19,6 @@
+   wideMode: boolean
+-  onToggleWide: () => void
+-  onJumpHistory: (filter: HistoryJumpFilter) => void
++  onToggleWide?: () => void
++  onJumpHistory?: (filter: HistoryJumpFilter) => void
++  initialScenario?: string
++  onScenarioChange?: (id: string) => void
+ }
+@@ -49,2 +51,4 @@
+   onJumpHistory,
++  initialScenario,
++  onScenarioChange,
+ }: BlueprintStageProps) {
+@@ -54,3 +58,4 @@
+
+-  const [scenario, setScenario] = useState(model.scenarios[0])
++  const [scenario, setScenario] = useState(() =>
++    model.scenarios.find(item => item.id === initialScenario) ?? model.scenarios[0])
+   const [step, setStep] = useState(scenario.steps.length)
+@@ -59,2 +64,3 @@
+   const cases = useRef<HTMLDivElement>(null)
++  const evidence = useRef<HTMLDivElement>(null)
+   const stepList = useCenteredSelection(`${scenario.id}-${step}-${mode}`)
+@@ -105,6 +111,13 @@
+         </div>
+-        <Action onClick={() => onJumpHistory({ symbol: 'ALL', kind: jumpKind })}>
++        {onJumpHistory ? <Action onClick={() => onJumpHistory({ symbol: 'ALL', kind: jumpKind })}>
+           {t(`查 ${jumpKind} 历史案例`, `${jumpKind} Cases`)}
+           <HugeiconsIcon icon={ArrowUpRight01Icon} size={15}/>
+-        </Action>
++        </Action> : <Action onClick={() => {
++          const details = evidence.current?.querySelector('details')
++          if (details) details.open = true
++          const target = details ?? cases.current
++          target?.scrollIntoView({block:'start'})
++        }}>
++          {hasStudy(scenario.code,mode) ? t('研究记录与案例 ↓','Studies & cases ↓') : t('查看真实案例 ↓','Market cases ↓')}
++        </Action>}
+       </section>
+@@ -115,2 +128,3 @@
+           setScenario(next)
++          onScenarioChange?.(next.id)
+           setStep(next.steps.length)
+@@ -134,3 +148,3 @@
+               onChange={setShowTrap} label={t('叠加死亡陷阱', 'Death Trap Overlay')}/>
+-            <button type="button" className="pb-wide" aria-pressed={wideMode} onClick={onToggleWide}
++            {onToggleWide && <button type="button" className="pb-wide" aria-pressed={wideMode} onClick={onToggleWide}
+               aria-label={wideMode ? t('显示右侧栏','Show Sidebar') : t('全宽看图','Full Width')}
+@@ -138,3 +152,3 @@
+               <HugeiconsIcon icon={wideMode ? MinimizeScreenIcon : FullScreenIcon} size={17}/>
+-            </button>
++            </button>}
+           </div>
+@@ -171,5 +185,9 @@
+         <p>{isPure ? t('纯图无字模式','Pure visual') : t(scenario.cnNote,scenario.enNote)}</p>
++        {onJumpHistory && <a className="shrink-0 font-semibold text-[var(--ink)]" target="_blank" rel="noopener noreferrer"
++          href={`https://blog.spikeok.com/playbook/#${scenario.id}`}>{t('博客版 ↗','Journal ↗')}</a>}
+         <button type="button" onClick={()=>cases.current?.scrollIntoView({block:'start'})}>{t('真实案例 ↓','Cases ↓')}</button>
+       </div>
+-      <StudyEvidence key={scenario.code} code={scenario.code} mode={mode} />
++      <div ref={evidence}>
++        <StudyEvidence key={scenario.code} code={scenario.code} mode={mode} />
++      </div>
+       <div ref={cases} className="pb-examples">
+--- a/web/playbook-app/src/components/CuratedRealCases.tsx
++++ b/web/playbook-app/src/components/CuratedRealCases.tsx
+@@ -66,3 +66,3 @@
+   theme: ThemeMode
+-  onJumpHistory: (filter: HistoryJumpFilter) => void
++  onJumpHistory?: (filter: HistoryJumpFilter) => void
+ }
+@@ -269,3 +269,3 @@
+
+-          <Action
++          {onJumpHistory && <Action
+             icon={<HugeiconsIcon icon={ArrowUpRight01Icon} size={13} />}
+@@ -274,3 +274,3 @@
+             {t('全部历史库', 'Full Archive')}
+-          </Action>
++          </Action>}
+         </div>
+--- a/docs/playbook/data.js
++++ b/docs/playbook/data.js
+@@ -167,3 +167,3 @@
+             traps: [
+-              { x: 510, y: 316, w: 80, h: 78, color: "#c46b6b", cn: "陷阱 · 未收回前左手接刀", en: "TRAP · CATCHING KNIFE", lx: 195, ly: 395 },
++              { x: 510, y: 316, w: 80, h: 78, color: "#c46b6b", cn: "陷阱 · 未收回前左手接刀", en: "TRAP · CATCHING KNIFE", lx: 111, ly: 395 },
+             ],
+--- a/yoyo/journal_blog/practice/shell.html
++++ b/yoyo/journal_blog/practice/shell.html
+@@ -19,3 +19,3 @@
+     <a class="brand" href="/"><i aria-hidden="true"></i>Spike Journal</a>
+-    <nav aria-label="站内导航"><a href="/models/">模型与内观</a><a href="/timeline/">正确行动手册</a></nav>
++    <nav aria-label="站内导航"><a href="/playbook/#m1">Playbook</a><a href="/models/">模型与内观</a><a href="/timeline/">正确行动手册</a></nav>
+     <button id="openSearchBtn" aria-label="搜索历史手记" aria-controls="searchModal" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K">
+--- a/yoyo/journal_blog/practice/shell.css
++++ b/yoyo/journal_blog/practice/shell.css
+@@ -76,3 +76,3 @@
+ #searchResults span { float: right; }
+-@media (max-width: 1080px) {
++@media (max-width: 1360px) {
+   .journal-nav { gap: 20px; }
+@@ -82,3 +82,3 @@
+ }
+-@media (max-width: 820px) {
++@media (max-width: 930px) {
+   .journal-nav { gap: 9px; padding-inline: 4%; min-height: 58px; }
+@@ -89,5 +89,5 @@
+ }
+-@media (max-width: 670px) {
++@media (max-width: 710px) {
+   .journal-nav { flex-wrap: wrap; padding-top: calc(10px + env(safe-area-inset-top)); }
+-  .journal-nav nav { order: 5; width: 100%; justify-content: center; gap: 25px; font-size: 13px; }
++  .journal-nav nav { order: 5; width: 100%; justify-content: center; gap: clamp(8px, 4vw, 25px); font-size: 13px; }
+   .journal-nav nav a { padding: 4px 6px 8px; }

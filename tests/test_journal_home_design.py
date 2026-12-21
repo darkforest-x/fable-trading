@@ -14,6 +14,7 @@ def test_journal_rebuild_keeps_glass_home_and_practice_entry(tmp_path):
     assert page.count('id="journalHomeIntro"') == 1
     assert page.count('href="/timeline/"') == 1
     assert page.count('href="/models/"') == 1
+    assert page.count('href="/playbook/#m1"') == 1
     assert 'id="homeFilterTabs"' in page
     assert 'id="homeMobileStats"' in page and "历史交易统计</summary>" in page
     assert 'id="openSearchBtn"' in page

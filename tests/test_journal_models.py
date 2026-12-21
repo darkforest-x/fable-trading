@@ -91,6 +91,7 @@ def test_models_page_empty_trades_renders_clean_structure(tmp_path: Path) -> Non
     assert not parser.external_scripts
     assert all(h[1:] in parser.ids for h in parser.hrefs if h.startswith("#"))
     assert "/" in parser.hrefs and "/timeline/" in parser.hrefs
+    assert all(f"/playbook/#m{i}" in parser.hrefs for i in range(1, 5))
     assert "risk-calculator" not in parser.ids and "calc-equity" not in parser.ids
     for chapter_id in (
         "sidebar-toggle",

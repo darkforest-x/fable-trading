@@ -18,12 +18,16 @@ const pct = (v: number | null, places = 2) => v == null ? '—' : (v * 100).toFi
 const ratio = (v: number | null) => v == null ? '—' : v.toFixed(2)
 const path = (v: Stats) => pct(v.mfe) + ' / ' + pct(v.mae)
 
+export function hasStudy(code: string, mode: LangMode) {
+  return mode !== 'pure' && ['M1-A','M1-B','M1-C','M1-D','M2-A','M3-A','M3-B','M3-C','M4-A'].includes(code)
+}
+
 export function StudyEvidence({code, mode}: {code: string; mode: LangMode}) {
   const [study, setStudy] = useState(cache)
   const [failed, setFailed] = useState(false)
   const t = (cn: string, en: string) => mode === 'en' ? en : cn
   const m3 = code.startsWith('M3-')
-  if (mode === 'pure' || !['M1-A','M1-B','M1-C','M1-D','M2-A','M3-A','M3-B','M3-C','M4-A'].includes(code)) return null
+  if (!hasStudy(code,mode)) return null
   async function load() {
     if (study) return
     setFailed(false)
@@ -86,7 +90,7 @@ export function StudyEvidence({code, mode}: {code: string; mode: LangMode}) {
               <p>{t('胜率','Win')} {pct(s.win)}　{t('盈亏比','Payoff')} {ratio(s.payoff)}　PF {ratio(s.pf)}</p>
               <p>{t('每笔净期望','Mean net')} {pct(s.net,3)}</p>
               {m3 ? <p>{t('曾浮盈 2%','Reached +2%')} {s.up} · {t('其中到期净亏','ended negative')} {s.red} · {t('先到 +2%','+2% first')} {s.first}</p>
-                : <p>{t('原两席账户选入','Two-slot fills')} {account.accepted||0} · {t('满仓','Full')} {account.capacity||0} · {t('同币占用','Busy')} {account.busy||0}</p>}
+                : <p>{t('原两席模拟账户选入','Simulated two-slot fills')} {account.accepted||0} · {t('满仓','Full')} {account.capacity||0} · {t('同币占用','Busy')} {account.busy||0}</p>}
               <p className="mt-2 text-[var(--muted)]">{t('配对笔数 · 模型 / 随机净期望','Pairs · signal / random mean net')}</p>
               <p>{t('全期','Year')}　{contrast('year')}</p>
               <p>{t('前半年','First half')}　{contrast('preceding')}</p>
