@@ -101,3 +101,14 @@ def test_missing_random_does_not_change_raw_contrast():
     r = tpo.estimates(g)
     assert r["net_r"]["delta"] == 2.0 and r["net_r"]["weeks"] == 3
     assert r["excess"]["delta"] == 1.0 and r["excess"]["weeks"] == 2
+
+
+def test_context_excludes_profile_tails_and_requires_positive_overlap():
+    from yoyo.evaluation.m1d_break_tpo_audit import geometry, rebuild
+
+    bars = np.array([[110, 180, 100, 140], [110, 120, 110, 115], [160, 170, 160, 165]])
+    _, _, _, _, mask, left, span = rebuild(bars)
+    assert np.flatnonzero(mask).tolist() == list(range(21, 60))
+    assert geometry(mask, left, span, [120], [121]) == (False, 39 / 80)
+    assert geometry(mask, left, span, [159], [160]) == (True, 39 / 80)
+    assert geometry(mask, left, span, [], []) == (False, 0)

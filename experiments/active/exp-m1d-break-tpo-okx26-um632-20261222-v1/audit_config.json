@@ -1,0 +1,6 @@
+{
+  "purpose": "Verify causality and exact profiles on the already frozen M1-D receipt. No second return screen, order, tuning, outcome selection, or promotion.",
+  "source": "OKX same swap, independently fetch 15m history-candles in memory, Binance original 5m. Aggregate to 30m and validate hashes against primary. Check levels and TPO matrix with direct interval intersections. Upper M1-D Deep supply band is frozen native anchor to sweep high, not a later chart version's widened box. Bearish hourly FVG from the hour before sweep to MSB as in exp-m1d-fvg-retest-okx26-um632-20261215-v1. No later Deep retest required.",
+  "context": "Store each event's internal single prints and intersections, and compare event VA to NY Monday VA. Descriptive only. For geometry, compare chance overlap across all 80 circular shifts of identical single-print mask within each profile. This is not an economic comparison. One trade vote. No estimates for demand side.",
+  "reproduce": ".venv/bin/python -m yoyo.evaluation.m1d_break_tpo_audit --subdir audit_recheck"
+}
