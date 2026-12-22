@@ -1,0 +1,18 @@
+{
+  "experiment_id": "exp-spike-position-okx14-20261222-v1",
+  "variable": "Anchor used by the identical V7 HTF-Sniper 5m sweep/reclaim/MSB rule. Compare each separately with ordinary sweeps of the last pre-bar confirmed 5m 2/2 pivot that did not also sweep either higher-timeframe anchor. No combined filter.",
+  "version": "V7 detector before presentation thinning, one independent state per anchor, continuous completed historical feed. Retain native 18-bar wait, 24-bar cooldown, prior closed H1 EMA20/50 alignment, risk 0.30%-2.50% and 0.20 simple ATR14 buffer. No other models. NY Monday high/low available Tue 00:00 to next Mon 00:00. Hourly SwingBox confirmed only. 5m opens in UTC, derive complete 1H from 12 bars.",
+  "sources": ["data/kline_fetched/okx_*_USDT_SWAP_5m_57699.csv", "experiments/active/exp-range-v231-fiveyear-20261021-v1/{BTC,ETH}/candles.csv.gz"],
+  "symbols": ["ADA","ARB","AVAX","BNB","BTC","DOGE","DOT","ETH","LINK","LTC","OP","SOL","TRX","XRP"],
+  "windows_utc": {
+    "okx14": ["2025-12-24", "2026-04-19", "2026-07-08"],
+    "majors": ["2021-10-21", "2024-04-21", "2025-12-20"]
+  },
+  "windows": "Primary original V7 14 instruments. Separate earlier BTC/ETH archive without overlap. End exclusive. Warm from start of each file, no reset at split. Require sweep, decision and 48 bars within same half. No optimization or fresh holdout claim.",
+  "fills": "NautilusTrader 1.231.0 market next open, original stop, fixed 3R from executable open, 48 bars inclusive, side-specific SL-first monotone path. OKX Lv1 2026-10-23 maker .0002 taker .0005 actual fills plus .0005 stress per market fill. Funding reported separately on covered matched sets with actual historical prints and 5m close proxy for mark. Independent unit risk only.",
+  "matching": "Same instrument, direction, half, NY calendar week, prior closed H1 trend and trailing 24h log RV bucket [2,4,8,16]%, disjoint 4h horizons. Ordinary pivot control with risk within factor 1.5, nearest log-risk gap then clock distance without replacement per source, chronological. Tue-Sun for Monday comparisons. Random null for each event: two uniform distinct eligible opening clocks, same strata plus NY 6h slot, identical relative barriers, horizon and costs, not selected on outcomes. Random anchor directions independently available from H1. Record all attrition, reuse and shared signals.",
+  "inference": "Main outcome paired mean difference net R after fees and market friction, also own-random and difference of differences. Report actual net separately, all and matched. Whole NY-week resampling across symbols 10000 draws, 95% and Bonferroni 97.5% intervals for two primary contrasts. Active-day equal-weight sensitivity, chronological halves, directions, leave-best-week and shared-source exclusions descriptive. Require positive matched edge with adjusted lower bound above zero, positive net and excess over random, consistent direction in both halves and earlier history to support an independent tradable advantage. No threshold search.",
+  "seed": 20261222,
+  "training_eligible": false,
+  "production_eligible": false
+}

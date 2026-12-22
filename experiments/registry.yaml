@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-position-okx14-20261222-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ab0a0910e2515c14d405a2dbeb33c37410bd1509
+    status: active
+    question: "Does either the confirmed H1 SwingBox or NY Monday boundary add tradable value beyond ordinary 5m sweep-reclaims?"
+    single_variable: "Reference level only. V7 sweep and MSB, H1 alignment, next open 3R/4h execution and costs fixed. Matched ordinary pivot sweeps and random-entry controls."
+    result: "Pending native receipts."
+    notes: "Pre-specified okx14 historical panel and disjoint earlier OKX BTC/ETH. See experiment config for support and cluster inference. No account or tuning."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-three-tap-msb-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 12011dc6f51f26c98be0b7ece5abdd03f1ac6d62
