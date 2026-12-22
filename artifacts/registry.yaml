@@ -19,6 +19,57 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: m1d-break-tpo-okx26-um632-20261222-v1
+    artifact_type: manifest
+    role: native_m1d_post_breach_tpo
+    source_repo: darkforest-x/fable-trading
+    source_commit: e20eab8c45008d1765b827e89fd44bfc822dfa8b
+    generator_commit: e20eab8c45008d1765b827e89fd44bfc822dfa8b
+    source_path: experiments/active/exp-m1d-break-tpo-okx26-um632-20261222-v1/results/receipt.json
+    storage_uri: repo://experiments/active/exp-m1d-break-tpo-okx26-um632-20261222-v1/results/receipt.json
+    sha256: 4020e940b3a0f3dd2f6d59afd0b3809859bfcf94faa95a51871536013304be6f
+    size_bytes: 1259
+    config_hash: 197bef10d7318bb4cc636f6bc0b038fb693b51ea1f4f1d57fc8c240aaf15ab40
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Original NautilusTrader orders and controls, one screen at the 1H MSB. Counts, pressure tests, interval estimates and event heat per venue. Run .venv/bin/python -m yoyo.evaluation.m1d_break_tpo --subdir recheck."
+
+  - artifact_id: m1d-break-tpo-okx26-um632-20261222-v1-audit
+    artifact_type: manifest
+    role: m1d_tpo_independent_matrix
+    source_repo: darkforest-x/fable-trading
+    source_commit: 857a84ec87d94616d659147be85554dddcc73672
+    generator_commit: 857a84ec87d94616d659147be85554dddcc73672
+    source_path: experiments/active/exp-m1d-break-tpo-okx26-um632-20261222-v1/audit/checks.json
+    storage_uri: repo://experiments/active/exp-m1d-break-tpo-okx26-um632-20261222-v1/audit/checks.json
+    sha256: 2febab38164695289f753c7a2e5f3192da8b40211b4beee9623a44cfc2c21c40
+    size_bytes: 2448
+    config_hash: a7809505789629a384c113e77bd969c015f9122cd5e50427b18baca3eb361def
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Alternate 15m OKX and original 5m Binance. Direct row matrix and exact overlaps with active supply and bearish FVG, no additional returns. 13 early OKX prefixes excluded from geometric diagnostics only."
+
+  - artifact_id: m1d-break-tpo-okx26-um632-20261222-v1-differences
+    artifact_type: manifest
+    role: m1d_tpo_timeframe_differences
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1424773656cf53c10bd1fa096fa62ddeca9dc8fd
+    generator_commit: 1424773656cf53c10bd1fa096fa62ddeca9dc8fd
+    source_path: experiments/active/exp-m1d-break-tpo-okx26-um632-20261222-v1/audit_differences.json
+    storage_uri: repo://experiments/active/exp-m1d-break-tpo-okx26-um632-20261222-v1/audit_differences.json
+    sha256: c4ff9bbce06e87e2612b69497b7f76df52cc9deb2d3b7f7097017231c6a96a99
+    size_bytes: 9502
+    config_hash: a7809505789629a384c113e77bd969c015f9122cd5e50427b18baca3eb361def
+    data_cutoff: "2026-12-14T05:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Recheck 13 early prefixes with OKX 5m and 15m vs 30m. Three heat vectors differ, all 13 start times, modal indices and labels agree. Run .venv/bin/python -m yoyo.evaluation.m1d_break_tpo_differences on original receipts into an empty destination filename."
+
   - artifact_id: spike-monday-stages-okx14-summary-20261222-v1
     artifact_type: manifest
     role: spike_monday_stages_summary

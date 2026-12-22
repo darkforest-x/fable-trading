@@ -1,0 +1,99 @@
+{
+  "builder": "7aa2fac2420e769ace6e0f3fdf932c3642bb65fcc2d211a3685aa8b2427f9f08",
+  "config": "a7809505789629a384c113e77bd969c015f9122cd5e50427b18baca3eb361def",
+  "receipt": "4020e940b3a0f3dd2f6d59afd0b3809859bfcf94faa95a51871536013304be6f",
+  "generator_commit": "857a84ec87d94616d659147be85554dddcc73672",
+  "um632": {
+    "validation": {
+      "verified": 7615
+    },
+    "standard": {
+      "IS": {
+        "n": 3684,
+        "migration": {
+          "higher": 2529,
+          "overlap": 1155
+        },
+        "with_internal_singles": 525,
+        "supply": {
+          "eligible": 525,
+          "overlap": 0,
+          "shift_null": 0.37814285714285717
+        },
+        "fvg": {
+          "eligible": 315,
+          "overlap": 21,
+          "shift_null": 0.16087301587301586
+        }
+      },
+      "OOS": {
+        "n": 2427,
+        "migration": {
+          "higher": 1710,
+          "overlap": 716,
+          "lower": 1
+        },
+        "with_internal_singles": 294,
+        "supply": {
+          "eligible": 294,
+          "overlap": 0,
+          "shift_null": 0.47291666666666665
+        },
+        "fvg": {
+          "eligible": 195,
+          "overlap": 6,
+          "shift_null": 0.18608974358974364
+        }
+      }
+    }
+  },
+  "okx26": {
+    "validation": {
+      "verified": 532,
+      "prefix_mismatch": 13
+    },
+    "standard": {
+      "IS": {
+        "n": 302,
+        "migration": {
+          "higher": 225,
+          "overlap": 77
+        },
+        "with_internal_singles": 55,
+        "supply": {
+          "eligible": 55,
+          "overlap": 0,
+          "shift_null": 0.4006818181818182
+        },
+        "fvg": {
+          "eligible": 33,
+          "overlap": 2,
+          "shift_null": 0.17689393939393938
+        }
+      },
+      "OOS": {
+        "n": 119,
+        "migration": {
+          "higher": 95,
+          "overlap": 24
+        },
+        "with_internal_singles": 23,
+        "supply": {
+          "eligible": 23,
+          "overlap": 0,
+          "shift_null": 0.4956521739130435
+        },
+        "fvg": {
+          "eligible": 17,
+          "overlap": 1,
+          "shift_null": 0.21985294117647058
+        }
+      }
+    }
+  },
+  "sha256": {
+    "context_okx26.csv.gz": "7589479fc28efecb25a773a7e6c68c3d80b1cee3403633e5afc5f6c7af23bdab",
+    "context_um632.csv.gz": "dae0cdc7a96dfe4e5cb8bd634e76749fd0660dd98f4998324b5ccc0e767d7ec8"
+  },
+  "generated_at": "2026-12-22T15:45:04.295326+00:00"
+}

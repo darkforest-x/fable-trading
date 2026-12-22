@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-m1d-break-tpo-okx26-um632-20261222-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 48ea1ef2229b77ba6c1990cbceb6b54a9ea33665
-    status: active
+    source_commit: e20eab8c45008d1765b827e89fd44bfc822dfa8b
+    status: inconclusive
     question: "Does the post-breach TPO POC relative to NY Monday high improve fee-net R of standard M1-D shorts?"
     single_variable: "Keep POC at or below Monday high at the 1H MSB. Fixed 30m blocks since the first upside breach, 80 rows. No other new screen."
-    result: "Pending the frozen one-factor comparison."
-    notes: "Native V3 Deep fills and paired controls. OKX 30m reconstructed from public history and checked against frozen levels. Binance parent 5m. Outside review separate."
+    result: "Later standard OKX 25/119, -0.309 vs -0.241R, matched control +0.274 vs -0.085R. Raw delta -0.068 [-0.431,+0.326], adjusted -0.427 [-0.852,+0.055]. Binance 594/2427, -0.087 vs -0.080R, controls -0.154 vs -0.052R on 593/2425 pairs. Raw delta -0.007 [-0.142,+0.127], adjusted +0.096 [-0.045,+0.238]. Full OKX -0.200 vs -0.169, Binance -0.022 vs -0.073R. No stable improvement."
+    notes: "Frozen V3 15m Deep, 36h, Monday-low TP. Same OKX Lv1 costs, slippage and funding excluded. Standard and outside review separate. All 8160 fills reconciled. Missing OKX DB, same-venue 30m public history checked against saved anchors and 15m. 13 early OHLC differences, no selection changes at 5m/15m. Binance main632 through Nov 2 2026. Reused history."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [m1d-break-tpo-okx26-um632-20261222-v1, m1d-break-tpo-okx26-um632-20261222-v1-audit, m1d-break-tpo-okx26-um632-20261222-v1-differences]
 
   - experiment_id: exp-spike-monday-stages-okx14-20261222-v1
     source_repo: darkforest-x/fable-trading
