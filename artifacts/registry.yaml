@@ -19,6 +19,38 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-monday-stages-okx14-summary-20261222-v1
+    artifact_type: manifest
+    role: spike_monday_stages_summary
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5ec310ae5f0beb9df3733eb4a83b41130537d53e
+    generator_commit: 5ec310ae5f0beb9df3733eb4a83b41130537d53e
+    source_path: experiments/active/exp-spike-monday-stages-okx14-20261222-v1/okx14-stages-summary.json
+    storage_uri: repo://experiments/active/exp-spike-monday-stages-okx14-20261222-v1/okx14-stages-summary.json
+    sha256: 76149f21dd1efa85b4b89a44146019048021150e2fe2ece73e00c7b55277e5c2
+    size_bytes: 197427
+    data_cutoff: "2026-07-08T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Hashes and sizes for all 16 archives with attempts, closed clocks, native fill receipts, exclusions and matched timing controls. Reuse the pinned V7 position experiment for input candles and funding."
+
+  - artifact_id: spike-monday-stages-okx14-opportunities-20261222-v1
+    artifact_type: dataset
+    role: spike_monday_stages_opportunities
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5ec310ae5f0beb9df3733eb4a83b41130537d53e
+    generator_commit: 5ec310ae5f0beb9df3733eb4a83b41130537d53e
+    source_path: experiments/active/exp-spike-monday-stages-okx14-20261222-v1/okx14-opportunities.csv.gz
+    storage_uri: repo://experiments/active/exp-spike-monday-stages-okx14-20261222-v1/okx14-opportunities.csv.gz
+    sha256: 2f11c702d11ff4f2b99e4d070bed5f3e7cec47594aa080b457a2b300b5e7e8d5
+    size_bytes: 245943
+    data_cutoff: "2026-07-08T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "842 OKX14 and 856 earlier BTC/ETH attempts, including skips. Unavailable controls are missing. Replacements, later eligibility and final-sweep fields are attribution only."
+
   - artifact_id: spike-position-okx14-summary-20261222-v1
     artifact_type: manifest
     role: spike_position_summary
