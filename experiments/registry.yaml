@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-monday-stages-okx14-20261222-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0823ccfcfcb026cebf039f7ead556685771d4389
+    status: active
+    question: "How much entry price and net value is lost or gained at NY Monday touch, sweep, reclaim and MSB?"
+    single_variable: "First observed decision stage on the same V7 Monday attempt. Preserve all other V7 risk and execution rules. Include failed attempts and same-bar ties."
+    result: "Pending native stage receipts."
+    notes: "Reuse exp-spike-position-okx14-20261222-v1 archived data, MSBs and matched random controls. Weekly first contacts and prior BTC/ETH separate."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-position-okx14-20261222-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 439af93ebeb1c1c67e8bd0da78a6848e712e192b

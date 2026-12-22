@@ -1,0 +1,15 @@
+{
+  "experiment_id": "exp-spike-monday-stages-okx14-20261222-v1",
+  "parent": "experiments/active/exp-spike-position-okx14-20261222-v1/okx14-summary.json",
+  "parent_sha256": "9fbdd0696427ba98342d4b74f6a53deeefe07c43827ad57e9a69a6475cb246d8",
+  "variable": "Earliest observed entry stage only. Reuse V7 NY Monday intervals, trend, sweep replacements, expiry, cooldown, gates, next-open brackets, horizon, fee, friction, funding and controls from parent. No search.",
+  "attempts": "One record per side and native attempt. Start on first 5m candle spanning the published boundary with prior H1 trend aligned outside V7 cooldown. Before a sweep, reset on trend loss or end of interval. Then follow V7 pending end or confirmation exactly. Mark the literal weekly first contact separately before any trend or cooldown test. Failed attempts remain.",
+  "stages": "First eligible contact, first V7 sweep, first close strictly back inside starting on sweep bar, first V7 confirmation. Same candle implies same next-open clock. Deeper replacements update pending state, never overwrite an earlier decision. Record final-sweep attribution separately as hindsight only. Touch uses its own extreme before a sweep, otherwise use sweep extreme known then, plus original 0.20 current ATR14. Enforce original 0.30%-2.50% signal-close risk at each stage. Skip gap through stop.",
+  "price": "Signed difference of next opens divided by fixed Monday level in bp. Positive is a worse entry. Boundary to first quote is a distance, not a hypothetical fill. Report all adjacent observed clocks and the four-clock path conditional on an eligible MSB. Do not label conditional results as attainable.",
+  "outcome": "Primary = change in net R per 100 original in-window contacts, zero if no eligible fill. Hold the native event stream fixed. Split into both-trade timing, lost early-only trades and newly eligible late-only trades. Report separate per-trade returns. Stages must have 48 bars to split or end. Exclude pre-window or pre-split contacts from common cohorts, reconcile all MSBs to parent. Conditional on both eligible may depend on future prices.",
+  "matching": "Reuse parent seed and exposure-matched two random clocks per executable stage, identical same-clock requests deduplicated. Report matched net and null side by side. For policy differences require both controls for each trading leg, zero for a skip. Report unavailable support and funding separately.",
+  "inference": "Whole NY contact-week resampling across instruments, 10000 draws. Bonferroni 98.3333% intervals on three adjacent primary policy differences. 95% descriptive intervals otherwise. Prior 2-coin history, halves, weekly first, direction and no-replacement checks descriptive only. No capital simulation, no forward validation.",
+  "seed": 20261222,
+  "training_eligible": false,
+  "production_eligible": false
+}
