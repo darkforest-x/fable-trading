@@ -109,8 +109,8 @@ def inspect(row, bars, start):
     }
 
 
-def okx15(client, sym, start, end):
-    """Independent OKX 15m source. Never write candles or bridge a time gap."""
+def okx_intraday(client, sym, start, end, minutes=15):
+    """Independent OKX sub-30m source. Never write candles or bridge a time gap."""
     import requests
 
     if not hasattr(client.local, "session"):
@@ -127,7 +127,7 @@ def okx15(client, sym, start, end):
                     base.URL,
                     params={
                         "instId": sym,
-                        "bar": "15m",
+                        "bar": f"{minutes}m",
                         "after": int(cursor),
                         "limit": 300,
                     },
@@ -205,7 +205,7 @@ def verify(venue):
                 mat = np.column_stack([t[i:j]] + [v[i:j] for v in raw])
                 factor = 6
             else:
-                mat = okx15(client, sym, start, end)
+                mat = okx_intraday(client, sym, start, end)
                 factor = 2
             if (
                 mat is None

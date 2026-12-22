@@ -112,3 +112,37 @@ def test_context_excludes_profile_tails_and_requires_positive_overlap():
     assert geometry(mask, left, span, [120], [121]) == (False, 39 / 80)
     assert geometry(mask, left, span, [159], [160]) == (True, 39 / 80)
     assert geometry(mask, left, span, [], []) == (False, 0)
+
+
+def test_independent_timeframes_preserve_the_public_query_and_closed_bars():
+    from yoyo.evaluation import m1d_break_tpo_audit as audit
+
+    client = tpo.History()
+
+    def get(url, params, timeout):
+        assert url == tpo.URL and params["bar"] == "5m"
+        assert params["after"] == 900000 and params["instId"] == "X"
+        return SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: {
+                "code": "0",
+                "data": [
+                    [
+                        str(i * 300000),
+                        "1",
+                        "2",
+                        "1",
+                        "2",
+                        "0",
+                        "0",
+                        "0",
+                        str(int(i < 2)),
+                    ]
+                    for i in (2, 1, 0)
+                ],
+            },
+        )
+
+    client.local.session = SimpleNamespace(get=get)
+    mat = audit.okx_intraday(client, "X", 0, 900000, 5)
+    assert mat[:, 0].tolist() == [0, 300000]
