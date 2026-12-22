@@ -95,19 +95,27 @@ def fee_estimate(ticks, frame, fills):
         return np.full(len(fills), np.nan)
     times = frame.index.as_unit("ms").asi8
     at, value = np.array(ticks).T
-    assert np.all(np.diff(at) > 0) and np.all(at % 300000 == 0)
-    rates = np.zeros(len(frame))
+    assert np.all(np.diff(at) > 0)
     use = (at >= times[0]) & (at <= times[-1])
-    j = times.searchsorted(at[use])
-    assert (times[j] == at[use]).all()
-    rates[j] = value[use]
-    cash = np.r_[0., np.cumsum(rates*frame.close.to_numpy())]
+    # Some archived prints are seconds after the hour. Keep actual timestamps
+    # and use only the most recent completed close as the mark proxy.
+    j = times.searchsorted(at[use], side='right')-1
     i, k = fills.entry_i.to_numpy(int), fills.exit_i.to_numpy(int)
     lo, hi = times[i]-300000, times[k]
-    gross = (cash[k+1]-cash[i])*fills.side.to_numpy()/fills.entry.to_numpy()
+    # A funding print strictly inside an exit candle has unknown ordering.
+    # A gap exit at the open does not earn a settlement at the bar close.
+    if 'exit_fill' in fills:
+        gap = fills.exit_fill.map(lambda x: x['intrabar_phase'] == 0).to_numpy(bool)
+        hi = hi - 300000*gap
+    observed = at[use]
+    amounts = np.r_[0., np.cumsum(value[use]*frame.close.to_numpy()[j])]
+    def paid(t):
+        return amounts[observed.searchsorted(t,side='right')]
+    gross = (paid(hi)-paid(lo))*fills.side.to_numpy()/fills.entry.to_numpy()
     left = at.searchsorted(lo, side='right')-1
     right = at.searchsorted(hi)
     gaps = np.r_[0, np.cumsum(np.diff(at) > 8*HOUR)]
-    valid = (left >= 0) & (right < len(at))
+    interior = at.searchsorted(times[k])-at.searchsorted(times[k]-300000,side='right')
+    valid = (left >= 0) & (right < len(at)) & (interior == 0)
     valid[valid] &= gaps[right[valid]] == gaps[left[valid]]
     return np.where(valid, gross, np.nan)
