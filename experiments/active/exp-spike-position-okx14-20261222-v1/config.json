@@ -2,11 +2,37 @@
   "experiment_id": "exp-spike-position-okx14-20261222-v1",
   "variable": "Anchor used by the identical V7 HTF-Sniper 5m sweep/reclaim/MSB rule. Compare each separately with ordinary sweeps of the last pre-bar confirmed 5m 2/2 pivot that did not also sweep either higher-timeframe anchor. No combined filter.",
   "version": "V7 detector before presentation thinning, one independent state per anchor, continuous completed historical feed. Retain native 18-bar wait, 24-bar cooldown, prior closed H1 EMA20/50 alignment, risk 0.30%-2.50% and 0.20 simple ATR14 buffer. No other models. NY Monday high/low available Tue 00:00 to next Mon 00:00. Hourly SwingBox confirmed only. 5m opens in UTC, derive complete 1H from 12 bars.",
-  "sources": ["data/kline_fetched/okx_*_USDT_SWAP_5m_57699.csv", "experiments/active/exp-range-v231-fiveyear-20261021-v1/{BTC,ETH}/candles.csv.gz"],
-  "symbols": ["ADA","ARB","AVAX","BNB","BTC","DOGE","DOT","ETH","LINK","LTC","OP","SOL","TRX","XRP"],
+  "sources": [
+    "data/kline_fetched/okx_*_USDT_SWAP_5m_57699.csv",
+    "experiments/active/exp-range-v231-fiveyear-20261021-v1/{BTC,ETH}/candles.csv.gz"
+  ],
+  "symbols": [
+    "ADA",
+    "ARB",
+    "AVAX",
+    "BNB",
+    "BTC",
+    "DOGE",
+    "DOT",
+    "ETH",
+    "LINK",
+    "LTC",
+    "OP",
+    "SOL",
+    "TRX",
+    "XRP"
+  ],
   "windows_utc": {
-    "okx14": ["2025-12-24", "2026-04-19", "2026-07-08"],
-    "majors": ["2021-10-21", "2024-04-21", "2025-12-20"]
+    "okx14": [
+      "2025-12-24",
+      "2026-04-19",
+      "2026-07-08"
+    ],
+    "majors": [
+      "2021-10-21",
+      "2024-04-21",
+      "2025-12-20"
+    ]
   },
   "windows": "Primary original V7 14 instruments. Separate earlier BTC/ETH archive without overlap. End exclusive. Warm from start of each file, no reset at split. Require sweep, decision and 48 bars within same half. No optimization or fresh holdout claim.",
   "fills": "NautilusTrader 1.231.0 market next open, original stop, fixed 3R from executable open, 48 bars inclusive, side-specific SL-first monotone path. OKX Lv1 2026-10-23 maker .0002 taker .0005 actual fills plus .0005 stress per market fill. Funding reported separately on covered matched sets with actual historical prints and 5m close proxy for mark. Independent unit risk only.",
@@ -14,5 +40,12 @@
   "inference": "Main outcome paired mean difference net R after fees and market friction, also own-random and difference of differences. Report actual net separately, all and matched. Whole NY-week resampling across symbols 10000 draws, 95% and Bonferroni 97.5% intervals for two primary contrasts. Active-day equal-weight sensitivity, chronological halves, directions, leave-best-week and shared-source exclusions descriptive. Require positive matched edge with adjusted lower bound above zero, positive net and excess over random, consistent direction in both halves and earlier history to support an independent tradable advantage. No threshold search.",
   "seed": 20261222,
   "training_eligible": false,
-  "production_eligible": false
+  "production_eligible": false,
+  "native_sources": {
+    "PlaybookV7RangeEngine": "82657300e3c57154e3331c81170861c5b39ce0dfb4499b2f562712ad95de723f",
+    "PlaybookV7ModelEngine": "d91ad45e50fedd277a490f0d17a70af7e203659c438a699626535f660bfd9d27",
+    "PlaybookModelV3Engine": "fa2188538b75d526d6978058cb754fdb6bfd668c93d9ce671ace48987ae9e6d7",
+    "SpikeCloudV19Engine": "ebe1176e314aadf31ec4eabe836132aa98b1cefa22cea0acb18a90e422d5db0a"
+  },
+  "precision": "Synthetic protection precision in decimals BTC 5, ETH 6, BNB 7, others 8. Next-open gap through original stop is no trade. OHLC is not rounded."
 }
