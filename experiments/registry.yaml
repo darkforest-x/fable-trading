@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-m1d-break-tpo-okx26-um632-20261222-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 48ea1ef2229b77ba6c1990cbceb6b54a9ea33665
+    status: active
+    question: "Does the post-breach TPO POC relative to NY Monday high improve fee-net R of standard M1-D shorts?"
+    single_variable: "Keep POC at or below Monday high at the 1H MSB. Fixed 30m blocks since the first upside breach, 80 rows. No other new screen."
+    result: "Pending the frozen one-factor comparison."
+    notes: "Native V3 Deep fills and paired controls. OKX 30m reconstructed from public history and checked against frozen levels. Binance parent 5m. Outside review separate."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-monday-stages-okx14-20261222-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5ec310ae5f0beb9df3733eb4a83b41130537d53e

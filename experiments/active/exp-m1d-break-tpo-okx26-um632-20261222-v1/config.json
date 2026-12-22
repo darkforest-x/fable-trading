@@ -1,0 +1,22 @@
+{
+  "experiment_id": "exp-m1d-break-tpo-okx26-um632-20261222-v1",
+  "parent": "exp-m1-touch24-okx26-um632-20261214-v1",
+  "labels": "exp-m1d-weekly-npoc-okx26-um632-20261214-v1",
+  "prior_behavior": "exp-m1d-reclaim-speed-okx26-um632-20261215-v1",
+  "question": "Does keeping Monday-high breaks whose developing TPO POC is back at or below Monday high improve standard M1-D fee-net R?",
+  "single_variable": "One binary screen. From the first closed 30m block after NY Monday with high strictly above Monday high, include that whole block and all subsequent complete 30m blocks through the closed bearish 1H MSB. Keep if the modal row center is <= Monday high. The same start is reused for later waves in the week. These are operational acceptance proxies, not future breakout labels.",
+  "profile": "80 equal rows across this prefix low to high, each block counts once across its low-high range. Boundaries left closed, final high included. Ties nearest range center then lower. Compare exact center before rounding, record ties. No trade volume. VA70, internal single prints and heatmap are descriptive only, never additional screens.",
+  "population": "V3 native M1-D short Deep fills including rearmed waves. Standard excludes the inherited broad outside-consolidation proxy (>=2 consecutive Tue onward hourly closes above Monday high before sweep and peak <= 1.618). Keep that group separate and retain the narrower immediate run/new high label. No 24h list, VA edge, FVG or nPOC screen. Unknowns counted and excluded from both comparable arms.",
+  "start": "2020-03-01T00:00:00Z",
+  "split": "2025-07-01T00:00:00Z",
+  "end": {"okx26": "2026-12-14T05:00:00Z", "um632": "2026-11-02T05:00:00Z"},
+  "data": "Binance USD-M local main632 parent 5m archive. Local OKX full-history 5m DBs absent. Read closed OKX 30m history-candles in memory for exact contract and UTC window, reconcile Monday high/low, sweep-hour high and MSB close against archived 5m-derived labels at 1e-10. No candles written. Exclude any gap or mismatch. No merged venues. OKX 26 universe has selection bias.",
+  "execution": "Unchanged NautilusTrader 1.231.0 parent 5m receipts. First 15m Deep confirmation (30%, 36h) market close, static stop, NY Monday low limit, expiry next NY week or last contiguous close. Both pools use 2026-10-23 OKX Lv1 fee convention, taker 5bp, TP maker 2bp per fill. Independent initial-risk units excluding slippage/funding, 10bp taker stress and covered funding separately. No matching engine rerun, account, training or capital simulation.",
+  "controls": "Same parent random matched timing, up to two per order. Same symbol, side, split, continuous block, UTC 6h segment, minute, 24h volatility bucket, proportional barriers, horizon and costs, +/-30 days, 24h actual-entry blackout. Each paired order has unit weight. This tests selection vs timing, not vs other pivot types.",
+  "test": "Later OKX primary and Binance separately. Selected minus all fee-net R on all evaluable fills and excess over own random mean on matched fills. 10000 joint NY signal-week cluster draws, 95% percentile intervals. Both lower bounds positive on both venues needed for historical support. Early, full, review, best-deletion and total R descriptive only. Previously inspected history. One test, no tuning, no new holdout.",
+  "draws": 10000,
+  "seed": 20261222,
+  "training_eligible": false,
+  "production_eligible": false,
+  "reproduce": ".venv/bin/python -m yoyo.evaluation.m1d_break_tpo --subdir recheck"
+}
