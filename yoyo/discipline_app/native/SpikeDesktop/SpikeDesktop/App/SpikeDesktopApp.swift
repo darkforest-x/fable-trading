@@ -57,6 +57,10 @@ struct SpikeDesktopApp: App {
                     .keyboardShortcut("z", modifiers: .command)
 
                 Button("回到十字光标") {
+                    if store.orderSession != nil {
+                        store.dismissOrderStep()
+                        return
+                    }
                     store.activeDrawingTool = .select
                     store.activeTab.controller.draftDrawing = nil
                     store.activeTab.controller.quickMeasure = nil

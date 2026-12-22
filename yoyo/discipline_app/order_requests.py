@@ -33,6 +33,8 @@ class OrderRequests:
     def submit(self, book, body):
         if not body['confirmed_live']:
             raise Rejected('本次交易需要用户明确提交')
+        if body.get('ticket', {}).get('client_surface') == 'desktop' and not body.get('preview_id'):
+            raise Rejected('桌面实盘提交必须绑定有效预览，请重新预览')
         key = body['request_id']
         if not key.isalnum():
             raise Rejected('请求编号无效')

@@ -53,6 +53,8 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
             state.setdefault('available', '0')
             state.setdefault('private_at', 0)
             state.setdefault('private_error', '正在核对 OKX 实盘账户')
+            state.setdefault('desktop_entry_usage', dict(supported=False,
+                reason='正在核对 OKX 合约持仓和挂单'))
             state.setdefault('intents', {})
             state.setdefault('previews', {})
             state.setdefault('account_reference', None)
@@ -99,7 +101,8 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
     def daily_pnl(self, state):
         return self.managed_pnl(state) - dec(state['daily'].get('app_start_pnl', '0'))
 
-    def entry_guard(self, state, exclude_pending=None, add_to=None):
+    def entry_guard(self, state, exclude_pending=None, add_to=None, *,
+                    enforce_daily_entry_limit=True, enforce_position_limit=True):
         if not self.client.write_enabled:
             raise Rejected('实盘执行尚未启用')
         if state.get('private_error') or not 0 <= self.clock()-state.get('private_at', 0) <= 15:
@@ -119,7 +122,9 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                 raise Rejected('上一笔委托结果尚未核对完成，暂停开仓')
         if self.outbox.unresolved():
             raise Rejected('交易所请求结果尚未核对，暂停开仓')
-        return super().entry_guard(state, exclude_pending, add_to)
+        return super().entry_guard(state, exclude_pending, add_to,
+            enforce_daily_entry_limit=enforce_daily_entry_limit,
+            enforce_position_limit=enforce_position_limit)
 
     def inherited_leverage(self, state, symbol):
         if symbol in state.get('shared_leverage_errors', []):
@@ -128,6 +133,261 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
 
     def available_entry_funds(self, state):
         return min(super().available_entry_funds(state), max(Decimal(0), dec(state['available'])))
+
+    @staticmethod
+    def _asset_for_symbol(symbol):
+        if not isinstance(symbol, str) or not symbol or '-' not in symbol:
+            raise Rejected('交易所持仓缺少有效合约，桌面额度暂不可用')
+        return symbol.split('-', 1)[0]
+
+    @staticmethod
+    def _truth(value):
+        return str(value).strip().lower() in ('1', 'true', 'yes')
+
+    def _row_mark(self, state, symbol, row=None):
+        row = row or {}
+        for field in ('markPx', 'last'):
+            raw = row.get(field)
+            if raw not in (None, '', '-', '0', 0):
+                try:
+                    value = dec(raw)
+                    if value > 0:
+                        return value
+                except Rejected:
+                    pass
+        quote = state.get('quotes', {}).get(symbol, {})
+        if 0 <= self.clock() - quote.get('time', 0) <= 15:
+            return positive(quote.get('last'), '合约标记价格')
+        raise Rejected(f'{symbol} 缺少新鲜标记价格，桌面额度暂不可用')
+
+    def _position_mark(self, state, symbol, row=None, fallback=None):
+        try:
+            return self._row_mark(state, symbol, row)
+        except Rejected:
+            row = row or {}
+            for value in (row.get('avgPx'), fallback):
+                if value not in (None, '', '-', '0', 0):
+                    return positive(value, '持仓价格')
+            raise
+
+    def _contract_notional(self, state, symbol, contracts, row=None):
+        """Use exchange notional when present, otherwise convert contracts at mark."""
+        row = row or {}
+        quantity = abs(dec(contracts, '持仓数量'))
+        if quantity == 0:
+            return Decimal(0)
+        exchange_notional = row.get('notionalUsd')
+        if exchange_notional not in (None, '', '-'):
+            try:
+                exchange_notional = abs(dec(exchange_notional, '交易所名义价值'))
+            except Rejected:
+                exchange_notional = Decimal(0)
+        else:
+            exchange_notional = Decimal(0)
+        instrument = state.get('instruments', {}).get(symbol, {})
+        contract_value = instrument.get('contract_value')
+        if contract_value not in (None, '', '-'):
+            try:
+                converted = quantity * positive(contract_value, '合约面值') * self._position_mark(state, symbol, row)
+                # Recompute at current mark in USDT. Use average price only
+                # when mark data is absent, which is conservative for the
+                # temporary quote outage case.
+                return converted
+            except Rejected:
+                if exchange_notional <= 0:
+                    raise
+        if exchange_notional <= 0:
+            raise Rejected(f'{symbol} 缺少可核对名义价值，桌面额度暂不可用')
+        return exchange_notional
+
+    @staticmethod
+    def _order_is_opening(row):
+        if LiveBook._truth(row.get('reduceOnly')) or LiveBook._truth(row.get('closeOrder')):
+            return False
+        if row.get('closeFraction') not in (None, '', '0', 0):
+            return False
+        side, pos_side = row.get('side'), row.get('posSide')
+        if pos_side == 'long' and side == 'buy':
+            return True
+        if pos_side == 'short' and side == 'sell':
+            return True
+        if pos_side in ('long', 'short') and side in ('buy', 'sell'):
+            return False
+        # A malformed/one-way order could reduce or increase exposure. Treat
+        # it as opening so an uncertain order can never grant extra capacity.
+        if side in ('buy', 'sell'):
+            return True
+        raise Rejected('交易所挂单方向无法核对，桌面额度暂不可用')
+
+    def _exchange_entry_usage(self, state, positions, orders, algos):
+        """Return exchange positions, opening orders, fees and order identities."""
+        position_by_side, orders_by_asset, fees_by_asset, client_ids = {}, {}, {}, set()
+
+        def add_position(symbol, side, notional):
+            key = (symbol, side if side in ('long', 'short') else 'net')
+            position_by_side[key] = position_by_side.get(key, Decimal(0)) + notional
+
+        def add_order(symbol, notional, fee_rate, row):
+            asset = self._asset_for_symbol(symbol)
+            orders_by_asset[asset] = orders_by_asset.get(asset, Decimal(0)) + notional
+            fees_by_asset[asset] = fees_by_asset.get(asset, Decimal(0)) + notional * fee_rate
+            if row.get('clOrdId'):
+                client_ids.add(str(row['clOrdId']))
+
+        for row in positions:
+            symbol = row.get('instId')
+            if not symbol:
+                if dec(row.get('pos') or '0') != 0:
+                    raise Rejected('交易所持仓缺少合约编号，桌面额度暂不可用')
+                continue
+            quantity = dec(row.get('pos') or '0', '持仓数量')
+            if quantity:
+                add_position(symbol, row.get('posSide'), self._contract_notional(state, symbol, quantity, row))
+        fee_rate = dec(self.policy(state).fee_rate)
+        for row in list(orders) + list(algos):
+            symbol = row.get('instId')
+            if not symbol:
+                raise Rejected('交易所挂单缺少合约编号，桌面额度暂不可用')
+            if not self._order_is_opening(row):
+                if row.get('clOrdId'):
+                    client_ids.add(str(row['clOrdId']))
+                if row.get('algoClOrdId'):
+                    client_ids.add(str(row['algoClOrdId']))
+                continue
+            if 'sz' not in row:
+                raise Rejected(f'{symbol} 开仓挂单缺少数量，桌面额度暂不可用')
+            remaining = max(Decimal(0), dec(row['sz'], '挂单数量') - dec(row.get('accFillSz') or '0', '已成交数量'))
+            if not remaining:
+                continue
+            instrument = state.get('instruments', {}).get(symbol, {})
+            contract_value = instrument.get('contract_value')
+            if contract_value in (None, '', '-'):
+                raise Rejected(f'{symbol} 缺少合约面值，桌面额度暂不可用')
+            mark = self._row_mark(state, symbol, row)
+            prices = [mark]
+            for field in ('px', 'orderPx', 'triggerPx', 'tpTriggerPx', 'slTriggerPx'):
+                raw = row.get(field)
+                if raw not in (None, '', '-', '0', 0):
+                    price = dec(raw, '挂单价格')
+                    if price > 0:
+                        prices.append(price)
+            notional = remaining * positive(contract_value, '合约面值') * max(prices)
+            add_order(symbol, notional, fee_rate, row)
+            for identity in (row.get('clOrdId'), row.get('algoClOrdId')):
+                if identity:
+                    client_ids.add(str(identity))
+        return position_by_side, orders_by_asset, fees_by_asset, client_ids
+
+    def _desktop_usage(self, state, positions, orders, algos, cash_balance):
+        try:
+            observed_positions, observed_orders, pending_fees, exchange_order_ids = self._exchange_entry_usage(
+                state, positions, orders, algos)
+            managed_positions = {}
+            for pos in state.get('positions', []):
+                key = (pos['symbol'], pos['side'])
+                mark = self._position_mark(state, pos['symbol'], fallback=pos.get('entry'))
+                used = mark * dec(pos['remaining'])
+                managed_positions[key] = managed_positions.get(key, Decimal(0)) + used
+            by_asset = dict(observed_orders)
+            for key in set(observed_positions) | set(managed_positions):
+                symbol, _ = key
+                # The exchange aggregate includes App lots in steady state.
+                # If the newest App fill has not reached the positions read,
+                # add only its unobserved same-side excess alongside foreign lots.
+                notional = max(observed_positions.get(key, Decimal(0)), managed_positions.get(key, Decimal(0)))
+                asset = self._asset_for_symbol(symbol)
+                by_asset[asset] = by_asset.get(asset, Decimal(0)) + notional
+            for order in state.get('pending', []):
+                intent = state.get('intents', {}).get(order['id'], {})
+                entry_id = intent.get('payload', {}).get('clOrdId')
+                if entry_id and entry_id in exchange_order_ids:
+                    continue
+                applied_contracts = dec(intent.get('applied_size', order.get('applied_size', '0')) or '0')
+                contract_value = positive(state['instruments'][order['symbol']]['contract_value'], '合约面值')
+                applied = applied_contracts * contract_value
+                remaining = max(Decimal(0), dec(order['plan']['quantity']) - applied)
+                if remaining <= 0:
+                    continue
+                asset = self._asset_for_symbol(order['symbol'])
+                mark = self._row_mark(state, order['symbol'])
+                used = max(mark, dec(order['plan']['entry'])) * remaining
+                by_asset[asset] = by_asset.get(asset, Decimal(0)) + used
+                pending_fees[asset] = pending_fees.get(asset, Decimal(0)) + used * dec(self.policy(state).fee_rate)
+            return dict(supported=True, reason=None, by_asset={key: str(value) for key, value in by_asset.items()},
+                        pending_fee_by_asset={key: str(value) for key, value in pending_fees.items()},
+                        account_used_notional=str(sum(by_asset.values(), Decimal(0))),
+                        account_pending_fee=str(sum(pending_fees.values(), Decimal(0))),
+                        cash_balance=str(dec(cash_balance, 'USDT 现金余额')), as_of=self.clock())
+        except (KeyError, TypeError, ValueError, Rejected) as exc:
+            return dict(supported=False, reason=str(exc), by_asset={}, pending_fee_by_asset={},
+                        account_used_notional='0', account_pending_fee='0', cash_balance=str(cash_balance),
+                        as_of=self.clock())
+
+    def _entry_limits_in(self, state, symbol):
+        usage = state.get('desktop_entry_usage') or {}
+        if state.get('private_error'):
+            return dict(supported=False, reason=state['private_error'])
+        if not state.get('private_at') or not 0 <= self.clock() - state['private_at'] <= 15:
+            return dict(supported=False, reason='账户与交易所挂单核对已过期，暂停桌面开仓')
+        policy = self.policy(state)
+        if policy.entry_sizing != 'exposure' or policy.margin_mode != 'cross':
+            return dict(supported=False, reason='当前账户未启用 exposure/cross 策略，桌面开仓已停用')
+        if not usage.get('supported'):
+            return dict(supported=False, reason=usage.get('reason') or '账户名义敞口无法核对，暂停桌面开仓')
+        if not isinstance(symbol, str) or not symbol.endswith('-USDT-SWAP'):
+            return dict(supported=False, reason='请选择 USDT 永续合约')
+        asset = self._asset_for_symbol(symbol)
+        try:
+            balance = dec(state['cash'], 'USDT 现金余额')
+            used = dec(usage['by_asset'].get(asset, '0'))
+            account_used = dec(usage['account_used_notional'])
+        except (KeyError, TypeError, ValueError, Rejected):
+            return dict(supported=False, reason='USDT 余额或账户名义敞口无法核对，暂停桌面开仓')
+        symbol_multiple = Decimal(10) if asset in ('BTC', 'ETH') else Decimal(5)
+        return dict(supported=True, reason=None, balance_basis='cashBal', balance=str(balance), symbol=symbol,
+                    symbol_used_notional=str(used), account_used_notional=str(account_used),
+                    symbol_cap_multiple=str(symbol_multiple), account_cap_multiple='37')
+
+    def entry_limits(self, symbol):
+        with self.read_transaction() as (_, state):
+            return self._entry_limits_in(state, symbol)
+
+    def _desktop_ticket(self, request):
+        if request.get('client_surface') != 'desktop':
+            if 'client_surface' in request or 'balance_multiple' in request:
+                raise Rejected('桌面开仓协议无效，请更新 App 后重新预览')
+            return None
+        if request.get('sizing_mode') != 'exposure' or dec(request.get('fraction'), '仓位比例') != 1:
+            raise Rejected('桌面票据必须使用 exposure 模式和 1 倍份额')
+        if dec(request.get('leverage'), '杠杆') != 1:
+            raise Rejected('桌面 balance_multiple 不是交易所杠杆，请保持 leverage=1')
+        multiple_raw = request.get('balance_multiple')
+        if not isinstance(multiple_raw, str):
+            raise Rejected('请填写本次余额倍数')
+        multiple = positive(multiple_raw, '本次余额倍数')
+        if multiple > 37:
+            raise Rejected('本次余额倍数不得超过账户总上限 37')
+        return multiple
+
+    def _desktop_capacity(self, state, limits):
+        usage = state['desktop_entry_usage']
+        balance = dec(limits['balance'])
+        symbol = limits['symbol']
+        asset = self._asset_for_symbol(symbol)
+        symbol_multiple = dec(limits['symbol_cap_multiple'])
+        account_multiple = dec(limits['account_cap_multiple'])
+        symbol_used = dec(limits['symbol_used_notional'])
+        account_used = dec(limits['account_used_notional'])
+        account_fee = dec(usage.get('account_pending_fee', '0'))
+        fee_rate = dec(self.policy(state).fee_rate)
+        raw_symbol = symbol_multiple * balance - symbol_used
+        raw_account = account_multiple * balance - account_used
+        raw_remaining = max(Decimal(0), min(raw_symbol, raw_account))
+        after_fee_symbol = max(Decimal(0), symbol_multiple * balance - symbol_used - symbol_multiple * account_fee) / (
+            1 + symbol_multiple * fee_rate)
+        after_fee_account = max(Decimal(0), account_multiple * balance - account_used - account_multiple * account_fee) / (
+            1 + account_multiple * fee_rate)
+        return raw_remaining, min(after_fee_symbol, after_fee_account)
 
     def _shared_leverage(self, positions, orders, algos):
         # Cross leverage is shared across both hedge sides of an instrument.
@@ -238,18 +498,63 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                     pos['margin']=str(dec(pos['quantity'])*dec(pos['entry'])/dec(pos['leverage']))
 
     def preview_in(self, state, request, reviewed_plan=None):
-        symbol = request['symbol']
+        desktop = request.get('client_surface') == 'desktop'
+        multiple = self._desktop_ticket(request) if desktop else None
+        if desktop:
+            limits = self._entry_limits_in(state, request.get('symbol'))
+            if not limits['supported']:
+                raise Rejected(limits.get('reason') or '桌面开仓额度无法核对')
+            if self.policy(state).entry_sizing != 'exposure' or self.policy(state).margin_mode != 'cross':
+                raise Rejected('当前账户未启用 exposure/cross 策略，桌面开仓已停用')
+            balance = positive(limits['balance'], 'USDT 现金余额')
+            requested_input = balance * multiple
+            raw_remaining, fee_remaining = self._desktop_capacity(state, limits)
+            if requested_input > raw_remaining:
+                raise Rejected('本次余额倍数超过该币或全账户剩余额度，请降低倍数后重新预览')
+            requested_reserve = min(requested_input, fee_remaining)
+            if requested_reserve <= 0:
+                raise Rejected('余额扣除开仓费预留后无剩余额度')
+            normalized = {key: value for key, value in request.items()
+                          if key not in ('client_surface', 'balance_multiple')}
+            symbol = normalized['symbol']
+            mark = positive(self.quote(state, symbol)['last'])
+            direction = 1 if normalized['side'] == 'long' else -1
+            policy = self.policy(state)
+            if normalized['kind'] == 'limit':
+                entry = positive(normalized['price'], '委托价格')
+            else:
+                quote = self.quote(state, symbol)
+                entry = positive(quote['ask'] if normalized['side'] == 'long' else quote['bid']) * (
+                    1 + direction * dec(policy.slippage_rate))
+            reserved_unit = max(mark, entry)
+            requested_at_entry = requested_reserve * entry / reserved_unit
+        else:
+            if 'client_surface' in request or 'balance_multiple' in request:
+                raise Rejected('桌面开仓协议无效，请更新 App 后重新预览')
+            normalized = request
+            symbol = request['symbol']
+            requested_reserve = None
+            requested_at_entry = None
         inherited = self.inherited_leverage(state, symbol)
         policy = self.policy(state)
-        if policy.entry_sizing == 'margin' and inherited is not None and dec(request['leverage']) != dec(inherited):
+        if (not desktop and policy.entry_sizing == 'margin' and inherited is not None
+                and dec(request['leverage']) != dec(inherited)):
             raise Rejected('交易所当前杠杆已变化，请沿用当前杠杆重新预览')
-        result = super().preview_in(state, request, reviewed_plan)
-        if policy.entry_sizing == 'exposure':
+        candidate = next((pos for pos in state['positions'] if pos['symbol'] == symbol), None)
+        leverage_override = None
+        if desktop:
+            leverage_override = (dec(candidate['leverage']) if candidate else
+                policy.target_leverage(symbol, state['instruments'][symbol], inherited))
+        result = super().preview_in(state, normalized, reviewed_plan,
+            leverage_override=leverage_override,
+            requested_exposure_notional=requested_at_entry,
+            include_policy_exposure=not desktop, desktop_balance=desktop)
+        if policy.entry_sizing == 'exposure' or desktop:
             holdings = state.get('shared_quantities', {})
             if inherited is not None and (symbol not in holdings or symbol in state.get('shared_quantity_errors', [])):
                 raise Rejected('该合约已有共享委托，但持仓档位数量未核对，暂停开仓')
             major = symbol in ('BTC-USDT-SWAP', 'ETH-USDT-SWAP')
-            fixed = inherited if inherited is not None else (100 if major else None)
+            fixed = inherited if inherited is not None else (dec(leverage_override) if desktop and major else (100 if major else None))
             planned = dec(result['quantity'])
             entry = dec(result['entry'])
             quantity, leverage = fit_order(self.client, state['instruments'][symbol],
@@ -258,18 +563,98 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                 available=self.available_entry_funds(state), fixed_leverage=fixed,
                 reviewed_margin=dec(reviewed_plan['margin']) if reviewed_plan else None)
             if quantity != planned or leverage != dec(result['leverage']):
-                result = super().preview_in(state, request, reviewed_plan,
-                    leverage_override=leverage, extra_quantity_limit=quantity)
+                result = super().preview_in(state, normalized, reviewed_plan,
+                    leverage_override=leverage, extra_quantity_limit=quantity,
+                    requested_exposure_notional=requested_at_entry,
+                    include_policy_exposure=not desktop, desktop_balance=desktop)
         if dec(result['margin']) + dec(result['costs']) > dec(state['available']):
             raise Rejected('OKX 可用保证金不足')
+        if desktop:
+            mark = positive(self.quote(state, symbol)['last'])
+            reserved = max(mark, dec(result['entry'])) * dec(result['quantity'])
+            if reserved > requested_reserve:
+                raise Rejected('委托计限名义价值超过本次余额倍数，请重新预览')
+            result['reserved_notional'] = str(reserved)
+            result['reserved_fee'] = str(reserved * dec(policy.fee_rate))
+            result['requested_reserved_notional'] = str(balance * multiple)
         # Compile before accepting an intent, including minimum split sizes.
-        entry_payload('preflight', request, result, state['instruments'][request['symbol']], self.policy(state), 'long_short_mode')
+        entry_payload('preflight', normalized, result, state['instruments'][symbol], policy, 'long_short_mode')
         return result
 
     def auto_stop(self, request):
         with self.lock:
             self.reconcile()
-            return super().auto_stop(request)
+            if request.get('client_surface') != 'desktop':
+                if 'client_surface' in request or 'balance_multiple' in request:
+                    raise Rejected('桌面开仓协议无效，请更新 App 后重新预览')
+                return super().auto_stop(request)
+            multiple = self._desktop_ticket(request)
+            with self.read_transaction() as (_, state):
+                self.entry_guard(state, enforce_daily_entry_limit=False, enforce_position_limit=False)
+                symbol, side = request['symbol'], request['side']
+                policy = self.policy(state)
+                if policy.entry_sizing != 'exposure' or policy.margin_mode != 'cross':
+                    raise Rejected('当前账户未启用 exposure/cross 策略，桌面开仓已停用')
+                instrument = state['instruments'].get(symbol)
+                if not instrument or side not in ('long', 'short'):
+                    raise Rejected('请选择有效合约和方向')
+                limits = self._entry_limits_in(state, symbol)
+                if not limits['supported']:
+                    raise Rejected(limits.get('reason') or '桌面开仓额度无法核对')
+                balance = positive(limits['balance'], 'USDT 现金余额')
+                requested_input = balance * multiple
+                raw_remaining, fee_remaining = self._desktop_capacity(state, limits)
+                if requested_input > raw_remaining:
+                    raise Rejected('本次余额倍数超过该币或全账户剩余额度，请降低倍数后重新预览')
+                requested_reserve = min(requested_input, fee_remaining)
+                if requested_reserve <= 0:
+                    raise Rejected('余额扣除开仓费预留后无剩余额度')
+                quote = self.quote(state, symbol)
+                direction = 1 if side == 'long' else -1
+                entry = positive(request['price'], '委托价格') if request['kind'] == 'limit' else positive(
+                    quote['ask'] if side == 'long' else quote['bid']) * (1 + direction * dec(policy.slippage_rate))
+                reserve_unit = max(positive(quote['last']), entry)
+                raw = requested_reserve / reserve_unit
+                quantity = floor_step(raw, positive(instrument['step']))
+                inherited = self.inherited_leverage(state, symbol)
+                existing = next((pos for pos in state['positions'] if pos['symbol'] == symbol), None)
+                if existing and existing['side'] != side:
+                    raise Rejected('已有反向持仓，不允许反向加仓')
+                leverage = (dec(existing['leverage']) if existing else
+                    policy.target_leverage(symbol, instrument, inherited))
+                quantity, leverage = fit_order(self.client, instrument, side=side,
+                    held=state.get('shared_quantities', {}).get(symbol, {}), quantity=quantity, entry=entry,
+                    unit_cost=entry * (2 * dec(policy.fee_rate) + dec(policy.slippage_rate)),
+                    available=self.available_entry_funds(state),
+                    fixed_leverage=(inherited if inherited is not None else (leverage if symbol in ('BTC-USDT-SWAP','ETH-USDT-SWAP') else None)))
+                if quantity < positive(instrument['minimum']):
+                    raise Rejected('本次余额倍数低于交易所最小委托量')
+                # Adding to a managed lot keeps its already approved stop and
+                # remaining single-ticket risk budget.
+                if existing:
+                    stop = existing['stop']
+                else:
+                    distance = self.equity(state) * dec(policy.risk_fraction) / quantity - entry * (
+                        2 * dec(policy.fee_rate) + dec(policy.slippage_rate))
+                    stop = (ceil_step if side == 'long' else floor_step)(
+                        entry - direction * distance, positive(instrument['tick']))
+                    if distance <= 0 or stop <= 0 or (entry - stop) * direction <= 0:
+                        raise Rejected('此余额倍数无法设置有效的 1R 止损，请降低倍数或检查价格')
+                ticket = dict(request, stop=str(stop))
+                sized = self.preview_in(state, ticket)
+                if not existing and dec(sized['quantity']) < quantity:
+                    # Preserve a one-R stop for the final server-authorized
+                    # size after tier, collateral and cost rounding.
+                    distance = self.equity(state) * dec(policy.risk_fraction) / dec(sized['quantity']) - entry * (
+                        2 * dec(policy.fee_rate) + dec(policy.slippage_rate))
+                    stop = (ceil_step if side == 'long' else floor_step)(
+                        entry - direction * distance, positive(instrument['tick']))
+                    if distance <= 0 or stop <= 0 or (entry - stop) * direction <= 0:
+                        raise Rejected('最终委托数量无法设置有效的 1R 止损')
+                    ticket['stop'] = str(stop)
+                    sized = self.preview_in(state, ticket)
+                return dict(stop=str(stop), plan=sized, policy_revision=state['policy_revision'],
+                            entry_limits=self._entry_limits_in(state, symbol))
 
     def preview(self, request):
         with self.lock:
@@ -277,13 +662,18 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
             self.check_fee(request['symbol'])
             with self.transaction() as (_, state):
                 sized = self.preview_in(state, request)
+                limits = (self._entry_limits_in(state, request['symbol'])
+                          if request.get('client_surface') == 'desktop' else None)
                 identity = uuid.uuid4().hex
                 state['previews'] = {k:v for k,v in state['previews'].items() if v['expires'] > self.clock()}
                 if len(state['previews']) >= 20:
                     state['previews'].pop(next(iter(state['previews'])))
                 state['previews'][identity] = dict(request=request, plan=sized, expires=self.clock()+45,
-                    revision=state['policy_revision'])
-                return dict(plan=sized, policy_revision=state['policy_revision'], mode=self.mode, preview_id=identity)
+                    revision=state['policy_revision'], entry_limits=limits)
+                result = dict(plan=sized, policy_revision=state['policy_revision'], mode=self.mode, preview_id=identity)
+                if limits is not None:
+                    result['entry_limits'] = limits
+                return result
 
     def check_fee(self, symbol):
         with self.transaction() as (_, state):
@@ -325,6 +715,9 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                 if any(dec(sized[field]) > dec(saved['plan'][field]) for field in
                        ('quantity','notional','risk','margin')) or dec(sized['leverage']) != dec(saved_leverage):
                     raise Rejected('行情变化使本单超出已确认计划，请重新预览')
+                if ('reserved_notional' in saved['plan'] and
+                        dec(sized.get('reserved_notional', '0')) > dec(saved['plan']['reserved_notional'])):
+                    raise Rejected('行情变化使本单计限名义价值超过已确认额度，请重新预览')
                 reviewed_targets = saved['plan'].get('take_profit_prices')
                 current_targets = sized.get('take_profit_prices')
                 reviewed_overrides = saved['plan'].get('take_profit_overrides')
@@ -484,6 +877,25 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
             algos.extend(self._pending_pages('/api/v5/trade/orders-algo-pending',self._value(rows),'algoId',ordType=kind))
         return positions, algos
 
+    def _refetch_entry_exposure(self):
+        reads = [('/api/v5/account/balance', dict(ccy='USDT')),
+                 ('/api/v5/account/positions', {}), ('/api/v5/trade/orders-pending', {})]
+        reads += [('/api/v5/trade/orders-algo-pending', dict(ordType=kind)) for kind in self.ALGO_KINDS]
+        balance, positions, orders, *algo_rows = self._read_many(reads)
+        balance = self._value(balance)[0]
+        details = balance.get('details')
+        if not isinstance(details, list):
+            raise Rejected('OKX 账户余额响应格式异常')
+        usdt = next((row for row in details if row.get('ccy') == 'USDT'),
+                    dict(ccy='USDT', eq='0', cashBal='0', availEq='0'))
+        positions = self._value(positions)
+        orders = self._pending_pages('/api/v5/trade/orders-pending', self._value(orders), 'ordId')
+        algos = []
+        for kind, rows in zip(self.ALGO_KINDS, algo_rows):
+            algos.extend(self._pending_pages('/api/v5/trade/orders-algo-pending', self._value(rows),
+                                             'algoId', ordType=kind))
+        return usdt, positions, orders, algos
+
     def reconcile(self):
         with self.lock:
             with self.transaction() as (_,state):
@@ -555,7 +967,26 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                         for pos in state['positions']:
                             if pos['id'] in failed_roots:
                                 pos['protection']='awaiting-exchange'
+                with self.read_transaction() as (_, state):
+                    active_intents = any(intent.get('phase') not in ('closed', 'cancelled', 'rejected')
+                                         for intent in state.get('intents', {}).values())
+                    managed_open = bool(state.get('positions') or state.get('pending'))
+                account_open = (any(dec(row.get('pos') or '0') != 0 for row in raw_positions)
+                                or bool(raw_orders or algos))
+                # Re-read after fill reconciliation when exposure or an
+                # unresolved command exists. An empty account keeps the
+                # original single snapshot per reconcile cycle.
+                if managed_open or active_intents or account_open:
+                    usdt, raw_positions, raw_orders, algos = self._refetch_entry_exposure()
                 with self.transaction() as (db, state):
+                    if managed_open or active_intents or account_open:
+                        state['account_equity'] = str(dec(usdt['eq']))
+                        state['cash'] = str(dec(usdt['cashBal']))
+                        state['available'] = str(max(Decimal(0), dec(usdt['availEq'])))
+                        state['private_at'] = self.clock()
+                        self.day(state)
+                    state['desktop_entry_usage'] = self._desktop_usage(
+                        state, raw_positions, raw_orders, algos, state['cash'])
                     commands = [(endpoint, json.loads(body)) for endpoint, body in db.execute('SELECT endpoint,payload FROM exchange_commands')]
                     records = observed_records(state, raw_positions, raw_orders, algos, commands)
                     persist_observations(db, state, records, self.clock(), self.event)
@@ -1559,7 +1990,7 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                     by_command[command]['emergency_close_submitted'] = True
             result['statistics_started_at']=history_epoch(state).get('started_at')
             result.pop('statistics_history_epoch',None)
-        for field in ('intents','previews','account_reference','close_commands','close_fractions','close_abandoned','statistics_return_basis','owned_receipts','owned_algo_receipts','owned_exit_commands','external_activity','foreign','shared_quantities','shared_quantity_errors'):
+        for field in ('intents','previews','account_reference','close_commands','close_fractions','close_abandoned','statistics_return_basis','owned_receipts','owned_algo_receipts','owned_exit_commands','external_activity','foreign','shared_quantities','shared_quantity_errors','desktop_entry_usage'):
             result.pop(field,None)
         return result
 

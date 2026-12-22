@@ -424,6 +424,31 @@ final class WorkspaceStore {
     }
     var sortMode: SignalSortMode = .timeDesc
     var signalSearch: String = ""
+    var orderSession: DesktopOrderSession?
+
+    var orderContext: String? {
+        let tab = activeTab
+        guard !tab.blocksMarketRadar, tab.controller.historyWindow == nil, tab.controller.historyTime == nil,
+              !tab.controller.restoringHistory, tab.symbol.hasSuffix("-USDT-SWAP") else { return nil }
+        return "\(tab.id)-\(tab.symbol)"
+    }
+
+    func dismissOrderStep() {
+        if let session = orderSession, session.review != nil {
+            session.edit()
+        } else {
+            orderSession = nil
+        }
+    }
+
+    func toggleOrderPanel() {
+        if orderSession != nil {
+            orderSession = nil
+        } else if orderContext != nil {
+            orderSession = DesktopOrderSession(symbol: activeTab.symbol, tabID: activeTab.id)
+        }
+    }
+
     var showSymbolPicker: Bool = false
     var symbolPickerInitialQuery: String = ""
     var symbolPickerAddToWatchlist: Bool = false

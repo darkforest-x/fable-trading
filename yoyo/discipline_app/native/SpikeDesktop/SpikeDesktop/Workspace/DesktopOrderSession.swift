@@ -1,0 +1,224 @@
+import Foundation
+import Observation
+
+/// A request identity survives a window close, a lost response and an app restart.
+/// No credential or re-playable order body is persisted here.
+struct DesktopOrderJournal {
+    struct Intent: Codable, Equatable {
+        let id, account, symbol, side: String
+    }
+    let url: URL
+
+    static var local: Self {
+        var name = "pending-entry.json"
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["SPIKE_ORDER_FIXTURE"] == "1" { name = "fixture-entry.json" }
+        #endif
+        return Self(url: FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/SpikeDesktop").appendingPathComponent(name))
+    }
+
+    func pending() throws -> Intent? {
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        let value = try JSONDecoder().decode(Intent.self, from: Data(contentsOf: url))
+        guard value.id.range(of: #"^[a-f0-9]{32}$"#, options: .regularExpression) != nil else {
+            throw DesktopOrder.Failure("上笔委托编号异常，请核对本机记录")
+        }
+        return value
+    }
+
+    func save(_ intent: Intent) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(intent).write(to: url, options: .withoutOverwriting)
+        guard try pending() == intent else { throw DesktopOrder.Failure("无法保存委托编号") }
+    }
+
+    func resolve(_ intent: Intent) throws {
+        guard try pending() == intent else { return }
+        try FileManager.default.removeItem(at: url)
+    }
+}
+
+@MainActor @Observable
+final class DesktopOrderSession {
+    typealias Order = DesktopOrder
+    typealias Intent = DesktopOrderJournal.Intent
+
+    let symbol: String
+    let tabID: UUID
+    private let journal: DesktopOrderJournal
+    private var api: DesktopOrderServing?
+    private(set) var accounts: [Order.Account] = []
+    private(set) var account: Order.Account?
+    private(set) var market: Order.Market?
+    private(set) var review: Order.Review?
+    private(set) var intent: Intent?
+    private(set) var receipt: Order.Receipt?
+    private(set) var busy = false
+    private(set) var connectionIssue: String?
+    var issue: String?
+    private var calculatedStop = false
+    var draft = Order.Draft() {
+        didSet {
+            if draft != oldValue { review = nil; issue = nil }
+            if draft.stop != oldValue.stop { calculatedStop = false }
+            if calculatedStop, draft.multiple != oldValue.multiple || draft.price != oldValue.price
+                || draft.kind != oldValue.kind || draft.side != oldValue.side {
+                calculatedStop = false
+                draft.stop = ""
+            }
+        }
+    }
+    private var generation = UUID()
+    private var missingReads = 0
+    private var sending = false
+    var refreshID = UUID()
+
+    init(symbol: String, tabID: UUID, api: DesktopOrderServing? = nil, journal: DesktopOrderJournal = .local) {
+        self.symbol = symbol
+        self.tabID = tabID
+        self.api = api
+        self.journal = journal
+    }
+
+    func select(_ next: Order.Account) {
+        guard intent == nil, !busy, account != next else { return }
+        generation = UUID()
+        account = next
+        market = nil
+        review = nil
+        draft = .init()
+        issue = nil
+        connectionIssue = nil
+        refreshID = UUID()
+    }
+
+    func follow() async {
+        while !Task.isCancelled {
+            await refresh()
+            try? await Task.sleep(for: .seconds(intent == nil ? 2 : 3))
+        }
+    }
+
+    func refresh() async {
+        let current = generation
+        do {
+            if api == nil { api = try DesktopOrderService.local() }
+            guard let api else { return }
+            if accounts.isEmpty {
+                let result = try await api.accounts()
+                guard current == generation, !Task.isCancelled else { return }
+                let saved = try journal.pending()
+                let id = saved?.account ?? result.defaultAccountId
+                guard let match = result.items.first(where: { $0.id == id }), match.environment == "okx_live" else {
+                    throw Order.Failure("原交易账户不可用，请核对本机服务")
+                }
+                accounts = result.items.filter { $0.environment == "okx_live" }
+                account = match
+                intent = saved
+            }
+            guard let account else { return }
+            if let intent {
+                if !sending, receipt?.resolved != true {
+                    let status = try await api.status(account: intent.account, id: intent.id, fenceMissing: missingReads >= 6)
+                    guard !Task.isCancelled, self.intent == intent else { return }
+                    try accept(status, for: intent)
+                }
+                return
+            }
+            guard !busy, review == nil else { return }
+            let state = try await api.snapshot(account: account.id, symbol: symbol)
+            guard current == generation, !Task.isCancelled, review == nil, !busy, intent == nil else { return }
+            let next = try Order.Market(state, account: account.id, symbol: symbol)
+            if next.position != market?.position {
+                draft = .init()
+                if let position = next.position { draft.side = position.side; draft.stop = position.stop }
+            }
+            market = next
+            connectionIssue = nil
+        } catch {
+            guard current == generation, !Task.isCancelled, review == nil, !busy else { return }
+            market = nil
+            connectionIssue = error.localizedDescription
+        }
+    }
+
+    func calculate(automaticStop: Bool = false) async {
+        guard !busy, review == nil, intent == nil, let account, let api, let market else { return }
+        let previous = draft
+        let current = generation
+        busy = true
+        issue = nil
+        defer { busy = false }
+        do {
+            let ticket = try draft.ticket(market, automaticStop: automaticStop)
+            if automaticStop {
+                let result = try await api.autoStop(account: account.id, ticket: ticket)
+                guard current == generation, previous == draft, !Task.isCancelled else { return }
+                guard let stop = Order.number(result.stop), stop > 0 else { throw Order.Failure("未取得有效止损价") }
+                draft.stop = stop.description
+                calculatedStop = true
+            } else {
+                let result = try await api.preview(account: account.id, ticket: ticket)
+                guard current == generation, previous == draft, !Task.isCancelled else { return }
+                review = try .init(account: account, market: market, ticket: ticket, preview: result)
+            }
+        } catch {
+            if current == generation, previous == draft { issue = error.localizedDescription }
+        }
+    }
+
+    func edit() {
+        review = nil
+        issue = nil
+        refreshID = UUID()
+    }
+
+    func confirm(_ selected: Order.Review, now: Date = Date()) async {
+        guard review?.id == selected.id, selected.account == account, !busy, intent == nil, let api else { return }
+        guard now < selected.expires else {
+            edit()
+            issue = "预览已过期，请重新预览"
+            return
+        }
+        let record = Intent(id: selected.id, account: selected.account.id, symbol: symbol, side: selected.ticket.side)
+        do {
+            try journal.save(record)
+        } catch {
+            issue = "无法保存本次请求，未发送。请重新打开面板核对上笔记录"
+            return
+        }
+        intent = record
+        review = nil
+        market = nil
+        sending = true
+        defer { sending = false }
+        do {
+            let result = try await api.submit(account: record.account, entry: selected.entry)
+            try accept(result, for: record)
+        } catch {
+            // A timeout is ambiguous. The poller only reads back the original ID.
+            connectionIssue = "未收到有效回执，正在按原编号核对。不会重复发送"
+        }
+    }
+
+    private func accept(_ result: Order.Receipt, for record: Intent) throws {
+        guard result.id == record.id, result.mode == "okx_live", intent == record else {
+            throw Order.Failure("回执编号或环境不一致，继续核对")
+        }
+        missingReads = result.status == "not_found" ? missingReads + 1 : 0
+        if result.resolved { try journal.resolve(record) }
+        receipt = result
+        connectionIssue = nil
+    }
+
+    func startNext() {
+        guard receipt?.resolved == true else { return }
+        generation = UUID()
+        receipt = nil
+        intent = nil
+        missingReads = 0
+        draft = .init()
+        refreshID = UUID()
+    }
+}

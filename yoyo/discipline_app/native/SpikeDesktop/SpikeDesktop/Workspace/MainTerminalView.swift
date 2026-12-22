@@ -36,7 +36,7 @@ struct MainTerminalView: View {
 
     var body: some View {
         let tab = store.activeTab
-        let showRadarButton = !radar.visible && !tab.blocksMarketRadar
+        let showRadarButton = store.orderSession == nil && !radar.visible && !tab.blocksMarketRadar
         let fundingQuery = tab.weightedFundingQuery(source: tab.overlayConfig.activeFundingSource,
                                                     access: WeightedFundingAccess.shared)
         ZStack {
@@ -98,7 +98,7 @@ struct MainTerminalView: View {
                                     isBarReplayLoading: tab.barReplayLoading,
                                     replayCutoffTime: tab.barReplayCutoffTime,
                                     symbolFlag: store.flagColor(for: tab.symbol),
-                                    isKeyboardCaptureSuspended: store.hasModalOverlayOpen,
+                                    isKeyboardCaptureSuspended: store.hasModalOverlayOpen || store.orderSession != nil,
                                     invertTrackpadHorizontal: store.invertTrackpadHorizontal,
                                     config: Binding(
                                         get: { tab.overlayConfig },
@@ -322,18 +322,29 @@ struct MainTerminalView: View {
                         }
                     }
 
-                    if radar.visible && !tab.blocksMarketRadar {
-                        MarketRadarPanel(radar: radar, store: store, palette: palette)
-                            .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: AppRadius.panel)
-                    }
+                    if let session = store.orderSession, session.tabID == tab.id,
+                       session.symbol == tab.symbol, store.orderContext != nil {
+                        DesktopOrderPanel(session: session, store: store, palette: palette)
+                            .id(ObjectIdentifier(session))
+                            .frame(width: min(400, max(335, workspaceWidth - 610)))
+                            .layoutPriority(1)
+                    } else {
+                        if radar.visible && !tab.blocksMarketRadar {
+                            MarketRadarPanel(radar: radar, store: store, palette: palette)
+                                .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: AppRadius.panel)
+                        }
 
-                    // Keep the saved right dock state intact on narrow windows.
-                    if !radar.visible || !store.rightSidebarVisible || workspaceWidth >= store.rightSidebarWidth + MarketRadarPanel.width + 546 {
-                        SignalSidebar(store: store, palette: palette)
-                            .environment(radar)
+                        // Keep the saved right dock state intact on narrow windows.
+                        if !radar.visible || !store.rightSidebarVisible || workspaceWidth >= store.rightSidebarWidth + MarketRadarPanel.width + 546 {
+                            SignalSidebar(store: store, palette: palette)
+                                .environment(radar)
+                        }
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { workspaceWidth = $0 }
+                .onChange(of: store.orderContext) { _, _ in
+                    store.orderSession = nil
+                }
                 .onChange(of: tab.blocksMarketRadar) { _, blocked in
                     if blocked { radar.close() }
                 }

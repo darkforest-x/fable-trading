@@ -1,0 +1,273 @@
+import XCTest
+@testable import SpikeDesktop
+
+private typealias Order = DesktopOrder
+private let btc = "BTC-USDT-SWAP"
+private let sol = "SOL-USDT-SWAP"
+
+private func limits(_ symbol: String = btc, _ used: String = "2000", _ total: String = "8000", cash: String = "1000") -> Order.Limits {
+    .init(supported: true, reason: nil, balanceBasis: "cashBal", balance: cash, symbol: symbol,
+          symbolUsedNotional: used, accountUsedNotional: total,
+          symbolCapMultiple: [btc, "ETH-USDT-SWAP"].contains(symbol) ? "10" : "5", accountCapMultiple: "37")
+}
+
+private final class OrderStub: DesktopOrderServing {
+    var capabilities: Order.Limits? = limits()
+    var responseAccount: String?
+    var position: Order.Position?
+    var statusValue = "processing"
+    var lost = false
+    var submissions: [Order.Entry] = []
+    var lookups: [Bool] = []
+    var holdPreview = false
+    var planValue = "990"
+
+    func accounts() async throws -> Order.Accounts {
+        .init(items: [.init(id: "primary", name: "A", environment: "okx_live"),
+                      .init(id: "other", name: "B", environment: "okx_live")], defaultAccountId: "primary")
+    }
+
+    func snapshot(account: String, symbol: String) async throws -> Order.Snapshot {
+        .init(mode: "okx_live", accountId: responseAccount ?? account, policyRevision: 4, serverTime: 80,
+              privateError: nil, entryLimits: capabilities, positions: position.map { [$0] } ?? [],
+              quotes: [symbol: .init(bid: "100", ask: "100.05", last: "100", time: 79)],
+              instruments: [symbol: .init(tick: "0.05", tradable: true)])
+    }
+
+    func autoStop(account: String, ticket: Order.Ticket) async throws -> Order.AutoStop { .init(stop: "99") }
+
+    func preview(account: String, ticket: Order.Ticket) async throws -> Order.Preview {
+        while holdPreview { await Task.yield() }
+        return .init(mode: "okx_live", previewId: "serverPreview", plan: .init(
+            quantity: "9.9", notional: planValue, margin: "9.9", risk: "10", entry: "100", stop: ticket.stop,
+            leverage: 100, takeProfitPrices: ["103", "105"], addTo: nil, reservedNotional: planValue,
+            riskLimited: false), policyRevision: 4, entryLimits: limits())
+    }
+
+    func submit(account: String, entry: Order.Entry) async throws -> Order.Receipt {
+        submissions.append(entry)
+        if lost { throw URLError(.timedOut) }
+        return .init(id: entry.requestId, status: "processing", mode: "okx_live", message: nil)
+    }
+
+    func status(account: String, id: String, fenceMissing: Bool) async throws -> Order.Receipt {
+        lookups.append(fenceMissing)
+        return .init(id: id, status: fenceMissing ? "cancelled" : statusValue, mode: "okx_live", message: nil)
+    }
+}
+
+final class DesktopOrderTests: XCTestCase {
+    private func journal() -> DesktopOrderJournal {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        return DesktopOrderJournal(url: dir.appendingPathComponent("pending.json"))
+    }
+
+    @MainActor private func session(_ api: OrderStub, _ memory: DesktopOrderJournal) async -> DesktopOrderSession {
+        let s = DesktopOrderSession(symbol: btc, tabID: UUID(), api: api, journal: memory)
+        await s.refresh()
+        s.draft.stop = "99"
+        return s
+    }
+
+    func testBalanceLimitsAreGrossAndPerSymbol() throws {
+        for (symbol, cap) in [(btc, 10), ("ETH-USDT-SWAP", 10), (sol, 5), ("WBTC-USDT-SWAP", 5)] {
+            let budget = try Order.Budget(limits(symbol, "0", "0"), symbol: symbol)
+            XCTAssertNil(budget.issue(Decimal(cap)))
+            XCTAssertNotNil(budget.issue(Decimal(cap) + Decimal(string: "0.000001")!))
+        }
+        let nearlyFull = try Order.Budget(limits(sol, "1100", "36999.99"), symbol: sol)
+        XCTAssertEqual(nearlyFull.room, Decimal(string: "0.01"))
+        XCTAssertNil(nearlyFull.issue(Decimal(string: "0.00001")!))
+        XCTAssertNotNil(nearlyFull.issue(Decimal(string: "0.000011")!))
+        XCTAssertEqual(try Order.Budget(limits(sol, "100", "38000"), symbol: sol).maximum, 0)
+        XCTAssertEqual(try Order.Budget(limits(btc, "3250", "4000"), symbol: btc).maximum, Decimal(string: "6.75"))
+        XCTAssertThrowsError(try Order.Budget(limits(btc), symbol: sol))
+        XCTAssertThrowsError(try Order.Budget(limits(btc, "200", "100"), symbol: btc))
+        XCTAssertThrowsError(try Order.Budget(nil, symbol: btc))
+    }
+
+    @MainActor func testZeroCashStillShowsTheQuoteAndRecoversWithoutReopening() async throws {
+        let api = OrderStub()
+        api.capabilities = limits(btc, "0", "0", cash: "0")
+        let s = await session(api, journal())
+        let market = try XCTUnwrap(s.market)
+        XCTAssertEqual(market.quote.ask, "100.05")
+        XCTAssertEqual(market.budget.maximum, 0)
+        XCTAssertNil(s.draft.estimatedQuantity(market))
+        XCTAssertThrowsError(try s.draft.ticket(market))
+        XCTAssertThrowsError(try s.draft.ticket(market, automaticStop: true))
+        XCTAssertTrue(api.submissions.isEmpty)
+        api.capabilities = limits(btc, "0", "0")
+        await s.refresh()
+        XCTAssertEqual(s.market?.budget.maximum, 10)
+        XCTAssertNoThrow(try s.draft.ticket(XCTUnwrap(s.market)))
+    }
+
+    func testPayloadCarriesIncrementNotExchangeSetting() async throws {
+        let state = try await OrderStub().snapshot(account: "primary", symbol: btc)
+        let market = try Order.Market(state, account: "primary", symbol: btc)
+        var d = Order.Draft()
+        d.multiple = "2.50"
+        d.stop = "99.95"
+        d.targets = ["102", ""]
+        let ticket = try d.ticket(market)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: DesktopOrderService.encode(ticket)) as? [String: Any])
+        XCTAssertEqual(json["balance_multiple"] as? String, "2.5")
+        XCTAssertEqual(json["leverage"] as? Int, 1)
+        XCTAssertEqual(json["client_surface"] as? String, "desktop")
+        XCTAssertEqual(json["sizing_mode"] as? String, "exposure")
+        XCTAssertEqual(json["fraction"] as? String, "1")
+        XCTAssertTrue((json["take_profits"] as? [Any])?.last is NSNull)
+        for invalid in ["", "0", "NaN", "-2", "1,234", "8.00000001", "1e4", "2..3", "2abc"] {
+            d.multiple = invalid
+            XCTAssertThrowsError(try d.ticket(market))
+        }
+        d.multiple = "1"
+        d.stop = "99.98"
+        XCTAssertThrowsError(try d.ticket(market))
+        d.side = "short"
+        d.stop = "98"
+        XCTAssertThrowsError(try d.ticket(market))
+        d.kind = "limit"
+        d.price = "101"
+        d.stop = "102"
+        d.targets = ["", ""]
+        XCTAssertEqual(try d.ticket(market).price, "101")
+        d.price = "90"
+        XCTAssertEqual(d.estimatedQuantity(market), 10)
+    }
+
+    @MainActor func testOldServiceMismatchedAccountAndOversizedPlanFailClosed() async throws {
+        let api = OrderStub()
+        api.capabilities = nil
+        let s = await session(api, journal())
+        XCTAssertNil(s.market)
+        api.capabilities = limits()
+        api.responseAccount = "other"
+        await s.refresh()
+        XCTAssertNil(s.market)
+        api.responseAccount = nil
+        await s.refresh()
+        api.planValue = "1000.00001"
+        await s.calculate()
+        XCTAssertNil(s.review)
+        XCTAssertTrue(api.submissions.isEmpty)
+    }
+
+    @MainActor func testAccountChangeAndParentChangeClearDraft() async throws {
+        let api = OrderStub()
+        let s = await session(api, journal())
+        await s.calculate()
+        XCTAssertNotNil(s.review)
+        s.select(s.accounts[1])
+        XCTAssertNil(s.review)
+        XCTAssertNil(s.market)
+        XCTAssertEqual(s.draft.stop, "")
+        api.position = .init(id: "existing", symbol: btc, side: "short", stop: "101")
+        await s.refresh()
+        let ticket = try s.draft.ticket(XCTUnwrap(s.market))
+        XCTAssertEqual(ticket.side, "short")
+        XCTAssertEqual(ticket.stop, "101")
+        api.position = nil
+        await s.refresh()
+        XCTAssertEqual(s.draft.stop, "")
+    }
+
+    @MainActor func testEditDuringPreviewAndExpiredReviewDoNotSubmit() async throws {
+        let api = OrderStub()
+        let s = await session(api, journal())
+        api.holdPreview = true
+        let task = Task { await s.calculate() }
+        while !s.busy { await Task.yield() }
+        s.draft.multiple = "2"
+        api.holdPreview = false
+        await task.value
+        XCTAssertNil(s.review)
+        await s.calculate()
+        let review = try XCTUnwrap(s.review)
+        await s.confirm(review, now: review.expires)
+        XCTAssertNil(s.review)
+        XCTAssertTrue(api.submissions.isEmpty)
+    }
+
+    @MainActor func testLostResponseRestartAndDoubleClickNeverResend() async throws {
+        let api = OrderStub()
+        api.lost = true
+        let memory = journal()
+        let s = await session(api, memory)
+        await s.calculate(automaticStop: true)
+        XCTAssertEqual(s.draft.stop, "99")
+        XCTAssertTrue(api.submissions.isEmpty)
+        await s.calculate()
+        let review = try XCTUnwrap(s.review)
+        await s.confirm(review)
+        await s.confirm(review)
+        XCTAssertEqual(api.submissions.map(\.requestId), [review.id])
+        XCTAssertEqual(api.submissions.first?.previewId, "serverPreview")
+        XCTAssertEqual(try memory.pending()?.id, review.id)
+        let reopened = await session(api, memory)
+        XCTAssertEqual(reopened.intent?.id, review.id)
+        XCTAssertNil(reopened.market)
+        api.statusValue = "filled"
+        await reopened.refresh()
+        XCTAssertTrue(try XCTUnwrap(reopened.receipt).resolved)
+        XCTAssertNil(try memory.pending())
+        XCTAssertEqual(api.submissions.count, 1)
+    }
+
+    @MainActor func testOnlyFenceAfterSixAbsentReads() async throws {
+        let api = OrderStub()
+        api.statusValue = "not_found"
+        let s = await session(api, journal())
+        await s.calculate()
+        let review = try XCTUnwrap(s.review)
+        await s.confirm(review)
+        for _ in 0..<7 { await s.refresh() }
+        XCTAssertEqual(api.lookups, Array(repeating: false, count: 6) + [true])
+        XCTAssertEqual(s.receipt?.status, "cancelled")
+        XCTAssertEqual(api.submissions.count, 1)
+    }
+
+    @MainActor func testChangingSizeClearsAnAutomaticStopButPreservesAManualPrice() async {
+        let s = await session(OrderStub(), journal())
+        await s.calculate(automaticStop: true)
+        s.draft.multiple = "2"
+        XCTAssertEqual(s.draft.stop, "")
+        s.draft.stop = "98.5"
+        s.draft.multiple = "3"
+        XCTAssertEqual(s.draft.stop, "98.5")
+    }
+
+    @MainActor func testASecondPanelCannotOverwriteAnOutstandingRequest() async throws {
+        let api = OrderStub()
+        let memory = journal()
+        let one = await session(api, memory)
+        let two = await session(api, memory)
+        await one.calculate()
+        await two.calculate()
+        let first = try XCTUnwrap(one.review)
+        let second = try XCTUnwrap(two.review)
+        await one.confirm(first)
+        await two.confirm(second)
+        XCTAssertEqual(api.submissions.map(\.requestId), [first.id])
+        XCTAssertEqual(try memory.pending()?.id, first.id)
+        XCTAssertNotNil(two.issue)
+    }
+
+    @MainActor func testReplayAndHistoryDoNotOpenTicket() {
+        let store = WorkspaceStore()
+        store.workspacePersistenceReady = false
+        store.activeTab.barReplayActive = true
+        store.toggleOrderPanel()
+        XCTAssertNil(store.orderSession)
+        store.activeTab.barReplayActive = false
+        store.activeTab.controller.centerHistory(target: 10, open: 10, window: nil, bars: [], period: .h1)
+        store.activeTab.controller.prepareForPeriodChange(bars: [], period: .h1)
+        store.toggleOrderPanel()
+        XCTAssertNil(store.orderSession)
+        store.activeTab.controller.resetToLatest()
+        store.toggleOrderPanel()
+        XCTAssertEqual(store.orderSession?.symbol, store.activeTab.symbol)
+    }
+}

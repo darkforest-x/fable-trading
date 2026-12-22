@@ -45,6 +45,12 @@ class Ticket(BaseModel):
     # Legacy policies still require integral leverage. Exposure policies treat
     # this as a hint only and return the resolved tier in plan.leverage.
     leverage: Union[StrictInt, StrictFloat] = Field(ge=1, le=1000)
+    # A desktop marker is intentionally unknown to older services: with
+    # extra='forbid' they reject it instead of silently opening under old caps.
+    client_surface: Optional[Literal['desktop']] = Field(default=None,
+        exclude_if=lambda value: value is None)
+    balance_multiple: Optional[str] = Field(default=None, max_length=20,
+        exclude_if=lambda value: value is None)
 
 
 class Entry(BaseModel):
@@ -175,6 +181,16 @@ def create_app(book: Book, token: str, market_enabled=True, origins=(), web_dire
         if x_spike_account not in ('', 'primary'):
             raise Rejected('交易账户不存在')
         return book
+
+    def require_local_desktop(request: Request):
+        forwarded = ('cf-connecting-ip', 'x-forwarded-for', 'forwarded', 'x-real-ip',
+                     'true-client-ip', 'via')
+        if any(request.headers.get(name) for name in forwarded):
+            raise Rejected('桌面实盘票据只允许本机直连，不接受公共 tunnel')
+        peer = request.client.host if request.client else ''
+        # Starlette TestClient uses this literal; a real TCP peer cannot claim it.
+        if peer not in ('127.0.0.1', '::1', 'testclient'):
+            raise Rejected('桌面实盘票据只允许本机直连，不接受公共 tunnel')
 
     @app.exception_handler(RequestValidationError)
     async def invalid_input(_, exc):
@@ -438,7 +454,8 @@ def create_app(book: Book, token: str, market_enabled=True, origins=(), web_dire
             raise HTTPException(409, str(error)) from None
 
     @app.get('/v1/state', dependencies=[Depends(auth)])
-    def state(current=Depends(selected), x_spike_account: str = Header(default='')):
+    def state(request: Request, current=Depends(selected), x_spike_account: str = Header(default=''),
+              entry_symbol: Optional[str] = Query(default=None, pattern=r'^[A-Z0-9]{1,40}-USDT-SWAP$')):
         identity = x_spike_account or 'primary'
         name = next((r['name'] for r in getattr(book, 'records', []) if r['id']==identity), '主账户')
         # The ledger already emits JSON-safe primitives. Avoid recursively
@@ -447,8 +464,15 @@ def create_app(book: Book, token: str, market_enabled=True, origins=(), web_dire
         if live and snapshot.get("closed"):
             from yoyo.journal_links import attach_published_links
             attach_published_links(snapshot["closed"], identity == "primary")
-        return JSONResponse(dict(snapshot, account_id=identity, account_name=name,
-                                 supports_custom_protection=True))
+        result = dict(snapshot, account_id=identity, account_name=name,
+                      supports_custom_protection=True)
+        if entry_symbol is not None:
+            require_local_desktop(request)
+            if live and hasattr(current, 'entry_limits'):
+                result['entry_limits'] = current.entry_limits(entry_symbol)
+            else:
+                result['entry_limits'] = dict(supported=False, reason='桌面余额额度仅适用于实盘服务')
+        return JSONResponse(result)
 
     @app.get('/v1/events', dependencies=[Depends(auth)])
     def events(current=Depends(selected)):
@@ -473,15 +497,27 @@ def create_app(book: Book, token: str, market_enabled=True, origins=(), web_dire
         return dict(current.statistics(days, since), account_id=x_spike_account or 'primary')
 
     @app.post('/v1/preview', dependencies=[Depends(auth)])
-    def preview(body: Ticket, current=Depends(selected)):
+    def preview(body: Ticket, request: Request, current=Depends(selected)):
+        if body.client_surface == 'desktop':
+            require_local_desktop(request)
+            if not live:
+                raise Rejected('桌面余额额度仅适用于实盘服务')
         return current.preview(body.model_dump())
 
     @app.post('/v1/auto-stop', dependencies=[Depends(auth)])
-    def auto_stop(body: Ticket, current=Depends(selected)):
+    def auto_stop(body: Ticket, request: Request, current=Depends(selected)):
+        if body.client_surface == 'desktop':
+            require_local_desktop(request)
+            if not live:
+                raise Rejected('桌面余额额度仅适用于实盘服务')
         return current.auto_stop(body.model_dump())
 
     @app.post('/v1/orders', dependencies=[Depends(auth)])
-    def enter(body: Entry, current=Depends(selected)):
+    def enter(body: Entry, request: Request, current=Depends(selected)):
+        if body.ticket.client_surface == 'desktop':
+            require_local_desktop(request)
+            if not live:
+                raise Rejected('桌面余额额度仅适用于实盘服务')
         if live:
             return current.enter(body.request_id, body.ticket.model_dump(), body.policy_revision, body.preview_id, body.confirmed_live)
         if body.confirmed_live:
@@ -489,7 +525,11 @@ def create_app(book: Book, token: str, market_enabled=True, origins=(), web_dire
         return current.enter(body.request_id, body.ticket.model_dump(), body.policy_revision)
 
     @app.post('/v1/order-requests', dependencies=[Depends(auth)])
-    def submit_order(body: Entry, current=Depends(selected)):
+    def submit_order(body: Entry, request: Request, current=Depends(selected)):
+        if body.ticket.client_surface == 'desktop':
+            require_local_desktop(request)
+            if not live:
+                raise Rejected('桌面余额额度仅适用于实盘服务')
         if not live:
             raise Rejected('异步请求仅适用于实盘服务')
         return JSONResponse(order_requests.submit(current, body.model_dump()), status_code=202)

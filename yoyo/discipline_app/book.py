@@ -307,21 +307,23 @@ class Book:
     def daily_pnl(self, state):
         return self.equity(state) - dec(state['daily']['start_equity'])
 
-    def entry_guard(self, state, exclude_pending=None, add_to=None):
+    def entry_guard(self, state, exclude_pending=None, add_to=None, *,
+                    enforce_daily_entry_limit=True, enforce_position_limit=True):
         p = self.policy(state)
         self.day(state)
         if state['daily']['locked_reason']:
             raise Rejected(state['daily']['locked_reason'])
         if self.clock() < state['cooldown_until']:
             raise Rejected(f'连续亏损 {p.cooldown_after_losses} 笔后的 24 小时冷静期内，禁止新开仓')
-        if exclude_pending is None and state['daily']['entries'] >= self.entry_limit(state):
+        if (enforce_daily_entry_limit and exclude_pending is None
+                and state['daily']['entries'] >= self.entry_limit(state)):
             raise Rejected('今日开仓次数已用完')
         pending = [x for x in state['pending'] if x['id'] != exclude_pending]
         scale_orders = [x for x in pending if (x.get('plan') or {}).get('add_to')]
         position_count = len(state['positions']) + len(pending) - len(scale_orders)
         if add_to is not None and not any(pos['id'] == add_to for pos in state['positions']):
             raise Rejected('加仓目标持仓不存在，暂停加仓')
-        if add_to is None and position_count >= p.max_positions:
+        if enforce_position_limit and add_to is None and position_count >= p.max_positions:
             raise Rejected('持仓与挂单数量已达上限')
         for pos in state['positions']:
             self.quote(state, pos['symbol'])
@@ -453,7 +455,8 @@ class Book:
         return None
 
     def preview_in(self, state, request, reviewed_plan=None, leverage_override=None,
-                   extra_quantity_limit=None):
+                   extra_quantity_limit=None, requested_exposure_notional=None,
+                   include_policy_exposure=True, desktop_balance=False):
         if set(request) - {'sizing_mode', 'add_to', 'take_profits'} != {'symbol', 'side', 'kind', 'price', 'stop', 'fraction', 'leverage'}:
             raise Rejected('订单字段不匹配；仓位与权益必须由服务端计算')
         symbol, side, kind = request['symbol'], request['side'], request['kind']
@@ -471,14 +474,20 @@ class Book:
             raise Rejected('当前规则要求按剩余名义额度计算仓位')
         if p.entry_sizing == 'margin' and sizing_mode == 'exposure':
             raise Rejected('旧规则不支持名义额度仓位，请按旧规则重新预览')
+        if desktop_balance and p.entry_sizing != 'exposure':
+            raise Rejected('当前账户未启用 exposure/cross 策略，桌面开仓已停用')
         candidate=next((pos for pos in state['positions'] if pos['symbol']==symbol),None)
-        self.entry_guard(state,add_to=candidate['id'] if candidate else None)
+        self.entry_guard(state, add_to=candidate['id'] if candidate else None,
+                         enforce_daily_entry_limit=not desktop_balance,
+                         enforce_position_limit=not desktop_balance)
         target = self.scale_target(state, request)
         add_to = target['id'] if target else None
         if target and (dec(request['stop']) != dec(target['stop']) or
                        (p.entry_sizing == 'margin' and dec(request['leverage']) != dec(target['leverage']))):
             raise Rejected('加仓的止损和杠杆必须与现有持仓一致，请更新计划')
-        self.entry_guard(state, add_to=add_to)
+        self.entry_guard(state, add_to=add_to,
+                         enforce_daily_entry_limit=not desktop_balance,
+                         enforce_position_limit=not desktop_balance)
         q = self.quote(state, symbol)
         direction = 1 if side == 'long' else -1
         entry = positive(request['price'], '委托价格') if kind == 'limit' else positive(q['ask'] if side == 'long' else q['bid']) * (1 + direction * dec(p.slippage_rate))
@@ -494,7 +503,9 @@ class Book:
             leverage = p.target_leverage(symbol, state['instruments'][symbol], inherited)
         else:
             leverage = request['leverage']
-        limit = self.quantity_limit(state, symbol, entry, side, leverage)
+        limit = (self.quantity_limit(state, symbol, entry, side, leverage)
+                 if include_policy_exposure else
+                 self.margin_quantity_limit(state, symbol, entry, leverage))
         distance = (entry - stop) * direction
         unit_cost = entry * (2 * dec(p.fee_rate) + dec(p.slippage_rate))
         if p.entry_sizing == 'exposure':
@@ -530,7 +541,8 @@ class Book:
         result = plan(p, self.equity(state), entry, stop, side,
                       request['fraction'], leverage, state['instruments'][symbol],
                       limit, sizing_mode, inherited,
-                      self.remaining_exposure_notional(state, symbol)
+                      (requested_exposure_notional if requested_exposure_notional is not None
+                       else self.remaining_exposure_notional(state, symbol))
                       if sizing_mode == 'exposure' else None)
         tick = positive(state['instruments'][symbol]['tick'])
         override_input = request.get('take_profits')

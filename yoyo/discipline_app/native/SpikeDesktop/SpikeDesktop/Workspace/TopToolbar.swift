@@ -37,6 +37,24 @@ struct TopToolbar: View {
                 WindowDragArea()
                     .frame(minWidth: 24, maxWidth: .infinity, maxHeight: .infinity)
 
+                Button {
+                    store.toggleOrderPanel()
+                } label: {
+                    Label("下单", systemImage: "arrow.up.arrow.down")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(store.orderSession == nil ? palette.textPrimary : palette.accent)
+                        .padding(.horizontal, 9)
+                        .frame(height: 26)
+                        .background(store.orderSession == nil ? palette.rowHoverBg : palette.accentSoft,
+                                    in: RoundedRectangle(cornerRadius: 6))
+                        .contentShape(Rectangle())
+                }
+                .fixedSize()
+                .buttonStyle(TactileButtonStyle(pressedScale: 0.96))
+                .disabled(store.orderContext == nil)
+                .help(store.orderContext == nil ? "返回实时合约图表后下单" : "当前合约下单（⇧⌘O）")
+                .keyboardShortcut("o", modifiers: [.command, .shift])
+
                 screenshotButton
                 newTabButton
                 appearanceButton
