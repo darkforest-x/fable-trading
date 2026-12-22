@@ -17,17 +17,18 @@ experiments:
 
   - experiment_id: exp-spike-position-okx14-20261222-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ab0a0910e2515c14d405a2dbeb33c37410bd1509
-    status: active
+    source_commit: 439af93ebeb1c1c67e8bd0da78a6848e712e192b
+    status: inconclusive
     question: "Does either the confirmed H1 SwingBox or NY Monday boundary add tradable value beyond ordinary 5m sweep-reclaims?"
     single_variable: "Reference level only. V7 sweep and MSB, H1 alignment, next open 3R/4h execution and costs fixed. Matched ordinary pivot sweeps and random-entry controls."
-    result: "Pending native receipts."
-    notes: "Pre-specified okx14 historical panel and disjoint earlier OKX BTC/ETH. See experiment config for support and cluster inference. No account or tuning."
+    result: "OKX14 H1 vs ordinary net -0.144R (110 pairs), NY Monday +0.588R (115 pairs, week 97.5% CI +0.220 to +0.916). All 212 Monday signals +0.0085R, 97 outside complete pairs -0.172R. Earlier BTC/ETH Monday +0.252R relative with interval crossing zero and -0.190R on all 219. No confirmed standalone trade."
+    notes: "Frozen V7 5m trigger and Lv1 fee schedule plus 5 bp per market fill. Funding sensitivity separate. No tuning or forward claim. Matching can use later controls and cannot define live inclusion. Config registered before execution."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-position-okx14-summary-20261222-v1, spike-position-okx14-pairs-20261222-v1, spike-position-okx14-rates-20261222-v1]
+    canonical_report: docs/learnings/spike-v7-position-premium.md
 
   - experiment_id: exp-spike-three-tap-msb-okx26-20261221-v1
     source_repo: darkforest-x/fable-trading

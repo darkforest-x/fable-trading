@@ -19,6 +19,54 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-position-okx14-summary-20261222-v1
+    artifact_type: manifest
+    role: spike_position_summary
+    source_repo: darkforest-x/fable-trading
+    source_commit: 439af93ebeb1c1c67e8bd0da78a6848e712e192b
+    generator_commit: 439af93ebeb1c1c67e8bd0da78a6848e712e192b
+    source_path: experiments/active/exp-spike-position-okx14-20261222-v1/okx14-summary.json
+    storage_uri: repo://experiments/active/exp-spike-position-okx14-20261222-v1/okx14-summary.json
+    sha256: 9fbdd0696427ba98342d4b74f6a53deeefe07c43827ad57e9a69a6475cb246d8
+    size_bytes: 177802
+    data_cutoff: "2026-07-08T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Hashes and provenance for 16 per-symbol archives. Includes all exclusions, matched estimates and NY-week intervals. Twelve grid-aligned runs use the earlier checksummed rate reader."
+
+  - artifact_id: spike-position-okx14-pairs-20261222-v1
+    artifact_type: dataset
+    role: spike_position_pairs
+    source_repo: darkforest-x/fable-trading
+    source_commit: 439af93ebeb1c1c67e8bd0da78a6848e712e192b
+    generator_commit: 439af93ebeb1c1c67e8bd0da78a6848e712e192b
+    source_path: experiments/active/exp-spike-position-okx14-20261222-v1/okx14-pairs.csv.gz
+    storage_uri: repo://experiments/active/exp-spike-position-okx14-20261222-v1/okx14-pairs.csv.gz
+    sha256: 285d504d9f6bf1857e13572077ddb10c424a199c1ba43bbad0e061ea768fdd2a
+    size_bytes: 171133
+    data_cutoff: "2026-07-08T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "All ordinary matches. Require nonmissing adjusted for the primary contrast. Membership can depend on later clocks and cannot select trades."
+
+  - artifact_id: spike-position-okx14-rates-20261222-v1
+    artifact_type: dataset
+    role: spike_position_rates
+    source_repo: darkforest-x/fable-trading
+    source_commit: 439af93ebeb1c1c67e8bd0da78a6848e712e192b
+    generator_commit: 439af93ebeb1c1c67e8bd0da78a6848e712e192b
+    source_path: experiments/active/exp-spike-position-okx14-20261222-v1/okx14-rates.json.gz
+    storage_uri: repo://experiments/active/exp-spike-position-okx14-20261222-v1/okx14-rates.json.gz
+    sha256: b4deb1916ee38103da2bd1b1a0e6b9a1b1a276d44c1e17808fecc7f5fbd85d81
+    size_bytes: 391043
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Realized OKX funding and source hashes. BTC and ETH 2021 Q4 missing. Exclude ambiguous exits and unbracketed windows from funding comparisons."
+
   - artifact_id: spike-three-tap-msb-okx26-20261221-v1
     artifact_type: dataset
     role: spike_three_tap_msb
