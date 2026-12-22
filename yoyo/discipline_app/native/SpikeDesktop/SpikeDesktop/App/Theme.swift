@@ -84,6 +84,83 @@ enum ThemeMode: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+/// Shared density profile for native terminal controls, chart annotations, and external readers.
+enum AppDensity: String, CaseIterable, Codable, Identifiable {
+    case compact
+    case standard
+    case comfortable
+
+    static let storageKey = "spike.desktop.density"
+    static let defaultValue = AppDensity.standard
+
+    static var current: AppDensity {
+        resolve(rawValue: UserDefaults.standard.string(forKey: storageKey))
+    }
+
+    static func resolve(rawValue: String?) -> AppDensity {
+        guard let rawValue else { return defaultValue }
+        return AppDensity(rawValue: rawValue) ?? defaultValue
+    }
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .compact: return "紧凑"
+        case .standard: return "标准"
+        case .comfortable: return "舒适"
+        }
+    }
+
+    var primaryFontSize: CGFloat {
+        switch self {
+        case .compact: return 12
+        case .standard: return 13
+        case .comfortable: return 14
+        }
+    }
+
+    var watchlistRowHeight: CGFloat {
+        switch self {
+        case .compact: return 28
+        case .standard: return 34
+        case .comfortable: return 40
+        }
+    }
+
+    var toolbarHeight: CGFloat {
+        switch self {
+        case .compact: return 34
+        case .standard: return 40
+        case .comfortable: return 46
+        }
+    }
+
+    /// Main annotation size is 10/11/12pt; nearby label styles keep their relative hierarchy.
+    var chartAnnotationFontSize: CGFloat {
+        switch self {
+        case .compact: return 10
+        case .standard: return 11
+        case .comfortable: return 12
+        }
+    }
+
+    func annotationFontSize(for baseSize: CGFloat) -> CGFloat {
+        baseSize + chartAnnotationFontSize - AppDensity.standard.chartAnnotationFontSize
+    }
+}
+
+private struct AppDensityEnvironmentKey: EnvironmentKey {
+    static let defaultValue = AppDensity.defaultValue
+}
+
+extension EnvironmentValues {
+    var appDensity: AppDensity {
+        get { self[AppDensityEnvironmentKey.self] }
+        set { self[AppDensityEnvironmentKey.self] = newValue }
+    }
+}
+
 /// 5 curated primary accent presets selectable from the Appearance Popover.
 enum AccentPreset: String, CaseIterable, Codable, Identifiable {
     case tvBlue

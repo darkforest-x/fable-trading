@@ -1,6 +1,26 @@
 import AppKit
 import SwiftUI
 
+struct RayPriceTag {
+    let price: Double
+    let y: CGFloat
+    let color: Color
+
+    func rect(in axis: CGRect, occupiedBands: [ClosedRange<CGFloat>], placed: [CGRect]) -> CGRect? {
+        let height: CGFloat = 20
+        let top = min(max(y - height / 2, axis.minY), axis.maxY - height)
+        var rect = CGRect(x: axis.minX, y: top, width: axis.width - 5, height: height)
+        // Keep the tag on its price row when another badge or the unit header owns the axis.
+        if top < axis.minY + 27 || occupiedBands.contains(where: { ($0.lowerBound - 4 ... $0.upperBound + 4).contains(rect.midY) }) {
+            rect.origin.x = axis.minX - ChartAxisPlusButton.width - 5 - rect.width
+        }
+        while placed.contains(where: { $0.intersects(rect.insetBy(dx: -1, dy: -1)) }) {
+            rect.origin.x = min(rect.minX, axis.minX - ChartAxisPlusButton.width - 3) - rect.width - 2
+        }
+        return rect.minX >= 0 ? rect : nil
+    }
+}
+
 struct LivePriceBadgeLayout {
     let badgeRect: CGRect
     let axisTextX: CGFloat
@@ -49,30 +69,13 @@ struct LiveCandleCountdownOverlay: View {
 
 extension DesktopCandleCanvas {
     func livePriceBadgeLayout(mapper: ChartCoordinateMapper, metrics: ChartLayoutMetrics, now: Date) -> LivePriceBadgeLayout? {
-        guard replayPayload == nil, let last = activeBars.last else { return nil }
+        guard replayPayload == nil, controller.historyWindow == nil, let last = activeBars.last else { return nil }
         let rawLastY = mapper.y(forPrice: last.close)
         guard rawLastY >= 28 && rawLastY <= metrics.plotRect.maxY - 12 else { return nil }
 
         let axisTextX = metrics.priceAxisRect.minX + 8
         let axisTagWidth = ChartLayoutMetrics.rightAxisWidth - 5
-        let useV19Palette = config.wrappedValue.useV19CandlePalette && config.wrappedValue.showCloud
-        let lastIsMonday = useV19Palette && SpikeCloudV19Engine.isNyMonday(epochSeconds: last.time, periodSeconds: activePeriod.seconds)
-
-        let badgeTextColor: Color
-        if lastIsMonday {
-            badgeTextColor = Color(hex: 0x0B1215)
-        } else if useV19Palette {
-            badgeTextColor = .white
-        } else {
-            let lastIsUp: Bool = {
-                if candleStyle.colorBasedOnPrevClose && activeBars.count >= 2 {
-                    return last.close >= activeBars[activeBars.count - 2].close
-                }
-                return last.isBullish
-            }()
-            let sw = lastIsUp ? candleStyle.bodyUp : candleStyle.bodyDown
-            badgeTextColor = sw.contrastingTextColor
-        }
+        let badgeTextColor = priceBadge(at: activeBars.count - 1).text
 
         let barCloseEpoch = last.time + activePeriod.seconds
         let remaining = max(0, Int(barCloseEpoch - now.timeIntervalSince1970))
@@ -95,9 +98,9 @@ extension DesktopCandleCanvas {
 
     // MARK: - Physical-Pixel Retina TradingView Candles (1:1 Lightweight Charts Geometry & Symmetry)
 
-    func drawCandles(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper) {
+    func drawCandles(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper, range: ClosedRange<Int>? = nil) {
         let curBars = activeBars
-        guard let vis = mapper.visibleIndexRange() else { return }
+        guard let vis = range ?? mapper.visibleIndexRange() else { return }
 
         let scale = max(1.0, effectiveDisplayScale)
         let px = 1.0 / scale
@@ -106,9 +109,9 @@ extension DesktopCandleCanvas {
         let wickW = geom.wickPx * px
         let halfPadPx = (geom.bodyPx - geom.wickPx) * 0.5 // Exact integer because parity matches!
         let hollowBull = config.wrappedValue.hollowBullCandles
-        let useV19 = config.wrappedValue.useV19CandlePalette && config.wrappedValue.showCloud && replayPayload == nil
-        let showBlueKeys = config.wrappedValue.showV19KeyCandles
-        let keyWindows = showBlueKeys ? cloudV19.keyCandleWindows : []
+        let appearance = candleAppearance
+        let highlightsMonday = highlightsMondayCandles
+        let keyWindows = candleKeyWindows
         let pSec = activePeriod.seconds
 
         func isKeyCandle(_ barTime: Double) -> Bool {
@@ -136,8 +139,8 @@ extension DesktopCandleCanvas {
             return (wickX, yH, yL, CGRect(x: bodyX, y: top, width: bodyW, height: bottom - top))
         }
 
-        if useV19 {
-            if palette.usesPlaybookOceanStyle {
+        if appearance != .custom {
+            if appearance == .ocean {
                 // Playbook Ocean Slate: 1:1 calm ice-blue up / deep-slate down + muted emerald NY Monday candles
                 var monUpWick = Path(), monUpBody = Path(), monUpBorder = Path()
                 var monDnWick = Path(), monDnBody = Path(), monDnBorder = Path()
@@ -159,7 +162,7 @@ extension DesktopCandleCanvas {
                         continue
                     }
 
-                    let isMon = SpikeCloudV19Engine.isNyMonday(epochSeconds: b.time, periodSeconds: pSec)
+                    let isMon = highlightsMonday && SpikeCloudV19Engine.isNyMonday(epochSeconds: b.time, periodSeconds: pSec)
                     let up = b.isBullish
 
                     if isMon {
@@ -192,22 +195,22 @@ extension DesktopCandleCanvas {
                 ctx.drawLayer { layer in
                     layer.clip(to: Path(mapper.plot))
                     // Ordinary down (deep slate body + soft slate-blue wick/border)
-                    if !ordDnWick.isEmpty { layer.fill(ordDnWick, with: .color(Color(hex: 0x53687D))) }
-                    if !ordDnBody.isEmpty { layer.fill(ordDnBody, with: .color(Color(hex: 0x273748))) }
-                    if !ordDnBorder.isEmpty { layer.stroke(ordDnBorder, with: .color(Color(hex: 0x53687D)), lineWidth: wickW) }
+                    if !ordDnWick.isEmpty { layer.fill(ordDnWick, with: .color(OceanCandle.down.edge)) }
+                    if !ordDnBody.isEmpty { layer.fill(ordDnBody, with: .color(OceanCandle.down.body)) }
+                    if !ordDnBorder.isEmpty { layer.stroke(ordDnBorder, with: .color(OceanCandle.down.edge), lineWidth: wickW) }
                     // Ordinary up (calm ice-blue body + bright ice-blue wick/border)
-                    if !ordUpWick.isEmpty { layer.fill(ordUpWick, with: .color(Color(hex: 0x8AB3CD))) }
-                    if !ordUpBody.isEmpty { layer.fill(ordUpBody, with: .color(Color(hex: 0x6F99B5))) }
-                    if !ordUpBorder.isEmpty { layer.stroke(ordUpBorder, with: .color(Color(hex: 0x8AB3CD)), lineWidth: wickW) }
+                    if !ordUpWick.isEmpty { layer.fill(ordUpWick, with: .color(OceanCandle.up.edge)) }
+                    if !ordUpBody.isEmpty { layer.fill(ordUpBody, with: .color(OceanCandle.up.body)) }
+                    if !ordUpBorder.isEmpty { layer.stroke(ordUpBorder, with: .color(OceanCandle.up.edge), lineWidth: wickW) }
                     // NY Monday down (muted deep emerald)
-                    if !monDnWick.isEmpty { layer.fill(monDnWick, with: .color(Color(hex: 0x2A8467))) }
-                    if !monDnBody.isEmpty { layer.fill(monDnBody, with: .color(Color(hex: 0x1C6A52))) }
-                    if !monDnBorder.isEmpty { layer.stroke(monDnBorder, with: .color(Color(hex: 0x2A8467)), lineWidth: wickW) }
+                    if !monDnWick.isEmpty { layer.fill(monDnWick, with: .color(OceanCandle.mondayDown.edge)) }
+                    if !monDnBody.isEmpty { layer.fill(monDnBody, with: .color(OceanCandle.mondayDown.body)) }
+                    if !monDnBorder.isEmpty { layer.stroke(monDnBorder, with: .color(OceanCandle.mondayDown.edge), lineWidth: wickW) }
                     // NY Monday up (soft emerald)
-                    if !monUpWick.isEmpty { layer.fill(monUpWick, with: .color(Color(hex: 0x3EC292))) }
-                    if !monUpBody.isEmpty { layer.fill(monUpBody, with: .color(Color(hex: 0x2CA67A))) }
-                    if !monUpBorder.isEmpty { layer.stroke(monUpBorder, with: .color(Color(hex: 0x3EC292)), lineWidth: wickW) }
-                    if !keyFill.isEmpty { layer.fill(keyFill, with: .color(palette.v19CandleKey)) }
+                    if !monUpWick.isEmpty { layer.fill(monUpWick, with: .color(OceanCandle.mondayUp.edge)) }
+                    if !monUpBody.isEmpty { layer.fill(monUpBody, with: .color(OceanCandle.mondayUp.body)) }
+                    if !monUpBorder.isEmpty { layer.stroke(monUpBorder, with: .color(OceanCandle.mondayUp.edge), lineWidth: wickW) }
+                    if !keyFill.isEmpty { layer.fill(keyFill, with: .color(appearance.keyColor(in: palette))) }
                     if hasAnyIndicatorCandleOverride {
                         for i in vis {
                             guard let overrideCol = indicatorCandleColorOverride(at: i) else { continue }
@@ -235,7 +238,7 @@ extension DesktopCandleCanvas {
                 if isKeyCandle(b.time) {
                     keyFill.addRect(CGRect(x: g.wickX, y: g.yH, width: wickW, height: max(px, g.yL - g.yH)))
                     keyFill.addRect(bodyRect)
-                } else if SpikeCloudV19Engine.isNyMonday(epochSeconds: b.time, periodSeconds: pSec) {
+                } else if highlightsMonday && SpikeCloudV19Engine.isNyMonday(epochSeconds: b.time, periodSeconds: pSec) {
                     if b.isBullish && geom.bodyPx >= 5 && h >= 2 && hollowBull {
                         if top > g.yH { monFill.addRect(CGRect(x: g.wickX, y: g.yH, width: wickW, height: top - g.yH)) }
                         if g.yL > bottom { monFill.addRect(CGRect(x: g.wickX, y: bottom, width: wickW, height: g.yL - bottom)) }
@@ -264,7 +267,7 @@ extension DesktopCandleCanvas {
                 if !ordHollow.isEmpty { layer.stroke(ordHollow, with: .color(ordCol), lineWidth: wickW) }
                 layer.fill(monFill, with: .color(monCol))
                 if !monHollow.isEmpty { layer.stroke(monHollow, with: .color(monCol), lineWidth: wickW) }
-                if !keyFill.isEmpty { layer.fill(keyFill, with: .color(palette.v19CandleKey)) }
+                if !keyFill.isEmpty { layer.fill(keyFill, with: .color(appearance.keyColor(in: palette))) }
                 if hasAnyIndicatorCandleOverride {
                     for i in vis {
                         guard let overrideCol = indicatorCandleColorOverride(at: i) else { continue }
@@ -278,99 +281,107 @@ extension DesktopCandleCanvas {
         }
 
         // 1:1 TradingView customizable Body / Border / Wick rendering (with Prev-Close color option & 1.0pt crisp wicks)
-        let cs = candleStyle
-        let borderW = wickW
-        let borderInset = borderW * 0.5
-        let splitBullWick = hollowBull || !cs.showBody || cs.bodyUp.opacity < 0.99 || cs.wickUp != cs.bodyUp
-        let splitBearWick = !cs.showBody || cs.bodyDown.opacity < 0.99 || cs.wickDown != cs.bodyDown
+        let tintMonday = tintsCustomMondayCandles
+        func drawCustom(_ cs: CandleStyleSettings, monday: Bool, in ctx: inout GraphicsContext) {
+            let borderW = wickW
+            let borderInset = borderW * 0.5
+            let splitBullWick = hollowBull || !cs.showBody || cs.bodyUp.opacity < 0.99 || cs.wickUp != cs.bodyUp
+            let splitBearWick = !cs.showBody || cs.bodyDown.opacity < 0.99 || cs.wickDown != cs.bodyDown
 
-        var bullWickPath = Path()
-        var bearWickPath = Path()
-        var bullBodyPath = Path()
-        var bearBodyPath = Path()
-        var bullBorderPath = Path()
-        var bearBorderPath = Path()
+            var bullWickPath = Path()
+            var bearWickPath = Path()
+            var bullBodyPath = Path()
+            var bearBodyPath = Path()
+            var bullBorderPath = Path()
+            var bearBorderPath = Path()
 
-        for i in vis {
-            let b = curBars[i]
-            let isUp: Bool = {
-                if cs.colorBasedOnPrevClose && i > 0 {
-                    return b.close >= curBars[i - 1].close
-                }
-                return b.isBullish
-            }()
-            let g = candleRects(b)
-            let bodyRect = g.bodyRect
-            let top = bodyRect.minY, bottom = bodyRect.maxY, h = bodyRect.height
-            let canStrokeBorder = geom.bodyPx >= (geom.wickPx * 2 + 1) && h >= max(2.0, borderW)
+            for i in vis {
+                let b = curBars[i]
+                if tintMonday && SpikeCloudV19Engine.isNyMonday(epochSeconds: b.time, periodSeconds: pSec) != monday { continue }
+                let isUp: Bool = {
+                    if cs.colorBasedOnPrevClose && i > 0 {
+                        return b.close >= curBars[i - 1].close
+                    }
+                    return b.isBullish
+                }()
+                let g = candleRects(b)
+                let bodyRect = g.bodyRect
+                let top = bodyRect.minY, bottom = bodyRect.maxY, h = bodyRect.height
+                let canStrokeBorder = geom.bodyPx >= (geom.wickPx * 2 + 1) && h >= max(2.0, borderW)
 
-            if isUp {
-                let isHollowNow = hollowBull && canStrokeBorder
-                if cs.showWick {
-                    if splitBullWick || isHollowNow {
-                        if top > g.yH { bullWickPath.addRect(CGRect(x: g.wickX, y: g.yH, width: wickW, height: top - g.yH)) }
-                        if g.yL > bottom { bullWickPath.addRect(CGRect(x: g.wickX, y: bottom, width: wickW, height: g.yL - bottom)) }
+                if isUp {
+                    let isHollowNow = hollowBull && canStrokeBorder
+                    if cs.showWick {
+                        if splitBullWick || isHollowNow {
+                            if top > g.yH { bullWickPath.addRect(CGRect(x: g.wickX, y: g.yH, width: wickW, height: top - g.yH)) }
+                            if g.yL > bottom { bullWickPath.addRect(CGRect(x: g.wickX, y: bottom, width: wickW, height: g.yL - bottom)) }
+                        } else {
+                            bullWickPath.addRect(CGRect(x: g.wickX, y: g.yH, width: wickW, height: max(px, g.yL - g.yH)))
+                        }
+                    }
+                    if isHollowNow {
+                        bullBorderPath.addRect(bodyRect.insetBy(dx: borderInset, dy: borderInset))
                     } else {
-                        bullWickPath.addRect(CGRect(x: g.wickX, y: g.yH, width: wickW, height: max(px, g.yL - g.yH)))
+                        if cs.showBody && cs.bodyUp.opacity > 0.001 {
+                            bullBodyPath.addRect(bodyRect)
+                        }
+                        if cs.showBorder && cs.borderUp.opacity > 0.001 {
+                            if canStrokeBorder {
+                                bullBorderPath.addRect(bodyRect.insetBy(dx: borderInset, dy: borderInset))
+                            } else if !cs.showBody || cs.bodyUp.opacity <= 0.001 {
+                                bullBorderPath.addRect(bodyRect)
+                            }
+                        }
                     }
-                }
-                if isHollowNow {
-                    bullBorderPath.addRect(bodyRect.insetBy(dx: borderInset, dy: borderInset))
                 } else {
-                    if cs.showBody && cs.bodyUp.opacity > 0.001 {
-                        bullBodyPath.addRect(bodyRect)
+                    if cs.showWick {
+                        if splitBearWick {
+                            if top > g.yH { bearWickPath.addRect(CGRect(x: g.wickX, y: g.yH, width: wickW, height: top - g.yH)) }
+                            if g.yL > bottom { bearWickPath.addRect(CGRect(x: g.wickX, y: bottom, width: wickW, height: g.yL - bottom)) }
+                        } else {
+                            bearWickPath.addRect(CGRect(x: g.wickX, y: g.yH, width: wickW, height: max(px, g.yL - g.yH)))
+                        }
                     }
-                    if cs.showBorder && cs.borderUp.opacity > 0.001 {
+                    if cs.showBody && cs.bodyDown.opacity > 0.001 {
+                        bearBodyPath.addRect(bodyRect)
+                    }
+                    if cs.showBorder && cs.borderDown.opacity > 0.001 {
                         if canStrokeBorder {
-                            bullBorderPath.addRect(bodyRect.insetBy(dx: borderInset, dy: borderInset))
-                        } else if !cs.showBody || cs.bodyUp.opacity <= 0.001 {
-                            bullBorderPath.addRect(bodyRect)
+                            bearBorderPath.addRect(bodyRect.insetBy(dx: borderInset, dy: borderInset))
+                        } else if !cs.showBody || cs.bodyDown.opacity <= 0.001 {
+                            bearBorderPath.addRect(bodyRect)
                         }
                     }
                 }
-            } else {
-                if cs.showWick {
-                    if splitBearWick {
-                        if top > g.yH { bearWickPath.addRect(CGRect(x: g.wickX, y: g.yH, width: wickW, height: top - g.yH)) }
-                        if g.yL > bottom { bearWickPath.addRect(CGRect(x: g.wickX, y: bottom, width: wickW, height: g.yL - bottom)) }
-                    } else {
-                        bearWickPath.addRect(CGRect(x: g.wickX, y: g.yH, width: wickW, height: max(px, g.yL - g.yH)))
-                    }
+            }
+
+            ctx.drawLayer { layer in
+                layer.clip(to: Path(mapper.plot))
+                if !bullWickPath.isEmpty { layer.fill(bullWickPath, with: .color(cs.wickUp.swiftUIColor)) }
+                if !bearWickPath.isEmpty { layer.fill(bearWickPath, with: .color(cs.wickDown.swiftUIColor)) }
+                if !bullBodyPath.isEmpty { layer.fill(bullBodyPath, with: .color(cs.bodyUp.swiftUIColor)) }
+                if !bearBodyPath.isEmpty { layer.fill(bearBodyPath, with: .color(cs.bodyDown.swiftUIColor)) }
+                if !bullBorderPath.isEmpty {
+                    let bCol = cs.showBorder ? cs.borderUp.swiftUIColor : cs.bodyUp.opaqueColor
+                    layer.stroke(bullBorderPath, with: .color(bCol), lineWidth: borderW)
                 }
-                if cs.showBody && cs.bodyDown.opacity > 0.001 {
-                    bearBodyPath.addRect(bodyRect)
+                if !bearBorderPath.isEmpty {
+                    layer.stroke(bearBorderPath, with: .color(cs.borderDown.swiftUIColor), lineWidth: borderW)
                 }
-                if cs.showBorder && cs.borderDown.opacity > 0.001 {
-                    if canStrokeBorder {
-                        bearBorderPath.addRect(bodyRect.insetBy(dx: borderInset, dy: borderInset))
-                    } else if !cs.showBody || cs.bodyDown.opacity <= 0.001 {
-                        bearBorderPath.addRect(bodyRect)
+                if (!tintMonday || monday) && hasAnyIndicatorCandleOverride {
+                    for i in vis {
+                        guard let overrideCol = indicatorCandleColorOverride(at: i) else { continue }
+                        let g = candleRects(curBars[i])
+                        layer.fill(Path(CGRect(x: g.wickX, y: g.yH, width: wickW, height: max(px, g.yL - g.yH))), with: .color(overrideCol))
+                        layer.fill(Path(g.bodyRect), with: .color(overrideCol))
                     }
                 }
             }
         }
-
-        ctx.drawLayer { layer in
-            layer.clip(to: Path(mapper.plot))
-            if !bullWickPath.isEmpty { layer.fill(bullWickPath, with: .color(cs.wickUp.swiftUIColor)) }
-            if !bearWickPath.isEmpty { layer.fill(bearWickPath, with: .color(cs.wickDown.swiftUIColor)) }
-            if !bullBodyPath.isEmpty { layer.fill(bullBodyPath, with: .color(cs.bodyUp.swiftUIColor)) }
-            if !bearBodyPath.isEmpty { layer.fill(bearBodyPath, with: .color(cs.bodyDown.swiftUIColor)) }
-            if !bullBorderPath.isEmpty {
-                let bCol = cs.showBorder ? cs.borderUp.swiftUIColor : cs.bodyUp.opaqueColor
-                layer.stroke(bullBorderPath, with: .color(bCol), lineWidth: borderW)
-            }
-            if !bearBorderPath.isEmpty {
-                layer.stroke(bearBorderPath, with: .color(cs.borderDown.swiftUIColor), lineWidth: borderW)
-            }
-            if hasAnyIndicatorCandleOverride {
-                for i in vis {
-                    guard let overrideCol = indicatorCandleColorOverride(at: i) else { continue }
-                    let g = candleRects(curBars[i])
-                    layer.fill(Path(CGRect(x: g.wickX, y: g.yH, width: wickW, height: max(px, g.yL - g.yH))), with: .color(overrideCol))
-                    layer.fill(Path(g.bodyRect), with: .color(overrideCol))
-                }
-            }
+        drawCustom(candleStyle, monday: false, in: &ctx)
+        if tintMonday {
+            let tinted = V6MondayDisplayPreference.tinted(candleStyle, color: indicatorSettings.cloudV19.mondayCandleHex)
+            drawCustom(tinted, monday: true, in: &ctx)
         }
     }
 
@@ -523,7 +534,26 @@ extension DesktopCandleCanvas {
         text.count >= 9 ? 10.0 : 11.5
     }
 
-    func drawAxes(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper, metrics: ChartLayoutMetrics, now: Date, drawCountdownInCanvas: Bool = true) {
+    func drawRayPriceTags(ctx: inout GraphicsContext, tags: [RayPriceTag], axis: CGRect, occupiedBands: [ClosedRange<CGFloat>]) {
+        var placed: [CGRect] = []
+        var prices = Set<Double>()
+        for tag in tags.reversed() where prices.insert(tag.price).inserted {
+            guard let rect = tag.rect(in: axis, occupiedBands: occupiedBands, placed: placed) else { continue }
+            placed.append(rect)
+            let text = PriceFormatter.format(tag.price)
+            let rgb = tag.color.resolve(in: ctx.environment)
+            let luminance = 0.2126 * rgb.linearRed + 0.7152 * rgb.linearGreen + 0.0722 * rgb.linearBlue
+            ctx.fill(tvAxisTagPath(in: rect), with: .color(tag.color))
+            ctx.draw(
+                Text(text).font(chartPrimaryAnnotationFont(weight: .medium))
+                    .monospacedDigit().foregroundStyle(luminance > 0.179 ? Color.black : Color.white),
+                at: CGPoint(x: rect.minX + 8, y: rect.midY), anchor: .leading
+            )
+        }
+    }
+
+    func drawAxes(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper, metrics: ChartLayoutMetrics, now: Date,
+                  drawCountdownInCanvas: Bool, rayTags: [RayPriceTag]) -> [ClosedRange<CGFloat>] {
         // Fill axis backgrounds cleanly (translucent tint when glass mode is active so wallpaper vibrancy flows seamlessly)
         let axisFill = glassMode.isTranslucent ? palette.canvasBg.opacity(palette.darkCanvas ? 0.25 : 0.35) : palette.canvasBg
         ctx.fill(Path(metrics.priceAxisRect), with: .color(axisFill))
@@ -582,7 +612,7 @@ extension DesktopCandleCanvas {
                 }
             }
         }
-        if replayPayload == nil, let last = activeBars.last {
+        if replayPayload == nil, controller.historyWindow == nil, let last = activeBars.last {
             let rawLastY = mapper.y(forPrice: last.close)
             if rawLastY >= 28 && rawLastY <= metrics.plotRect.maxY - 12 {
                 let remaining = max(0, Int((last.time + activePeriod.seconds) - now.timeIntervalSince1970))
@@ -611,6 +641,7 @@ extension DesktopCandleCanvas {
             let y = mapper.y(forPrice: price)
             guard y >= 32 && y <= metrics.plotRect.maxY - 12 else { continue }
             if blockedPriceBands.contains(where: { $0.contains(y) }) { continue }
+            if rayTags.contains(where: { abs($0.y - y) < 18 }) { continue }
             let priceStr = PriceFormatter.format(price)
             ctx.draw(
                 Text(priceStr)
@@ -633,36 +664,10 @@ extension DesktopCandleCanvas {
         }
 
         // 1:1 TradingView right-axis live price badge (square-left flush edge, left-aligned regular typography, crisp dotted line)
-        if replayPayload == nil, let last = activeBars.last {
+        if replayPayload == nil, controller.historyWindow == nil, let last = activeBars.last {
             let rawLastY = mapper.y(forPrice: last.close)
             let lastInPlot = (rawLastY >= 28 && rawLastY <= metrics.plotRect.maxY - 12)
-            let useV19Palette = config.wrappedValue.useV19CandlePalette && config.wrappedValue.showCloud
-            let lastIsMonday = useV19Palette && SpikeCloudV19Engine.isNyMonday(epochSeconds: last.time, periodSeconds: activePeriod.seconds)
-
-            let badgeColor: Color
-            let badgeTextColor: Color
-            let lastIsUp: Bool = {
-                if candleStyle.colorBasedOnPrevClose && activeBars.count >= 2 {
-                    return last.close >= activeBars[activeBars.count - 2].close
-                }
-                return last.isBullish
-            }()
-            if lastIsMonday {
-                badgeColor = palette.usesPlaybookOceanStyle ? Color(hex: 0x2CA67A) : Color(hex: indicatorSettings.cloudV19.mondayCandleHex)
-                badgeTextColor = Color(hex: 0x0B1215) // Crisp dark regular ink on bright V1.9 Monday green (1:1 TV)
-            } else if useV19Palette {
-                if palette.usesPlaybookOceanStyle {
-                    badgeColor = lastIsUp ? Color(hex: 0x6F99B5) : Color(hex: 0x33485E)
-                    badgeTextColor = Color(hex: 0xF0F7FC)
-                } else {
-                    badgeColor = Color(hex: indicatorSettings.cloudV19.ordinaryCandleHex)
-                    badgeTextColor = .white
-                }
-            } else {
-                let sw = lastIsUp ? candleStyle.bodyUp : candleStyle.bodyDown
-                badgeColor = sw.opaqueColor
-                badgeTextColor = sw.contrastingTextColor
-            }
+            let (badgeColor, badgeTextColor) = priceBadge(at: activeBars.count - 1)
 
             if lastInPlot {
                 let y = rawLastY
@@ -708,10 +713,7 @@ extension DesktopCandleCanvas {
                 let rightBar = activeBars[vis.upperBound]
                 let ry = mapper.y(forPrice: rightBar.close)
                 if ry >= 30 && ry <= metrics.plotRect.maxY - 12 {
-                    let rIsUp = (candleStyle.colorBasedOnPrevClose && vis.upperBound > 0)
-                        ? (rightBar.close >= activeBars[vis.upperBound - 1].close)
-                        : rightBar.isBullish
-                    let rColor = rIsUp ? candleStyle.bodyUp.opaqueColor : candleStyle.bodyDown.opaqueColor
+                    let rColor = priceBadge(at: vis.upperBound).fill
                     let rimCol = rColor.opacity(0.75)
                     let pill = CGRect(x: metrics.priceAxisRect.minX, y: ry - 10, width: axisTagWidth, height: 20)
                     let pStr = PriceFormatter.format(rightBar.close)
@@ -728,6 +730,7 @@ extension DesktopCandleCanvas {
                 }
             }
         }
+        return blockedPriceBands
     }
 
     /// 1:1 TradingView active price alert lines: adaptive monochrome dashed line (black on light bg, white on dark bg)
@@ -797,6 +800,16 @@ extension DesktopCandleCanvas {
     }
 
     func drawCrosshairAndMagnet(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper, metrics: ChartLayoutMetrics) {
+        if controller.historyTime != nil, !controller.restoringHistory, let open = controller.periodCenterTime {
+            let x = snapHalf(mapper.x(atTime: open))
+            var line = Path()
+            line.move(to: CGPoint(x: x, y: 0))
+            line.addLine(to: CGPoint(x: x, y: metrics.allPlotsRect.maxY))
+            ctx.stroke(line, with: .color(palette.accent.opacity(0.72)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+            if controller.hoverPoint.map({ !metrics.allPlotsRect.contains($0) }) ?? true {
+                drawTimeBadge(ctx: &ctx, time: open, x: x, metrics: metrics)
+            }
+        }
         // Magnet snap ring when drawing/editing (monochrome high-contrast ring)
         if let mag = controller.magnetIndicator, mag.didSnap, let sp = mag.screenPoint, metrics.plotRect.contains(sp) {
             let outer = CGRect(x: sp.x - 5.5, y: sp.y - 5.5, width: 11, height: 11)
@@ -879,21 +892,17 @@ extension DesktopCandleCanvas {
         }
 
         // 1:1 TradingView bottom-axis hover time badge with weekday & full date (works seamlessly into future space!)
-        if snappedTime > 0 {
-            let tText = PriceFormatter.shanghaiWeekdayBadge(epochSeconds: snappedTime, period: activePeriod)
-            let pillW: CGFloat = activePeriod.seconds >= 86_400 ? 114 : 146
-            let tRect = CGRect(
-                x: min(max(cx - pillW * 0.5, 2), metrics.plotRect.maxX - pillW - 2),
-                y: metrics.timeAxisRect.minY + 3,
-                width: pillW,
-                height: 20
-            )
-            ctx.fill(Path(roundedRect: tRect, cornerRadius: 3), with: .color(palette.crosshairBadgeBg))
-            ctx.draw(
-                Text(tText).font(.system(size: 10.5, weight: .medium)).monospacedDigit().foregroundStyle(palette.crosshairBadgeFg),
-                at: CGPoint(x: tRect.midX, y: tRect.midY)
-            )
-        }
+        if snappedTime > 0 { drawTimeBadge(ctx: &ctx, time: snappedTime, x: cx, metrics: metrics) }
+    }
+
+    private func drawTimeBadge(ctx: inout GraphicsContext, time: Double, x: CGFloat, metrics: ChartLayoutMetrics) {
+        let text = PriceFormatter.shanghaiWeekdayBadge(epochSeconds: time, period: activePeriod)
+        let width: CGFloat = activePeriod.seconds >= 86_400 ? 114 : 146
+        let rect = CGRect(x: min(max(x - width * 0.5, 2), metrics.plotRect.maxX - width - 2),
+                          y: metrics.timeAxisRect.minY + 3, width: width, height: 20)
+        ctx.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(palette.crosshairBadgeBg))
+        ctx.draw(Text(text).font(.system(size: 10.5, weight: .medium)).monospacedDigit()
+            .foregroundStyle(palette.crosshairBadgeFg), at: CGPoint(x: rect.midX, y: rect.midY))
     }
 
 }

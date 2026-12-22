@@ -211,7 +211,7 @@ enum SymbolFlagColor: String, CaseIterable, Identifiable, Codable {
 enum SignalSource: String, CaseIterable, Identifiable, Codable {
     case watchlist = "watchlist"
     case flagged = "flagged"
-    case monthTouch = "month"
+    case v7Scanner = "v7"
     case weekTouch = "week"
     case cloud12H = "cloud"
     case trendlineBreak = "trendline"
@@ -223,7 +223,7 @@ enum SignalSource: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .watchlist: return "Watchlist"
         case .flagged: return "标签列表"
-        case .monthTouch: return "月首周触价"
+        case .v7Scanner: return "V7 精选雷达"
         case .weekTouch: return "周一触价"
         case .cloud12H: return "12H 云带"
         case .trendlineBreak: return "趋势线"
@@ -233,7 +233,7 @@ enum SignalSource: String, CaseIterable, Identifiable, Codable {
 
     var defaultChartPeriod: CandlePeriod {
         switch self {
-        case .watchlist, .flagged, .monthTouch, .trendlineBreak: return .h1
+        case .watchlist, .flagged, .v7Scanner, .trendlineBreak: return .h1
         case .weekTouch, .marketAlarm: return .m15
         case .cloud12H: return .h12
         }
@@ -242,7 +242,7 @@ enum SignalSource: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .watchlist: return "W"
         case .flagged: return "标"
-        case .monthTouch: return "月"
+        case .v7Scanner: return "V7"
         case .weekTouch: return "周"
         case .cloud12H: return "云"
         case .trendlineBreak: return "趋"
@@ -1108,15 +1108,7 @@ struct AlertRuleItem: Codable, Identifiable, Equatable {
             conditionSummary: "K线收盘确认：超选定边界 + Stoch(5,3,3) <20金叉✓(多) / >80死叉×(空)，过滤纽约周末",
             enabled: false,
             params: AlertRuleParams(timeframes: ["1H", "4H"], boundary: "week_1618", scope: "all", minTurnoverMusd: 5.0, direction: "both"),
-            options: AlertRuleOptions(timeframes: ["15m", "30m", "1H", "4H", "12H", "1D"], boundaries: ["week_1618", "month_1618", "monday_hl"], scopes: ["all", "watchlist"], directions: ["both", "long", "short"], turnoverPresets: [0, 2, 5, 20])
-        ),
-        AlertRuleItem(
-            id: "order_signal_v3", group: "signal", groupLabel: "技术信号",
-            title: "做单指标 V3.0 精选信号",
-            conditionSummary: "收盘确认：13路共振 + 多周期滤网，精选 ⭐聚(RR≥3) / 🔥聚 / SPA完美 / Real",
-            enabled: false,
-            params: AlertRuleParams(timeframes: ["5m", "15m"], signals: ["agg_perfect", "spa", "real"], scope: "watchlist", direction: "both"),
-            options: AlertRuleOptions(timeframes: ["5m", "15m"], signals: ["agg_perfect", "agg", "spa", "real"], scopes: ["watchlist"], directions: ["both", "long", "short"])
+            options: AlertRuleOptions(timeframes: ["15m", "30m", "1H", "4H", "12H", "1D"], boundaries: ["week_1618", "monday_hl"], scopes: ["all", "watchlist"], directions: ["both", "long", "short"], turnoverPresets: [0, 2, 5, 20])
         ),
         AlertRuleItem(
             id: "cloud_12h_reclaim", group: "signal", groupLabel: "技术信号",
@@ -1151,23 +1143,9 @@ struct AlertRuleItem: Codable, Identifiable, Equatable {
             options: AlertRuleOptions(timeframes: ["15m", "30m", "1H", "2H", "4H"], scopes: ["all", "watchlist"], directions: ["both", "short", "long"], turnoverPresets: [0, 2, 5, 20], minScores: [0, 60, 70, 85])
         ),
         AlertRuleItem(
-            id: "playbook_msb_1h", group: "signal", groupLabel: "技术信号",
-            title: "SPIKE 模型右侧 MSB V2.0 (M1–M4 · 1H)",
-            conditionSummary: "1H 刚收盘首次确认 M1 扫高/扫低、M2 破 4H 趋势线、M3 顺云或 M4 SMT 背离的右侧 MSB（严格去重不重弹）",
-            enabled: true,
-            params: AlertRuleParams(timeframes: ["1H"], scope: "watchlist", direction: "both"),
-            options: AlertRuleOptions(timeframes: ["1H"], scopes: ["watchlist"], directions: ["both", "long", "short"])
-        ),
-        AlertRuleItem(
             id: "monday_1618_score", group: "level", groupLabel: "关键位与共振",
             title: "周一 1.618 触价高分信号 (>0.4)",
             conditionSummary: "纽约周一区间就绪后首次触及上下 1.618，触价 5m 收盘回测评分 > 0.4（90s 时效）",
-            enabled: true, params: AlertRuleParams(), options: AlertRuleOptions()
-        ),
-        AlertRuleItem(
-            id: "month_1618_reclaim", group: "level", groupLabel: "关键位与共振",
-            title: "月首周 1.618 · 1H 收回",
-            conditionSummary: "触及纽约月首周上下 1.618，且该小时 UTC 1H K线收盘收回 1.618 内侧",
             enabled: true, params: AlertRuleParams(), options: AlertRuleOptions()
         ),
         AlertRuleItem(
@@ -1607,7 +1585,6 @@ enum SignalTimeWindow: String, CaseIterable, Codable, Identifiable, Hashable {
     static func defaultWindow(for source: SignalSource) -> SignalTimeWindow {
         switch source {
         case .weekTouch: return .d5
-        case .monthTouch: return .d7
         case .cloud12H: return .d5
         case .trendlineBreak: return .d3
         default: return .d5

@@ -2833,7 +2833,8 @@ body.reclaim-chart-focused :is(#spike-alarm-dock, .spike-topbar) * {
   }
 
   /* Watchlist Symbol Picker upgraded to Full-Width TV Bottom Sheet */
-  #monday-reclaim-paper .rp-watch-panel {
+  #monday-reclaim-paper .rp-watch-panel,
+  #monday-reclaim-paper .rp-watch-panel.rp-glass {
     position: fixed !important;
     top: auto !important;
     left: 0 !important;
@@ -2847,9 +2848,11 @@ body.reclaim-chart-focused :is(#spike-alarm-dock, .spike-topbar) * {
     border: 0 !important;
     border-top: 1px solid var(--tv-sheet-border) !important;
     background: var(--tv-sheet-bg) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     box-shadow: 0 -16px 48px rgba(0, 0, 0, .28) !important;
     padding-bottom: env(safe-area-inset-bottom);
-    z-index: 70 !important;
+    z-index: 80 !important;
   }
   #monday-reclaim-paper .rp-watch-heading {
     padding: 14px 16px 10px;

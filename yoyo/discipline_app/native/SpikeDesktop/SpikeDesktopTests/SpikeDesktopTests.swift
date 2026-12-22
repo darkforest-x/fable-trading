@@ -150,6 +150,36 @@ final class SpikeDesktopTests: XCTestCase {
         XCTAssertEqual(c2.y, 500, accuracy: 1e-4)
     }
 
+    func testRayPriceTagKeepsPriceRowWhenAxisIsOccupied() throws {
+        let metrics = ChartLayoutMetrics(size: CGSize(width: 720, height: 400))
+        let axis = metrics.priceAxisRect
+        let tag = RayPriceTag(price: 47_569.9, y: 130.5, color: .orange)
+        let regular = try XCTUnwrap(tag.rect(in: axis, occupiedBands: [], placed: []))
+        XCTAssertEqual(regular.minX, axis.minX)
+        XCTAssertEqual(regular.midY, tag.y)
+        XCTAssertEqual(PriceFormatter.format(tag.price), "47,569.9")
+
+        let occupied: [ClosedRange<CGFloat>] = [113.5...147.5]
+        let inline = try XCTUnwrap(tag.rect(in: axis, occupiedBands: occupied, placed: []))
+        XCTAssertEqual(inline.midY, tag.y)
+        XCTAssertLessThan(inline.maxX, ChartAxisPlusButton.rect(forHoverY: tag.y, metrics: metrics).minX)
+        let nearby = RayPriceTag(price: 47_570, y: 130, color: .blue)
+        let second = try XCTUnwrap(nearby.rect(in: axis, occupiedBands: occupied, placed: [inline]))
+        XCTAssertEqual(second.midY, nearby.y)
+        XCTAssertLessThan(second.maxX, inline.minX)
+    }
+
+    func testRayPriceTagStaysInsideMainPaneAndClearOfUnitHeader() throws {
+        let axis = ChartLayoutMetrics(size: CGSize(width: 720, height: 400)).priceAxisRect
+        let high = RayPriceTag(price: 110, y: axis.minY + 2, color: .red)
+        let low = RayPriceTag(price: 90, y: axis.maxY - 2, color: .blue)
+        let upper = try XCTUnwrap(high.rect(in: axis, occupiedBands: [], placed: []))
+        XCTAssertGreaterThanOrEqual(upper.minY, axis.minY)
+        XCTAssertLessThan(upper.maxX, axis.minX)
+        let lower = try XCTUnwrap(low.rect(in: axis, occupiedBands: [], placed: []))
+        XCTAssertEqual(lower.maxY, axis.maxY)
+    }
+
     func testLogScaleMappingAndManualDomainLock() {
         let bars = [
             Candle(time: 1000, open: 100, high: 120, low: 90, close: 110),
@@ -465,58 +495,8 @@ final class SpikeDesktopTests: XCTestCase {
         XCTAssertEqual(plusRect.midY, 320, accuracy: 0.01)
     }
 
-    func testPineScriptEngineEvaluatesBuiltInTemplatesAndReportsErrorsWithLineNumbers() {
-        let step: Double = 3600
-        let t0: Double = 1_750_000_000
-        let bars: [Candle] = (0..<240).map { i in
-            let wave = sin(Double(i) * 0.15) * 8.0 + Double(i) * 0.25
-            let o = 100.0 + wave
-            let c = o + (i % 3 == 0 ? 1.8 : -0.9)
-            return Candle(time: t0 + Double(i) * step, open: o, high: max(o, c) + 2.5, low: min(o, c) - 2.5, close: c, volume: 1000 + Double(i) * 10)
-        }
-
-        // 1. All 3 built-in templates MUST evaluate cleanly with 0 errors and produce plots/fills/shapes
-        for tpl in PineUserScript.builtInTemplates {
-            let res = PineScriptEngine.evaluate(script: tpl, candles: bars)
-            XCTAssertNil(res.error, "Template \(tpl.name) failed: \(res.error?.message ?? "")")
-            XCTAssertFalse(res.plots.isEmpty)
-            XCTAssertEqual(res.plots[0].values.count, bars.count)
-        }
-
-        // 2. Verify Bollinger Band fill + tuple destructuring `[basis, up, lo] = ta.bb(close, 20, 2.0)`
-        let bbScript = PineUserScript(
-            id: "test-bb",
-            name: "BB Tuple",
-            code: """
-            //@version=5
-            indicator("BB Tuple Test", overlay=true)
-            [b, u, l] = ta.bb(close, 20, 2.0)
-            pU = plot(u, color=#089981)
-            pL = plot(l, color=#F23645)
-            fill(pU, pL, color=color.new(#089981, 88))
-            """,
-            enabled: true,
-            updatedAt: Date()
-        )
-        let bbRes = PineScriptEngine.evaluate(script: bbScript, candles: bars)
-        XCTAssertNil(bbRes.error)
-        XCTAssertEqual(bbRes.title, "BB Tuple Test")
-        XCTAssertEqual(bbRes.plots.count, 2)
-        XCTAssertEqual(bbRes.fills.count, 1)
-        XCTAssertGreaterThan(bbRes.plots[0].values.last!, bbRes.plots[1].values.last!)
-
-        // 3. Verify unsupported strategy() reports exact line number
-        let badScript = PineUserScript(
-            id: "test-bad",
-            name: "Bad",
-            code: "//@version=5\nstrategy(\"NoExec\")\nplot(close)",
-            enabled: true,
-            updatedAt: Date()
-        )
-        let badRes = PineScriptEngine.evaluate(script: badScript, candles: bars)
-        XCTAssertEqual(badRes.error?.line, 2)
-
-        // 4. Quick period parser matches TradingView shortcuts
+    func testPeriodQuickParserMatchesTradingViewShortcuts() {
+        // Quick period parser matches TradingView shortcuts
         XCTAssertEqual(PeriodQuickParser.parse("15"), .m15)
         XCTAssertEqual(PeriodQuickParser.parse("60"), .h1)
         XCTAssertEqual(PeriodQuickParser.parse("4h"), .h4)
@@ -596,17 +576,17 @@ final class SpikeDesktopTests: XCTestCase {
         XCTAssertTrue(StrategyTrackInfo.allowedReplayPeriods(for: "spike").contains(.m1))
 
         // Cut at bar 55 -> visibleCandles strictly has 56 bars and recomputed indicators stay causal
-        tab.commitBarReplayCut(at: 55, pineScripts: [])
+        tab.commitBarReplayCut(at: 55)
         XCTAssertEqual(tab.visibleCandles.count, 56)
         XCTAssertEqual(tab.visibleCandles.last?.time, bars[55].time)
 
         // Step forward by 1 bar -> advances cleanly to 57 bars
-        tab.stepBarReplay(by: 1, pineScripts: [])
+        tab.stepBarReplay(by: 1)
         XCTAssertEqual(tab.visibleCandles.count, 57)
         XCTAssertEqual(tab.visibleCandles.last?.time, bars[56].time)
 
         // Jump to end restores all 120 bars
-        tab.jumpBarReplayToEnd(pineScripts: [])
+        tab.jumpBarReplayToEnd()
         XCTAssertEqual(tab.visibleCandles.count, 120)
     }
 
@@ -673,7 +653,7 @@ final class SpikeDesktopTests: XCTestCase {
         tab.monthRanges = [pastMonth, futureMonth]
 
         // Cut at bar 50
-        tab.commitBarReplayCut(at: 50, pineScripts: [])
+        tab.commitBarReplayCut(at: 50)
         XCTAssertTrue(tab.barReplayActive)
         XCTAssertNil(tab.effectiveTrendline, "Future trendline must not appear before its B anchor forms")
         XCTAssertEqual(tab.effectiveMonthRanges.map(\.month), ["2026-09"])
@@ -691,48 +671,26 @@ final class SpikeDesktopTests: XCTestCase {
         tab.controller.autoScale = false
         tab.controller.rightOffsetBars = -18.0
         let screenRightBefore = CGFloat((tab.visibleCandles.last!.time - tab.visibleCandles.first!.time) / step) + tab.controller.rightOffsetBars
-        tab.stepBarReplay(by: 1, pineScripts: [])
+        tab.stepBarReplay(by: 1)
         let screenRightAfter = CGFloat((tab.visibleCandles.last!.time - tab.visibleCandles.first!.time) / step) + tab.controller.rightOffsetBars
         XCTAssertEqual(screenRightAfter, screenRightBefore, accuracy: 1e-5, "Playback step must keep panned screen viewport anchored")
         XCTAssertEqual(tab.controller.spacing, 14.5, accuracy: 1e-5)
         XCTAssertFalse(tab.controller.autoScale)
 
         // Advance past bar 92 -> trendline is now causally formed and becomes visible
-        tab.commitBarReplayCut(at: 92, pineScripts: [])
+        tab.commitBarReplayCut(at: 92)
         XCTAssertNotNil(tab.effectiveTrendline)
 
         // 3. Switching to a smaller timeframe (15m) during replay MUST keep replay active and preserve cursor clock
         let cursorBefore = tab.barReplayCursorTime
-        tab.setPeriod(.m15, pineScripts: [])
+        tab.setPeriod(.m15)
         XCTAssertTrue(tab.barReplayActive, "Switching timeframe must NOT exit Bar Replay")
         XCTAssertEqual(tab.period, .m15)
         XCTAssertEqual(tab.barReplayCursorTime, cursorBefore)
     }
 
-    func testSpikeCloudV19EngineAndPineV6DisplayConstants() {
-        // 1. Pine v6 `dual_ma_v1_1.pine` using `display.none` and `display.pane` evaluates cleanly with 6 MA plots
-        let dualMa = PineUserScript.builtInTemplates.first(where: { $0.id == "tpl-dual-ma-v11" })!
-        let step: Double = 3600
-        let t0: Double = 1_750_000_000
-        let bars: [Candle] = (0..<160).map { i in
-            let p = 60_000.0 + sin(Double(i) * 0.15) * 1200.0 + Double(i) * 8.0
-            return Candle(time: t0 + Double(i) * step, open: p - 20, high: p + 80, low: p - 90, close: p + 15, volume: 200)
-        }
-        let res = PineScriptEngine.evaluate(script: dualMa, candles: bars)
-        XCTAssertNil(res.error, "dual_ma_v1_1 with display.none / display.pane must run without error")
-        XCTAssertEqual(res.plots.count, 6)
-
-        // 2. Complex TradingView server-only v6 script reports clear Chinese built-in guidance instead of 'display.none' error
-        let v19Paste = PineUserScript(
-            id: "test-v19", name: "SPIKE 云带 V1.9",
-            code: "//@version=6\nindicator(\"SPIKE 云带 V1.9\")\ntype Plan\n    int at\nrequest.security(syminfo.tickerid, \"720\", close)",
-            enabled: true, updatedAt: Date()
-        )
-        let v19Err = PineScriptEngine.evaluate(script: v19Paste, candles: bars)
-        XCTAssertNotNil(v19Err.error)
-        XCTAssertTrue(v19Err.error!.message.contains("SPIKE 云带 V1.9"))
-
-        // 3. Native SpikeCloudV19Engine derives NY Monday weeks & respects strict replay cutoff
+    func testSpikeCloudV19EngineCausalMondayDerivation() {
+        // Native SpikeCloudV19Engine derives NY Monday weeks & respects strict replay cutoff
         let dailyStep: Double = 86_400
         let d0: Double = 1_788_134_400 // 2026-09-01 00:00 UTC
         let dailyBars: [Candle] = (0..<45).map { i in
@@ -1058,13 +1016,6 @@ final class SpikeDesktopTests: XCTestCase {
         guard status.isLocal else {
             throw XCTSkip("本地 127.0.0.1:8766 监控服务未运行，跳过实机解码验证")
         }
-
-        let monthTouches: TouchReclaimsPayload = try await MonitorAPI.shared.get(
-            "/api/touch-reclaims",
-            query: [URLQueryItem(name: "kind", value: "month_first_week"), URLQueryItem(name: "limit", value: "20")]
-        )
-        XCTAssertEqual(monthTouches.kind, "month_first_week")
-        XCTAssertGreaterThan(monthTouches.nowMs, 0)
 
         let weekTouches: TouchReclaimsPayload = try await MonitorAPI.shared.get(
             "/api/touch-reclaims",
@@ -1474,79 +1425,6 @@ final class SpikeDesktopTests: XCTestCase {
         XCTAssertTrue(badge.contains("2026-"), "Intraday hover time badge should include full year like TradingView: \(badge)")
     }
 
-    func testOrderSignalV3NativePortAndCausalReplay() {
-        // 1. Verify exact 5m -> 10m resampling (OKX has no native 10m bar)
-        let t0: Double = 1_760_000_400 // aligned to 600s
-        let m5Sample = [
-            Candle(time: t0, open: 100, high: 105, low: 99, close: 104, volume: 10),
-            Candle(time: t0 + 300, open: 104, high: 108, low: 102, close: 107, volume: 25),
-            Candle(time: t0 + 600, open: 107, high: 109, low: 101, close: 102, volume: 15),
-        ]
-        let m10 = OrderSignalV3Engine.resampleCandles(m5Sample, bucketSeconds: 600)
-        XCTAssertEqual(m10.count, 2)
-        XCTAssertEqual(m10[0].open, 100)
-        XCTAssertEqual(m10[0].high, 108)
-        XCTAssertEqual(m10[0].low, 99)
-        XCTAssertEqual(m10[0].close, 107)
-        XCTAssertEqual(m10[0].volume, 35)
-
-        // 2. Run full 450-bar 5m series through OrderSignalV3Engine with 1H auxiliary candles
-        var bars: [Candle] = []
-        var price = 100.0
-        for i in 0..<450 {
-            let wave = sin(Double(i) / 18.0) * 3.5 + Double(i) * 0.04
-            let next = max(10.0, 100.0 + wave)
-            let o = price
-            let c = next
-            let h = max(o, c) + 0.8
-            let l = min(o, c) - 0.8
-            let v = 100.0 + (i % 7 == 0 ? 420.0 : 40.0)
-            bars.append(Candle(time: t0 + Double(i) * 300, open: o, high: h, low: l, close: c, volume: v))
-            price = c
-        }
-        let h1Bars = OrderSignalV3Engine.resampleCandles(bars, bucketSeconds: 3600)
-        let full = OrderSignalV3Engine.compute(
-            symbol: "BTC-USDT-SWAP",
-            candles: bars,
-            period: .m5,
-            m5Candles: bars,
-            h1Candles: h1Bars,
-            settings: .default
-        )
-        XCTAssertFalse(full.fingerprint.isEmpty)
-        XCTAssertNotNil(full.oscBadge)
-        XCTAssertFalse(full.srLines.isEmpty, "M12 pivot(20,20) S/R dashed lines should be generated on 450 waving bars")
-
-        // 3. Causal cutoff must never leak future markers, S/R lines, or Osc badges
-        let cutoff = bars[260].time
-        let cut = OrderSignalV3Engine.compute(
-            symbol: "BTC-USDT-SWAP",
-            candles: bars,
-            period: .m5,
-            m5Candles: bars,
-            h1Candles: h1Bars,
-            settings: .default,
-            cutoffTime: cutoff
-        )
-        XCTAssertTrue(cut.markers.allSatisfy { $0.time <= cutoff })
-        XCTAssertTrue(cut.aggLabels.allSatisfy { $0.time <= cutoff })
-        XCTAssertTrue(cut.srLines.allSatisfy { $0.endTime <= cutoff })
-        if let osc = cut.oscBadge {
-            XCTAssertLessThanOrEqual(osc.time, cutoff)
-        }
-
-        // 4. Pine editor recognizes the pasted script and directs user to the native built-in indicator
-        let stubScript = PineUserScript(
-            id: "test-order-v3",
-            name: "做单指标",
-            code: "//@version=6\nindicator(\"做单指标-正式版本\")\nx = request.security(syminfo.tickerid, \"5\", close)",
-            enabled: true,
-            updatedAt: Date()
-        )
-        let evalRes = PineScriptEngine.evaluate(script: stubScript, candles: bars)
-        XCTAssertTrue(evalRes.error?.message.contains("做单指标 V3.0") == true)
-    }
-
     @MainActor
     func testMarketAlarmBatchExpandButtonRespondsToClick() throws {
         let ud = UserDefaults.standard
@@ -1727,15 +1605,11 @@ final class SpikeDesktopTests: XCTestCase {
     }
 
     func testOrderSignalV3AlertModelsDecodeAndFallbackDefaults() throws {
-        XCTAssertEqual(AlertRuleItem.fallbackDefaults.count, 13)
+        XCTAssertEqual(AlertRuleItem.fallbackDefaults.count, 10)
+        XCTAssertFalse(AlertRuleItem.fallbackDefaults.contains(where: { $0.id == "month_1618_reclaim" }))
+        XCTAssertFalse(AlertRuleItem.fallbackDefaults.contains(where: { $0.id == "order_signal_v3" }))
+        XCTAssertFalse(AlertRuleItem.fallbackDefaults.contains(where: { $0.id == "playbook_msb_1h" }))
         XCTAssertTrue(AlertRuleItem.fallbackDefaults.contains(where: { $0.id == "playbook_v3_retest_15m" }))
-        XCTAssertTrue(AlertRuleItem.fallbackDefaults.contains(where: { $0.id == "playbook_msb_1h" }))
-        let v3Rule = try XCTUnwrap(AlertRuleItem.fallbackDefaults.first(where: { $0.id == "order_signal_v3" }))
-        XCTAssertFalse(v3Rule.enabled)
-        XCTAssertEqual(v3Rule.params.timeframes, ["5m", "15m"])
-        XCTAssertEqual(v3Rule.params.signals, ["agg_perfect", "spa", "real"])
-        XCTAssertEqual(v3Rule.options.signals, ["agg_perfect", "agg", "spa", "real"])
-        XCTAssertEqual(v3Rule.options.scopes, ["watchlist"])
 
         let customJSON = """
         {
@@ -1898,20 +1772,19 @@ final class SpikeDesktopTests: XCTestCase {
         XCTAssertTrue(store.usesLocalPriceAlerts)
 
         await store.updateAlertRule(
-            ruleId: "order_signal_v3",
+            ruleId: "fanshen_markers",
             enabled: true,
-            params: AlertRuleParams(timeframes: ["15m"], signals: ["agg_perfect", "real"], scope: "all", direction: "long")
+            params: AlertRuleParams(timeframes: ["15m"], scope: "all", direction: "long")
         )
         // Host-only rule toggle must be ignored in local standalone mode
         await store.updateAlertRule(ruleId: "market_spike_25", enabled: true)
 
         let reloaded = WorkspaceStore()
-        let v3Rule = try XCTUnwrap(reloaded.localAlertRules.first(where: { $0.id == "order_signal_v3" }))
-        XCTAssertTrue(v3Rule.enabled)
-        XCTAssertEqual(v3Rule.params.timeframes, ["15m"])
-        XCTAssertEqual(v3Rule.params.signals, ["agg_perfect", "real"])
-        XCTAssertEqual(v3Rule.params.scope, "watchlist", "Local standalone mode forces scope to watchlist")
-        XCTAssertNotNil(v3Rule.activatedMs)
+        let fanshenRule = try XCTUnwrap(reloaded.localAlertRules.first(where: { $0.id == "fanshen_markers" }))
+        XCTAssertTrue(fanshenRule.enabled)
+        XCTAssertEqual(fanshenRule.params.timeframes, ["15m"])
+        XCTAssertEqual(fanshenRule.params.scope, "watchlist", "Local standalone mode forces scope to watchlist")
+        XCTAssertNotNil(fanshenRule.activatedMs)
         let spikeRule = try XCTUnwrap(reloaded.localAlertRules.first(where: { $0.id == "market_spike_25" }))
         XCTAssertFalse(spikeRule.enabled, "Host-only rule must stay disabled in standalone local mode")
 
@@ -2024,7 +1897,7 @@ final class SpikeDesktopTests: XCTestCase {
         )
         XCTAssertEqual(
             WorkspaceStore.pollIntervalSeconds(
-                for: .monthTouches, isAppActive: false, rightSidebarVisible: true, activeDockTab: .signals,
+                for: .weekTouches, isAppActive: false, rightSidebarVisible: true, activeDockTab: .signals,
                 selectedSource: .watchlist, anyCloudOverlayEnabled: false, anyPaperTradesOverlayEnabled: false, anyFullHistorySyncingOrReplaying: false
             ),
             180.0
@@ -2045,7 +1918,7 @@ final class SpikeDesktopTests: XCTestCase {
         )
 
         // 3. On-demand due calculation: after 15s on Watchlist, only fast channels (spikeAlerts/serverAlerts) are due;
-        //    switching to monthTouch forces immediate fetch because elapsed (15s) >= 8s.
+        //    switching to weekTouch forces immediate fetch because elapsed (15s) >= 8s.
         let store = WorkspaceStore()
         store.isAppActive = true
         store.rightSidebarVisible = true
@@ -2065,13 +1938,13 @@ final class SpikeDesktopTests: XCTestCase {
         XCTAssertEqual(dueRemote, [.spikeAlerts, .paperTracks])
 
         let dueOnTabSwitch = store.dueFeedChannels(
-            now: t15, forceChannels: [.monthTouches], minStaleForForced: 8.0, useServerAlerts: true, isLocalHost: true
+            now: t15, forceChannels: [.weekTouches], minStaleForForced: 8.0, useServerAlerts: true, isLocalHost: true
         )
-        XCTAssertEqual(dueOnTabSwitch, [.monthTouches])
+        XCTAssertEqual(dueOnTabSwitch, [.weekTouches])
 
         // If freshly fetched 3s ago, switching tabs skips redundant fetch
         let dueFreshSwitch = store.dueFeedChannels(
-            now: t0.addingTimeInterval(3.0), forceChannels: [.monthTouches], minStaleForForced: 8.0, useServerAlerts: true, isLocalHost: true
+            now: t0.addingTimeInterval(3.0), forceChannels: [.weekTouches], minStaleForForced: 8.0, useServerAlerts: true, isLocalHost: true
         )
         XCTAssertTrue(dueFreshSwitch.isEmpty)
 
@@ -2173,10 +2046,13 @@ final class SpikeDesktopTests: XCTestCase {
 
     @MainActor
     func testNativeWatchlistTablePerformanceCacheAndLocal6RulesWithoutHostLabels() throws {
-        // 1. Local standalone engine supports all 6 core technical & level rules + 4H trendline custom conditions
-        for ruleId in ["order_signal_v3", "fanshen_markers", "cloud_12h_reclaim", "tl4h_break_1h", "tl4h_touch", "month_1618_reclaim"] {
+        // 1. Local standalone engine supports core technical & level rules + 4H trendline custom conditions
+        for ruleId in ["fanshen_markers", "cloud_12h_reclaim", "tl4h_break_1h", "tl4h_touch", "playbook_v3_retest_15m"] {
             XCTAssertTrue(LocalSignalAlertEngine.isLocallySupported(ruleId: ruleId), "Expected local support for \(ruleId)")
         }
+        XCTAssertFalse(LocalSignalAlertEngine.isLocallySupported(ruleId: "month_1618_reclaim"))
+        XCTAssertFalse(LocalSignalAlertEngine.isLocallySupported(ruleId: "order_signal_v3"))
+        XCTAssertFalse(LocalSignalAlertEngine.isLocallySupported(ruleId: "playbook_msb_1h"))
         XCTAssertTrue(LocalSignalAlertEngine.isLocallySupported(customKind: "tl4h_break"))
         XCTAssertTrue(LocalSignalAlertEngine.isLocallySupported(customKind: "tl4h_touch"))
 
@@ -2806,6 +2682,7 @@ final class SpikeDesktopTests: XCTestCase {
         let keys = [
             "spike.desktop.watchlistFilter.v1",
             "spike.desktop.signalTimeWindows.v1",
+            WorkspaceStore.weekTouchSideKey,
             "spike.desktop.signalDedupe.v1",
             "spike.desktop.hideStocksInSignals.v1",
             "spike.desktop.clearedAlertBatchesMs.v1",
@@ -3032,6 +2909,64 @@ final class SpikeDesktopTests: XCTestCase {
         XCTAssertTrue(CandleRepository.internalGaps(in: btcRead ?? [], period: .m15).isEmpty)
     }
 
+    func testMondayWicksStartAtFirstMatchingBarOnlyAfterRangeClose() throws {
+        let start = 1_796_619_600.0 // 2026-12-07 00:00 New York
+        let ready = start + 86_400
+        let bars = (-1...96).map { i in
+            Candle(time: start + Double(i) * 900, open: 100,
+                   high: [-1, 17, 20, 96].contains(i) ? 110 : 105,
+                   low: [-1, 88, 93, 96].contains(i) ? 90 : 95, close: 101)
+        }
+        func snapshot(_ cutoff: Double) -> SpikeCloudV19Snapshot {
+            SpikeCloudV19Engine.compute(
+                symbol: "ETH-USDT-SWAP", candles: bars, period: .m15,
+                backendWeeks: [], backendCloudSignals: [], cutoffTime: cutoff
+            )
+        }
+        XCTAssertTrue(snapshot(ready - 1).mondayWicks.isEmpty)
+        let snap = snapshot(ready)
+        let week = try XCTUnwrap(snap.weeks.first)
+        XCTAssertEqual(week.readyTime, ready)
+        XCTAssertEqual(snap.mondayWicks[week.weekKey], MondayWickTimes(high: start + 17 * 900, low: start + 88 * 900))
+    }
+
+    func testMondaySourceWicksAlignToChartAndKeepReplayLevelsIndependent() throws {
+        let start = 1_796_619_600.0
+        let ready = start + 86_400
+        let week = MondayLevelsPayload(
+            symbol: "ETH-USDT-SWAP", timezone: "America/New_York", week: "2026-12-07",
+            startMs: start * 1000, endMs: ready * 1000, expiresMs: (ready + 518_400) * 1000,
+            state: "ready", high: 110, low: 90, highMs: (start + 3300) * 1000, lowMs: (start + 300) * 1000,
+            upper: 122.36, lower: 77.64, displayPrevious: false, currentWeek: nil
+        )
+        func snapshot(_ period: CandlePeriod, cutoff: Double) -> SpikeCloudV19Snapshot {
+            let bars = (0..<Int(3600 / period.seconds)).map { i in
+                let t = Double(i) * period.seconds
+                return Candle(time: start + t, open: 100,
+                              high: (t..<(t + period.seconds)).contains(3480) ? 110 : 105,
+                              low: (t..<(t + period.seconds)).contains(420) ? 90 : 95, close: 101)
+            }
+            return SpikeCloudV19Engine.compute(
+                symbol: week.symbol, candles: bars, period: period,
+                backendWeeks: [week], backendCloudSignals: [], cutoffTime: cutoff
+            )
+        }
+        XCTAssertTrue(snapshot(.m15, cutoff: ready - 1).mondayWicks.isEmpty)
+        let cutoff = ready + 900
+        let snap = snapshot(.m15, cutoff: cutoff)
+        XCTAssertEqual(snap.mondayWicks[week.week], MondayWickTimes(high: start + 2700, low: start))
+        XCTAssertEqual(snapshot(.m1, cutoff: cutoff).mondayWicks[week.week], MondayWickTimes(high: start + 3480, low: start + 420))
+        XCTAssertEqual(snapshot(.h1, cutoff: cutoff).mondayWicks[week.week], MondayWickTimes(high: start, low: start))
+        let lines = LevelProjection.mondayLines(payload: nil, historicalWeeks: [week], showInternal: true,
+                                                palette: .dark, cutoffTime: cutoff, mondayWicks: snap.mondayWicks)
+        XCTAssertEqual(lines.first { $0.id.hasSuffix("-hi") }?.startTime, start + 2700)
+        XCTAssertEqual(lines.first { $0.id.hasSuffix("-lo") }?.startTime, start)
+        XCTAssertTrue(lines.allSatisfy { $0.endTime == cutoff })
+        let original = LevelProjection.mondayLines(payload: nil, historicalWeeks: [week], showInternal: true,
+                                                   palette: .dark, cutoffTime: cutoff, showBounds: false)
+        XCTAssertEqual(lines.filter { !$0.id.hasSuffix("-hi") && !$0.id.hasSuffix("-lo") }, original)
+    }
+
     func testCloudV19MondayBoundsToggleAndBackwardCompatibleDecoding() throws {
         // Legacy JSON missing `showMondayBounds` and `markerBoundary` must default cleanly
         let legacyJson = Data(#"{"mondayLineWidth":1.5}"#.utf8)
@@ -3100,278 +3035,6 @@ final class SpikeDesktopTests: XCTestCase {
         )
         XCTAssertTrue(snapMon.markers.contains(where: { $0.bullish }), "Default mondayBounds mode must emit bullish checkmark below Monday low")
         XCTAssertTrue(snapFib.markers.isEmpty, "fib1618 mode must suppress checkmarks that stay above lower 1.618")
-    }
-
-    func testPlaybookModelEngineHistoricalAndLiveCausalStages() {
-        // Build a synthetic completed NY week (Mon [59400, 64600], Mid 62000) showing clean M1-C sweep -> MSB -> retest -> Mid
-        let monStart: Double = 1_795_406_400 // arbitrary aligned Monday
-        let ready: Double = monStart + 24 * 3600
-        let expires: Double = monStart + 168 * 3600
-        let histWk = V19WeekRange(
-            weekKey: "2026-11-23", startTime: monStart, readyTime: ready,
-            expiresTime: expires, high: 64600, low: 59400
-        )
-
-        var bars: [Candle] = []
-        // 24h Monday range
-        for h in 0..<24 {
-            let p = 60500.0 + Double(h % 4) * 800.0
-            bars.append(Candle(time: monStart + Double(h) * 3600, open: p, high: h == 12 ? 64600 : p + 400, low: h == 2 ? 59400 : p - 400, close: p + 100, volume: 100))
-        }
-        // Tue-Sun: drop below MonL to 57200 -> reclaim -> break origin 60600 -> retest 59800 -> hit Mid 62200
-        let path: [(Double, Double, Double)] = [
-            (60200, 60600, 59800), (60100, 60500, 59600), (59600, 59800, 58800),
-            (58800, 59000, 57800), (57800, 58300, 57200), (58100, 59200, 58000),
-            (59200, 59900, 59000), (59800, 60400, 59600), (60300, 61400, 60200),
-            (61100, 61300, 60400), (60500, 60800, 59800), (60200, 61200, 60100),
-            (61100, 62200, 61000), (61800, 62000, 61200), (61400, 61600, 60900),
-        ]
-        for h in 0..<144 {
-            let (c, hi, lo) = h < path.count ? path[h] : (60800.0, 61000.0, 60600.0)
-            bars.append(Candle(time: ready + Double(h) * 3600, open: c, high: hi, low: lo, close: c, volume: 100))
-        }
-        // Add a live week right after so histWk is completed and liveWk is in progress
-        let liveStart = expires
-        let liveReady = liveStart + 24 * 3600
-        let liveExpires = liveStart + 168 * 3600
-        let liveWk = V19WeekRange(
-            weekKey: "2026-11-30", startTime: liveStart, readyTime: liveReady,
-            expiresTime: liveExpires, high: 60600, low: 57800
-        )
-        for h in 0..<24 {
-            bars.append(Candle(time: liveStart + Double(h) * 3600, open: 59200, high: h == 10 ? 60600 : 59800, low: h == 2 ? 57800 : 58600, close: 59500, volume: 100))
-        }
-        // Live Stage 1: just swept MonH to 61500, has NOT broken origin low 60000 yet -> must be .watching!
-        bars.append(Candle(time: liveReady + 0 * 3600, open: 60100, high: 60500, low: 60000, close: 60400, volume: 100))
-        bars.append(Candle(time: liveReady + 1 * 3600, open: 60400, high: 61500, low: 60350, close: 61200, volume: 100))
-
-        let snapWatch = PlaybookModelEngine.compute(
-            symbol: "BTC-USDT-SWAP", h1Candles: bars, weeks: [histWk, liveWk], isLastH1BarLive: false
-        )
-        let histAnn = snapWatch.annotations.first(where: { $0.weekKey == "2026-11-23" })
-        XCTAssertNotNil(histAnn)
-        XCTAssertEqual(histAnn?.kind, .m1c)
-        XCTAssertTrue(histAnn?.isDemandZone == true)
-        XCTAssertTrue(histAnn?.showMidLine == true)
-
-        XCTAssertEqual(snapWatch.liveRadar?.kind, .m1d)
-        XCTAssertEqual(snapWatch.liveRadar?.stage, .watching)
-        XCTAssertNotNil(snapWatch.liveRadar?.warningNote)
-
-        // Live Stage 2: next closed 1H bar breaks below origin low 60000 -> upgrades causally to .msbConfirmed!
-        bars.append(Candle(time: liveReady + 2 * 3600, open: 61200, high: 61250, low: 59500, close: 59700, volume: 100))
-        let snapMsb = PlaybookModelEngine.compute(
-            symbol: "BTC-USDT-SWAP", h1Candles: bars, weeks: [histWk, liveWk], isLastH1BarLive: false
-        )
-        XCTAssertEqual(snapMsb.liveRadar?.kind, .m1d)
-        XCTAssertEqual(snapMsb.liveRadar?.stage, .msbConfirmed)
-
-        // Live Stage 3: retest into Supply & drop below MonL -> .active!
-        bars.append(Candle(time: liveReady + 3 * 3600, open: 59700, high: 60700, low: 59600, close: 60100, volume: 100))
-        bars.append(Candle(time: liveReady + 4 * 3600, open: 60100, high: 60150, low: 55800, close: 56000, volume: 100))
-        let snapActive = PlaybookModelEngine.compute(
-            symbol: "BTC-USDT-SWAP", h1Candles: bars, weeks: [histWk, liveWk], isLastH1BarLive: false
-        )
-        XCTAssertEqual(snapActive.liveRadar?.kind, .m1d)
-        XCTAssertEqual(snapActive.liveRadar?.stage, .active)
-        XCTAssertNotNil(snapActive.liveRadar?.warningNote, "Below -1.618 cascade must show anti-knife-catching warning")
-    }
-
-    func testPlaybookModelEnginePhase2M2M4AndFreshMSBAlert() {
-        let monStart: Double = 1_795_406_400
-        let ready: Double = monStart + 24 * 3600
-        let expires: Double = monStart + 168 * 3600
-
-        // --- 1) M2-A (4H Resistance Trendline Break -> Retest -> Micro-MSB) + Edge-Trigger Dedup + M2-D Trap ---
-        let wkM2 = V19WeekRange(
-            weekKey: "2026-11-30", startTime: monStart, readyTime: ready,
-            expiresTime: expires, high: 118, low: 95
-        )
-        // Downward 4H resistance trendline: 112 at monStart-24h -> 104 at ready+8h (~104.5 around ready+2h)
-        let tlRes = V19TrendlineRec(
-            seq: 1,
-            startTime: monStart - 24 * 3600,
-            aTime: monStart - 24 * 3600, aPrice: 112.0,
-            bTime: ready + 8 * 3600, bPrice: 104.0,
-            bornTime: monStart + 12 * 3600,
-            endTime: expires,
-            isLive: true,
-            isSupport: false
-        )
-
-        var m2Bars: [Candle] = []
-        // Pre-Monday warmup + Monday range (staying below trendline and inside [95, 118])
-        for h in -20..<24 {
-            let t = monStart + Double(h) * 3600
-            let c = 102.0
-            m2Bars.append(Candle(time: t, open: c, high: h == 4 ? 115.0 : 103.5, low: h == 10 ? 96.0 : 100.5, close: c, volume: 100))
-        }
-        // Tue h=0: still below trendline (~105.1)
-        m2Bars.append(Candle(time: ready + 0 * 3600, open: 102.0, high: 104.2, low: 101.5, close: 103.8, volume: 100))
-        // Tue h=1: first 1H close ABOVE trendline (~105.0) -> postHigh = 107.2, must be .m2a .watching (no chasing!)
-        m2Bars.append(Candle(time: ready + 1 * 3600, open: 103.8, high: 107.2, low: 103.6, close: 106.4, volume: 120))
-        let snapM2Watch = PlaybookModelEngine.compute(
-            symbol: "SOL-USDT-SWAP", h1Candles: m2Bars, weeks: [wkM2], trendlines: [tlRes], isLastH1BarLive: false
-        )
-        XCTAssertEqual(snapM2Watch.liveRadar?.kind, .m2a)
-        XCTAssertEqual(snapM2Watch.liveRadar?.stage, .watching)
-        XCTAssertNil(
-            PlaybookModelEngine.evaluateFreshMSBClosedBar(symbol: "SOL-USDT-SWAP", h1ClosedBars: m2Bars, weeks: [wkM2], trendlines: [tlRes]),
-            "First breakout bar before retest & Micro-MSB must NOT fire MSB desktop alert"
-        )
-
-        // Branch check: M2-D Fakeout (closes back below trendline & breakout bar low 103.6)
-        var m2FakeBars = m2Bars
-        m2FakeBars.append(Candle(time: ready + 2 * 3600, open: 106.4, high: 106.8, low: 101.5, close: 102.0, volume: 150))
-        let snapM2Trap = PlaybookModelEngine.compute(
-            symbol: "SOL-USDT-SWAP", h1Candles: m2FakeBars, weeks: [wkM2], trendlines: [tlRes], isLastH1BarLive: false
-        )
-        XCTAssertEqual(snapM2Trap.liveRadar?.kind, .m2d)
-        XCTAssertEqual(snapM2Trap.liveRadar?.stage, .trap)
-        XCTAssertNil(
-            PlaybookModelEngine.evaluateFreshMSBClosedBar(symbol: "SOL-USDT-SWAP", h1ClosedBars: m2FakeBars, weeks: [wkM2], trendlines: [tlRes]),
-            "M2-D trap must NOT fire a bullish MSB alert"
-        )
-
-        // Continue valid M2-A: Tue h=2 retests near trendline (~104.8) and holds above it -> still .watching (waiting Micro-MSB)
-        m2Bars.append(Candle(time: ready + 2 * 3600, open: 106.4, high: 106.5, low: 104.9, close: 105.6, volume: 110))
-        let snapM2Retest = PlaybookModelEngine.compute(
-            symbol: "SOL-USDT-SWAP", h1Candles: m2Bars, weeks: [wkM2], trendlines: [tlRes], isLastH1BarLive: false
-        )
-        XCTAssertEqual(snapM2Retest.liveRadar?.kind, .m2a)
-        XCTAssertEqual(snapM2Retest.liveRadar?.stage, .watching)
-        XCTAssertNil(
-            PlaybookModelEngine.evaluateFreshMSBClosedBar(symbol: "SOL-USDT-SWAP", h1ClosedBars: m2Bars, weeks: [wkM2], trendlines: [tlRes])
-        )
-
-        // Tue h=3: breaks above postHigh (107.2) -> upgrades to .active AND fires fresh MSB alert ONCE!
-        m2Bars.append(Candle(time: ready + 3 * 3600, open: 105.6, high: 109.5, low: 105.4, close: 108.8, volume: 200))
-        let snapM2Active = PlaybookModelEngine.compute(
-            symbol: "SOL-USDT-SWAP", h1Candles: m2Bars, weeks: [wkM2], trendlines: [tlRes], isLastH1BarLive: false
-        )
-        XCTAssertEqual(snapM2Active.liveRadar?.kind, .m2a)
-        XCTAssertEqual(snapM2Active.liveRadar?.stage, .active)
-        let freshHit = PlaybookModelEngine.evaluateFreshMSBClosedBar(
-            symbol: "SOL-USDT-SWAP", h1ClosedBars: m2Bars, weeks: [wkM2], trendlines: [tlRes]
-        )
-        XCTAssertNotNil(freshHit)
-        XCTAssertEqual(freshHit?.kind, .m2a)
-        XCTAssertEqual(freshHit?.isLong, true)
-
-        // Tue h=4: continuation bar while already active -> must NOT fire again!
-        m2Bars.append(Candle(time: ready + 4 * 3600, open: 108.8, high: 111.0, low: 108.2, close: 110.5, volume: 180))
-        XCTAssertNil(
-            PlaybookModelEngine.evaluateFreshMSBClosedBar(symbol: "SOL-USDT-SWAP", h1ClosedBars: m2Bars, weeks: [wkM2], trendlines: [tlRes]),
-            "Already-active M2-A must NOT re-trigger on subsequent bars"
-        )
-
-        // --- 2) M4-A Panic Flush + SMT Higher Low vs BTC (ETH holds HL while BTC makes LL) ---
-        let wkEth = V19WeekRange(
-            weekKey: "2026-11-30", startTime: monStart, readyTime: ready,
-            expiresTime: expires, high: 3300, low: 3050
-        )
-        var ethBars: [Candle] = []
-        var btcBars: [Candle] = []
-        for h in -24..<24 {
-            let t = monStart + Double(h) * 3600
-            ethBars.append(Candle(time: t, open: 3180, high: 3250, low: 3100, close: 3180, volume: 100))
-            btcBars.append(Candle(time: t, open: 90000, high: 91000, low: 89000, close: 90000, volume: 100))
-        }
-        // Tue panic flush (>8% drop below MonL 3050)
-        let ethFlushSeq: [(Double, Double, Double)] = [
-            (3100, 3160, 3060), // h0
-            (2960, 3100, 2940), // h1
-            (2880, 2970, 2850), // h2: flush low = 2850 (>12% below 3250)
-            (2940, 2960, 2870), // h3: bounce peak = 2960 (>2850*1.018=2901.3)
-            (2910, 2945, 2900), // h4: pullback
-            (2915, 2930, 2890), // h5: ETH Higher Low = 2890 (> 2850) while BTC makes Lower Low!
-        ]
-        let btcFlushSeq: [(Double, Double, Double)] = [
-            (89000, 90000, 88200),
-            (85500, 89000, 85000),
-            (83200, 85600, 82500), // h2: BTC flush low = 82500
-            (84500, 85000, 83000), // h3: bounce
-            (83600, 84600, 83200), // h4
-            (82200, 83600, 81600), // h5: BTC Lower Low = 81600 (< 82500) -> Bullish SMT!
-        ]
-        for h in 0..<ethFlushSeq.count {
-            let t = ready + Double(h) * 3600
-            let e = ethFlushSeq[h]
-            let b = btcFlushSeq[h]
-            ethBars.append(Candle(time: t, open: e.0, high: e.1, low: e.2, close: e.0, volume: 200))
-            btcBars.append(Candle(time: t, open: b.0, high: b.1, low: b.2, close: b.0, volume: 200))
-        }
-        let snapSmtWatch = PlaybookModelEngine.compute(
-            symbol: "ETH-USDT-SWAP", h1Candles: ethBars, weeks: [wkEth], btcH1Candles: btcBars, isLastH1BarLive: false
-        )
-        XCTAssertEqual(snapSmtWatch.liveRadar?.kind, .m4a)
-        XCTAssertEqual(snapSmtWatch.liveRadar?.stage, .watching)
-        XCTAssertTrue(snapSmtWatch.liveRadar?.badgeText.contains("SMT") == true)
-
-        // h6: ETH closes above bounce peak 2960 -> M4-A SMT active + fresh MSB alert fires!
-        ethBars.append(Candle(time: ready + 6 * 3600, open: 2915, high: 3010, low: 2910, close: 2995, volume: 300))
-        btcBars.append(Candle(time: ready + 6 * 3600, open: 82200, high: 83000, low: 81800, close: 82600, volume: 220))
-        let snapSmtActive = PlaybookModelEngine.compute(
-            symbol: "ETH-USDT-SWAP", h1Candles: ethBars, weeks: [wkEth], btcH1Candles: btcBars, isLastH1BarLive: false
-        )
-        XCTAssertEqual(snapSmtActive.liveRadar?.kind, .m4a)
-        XCTAssertEqual(snapSmtActive.liveRadar?.stage, .active)
-        XCTAssertTrue(snapSmtActive.liveRadar?.badgeText.contains("SMT") == true)
-        let smtHit = PlaybookModelEngine.evaluateFreshMSBClosedBar(
-            symbol: "ETH-USDT-SWAP", h1ClosedBars: ethBars, weeks: [wkEth], btcH1ClosedBars: btcBars
-        )
-        XCTAssertEqual(smtHit?.kind, .m4a)
-        XCTAssertEqual(smtHit?.isLong, true)
-
-        // --- 3) M4-B Leader First to Reclaim 1H Cloud while BTC remains under Red Cloud ---
-        let wkSol = V19WeekRange(
-            weekKey: "2026-11-30", startTime: monStart, readyTime: ready,
-            expiresTime: expires, high: 220, low: 200
-        )
-        var solBars: [Candle] = []
-        var btcBearBars: [Candle] = []
-        for h in -30..<24 {
-            let t = monStart + Double(h) * 3600
-            // Gradual downtrend so EMA20 < EMA50 (red cloud) on both before reclaim
-            let sP = 218.0 - Double(h + 30) * 0.25
-            let bP = 92000.0 - Double(h + 30) * 80.0
-            solBars.append(Candle(time: t, open: sP, high: sP + 1.5, low: sP - 1.5, close: sP, volume: 100))
-            btcBearBars.append(Candle(time: t, open: bP, high: bP + 300, low: bP - 300, close: bP, volume: 100))
-        }
-        // Tue panic flush on both, then SOL V-reclaims above 1H EMA20/50 while BTC stays deep under red cloud
-        let solSeq: [(Double, Double, Double)] = [
-            (196, 202, 195), // h0
-            (184, 196, 182), // h1: flush low = 182 (< MonL 200, >11% drop)
-            (183, 184.5, 182.2), // h2: tight base (< 1.8% bounce from 182 so NOT M4-A)
-            (183.5, 184.8, 182.4), // h3: tight base
-            (215, 217, 183.5), // h4: explosive V-reclaim straight above 1H EMA20 & EMA50!
-        ]
-        let btcBearSeq: [(Double, Double, Double)] = [
-            (86000, 87500, 85500),
-            (82000, 86000, 81500),
-            (82200, 83000, 81600),
-            (81900, 82600, 81400),
-            (82100, 82800, 81700), // still deep below BTC red cloud (~86k-88k)
-        ]
-        for h in 0..<solSeq.count {
-            let t = ready + Double(h) * 3600
-            let s = solSeq[h]
-            let b = btcBearSeq[h]
-            solBars.append(Candle(time: t, open: s.0, high: s.1, low: s.2, close: s.0, volume: 250))
-            btcBearBars.append(Candle(time: t, open: b.0, high: b.1, low: b.2, close: b.0, volume: 250))
-        }
-        let snapM4B = PlaybookModelEngine.compute(
-            symbol: "SOL-USDT-SWAP", h1Candles: solBars, weeks: [wkSol], btcH1Candles: btcBearBars, isLastH1BarLive: false
-        )
-        XCTAssertEqual(snapM4B.liveRadar?.kind, .m4b)
-        XCTAssertEqual(snapM4B.liveRadar?.stage, .active)
-        XCTAssertEqual(snapM4B.liveRadar?.isLong, true)
-        let m4bHit = PlaybookModelEngine.evaluateFreshMSBClosedBar(
-            symbol: "SOL-USDT-SWAP", h1ClosedBars: solBars, weeks: [wkSol], btcH1ClosedBars: btcBearBars
-        )
-        XCTAssertEqual(m4bHit?.kind, .m4b)
-        XCTAssertTrue(LocalSignalAlertEngine.isLocallySupported(ruleId: "playbook_msb_1h"))
-        XCTAssertTrue(AlertRuleItem.fallbackDefaults.contains(where: { $0.id == "playbook_msb_1h" }))
     }
 
     func testPlaybookModelV3SwingMSBDynamicUpdateMultiTimeframeFilterAndTwoStageAlert() throws {
@@ -3624,11 +3287,7 @@ final class SpikeDesktopTests: XCTestCase {
             XCTFail("Expected automatic expiration after 12h window")
         }
 
-        // 6) Verify V1.0 Legacy isolation: excludes M2-A/M4-A cleanly
-        let v1Snap = PlaybookModelEngine.computeV1Legacy(
-            symbol: "SOL-USDT-SWAP", h1Candles: bars, weeks: [wkGas], isLastH1BarLive: false
-        )
-        XCTAssertTrue(v1Snap.annotations.allSatisfy { $0.kind == .m1c || $0.kind == .m1d || $0.kind == .m3a || $0.kind == .m3b })
+        // 6) Verify V3 local retest alert remains supported
         XCTAssertTrue(LocalSignalAlertEngine.isLocallySupported(ruleId: "playbook_v3_retest_15m"))
     }
 

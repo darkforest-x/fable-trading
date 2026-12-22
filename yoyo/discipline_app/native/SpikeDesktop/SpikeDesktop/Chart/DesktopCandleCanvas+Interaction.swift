@@ -8,20 +8,9 @@ extension DesktopCandleCanvas {
     func topLeftOverlayLegend(mapper: ChartCoordinateMapper?) -> some View {
         let baseSym = PriceFormatter.shortSymbol(symbol)
         let displaySym = replayPayload?.symbol ?? "\(baseSym)USDT Perpetual Swap Contract"
-        let cloudGroupActive = config.wrappedValue.showCloud || config.wrappedValue.showMondayFib || config.wrappedValue.showTrendline
-        let activeIndicatorCount: Int = {
-            var n = 0
-            if replayPayload == nil { n += 1 } // 月首周 1.618 V1.5
-            n += 1 // SPIKE 云带 V1.9
-            if replayPayload == nil && (config.wrappedValue.showPlaybookModelsV3 || (!config.wrappedValue.showPlaybookModels && !config.wrappedValue.showPlaybookModelsV1)) { n += 1 }
-            if replayPayload == nil && config.wrappedValue.showPlaybookModels { n += 1 }
-            if replayPayload == nil && config.wrappedValue.showPlaybookModelsV1 { n += 1 }
-            if config.wrappedValue.showAverages { n += 1 }
-            if config.wrappedValue.showOrderSignalV3 { n += 1 }
-            if config.wrappedValue.showMomentumV1 { n += 1 }
-            n += pineResults.count
-            return n
-        }()
+        let cfg = config.wrappedValue
+        let studies = cfg.legendStudies(inStrategyReplay: replayPayload != nil)
+        let rowCount = studies.count
 
         VStack(alignment: .leading, spacing: 6) {
             // 1:1 TradingView transparent header row: 18px coin icon + regular 14.5pt title (zero OHLC clutter)
@@ -33,125 +22,32 @@ extension DesktopCandleCanvas {
                     .lineLimit(1)
             }
 
-            // 1:1 TradingView ultra-clean text-only indicator rows matching user's exact screenshot
-            if config.wrappedValue.indicatorsExpanded {
-                VStack(alignment: .leading, spacing: 5) {
-                    if replayPayload == nil {
-                        IndicatorLegendRow(
-                            title: "月首周 1.618 V1.5",
-                            active: config.wrappedValue.showMonthFib,
-                            palette: palette,
-                            onSettings: { onOpenIndicatorSettings(.monthFib) }
-                        ) {
-                            config.wrappedValue.showMonthFib.toggle()
-                        }
-                    }
-                    let cloudTf = indicatorSettings.cloudV19.planTimeframe
-                    let cloudTitle: String = {
-                        guard cloudTf != .h12 else { return "SPIKE 云带 V1.9" }
-                        return indicatorSettings.cloudV19.lock12HCloudDirection
-                            ? "SPIKE 云带 V1.9 · 12H/\(cloudTf.label)"
-                            : "SPIKE 云带 V1.9 · 纯\(cloudTf.label)"
-                    }()
-                    IndicatorLegendRow(
-                        title: cloudTitle,
-                        active: cloudGroupActive,
-                        palette: palette,
-                        onSettings: { onOpenIndicatorSettings(.cloudV19) }
-                    ) {
-                        let next = !cloudGroupActive
-                        config.wrappedValue.showCloud = next
-                        config.wrappedValue.showMondayFib = next
-                        config.wrappedValue.showTrendline = next
-                    }
-                    if replayPayload == nil {
-                        let anyLegacyOn = config.wrappedValue.showPlaybookModels || config.wrappedValue.showPlaybookModelsV1
-                        if config.wrappedValue.showPlaybookModelsV3 || !anyLegacyOn {
-                            let scopeTag = PlaybookModelV3Engine.rangeScope(for: activePeriod).rawValue
-                            let filterSummary = indicatorSettings.playbookV3.enabledModelSummary
-                            let scoreTag = indicatorSettings.playbookV3.minDisplayScore > 0 ? " · >=\(indicatorSettings.playbookV3.minDisplayScore)" : ""
+            if rowCount > 0 {
+                if cfg.indicatorsExpanded {
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(studies, id: \.self) { study in
                             IndicatorLegendRow(
-                                title: "SPIKE V3.0 (\(filterSummary) · \(scopeTag)\(scoreTag))",
-                                active: config.wrappedValue.showPlaybookModelsV3,
+                                title: legendTitle(study),
+                                active: cfg[keyPath: study.visibility],
                                 palette: palette,
-                                onSettings: { onOpenIndicatorSettings(.playbookV3) }
-                            ) {
-                                config.wrappedValue.showPlaybookModelsV3.toggle()
-                            }
-                        }
-                        if config.wrappedValue.showPlaybookModels {
-                            IndicatorLegendRow(
-                                title: "SPIKE 模型标注 V2.0 (M1–M4 · 历史版)",
-                                active: true,
-                                palette: palette
-                            ) {
-                                config.wrappedValue.showPlaybookModels.toggle()
-                            }
-                        }
-                        if config.wrappedValue.showPlaybookModelsV1 {
-                            IndicatorLegendRow(
-                                title: "SPIKE 模型标注 V1.0 (M1/M3 · 初代版)",
-                                active: true,
-                                palette: palette
-                            ) {
-                                config.wrappedValue.showPlaybookModelsV1.toggle()
-                            }
+                                onSettings: (study == .playbookV6 ? cfg.v6SettingsTarget : study.settingsTarget).map { target in
+                                    { onOpenIndicatorSettings(target) }
+                                },
+                                onToggle: { config.wrappedValue.toggleLegendStudy(study) },
+                                onRemove: { config.wrappedValue.removeLegendStudy(study) }
+                            )
                         }
                     }
-                    if config.wrappedValue.showAverages {
-                        IndicatorLegendRow(
-                            title: "双均线 V1.1",
-                            active: true,
-                            palette: palette,
-                            onSettings: { onOpenIndicatorSettings(.dualMA) }
-                        ) {
-                            config.wrappedValue.showAverages.toggle()
-                        }
-                    }
-                    if config.wrappedValue.showOrderSignalV3 {
-                        IndicatorLegendRow(
-                            title: "做单指标 V3.0 (正式版)",
-                            active: true,
-                            palette: palette,
-                            onSettings: { onOpenIndicatorSettings(.orderSignalV3) }
-                        ) {
-                            config.wrappedValue.showOrderSignalV3.toggle()
-                        }
-                    }
-                    if config.wrappedValue.showMomentumV1 {
-                        let ms = indicatorSettings.momentumV1
-                        IndicatorLegendRow(
-                            title: "动能指标 1.0 (\(ms.maType.label) \(ms.maLength))",
-                            active: true,
-                            palette: palette,
-                            onSettings: { onOpenIndicatorSettings(.momentumV1) }
-                        ) {
-                            config.wrappedValue.showMomentumV1.toggle()
-                        }
-                    }
-                    ForEach(pineResults) { res in
-                        let suffix = res.error != nil ? "（语法提示）" : ""
-                        IndicatorLegendRow(
-                            title: "\(res.title)\(suffix)",
-                            active: res.error == nil,
-                            palette: palette,
-                            onEdit: { onEditPineScript(res.scriptId) }
-                        ) {
-                            onTogglePineScript(res.scriptId)
-                        }
-                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-
-            // 1:1 TradingView left-aligned square collapse/expand pill ([ ⌃ ] / [ ⌄ N ])
-            IndicatorLegendToggleButton(
-                expanded: config.wrappedValue.indicatorsExpanded,
-                count: activeIndicatorCount,
-                palette: palette
-            ) {
-                withAnimation(.easeOut(duration: 0.16)) {
-                    config.wrappedValue.indicatorsExpanded.toggle()
+                IndicatorLegendToggleButton(
+                    expanded: cfg.indicatorsExpanded,
+                    count: rowCount,
+                    palette: palette
+                ) {
+                    withAnimation(.easeOut(duration: 0.16)) {
+                        config.wrappedValue.indicatorsExpanded.toggle()
+                    }
                 }
             }
         }
@@ -160,12 +56,68 @@ extension DesktopCandleCanvas {
         .padding(.top, 9)
     }
 
-    func historyLoadingBadge(metrics: ChartLayoutMetrics) -> some View {
+    private func legendTitle(_ study: ChartLegendStudy) -> String {
+        switch study {
+        case .playbookV7:
+            let s = indicatorSettings.playbookV7
+            let rp = s.rangePeriod(for: activePeriod)
+            let rangeInfo: String = {
+                guard let last = playbookV7Snapshot.ranges.last else { return "等待区间" }
+                return "\(last.tier.label)·\(last.phase.label)"
+            }()
+            let algoTag = s.rangeAlgorithm == .swingBox ? "摆点" : "脉冲"
+            return "SPIKE V7.0 (\(s.enabledSummary) · \(rp.label)\(algoTag) \(rangeInfo))"
+        case .structureRange, .playbookV6:
+            let research = study == .playbookV6
+            let version = research ? "SPIKE V6.0 研究版" : "SPIKE V4.2"
+            if research && config.wrappedValue.v6Calendar {
+                let scope = PlaybookModelV3Engine.rangeScope(for: activePeriod).title
+                return "\(version) (\(indicatorSettings.playbookV3.enabledModelSummary) · \(scope))"
+            }
+            let status: String = {
+                guard let last = structureRanges.last else {
+                    return structurePinned ? " · 固定区间未就绪" : " · 等待确认"
+                }
+                if let leg = playbookSnapshot.annotations.last(where: { $0.rangeKey == last.id && $0.isRecovery }) {
+                    let status = leg.isLiveRange ? "M1-C 跟踪中" : "M1-C 回看"
+                    return (structurePinned ? " · 已固定" : "") + " · " + status
+                }
+                if last.invalidatedAt != nil { return structurePinned ? " · 已固定 · 已失效" : " · 已失效，等待新区间" }
+                return structurePinned ? " · 已固定" : ""
+            }()
+            let settings = indicatorSettings.playbookV4
+            let score = settings.minDisplayScore > 0 ? " · >=\(settings.minDisplayScore)" : ""
+            let mode = indicatorSettings.structureRange.confirmationMode
+            let rangePeriod = indicatorSettings.structureRange.rangePeriod(for: activePeriod)
+            let periods = rangePeriod == activePeriod ? "\(activePeriod.label) 结构区间" : "\(rangePeriod.label) 区间 · \(activePeriod.label) MSB"
+            let label = "\(version) (\(settings.enabledModelSummary) · \(periods) · \(mode.label)\(score))"
+            return label + (config.wrappedValue[keyPath: study.visibility] ? status : "")
+        case .cloudV19:
+            let tf = indicatorSettings.cloudV19.planTimeframe
+            guard tf != .h12 else { return "SPIKE 云带 V1.9" }
+            return indicatorSettings.cloudV19.lock12HCloudDirection
+                ? "SPIKE 云带 V1.9 · 12H/\(tf.label)"
+                : "SPIKE 云带 V1.9 · 纯\(tf.label)"
+        case .playbookV3:
+            let scope = PlaybookModelV3Engine.rangeScope(for: activePeriod).rawValue
+            let settings = indicatorSettings.playbookV3
+            let score = settings.minDisplayScore > 0 ? " · >=\(settings.minDisplayScore)" : ""
+            return "SPIKE V3.0 (\(settings.enabledModelSummary) · \(scope)\(score))"
+        case .dualMA: return "双均线 V1.1"
+        case .momentumV1:
+            let ms = indicatorSettings.momentumV1
+            return "动能指标 1.0 (\(ms.maType.label) \(ms.maLength))"
+        }
+    }
+
+    func historyLoadingBadge(metrics: ChartLayoutMetrics, missingHistory: Bool = false) -> some View {
         HStack(spacing: 5) {
-            ProgressView()
-                .controlSize(.mini)
-                .scaleEffect(0.75)
-            Text("加载历史 K 线…")
+            if !missingHistory {
+                ProgressView()
+                    .controlSize(.mini)
+                    .scaleEffect(0.75)
+            }
+            Text(missingHistory ? "该周期尚未覆盖原时点，已定位到最早可用 K 线" : "加载历史 K 线…")
                 .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(palette.canvasTextSecondary)
         }
@@ -440,6 +392,7 @@ extension DesktopCandleCanvas {
                 }
             },
             onPan: { dx, dy in
+                controller.clearPeriodAnchor()
                 controller.glide = nil
                 let nextOffset = ChartPanMath.pannedOffset(
                     current: controller.rightOffsetBars,
@@ -481,6 +434,7 @@ extension DesktopCandleCanvas {
                 let oldRightPos = totalSpan + controller.rightOffsetBars
                 let anchorBarPos = oldRightPos - (metrics.plotRect.maxX - anchorX) / oldSpacing
                 let newRightPos = anchorBarPos + (metrics.plotRect.maxX - anchorX) / newSpacing
+                controller.clearPeriodAnchor()
                 controller.spacing = newSpacing
                 controller.rightOffsetBars = ChartPanMath.clampOffset(
                     newRightPos - totalSpan,
@@ -754,6 +708,7 @@ extension DesktopCandleCanvas {
         let oldRightPos = totalSpan + controller.rightOffsetBars
         let anchorBarPos = oldRightPos - (metrics.plotRect.maxX - anchorX) / oldSpacing
         let newRightPos = anchorBarPos + (metrics.plotRect.maxX - anchorX) / newSpacing
+        controller.clearPeriodAnchor()
         controller.spacing = newSpacing
         controller.rightOffsetBars = ChartPanMath.clampOffset(
             newRightPos - totalSpan,
@@ -787,6 +742,7 @@ extension DesktopCandleCanvas {
             let totalSpan = CGFloat((last - first) / activePeriod.seconds)
             let tMaxPos = CGFloat((tMax - first) / activePeriod.seconds)
             let padBars = (metrics.plotRect.width * 0.03) / newSpacing
+            controller.clearPeriodAnchor()
             controller.spacing = newSpacing
             controller.rightOffsetBars = ChartPanMath.clampOffset(
                 (tMaxPos + padBars) - totalSpan,
@@ -967,7 +923,8 @@ extension DesktopCandleCanvas {
                 target.extendRight = !(target.extendRight == true)
                 onUpdateDrawing(target, true)
             },
-            onOpenChartSettings: onOpenChartSettings
+            onOpenChartSettings: onOpenChartSettings,
+            structureAction: structureMenu(at: point, mapper: mapper)
         )
     }
 
@@ -988,60 +945,58 @@ private struct IndicatorLegendRow: View {
     let palette: TerminalPalette
     var onSettings: (() -> Void)? = nil
     var onEdit: (() -> Void)? = nil
-    let action: () -> Void
+    let onToggle: () -> Void
+    let onRemove: () -> Void
 
     @State private var isHovered = false
 
     var body: some View {
-        let fg: Color = {
-            if palette.darkCanvas {
-                return active ? Color(hex: 0x9397A3) : Color(hex: 0x6A6E7A)
-            }
-            return active ? palette.canvasTextSecondary : palette.canvasTextMuted.opacity(0.68)
-        }()
-
-        return HStack(spacing: 5) {
-            Button(action: action) {
-                HStack(spacing: 7) {
+        let fg = palette.darkCanvas
+            ? Color(hex: active ? 0x9397A3 : 0x6A6E7A)
+            : (active ? palette.canvasTextSecondary : palette.canvasTextMuted)
+        HStack(spacing: 2) {
+            Button(action: onToggle) {
+                HStack(spacing: 6) {
                     Text(title)
-                        .font(.system(size: 12.5, weight: .regular))
+                        .font(.system(size: 12.5))
                         .foregroundStyle(isHovered ? palette.canvasTextPrimary : fg)
                         .lineLimit(1)
-                    LegendEyeGlyph(hidden: !active, color: isHovered ? palette.canvasTextPrimary : (active ? fg.opacity(0.80) : palette.canvasTextPrimary.opacity(0.88)))
-                        .frame(width: 19, height: 14)
-                        .opacity(isHovered || !active ? 1 : 0)
+                    LegendEyeGlyph(hidden: !active, color: palette.canvasTextPrimary)
+                        .frame(width: 18, height: 14)
+                        .opacity(isHovered || !active ? 1 : 0.65)
                 }
+                .frame(height: 21)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-
+            .help(active ? "隐藏指标" : "显示指标")
+            .accessibilityLabel((active ? "隐藏 " : "显示 ") + title)
             if let onSettings {
-                Button(action: onSettings) {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: 12, weight: .regular))
-                        .foregroundStyle(isHovered ? palette.canvasTextPrimary : palette.canvasTextMuted)
-                        .frame(width: 19, height: 17)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .opacity(isHovered ? 1 : 0)
-                .fastTooltip("设置参数与样式", edge: .trailing, darkChrome: palette.darkChrome)
+                tool("gearshape", "设置参数与样式", action: onSettings)
             }
-
             if let onEdit {
-                Button(action: onEdit) {
-                    Image(systemName: "curlybraces")
-                        .font(.system(size: 9.5, weight: .medium))
-                        .foregroundStyle(isHovered ? palette.canvasTextPrimary : palette.canvasTextMuted)
-                        .frame(width: 16, height: 14)
-                }
-                .buttonStyle(.plain)
-                .opacity(isHovered ? 1 : 0)
-                .fastTooltip("在 Pine 编辑器中修改脚本", edge: .trailing, darkChrome: palette.darkChrome)
+                tool("curlybraces", "在 Pine 编辑器中修改脚本", action: onEdit)
             }
+            tool("xmark", "从当前图表移除指标", action: onRemove)
         }
-        .padding(.vertical, 1)
+        .padding(.horizontal, 4)
+        .background(palette.canvasBg.opacity(isHovered ? 1 : 0.88), in: RoundedRectangle(cornerRadius: 4))
+        .contentShape(Rectangle())
         .onHover { isHovered = $0 }
+        .padding(.leading, -4)
+    }
+
+    private func tool(_ icon: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(isHovered ? palette.canvasTextPrimary : palette.canvasTextSecondary)
+                .frame(width: 21, height: 21)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(label)
+        .accessibilityLabel(label + " " + title)
     }
 }
 

@@ -10,12 +10,14 @@
   'use strict';
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const BREADTH='breadth-ema20',LIVE_BREADTH='live-breadth',CLOUD='live-cloud-v17',TL4H_COMBO='live-tl4h-combo',TL4H_L3='live-tl4h-l3',TL4H_B3='live-tl4h-b3';
+  const M1_TL4H='m1-tl4h-btcred',M1_FVG='m1-prefvg-b514',M1_TOP20='m1-top20-maker';
   const isTl4hTrack=t=>t===TL4H_COMBO||t===TL4H_L3||t===TL4H_B3;
-  const label=t=>({60:'60m',5:'5m',[BREADTH]:'全市场下轨反弹',[CLOUD]:'云带 v1.7 · 12H 逆向'}[t]||t);
+  const isM1BookTrack=t=>t===M1_TL4H||t===M1_FVG||t===M1_TOP20;
+  const label=t=>({60:'60m',5:'5m',[BREADTH]:'全市场下轨反弹',[CLOUD]:'云带 v1.7 · 12H 逆向',[M1_TL4H]:'M1-D · TL4H+BTC红云',[M1_FVG]:'M1 · 扫前FVG+5-14共振',[M1_TOP20]:'M1 · Top20限价'}[t]||t);
   // Stitch 1e1df06e25b64257b3f0de741e8f8c81: independent pre-touch account.
   // Stitch b68a20f625754c90bcb269e72f43844c: 4H trendline L3/S1/B3 forward paper accounts.
-  const TITLES={[TL4H_COMBO]:'4H趋势线 · L3多 + S1空 · 等风险1.5%',[TL4H_L3]:'4H趋势线 · 纯多L3 · 等风险1.5%',[TL4H_B3]:'4H趋势线 · 三步共振B3 · 等风险1.2%','live-breadth':'全市场宽度信号 · SOL 计资金','live-wick6x3':'插针收盘 · 6份3倍','live-wick6x3mid':'浅穿中点 · 6份3倍','live-wick3x3':'插针收盘 · 3份3倍','live-wick6x3hi':'插针收盘 · 6份3倍 · 高分加仓','live-wick3x3far':'插针收盘 · 3份3倍 · 离1.618≥1.5%','live-allin3':'触价前评分 · 模拟运行',60:'等待回收',5:'快速确认',v3:'分数决定目标',v3add:'逆向分步加仓',spike:'排列过滤插针',v3lock:'回收后锁住利润',allin3:'单仓 · 梭哈3倍',v3add20:'20份动态保证金 · 3倍加仓'};
-  const ROW_SUBTITLES={...TITLES,[TL4H_COMBO]:'L3多+S1空',[TL4H_L3]:'1H云带多',[TL4H_B3]:'报警72h+绿云多','live-breadth':'6日持仓','live-wick6x3':'插针 · 6份3倍','live-wick3x3':'插针 · 3份3倍','live-wick6x3mid':'6份3倍','live-wick6x3hi':'高分×1.5 · 6份3倍','live-wick3x3far':'离1.618≥1.5% · 3份','live-allin3':'触价前评分',[BREADTH]:'SOL 篮子回测',[CLOUD]:'12H 云带回测'};
+  const TITLES={[TL4H_COMBO]:'4H趋势线 · L3多 + S1空 · 等风险1.5%',[TL4H_L3]:'4H趋势线 · 纯多L3 · 等风险1.5%',[TL4H_B3]:'4H趋势线 · 三步共振B3 · 等风险1.2%',[M1_TL4H]:'M1-D 最高胜率 · 4H阻力线+BTC红云',[M1_FVG]:'M1 高赔率 · 扫前FVG+同周5-14币共振',[M1_TOP20]:'M1 Top20主流币 · 仅限Maker挂单','live-breadth':'全市场宽度信号 · SOL 计资金','live-wick6x3':'插针收盘 · 6份3倍','live-wick6x3mid':'浅穿中点 · 6份3倍','live-wick3x3':'插针收盘 · 3份3倍','live-wick6x3hi':'插针收盘 · 6份3倍 · 高分加仓','live-wick3x3far':'插针收盘 · 3份3倍 · 离1.618≥1.5%','live-allin3':'触价前评分 · 模拟运行',60:'等待回收',5:'快速确认',v3:'分数决定目标',v3add:'逆向分步加仓',spike:'排列过滤插针',v3lock:'回收后锁住利润',allin3:'单仓 · 梭哈3倍',v3add20:'20份动态保证金 · 3倍加仓'};
+  const ROW_SUBTITLES={...TITLES,[TL4H_COMBO]:'L3多+S1空',[TL4H_L3]:'1H云带多',[TL4H_B3]:'报警72h+绿云多',[M1_TL4H]:'胜率59.6%·全压测PASS',[M1_FVG]:'OOS+0.34R·盈亏比3.0',[M1_TOP20]:'Top20·严禁市价追','live-breadth':'6日持仓','live-wick6x3':'插针 · 6份3倍','live-wick3x3':'插针 · 3份3倍','live-wick6x3mid':'6份3倍','live-wick6x3hi':'高分×1.5 · 6份3倍','live-wick3x3far':'离1.618≥1.5% · 3份','live-allin3':'触价前评分',[BREADTH]:'SOL 篮子回测',[CLOUD]:'12H 云带回测'};
   const rowSubtitle=t=>ROW_SUBTITLES[t]||'';
   // Existing account picker and book, Stitch 1caa5938d14240e6b8e95e0436d44c5e.
   const BOOK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v15c3-1 6-1 10 2 4-3 7-3 10-2V4c-2-1-6-2-10 1Zm0 0v16"/></svg>';
@@ -25,6 +27,14 @@
   const LAYOUT_KEY='spike:paper-account-layout:v2';
   const isWickTrack=t=>['live-wick6x3','live-wick6x3mid','live-wick3x3','live-wick6x3hi','live-wick3x3far'].includes(t);
   function overviewHTML(d,track){
+    if(isM1BookTrack(track)){
+      const meta={
+        [M1_TL4H]:['1.2% 等风险','6 槽 · 上限 0.75x','15m 拒收确认 · Mid 止盈'],
+        [M1_FVG]:['1.2% 等风险','6 槽 · 上限 0.75x','12h 边沿 Maker 限价 · 对侧止盈'],
+        [M1_TOP20]:['1.2% 等风险','6 槽 · 上限 0.75x','15m 拒收 · 严禁市价滑点'],
+      }[track];
+      return `<div class="rs-section-title"><h1>${esc(label(track))}<em>${esc(TITLES[track])}</em></h1></div><div class="rs-facts"><div><small>单笔风险</small><b>${meta[0]}</b></div><div><small>组合约束</small><b>${meta[1]}</b></div><div><small>入场与目标</small><b>${meta[2]}</b></div></div>`;
+    }
     if(isTl4hTrack(track)){const cfg=d?.[track],volWan=typeof cfg?.min_vol24h_usdt==='number'&&Number.isFinite(cfg.min_vol24h_usdt)?cfg.min_vol24h_usdt/1e4:undefined;return `<div class="rs-section-title"><h1>${esc(label(track))}<em>${esc(TITLES[track])}</em></h1></div><div class="rs-facts"><div><small>单笔风险</small><b>${num(cfg?.risk_pct,1)}% <small>等风险定仓</small></b></div><div><small>并发槽位</small><b>${num(cfg?.slots,0)} <small>槽 · 上限 ${num(cfg?.max_slot_notional_x,2)}x</small></b></div><div><small>流动性门槛</small><b>≥ ${num(volWan,0)} <small>万U / 24h</small></b></div></div>${!cfg?'<p class="rs-warning">策略规则尚未读取，参数保持空缺。稍后重新打开可重试。</p>':''}`;}
     if(track===LIVE_BREADTH){const b=d?.[LIVE_BREADTH];return `<div class="rs-section-title"><h1>${esc(label(track))}<em>${esc(TITLES[track])}</em></h1></div><div class="rs-facts"><div><small>信号</small><b>${num(b?.count_min,0)}–${num(b?.count_max,0)} <small>个币 / 5分钟</small></b></div><div><small>观察</small><b>${num(b?.observe_minutes,0)} <small>分钟零新增</small></b></div><div><small>持有</small><b>${num(b?.hold_days,0)} <small>天</small></b></div></div>${!b?'<p class="rs-warning">策略规则尚未读取，参数保持空缺。稍后重新打开可重试。</p>':''}`;}
     const current=d?.tracks?.[track],wick=isWickTrack(track),lock=track==='v3lock',v3=['v3','v3add','v3lock','v3add20'].includes(track);
@@ -36,6 +46,15 @@
     return `<div class="rs-section-title"><h1>${esc(label(track))}<em>${esc(TITLES[track])}</em></h1></div><div class="rs-facts"><div><small>确认周期</small><b>${num(current?.confirm_minutes,0)} <small>分钟</small></b></div><div><small>入场分门槛</small><b>≥ ${num(threshold,4)}</b></div><div><small>${lock?'利润锁':'保护偏移'}</small><b>${protection}</b></div></div>${!current?'<p class="rs-warning">策略规则尚未读取，参数保持空缺。稍后重新打开可重试。</p>':''}`;
   }
   function flowHTML(track){
+    if(isM1BookTrack(track)){
+      if(track===M1_TL4H){
+        return '<ol class="rs-flow"><li><b>锚定宏观共振</b><span>仅当个币处于活跃 V1.9 4H 阻力趋势线假突破共振区，且 BTC 4H 云带呈空头红云（EMA20 &lt; EMA50）时激活做空准入。</span></li><li><b>等 M1-D 扫损与 2/2 MSB</b><span>1H 扫破纽约周一高点（MonH）后收回区间，并有效收盘跌破起扫前 2/2 摇摆低点形成 MSB（收盘尚未破 Mid）。</span></li><li><b>15m 实体收阴拒收确认</b><span>MSB 确认后 12 小时内，价格反抽至外侧供应区并由 15m 实体收阴拒收确认入场（R15m_reject_12h）；止损放扫损高点 +0.15%（风险过滤 0.4%–12.0%）。</span></li><li><b>全仓 Mid 止盈与风控</b><span>全仓在纽约周一区间中轴（Mid）限价止盈（T1_mid），否则周尾到期市价平仓；单笔等风险 1.2%，最多并发 6 槽，单槽上限 0.75x 权益、3x 杠杆。</span></li></ol>';
+      }
+      if(track===M1_FVG){
+        return '<ol class="rs-flow"><li><b>扫前 6 根内存在失衡 FVG</b><span>扫破前 6 根连续 1H K 线内须存在 3K 顺向 FVG 缺口（空单找看涨 FVG，多单找看跌 FVG），过滤慢推真突破，只抓急拉/急砸流动性扫损。</span></li><li><b>同周同向 5–14 币因果共振</b><span>截至当前 1H MSB 收盘时刻，本周同方向累计已确认 M1 MSB 的独立币种数须落在 5–14 币黄金共振带（严格因果，绝不偷看后续）。</span></li><li><b>12h 边沿 Maker 限价挂单</b><span>确认 MSB 后 12 小时内，直接在周一边界沿挂 Maker 限价单（2bp），未成交前若价格提前触及 Mid 或破止损则自动撤单不追。</span></li><li><b>对侧周一边界 3R+ 大赔率止盈</b><span>硬止损放扫损极值外 ±0.15%（0.4%–12.0%），全仓看向对侧周一边界（T3_opp）；单笔等风险 1.2%、6 槽、0.75x 上限、3x 杠杆（注意全期回撤 54.3% 且严禁改市价追单）。</span></li></ol>';
+      }
+      return '<ol class="rs-flow"><li><b>限定 Top20 主流高流动池</b><span>仅在 BTC/ETH/SOL/BNB/XRP/DOGE 等 20 个高流动性主流永续合约运行严格因果 1H M1 扫损收回引擎。</span></li><li><b>严格 1H 2/2 Swing MSB 确认</b><span>先扫破周一边界，后 1H 收盘打穿起扫前 2/2 摇摆点形成 MSB（收盘未破 Mid），划出外侧供需框。</span></li><li><b>15m 拒收与 Maker 限价纪律</b><span>回踩供需区由 15m 实体拒收确认（R15m_reject_12h），但压测表明 10bp 市价滑点会吞噬全部正期望，研究与执行必须严守限价挂单纪律、严禁市价追单。</span></li><li><b>对侧边界止盈与 6 槽风控</b><span>硬止损放扫损针尖外 ±0.15%，止盈看向对侧周一边界（T3_opp），单笔等风险 1.2%、最多 6 槽、0.75x 上限、3x 杠杆。</span></li></ol>';
+    }
     if(isTl4hTrack(track)){
       if(track===TL4H_B3){
         return '<ol class="rs-flow"><li><b>等急跌洗盘报警</b><span>只读监听全市场下轨 1.618 急跌全局报警（5m ≥ 25 币），开启 72 小时右侧观察窗。</span></li><li><b>等 BTC 4H 绿云 + 1H 突破</b><span>要求 BTC 4H EMA20 &gt; 50 确认企稳，个币（排除稳定币与 BTC，24h 量 ≥ 500 万 U）1H 收盘上破 V1.9 4H 压力线（止损宽幅 1%–25%），同小时按成交额优先录取。</span></li><li><b>等风险 + 限流定仓</b><span>单笔风险锁定为净值 1.2%，滚动 24h 限开 2 笔，最多并发 6 槽，单槽上限 0.75x、3x 杠杆。</span></li><li><b>纪律退出</b><span>触发前低止损、1H 云带翻红或满 240h（10 天）市价退出。</span></li></ol>';
@@ -71,7 +90,7 @@
   }
   const DRAG_GRIP='<svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1"/><circle cx="7" cy="3" r="1"/><circle cx="3" cy="7" r="1"/><circle cx="7" cy="7" r="1"/><circle cx="3" cy="11" r="1"/><circle cx="7" cy="11" r="1"/></svg>';
   function rowMetaHTML(t){
-    const tag=t===TL4H_COMBO?'<em class="rs-account-tag">多空·等风险1.5%</em>':t===TL4H_L3?'<em class="rs-account-tag">纯多·等风险1.5%</em>':t===TL4H_B3?'<em class="rs-account-tag">三步共振·1.2%</em>':t===LIVE_BREADTH?'<em class="rs-account-tag">宽度·SOL</em>':t==='live-wick6x3mid'?'<em class="rs-account-tag">浅穿中点</em>':'';
+    const tag=isM1BookTrack(t)?'<em class="rs-account-tag">M1研究小册</em>':t===TL4H_COMBO?'<em class="rs-account-tag">多空·等风险1.5%</em>':t===TL4H_L3?'<em class="rs-account-tag">纯多·等风险1.5%</em>':t===TL4H_B3?'<em class="rs-account-tag">三步共振·1.2%</em>':t===LIVE_BREADTH?'<em class="rs-account-tag">宽度·SOL</em>':t==='live-wick6x3mid'?'<em class="rs-account-tag">浅穿中点</em>':'';
     const sub=rowSubtitle(t);
     return (tag||sub)?`<span class="rs-row-sub">${tag}${sub?`<small>${esc(sub)}</small>`:''}</span>`:'';
   }
@@ -246,7 +265,7 @@
     const embedded=!!host,trigger=root.querySelector('[data-rp="track"]');
     let storage;try{storage=window.localStorage;}catch{}
     const stored=key=>{try{return JSON.parse(storage?.getItem(key)||'null');}catch{return null;}};
-    const catalog=[...tracks,BREADTH,CLOUD];
+    const catalog=[...tracks,BREADTH,CLOUD,M1_TL4H,M1_FVG,M1_TOP20];
     let layout=accountLayout(stored(LAYOUT_KEY),catalog,stored(ORDER_KEY)),drag=null,dragFrame=0,blockedUntil=0;
     const picker=document.createElement('div');picker.id='rs-account-picker';picker.className='rs-account-picker'+(embedded?' is-embedded':'');
     if(!embedded){picker.setAttribute('popover','auto');picker.setAttribute('role','dialog');}
@@ -477,7 +496,7 @@
       }
     });
     picker.addEventListener('click',event=>{if(event.detail!==0&&Date.now()<blockedUntil){event.preventDefault();event.stopPropagation();return;}const b=event.target.closest('button');if(!b)return;if(b.hasAttribute('data-account-more')){setMore(groups.more.hidden);return;}
-      if(b.dataset.strategySelect){onSelect(b.dataset.strategySelect);sync(true);if(embedded)onPicked?.(b.dataset.strategySelect);else{picker.hidePopover?.();trigger?.focus({preventScroll:true});}return;}
+      if(b.dataset.strategySelect){if(isM1BookTrack(b.dataset.strategySelect)){if(!embedded)picker.hidePopover?.();show(b.dataset.strategySelect);return;}onSelect(b.dataset.strategySelect);sync(true);if(embedded)onPicked?.(b.dataset.strategySelect);else{picker.hidePopover?.();trigger?.focus({preventScroll:true});}return;}
       if(b.dataset.strategyBook){if(!embedded)picker.hidePopover?.();show(b.dataset.strategyBook);return;}
       if(b.dataset.strategyBacktest){if(!embedded)picker.hidePopover?.();if(b.dataset.strategyBacktest===CLOUD)show(CLOUD,{chapter:'history'});else if(b.dataset.strategyBacktest===BREADTH)openBreadthReplay({});else onBacktest?.(b.dataset.strategyBacktest);}});
     function stopCharts(){chartObserver.disconnect();visibleCharts.clear();for(const frame of [chartFrame,resizeFrame,zoomFrame])cancelAnimationFrame(frame);chartFrame=resizeFrame=zoomFrame=null;bars.forEach(c=>c?.dispose());bars=[];barPaintKeys=[];line?.dispose();line=null;forwardPaintData=null;historyChart?.dispose();historyChart=null;historyPaintKey='';}
@@ -521,6 +540,10 @@
     function rules(){
       const d=getSnapshot(),current=d?.tracks?.[track];
       el('#rs-overview').innerHTML=overviewHTML(d,track);
+      if(isM1BookTrack(track)){
+        el('#rs-rules').innerHTML=`<div class="rs-section-title"><h2>从扫损到退出</h2></div>${flowHTML(track)}<p class="rs-muted">本小册为只读历史研究回测档案（非模拟盘或实盘账户）；详细 IS/OOS 切分与 10bp 滑点+资金费压测见上方回测章节。</p>`;
+        return;
+      }
       el('#rs-rules').innerHTML=`<div class="rs-section-title"><h2>从触价到退出</h2></div>${flowHTML(track)}<h3>本策略当前规则</h3><div class="rs-current-rules">${current?renderRules(d,track):'<p>正在读取策略数据。</p>'}</div><p class="rs-muted">规则取自当前只读模拟盘接口；历史回测版本差异见回测章节。</p>`;
     }
     function clearBookLocation(){window.SpikeBreadthBookRoute?.write(null);}
@@ -607,7 +630,7 @@
       clearTimeout(closing);epoch++;const token=epoch;track=next;open=true;chartData=null;research=null;history=null;historyView=null;historyMode='equity';analytics?.setActive(false);requests.cancel();requests=window.SpikeRuntime.createRequests();stopCharts();
       analytics=null;
       el('[data-book-label]').textContent=label(track);
-      el('#rs-forward').innerHTML=(track===BREADTH||track===CLOUD)?'<div class="rs-section-title"><h2>前向资金</h2></div><p>正在读取模拟账户…</p>':forwardTemplate;
+      el('#rs-forward').innerHTML=(track===BREADTH||track===CLOUD)?'<div class="rs-section-title"><h2>前向资金</h2></div><p>正在读取模拟账户…</p>':isM1BookTrack(track)?'<div class="rs-section-title"><h2>前向资金</h2></div><p class="rs-muted">当前仅归档为只读历史研究策略小册，未开通模拟盘或实盘资金账户；可点击历史回测中的日历日期或「回测交易」按钮逐笔查验 1H K 线复盘。</p>':forwardTemplate;
       if(track===BREADTH){
         el('#rs-overview').innerHTML='<div class="rs-section-title"><h1>全市场下轨反弹<em>普通 BTC · 4H EMA20 过滤</em></h1></div><div class="rs-facts"><div><small>方向</small><b>做多</b></div><div><small>交易标的</small><b>BTC / 山寨篮子</b></div><div><small>信号</small><b>周一下轨首触</b></div></div>';
         el('#rs-rules').innerHTML='';
@@ -618,7 +641,9 @@
       const selected=track;
       if(selected===CLOUD){await showCloud(token,options);return;}
       if(selected===BREADTH){void pollBreadthForward(token);await showBreadth(token,options);return;}
-      analytics=createFeed({read:()=>requests.json(`/api/monday-reclaim-paper/analytics?track=${selected}&days=0`),validateData:d=>window.SpikeReclaimAnalytics.validate(d,selected,0),cancel:()=>{},change:renderForward});
+      if(!isM1BookTrack(selected)){
+        analytics=createFeed({read:()=>requests.json(`/api/monday-reclaim-paper/analytics?track=${selected}&days=0`),validateData:d=>window.SpikeReclaimAnalytics.validate(d,selected,0),cancel:()=>{},change:renderForward});
+      }
       try{
         const receipts=await Promise.allSettled([requests.json('/static/strategy-booklet/research.json'),requests.json(`/static/strategy-booklet/${selected}-history.json`)]);if(!open||token!==epoch)return;
         if(receipts[0].status!=='fulfilled')throw receipts[0].reason;

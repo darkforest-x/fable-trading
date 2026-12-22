@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 1:1 TradingView Indicator Settings Modal (Inputs / Style tabs, live preview, Reset Defaults, translucent glass card).
 struct IndicatorSettingsModal: View {
+    @AppStorage(RangeExtensionInk.storageKey) private var unified1618 = true
     var store: WorkspaceStore
     let target: IndicatorSettingsTarget
     let palette: TerminalPalette
@@ -12,6 +13,11 @@ struct IndicatorSettingsModal: View {
     }
 
     @State private var activeTab: Tab = .inputs
+    private var editingResearchModels: Bool {
+        let cfg = store.activeTab.overlayConfig
+        return cfg.showPlaybookModelsV6 && target == cfg.v6SettingsTarget
+    }
+
     @State private var originalSnapshot: IndicatorSettings = .default
     @State private var originalOverlayConfig: ChartOverlayConfig = ChartOverlayConfig()
 
@@ -24,7 +30,7 @@ struct IndicatorSettingsModal: View {
             VStack(spacing: 0) {
                 // Header
                 HStack {
-                    Text(target.title)
+                    Text(editingResearchModels ? (target == .playbookV4 ? "SPIKE V6.0 · 与 V4.2 共用结构模型设置" : "SPIKE V6.0 · 与 V3.0 共用日历模型设置") : target.title)
                         .font(.system(size: 14.5, weight: .semibold))
                         .foregroundStyle(palette.textPrimary)
                     Spacer()
@@ -73,14 +79,18 @@ struct IndicatorSettingsModal: View {
                         switch target {
                         case .cloudV19:
                             if activeTab == .inputs { cloudV19Inputs } else { cloudV19Styles }
-                        case .playbookV3:
-                            if activeTab == .inputs { playbookV3Inputs } else { playbookV3Styles }
-                        case .monthFib:
-                            if activeTab == .inputs { monthFibInputs } else { monthFibStyles }
+                        case .playbookV3, .playbookV4:
+                            if activeTab == .inputs {
+                                if target == .playbookV4 { structureInputs }
+                                playbookInputs
+                            } else {
+                                playbookStyles
+                                if target == .playbookV4 { structureStyles }
+                            }
+                        case .playbookV7:
+                            if activeTab == .inputs { playbookV7Inputs } else { playbookV7Styles }
                         case .dualMA:
                             if activeTab == .inputs { dualMAInputs } else { dualMAStyles }
-                        case .orderSignalV3:
-                            if activeTab == .inputs { orderSignalV3Inputs } else { orderSignalV3Styles }
                         case .momentumV1:
                             if activeTab == .inputs { momentumV1Inputs } else { momentumV1Styles }
                         case .spikeBurstV1:
@@ -249,10 +259,122 @@ struct IndicatorSettingsModal: View {
             }
             .disabled(!tab.overlayConfig.showV19Markers)
             .opacity(tab.overlayConfig.showV19Markers ? 1 : 0.45)
-            toggleRow("V1.9 灰绿 K 线配色", isOn: Binding(get: { tab.overlayConfig.useV19CandlePalette }, set: { tab.overlayConfig.useV19CandlePalette = $0 }))
-            colorRow("周一 K 线颜色", hex: s.indicatorSettings.cloudV19.mondayCandleHex)
-            colorRow("普通 K 线颜色", hex: s.indicatorSettings.cloudV19.ordinaryCandleHex)
+            if store.candleStyle.pinOceanCandles {
+                Text("已固定深海冰蓝 K 线。可在「外观与密度」中取消固定。")
+                    .font(.caption).foregroundStyle(palette.textSecondary)
+            } else {
+                toggleRow("V1.9 灰绿 K 线配色", isOn: Binding(get: { tab.overlayConfig.useV19CandlePalette }, set: { tab.overlayConfig.useV19CandlePalette = $0 }))
+                colorRow("周一 K 线颜色", hex: s.indicatorSettings.cloudV19.mondayCandleHex)
+                colorRow("普通 K 线颜色", hex: s.indicatorSettings.cloudV19.ordinaryCandleHex)
+            }
             toggleRow("信号关键 K 蓝色高亮", isOn: Binding(get: { tab.overlayConfig.showV19KeyCandles }, set: { tab.overlayConfig.showV19KeyCandles = $0 }))
+        }
+    }
+
+    // MARK: - Structure range (Stitch HTML 459e9ee71b5a44b0895090db64847f81)
+
+    private var structureInputs: some View {
+        let s = Bindable(store)
+        let tab = store.activeTab
+        let pinned = tab.pinnedStructureID != nil
+        let mode = store.indicatorSettings.structureRange.confirmationMode
+        let condition = mode == .singleSide ? "上沿或下沿任一侧复测并收回" : "上下沿交替复测且都收回"
+        return VStack(alignment: .leading, spacing: 11) {
+            if !editingResearchModels {
+                toggleRow("显示 V4.2 结构模型 · 主图 \(tab.effectivePeriod.label)", isOn: Binding(
+                    get: { tab.overlayConfig.showPlaybookModelsV4 },
+                    set: { tab.overlayConfig.showPlaybookModelsV4 = $0; tab.recomputeIndicators() }
+                ))
+            }
+            toggleRow("小周期固定用 1H 区间", isOn: s.indicatorSettings.structureRange.fixedH1OnLowerPeriods)
+            Text("开启后，1H 以下共用小时区间和 1.618，MSB 与回踩按主图周期判断。关闭后区间跟随主图。")
+                .font(.system(size: 11)).foregroundStyle(palette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            sectionTitle("区间确认方式 · \(tab.structurePeriod.label)")
+            Picker("区间确认方式", selection: s.indicatorSettings.structureRange.confirmationMode) {
+                ForEach(StructureConfirmationMode.allCases, id: \.self) { option in
+                    Text("\(option.label)收回").tag(option)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            Text("\(condition)后启用 M1–M4。复测拐点由左右各 2 根 K 线确认。连续两根 \(tab.structurePeriod.label) K 线收在同一侧区间外，区间失效。")
+                .font(.system(size: 11)).foregroundStyle(palette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            sectionTitle("反向波段取点")
+            Picker("取点", selection: s.indicatorSettings.structureRange.useLastTest) {
+                Text("同一影线区最后一次测试").tag(true)
+                Text("最高或最低影线").tag(false)
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            if tab.overlayConfig.usesStructureChart {
+                sectionTitle(pinned ? "已固定 · 北京时间" : "最新确认 · 北京时间")
+                if let box = tab.displayedStructureRanges.last {
+                    Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
+                        GridRow {
+                            Text("高点")
+                            Text(PriceFormatter.format(box.high))
+                            Text(PriceFormatter.shanghaiShort(epochSeconds: box.highTime))
+                        }
+                        GridRow {
+                            Text("低点")
+                            Text(PriceFormatter.format(box.low))
+                            Text(PriceFormatter.shanghaiShort(epochSeconds: box.lowTime))
+                        }
+                        if let highTest = box.highRetestTime {
+                            GridRow {
+                                Text("上沿复测")
+                                Text(PriceFormatter.shanghaiFull(epochSeconds: highTest)).gridCellColumns(2)
+                            }
+                        }
+                        if let lowTest = box.lowRetestTime {
+                            GridRow {
+                                Text("下沿复测")
+                                Text(PriceFormatter.shanghaiFull(epochSeconds: lowTest)).gridCellColumns(2)
+                            }
+                        }
+                        GridRow {
+                            Text("确认")
+                            Text(PriceFormatter.shanghaiFull(epochSeconds: box.readyTime)).gridCellColumns(2)
+                        }
+                        if let expiry = box.invalidatedAt {
+                            GridRow {
+                                Text("失效")
+                                Text(PriceFormatter.shanghaiFull(epochSeconds: expiry)).gridCellColumns(2)
+                            }
+                        }
+                    }
+                    .font(.system(size: 12)).monospacedDigit().foregroundStyle(palette.textPrimary)
+                } else {
+                    Text(pinned ? "固定区间尚未确认或未载入，请检查回放时间与历史数据。" : "暂无有效区间，等待\(condition)。")
+                        .font(.system(size: 12)).foregroundStyle(palette.textSecondary)
+                }
+                if pinned || !tab.structureRanges.isEmpty {
+                    Button(pinned ? "恢复自动切换" : "固定最新区间") {
+                        tab.pinnedStructureID = pinned ? nil : tab.structureRanges.last?.id
+                    }
+                }
+                Text("实心点是原始高低点，空心圈标记复测，短竖线标记确认。两种模式分别记住固定区间。跌破失效后，延续下探并扫过下 1.618 时单独跟踪 M1-C。")
+                    .font(.system(size: 11)).foregroundStyle(palette.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var structureStyles: some View {
+        let s = Bindable(store)
+        return VStack(alignment: .leading, spacing: 11) {
+            sectionTitle("区间与延伸线")
+            toggleRow("区间线与 1.618 跟随 V3 样式", isOn: s.indicatorSettings.structureRange.followV3Style)
+            if !store.indicatorSettings.structureRange.followV3Style {
+                colorRow("高低点颜色", hex: s.indicatorSettings.structureRange.boundaryHex)
+                widthRow("区间与 1.618 线宽", value: s.indicatorSettings.structureRange.lineWidth)
+            }
+            toggleRow("展示中线", isOn: s.indicatorSettings.structureRange.showMidpoint)
+            toggleRow("显示上下 1.618", isOn: s.indicatorSettings.structureRange.showExtensions)
+            toggleRow("显示右轴价格", isOn: s.indicatorSettings.structureRange.showLabels)
+            toggleRow("自动切换时淡显历史区间", isOn: s.indicatorSettings.structureRange.showHistory)
         }
     }
 
@@ -285,8 +407,11 @@ struct IndicatorSettingsModal: View {
         let s = Bindable(store)
         return VStack(alignment: .leading, spacing: 11) {
             sectionTitle("线条颜色与线型")
-            colorRow("上 1.618 颜色", hex: s.indicatorSettings.monthFib.upper1618Hex)
-            colorRow("下 1.618 颜色", hex: s.indicatorSettings.monthFib.lower1618Hex)
+            toggleRow("统一 1.618 配色", isOn: $unified1618)
+            if !unified1618 {
+                colorRow("上 1.618 颜色", hex: s.indicatorSettings.monthFib.upper1618Hex)
+                colorRow("下 1.618 颜色", hex: s.indicatorSettings.monthFib.lower1618Hex)
+            }
             toggleRow("显示首周高低点线", isOn: s.indicatorSettings.monthFib.showFirstWeekBounds)
             if store.indicatorSettings.monthFib.showFirstWeekBounds {
                 colorRow("首周高低点颜色", hex: s.indicatorSettings.monthFib.boundaryHex)
@@ -488,14 +613,17 @@ struct IndicatorSettingsModal: View {
             store.activeTab.overlayConfig.showTrendline = true
         case .playbookV3:
             store.indicatorSettings.playbookV3 = .default
-            store.activeTab.overlayConfig.showPlaybookModelsV3 = true
-        case .monthFib:
-            store.indicatorSettings.monthFib = .default
-            store.activeTab.overlayConfig.showMonthFib = true
+            if !editingResearchModels { store.activeTab.overlayConfig.isPlaybookV3Active = true }
+        case .playbookV4:
+            store.indicatorSettings.playbookV4 = .default
+            if !editingResearchModels { store.activeTab.overlayConfig.showPlaybookModelsV4 = true }
+            store.indicatorSettings.structureRange = .default
+            store.activeTab.pinnedStructureID = nil
+        case .playbookV7:
+            store.indicatorSettings.playbookV7 = .default
+            store.activeTab.overlayConfig.showPlaybookModelsV7 = true
         case .dualMA:
             store.indicatorSettings.dualMA = .default
-        case .orderSignalV3:
-            store.indicatorSettings.orderSignalV3 = .default
         case .momentumV1:
             store.indicatorSettings.momentumV1 = .default
         case .spikeBurstV1:
@@ -508,42 +636,6 @@ struct IndicatorSettingsModal: View {
             store.indicatorSettings.fanshenV1 = .default
         case .stochastic:
             store.indicatorSettings.stochastic = .default
-        }
-    }
-
-    // MARK: - Order Signal V3.0 Tabs
-
-    private var orderSignalV3Inputs: some View {
-        let s = Bindable(store)
-        return VStack(alignment: .leading, spacing: 11) {
-            sectionTitle("多周期复合信号参数 (1:1 正式版)")
-            HStack {
-                Text("超短对向信号过滤周期")
-                    .font(.system(size: 12))
-                    .foregroundStyle(palette.textPrimary)
-                Spacer()
-                Picker("", selection: s.indicatorSettings.orderSignalV3.ultraShortFilterHours) {
-                    Text("12小时").tag(12)
-                    Text("24小时").tag(24)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(width: 140)
-            }
-            doubleRow("聚合 VWAP 标准差倍数", value: s.indicatorSettings.orderSignalV3.vwapMult, range: 0.1...4.0, step: 0.05, format: "%.2f")
-            Text("原生内置 13 组子信号 + Box-v6 + SMA MACD + Steven PA (9+1) + DT 系统 + 18 线日/周/月 VWAP 聚合，自动按需同步 5m/10m/15m/60m 跨周期过滤。")
-                .font(.system(size: 11))
-                .foregroundStyle(palette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var orderSignalV3Styles: some View {
-        let s = Bindable(store)
-        return VStack(alignment: .leading, spacing: 11) {
-            sectionTitle("图元显示开关")
-            toggleRow("显示 M12 支撑 / 阻力虚线 (Pivot 20)", isOn: s.indicatorSettings.orderSignalV3.showSRLines)
-            toggleRow("显示右侧 Osc 动能百分比标签", isOn: s.indicatorSettings.orderSignalV3.showOscBadge)
         }
     }
 
@@ -841,52 +933,57 @@ struct IndicatorSettingsModal: View {
         }
     }
 
-    // MARK: - SPIKE Playbook V3.0 Tabs
+    // MARK: - Shared chart model controls
 
-    private var playbookV3Inputs: some View {
+    private var playbookBinding: Binding<PlaybookV3Settings> {
         let s = Bindable(store)
-        let curMinScore = store.indicatorSettings.playbookV3.minDisplayScore
+        return target == .playbookV4 ? s.indicatorSettings.playbookV4 : s.indicatorSettings.playbookV3
+    }
+
+    private var playbookInputs: some View {
+        let models = playbookBinding
+        let curMinScore = models.wrappedValue.minDisplayScore
         return VStack(alignment: .leading, spacing: 11) {
             HStack {
                 sectionTitle("模型开关")
                 Spacer()
                 Button("全选") {
-                    var next = store.indicatorSettings.playbookV3
+                    var next = models.wrappedValue
                     next.enableAllModels()
-                    store.indicatorSettings.playbookV3 = next
+                    models.wrappedValue = next
                 }
                 .buttonStyle(.plain)
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(palette.accent)
                 Text("·").foregroundStyle(palette.textMuted)
                 Button("仅 M1") {
-                    var next = store.indicatorSettings.playbookV3
+                    var next = models.wrappedValue
                     next.enableOnlyM1()
-                    store.indicatorSettings.playbookV3 = next
+                    models.wrappedValue = next
                 }
                 .buttonStyle(.plain)
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(palette.accent)
             }
 
-            toggleRow("M1-A 多头中继扫低", isOn: s.indicatorSettings.playbookV3.showM1A)
-            toggleRow("M1-B 空头中继扫高", isOn: s.indicatorSettings.playbookV3.showM1B)
-            toggleRow("M1-C 底部反转扫低", isOn: s.indicatorSettings.playbookV3.showM1C)
-            toggleRow("M1-D 顶部反转扫高", isOn: s.indicatorSettings.playbookV3.showM1D)
-            toggleRow("M2-A 破线回踩多", isOn: s.indicatorSettings.playbookV3.showM2A)
-            toggleRow("M2-D 假破陷阱空", isOn: s.indicatorSettings.playbookV3.showM2D)
-            toggleRow("M3-A 绿云突破多", isOn: s.indicatorSettings.playbookV3.showM3A)
-            toggleRow("M3-B 红云跌破空", isOn: s.indicatorSettings.playbookV3.showM3B)
-            toggleRow("M4-A 清算二探多", isOn: s.indicatorSettings.playbookV3.showM4A)
-            toggleRow("M4-B 抢跑龙头多", isOn: s.indicatorSettings.playbookV3.showM4B)
+            toggleRow("M1-A 多头中继扫低", isOn: models.showM1A)
+            toggleRow("M1-B 空头中继扫高", isOn: models.showM1B)
+            toggleRow("M1-C 底部反转扫低", isOn: models.showM1C)
+            toggleRow("M1-D 顶部反转扫高", isOn: models.showM1D)
+            toggleRow("M2-A 破线回踩多", isOn: models.showM2A)
+            toggleRow("M2-D 假破陷阱空", isOn: models.showM2D)
+            toggleRow("M3-A 绿云突破多", isOn: models.showM3A)
+            toggleRow("M3-B 红云跌破空", isOn: models.showM3B)
+            toggleRow("M4-A 清算二探多", isOn: models.showM4A)
+            toggleRow("M4-B 抢跑龙头多", isOn: models.showM4B)
 
             sectionTitle("评分过滤")
-            intRow("最低显示评分", value: s.indicatorSettings.playbookV3.minDisplayScore, range: 0...95, step: 5)
+            intRow("最低显示评分", value: models.minDisplayScore, range: 0...95, step: 5)
             HStack(spacing: 6) {
                 ForEach([(0, "全部"), (60, "≥60 (B)"), (70, "≥70 (A)"), (85, "≥85 (S)")], id: \.0) { val, lbl in
                     let active = (curMinScore == val)
                     Button {
-                        store.indicatorSettings.playbookV3.minDisplayScore = val
+                        models.wrappedValue.minDisplayScore = val
                     } label: {
                         Text(lbl)
                             .font(.system(size: 10.5, weight: active ? .semibold : .medium))
@@ -901,20 +998,139 @@ struct IndicatorSettingsModal: View {
             }
 
             sectionTitle("参数")
-            doubleRow("深踩比例", value: s.indicatorSettings.playbookV3.deepRetestRatio, range: 0.10...0.65, step: 0.05, format: "%.2f")
-            intRow("回踩窗口 (小时)", value: s.indicatorSettings.playbookV3.retestWindowHours, range: 4...72, step: 2)
+            doubleRow("深踩比例", value: models.deepRetestRatio, range: 0.10...0.65, step: 0.05, format: "%.2f")
+            intRow("回踩窗口 (小时)", value: models.retestWindowHours, range: 4...72, step: 2)
         }
     }
 
-    private var playbookV3Styles: some View {
-        let s = Bindable(store)
+    private var playbookStyles: some View {
+        let models = playbookBinding
         return VStack(alignment: .leading, spacing: 11) {
             sectionTitle("画布显示")
-            toggleRow("显示扫前 FVG 失衡区", isOn: s.indicatorSettings.playbookV3.showPreSweepFVG)
-            toggleRow("显示 30% 深踩线", isOn: s.indicatorSettings.playbookV3.showDeepRetestLine)
-            toggleRow("雷达显示因子标签", isOn: s.indicatorSettings.playbookV3.showFactorBadges)
-            toggleRow("雷达显示回踩倒计时", isOn: s.indicatorSettings.playbookV3.showRetestCountdown)
-            toggleRow("显示历史未触发区", isOn: s.indicatorSettings.playbookV3.showHistoryExpiredZones)
+            toggleRow("显示扫前 FVG 失衡区", isOn: models.showPreSweepFVG)
+            toggleRow("显示 30% 深踩线", isOn: models.showDeepRetestLine)
+            toggleRow("雷达显示因子标签", isOn: models.showFactorBadges)
+            toggleRow("雷达显示回踩倒计时", isOn: models.showRetestCountdown)
+            toggleRow("显示历史未触发区", isOn: models.showHistoryExpiredZones)
+        }
+    }
+
+    // MARK: - SPIKE V7.0 All-in-One Settings
+
+    private var playbookV7Inputs: some View {
+        let s = Bindable(store)
+        let v7 = s.indicatorSettings.playbookV7
+        return VStack(alignment: .leading, spacing: 11) {
+            sectionTitle("区间引擎 · 尺度与确认")
+            Picker("区间识别算法", selection: v7.rangeAlgorithm) {
+                ForEach(PlaybookV7RangeAlgorithm.allCases, id: \.self) { algo in
+                    Text(algo.label).tag(algo)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            toggleRow("小周期固定用 1H 区间（关闭则按当前周期如 5m/15m 画区间）", isOn: v7.fixedH1OnLowerPeriods)
+            toggleRow("保留确认当根首波扫损（防漏顶部/底部第一浪）", isOn: v7.preserveConfirmationSweep)
+            toggleRow("主区间失效后开启对称 ±1.618 恢复跟踪", isOn: v7.enableSymmetricRecovery)
+
+            if store.indicatorSettings.playbookV7.rangeAlgorithm == .swingBox {
+                Text("周期自适应摆点箱体：5m (4/4摆点 ≥0.60%) · 15m (3/3 ≥0.90%) · 1H (3/3 ≥1.80%)，自动过滤孤立长针与单边斜坡。")
+                    .font(.system(size: 11))
+                    .foregroundStyle(palette.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Picker("区间确认方式", selection: v7.confirmationMode) {
+                    ForEach(StructureConfirmationMode.allCases, id: \.self) { option in
+                        Text("\(option.label)收回").tag(option)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                toggleRow("强拒绝快确认（消除 flank=2 滞后）", isOn: v7.enableFastRejectConfirm)
+                doubleRow("主区间最小高度 (×ATR)", value: v7.minMainSpanAtr, range: 1.5...6.0, step: 0.25, format: "%.2f")
+                doubleRow("主区间最小涨跌幅 (%)", value: v7.minMainSpanPct, range: 0.0...5.0, step: 0.25, format: "%.2f")
+                intRow("主区间最小形成 K 线数", value: v7.minMainBars, range: 3...24, step: 1)
+            }
+
+            sectionTitle("实证精选交易机会 · 默认裁剪负期望噪音")
+            toggleRow("仅显示实证精选机会（TL4H-L3 · ±1.618反转 · HTF狙击）", isOn: v7.curatedEdgeOnly)
+            Text("默认只显示 4H压力线首破（TL4H-L3）、±1.618 极端清算反转与 5m 大锚位狙击；隐藏负期望 M3 追破位与纯 5m 箱体盲打。")
+                .font(.system(size: 11))
+                .foregroundStyle(palette.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            toggleRow("启用 TL4H-L3（4H压力线首破 + 1H绿云 + BTC 4H绿云）", isOn: Binding(
+                get: { store.indicatorSettings.playbookV7.isEnabled(.tl4hBreak) },
+                set: { store.indicatorSettings.playbookV7.setEnabled(.tl4hBreak, $0) }
+            ))
+            toggleRow("启用 HTF-Sniper（1H箱体边/周一 + 顺1H云带 + 5m/15m MSB）", isOn: Binding(
+                get: { store.indicatorSettings.playbookV7.isEnabled(.htfSniper) },
+                set: { store.indicatorSettings.playbookV7.setEnabled(.htfSniper, $0) }
+            ))
+            toggleRow("实验性：Stretch-MR（1H极端回归 · SL≥1.5% 剔除±20%妖币 · 默认关）", isOn: v7.showExperimentalStretchMR)
+            Text("按天聚类复审显示 Stretch-MR 同步暴跌日易集中止损且多单样本外走弱，因此默认关闭；仅建议手动打开作 1R 减半保本观察。")
+                .font(.system(size: 10.5))
+                .foregroundStyle(palette.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if !store.indicatorSettings.playbookV7.curatedEdgeOnly {
+                sectionTitle("传统研究模型 · 15m MSB 与 M1–M4 逐项开关")
+                toggleRow("启用 15m 早期微结构 MSB（减少过中轴踏空）", isOn: v7.use15mEarlyMSB)
+                intRow("快扫允许最大外侧收盘根数", value: v7.maxFastSweepOutsideBars, range: 1...12, step: 1)
+                intRow("回踩观察窗口 (小时)", value: v7.retestWindowHours, range: 6...72, step: 2)
+
+                HStack {
+                    sectionTitle("全对称 M1–M4 研究开关")
+                    Spacer()
+                    Button("全选") {
+                        var next = store.indicatorSettings.playbookV7
+                        for kind in PlaybookV7ModelKind.legacyModelCases { next.setEnabled(kind, true) }
+                        store.indicatorSettings.playbookV7 = next
+                    }
+                    .buttonStyle(.plain).font(.system(size: 11, weight: .medium)).foregroundStyle(palette.accent)
+                    Text("·").foregroundStyle(palette.textMuted)
+                    Button("仅 M1") {
+                        var next = store.indicatorSettings.playbookV7
+                        for kind in PlaybookV7ModelKind.legacyModelCases { next.setEnabled(kind, kind.family == "M1") }
+                        store.indicatorSettings.playbookV7 = next
+                    }
+                    .buttonStyle(.plain).font(.system(size: 11, weight: .medium)).foregroundStyle(palette.accent)
+                }
+                ForEach(PlaybookV7ModelKind.legacyModelCases, id: \.self) { kind in
+                    toggleRow(kind.shortTitle, isOn: Binding(
+                        get: { store.indicatorSettings.playbookV7.isEnabled(kind) },
+                        set: { store.indicatorSettings.playbookV7.setEnabled(kind, $0) }
+                    ))
+                }
+            }
+        }
+    }
+
+    private var playbookV7Styles: some View {
+        let s = Bindable(store)
+        let v7 = s.indicatorSettings.playbookV7
+        return VStack(alignment: .leading, spacing: 11) {
+            sectionTitle("V7 全合一内建图层")
+            toggleRow("显示 EMA 20/50 云带", isOn: v7.showCloudBand)
+            toggleRow("显示本周纽约周一边界 (MonH / MonL)", isOn: v7.showMondayReference)
+            toggleRow("显示纽约周一 ±1.618 扩展线", isOn: v7.showMondayExtensions)
+            toggleRow("纽约周一 K 线着色", isOn: v7.highlightMondayCandles)
+            toggleRow("显示 4H 下降阻力趋势线", isOn: v7.showTrendlines4H)
+            toggleRow("显示 4H 上升支撑趋势线", isOn: v7.showSupportTrendlines4H)
+
+            sectionTitle("区间与形态视觉")
+            toggleRow("精选机会显示止损 / 2R / 3R 标尺", isOn: v7.showRiskRewardRuler)
+            toggleRow("小周期 (5m/15m) 投影 1H 主箱体关键位", isOn: v7.showHTFLevelsOnLTF)
+            toggleRow("活跃主区间极淡背景填充", isOn: v7.showRangeFill)
+            toggleRow("显示实体沿 + 针尖沿双层带宽", isOn: v7.showBodyBounds)
+            toggleRow("显示结构区间 ±1.618 扩展线", isOn: v7.showExtensions)
+            toggleRow("显示中轴线 (EQ 0.5)", isOn: v7.showMidpoint)
+            toggleRow("显示试探态区间（虚框预告）", isOn: v7.showProvisionalRange)
+            toggleRow("显示窄小派发/吸筹子区间", isOn: v7.showSubRanges)
+            toggleRow("显示历史区间与历史标注", isOn: v7.showHistoryRanges)
+            toggleRow("显示扫前磁铁 FVG (Pre-FVG)", isOn: v7.showPreSweepFVG)
+            toggleRow("显示反转/突破位移 FVG (Disp-FVG)", isOn: v7.showDisplacementFVG)
+            toggleRow("历史模型也展开 OB / FVG 方框", isOn: v7.showHistoryZones)
+            toggleRow("保留已失效形态（如退回颈线 M3）", isOn: v7.showInvalidatedModels)
         }
     }
 

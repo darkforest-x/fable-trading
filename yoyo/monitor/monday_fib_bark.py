@@ -5,7 +5,12 @@ The owner's 1.618 destination is topic-local: changing it cannot redirect other
 signal notifications. Only explicit rate limits retry; ambiguous sends do not.
 """
 from .bark import SERVER, credentials
-from .monday_fib import claim_scored_notification, notification_text, touch_event_url
+from .monday_fib import (
+    claim_scored_notification,
+    notification_text,
+    record_monday_alert_trigger,
+    touch_event_url,
+)
 
 
 def configuration_directory(book):
@@ -48,6 +53,7 @@ def deliver_once(book, creds, sender, now, *, score_lookup=None, clock=None):
     if prepared is None:
         return True
     event, score, ready_at = prepared
+    sent_ok = False
     try:
         response = sender(SERVER + "/push", json={**message(event, score), "device_key": creds},
                           timeout=(6, 15), allow_redirects=False)
@@ -68,6 +74,9 @@ def deliver_once(book, creds, sender, now, *, score_lookup=None, clock=None):
                 or payload["code"] != 200 or type(payload.get("timestamp")) is not int or payload["timestamp"] <= 0):
             raise ValueError("bark_acceptance_not_confirmed")
         book.finish_bark(event, "sent", server_timestamp=payload["timestamp"])
+        sent_ok = True
     except Exception:
         book.finish_bark(event, "unknown", "bark_delivery_uncertain_no_automatic_resend")
+    if sent_ok:
+        record_monday_alert_trigger(book, event, score, ready_at)
     return True

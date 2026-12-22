@@ -249,3 +249,41 @@ def test_touch_candle_remains_authoritative_when_websocket_observation_crosses_h
     event["observed_ms"] = ms(2026, 11, 12, 13, 0) + 10_000
     target = TouchReclaimReader._target(event, "1H")
     assert target == (ms(2026, 11, 12, 12), ms(2026, 11, 12, 13))
+
+
+def test_monday_days_window_bridges_week_rollover_and_drops_older_than_5_days():
+    now = ms(2026, 11, 30, 15, 0)
+    keep_ts = now - 2 * 24 * HOUR_MS
+    expire_ts = now - 6 * 24 * HOUR_MS
+    recent = {
+        "week": "2026-11-23", "symbol": "AAA-USDT-SWAP", "side": "lower", "level": 50.0,
+        "price": 49.8, "source": "live", "candle_ms": keep_ts, "observed_ms": keep_ts + 1_000,
+    }
+    stale = {
+        "week": "2026-11-23", "symbol": "BBB-USDT-SWAP", "side": "upper", "level": 120.0,
+        "price": 120.2, "source": "live", "candle_ms": expire_ts, "observed_ms": expire_ts + 1_000,
+    }
+
+    class FakePaper:
+        def touch_scores_for_week(self, week):
+            if week == "2026-11-23":
+                return {("AAA-USDT-SWAP", "lower", keep_ts, keep_ts + 1_000): (0.72, "close_5m")}
+            return {}
+
+    app = FastAPI()
+    reader = install(app, monday_book=FakeBook([recent, stale]), month_book=FakeBook([]),
+                     history=FakeHistory(now), paper=FakePaper())
+    client = TestClient(app)
+    try:
+        legacy = client.get("/api/touch-reclaims?kind=monday").json()
+        assert legacy["week"] == "2026-11-30" and legacy["items"] == []
+
+        rolling = client.get("/api/touch-reclaims?kind=monday&days=5").json()
+        assert rolling["days"] == 5
+        assert [row["symbol"] for row in rolling["items"]] == ["AAA-USDT-SWAP"]
+        assert rolling["items"][0]["score"] == 0.72
+        assert rolling["items"][0]["score_basis"] == "close_5m"
+
+        assert client.get("/api/touch-reclaims?kind=monday&week=2026-11-23&days=5").status_code == 422
+    finally:
+        reader.close()

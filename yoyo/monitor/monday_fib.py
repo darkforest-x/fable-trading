@@ -205,6 +205,24 @@ class FibBook:
                 rows = db.execute("SELECT * FROM touches ORDER BY observed_ms DESC LIMIT ?", (limit or 1000,))
             return [dict(row) for row in rows]
 
+    def records_since(self, since_ms, limit=None):
+        """Read touches across week boundaries whose candle/observation time is >= since_ms."""
+        since_val = int(since_ms)
+        with self.db() as db:
+            if limit is None:
+                rows = db.execute(
+                    "SELECT * FROM touches WHERE COALESCE(candle_ms, observed_ms) >= ? "
+                    "ORDER BY COALESCE(candle_ms, observed_ms) DESC, observed_ms DESC",
+                    (since_val,),
+                )
+            else:
+                rows = db.execute(
+                    "SELECT * FROM touches WHERE COALESCE(candle_ms, observed_ms) >= ? "
+                    "ORDER BY COALESCE(candle_ms, observed_ms) DESC, observed_ms DESC LIMIT ?",
+                    (since_val, int(limit)),
+                )
+            return [dict(row) for row in rows]
+
     def has_pending(self, channel="telegram"):
         """Lightweight read-only check so idle senders skip periodic write transactions."""
         table = "bark_outbox" if channel == "bark" else "touches"
@@ -408,6 +426,38 @@ def claim_scored_notification(book, event, now, *, score_lookup=None, clock=None
     return event, score, ready_at
 
 
+def record_monday_alert_trigger(book, event, score, ready_at):
+    """Persist a delivered Monday 1.618 / live- notification into AlertRules trigger_log (deduped across TG & Bark)."""
+    try:
+        from .alert_rules import record_alert_trigger
+        entries = event.get("live_entries") or []
+        opened_entries = [e for e in entries if isinstance(e, dict) and e.get("taken") is True]
+        has_live_open = bool(opened_entries)
+        side_lbl = "上轨 1.618" if event.get("side") == "upper" else "下轨 1.618"
+        dir_lbl = "做空" if event.get("side") == "upper" else "做多"
+        score_part = f"评分 {score:.2f}" if isinstance(score, (int, float)) else "live- 信号"
+        if has_live_open:
+            summary = f"{dir_lbl} · {len(opened_entries)}轨live开仓 · {score_part}"
+        else:
+            summary = f"{side_lbl} 触价 · {score_part}"
+        record_alert_trigger(
+            book.path.parent,
+            dedup_key=f"monday:{event.get('week')}:{event.get('symbol')}:{event.get('side')}",
+            category="paper" if has_live_open else "level",
+            rule_id="paper_monday_live" if has_live_open else ("monday_1618_score" if (isinstance(score, (int, float)) and score > NOTIFICATION_MIN_SCORE) else "paper_monday_live"),
+            rule_title="LIVE 模拟开仓" if has_live_open else ("周一 1.618 高分信号" if not entries else "周一 1.618 / live未开"),
+            symbol=str(event.get("symbol") or ""),
+            timeframe="5m" if has_live_open else "15m",
+            direction="short" if event.get("side") == "upper" else "long",
+            summary=summary,
+            price=float(event["price"]) if isinstance(event.get("price"), (int, float)) else None,
+            level=float(event["level"]) if isinstance(event.get("level"), (int, float)) else None,
+            event_ms=int(event.get("observed_ms") or ready_at),
+        )
+    except Exception:
+        pass
+
+
 def deliver_once(book, creds, sender, now, *, score_lookup=None, clock=None):
     """Wait for the exact stored score; strictly >0.4 or a live- entry. Uncertain sends never auto-retry."""
     if not creds:
@@ -421,6 +471,7 @@ def deliver_once(book, creds, sender, now, *, score_lookup=None, clock=None):
     event, score, ready_at = prepared
     text = notification_text(event, score)
     tv = event["symbol"].removesuffix("-SWAP").replace("-", "") + ".P"
+    sent_ok = False
     try:
         response = sender("https://api.telegram.org/bot" + creds[0] + "/sendMessage",
                           json={"chat_id": creds[1], "text": text, "disable_web_page_preview": True,
@@ -435,31 +486,7 @@ def deliver_once(book, creds, sender, now, *, score_lookup=None, clock=None):
             if response.status_code != 200 or type(mid) is not int or mid <= 0:
                 raise ValueError("missing_receipt")
             book.finish(event, "sent", message_id=mid)
-            from .alert_rules import record_alert_trigger
-            entries = event.get("live_entries") or []
-            opened_entries = [e for e in entries if isinstance(e, dict) and e.get("taken") is True]
-            has_live_open = bool(opened_entries)
-            side_lbl = "上轨 1.618" if event.get("side") == "upper" else "下轨 1.618"
-            dir_lbl = "做空" if event.get("side") == "upper" else "做多"
-            score_part = f"评分 {score:.2f}" if isinstance(score, (int, float)) else "live- 信号"
-            if has_live_open:
-                summary = f"{dir_lbl} · {len(opened_entries)}轨live开仓 · {score_part}"
-            else:
-                summary = f"{side_lbl} 触价 · {score_part}"
-            record_alert_trigger(
-                book.path.parent,
-                dedup_key=f"monday:{event.get('week')}:{event.get('symbol')}:{event.get('side')}",
-                category="paper" if has_live_open else "level",
-                rule_id="paper_monday_live" if has_live_open else ("monday_1618_score" if (isinstance(score, (int, float)) and score > NOTIFICATION_MIN_SCORE) else "paper_monday_live"),
-                rule_title="LIVE 模拟开仓" if has_live_open else ("周一 1.618 高分信号" if not entries else "周一 1.618 / live未开"),
-                symbol=str(event.get("symbol") or ""),
-                timeframe="5m" if has_live_open else "15m",
-                direction="short" if event.get("side") == "upper" else "long",
-                summary=summary,
-                price=float(event["price"]) if isinstance(event.get("price"), (int, float)) else None,
-                level=float(event["level"]) if isinstance(event.get("level"), (int, float)) else None,
-                event_ms=int(event.get("observed_ms") or ready_at),
-            )
+            sent_ok = True
         elif payload.get("error_code") == 429:
             delay = max(5, min(3600, int(payload.get("parameters", {}).get("retry_after", 30))))
             book.finish(event, "pending", "rate_limited", due_ms=ready_at + delay * 1000)
@@ -467,4 +494,6 @@ def deliver_once(book, creds, sender, now, *, score_lookup=None, clock=None):
             book.finish(event, "failed", "telegram_rejected")
     except Exception:
         book.finish(event, "unknown", "delivery_uncertain_no_automatic_resend")
+    if sent_ok:
+        record_monday_alert_trigger(book, event, score, ready_at)
     return True

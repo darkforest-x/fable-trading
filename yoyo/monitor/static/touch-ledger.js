@@ -5,7 +5,7 @@
   const rawIcons=(()=>{if(typeof module!=='undefined'&&module.exports){try{return require('./coin-icons.js');}catch{return null;}}return typeof window!=='undefined'?window.SpikeCoinIcons:null;})();
   const icons=rawIcons&&typeof rawIcons.avatar==='function'?rawIcons:null;
   const periods=['1H','4H','12H'];
-  const sources={week:'周一',month:'月首周',cloud:'12H 云带',trendline:'1H 突破 4H 趋势线',alarm:'全市场报警',paper:'策略记录'};
+  const sources={week:'周一',cloud:'12H 云带',trendline:'1H 突破 4H 趋势线',alarm:'全市场报警',paper:'策略记录'};
   const labels={reclaimed:'已收回',not_reclaimed:'未收回',pending:'待收盘',unavailable:'缺数据'};
   const timeFormat=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const stampCache=new Map();

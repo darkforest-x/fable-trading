@@ -259,8 +259,8 @@ def _event_id(kind, row):
     return f"{row['month']}|{row['symbol']}|{row['side']}"
 
 
-def install(app, *, monday_book, month_book, history, owner=None, paper=None):
-    """Install the shared touch outcome API for Monday and month-first-week."""
+def install(app, *, monday_book, month_book=None, history, owner=None, paper=None):
+    """Install the shared touch outcome API (Monday touches; monthly retired)."""
     reader = TouchReclaimReader(history)
     app.state.touch_reclaim_reader = reader
     if owner is not None:
@@ -281,6 +281,8 @@ def install(app, *, monday_book, month_book, history, owner=None, paper=None):
                 raise HTTPException(422, "周一触价需要纽约周一日期")
             row = monday_book.touch_record(period, symbol, side)
         else:
+            if month_book is None:
+                raise HTTPException(410, "月首周触价已下线")
             if not MONTH_RE.fullmatch(period):
                 raise HTTPException(422, "月首周触价需要 YYYY-MM")
             row = month_book.chart_record(event_id)
@@ -304,10 +306,56 @@ def install(app, *, monday_book, month_book, history, owner=None, paper=None):
     def touch_reclaims(kind: Literal["monday", "month_first_week"],
                        week: Optional[str] = Query(None, max_length=10),
                        month: Optional[str] = Query(None, max_length=7),
+                       days: Optional[int] = Query(None, ge=1, le=31),
                        limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
                        after: Optional[str] = Query(None, min_length=1, max_length=96)):
         now_ms = history.candles.client.clock()
-        if kind == "monday":
+        if days is not None and (week is not None or month is not None):
+            raise HTTPException(422, "days 不能与 week 或 month 同时传入")
+
+        def _event_ts(row):
+            for key in ("candle_ms", "occurred_ms", "observed_ms"):
+                val = row.get(key)
+                if type(val) is int and val > 0:
+                    return val
+            return 0
+
+        if days is not None:
+            cutoff_ms = now_ms - days * 86_400_000
+            if kind == "monday":
+                period_key = "week"
+                period_value = f"last_{days}d"
+                if hasattr(monday_book, "records_since"):
+                    records = monday_book.records_since(cutoff_ms)
+                else:
+                    weeks_seen = []
+                    cursor_ms = cutoff_ms
+                    while cursor_ms <= now_ms + 86_400_000:
+                        wk = week_window(min(cursor_ms, now_ms))["week"]
+                        if wk not in weeks_seen:
+                            weeks_seen.append(wk)
+                        cursor_ms += 7 * 86_400_000
+                    cur_wk = week_window(now_ms)["week"]
+                    if cur_wk not in weeks_seen:
+                        weeks_seen.append(cur_wk)
+                    records = []
+                    for wk in weeks_seen:
+                        records.extend(monday_book.records(wk))
+                records = [r for r in records if _event_ts(r) >= cutoff_ms]
+            else:
+                period_key = "month"
+                period_value = f"last_{days}d"
+                months_seen = []
+                for stamp in (cutoff_ms, now_ms):
+                    mo = month_window(stamp)["month"]
+                    if mo not in months_seen:
+                        months_seen.append(mo)
+                records = []
+                if month_book is not None:
+                    for mo in months_seen:
+                        records.extend(month_book.events(mo))
+                records = [r for r in records if _event_ts(r) >= cutoff_ms]
+        elif kind == "monday":
             if month is not None:
                 raise HTTPException(422, "周一触价接口不能同时传 month")
             if week is None:
@@ -332,7 +380,7 @@ def install(app, *, monday_book, month_book, history, owner=None, paper=None):
                 month_value = month
             else:
                 raise HTTPException(422, "month 必须是 YYYY-MM")
-            records = month_book.events(month_value)
+            records = month_book.events(month_value) if month_book is not None else []
             period_key = "month"
             period_value = month_value
 
@@ -344,17 +392,22 @@ def install(app, *, monday_book, month_book, history, owner=None, paper=None):
             row["event_id"] = _event_id(kind, row)
             if after is None or row["event_id"] > after:
                 rows.append(row)
-        rows.sort(key=lambda row: row["event_id"])
+        if days is not None and after is None:
+            rows.sort(key=lambda row: (-_event_ts(row), row["event_id"]))
+        else:
+            rows.sort(key=lambda row: row["event_id"])
         page = rows[:limit]
         if kind == "monday" and paper is not None:
-            scores = paper.touch_scores_for_week(period_value)
+            weeks_needed = sorted({str(r.get("week")) for r in page if r.get("week")})
+            scores_by_week = {wk: paper.touch_scores_for_week(wk) for wk in weeks_needed}
             for row in page:
+                wk_scores = scores_by_week.get(str(row.get("week")), {})
                 key = (row["symbol"], row["side"], row["candle_ms"], row["observed_ms"])
-                row["score"], row["score_basis"] = scores.get(key, (None, None))
+                row["score"], row["score_basis"] = wk_scores.get(key, (None, None))
         items = reader.project(page, now_ms)
         has_more = len(rows) > len(page)
         return {"schema": "touch_reclaims.v1", "kind": kind, period_key: period_value,
-                "period": period_value, "now_ms": now_ms, "limit": limit,
+                "period": period_value, "days": days, "now_ms": now_ms, "limit": limit,
                 "count": len(items), "has_more": has_more, "truncated": has_more,
                 "next_cursor": page[-1]["event_id"] if has_more and page else None,
                 "items": items}

@@ -22,6 +22,7 @@ struct ChartSettingsModal: View {
 
     @State private var activeSection: Section = .symbol
     @State private var activePickerSlot: SwatchSlot? = nil
+    @State private var originalV19Palette = true
     @State private var originalStyle: CandleStyleSettings = .default
     @State private var originalTheme: ThemeMode = .tvClassic
     @State private var originalAccent: AccentPreset = .tvBlue
@@ -71,17 +72,20 @@ struct ChartSettingsModal: View {
                 // Footer: Bottom-left "模板 ▾", bottom-right "取消" & solid "确认"
                 HStack(spacing: 10) {
                     Menu {
-                        Button("应用默认 (TradingView 绿红)") {
-                            store.candleStyle = .default
+                        Button("深海冰蓝（默认）") {
+                            store.candleStyle.pinOceanCandles = true
+                        }
+                        Button("TradingView 绿红") {
+                            applyCustomTemplate(.tvClassic)
                         }
                         Button("TradingView 青绿 / 绯红 (含边框)") {
-                            store.candleStyle = .tvTealRed
+                            applyCustomTemplate(.tvTealRed)
                         }
                         Button("空心阳线经典") {
-                            store.candleStyle = .hollowClassic
+                            applyCustomTemplate(.hollowClassic)
                         }
                         Button("极简灰蓝专业版") {
-                            store.candleStyle = .monochromePro
+                            applyCustomTemplate(.monochromePro)
                         }
                     } label: {
                         HStack(spacing: 6) {
@@ -125,6 +129,7 @@ struct ChartSettingsModal: View {
         }
         .onAppear {
             originalStyle = store.candleStyle
+            originalV19Palette = store.activeTab.overlayConfig.useV19CandlePalette
             originalTheme = store.themeMode
             originalAccent = store.accentPreset
             originalGlass = store.glassMode
@@ -215,34 +220,42 @@ struct ChartSettingsModal: View {
                 .foregroundStyle(palette.textMuted)
                 .tracking(0.4)
 
-            tvCheckboxRow("K线颜色基于前一收盘价", isOn: s.candleStyle.colorBasedOnPrevClose)
+            tvCheckboxRow("固定深海冰蓝 K 线", isOn: s.candleStyle.pinOceanCandles)
+            if store.candleStyle.pinOceanCandles {
+                Text("所有主题使用冰蓝阳线和深灰蓝阴线。纽约周一使用深浅两种绿色。取消固定后可编辑自定义颜色。")
+                    .font(.system(size: 12))
+                    .foregroundStyle(palette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                tvCheckboxRow("K线颜色基于前一收盘价", isOn: s.candleStyle.colorBasedOnPrevClose)
 
-            candleStylePairRow(
-                label: "主体",
-                isOn: s.candleStyle.showBody,
-                upSlot: .bodyUp,
-                upSwatch: s.candleStyle.bodyUp,
-                downSlot: .bodyDown,
-                downSwatch: s.candleStyle.bodyDown
-            )
+                candleStylePairRow(
+                    label: "主体",
+                    isOn: s.candleStyle.showBody,
+                    upSlot: .bodyUp,
+                    upSwatch: s.candleStyle.bodyUp,
+                    downSlot: .bodyDown,
+                    downSwatch: s.candleStyle.bodyDown
+                )
 
-            candleStylePairRow(
-                label: "边框",
-                isOn: s.candleStyle.showBorder,
-                upSlot: .borderUp,
-                upSwatch: s.candleStyle.borderUp,
-                downSlot: .borderDown,
-                downSwatch: s.candleStyle.borderDown
-            )
+                candleStylePairRow(
+                    label: "边框",
+                    isOn: s.candleStyle.showBorder,
+                    upSlot: .borderUp,
+                    upSwatch: s.candleStyle.borderUp,
+                    downSlot: .borderDown,
+                    downSwatch: s.candleStyle.borderDown
+                )
 
-            candleStylePairRow(
-                label: "影线",
-                isOn: s.candleStyle.showWick,
-                upSlot: .wickUp,
-                upSwatch: s.candleStyle.wickUp,
-                downSlot: .wickDown,
-                downSwatch: s.candleStyle.wickDown
-            )
+                candleStylePairRow(
+                    label: "影线",
+                    isOn: s.candleStyle.showWick,
+                    upSlot: .wickUp,
+                    upSwatch: s.candleStyle.wickUp,
+                    downSlot: .wickDown,
+                    downSwatch: s.candleStyle.wickDown
+                )
+            }
 
             Divider().padding(.vertical, 2)
 
@@ -252,10 +265,10 @@ struct ChartSettingsModal: View {
                     .font(.system(size: 11.5, weight: .regular))
                     .foregroundStyle(palette.textSecondary)
                 Spacer()
-                CandleStyleMiniPreview(style: store.candleStyle, darkCanvas: palette.darkCanvas)
+                CandleStyleMiniPreview(style: store.candleStyle, background: palette.canvasBg)
             }
 
-            if store.activeTab.overlayConfig.useV19CandlePalette && store.activeTab.overlayConfig.showCloud {
+            if !store.candleStyle.pinOceanCandles && store.activeTab.overlayConfig.useV19CandlePalette && store.activeTab.overlayConfig.showCloud {
                 HStack(spacing: 8) {
                     Image(systemName: "info.circle")
                         .font(.system(size: 12))
@@ -521,8 +534,14 @@ struct ChartSettingsModal: View {
         }
     }
 
+    private func applyCustomTemplate(_ style: CandleStyleSettings) {
+        store.candleStyle = style
+        store.activeTab.overlayConfig.useV19CandlePalette = false
+    }
+
     private func cancelAndClose() {
         store.candleStyle = originalStyle
+        store.activeTab.overlayConfig.useV19CandlePalette = originalV19Palette
         store.themeMode = originalTheme
         store.accentPreset = originalAccent
         store.glassMode = originalGlass
@@ -829,7 +848,7 @@ private struct CheckerboardPatternView: View {
 
 private struct CandleStyleMiniPreview: View {
     let style: CandleStyleSettings
-    let darkCanvas: Bool
+    let background: Color
 
     var body: some View {
         Canvas { ctx, size in
@@ -839,9 +858,16 @@ private struct CandleStyleMiniPreview: View {
                 (52, 3, 25, 8, 29, true),
                 (70, 5, 11, 24, 30, false),
             ]
-            for s in samples {
+            for (i, s) in samples.enumerated() {
                 let top = min(s.o, s.c), bot = max(s.o, s.c)
                 let bodyRect = CGRect(x: s.x - 4, y: top, width: 8, height: max(2, bot - top))
+                if style.pinOceanCandles {
+                    let colors: OceanCandle = i < 2 ? (s.up ? .up : .down) : (s.up ? .mondayUp : .mondayDown)
+                    ctx.fill(Path(CGRect(x: s.x - 0.5, y: s.h, width: 1, height: s.l - s.h)), with: .color(colors.edge))
+                    ctx.fill(Path(bodyRect), with: .color(colors.body))
+                    ctx.stroke(Path(bodyRect.insetBy(dx: 0.5, dy: 0.5)), with: .color(colors.edge), lineWidth: 1)
+                    continue
+                }
                 let bodySw = s.up ? style.bodyUp : style.bodyDown
                 let borderSw = s.up ? style.borderUp : style.borderDown
                 let wickSw = s.up ? style.wickUp : style.wickDown
@@ -864,7 +890,7 @@ private struct CandleStyleMiniPreview: View {
             }
         }
         .frame(width: 86, height: 34)
-        .background(darkCanvas ? Color(hex: 0x060709) : Color.white)
+        .background(background)
         .clipShape(RoundedRectangle(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.gray.opacity(0.25), lineWidth: 1))
     }

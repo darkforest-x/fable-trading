@@ -4,6 +4,29 @@ import XCTest
 
 final class SixIndicatorsTests: XCTestCase {
 
+    func testAppDensityProfilesExposeRequestedValues() {
+        XCTAssertEqual(AppDensity.compact.primaryFontSize, 12)
+        XCTAssertEqual(AppDensity.standard.primaryFontSize, 13)
+        XCTAssertEqual(AppDensity.comfortable.primaryFontSize, 14)
+
+        XCTAssertEqual(AppDensity.compact.watchlistRowHeight, 28)
+        XCTAssertEqual(AppDensity.standard.watchlistRowHeight, 34)
+        XCTAssertEqual(AppDensity.comfortable.watchlistRowHeight, 40)
+
+        XCTAssertEqual(AppDensity.compact.toolbarHeight, 34)
+        XCTAssertEqual(AppDensity.standard.toolbarHeight, 40)
+        XCTAssertEqual(AppDensity.comfortable.toolbarHeight, 46)
+
+        XCTAssertEqual(AppDensity.compact.chartAnnotationFontSize, 10)
+        XCTAssertEqual(AppDensity.standard.chartAnnotationFontSize, 11)
+        XCTAssertEqual(AppDensity.comfortable.chartAnnotationFontSize, 12)
+        XCTAssertEqual(AppDensity.compact.annotationFontSize(for: 11), 10)
+        XCTAssertEqual(AppDensity.standard.annotationFontSize(for: 11), 11)
+        XCTAssertEqual(AppDensity.comfortable.annotationFontSize(for: 11), 12)
+        XCTAssertEqual(AppDensity.resolve(rawValue: "unknown"), .standard)
+        XCTAssertEqual(AppDensity.resolve(rawValue: nil), .standard)
+    }
+
     // MARK: - Synthetic Candle Builders
 
     private func makeBar(

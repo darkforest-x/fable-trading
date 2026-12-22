@@ -50,7 +50,7 @@ enum ChartSubPaneKind: String, CaseIterable, Codable, Identifiable, Hashable {
     case spikeBurstV1
     case fanshenV1
     case stochastic
-    case bybitFunding
+    case weightedFunding
 
     var id: String { rawValue }
 
@@ -61,7 +61,7 @@ enum ChartSubPaneKind: String, CaseIterable, Codable, Identifiable, Hashable {
         case .spikeBurstV1: return 132
         case .fanshenV1: return 142
         case .stochastic: return 124
-        case .bybitFunding: return 126
+        case .weightedFunding: return 138
         }
     }
 
@@ -72,7 +72,7 @@ enum ChartSubPaneKind: String, CaseIterable, Codable, Identifiable, Hashable {
         case .spikeBurstV1: return "SPIKE BURST"
         case .fanshenV1: return "Stoch · 翻身V1"
         case .stochastic: return "Stoch"
-        case .bybitFunding: return "资金费率 · Bybit BTCUSD"
+        case .weightedFunding: return "持仓加权平均费率"
         }
     }
 
@@ -83,7 +83,7 @@ enum ChartSubPaneKind: String, CaseIterable, Codable, Identifiable, Hashable {
         case .spikeBurstV1: return .spikeBurstV1
         case .fanshenV1: return .fanshenV1
         case .stochastic: return .stochastic
-        case .bybitFunding: return nil
+        case .weightedFunding: return nil
         }
     }
 }

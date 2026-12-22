@@ -13,6 +13,7 @@ struct ChartLineItem: Equatable, Identifiable {
     var dashPattern: [CGFloat]? = nil
     var showLabel: Bool = true
     var fitsScale: Bool = false
+    var axisPriceColor: Color? = nil
 }
 
 struct MonthZoneSpan: Equatable, Identifiable {
@@ -190,7 +191,8 @@ enum LevelProjection {
         showInternal: Bool,
         palette: TerminalPalette,
         cutoffTime: Double? = nil,
-        showBounds: Bool = true
+        showBounds: Bool = true,
+        mondayWicks: [String: MondayWickTimes] = [:]
     ) -> [ChartLineItem] {
         var byWeek: [String: MondayLevelsPayload] = [:]
         for w in historicalWeeks where w.isReady { byWeek[w.week] = w }
@@ -206,6 +208,8 @@ enum LevelProjection {
 
         let focusWeek = cutoffTime != nil ? eligible.last?.week : (payload?.week ?? eligible.last?.week)
 
+        // Label the last complete range even while a new Monday is still forming.
+        let latestWeek = eligible.last?.week
         var lines: [ChartLineItem] = []
         for w in eligible {
             guard let high = w.high, let low = w.low, let upper = w.upper, let lower = w.lower else { continue }
@@ -224,24 +228,29 @@ enum LevelProjection {
             lines.append(ChartLineItem(
                 id: "wk-\(w.week)-u1618", title: "上 1.618", price: upper,
                 color: palette.monday1618Upper.opacity(opacity),
-                startTime: min(highStart, exp), endTime: exp, lineWidth: isCurrent ? 1.4 : 0.9, showLabel: false
+                startTime: min(highStart, exp), endTime: exp, lineWidth: isCurrent ? 1.4 : 0.9, showLabel: false,
+                axisPriceColor: w.week == latestWeek ? palette.monday1618Upper : nil
             ))
             if showBounds {
+                let wicks = mondayWicks[w.week]
                 lines.append(ChartLineItem(
                     id: "wk-\(w.week)-hi", title: "周一高", price: high,
                     color: palette.mondayRange.opacity(opacity),
-                    startTime: min(highStart, exp), endTime: exp, lineWidth: isCurrent ? 1.0 : 0.8, showLabel: false
+                    startTime: min(wicks?.high ?? highStart, exp), endTime: exp, lineWidth: isCurrent ? 1.0 : 0.8, showLabel: false,
+                    axisPriceColor: w.week == latestWeek ? palette.mondayRange : nil
                 ))
                 lines.append(ChartLineItem(
                     id: "wk-\(w.week)-lo", title: "周一低", price: low,
                     color: palette.mondayRange.opacity(opacity),
-                    startTime: min(lowStart, exp), endTime: exp, lineWidth: isCurrent ? 1.0 : 0.8, showLabel: false
+                    startTime: min(wicks?.low ?? lowStart, exp), endTime: exp, lineWidth: isCurrent ? 1.0 : 0.8, showLabel: false,
+                    axisPriceColor: w.week == latestWeek ? palette.mondayRange : nil
                 ))
             }
             lines.append(ChartLineItem(
                 id: "wk-\(w.week)-l1618", title: "下 1.618", price: lower,
                 color: palette.monday1618Lower.opacity(opacity),
-                startTime: min(lowStart, exp), endTime: exp, lineWidth: isCurrent ? 1.4 : 0.9, showLabel: false
+                startTime: min(lowStart, exp), endTime: exp, lineWidth: isCurrent ? 1.4 : 0.9, showLabel: false,
+                axisPriceColor: w.week == latestWeek ? palette.monday1618Lower : nil
             ))
 
             if showInternal && isCurrent {

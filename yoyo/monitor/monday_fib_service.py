@@ -33,6 +33,7 @@ class MondayFibService:
         self.threads = []
         self.socket = None
         self.symbols = ()
+        self.instrument_meta = {}
         self.levels = {}
         self.quotes = {}
         self.consumed = set()
@@ -77,14 +78,22 @@ class MondayFibService:
                 try:
                     self.client.synchronize()
                     rows = self.client.instruments()
-                    symbols = tuple(sorted(r["instId"] for r in rows
-                                           if r.get("state") == "live" and r.get("instType") == "SWAP"
-                                           and r.get("settleCcy") == "USDT"
-                                           and re.fullmatch(r"[A-Z0-9]{1,32}-USDT-SWAP", r.get("instId", ""))))
+                    meta = {}
+                    for r in rows:
+                        iid = r.get("instId", "")
+                        if (r.get("state") == "live" and r.get("instType") == "SWAP"
+                                and r.get("settleCcy") == "USDT"
+                                and re.fullmatch(r"[A-Z0-9]{1,32}-USDT-SWAP", iid)):
+                            meta[iid] = {
+                                "cat": str(r.get("instCategory") or "1"),
+                                "rule": str(r.get("ruleType") or "normal"),
+                            }
+                    symbols = tuple(sorted(meta))
                     if not symbols:
                         raise ValueError("empty_universe")
                     with self.lock:
                         self.symbols = symbols
+                        self.instrument_meta = meta
                         self.catalog_ms = self.client.clock()
                         self.catalog_error = None
                 except Exception:

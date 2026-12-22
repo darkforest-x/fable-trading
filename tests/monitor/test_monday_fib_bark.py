@@ -402,3 +402,49 @@ def test_bark_keeps_normal_level_when_live_entries_are_all_skipped(tmp_path):
     assert calls[0]["sound"] == "healthnotification"
     assert "call" not in calls[0]
 
+
+def test_bark_records_alert_trigger_even_when_telegram_fails_and_dedupes_when_both_succeed(tmp_path):
+    from yoyo.monitor.alert_rules import AlertRulesService
+    from yoyo.monitor.monday_fib import deliver_once as deliver_tg_once
+
+    book, _ = armed(tmp_path)
+    alerts = AlertRulesService(tmp_path)
+    lookup = lambda event: {
+        "status": "scored",
+        "score": 0.5239,
+        "live_entries": [
+            {"name": "live-wick6x3", "taken": True, "note": "ok"},
+            {"name": "live-wick3x3", "taken": True, "note": "ok"},
+        ],
+    }
+
+    # 1. Simulate TG timing out/uncertain while Bark succeeds (exact 2026-12-01 CBRS scenario)
+    def tg_timeout(url, **kwargs):
+        raise TimeoutError("tg timeout")
+
+    assert deliver_tg_once(book, ("tok", "chat"), tg_timeout, NOW + 1, score_lookup=lookup)
+    assert alerts.recent_triggers(limit=10) == []
+
+    assert deliver_once(book, "key", lambda url, **kwargs: Response(), NOW + 1, score_lookup=lookup)
+    logs = alerts.recent_triggers(limit=10)
+    assert len(logs) == 1
+    assert logs[0]["rule_id"] == "paper_monday_live"
+    assert logs[0]["rule_title"] == "LIVE 模拟开仓"
+    assert logs[0]["category"] == "paper"
+    assert "2轨live开仓" in logs[0]["summary"]
+
+    # 2. When both TG and Bark succeed for another symbol, dedup_key ensures only 1 trigger row
+    book2, _ = armed(tmp_path / "both")
+    alerts2 = AlertRulesService(tmp_path / "both")
+
+    class TgOk:
+        status_code = 200
+        headers = {}
+        def json(self):
+            return {"ok": True, "result": {"message_id": 99}}
+
+    assert deliver_tg_once(book2, ("tok", "chat"), lambda url, **kwargs: TgOk(), NOW + 1, score_lookup=lookup)
+    assert deliver_once(book2, "key", lambda url, **kwargs: Response(), NOW + 1, score_lookup=lookup)
+    assert len(alerts2.recent_triggers(limit=10)) == 1
+
+

@@ -29,14 +29,15 @@ DATABASE = "alert-rules.sqlite3"
 SYMBOL_RE = re.compile(r"^[A-Z0-9]{1,32}-USDT-SWAP$")
 
 VALID_TIMEFRAMES = ("15m", "30m", "1H", "4H", "12H", "1D")
+VALID_PLAYBOOK_V3_TIMEFRAMES = ("15m", "30m", "1H", "2H", "4H")
 VALID_TOUCH_TIMEFRAMES = ("5m", "15m", "1H")
 VALID_ORDER_V3_TIMEFRAMES = ("5m", "15m")
 VALID_ORDER_V3_SIGNALS = ("agg_perfect", "agg", "spa", "real")
-VALID_BOUNDARIES = ("week_1618", "month_1618", "monday_hl")
+VALID_BOUNDARIES = ("week_1618", "monday_hl")
 VALID_SCOPES = ("all", "watchlist")
 VALID_CUSTOM_SCOPES = ("symbol", "watchlist", "all")
 VALID_DIRECTIONS = ("both", "long", "short")
-VALID_CUSTOM_KINDS = ("fanshen", "order_v3", "tl4h_break", "tl4h_touch", "cloud_12h")
+VALID_CUSTOM_KINDS = ("fanshen", "order_v3", "tl4h_break", "tl4h_touch", "cloud_12h", "playbook_v3")
 
 ORDER_V3_SIGNAL_LABELS = {
     "agg_perfect": "⭐聚(RR≥3)",
@@ -47,7 +48,6 @@ ORDER_V3_SIGNAL_LABELS = {
 
 BOUNDARY_LABELS = {
     "week_1618": "周 1.618 外",
-    "month_1618": "月首周 1.618 外",
     "monday_hl": "周一高低点外",
 }
 
@@ -63,6 +63,7 @@ CUSTOM_KIND_LABELS = {
     "tl4h_break": "4H 趋势线 · 1H 上破",
     "tl4h_touch": "4H 趋势线 · 盘中触达",
     "cloud_12h": "12H 云带插针收回",
+    "playbook_v3": "SPIKE 模型标注 V3.0",
 }
 
 BUILTIN_RULES: tuple[dict[str, Any], ...] = (
@@ -159,21 +160,33 @@ BUILTIN_RULES: tuple[dict[str, Any], ...] = (
         },
     },
     {
+        "id": "playbook_v3_retest_15m",
+        "group": "signal",
+        "group_label": "技术信号",
+        "title": "SPIKE 模型标注 V3.0",
+        "condition_summary": "真 2/2 Swing MSB 确认后 12h 内，价格盘中首次反抽进 Supply (M1-D) 或回踩进 Demand (M1-C) 立即报警",
+        "default_enabled": True,
+        "default_params": {
+            "timeframes": ["1H"],
+            "scope": "all",
+            "min_turnover_musd": 0.0,
+            "direction": "both",
+            "min_score": 0,
+        },
+        "options": {
+            "timeframes": list(VALID_PLAYBOOK_V3_TIMEFRAMES),
+            "scopes": list(VALID_SCOPES),
+            "directions": ["both", "short", "long"],
+            "turnover_presets": [0.0, 2.0, 5.0, 20.0],
+            "min_scores": [0, 60, 70, 85],
+        },
+    },
+    {
         "id": "monday_1618_score",
         "group": "level",
         "group_label": "关键位与共振",
         "title": "周一 1.618 触价高分信号 (>0.4)",
         "condition_summary": "纽约周一区间就绪后首次触及上下 1.618，触价 5m 收盘回测评分 > 0.4（90s 时效）",
-        "default_enabled": True,
-        "default_params": {},
-        "options": {},
-    },
-    {
-        "id": "month_1618_reclaim",
-        "group": "level",
-        "group_label": "关键位与共振",
-        "title": "月首周 1.618 · 1H 收回",
-        "condition_summary": "触及纽约月首周上下 1.618，且该小时 UTC 1H K线收盘收回 1.618 内侧",
         "default_enabled": True,
         "default_params": {},
         "options": {},
@@ -238,6 +251,8 @@ def _normalize_params(rule_id: str, raw: Optional[Mapping[str, Any]]) -> dict[st
             allowed = VALID_TOUCH_TIMEFRAMES
         elif rule_id == "order_signal_v3":
             allowed = VALID_ORDER_V3_TIMEFRAMES
+        elif rule_id == "playbook_v3_retest_15m":
+            allowed = VALID_PLAYBOOK_V3_TIMEFRAMES
         else:
             allowed = VALID_TIMEFRAMES
         tfs = raw.get("timeframes")
@@ -279,6 +294,12 @@ def _normalize_params(rule_id: str, raw: Optional[Mapping[str, Any]]) -> dict[st
         if not isinstance(val, (int, float)) or isinstance(val, bool) or not math.isfinite(val) or val < 0 or val > 10_000:
             raise ValueError("24h 成交额门槛无效")
         merged["min_turnover_musd"] = round(float(val), 2)
+
+    if "min_score" in merged and "min_score" in raw:
+        val = raw.get("min_score")
+        if not isinstance(val, (int, float)) or isinstance(val, bool) or not math.isfinite(val) or val < 0 or val > 100:
+            raise ValueError("最低评分门槛无效")
+        merged["min_score"] = int(round(float(val)))
 
     return merged
 
@@ -326,7 +347,9 @@ def is_rule_allowed(
     default_enabled: Optional[bool] = None,
 ) -> tuple[bool, dict[str, Any]]:
     """Check if a built-in alert rule permits delivery for an event at `event_ms`."""
-    spec = BUILTIN_BY_ID[rule_id]
+    spec = BUILTIN_BY_ID.get(rule_id)
+    if spec is None:
+        return False, {}
     fallback = spec["default_enabled"] if default_enabled is None else bool(default_enabled)
     state = read_rule_state(runtime, rule_id)
     if state is None:
@@ -602,11 +625,6 @@ class AlertRulesService:
                 bk = self.monday_fib.book.subscription("bark").get("enabled", False)
                 if tg or bk:
                     return True
-            if rule_id == "month_1618_reclaim" and self.month_fib is not None:
-                with self.month_fib.book.db() as mdb:
-                    rows = mdb.execute("SELECT enabled FROM subscriptions").fetchall()
-                    if rows:
-                        return any(bool(r[0]) for r in rows)
             if rule_id in ("tl4h_break_1h", "tl4h_touch") and self.trendline_breaks is not None:
                 st = self.trendline_breaks.channel_status()
                 return any(bool(v.get("enabled")) for v in st.values())
@@ -663,6 +681,14 @@ class AlertRulesService:
                 );
                 CREATE INDEX IF NOT EXISTS idx_trigger_log_event_ms
                     ON trigger_log(event_ms DESC, id DESC);
+                CREATE TABLE IF NOT EXISTS meta (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS dismissed_triggers (
+                    item_id TEXT PRIMARY KEY,
+                    dismissed_ms INTEGER NOT NULL
+                );
             """)
             cols = {str(r[1]) for r in db.execute("PRAGMA table_info(custom_alerts)")}
             if "signals_json" not in cols:
@@ -696,13 +722,6 @@ class AlertRulesService:
                     if bk_creds(self.monday_fib.book):
                         self.monday_fib.book.set_enabled(True, now, "bark")
                 self.monday_fib._wake_senders()
-            elif rule_id == "month_1618_reclaim" and self.month_fib is not None:
-                st = read_rule_state(self.runtime, "month_1618_reclaim")
-                en = bool(st and st["enabled"])
-                for ch in ("telegram", "bark"):
-                    if not en or self.month_fib._configured(ch):
-                        self.month_fib.book.set_enabled(ch, en, now)
-                self.month_fib._wake_notices()
             elif rule_id in ("tl4h_break_1h", "tl4h_touch") and self.trendline_breaks is not None:
                 b_st = read_rule_state(self.runtime, "tl4h_break_1h")
                 t_st = read_rule_state(self.runtime, "tl4h_touch")
@@ -773,6 +792,10 @@ class AlertRulesService:
             sigs = [s for s in VALID_ORDER_V3_SIGNALS if s in raw_sigs]
             if not sigs:
                 raise ValueError("请至少选择一个做单指标 V3.0 信号档位")
+        elif kind == "playbook_v3":
+            tfs = [tf for tf in VALID_PLAYBOOK_V3_TIMEFRAMES if tf in payload.timeframes]
+            if not tfs:
+                raise ValueError("请至少选择一个监控周期（15m / 30m / 1H / 2H / 4H）")
         else:
             tfs = [tf for tf in VALID_TIMEFRAMES if tf in payload.timeframes]
             if not tfs:
@@ -819,10 +842,12 @@ class AlertRulesService:
                     allowed = VALID_TOUCH_TIMEFRAMES
                 elif kind == "order_v3":
                     allowed = VALID_ORDER_V3_TIMEFRAMES
+                elif kind == "playbook_v3":
+                    allowed = VALID_PLAYBOOK_V3_TIMEFRAMES
                 else:
                     allowed = VALID_TIMEFRAMES
                 cleaned = [tf for tf in allowed if tf in payload.timeframes]
-                if not cleaned and kind in ("fanshen", "tl4h_touch", "order_v3"):
+                if not cleaned and kind in ("fanshen", "tl4h_touch", "order_v3", "playbook_v3"):
                     raise ValueError("请至少保留一个监控周期")
                 if cleaned:
                     next_tfs = cleaned
@@ -896,11 +921,105 @@ class AlertRulesService:
         bk_ok = bool(bk_creds(self.runtime / "monday-fib") or bk_creds(self.runtime))
         return {"telegram_configured": tg_ok, "bark_configured": bk_ok}
 
+    @staticmethod
+    def _trigger_bucket(category: str) -> str:
+        if category in ("fanshen", "order_v3", "spike"):
+            return category
+        return "other"
+
+    def _clear_watermarks(self, db: sqlite3.Connection) -> tuple[int, dict[str, int], set[str]]:
+        all_ms = 0
+        by_bucket: dict[str, int] = {}
+        try:
+            for k, v in db.execute("SELECT key, value FROM meta WHERE key LIKE 'triggers_cleared_%'"):
+                try:
+                    ts = int(v)
+                except (TypeError, ValueError):
+                    continue
+                if k == "triggers_cleared_all_ms":
+                    all_ms = max(all_ms, ts)
+                elif k.startswith("triggers_cleared_cat:"):
+                    bucket = k.split(":", 1)[1]
+                    by_bucket[bucket] = max(by_bucket.get(bucket, 0), ts)
+        except sqlite3.Error:
+            pass
+        dismissed: set[str] = set()
+        try:
+            dismissed = {str(r[0]) for r in db.execute("SELECT item_id FROM dismissed_triggers")}
+        except sqlite3.Error:
+            pass
+        return all_ms, by_bucket, dismissed
+
+    def clear_triggers(self, *, category: str = "all", keep_hours: Optional[int] = None) -> dict[str, Any]:
+        cat = str(category or "all").strip().lower()
+        if cat not in ("all", "fanshen", "order_v3", "spike", "other"):
+            raise ValueError("不支持的记录分类")
+        now = self.clock()
+        if keep_hours is not None:
+            if keep_hours < 0 or keep_hours > 24 * 365:
+                raise ValueError("保留小时数无效")
+            cutoff = max(0, now - int(keep_hours) * 3_600_000)
+        else:
+            cutoff = now
+
+        with self.lock, closing(self._connect()) as db, db:
+            if cat == "all":
+                db.execute("DELETE FROM trigger_log WHERE event_ms <= ?", (cutoff,))
+                row = db.execute("SELECT value FROM meta WHERE key='triggers_cleared_all_ms'").fetchone()
+                prev = int(row[0]) if row else 0
+                db.execute(
+                    "INSERT OR REPLACE INTO meta(key, value) VALUES ('triggers_cleared_all_ms', ?)",
+                    (str(max(prev, cutoff)),),
+                )
+            else:
+                if cat == "other":
+                    db.execute(
+                        "DELETE FROM trigger_log WHERE event_ms <= ? AND category NOT IN ('fanshen','order_v3','spike')",
+                        (cutoff,),
+                    )
+                else:
+                    db.execute(
+                        "DELETE FROM trigger_log WHERE event_ms <= ? AND category = ?",
+                        (cutoff, cat),
+                    )
+                key = f"triggers_cleared_cat:{cat}"
+                row = db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+                prev = int(row[0]) if row else 0
+                db.execute(
+                    "INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)",
+                    (key, str(max(prev, cutoff))),
+                )
+        return {"cleared_before_ms": cutoff, "category": cat, **self.snapshot()}
+
+    def delete_trigger(self, item_id: str) -> dict[str, Any]:
+        clean_id = str(item_id or "").strip()
+        if not clean_id or len(clean_id) > 120:
+            raise ValueError("无效的记录标识")
+        now = self.clock()
+        with self.lock, closing(self._connect()) as db, db:
+            if clean_id.startswith("log-"):
+                try:
+                    row_id = int(clean_id[4:])
+                    db.execute("DELETE FROM trigger_log WHERE id=?", (row_id,))
+                except ValueError:
+                    pass
+            db.execute(
+                "INSERT OR REPLACE INTO dismissed_triggers(item_id, dismissed_ms) VALUES (?, ?)",
+                (clean_id, now),
+            )
+            # Cap tombstone table size gently.
+            db.execute(
+                "DELETE FROM dismissed_triggers WHERE item_id NOT IN "
+                "(SELECT item_id FROM dismissed_triggers ORDER BY dismissed_ms DESC LIMIT 500)"
+            )
+        return {"deleted": clean_id, **self.snapshot()}
+
     def recent_triggers(self, limit: int = 80) -> list[dict[str, Any]]:
         items: list[dict[str, Any]] = []
         seen_keys: set[str] = set()
 
         with self.lock, closing(self._connect()) as db:
+            all_cleared_ms, cat_cleared_ms, dismissed_ids = self._clear_watermarks(db)
             rows = db.execute(
                 "SELECT * FROM trigger_log ORDER BY event_ms DESC, id DESC LIMIT ?",
                 (max(1, min(200, int(limit))),),
@@ -908,9 +1027,18 @@ class AlertRulesService:
             for r in rows:
                 key = str(r["dedup_key"])
                 seen_keys.add(key)
+                item_id = f"log-{r['id']}"
+                category = str(r["category"])
+                rule_id_str = str(r["rule_id"])
+                if category == "month_1618" or rule_id_str == "month_1618_reclaim":
+                    continue
+                event_ms = int(r["event_ms"])
+                bucket = self._trigger_bucket(category)
+                if item_id in dismissed_ids or event_ms <= max(all_cleared_ms, cat_cleared_ms.get(bucket, 0)):
+                    continue
                 items.append({
-                    "id": f"log-{r['id']}",
-                    "category": str(r["category"]),
+                    "id": item_id,
+                    "category": category,
                     "rule_id": str(r["rule_id"]),
                     "rule_title": str(r["rule_title"]),
                     "symbol": str(r["symbol"]),
@@ -919,27 +1047,30 @@ class AlertRulesService:
                     "summary": str(r["summary"] or ""),
                     "price": float(r["price"]) if r["price"] is not None else None,
                     "level": float(r["level"]) if r["level"] is not None else None,
-                    "event_ms": int(r["event_ms"]),
+                    "event_ms": event_ms,
                 })
 
         # Merge historical triggered price alerts if not already logged
         pa_path = self.runtime / "price-alerts.sqlite3"
         if pa_path.exists():
             try:
+                other_cutoff = max(all_cleared_ms, cat_cleared_ms.get("other", 0))
                 with closing(sqlite3.connect(pa_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=2)) as pdb:
                     pdb.row_factory = sqlite3.Row
                     for r in pdb.execute(
                         "SELECT * FROM price_alerts WHERE status='triggered' AND triggered_ms IS NOT NULL ORDER BY triggered_ms DESC LIMIT 40"
                     ):
                         dk = f"price:{r['id']}:{r['triggered_ms']}"
-                        if dk in seen_keys:
+                        item_id = f"pa-{r['id']}"
+                        event_ms = int(r["triggered_ms"])
+                        if dk in seen_keys or item_id in dismissed_ids or event_ms <= other_cutoff:
                             continue
                         seen_keys.add(dk)
                         dir_txt = "涨破" if r["direction"] == "above" else "跌破"
                         note = str(r["note"] or "").strip()
                         summary = f"{dir_txt} {float(r['target_price']):g}" + (f" · {note}" if note else "")
                         items.append({
-                            "id": f"pa-{r['id']}",
+                            "id": item_id,
                             "category": "price",
                             "rule_id": "price_alert",
                             "rule_title": "单币价格报警",
@@ -949,7 +1080,7 @@ class AlertRulesService:
                             "summary": summary,
                             "price": float(r["triggered_price"]) if r["triggered_price"] is not None else float(r["target_price"]),
                             "level": float(r["target_price"]),
-                            "event_ms": int(r["triggered_ms"]),
+                            "event_ms": event_ms,
                         })
             except sqlite3.Error:
                 pass
@@ -958,13 +1089,16 @@ class AlertRulesService:
         sa_path = self.runtime / "spike-alerts.sqlite3"
         if sa_path.exists():
             try:
+                spike_cutoff = max(all_cleared_ms, cat_cleared_ms.get("spike", 0))
                 with closing(sqlite3.connect(sa_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=2)) as sdb:
                     sdb.row_factory = sqlite3.Row
                     for r in sdb.execute(
                         "SELECT * FROM alerts WHERE test=0 ORDER BY last_ms DESC LIMIT 30"
                     ):
                         dk = f"spike:{r['id']}"
-                        if dk in seen_keys:
+                        item_id = f"spike-{r['id']}"
+                        event_ms = int(r["last_ms"])
+                        if dk in seen_keys or item_id in dismissed_ids or event_ms <= spike_cutoff:
                             continue
                         seen_keys.add(dk)
                         try:
@@ -974,7 +1108,7 @@ class AlertRulesService:
                         first_sym = syms[0] if syms else "BTC-USDT-SWAP"
                         side_txt = "上轨插针共振" if r["side"] == "upper" else "下轨插针共振"
                         items.append({
-                            "id": f"spike-{r['id']}",
+                            "id": item_id,
                             "category": "spike",
                             "rule_id": "market_spike_25",
                             "rule_title": "全市场 1.618 插针共振",
@@ -984,7 +1118,7 @@ class AlertRulesService:
                             "summary": f"{side_txt} · {int(r['n'])} 个币同步触及",
                             "price": None,
                             "level": None,
-                            "event_ms": int(r["last_ms"]),
+                            "event_ms": event_ms,
                         })
             except sqlite3.Error:
                 pass
@@ -998,6 +1132,7 @@ class AlertRulesService:
             stored = {r["id"]: r for r in db.execute("SELECT * FROM rules")}
             custom_rows = db.execute("SELECT * FROM custom_alerts ORDER BY id DESC").fetchall()
             wl_count = db.execute("SELECT COUNT(*) FROM watchlist").fetchone()[0]
+            all_cleared_ms, cat_cleared_ms, _ = self._clear_watermarks(db)
             stats = {
                 r["rule_id"]: {"last_triggered_ms": int(r["last_ms"]), "trigger_count": int(r["cnt"])}
                 for r in db.execute(
@@ -1041,6 +1176,7 @@ class AlertRulesService:
             "rules": rules_out,
             "custom_alerts": custom_out,
             "recent_triggers": self.recent_triggers(limit=80),
+            "triggers_cleared_ms": max(all_cleared_ms, cat_cleared_ms.get("spike", 0)),
         }
 
 
@@ -1090,3 +1226,20 @@ def install(app: FastAPI, service: AlertRulesService) -> None:
     @app.get("/api/alert-rules/triggers")
     def get_recent_triggers(limit: int = Query(80, ge=1, le=200)):
         return {"items": service.recent_triggers(limit=limit), "now_ms": service.clock()}
+
+    @app.delete("/api/alert-rules/triggers")
+    def clear_recent_triggers(
+        category: str = Query("all", max_length=24),
+        keep_hours: Optional[int] = Query(None, ge=0, le=8760),
+    ):
+        try:
+            return service.clear_triggers(category=category, keep_hours=keep_hours)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from None
+
+    @app.delete("/api/alert-rules/triggers/{item_id}")
+    def delete_recent_trigger(item_id: str):
+        try:
+            return service.delete_trigger(item_id)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from None

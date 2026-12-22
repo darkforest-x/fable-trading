@@ -1,12 +1,42 @@
 import AppKit
 import SwiftUI
 
+enum V6MondayLevelProjection {
+    static func lines(weeks: [V19WeekRange], cutoffTime: Double?, palette: TerminalPalette,
+                      mondayWicks: [String: MondayWickTimes]) -> [ChartLineItem] {
+        let cutoff = cutoffTime ?? .infinity
+        let eligible = weeks.filter { $0.readyTime <= cutoff && min($0.expiresTime, cutoff) > $0.readyTime }
+        let latestWeekKey = eligible.last?.weekKey
+        var result: [ChartLineItem] = []
+        for week in eligible {
+            let end = min(week.expiresTime, cutoff)
+            let wicks = mondayWicks[week.weekKey]
+            ChartRangeStyle(palette: palette, cloudWidth: nil, latest: week.weekKey == latestWeekKey).append(
+                to: &result,
+                id: "v6-monday-\(week.weekKey)",
+                high: week.high,
+                low: week.low,
+                upperPrice: week.upper1618,
+                lowerPrice: week.lower1618,
+                highTime: wicks?.high ?? week.readyTime,
+                lowTime: wicks?.low ?? week.readyTime,
+                ready: week.readyTime,
+                end: end,
+                bounds: true,
+                extensions: true,
+                tags: week.weekKey == latestWeekKey
+            )
+        }
+        return result
+    }
+}
+
 extension DesktopCandleCanvas {
     // MARK: - Grid, Zones, Cloud, Volume, MA
 
     func drawEmptyHint(ctx: inout GraphicsContext, size: CGSize) {
         let text = Text("正在载入 \(PriceFormatter.shortSymbol(symbol)) · \(activePeriod.label) K 线…")
-            .font(.system(size: 13))
+            .font(chartAnnotationFont(13))
             .foregroundStyle(palette.canvasTextMuted)
         ctx.draw(text, at: CGPoint(x: size.width * 0.5, y: size.height * 0.5))
     }
@@ -210,7 +240,7 @@ extension DesktopCandleCanvas {
                             tick.addLine(to: CGPoint(x: x2, y: y))
                             layer.stroke(tick, with: .color(palette.v19RInk), lineWidth: 1.0)
                             layer.draw(
-                                Text(text).font(.system(size: 8.5, weight: .medium)).monospacedDigit().foregroundStyle(palette.v19RInk),
+                                Text(text).font(chartAnnotationFont(8.5, weight: .medium)).monospacedDigit().foregroundStyle(palette.v19RInk),
                                 at: CGPoint(x: x2 - 2, y: y - 5.5),
                                 anchor: .trailing
                             )
@@ -250,7 +280,7 @@ extension DesktopCandleCanvas {
                 guard y >= plot.minY + 6 && y <= plot.maxY - 6 else { continue }
                 layer.draw(
                     Text(m.bullish ? "✓" : "×")
-                        .font(.system(size: 10.5, weight: .bold))
+                        .font(chartPrimaryAnnotationFont(weight: .bold))
                         .foregroundStyle(m.bullish ? greenCheck : redCross),
                     at: CGPoint(x: x, y: y)
                 )
@@ -309,431 +339,41 @@ extension DesktopCandleCanvas {
         }
     }
 
-    // MARK: - Custom Pine Script Overlays
-
-    func drawPineBackgrounds(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper) {
-        let curBars = activeBars
-        guard let vis = mapper.visibleIndexRange() else { return }
-        let barW = max(1, mapper.spacing)
-        ctx.drawLayer { layer in
-            layer.clip(to: Path(mapper.plot))
-            for res in pineResults where res.error == nil && res.bgColors.count == curBars.count {
-                for i in vis {
-                    guard let c = res.bgColors[i] else { continue }
-                    let x = mapper.x(atTime: curBars[i].time) - barW * 0.5
-                    let rect = CGRect(x: x, y: mapper.plot.minY, width: barW + 0.5, height: mapper.plot.height)
-                    layer.fill(Path(rect), with: .color(c.swiftUIColor))
-                }
-            }
-        }
-    }
-
-    func drawPineFills(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper) {
-        let curBars = activeBars
-        guard let vis = mapper.visibleIndexRange() else { return }
-        let start = max(0, vis.lowerBound - 1)
-        let end = min(curBars.count - 1, vis.upperBound + 1)
-
-        ctx.drawLayer { layer in
-            layer.clip(to: Path(mapper.plot))
-            for res in pineResults where res.overlay && res.error == nil {
-                for fill in res.fills {
-                    guard fill.plotA < res.plots.count, fill.plotB < res.plots.count else { continue }
-                    let va = res.plots[fill.plotA].values
-                    let vb = res.plots[fill.plotB].values
-                    guard va.count == curBars.count && vb.count == curBars.count else { continue }
-
-                    var segPoints: [(x: CGFloat, yA: CGFloat, yB: CGFloat)] = []
-                    var segColor: PineRGBA? = nil
-
-                    func flush() {
-                        guard segPoints.count >= 2, let col = segColor else {
-                            segPoints.removeAll()
-                            return
-                        }
-                        var path = Path()
-                        path.move(to: CGPoint(x: segPoints[0].x, y: segPoints[0].yA))
-                        for pt in segPoints.dropFirst() { path.addLine(to: CGPoint(x: pt.x, y: pt.yA)) }
-                        for pt in segPoints.reversed() { path.addLine(to: CGPoint(x: pt.x, y: pt.yB)) }
-                        path.closeSubpath()
-                        layer.fill(path, with: .color(col.swiftUIColor))
-                        segPoints.removeAll()
-                    }
-
-                    for i in start...end {
-                        let a = va[i], b = vb[i]
-                        let col = (i < fill.colors.count ? fill.colors[i] : nil) ?? fill.defaultColor
-                        guard a.isFinite && b.isFinite else { flush(); segColor = nil; continue }
-                        let pt = (x: mapper.x(atTime: curBars[i].time), yA: mapper.y(forPrice: a), yB: mapper.y(forPrice: b))
-                        if let prevCol = segColor, prevCol != col {
-                            segPoints.append(pt)
-                            flush()
-                            segPoints = [pt]
-                            segColor = col
-                        } else {
-                            segColor = col
-                            segPoints.append(pt)
-                        }
-                    }
-                    flush()
-                }
-            }
-        }
-    }
-
-    func drawPinePlotsAndHLines(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper) {
-        let curBars = activeBars
-        guard let vis = mapper.visibleIndexRange() else { return }
-        let start = max(0, vis.lowerBound - 1)
-        let end = min(curBars.count - 1, vis.upperBound + 1)
-
-        ctx.drawLayer { layer in
-            layer.clip(to: Path(mapper.plot))
-            for res in pineResults where res.overlay && res.error == nil {
-                for h in res.hlines {
-                    let y = snapHalf(mapper.y(forPrice: h.price))
-                    guard y >= mapper.plot.minY - 2 && y <= mapper.plot.maxY + 2 else { continue }
-                    var line = Path()
-                    line.move(to: CGPoint(x: mapper.plot.minX, y: y))
-                    line.addLine(to: CGPoint(x: mapper.plot.maxX, y: y))
-                    let style = h.dashed ? StrokeStyle(lineWidth: 1.0, dash: [5, 4]) : StrokeStyle(lineWidth: 1.0)
-                    layer.stroke(line, with: .color(h.color.swiftUIColor), style: style)
-                }
-
-                for plot in res.plots where plot.values.count == curBars.count {
-                    switch plot.style {
-                    case .circles:
-                        let r = max(2.0, plot.lineWidth * 1.1)
-                        for i in start...end {
-                            let v = plot.values[i]
-                            guard v.isFinite else { continue }
-                            let c = (i < plot.colors.count ? plot.colors[i] : nil) ?? plot.defaultColor
-                            let cx = mapper.x(atTime: curBars[i].time)
-                            let cy = mapper.y(forPrice: v)
-                            layer.fill(Path(ellipseIn: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)), with: .color(c.swiftUIColor))
-                        }
-                    case .line, .stepline, .histogram:
-                        var path = Path()
-                        var penDown = false
-                        var currentColor: PineRGBA? = nil
-                        var lastPt: CGPoint? = nil
-
-                        func flushPath() {
-                            if let c = currentColor, !path.isEmpty {
-                                layer.stroke(path, with: .color(c.swiftUIColor), style: StrokeStyle(lineWidth: plot.lineWidth, lineCap: .round, lineJoin: .round))
-                            }
-                            path = Path()
-                        }
-
-                        for i in start...end {
-                            let v = plot.values[i]
-                            guard v.isFinite else {
-                                flushPath()
-                                penDown = false
-                                lastPt = nil
-                                continue
-                            }
-                            let c = (i < plot.colors.count ? plot.colors[i] : nil) ?? plot.defaultColor
-                            let pt = CGPoint(x: mapper.x(atTime: curBars[i].time), y: mapper.y(forPrice: v))
-                            if let prev = currentColor, prev != c, let lp = lastPt {
-                                if plot.style == .stepline { path.addLine(to: CGPoint(x: pt.x, y: lp.y)) }
-                                path.addLine(to: pt)
-                                flushPath()
-                                currentColor = c
-                                path.move(to: pt)
-                                penDown = true
-                            } else if !penDown {
-                                currentColor = c
-                                path.move(to: pt)
-                                penDown = true
-                            } else {
-                                if plot.style == .stepline, let lp = lastPt {
-                                    path.addLine(to: CGPoint(x: pt.x, y: lp.y))
-                                }
-                                path.addLine(to: pt)
-                            }
-                            lastPt = pt
-                        }
-                        flushPath()
-                    }
-                }
-            }
-        }
-    }
-
-    func drawPineShapes(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper) {
-        let curBars = activeBars
-        guard let vis = mapper.visibleIndexRange() else { return }
-
-        ctx.drawLayer { layer in
-            layer.clip(to: Path(mapper.plot))
-            for res in pineResults where res.overlay && res.error == nil {
-                for s in res.shapes where s.flags.count == curBars.count {
-                    let col = s.color.swiftUIColor
-                    for i in vis where s.flags[i] {
-                        let b = curBars[i]
-                        let cx = mapper.x(atTime: b.time)
-                        let baseY = s.location == .belowBar ? (mapper.y(forPrice: b.low) + 10) : (mapper.y(forPrice: b.high) - 10)
-                        let sz: CGFloat = 4.5
-
-                        switch s.shape {
-                        case .triangleUp, .labelUp:
-                            var tri = Path()
-                            tri.move(to: CGPoint(x: cx, y: baseY - sz))
-                            tri.addLine(to: CGPoint(x: cx - sz, y: baseY + sz))
-                            tri.addLine(to: CGPoint(x: cx + sz, y: baseY + sz))
-                            tri.closeSubpath()
-                            layer.fill(tri, with: .color(col))
-                        case .triangleDown, .labelDown:
-                            var tri = Path()
-                            tri.move(to: CGPoint(x: cx, y: baseY + sz))
-                            tri.addLine(to: CGPoint(x: cx - sz, y: baseY - sz))
-                            tri.addLine(to: CGPoint(x: cx + sz, y: baseY - sz))
-                            tri.closeSubpath()
-                            layer.fill(tri, with: .color(col))
-                        case .circle:
-                            layer.fill(Path(ellipseIn: CGRect(x: cx - 3.5, y: baseY - 3.5, width: 7, height: 7)), with: .color(col))
-                        case .diamond:
-                            var d = Path()
-                            d.move(to: CGPoint(x: cx, y: baseY - sz))
-                            d.addLine(to: CGPoint(x: cx + sz, y: baseY))
-                            d.addLine(to: CGPoint(x: cx, y: baseY + sz))
-                            d.addLine(to: CGPoint(x: cx - sz, y: baseY))
-                            d.closeSubpath()
-                            layer.fill(d, with: .color(col))
-                        case .cross:
-                            var p = Path()
-                            p.move(to: CGPoint(x: cx - 3.5, y: baseY - 3.5)); p.addLine(to: CGPoint(x: cx + 3.5, y: baseY + 3.5))
-                            p.move(to: CGPoint(x: cx - 3.5, y: baseY + 3.5)); p.addLine(to: CGPoint(x: cx + 3.5, y: baseY - 3.5))
-                            layer.stroke(p, with: .color(col), lineWidth: 1.5)
-                        }
-
-                        if let txt = s.text, !txt.isEmpty {
-                            let labelY = s.location == .belowBar ? (baseY + 12) : (baseY - 12)
-                            layer.draw(
-                                Text(txt).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(col),
-                                at: CGPoint(x: cx, y: labelY)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    func drawOrderSignalV3(ctx: inout GraphicsContext, snapshot: OrderSignalV3Snapshot, mapper: ChartCoordinateMapper) {
-        let curBars = activeBars
-        guard let vis = mapper.visibleIndexRange(), !curBars.isEmpty else { return }
-        let visStartTime = curBars[vis.lowerBound].time
-        let visEndTime = curBars[vis.upperBound].time
-
-        ctx.drawLayer { layer in
-            layer.clip(to: Path(mapper.plot))
-
-            // 1) M12 Pivot(20,20) Support / Resistance dashed lines
-            if !snapshot.srLines.isEmpty {
-                var resPath = Path()
-                var supPath = Path()
-                for ln in snapshot.srLines {
-                    if ln.endTime < visStartTime || ln.startTime > visEndTime { continue }
-                    let y = snapHalf(mapper.y(forPrice: ln.price))
-                    if y < mapper.plot.minY - 2 || y > mapper.plot.maxY + 2 { continue }
-                    let x1 = max(mapper.plot.minX, mapper.x(atTime: ln.startTime))
-                    let x2 = min(mapper.plot.maxX, mapper.x(atTime: ln.endTime))
-                    if x2 <= x1 { continue }
-                    if ln.isResistance {
-                        resPath.move(to: CGPoint(x: x1, y: y))
-                        resPath.addLine(to: CGPoint(x: x2, y: y))
-                    } else {
-                        supPath.move(to: CGPoint(x: x1, y: y))
-                        supPath.addLine(to: CGPoint(x: x2, y: y))
-                    }
-                }
-                let dash = StrokeStyle(lineWidth: 1.0, dash: [4, 3])
-                if !resPath.isEmpty {
-                    layer.stroke(resPath, with: .color(Color(hex: 0xF23645, opacity: 0.40)), style: dash)
-                }
-                if !supPath.isEmpty {
-                    layer.stroke(supPath, with: .color(Color(hex: 0x089981, opacity: 0.40)), style: dash)
-                }
-            }
-
-            // 2) 7 plotshape layers with per-bar vertical stacking so overlapping signals stay legible
-            var bullStack: [Int: CGFloat] = [:]
-            var bearStack: [Int: CGFloat] = [:]
-
-            for m in snapshot.markers {
-                guard m.barIndex >= vis.lowerBound && m.barIndex <= vis.upperBound, m.barIndex < curBars.count else { continue }
-                let b = curBars[m.barIndex]
-                let cx = mapper.x(atTime: b.time)
-                let col = Color(hex: m.colorHex)
-                let textCol = Color(hex: m.textColorHex)
-                let triSize: CGFloat = {
-                    switch m.size {
-                    case .tiny: return 3.6
-                    case .small: return 4.4
-                    case .normal: return 5.2
-                    case .large: return 6.2
-                    }
-                }()
-
-                if m.isBullish {
-                    let offset = bullStack[m.barIndex] ?? 0
-                    let baseY = mapper.y(forPrice: b.low) + 10 + offset
-                    switch m.style {
-                    case .triangleUp:
-                        var tri = Path()
-                        tri.move(to: CGPoint(x: cx, y: baseY - triSize))
-                        tri.addLine(to: CGPoint(x: cx - triSize, y: baseY + triSize))
-                        tri.addLine(to: CGPoint(x: cx + triSize, y: baseY + triSize))
-                        tri.closeSubpath()
-                        layer.fill(tri, with: .color(col))
-                        if let txt = m.text, !txt.isEmpty {
-                            let resolved = layer.resolve(Text(txt).font(.system(size: m.size == .large ? 10 : 9, weight: .semibold)).foregroundStyle(col))
-                            layer.draw(resolved, at: CGPoint(x: cx, y: baseY + triSize + 7))
-                            bullStack[m.barIndex] = offset + triSize * 2 + 16
-                        } else {
-                            bullStack[m.barIndex] = offset + triSize * 2 + 4
-                        }
-                    case .labelUp:
-                        let txt = m.text ?? "多"
-                        let resolved = layer.resolve(Text(txt).font(.system(size: 10, weight: .semibold)).foregroundStyle(textCol))
-                        let sz = resolved.measure(in: CGSize(width: 120, height: 24))
-                        let padX: CGFloat = 6, padY: CGFloat = 3
-                        let w = sz.width + padX * 2, h = sz.height + padY * 2
-                        let tipY = baseY - 2
-                        let rect = CGRect(x: cx - w * 0.5, y: tipY + 4, width: w, height: h)
-                        var tip = Path()
-                        tip.move(to: CGPoint(x: cx, y: tipY))
-                        tip.addLine(to: CGPoint(x: cx - 4, y: tipY + 4.5))
-                        tip.addLine(to: CGPoint(x: cx + 4, y: tipY + 4.5))
-                        tip.closeSubpath()
-                        layer.fill(tip, with: .color(col))
-                        layer.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(col))
-                        layer.draw(resolved, at: CGPoint(x: rect.midX, y: rect.midY))
-                        bullStack[m.barIndex] = offset + h + 10
-                    default:
-                        break
-                    }
-                } else {
-                    let offset = bearStack[m.barIndex] ?? 0
-                    let baseY = mapper.y(forPrice: b.high) - 10 - offset
-                    switch m.style {
-                    case .triangleDown:
-                        var tri = Path()
-                        tri.move(to: CGPoint(x: cx, y: baseY + triSize))
-                        tri.addLine(to: CGPoint(x: cx - triSize, y: baseY - triSize))
-                        tri.addLine(to: CGPoint(x: cx + triSize, y: baseY - triSize))
-                        tri.closeSubpath()
-                        layer.fill(tri, with: .color(col))
-                        if let txt = m.text, !txt.isEmpty {
-                            let resolved = layer.resolve(Text(txt).font(.system(size: m.size == .large ? 10 : 9, weight: .semibold)).foregroundStyle(col))
-                            layer.draw(resolved, at: CGPoint(x: cx, y: baseY - triSize - 7))
-                            bearStack[m.barIndex] = offset + triSize * 2 + 16
-                        } else {
-                            bearStack[m.barIndex] = offset + triSize * 2 + 4
-                        }
-                    case .labelDown:
-                        let txt = m.text ?? "空"
-                        let resolved = layer.resolve(Text(txt).font(.system(size: 10, weight: .semibold)).foregroundStyle(textCol))
-                        let sz = resolved.measure(in: CGSize(width: 120, height: 24))
-                        let padX: CGFloat = 6, padY: CGFloat = 3
-                        let w = sz.width + padX * 2, h = sz.height + padY * 2
-                        let tipY = baseY + 2
-                        let rect = CGRect(x: cx - w * 0.5, y: tipY - 4 - h, width: w, height: h)
-                        var tip = Path()
-                        tip.move(to: CGPoint(x: cx, y: tipY))
-                        tip.addLine(to: CGPoint(x: cx - 4, y: tipY - 4.5))
-                        tip.addLine(to: CGPoint(x: cx + 4, y: tipY - 4.5))
-                        tip.closeSubpath()
-                        layer.fill(tip, with: .color(col))
-                        layer.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(col))
-                        layer.draw(resolved, at: CGPoint(x: rect.midX, y: rect.midY))
-                        bearStack[m.barIndex] = offset + h + 10
-                    default:
-                        break
-                    }
-                }
-            }
-
-            // 3) 🔥 Aggregated VWAP 18-line bubbles (`label.new` at low - 2.5*ATR / high + 2.5*ATR)
-            for lbl in snapshot.aggLabels {
-                guard lbl.barIndex >= vis.lowerBound && lbl.barIndex <= vis.upperBound else { continue }
-                let cx = mapper.x(atTime: lbl.time)
-                let anchorY = mapper.y(forPrice: lbl.price)
-                let col = Color(hex: lbl.colorHex)
-                let r1 = layer.resolve(Text(lbl.header).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(Color.black))
-                let r2 = layer.resolve(Text(lbl.rrText).font(.system(size: 9.0, weight: .medium)).monospacedDigit().foregroundStyle(Color.black))
-                let s1 = r1.measure(in: CGSize(width: 180, height: 20))
-                let s2 = r2.measure(in: CGSize(width: 180, height: 18))
-                let padX: CGFloat = 7, padY: CGFloat = 4
-                let w = max(s1.width, s2.width) + padX * 2
-                let h = s1.height + s2.height + padY * 2 + 2
-                let tipH: CGFloat = 5
-                let rect = lbl.isBullish
-                    ? CGRect(x: cx - w * 0.5, y: anchorY + tipH, width: w, height: h)
-                    : CGRect(x: cx - w * 0.5, y: anchorY - tipH - h, width: w, height: h)
-                var tip = Path()
-                tip.move(to: CGPoint(x: cx, y: anchorY))
-                if lbl.isBullish {
-                    tip.addLine(to: CGPoint(x: cx - 4.5, y: anchorY + tipH + 0.5))
-                    tip.addLine(to: CGPoint(x: cx + 4.5, y: anchorY + tipH + 0.5))
-                } else {
-                    tip.addLine(to: CGPoint(x: cx - 4.5, y: anchorY - tipH - 0.5))
-                    tip.addLine(to: CGPoint(x: cx + 4.5, y: anchorY - tipH - 0.5))
-                }
-                tip.closeSubpath()
-                layer.fill(tip, with: .color(col))
-                layer.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(col))
-                layer.draw(r1, at: CGPoint(x: rect.midX, y: rect.minY + padY + s1.height * 0.5))
-                layer.draw(r2, at: CGPoint(x: rect.midX, y: rect.maxY - padY - s2.height * 0.5))
-            }
-
-            // 4) Right-side Osc momentum percentage pill (`label.style_label_left` at latest bar)
-            if let osc = snapshot.oscBadge {
-                let x = mapper.x(atTime: osc.time) + 8
-                let y = mapper.y(forPrice: osc.price)
-                if x < mapper.plot.maxX - 10 && y >= mapper.plot.minY && y <= mapper.plot.maxY {
-                    let txt = String(format: "Osc: %.2f%%", osc.value)
-                    let resolved = layer.resolve(Text(txt).font(.system(size: 10, weight: .semibold)).monospacedDigit().foregroundStyle(Color.white))
-                    let sz = resolved.measure(in: CGSize(width: 120, height: 20))
-                    let w = sz.width + 12, h = sz.height + 6
-                    let col = Color(hex: osc.colorHex)
-                    let rect = CGRect(x: min(x + 5, mapper.plot.maxX - w - 4), y: y - h * 0.5, width: w, height: h)
-                    var tip = Path()
-                    tip.move(to: CGPoint(x: rect.minX - 5, y: y))
-                    tip.addLine(to: CGPoint(x: rect.minX + 0.5, y: y - 4))
-                    tip.addLine(to: CGPoint(x: rect.minX + 0.5, y: y + 4))
-                    tip.closeSubpath()
-                    layer.fill(tip, with: .color(col))
-                    layer.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(col))
-                    layer.draw(resolved, at: CGPoint(x: rect.midX, y: rect.midY))
-                }
-            }
-        }
-    }
-
-
     // MARK: - Horizontal & Exact-Clipped 4H Trendline
 
-    func drawHorizontalAndAuxiliaryLines(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper) {
+    func drawHorizontalAndAuxiliaryLines(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper) -> [RayPriceTag] {
         var lines: [ChartLineItem] = []
         let cfg = config.wrappedValue
         let cutoff = replayCutoffTime
         let showMondayBounds = indicatorSettings.cloudV19.showMondayBounds
-        if let replay = replayPayload {
-            if cfg.showMondayFib {
+        let useCloud = replayPayload == nil && !isTrendlineFocusMode && cfg.showCloud && !cloudV19.weeks.isEmpty
+        let cloudWidth = useCloud ? CGFloat(max(0.5, indicatorSettings.cloudV19.mondayLineWidth)) : nil
+        if showsStructureRange {
+            lines = StructureRangeOverlay.lines(
+                ranges: structureRanges, left: mapper.time(atX: mapper.plot.minX),
+                right: min(cutoff ?? .infinity, mapper.time(atX: mapper.plot.maxX)),
+                settings: indicatorSettings.structureRange, palette: palette, cloudWidth: cloudWidth
+            )
+            if showsV6MondayOverlay {
+                lines.append(contentsOf: V6MondayLevelProjection.lines(
+                    weeks: cloudV19.weeks, cutoffTime: cutoff, palette: palette,
+                    mondayWicks: cloudV19.mondayWicks
+                ))
+            }
+        } else if let replay = replayPayload {
+            if cfg.showsMondayLevels {
                 lines.append(contentsOf: LevelProjection.mondayLines(
                     payload: nil,
                     historicalWeeks: replay.weeklyRanges ?? [],
                     showInternal: cfg.showInternalFib,
                     palette: palette,
                     cutoffTime: cutoff,
-                    showBounds: showMondayBounds
+                    showBounds: showMondayBounds,
+                    mondayWicks: cloudV19.mondayWicks
                 ))
             }
         } else {
-            if cfg.showMonthFib {
+            if cfg.showsMonthLevels {
                 let allMonths = mergedMonthRanges.isEmpty ? monthRanges : mergedMonthRanges
                 let (mLines, _) = LevelProjection.monthLines(
                     ranges: allMonths,
@@ -743,38 +383,24 @@ extension DesktopCandleCanvas {
                 )
                 lines.append(contentsOf: mLines)
             }
-            if cfg.showMondayFib {
+            if cfg.showsMondayLevels {
                 // Mute noisy older historical weekly segments during trendline-event focus mode.
-                if !isTrendlineFocusMode && cfg.showCloud && !cloudV19.weeks.isEmpty {
+                if useCloud {
                     // 1:1 `spike_signal_cloud_v1_9.pine`: crisp NY Monday extrema & 1.618 across all loaded weeks
-                    let latestWeekKey = cloudV19.weeks.last?.weekKey
-                    let monLW = CGFloat(max(0.5, indicatorSettings.cloudV19.mondayLineWidth))
+                    let latestWeekKey = cloudV19.weeks.last { week in
+                        min(week.expiresTime, cutoff ?? .infinity) > week.readyTime
+                    }?.weekKey
                     for w in cloudV19.weeks {
                         let exp = cutoff.map { min(w.expiresTime, $0) } ?? w.expiresTime
                         guard exp > w.readyTime else { continue }
                         let isLatest = (w.weekKey == latestWeekKey)
-                        lines.append(ChartLineItem(
-                            id: "v19-\(w.weekKey)-u1618", title: "上 1.618", price: w.upper1618,
-                            color: palette.v19FibLine.opacity(isLatest ? 0.92 : 0.72),
-                            startTime: w.readyTime, endTime: exp, lineWidth: monLW, showLabel: false
-                        ))
-                        if showMondayBounds {
-                            lines.append(ChartLineItem(
-                                id: "v19-\(w.weekKey)-hi", title: "周一高", price: w.high,
-                                color: palette.v19ExtremaLine.opacity(isLatest ? 0.9 : 0.65),
-                                startTime: w.readyTime, endTime: exp, lineWidth: monLW, showLabel: false
-                            ))
-                            lines.append(ChartLineItem(
-                                id: "v19-\(w.weekKey)-lo", title: "周一低", price: w.low,
-                                color: palette.v19ExtremaLine.opacity(isLatest ? 0.9 : 0.65),
-                                startTime: w.readyTime, endTime: exp, lineWidth: monLW, showLabel: false
-                            ))
-                        }
-                        lines.append(ChartLineItem(
-                            id: "v19-\(w.weekKey)-l1618", title: "下 1.618", price: w.lower1618,
-                            color: palette.v19FibLine.opacity(isLatest ? 0.92 : 0.72),
-                            startTime: w.readyTime, endTime: exp, lineWidth: monLW, showLabel: false
-                        ))
+                        let wicks = cloudV19.mondayWicks[w.weekKey]
+                        ChartRangeStyle(palette: palette, cloudWidth: cloudWidth, latest: isLatest).append(
+                            to: &lines, id: "v19-\(w.weekKey)", high: w.high, low: w.low,
+                            upperPrice: w.upper1618, lowerPrice: w.lower1618,
+                            highTime: wicks?.high ?? w.readyTime, lowTime: wicks?.low ?? w.readyTime,
+                            ready: w.readyTime, end: exp, bounds: showMondayBounds, extensions: true, tags: isLatest
+                        )
                         if cfg.showInternalFib && isLatest {
                             let span = w.span
                             lines.append(ChartLineItem(id: "v19-\(w.weekKey)-u705", title: "上 0.705", price: w.low + 0.705 * span, color: palette.innerFibUpper.opacity(0.8), startTime: w.readyTime, endTime: exp, lineWidth: 0.9, dashed: true))
@@ -792,15 +418,18 @@ extension DesktopCandleCanvas {
                         showInternal: cfg.showInternalFib,
                         palette: palette,
                         cutoffTime: cutoff,
-                        showBounds: showMondayBounds
+                        showBounds: showMondayBounds,
+                        mondayWicks: cloudV19.mondayWicks
                     ))
                 }
             }
         }
 
         let plot = mapper.plot
+        var priceTags: [RayPriceTag] = []
         var placedLabelYs: [CGFloat] = []
         let muteAlpha: Double = isTrendlineFocusMode ? 0.52 : 1.0
+        let ink = RangeExtensionInk(lines: lines, enabled: unified1618)
 
         ctx.drawLayer { layer in
             layer.clip(to: Path(plot))
@@ -815,10 +444,14 @@ extension DesktopCandleCanvas {
                 )
                 guard let (c1, c2) = ChartLineClipper.clipSegment(rawP1, rawP2, to: plot) else { continue }
                 let isHorizontal = (item.endPrice == nil)
+                let colors = ink.colors(for: item)
 
                 var p = Path()
                 if isHorizontal {
                     let y = snapHalf(c1.y)
+                    if let color = colors.axis, c2.x > c1.x, item.price > 0, item.price.isFinite {
+                        priceTags.append(RayPriceTag(price: item.price, y: y, color: color))
+                    }
                     p.move(to: CGPoint(x: c1.x, y: y))
                     p.addLine(to: CGPoint(x: c2.x, y: y))
                 } else {
@@ -826,7 +459,7 @@ extension DesktopCandleCanvas {
                     p.addLine(to: c2)
                 }
 
-                let col = item.color.opacity(item.id.hasPrefix("p-") ? 1.0 : muteAlpha)
+                let col = colors.stroke.opacity(item.id.hasPrefix("p-") ? 1.0 : muteAlpha)
                 let style: StrokeStyle = {
                     if let pat = item.dashPattern, !pat.isEmpty {
                         return StrokeStyle(lineWidth: item.lineWidth, dash: pat)
@@ -843,18 +476,20 @@ extension DesktopCandleCanvas {
                     if !collides {
                         placedLabelYs.append(c1.y)
                         let labelStr = "\(item.title) \(PriceFormatter.format(item.price))"
-                        let estW = CGFloat(labelStr.count) * 6.3 + 8
+                        let labelFontSize = density.chartAnnotationFontSize
+                        let estW = CGFloat(labelStr.count) * labelFontSize * 0.62 + 8
                         let rx = min(c2.x - 6, plot.maxX - 6)
-                        let bg = CGRect(x: rx - estW, y: c1.y - 15, width: estW, height: 13)
+                        let bg = CGRect(x: rx - estW, y: c1.y - labelFontSize - 4, width: estW, height: labelFontSize + 3)
                         layer.fill(Path(roundedRect: bg, cornerRadius: 2), with: .color(palette.canvasBg.opacity(0.84)))
                         let text = Text(labelStr)
-                            .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                            .font(chartPrimaryAnnotationFont(weight: .medium, design: .monospaced))
                             .foregroundStyle(col)
-                        layer.draw(text, at: CGPoint(x: rx - 4, y: c1.y - 8.5), anchor: .trailing)
+                        layer.draw(text, at: CGPoint(x: rx - 4, y: c1.y - labelFontSize * 0.5 - 1.5), anchor: .trailing)
                     }
                 }
             }
         }
+        return priceTags
     }
 
     /// Exact parametric 4H trendline renderer:

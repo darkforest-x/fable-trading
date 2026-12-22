@@ -2,7 +2,7 @@ import Foundation
 
 /// Closed-bar context for manual review. None of these measurements arms or triggers a model.
 /// Reference: docs/playbook/data.js, M3-A/B, and docs/strategies/playbook-m1/README.md.
-struct RadarEvidence: Equatable {
+struct RadarEvidence: Codable, Equatable {
     // 0 = insufficient data, -1 = slope/side conflict, 1 = aligned, 2 = aligned and widening.
     var fan4 = 0
     var fan1 = 0

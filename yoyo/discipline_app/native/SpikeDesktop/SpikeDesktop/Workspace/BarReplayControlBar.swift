@@ -33,31 +33,31 @@ struct BarReplayControlBar: View {
             Menu {
                 if tab.replayPayload != nil {
                     Button {
-                        tab.startStrategyTradeAutoPlay(pineScripts: store.pineScripts)
+                        tab.startStrategyTradeAutoPlay()
                     } label: {
                         Label("从开仓前自动播放", systemImage: "play.circle")
                     }
                     Divider()
                 }
                 Button {
-                    tab.beginBarReplayPick(pineScripts: store.pineScripts)
+                    tab.beginBarReplayPick()
                 } label: {
                     Label("选择 K 线 (图表点选)", systemImage: "scissors")
                 }
                 Button {
                     withAnimation(.spring(response: 0.2, dampingFraction: 0.9)) {
-                        store.showReplayDatePicker = true
+                        store.chartDatePicker = .replay
                     }
                 } label: {
                     Label("日期…", systemImage: "calendar")
                 }
                 Button {
-                    tab.pickEarliestReplayBar(pineScripts: store.pineScripts)
+                    tab.pickEarliestReplayBar()
                 } label: {
                     Label("最早可用日期", systemImage: "flag")
                 }
                 Button {
-                    tab.pickRandomReplayBar(pineScripts: store.pineScripts)
+                    tab.pickRandomReplayBar()
                 } label: {
                     Label("随机 K 线", systemImage: "die.face.5")
                 }
@@ -85,7 +85,7 @@ struct BarReplayControlBar: View {
 
             // Play / Pause
             Button {
-                tab.toggleBarReplayPlay(pineScripts: store.pineScripts)
+                tab.toggleBarReplayPlay()
             } label: {
                 Image(systemName: tab.barReplayPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 11.5))
@@ -101,7 +101,7 @@ struct BarReplayControlBar: View {
 
             // Step Forward 1 bar
             Button {
-                tab.stepBarReplay(by: 1, pineScripts: store.pineScripts)
+                tab.stepBarReplay(by: 1)
             } label: {
                 Image(systemName: "forward.frame.fill")
                     .font(.system(size: 11.5))
@@ -168,7 +168,7 @@ struct BarReplayControlBar: View {
 
             // Jump to real-time / full range
             Button {
-                tab.jumpBarReplayToEnd(pineScripts: store.pineScripts)
+                tab.jumpBarReplayToEnd()
             } label: {
                 Image(systemName: "forward.end.fill")
                     .font(.system(size: 11))
@@ -183,9 +183,8 @@ struct BarReplayControlBar: View {
             Button {
                 if tab.replayPayload != nil {
                     tab.exitReplay()
-                    tab.recomputePineScripts(store.pineScripts)
                 } else {
-                    tab.exitBarReplay(pineScripts: store.pineScripts)
+                    tab.exitBarReplay()
                 }
             } label: {
                 Image(systemName: "xmark")

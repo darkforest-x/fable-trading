@@ -10,6 +10,14 @@ enum AppRadius {
 
 /// 5-step legible typography scale for dense trading terminals (eliminates sub-10pt tiny labels).
 enum AppFont {
+    static func primary(_ weight: Font.Weight = .regular, density: AppDensity = .standard) -> Font {
+        .system(size: density.primaryFontSize, weight: weight)
+    }
+
+    static func monoPrimary(_ weight: Font.Weight = .medium, density: AppDensity = .standard) -> Font {
+        .system(size: density.primaryFontSize, weight: weight, design: .monospaced)
+    }
+
     static func micro(_ weight: Font.Weight = .medium) -> Font { .system(size: 10.5, weight: weight) }
     static func caption(_ weight: Font.Weight = .regular) -> Font { .system(size: 11, weight: weight) }
     static func body(_ weight: Font.Weight = .regular) -> Font { .system(size: 12, weight: weight) }

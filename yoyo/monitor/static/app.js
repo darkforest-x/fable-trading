@@ -293,6 +293,24 @@
     if ($("nav-backdrop")) $("nav-backdrop").hidden = !open;
   }
   function setView(view, updateHash = true) {
+    const rawHash = String(view || "").replace(/^#/, "");
+    const [rawView, rawQuery] = rawHash.split("?");
+    const rawParams = new URLSearchParams(rawQuery || "");
+    const wantsTerminal = Boolean(window.SpikeTerminalApp) && (
+      !rawView ||
+      rawView === "terminal" ||
+      rawView === "market" ||
+      (rawView === "signals" && rawParams.get("pane") === "reclaim" && rawParams.get("legacy") !== "1")
+    );
+    if (wantsTerminal) {
+      activateModules(null);
+      window.SpikeTerminalApp.setActive(true, rawParams);
+      if (rawView !== "terminal" && (!rawView || rawView === "market")) {
+        history.replaceState(null, "", "#terminal");
+      }
+      return;
+    }
+    window.SpikeTerminalApp?.setActive(false);
     if (view.startsWith("langlang?") && new URLSearchParams(view.split("?")[1]).get("tab") === "auto-leaders") {view="auto-leaders";history.replaceState(null,"","#auto-leaders");}
     const [legacyView,legacyQuery]=view.split('?');
     const prior=new URLSearchParams(legacyQuery||'');
@@ -1241,6 +1259,7 @@
     if (label) label.textContent = busy ? "刷新中" : "刷新";
   }
   async function refresh(trigger = "manual") {
+    if (window.SpikeTerminalApp?.isActive?.()) return;
     if (document.hidden && trigger === "periodic") return;
     const view = state.view;
     pendingRefreshes.set(view, (pendingRefreshes.get(view) || 0) + 1);

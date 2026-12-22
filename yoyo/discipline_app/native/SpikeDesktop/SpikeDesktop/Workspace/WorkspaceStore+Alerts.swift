@@ -30,20 +30,33 @@ extension WorkspaceStore {
         priceAlerts.filter { $0.symbol == symbol && $0.isActive }
     }
 
+    func priceAlertReferencePrice(for symbol: String) -> Double? {
+        let symbol = symbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard !symbol.isEmpty else { return nil }
+        if let quote = watchlistPrice(for: symbol, observingTicks: true) { return quote }
+        return PriceAlertDraft.chartReferencePrice(
+            for: symbol,
+            chartSymbol: activeTab.repo.activeSymbol,
+            hasLiveUpdate: activeTab.repo.hasLiveUpdate,
+            chartLivePrice: activeTab.repo.livePrice,
+            chartCandleClose: activeTab.repo.candles.last?.close
+        )
+    }
+
     func openPriceAlertCreator(symbol: String, price: Double?, mode: AlertCreatorMode? = nil) {
-        let ref = marketQuotes[symbol] ?? activeTab.repo.livePrice ?? activeTab.repo.candles.last?.close
+        let ref = priceAlertReferencePrice(for: symbol)
         let resolvedMode: AlertCreatorMode = {
             if let mode { return mode }
             if let p = price, p < 0 { return .condition }
             return .price
         }()
-        let target = (price != nil && (price ?? 0) > 0) ? price! : (ref ?? 1.0)
+        let target = PriceAlertDraft.initialTargetPrice(suggestedPrice: price, referencePrice: ref)
         alertDraft = PriceAlertDraft(symbol: symbol, targetPrice: target, referencePrice: ref, note: "", initialMode: resolvedMode)
     }
 
     func createPriceAlert(symbol: String, targetPrice: Double, direction: String?, note: String) async throws {
         let normSym = symbol.uppercased()
-        let ref = marketQuotes[normSym] ?? activeTab.repo.livePrice ?? activeTab.repo.candles.last?.close
+        let ref = priceAlertReferencePrice(for: normSym)
         let dir = direction ?? ((ref != nil && targetPrice < ref!) ? "below" : "above")
 
         if usesLocalPriceAlerts {
@@ -77,8 +90,7 @@ extension WorkspaceStore {
 
     func updatePriceAlert(id: Int, targetPrice: Double, note: String? = nil) async {
         let existing = priceAlerts.first(where: { $0.id == id })
-        let sym = existing?.symbol ?? activeTab.symbol
-        let ref = marketQuotes[sym] ?? activeTab.repo.livePrice ?? activeTab.repo.candles.last?.close
+        let ref = existing.flatMap { priceAlertReferencePrice(for: $0.symbol) }
 
         if usesLocalPriceAlerts {
             guard let idx = localPriceAlerts.firstIndex(where: { $0.id == id }) else { return }
@@ -207,26 +219,9 @@ extension WorkspaceStore {
             }
         }
 
-        // 2) Preserved V2.0 Playbook MSB 1H Scanner (untouched legacy behavior)
-        let localRuleMsbOn = usesLocalPriceAlerts && localAlertRules.contains { $0.id == "playbook_msb_1h" && $0.enabled }
-        let msbEnabled = playbookMsbAlertsEnabled || localRuleMsbOn
-        if msbEnabled {
-            let localMsbActivated = localAlertRules.first(where: { $0.id == "playbook_msb_1h" })?.activatedMs ?? 0
-            let effectiveActivatedMs = playbookMsbAlertsEnabled ? playbookMsbAlertsActivatedMs : localMsbActivated
-            let msbDeliveries = await localSignalScanner.scanPlaybookMSB(
-                nowMs: nowMs,
-                enabled: true,
-                activatedMs: effectiveActivatedMs,
-                watchlist: effectiveWatchlistForSync
-            )
-            if !msbDeliveries.isEmpty {
-                applyLocalSignalDeliveries(msbDeliveries)
-            }
-        }
-
         guard usesLocalPriceAlerts else { return }
         let hasActiveRule = localAlertRules.contains {
-            $0.enabled && $0.id != "playbook_msb_1h" && $0.id != "playbook_v3_retest_15m"
+            $0.enabled && $0.id != "playbook_v3_retest_15m"
                 && LocalSignalAlertEngine.isLocallySupported(ruleId: $0.id)
         }
         let hasActiveCustom = localCustomConditionAlerts.contains { $0.enabled && LocalSignalAlertEngine.isLocallySupported(customKind: $0.kind) }
@@ -513,7 +508,6 @@ extension WorkspaceStore {
             ]
             let bLabels = [
                 "week_1618": "周 1.618 外",
-                "month_1618": "月首周 1.618 外",
                 "monday_hl": "周一高低点外",
             ]
             let dLabels = ["both": "双向", "long": "仅做多 ✓", "short": "仅做空 ×"]

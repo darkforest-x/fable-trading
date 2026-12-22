@@ -87,8 +87,8 @@ final class SixEnhancementsTests: XCTestCase {
     func testWorkspaceTabsDecodeSurvivesMissingOverlayFields() throws {
         var ov = ChartOverlayConfig()
         ov.showCloud = false
-        ov.showBybitFunding = true
-        ov.subPaneHeights[.bybitFunding] = 160
+        ov.showWeightedFunding = true
+        ov.subPaneHeights[.weightedFunding] = 160
 
         let ws = PersistedWorkspace(
             tabs: [
@@ -106,8 +106,8 @@ final class SixEnhancementsTests: XCTestCase {
         XCTAssertEqual(decodedTabs[0].symbol, "ETH-USDT-SWAP")
         XCTAssertEqual(decodedTabs[0].period, "8H")
         XCTAssertFalse(decodedTabs[0].overlay.showCloud)
-        XCTAssertTrue(decodedTabs[0].overlay.showBybitFunding)
-        XCTAssertEqual(decodedTabs[0].overlay.subPaneHeights[.bybitFunding], 160)
+        XCTAssertTrue(decodedTabs[0].overlay.showWeightedFunding)
+        XCTAssertEqual(decodedTabs[0].overlay.subPaneHeights[.weightedFunding], 160)
     }
 
     // MARK: - 2. 8H Period Aggregation
@@ -223,7 +223,7 @@ final class SixEnhancementsTests: XCTestCase {
         tab.barReplayActive = true
         tab.barReplayPicking = false
         tab.barReplaySpeed = 5.0
-        tab.commitBarReplayCut(at: 10, pineScripts: [])
+        tab.commitBarReplayCut(at: 10)
         let expectedCursor = t0 + 11.0 * step
         XCTAssertEqual(tab.barReplayCursorTime, expectedCursor)
         XCTAssertEqual(tab.visibleCandles.count, 11)
@@ -247,55 +247,120 @@ final class SixEnhancementsTests: XCTestCase {
         XCTAssertTrue(tab.visibleCandles.isEmpty, "Unlisted symbol at replay time must never leak future bars")
 
         // Clean up background fetch task spawned by setSymbol
-        tab.exitBarReplay(pineScripts: [])
+        tab.exitBarReplay()
     }
 
-    // MARK: - 5. Bybit BTCUSD Funding Rate Alignment & Replay Cutoff
+    // MARK: - 5. Candle Cache & Wake Recovery
 
-    func testBybitFundingAlignmentAndReplayCutoff() {
-        let h4: Double = 14_400
-        let t0: Double = 1_767_571_200 // 00:00 UTC
+    func testWebSocketStatusRequiresAcknowledgementForExpectedStream() throws {
+        func parse(_ message: String) throws -> [[Any]]? {
+            try CandleRepository.subscriptionRows(message, symbol: "BTC-USDT-SWAP", channel: "candle1H")
+        }
+        XCTAssertNil(try parse("pong"))
+        XCTAssertNil(try parse(#"{"event":"subscribe","arg":{"instId":"ETH-USDT-SWAP","channel":"candle1H"}}"#))
+        XCTAssertNil(try parse(#"{"event":"subscribe","arg":{"instId":"BTC-USDT-SWAP","channel":"candle4H"}}"#))
+        XCTAssertThrowsError(try parse(#"{"event":"error","code":"60012"}"#))
+        XCTAssertEqual(try parse(#"{"event":"subscribe","arg":{"instId":"BTC-USDT-SWAP","channel":"candle1H"}}"#)?.count, 0)
+        XCTAssertEqual(try parse(#"{"arg":{"instId":"BTC-USDT-SWAP","channel":"candle1H"},"data":[[1,2,3,4,5,6,7,8,9]]}"#)?.count, 1)
+    }
 
-        let records: [BybitFundingRecord] = [
-            BybitFundingRecord(time: t0 + 2 * h4, ratePct: 0.0100),  // 08:00 UTC
-            BybitFundingRecord(time: t0 + 4 * h4, ratePct: -0.0043), // 16:00 UTC
-            BybitFundingRecord(time: t0 + 6 * h4, ratePct: 0.0080),  // next day 00:00 UTC (future under cutoff)
-        ]
-
-        let candles: [Candle] = [
-            makeBar(time: t0 + 0 * h4, open: 1, high: 2, low: 1, close: 1.5, confirmed: true),  // closes 04:00 (< 08:00 -> NaN)
-            makeBar(time: t0 + 1 * h4, open: 1, high: 2, low: 1, close: 1.5, confirmed: true),  // closes 08:00 -> 0.0100
-            makeBar(time: t0 + 2 * h4, open: 1, high: 2, low: 1, close: 1.5, confirmed: true),  // closes 12:00 -> 0.0100
-            makeBar(time: t0 + 3 * h4, open: 1, high: 2, low: 1, close: 1.5, confirmed: true),  // closes 16:00 -> -0.0043
-            makeBar(time: t0 + 4 * h4, open: 1, high: 2, low: 1, close: 1.5, confirmed: false), // forming live -> predicted
-        ]
-
-        // Live alignment: rightmost unconfirmed bar uses predicted rate
-        let live = BybitFundingAligner.align(
-            candles: candles,
-            period: .h4,
-            records: records,
-            predictedRatePct: 0.0084,
-            cutoffTime: nil
+    func testAdjacentCandlePrewarmCandidatesAreNormalizedDeduplicatedAndCapped() {
+        let candidates = CandleRepository.adjacentPrewarmCandidates(
+            [" eth-usdt-swap ", "ETH-USDT-SWAP", "SOL-USDT-SWAP", "BTC-USDT-SWAP"],
+            limit: 2
         )
-        XCTAssertTrue(live.values[0].isNaN)
-        XCTAssertEqual(live.values[1], 0.0100, accuracy: 1e-9)
-        XCTAssertEqual(live.values[2], 0.0100, accuracy: 1e-9)
-        XCTAssertEqual(live.values[3], -0.0043, accuracy: 1e-9)
-        XCTAssertEqual(live.values[4], 0.0084, accuracy: 1e-9)
-        XCTAssertTrue(live.lastIsPredicted)
+        XCTAssertEqual(candidates, ["ETH-USDT-SWAP", "SOL-USDT-SWAP"])
+        XCTAssertTrue(CandleRepository.adjacentPrewarmCandidates(["", "  "], limit: 2).isEmpty)
+    }
 
-        // Replay alignment cut off at 12:00 UTC (t0 + 3 * h4): ignores 16:00 settlement & predicted rate
-        let replay = BybitFundingAligner.align(
-            candles: Array(candles.prefix(3)),
-            period: .h4,
-            records: records,
-            predictedRatePct: 0.0084,
-            cutoffTime: t0 + 3 * h4
+    func testWarmCandleSnapshotKeepsOnlyRecentUniqueValidBars() {
+        let bars = (0..<5).map { index in
+            makeBar(time: 1_000 + Double(index), open: 10, high: 12, low: 9, close: 11)
+        }
+        let replacement = makeBar(time: 1_004, open: 10, high: 21, low: 9, close: 20)
+        let bounded = CandleRepository.boundedWarmSnapshot(bars + [replacement], limit: 3)
+
+        XCTAssertEqual(bounded.map(\.time), [1_002, 1_003, 1_004])
+        XCTAssertEqual(bounded.last?.close, 20, "Newest duplicate candle should replace the cached copy")
+        XCTAssertTrue(CandleRepository.boundedWarmSnapshot(bars, limit: 0).isEmpty)
+    }
+
+    func testDerivedRealtimeTailMatchesFullEightHourAggregation() {
+        let step: Double = 14_400
+        let t0: Double = 1_767_571_200
+        let closed = [
+            makeBar(time: t0, open: 100, high: 105, low: 98, close: 104),
+            makeBar(time: t0 + step, open: 104, high: 108, low: 101, close: 107),
+            makeBar(time: t0 + 2 * step, open: 107, high: 112, low: 103, close: 110),
+        ]
+        let forming = makeBar(time: t0 + 3 * step, open: 110, high: 116, low: 109, close: 114, confirmed: false)
+        let full = CandleAggregator.aggregate(closed + [forming], into: .h8).last
+        let tail = CandleRepository.aggregateRealtimeTail(from: [closed[2], forming], into: .h8)
+
+        XCTAssertEqual(tail, full)
+    }
+
+    func testRealtimeTailKeepsConfirmedCandleOverStaleLiveCopy() {
+        let closed = makeBar(time: 1_700_000_000, open: 10, high: 14, low: 9, close: 13, confirmed: true)
+        let staleLive = makeBar(time: closed.time, open: 10, high: 12, low: 9, close: 11, confirmed: false)
+
+        XCTAssertEqual(
+            CandleRepository.latestRealtimeCandle(closedBars: [closed], liveBars: [staleLive]),
+            closed
         )
-        XCTAssertTrue(replay.values[0].isNaN)
-        XCTAssertEqual(replay.values[1], 0.0100, accuracy: 1e-9)
-        XCTAssertEqual(replay.values[2], 0.0100, accuracy: 1e-9)
-        XCTAssertFalse(replay.lastIsPredicted)
+    }
+
+    func testReconnectSnapshotPreservesRepairableGapButDropsOversizedStalePrefix() {
+        let step = CandlePeriod.h1.seconds
+        let t0 = 1_700_000_000.0
+        let existing = [
+            makeBar(time: t0, open: 10, high: 12, low: 9, close: 11),
+            makeBar(time: t0 + step, open: 11, high: 13, low: 10, close: 12),
+        ]
+        let recent = [
+            makeBar(time: t0 + 4 * step, open: 14, high: 16, low: 13, close: 15),
+            makeBar(time: t0 + 5 * step, open: 15, high: 17, low: 14, close: 16),
+        ]
+        let repairable = CandleRepository.mergeReconnectSnapshot(existing: existing, incoming: recent, period: .h1)
+        XCTAssertFalse(repairable.droppedStalePrefix)
+        XCTAssertEqual(repairable.merged.count, 4)
+        XCTAssertEqual(CandleRepository.internalGaps(in: repairable.merged, period: .h1).first?.missingBars, 2)
+
+        let oversized = [
+            makeBar(time: t0 + 1_202 * step, open: 20, high: 22, low: 19, close: 21),
+            makeBar(time: t0 + 1_203 * step, open: 21, high: 23, low: 20, close: 22),
+        ]
+        let dropped = CandleRepository.mergeReconnectSnapshot(
+            existing: [existing[0]],
+            incoming: oversized,
+            period: .h1
+        )
+        XCTAssertTrue(dropped.droppedStalePrefix)
+        XCTAssertEqual(dropped.merged.first?.time, oversized[0].time)
+    }
+
+    func testWakeTailSyncIgnoresNormalCurrentBarDelayAndFindsMissedBars() {
+        let period = CandlePeriod.h1
+        let now = 1_800_000_000.0
+        let expected = CandleRepository.expectedLatestClosedBarOpenTime(now: now, period: period)
+
+        XCTAssertFalse(CandleRepository.needsTailSync(lastClosedTime: expected, now: now, period: period))
+        XCTAssertTrue(CandleRepository.needsTailSync(lastClosedTime: expected - period.seconds, now: now, period: period))
+        XCTAssertTrue(CandleRepository.needsTailSync(lastClosedTime: expected - 2 * period.seconds, now: now, period: period))
+        XCTAssertTrue(CandleRepository.needsTailSync(lastClosedTime: nil, now: now, period: period))
+    }
+
+    @MainActor
+    func testInactiveChartDefersIndicatorRecomputeWithoutDroppingReplayBuffer() {
+        let tab = ChartTabState(symbol: "BTC-USDT-SWAP", period: .h1)
+        let bars = (0..<4).map { index in
+            makeBar(time: 1_700_000_000 + Double(index) * 3600, open: 10, high: 12, low: 9, close: 11 + Double(index))
+        }
+        tab.barReplaySourceCandles = bars
+        tab.barReplayActive = true
+        tab.recomputeIndicators()
+
+        XCTAssertFalse(tab.isActive)
+        XCTAssertEqual(tab.barReplaySourceCandles?.count, bars.count)
     }
 }

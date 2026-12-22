@@ -233,61 +233,14 @@ test('alarm loading/missing/error shells do not fetch candles and a same-id read
  const touch=Date.parse('2026-10-20T12:07:00Z'),event={event_id:'52',symbol:row.symbol,side:'upper',candle_ms:touch,alert_ms:touch,first_ms:touch,level:null,alerts:[]};
  h.api.showAlarmEvent(h.host,row.symbol,event,{period:'15m'});assert.equal(h.pending.length,1);assert.match(h.pending[0].url,/trade-candles/);h.api.hide();
 });
-test('live workspace toggles canonical monthly rails in place and keeps the weekly chart identity',async()=>{
+test('live workspace never fetches retired monthly rails even when toggled',async()=>{
  const h=monthlyChartHarness(),api=h.api.create(),anchors=anchorReply('/?symbol='+row.symbol);
  api.show(h.host,row,'2026-10-19',{anchors});assert.match(h.pending[0].url,/monday-fib\/candles\?/);
  h.pending[0].resolve({ok:true,json:async()=>context()});await h.settle();
  assert.equal(h.rendered.at(-1).data.levels.filter(level=>level.monthly).length,0);
- const monthLoad=api.setMonthly(true);assert.match(h.pending[1].url,/month-first-week-1618\/levels\?symbol=BTC-USDT-SWAP/);
- h.pending[1].resolve({ok:true,json:async()=>({symbol:row.symbol,ranges:[october,november]})});await monthLoad;await h.settle();
- let drawn=h.rendered.at(-1).data;assert.equal(drawn.symbol,row.symbol);assert.equal(drawn.levels.filter(level=>level.monthly).length,4);
- assert.deepEqual(JSON.parse(JSON.stringify(drawn.levels.filter(level=>level.monthly).map(level=>level.label))),['月首周高','月首周上 1.618','月首周下 1.618','月首周低']);
- await api.setMonthly(false);drawn=h.rendered.at(-1).data;assert.equal(drawn.levels.filter(level=>level.monthly).length,0);
- await api.setMonthly(true);assert.equal(h.pending.length,2,'a cached monthly range is reused when the source is toggled back on');
- assert.equal(h.rendered.at(-1).data.levels.filter(level=>level.monthly).length,4);api.hide();
-});
-test('switching to monthly before the first live candle response still loads the overlays',async()=>{
- const h=monthlyChartHarness(),api=h.api.create();
- api.show(h.host,row,'2026-10-19',{anchors:anchorReply('/?symbol='+row.symbol)});
- await api.setMonthly(true);
- h.pending[0].resolve({ok:true,json:async()=>context()});await h.settle();
- assert.match(h.pending[1].url,/month-first-week-1618\/levels/);
- h.pending[1].resolve({ok:true,json:async()=>({symbol:row.symbol,ranges:[october]})});
- await h.settle();assert.equal(h.rendered.at(-1).data.levels.filter(l=>l.monthly).length,4);api.hide();
-});
-test('canonical event chart uses the exact signal, eight labeled rails, first-week colors, and OHLC autoscale',async()=>{
- const h=monthlyChartHarness(),data=monthlyEvent({candles:[bar(Date.parse('2026-11-12T11:00:00Z'),{first_week:true}),bar(Date.parse('2026-11-12T12:00:00Z'),{first_week:false}),bar(Date.parse('2026-11-12T13:00:00Z'),{first_week:false})]});
- h.api.showMonthlyEvent(h.host,row.symbol,data.event_id,{period:'1H'});
- assert.match(h.pending[0].url,/event_id=2026-11%7CBTC-USDT-SWAP%7Cupper/);assert.match(h.pending[0].url,/period=1H/);
- h.pending[0].resolve({ok:true,json:async()=>data});await h.settle();
- const view=h.rendered.at(-1).view,drawn=h.rendered.at(-1).data;
- assert.equal(drawn.levels.length,8);assert.equal(view.scaleReferenceLevels,false);assert.equal(view.bars,Infinity);
- assert.deepEqual(JSON.parse(JSON.stringify(h.markers.at(-1))),[{time:data.marker_ms/1000,position:'aboveBar',shape:'arrowDown',color:'#b86542',text:'首周触价'}]);
- assert.deepEqual(JSON.parse(JSON.stringify(h.ranges.at(-1))),{from:0,to:2});assert.equal(view.candleColor(drawn.candles[0]),'#30D158');assert.equal(view.candleColor(drawn.candles[1]),'#8B9099');
- assert.match(h.status.textContent,/已标记/);h.api.hide();
-});
-test('monthly event mounts the workspace drawing tools before painting its trigger marker',async()=>{
- const h=monthlyChartHarness(),data=monthlyEvent(),bound=[];
- const api=h.api.create({monthly:true,decorate:(instance,frame)=>{
-   bound.push([frame.symbol,frame.bar]);
-   instance.series.setMarkers([]);
- }});
- api.showMonthlyEvent(h.host,row.symbol,data.event_id,{period:'1H'});
- h.pending[0].resolve({ok:true,json:async()=>data});await h.settle();
- assert.ok(bound.length>0);
- assert.ok(bound.every(([symbol,period])=>symbol===row.symbol&&period==='1H'));
- assert.equal(h.markers.at(-1)[0].time,data.marker_ms/1000);
- api.hide();
-});
-test('monthly event overlay can be hidden without losing its trigger marker or moving averages',async()=>{
- const h=monthlyChartHarness(),data=monthlyEvent();h.api.setMonthly(false);
- h.api.showMonthlyEvent(h.host,row.symbol,data.event_id,{period:'1H',ma:true});
- h.pending[0].resolve({ok:true,json:async()=>data});await h.settle();
- let drawn=h.rendered.at(-1).data,view=h.rendered.at(-1).view;
- assert.equal(drawn.levels.length,4);assert.ok(drawn.levels.every(level=>!level.monthly));
- assert.equal(view.ma,true);assert.equal(h.markers.at(-1).length,1);
- await h.api.setMonthly(true);drawn=h.rendered.at(-1).data;
- assert.equal(drawn.levels.filter(level=>level.monthly).length,4);assert.equal(h.markers.at(-1).length,1);h.api.hide();
+ await api.setMonthly(true);await h.settle();
+ assert.equal(h.pending.length,1,'retired monthly endpoint must not be fetched');
+ assert.equal(h.rendered.at(-1).data.levels.filter(level=>level.monthly).length,0);api.hide();
 });
 test('weekly touch selection fetches candle_ms rather than delayed observed_ms and paints its candle marker',async()=>{
  const h=monthlyChartHarness(),observedMs=Date.parse('2026-10-20T12:07:00Z'),candleMs=observedMs-120000,data=weeklyTouchEvent();
@@ -344,20 +297,6 @@ test('weekly touch loading and missing shells can transition to ready at the sam
   h.pending[0].resolve({ok:true,json:async()=>data});await h.settle();
   assert.equal(h.markers.at(-1)[0].time,marker/1000);api.hide();
  }
-});
-test('uncertain monthly event charts are fetched again after closing instead of cached without a marker',async()=>{
- const h=monthlyChartHarness(),data=monthlyEvent({marker_ms:null,candles:[bar(Date.parse('2026-11-12T11:00:00Z')),bar(Date.parse('2026-11-12T12:00:00Z'))]});
- h.api.showMonthlyEvent(h.host,row.symbol,data.event_id,{period:'1H'});h.pending[0].resolve({ok:true,json:async()=>data});await h.settle();
- assert.deepEqual(JSON.parse(JSON.stringify(h.markers.at(-1))),[]);h.api.hide();h.api.showMonthlyEvent(h.host,row.symbol,data.event_id,{period:'1H'});
- assert.equal(h.pending.length,2);h.api.hide();
-});
-test('leaving a monthly event clears only its trigger marker before reusing the chart for another symbol',async()=>{
- const h=monthlyChartHarness(),data=monthlyEvent();
- h.api.showMonthlyEvent(h.host,row.symbol,data.event_id,{period:'1H'});h.pending[0].resolve({ok:true,json:async()=>data});await h.settle();
- assert.equal(h.markers.at(-1).length,1);
- const other={...row,symbol:'ETH-USDT-SWAP'},anchors={...anchorReply('/?symbol=ETH-USDT-SWAP'),symbol:'ETH-USDT-SWAP'};
- h.api.show(h.host,other,'2026-10-19',{period:'1H',anchors});
- assert.deepEqual(JSON.parse(JSON.stringify(h.markers.at(-1))),[]);h.api.hide();
 });
 test('row chart makes only selected GETs, ignores retired replies and aborts on close',async()=>{
  const pending=[],draws=[],rendered=[],views=[],timers=new Map();let n=0;

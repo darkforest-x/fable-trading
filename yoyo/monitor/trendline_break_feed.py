@@ -107,6 +107,38 @@ def _rule_bars(rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
              "low": float(row["l"]), "close": float(row["c"])} for row in rows]
 
 
+def _cloud_direction(rows: Sequence[Mapping[str, Any]], step: int) -> int:
+    """Causal close-only EMA20/50 direction (+1 bull, -1 bear, 0 unready).
+
+    Matches `cloud_signals.ema_points`: alpha=2/(n+1), first-close seed,
+    restart warmup on any missing bar, requires >= 50 contiguous closed bars.
+    """
+    if len(rows) < 50:
+        return 0
+    a = b = 0.0
+    prev_t: Optional[int] = None
+    count = 0
+    k20 = 2.0 / 21.0
+    k50 = 2.0 / 51.0
+    for row in rows:
+        t = int(row["t"])
+        c = float(row["c"])
+        if prev_t is None or t != prev_t + step:
+            a = b = c
+            count = 0
+        a += (c - a) * k20
+        b += (c - b) * k50
+        count += 1
+        prev_t = t
+    if count < 50 or not (math.isfinite(a) and math.isfinite(b)):
+        return 0
+    if a > b:
+        return 1
+    if a < b:
+        return -1
+    return 0
+
+
 def _first_touch(bar: Mapping[str, Any], target: float, floor: float) -> Optional[str]:
     """A bar's open precedes its extrema. OHLC alone cannot order two later touches."""
     if bar["o"] >= target:
@@ -255,6 +287,7 @@ class TrendlineBreakFeed:
         self._bars: dict[str, dict[str, tuple[array, array, array, array, array]]] = {}
         self._events_by_symbol: dict[str, list[dict[str, Any]]] = {}
         self._symbol_state: dict[str, dict[str, Any]] = {}
+        self._screener_by_symbol: dict[str, dict[str, Any]] = {}
         self._active_lines: dict[str, list[dict[str, Any]]] = {}
         self._line_symbols: frozenset[str] = frozenset()
         self._minute_bars: dict[str, dict[int, tuple[float, float, float, bool]]] = {}
@@ -313,6 +346,13 @@ class TrendlineBreakFeed:
                     if int(event.get("confirmed_ms", 0)) >= now_ms() - self.lookback_days * 24 * 60 * 60_000:
                         self._events_by_symbol.setdefault(symbol, []).append(event)
                 meta = dict(connection.execute("SELECT key,value FROM meta"))
+                try:
+                    for sym, payload in connection.execute("SELECT symbol,payload FROM screener_state"):
+                        parsed = json.loads(payload)
+                        if isinstance(parsed, dict):
+                            self._screener_by_symbol[sym] = parsed
+                except sqlite3.Error:
+                    pass
             finally:
                 connection.close()
             self._last_scan_asof_ms = _as_int(meta["last_scan_asof_ms"]) if meta.get("last_scan_asof_ms") else None
@@ -350,12 +390,15 @@ class TrendlineBreakFeed:
                       h1_latest_ms INTEGER, coverage TEXT NOT NULL, error TEXT);
                     CREATE TABLE IF NOT EXISTS notified_events (
                       event_id TEXT PRIMARY KEY, notified_ms INTEGER NOT NULL);
+                    CREATE TABLE IF NOT EXISTS screener_state (
+                      symbol TEXT PRIMARY KEY, updated_ms INTEGER NOT NULL, payload TEXT NOT NULL);
                 """)
                 self.db.commit()
             return self.db
 
     def _persist_symbol(self, symbol: str, events: Sequence[Mapping[str, Any]],
-                        coverage: Mapping[str, Any], error: Optional[str] = None) -> None:
+                        coverage: Mapping[str, Any], error: Optional[str] = None,
+                        screener: Optional[Mapping[str, Any]] = None) -> None:
         connection = self._db()
         event_rows = [(str(item["event_id"]), symbol, int(item["confirmed_ms"]),
                        json.dumps(item, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
@@ -367,6 +410,9 @@ class TrendlineBreakFeed:
             connection.execute("INSERT OR REPLACE INTO symbol_state VALUES (?,?,?,?,?,?)",
                                (symbol, now_ms(), coverage.get("h4_latest_ms"), coverage.get("h1_latest_ms"),
                                 json.dumps(dict(coverage), allow_nan=False), error))
+            if screener is not None:
+                connection.execute("INSERT OR REPLACE INTO screener_state VALUES (?,?,?)",
+                                   (symbol, now_ms(), json.dumps(dict(screener), allow_nan=False, separators=(",", ":"))))
 
     def _persist_complete(self, asof_ms: int) -> None:
         connection = self._db()
@@ -389,6 +435,7 @@ class TrendlineBreakFeed:
             for symbol in stale:
                 self._events_by_symbol.pop(symbol, None)
                 self._symbol_state.pop(symbol, None)
+                self._screener_by_symbol.pop(symbol, None)
             stale_lines = set(self._active_lines) - active
             for symbol in stale_lines:
                 self._active_lines.pop(symbol, None)
@@ -403,6 +450,7 @@ class TrendlineBreakFeed:
         with self.db_lock, connection:
             connection.executemany("DELETE FROM events WHERE symbol=?", [(symbol,) for symbol in stale])
             connection.executemany("DELETE FROM symbol_state WHERE symbol=?", [(symbol,) for symbol in stale])
+            connection.executemany("DELETE FROM screener_state WHERE symbol=?", [(symbol,) for symbol in stale])
 
     def _expire_events(self, start_ms: int) -> None:
         with self.lock:
@@ -779,14 +827,31 @@ class TrendlineBreakFeed:
                 and cached_coverage.get("h4_latest_ms") == h4[-1]["t"]
                 and cached_coverage.get("h1_latest_ms") == h1[-1]["t"]
                 and symbol in self._events_by_symbol
-                and symbol in self._active_lines):
+                and symbol in self._active_lines
+                and symbol in self._screener_by_symbol):
             return self._events_by_symbol[symbol], cached_coverage
         rule_h4 = _rule_bars(h4)
         rule_h1 = _rule_bars(h1)
-        from .trendline_break_rules import active_resistance_lines, events as default_events
+        from .trendline_break_rules import active_resistance_lines, events as default_events, live_display_line
         lines = active_resistance_lines(rule_h4, asof_ms)
+        live_line = live_display_line(rule_h4, asof_ms)
+        screener_entry: dict[str, Any] = {
+            "c4": _cloud_direction(h4, BAR_MS["4H"]),
+            "c1": _cloud_direction(h1, BAR_MS["1H"]),
+            "tl": ({
+                "a_ms": live_line["a_ms"],
+                "a_price": live_line["a_price"],
+                "b_ms": live_line["b_ms"],
+                "b_price": live_line["b_price"],
+                "broken": live_line["broken"],
+            } if live_line is not None else None),
+            "h4_ms": h4_latest,
+            "h1_ms": h1_latest,
+            "asof_ms": asof_ms,
+        }
         with self.lock:
             self._active_lines[symbol] = lines
+            self._screener_by_symbol[symbol] = screener_entry
             self._line_symbols = frozenset(k for k, v in self._active_lines.items() if v)
         if self.event_fn is None:
             computed = default_events(symbol, rule_h4, rule_h1, asof_ms, include_touches=False)
@@ -879,9 +944,11 @@ class TrendlineBreakFeed:
                                       percent=round(done * 100 / len(symbols), 1), updated_ms=now_ms())
             try:
                 events, item_coverage = self._evaluate_symbol(symbol, asof_ms)
+                with self.lock:
+                    screener_item = self._screener_by_symbol.get(symbol)
                 with self._write_lock:
                     events = self._merge_event_history(symbol, events)
-                    self._persist_symbol(symbol, events, item_coverage)
+                    self._persist_symbol(symbol, events, item_coverage, screener=screener_item)
                     with self.lock:
                         self._events_by_symbol[symbol] = events
                         self._symbol_state[symbol] = item_coverage
@@ -1440,6 +1507,11 @@ class TrendlineBreakFeed:
                 "reason": None, "line": line, "asof_ms": cutoff_ms,
                 "coverage": {"latest_4h_close_ms": state["h4_latest_ms"] + BAR_MS["4H"],
                              "h4_rows": state["h4_rows"], "h4_gaps": state["h4_gaps"]}}
+
+    def screener_states(self) -> dict[str, dict[str, Any]]:
+        """Return a shallow snapshot of per-symbol 4H/1H cloud directions and live 4H display trendlines."""
+        with self.lock:
+            return {sym: dict(val) for sym, val in self._screener_by_symbol.items()}
 
 
 class TrendlineChannelSetting(BaseModel):

@@ -9,9 +9,8 @@ Exact 1:1 causal port of `SpikeCloudV19Engine.buildFanshenMarkers` /
     and `bar.low < lower_bound`
   * Bearish red cross `×`: `K < D` and `K_prev >= D_prev` with `K > 80` and `D > 80`,
     and `bar.high > upper_bound`
-- Supports three boundary modes:
+- Supports two boundary modes:
   * `week_1618` (default): NY Monday 1.618 upper/lower rails
-  * `month_1618`: NY Month First-Week 1.618 upper/lower rails
   * `monday_hl`: NY Monday high/low boundaries
 - Event-driven boundary scheduler + O(1) 24h extrema/turnover pre-filter so idle
   CPU is 0% and each bar close only fetches `limit=16` bars for symbols actually
@@ -333,18 +332,6 @@ class FanshenAlertService:
             hi = lvl.get("high") if boundary == "monday_hl" else lvl.get("upper")
             ready = lvl.get("end")
             expires = lvl.get("expires")
-            if not all(isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in (lo, hi, ready, expires)):
-                return None
-            return float(lo), float(hi), int(ready), int(expires)
-
-        if boundary == "month_1618" and self.month_fib is not None:
-            with self.month_fib.lock:
-                anc = self.month_fib._anchors.get(symbol)
-                anc = dict(anc) if isinstance(anc, Mapping) else None
-            if not anc or anc.get("state") != "ready":
-                return None
-            lo, hi = anc.get("lower"), anc.get("upper")
-            ready, expires = anc.get("ready_ms"), anc.get("expires_ms")
             if not all(isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in (lo, hi, ready, expires)):
                 return None
             return float(lo), float(hi), int(ready), int(expires)

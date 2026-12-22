@@ -74,6 +74,8 @@ class _Line:
     known_ms: int
     retired_ms: int | None = None
     touch_until_ms: int | None = None
+    broken: bool = False
+    extended_until_ms: int | None = None
 
     def level_at_time(self, timestamp: int) -> float:
         return self.b.price + (self.b.price - self.a.price) * (timestamp - self.b.time) / (self.b.time - self.a.time)
@@ -221,7 +223,10 @@ def _select_lines(bars: Sequence[_Bar], asof_ms: int) -> list[_Line]:
             if broken or aged:
                 if current_line is not None:
                     current_line.retired_ms = bar.time + FOUR_HOUR_MS
-                    if aged and not broken:
+                    if broken:
+                        current_line.broken = True
+                        current_line.extended_until_ms = bar.time + (1 + WINDOW) * FOUR_HOUR_MS
+                    elif aged:
                         current_line.touch_until_ms = bar.time + (1 + TAIL) * FOUR_HOUR_MS
                 ended_at_index = x
                 above_count = 0
@@ -260,6 +265,8 @@ def _select_lines(bars: Sequence[_Bar], asof_ms: int) -> list[_Line]:
                         current_line.retired_ms = known_ms
                     if current_line.touch_until_ms is not None and current_line.touch_until_ms > known_ms:
                         current_line.touch_until_ms = known_ms
+                    if current_line.extended_until_ms is not None and current_line.extended_until_ms > known_ms:
+                        current_line.extended_until_ms = known_ms
                 current = pending
                 current_line = _Line(pending.a, pending.b, bar.time, known_ms)
                 lines.append(current_line)
@@ -304,8 +311,58 @@ def _lines_by_contiguous_4h_segment(bars: Sequence[_Bar], asof_ms: int) -> list[
                 line.retired_ms = valid_until_ms
             if line.touch_until_ms is not None and line.touch_until_ms > valid_until_ms:
                 line.touch_until_ms = valid_until_ms
+            if line.extended_until_ms is not None and line.extended_until_ms > valid_until_ms:
+                line.extended_until_ms = valid_until_ms
         lines.extend(segment_lines)
     return lines
+
+
+def live_display_line(four_hour: Sequence[Mapping[str, Any]], asof_ms: int) -> dict[str, Any] | None:
+    """Return the currently displayed live V1.9 4H trendline (matches chart `isLive`).
+
+    Unlike `current_resistance_line`, a broken latest line remains live/extended
+    for up to `WINDOW` 4H bars until a newer resistance line replaces it, matching
+    `SpikeCloudV19Engine.compute4HTrendlines` (`isLive = latest && (ended == nil || extended)`).
+    """
+    cutoff = _integer(asof_ms, "asof_ms")
+    source = _closed_bars(four_hour, FOUR_HOUR_MS, cutoff)
+    if not source:
+        return None
+    segments: list[list[_Bar]] = []
+    cur_seg = [source[0]]
+    for bar in source[1:]:
+        if bar.time - cur_seg[-1].time == FOUR_HOUR_MS:
+            cur_seg.append(bar)
+        else:
+            segments.append(cur_seg)
+            cur_seg = [bar]
+    segments.append(cur_seg)
+    latest_seg = segments[-1]
+    if latest_seg[-1].time + 2 * FOUR_HOUR_MS - 1 < cutoff:
+        return None
+    seg_lines = _select_lines(latest_seg, cutoff)
+    if not seg_lines:
+        return None
+    latest = seg_lines[-1]
+    if latest.a.time >= latest.b.time or latest.known_ms > cutoff:
+        return None
+    is_live = (latest.retired_ms is None) or (
+        latest.broken and (latest.extended_until_ms is None or cutoff < latest.extended_until_ms)
+    )
+    if not is_live:
+        return None
+    level_now = latest.level_at_time(cutoff)
+    if not math.isfinite(level_now) or level_now <= 0:
+        return None
+    return {
+        "a_ms": latest.a.time,
+        "a_price": latest.a.price,
+        "b_ms": latest.b.time,
+        "b_price": latest.b.price,
+        "broken": bool(latest.broken),
+        "known_ms": latest.known_ms,
+        "born_ms": latest.born_ms,
+    }
 
 
 def current_resistance_line(four_hour: Sequence[Mapping[str, Any]], asof_ms: int) -> dict[str, Any] | None:

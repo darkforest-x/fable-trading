@@ -6,8 +6,9 @@
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const CLOUD='live-cloud-v17';
   const TL4H=['live-tl4h-combo','live-tl4h-l3','live-tl4h-b3'];
+  const M1_BOOKS=['m1-tl4h-btcred','m1-prefvg-b514','m1-top20-maker'];
   const isTl4hRow=r=>['tl4h_l3','tl4h_s1','tl4h_b3'].includes(r?.entry_rules?.kind)||['L3','S1','B3'].includes(r?.tag);
-  const tracks=['60','5','v3','v3add','spike','v3lock','allin3','v3add20','live-allin3','live-wick6x3','live-wick6x3mid','live-wick3x3','live-wick6x3hi','live-wick3x3far','live-breadth',...TL4H,CLOUD];
+  const tracks=['60','5','v3','v3add','spike','v3lock','allin3','v3add20','live-allin3','live-wick6x3','live-wick6x3mid','live-wick3x3','live-wick6x3hi','live-wick3x3far','live-breadth',...TL4H,...M1_BOOKS,CLOUD];
   const BREADTH='breadth-ema20', SEPTEMBER_CASE='BTC|2026-09-15T19:20:00Z';
   tracks.push(BREADTH);
   const steps={'1m':60000,'2m':120000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1H':3600000,'4H':14400000,'12H':43200000,'1D':86400000};

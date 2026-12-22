@@ -148,6 +148,9 @@ def group_bundles(root: Path, group: str) -> dict[str, tuple[str, str]]:
 
 def render_index(root: Path) -> str:
     versions = {f.name: version(f) for f in root.iterdir() if f.suffix in {".js", ".css"}}
+    terminal_dir = root / "terminal"
+    if terminal_dir.is_dir():
+        versions.update({f"terminal/{f.name}": version(f) for f in terminal_dir.iterdir() if f.suffix in {".js", ".css"}})
     versions.update({"/vision-assets/"+name: version(vision_root(root)/name)
                      for name in VISION_CODE if (vision_root(root)/name).is_file()})
     page = (root / "index.html").read_text()

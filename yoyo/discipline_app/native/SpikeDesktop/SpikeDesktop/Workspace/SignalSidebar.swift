@@ -6,6 +6,7 @@ struct SignalSidebar: View {
     var store: WorkspaceStore
     let palette: TerminalPalette
 
+    @Environment(\.appDensity) var density
     @State var showSearchField = false
     @State var showWatchlistFilterPopover = false
     @State var draggedWatchlistSymbol: String?
@@ -83,8 +84,8 @@ struct SignalSidebar: View {
 
     var isSignalMonitorSource: Bool {
         switch store.selectedSource {
-        case .monthTouch, .weekTouch, .cloud12H, .trendlineBreak: return true
-        case .watchlist, .flagged, .marketAlarm: return false
+        case .weekTouch, .cloud12H, .trendlineBreak: return true
+        case .watchlist, .flagged, .v7Scanner, .marketAlarm: return false
         }
     }
 
@@ -94,9 +95,9 @@ struct SignalSidebar: View {
             return store.watchlistSortMode != .custom || store.watchlistFilter.isActive
         case .flagged:
             return store.watchlistSortMode != .custom || store.selectedFlagColorFilter != nil
-        case .monthTouch, .weekTouch, .cloud12H:
+        case .weekTouch, .cloud12H:
             return store.timeWindow(for: store.selectedSource) != SignalTimeWindow.defaultWindow(for: store.selectedSource)
-                || store.sideFilter != .all
+                || (store.selectedSource == .weekTouch ? store.weekTouchSide : store.sideFilter) != .all
                 || store.sortMode != .timeDesc
                 || store.hideStocksInSignals
         case .trendlineBreak:
@@ -104,6 +105,8 @@ struct SignalSidebar: View {
                 || store.trendKindFilter != .all
                 || store.sortMode != .timeDesc
                 || store.hideStocksInSignals
+        case .v7Scanner:
+            return store.v7DirectionFilter != .all || !store.signalSearch.isEmpty
         case .marketAlarm:
             return false
         }
@@ -125,71 +128,84 @@ struct SignalSidebar: View {
     var watchlistAndSignalsPanel: some View {
         VStack(spacing: 0) {
             panelHeader
-            quickCircleStrip
-            if store.selectedSource == .watchlist && store.watchlistFilter.isActive {
-                activeWatchlistFilterStrip
-            } else if store.selectedSource == .flagged {
-                flagColorFilterStrip
-            } else if store.selectedSource == .trendlineBreak {
-                trendKindFilterStrip
-            }
-            if showSearchField {
-                searchBar
-            }
-            columnHeader
-            if store.selectedSource == .watchlist || store.selectedSource == .flagged {
-                let isFlagged = (store.selectedSource == .flagged)
-                let items = isFlagged ? store.filteredFlaggedSymbols : store.filteredWatchlist
-                if items.isEmpty {
-                    ScrollView {
-                        if isFlagged {
-                            flaggedEmptyState
-                        } else if store.watchlistFilter.isActive {
-                            watchlistFilterEmptyState
-                        } else if let custom = store.activeCustomWatchlist {
-                            customListEmptyState(custom)
-                        } else {
-                            VStack(spacing: 8) {
-                                Text("没有匹配的合约")
-                                    .font(AppFont.body(.medium))
-                                    .foregroundStyle(palette.textMuted)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 48)
-                        }
-                    }
-                } else {
-                    NativeWatchlistTableView(
-                        store: store,
-                        symbols: items,
-                        selectedSymbol: store.activeTab.replayPayload == nil ? store.activeTab.symbol : nil,
-                        isFlaggedList: isFlagged,
-                        canDragReorder: !isFlagged && store.watchlistSortMode == .custom && !store.watchlistFilter.isActive,
-                        canRemoveRow: isFlagged || store.activeCustomWatchlist != nil || items.count > 1,
-                        palette: palette,
-                        paletteSignature: "\(store.themeMode.rawValue)-\(store.accentPreset.rawValue)-\(palette.darkChrome)-\(store.glassMode.rawValue)",
-                        quoteBatchToken: store.marketBatchVersion,
-                        flagToken: store.flagRevision
-                    )
+            if store.selectedSource == .v7Scanner {
+                quickCircleStrip
+                if showSearchField {
+                    searchBar
                 }
+                PlaybookV7RadarPanel(store: store, palette: palette)
             } else {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(spacing: 0) {
-                            activeRows
-                        }
-                        .padding(.vertical, 2)
-                    }
-                    .onChange(of: store.selectedEventId) { _, nextId in
-                        if let nextId {
-                            withAnimation(.easeOut(duration: 0.14)) {
-                                proxy.scrollTo(nextId, anchor: .center)
-                            }
-                        }
-                    }
-                }
+                standardListContent
             }
             footerBar
+        }
+    }
+
+    @ViewBuilder
+    var standardListContent: some View {
+        quickCircleStrip
+        if store.selectedSource == .watchlist && store.watchlistFilter.isActive {
+            activeWatchlistFilterStrip
+        } else if store.selectedSource == .flagged {
+            flagColorFilterStrip
+        } else if store.selectedSource == .trendlineBreak {
+            trendKindFilterStrip
+        }
+        if showSearchField {
+            searchBar
+        }
+        columnHeader
+        if store.selectedSource == .watchlist || store.selectedSource == .flagged {
+            let isFlagged = (store.selectedSource == .flagged)
+            let items = isFlagged ? store.filteredFlaggedSymbols : store.filteredWatchlist
+            if items.isEmpty {
+                ScrollView {
+                    if isFlagged {
+                        flaggedEmptyState
+                    } else if store.watchlistFilter.isActive {
+                        watchlistFilterEmptyState
+                    } else if let custom = store.activeCustomWatchlist {
+                        customListEmptyState(custom)
+                    } else {
+                        VStack(spacing: 8) {
+                            Text("没有匹配的合约")
+                                .font(AppFont.primary(.medium, density: density))
+                                .foregroundStyle(palette.textMuted)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 48)
+                    }
+                }
+            } else {
+                NativeWatchlistTableView(
+                    store: store,
+                    symbols: items,
+                    selectedSymbol: store.activeTab.replayPayload == nil ? store.activeTab.symbol : nil,
+                    isFlaggedList: isFlagged,
+                    canDragReorder: !isFlagged && store.watchlistSortMode == .custom && !store.watchlistFilter.isActive,
+                    canRemoveRow: isFlagged || store.activeCustomWatchlist != nil || items.count > 1,
+                    palette: palette,
+                    paletteSignature: "\(store.themeMode.rawValue)-\(store.accentPreset.rawValue)-\(palette.darkChrome)-\(store.glassMode.rawValue)",
+                    quoteBatchToken: store.marketBatchVersion,
+                    flagToken: store.flagRevision
+                )
+            }
+        } else {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        activeRows
+                    }
+                    .padding(.vertical, 2)
+                }
+                .onChange(of: store.selectedEventId) { _, nextId in
+                    if let nextId {
+                        withAnimation(.easeOut(duration: 0.14)) {
+                            proxy.scrollTo(nextId, anchor: .center)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -226,7 +242,7 @@ struct SignalSidebar: View {
 
                 Divider()
                 Section("内置列表") {
-                    ForEach([SignalSource.watchlist, .flagged, .monthTouch, .weekTouch, .cloud12H, .trendlineBreak]) { src in
+                    ForEach([SignalSource.watchlist, .flagged, .v7Scanner, .weekTouch, .cloud12H, .trendlineBreak]) { src in
                         Button {
                             store.selectedSource = src
                             if src == .watchlist {
@@ -310,161 +326,268 @@ struct SignalSidebar: View {
 
             Spacer(minLength: 4)
 
-            if isSignalMonitorSource {
-                let activeWin = store.timeWindow(for: store.selectedSource)
-                let isNarrow = (activeWin == .h24)
-                Menu {
-                    Section(store.selectedSource == .weekTouch ? "保留窗口（超 5 天自动淘汰）" : "时间范围") {
-                        ForEach(SignalTimeWindow.options(for: store.selectedSource)) { win in
-                            Button {
-                                withAnimation(AppMotion.snappy) {
-                                    store.setTimeWindow(win, for: store.selectedSource)
-                                }
-                            } label: {
-                                HStack {
-                                    Text(win.menuLabel)
-                                    if activeWin == win { Image(systemName: "checkmark") }
-                                }
+            if store.selectedSource == .v7Scanner {
+                v7ScannerHeaderTools
+            } else {
+                standardListTools
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 42)
+    }
+
+    private var weekTouchDirectionMenu: some View {
+        Picker("触价方向", selection: Bindable(store).weekTouchSide) {
+            ForEach(TouchSideFilter.allCases, id: \.self) { side in
+                Text(side.mondayLabel).tag(side)
+            }
+        }
+        .pickerStyle(.inline)
+    }
+
+    @ViewBuilder
+    var v7ScannerHeaderTools: some View {
+        Menu {
+            Section("全市场扫描范围（按 24h 成交额）") {
+                ForEach(PlaybookV7ScanLimit.allCases) { lim in
+                    Button {
+                        store.v7ScanLimit = lim
+                    } label: {
+                        HStack {
+                            Text(lim.menuLabel)
+                            if store.v7ScanLimit == lim { Image(systemName: "checkmark") }
+                        }
+                    }
+                }
+            }
+            Divider()
+            Button("清空 7 天历史记录", role: .destructive) {
+                store.clearV7RadarHistory()
+            }
+            .disabled((store.v7HitsByMode[.swing1H]?.isEmpty ?? true) && (store.v7HitsByMode[.sniper5m]?.isEmpty ?? true))
+        } label: {
+            (
+                Text(store.v7ScanLimit.shortLabel)
+                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                + Text(" ")
+                + Text(Image(systemName: "chevron.down"))
+                    .font(.system(size: 7.5, weight: .semibold))
+            )
+            .foregroundStyle(palette.textSecondary)
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .padding(.horizontal, 6)
+        .frame(height: 24)
+        .background(palette.rowHoverBg, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(palette.hairline, lineWidth: 0.7))
+        .help("切换扫描币数上限（Top 30 / 60 / 100）或清空 7 天历史")
+
+        Button {
+            withAnimation(.easeOut(duration: 0.14)) {
+                showSearchField.toggle()
+                if !showSearchField { store.signalSearch = "" }
+            }
+        } label: {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 13, weight: .light))
+                .foregroundStyle(showSearchField ? palette.textPrimary : palette.textPrimary.opacity(0.75))
+                .frame(width: 22, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("过滤 V7 精选机会")
+
+        Button {
+            store.refreshV7MarketScan(mode: store.v7ScanMode, force: true)
+        } label: {
+            HStack(spacing: 3) {
+                if store.v7Scanning && store.v7ScanningMode == store.v7ScanMode {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .scaleEffect(0.75)
+                } else {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 11.5, weight: .medium))
+                }
+                if let at = store.v7LastScannedAt[store.v7ScanMode] {
+                    Text(String(PriceFormatter.shanghaiShort(epochSeconds: at.timeIntervalSince1970).suffix(5)))
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .monospacedDigit()
+                }
+            }
+            .foregroundStyle(palette.textSecondary)
+            .padding(.horizontal, 5)
+            .frame(height: 24)
+            .background(palette.rowHoverBg)
+            .overlay(RoundedRectangle(cornerRadius: 5).stroke(palette.hairline, lineWidth: 0.7))
+            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("重新扫描 Top \(store.v7ScanLimit.rawValue) 纯加密永续（\(store.v7ScanMode.subtitle)）")
+    }
+
+    @ViewBuilder
+    var standardListTools: some View {
+        if isSignalMonitorSource {
+            let activeWin = store.timeWindow(for: store.selectedSource)
+            let isNarrow = (activeWin == .h24)
+            Menu {
+                Section(store.selectedSource == .weekTouch ? "保留窗口（超 5 天自动淘汰）" : "时间范围") {
+                    ForEach(SignalTimeWindow.options(for: store.selectedSource)) { win in
+                        Button {
+                            withAnimation(AppMotion.snappy) {
+                                store.setTimeWindow(win, for: store.selectedSource)
+                            }
+                        } label: {
+                            HStack {
+                                Text(win.menuLabel)
+                                if activeWin == win { Image(systemName: "checkmark") }
                             }
                         }
                     }
-                    Divider()
-                    Button {
-                        withAnimation(AppMotion.snappy) {
-                            store.toggleDedupe(for: store.selectedSource)
-                        }
-                    } label: {
-                        HStack {
-                            Text("同币仅留最新")
-                            if store.isDedupeEnabled(for: store.selectedSource) { Image(systemName: "checkmark") }
-                        }
-                    }
-                    Button {
-                        withAnimation(AppMotion.snappy) {
-                            store.hideStocksInSignals.toggle()
-                        }
-                    } label: {
-                        HStack {
-                            Text("隐藏美股币种")
-                            if store.hideStocksInSignals { Image(systemName: "checkmark") }
-                        }
-                    }
-                    Divider()
-                    Button("一键清空当前列表", role: .destructive) {
-                        withAnimation(AppMotion.snappy) {
-                            store.dismissAllVisibleSignals(for: store.selectedSource)
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 2.5) {
-                        Text(activeWin.shortLabel)
-                            .font(.system(size: 10.5, weight: isNarrow ? .semibold : .medium, design: .rounded))
-                            .monospacedDigit()
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 7.5, weight: .semibold))
-                            .opacity(0.75)
-                    }
-                    .foregroundStyle(isNarrow ? palette.solidActiveFg : palette.textSecondary)
-                    .padding(.horizontal, 7.5)
-                    .padding(.vertical, 3.5)
-                    .background(isNarrow ? palette.solidActiveBg : palette.rowHoverBg)
-                    .overlay(
-                        Capsule()
-                            .stroke(isNarrow ? Color.clear : palette.hairline, lineWidth: 1)
-                    )
-                    .clipShape(Capsule())
-                    .contentShape(Rectangle())
                 }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .help("切换显示时间范围、同币去重或一键清空")
-            } else {
+                if store.selectedSource == .weekTouch {
+                    Divider()
+                    weekTouchDirectionMenu
+                }
+                Divider()
                 Button {
-                    withAnimation(.snappy(duration: 0.22, extraBounce: 0.03)) {
-                        store.openQuickSymbolPicker(addToWatchlist: true)
+                    withAnimation(AppMotion.snappy) {
+                        store.toggleDedupe(for: store.selectedSource)
                     }
                 } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 16.5, weight: .ultraLight))
-                        .foregroundStyle(palette.textPrimary.opacity(0.82))
-                        .frame(width: 26, height: 28)
-                        .contentShape(Rectangle())
+                    HStack {
+                        Text("同币仅留最新")
+                        if store.isDedupeEnabled(for: store.selectedSource) { Image(systemName: "checkmark") }
+                    }
                 }
-                .buttonStyle(.plain)
-                .help(store.activeCustomWatchlist.map { "添加合约到「\($0.name)」" } ?? "添加合约到 Watchlist")
-            }
-
-            Button {
-                withAnimation(.easeOut(duration: 0.14)) {
-                    showSearchField.toggle()
-                    if !showSearchField { store.signalSearch = "" }
+                Button {
+                    withAnimation(AppMotion.snappy) {
+                        store.hideStocksInSignals.toggle()
+                    }
+                } label: {
+                    HStack {
+                        Text("隐藏美股币种")
+                        if store.hideStocksInSignals { Image(systemName: "checkmark") }
+                    }
+                }
+                Divider()
+                Button("一键清空当前列表", role: .destructive) {
+                    withAnimation(AppMotion.snappy) {
+                        store.dismissAllVisibleSignals(for: store.selectedSource)
+                    }
                 }
             } label: {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 13.5, weight: .light))
-                    .foregroundStyle(showSearchField ? palette.textPrimary : palette.textPrimary.opacity(0.75))
-                    .frame(width: 26, height: 28)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("过滤列表")
-
-            if store.selectedSource == .watchlist {
-                let activeCnt = store.watchlistFilter.activeCount
-                Button {
-                    showWatchlistFilterPopover.toggle()
-                } label: {
-                    ZStack(alignment: .topTrailing) {
-                        Image(systemName: "line.3.horizontal.decrease")
-                            .font(.system(size: 13.5, weight: activeCnt > 0 ? .medium : .light))
-                            .foregroundStyle(activeCnt > 0 ? palette.accent : palette.textPrimary.opacity(0.75))
-                            .frame(width: 26, height: 28)
-                            .contentShape(Rectangle())
-                        if activeCnt > 0 {
-                            Text("\(activeCnt)")
-                                .font(.system(size: 8.5, weight: .bold, design: .rounded))
-                                .monospacedDigit()
-                                .foregroundStyle(.white)
-                                .frame(minWidth: 13, minHeight: 13)
-                                .background(palette.accent)
-                                .clipShape(Circle())
-                                .offset(x: -1, y: 2)
-                        }
-                    }
+                HStack(spacing: 2.5) {
+                    Text(activeWin.shortLabel)
+                        .font(.system(size: 10.5, weight: isNarrow ? .semibold : .medium, design: .rounded))
+                        .monospacedDigit()
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 7.5, weight: .semibold))
+                        .opacity(0.75)
                 }
-                .buttonStyle(.plain)
-                .help(activeCnt > 0 ? "已启用 \(activeCnt) 项筛选（点击调整或重置）" : "筛选 Watchlist（美股 / 云带 / 趋势线 / 周一收回）")
-                .popover(isPresented: $showWatchlistFilterPopover, arrowEdge: .leading) {
-                    WatchlistFilterPopover(store: store, palette: palette) {
-                        showWatchlistFilterPopover = false
-                    }
-                }
-            }
-
-            Menu {
-                filterAndSortMenuItems
-            } label: {
-                ZStack(alignment: .topTrailing) {
-                    TVHollowEllipsisIcon(color: palette.textPrimary.opacity(0.78))
-                        .frame(width: 18, height: 18)
-                        .frame(width: 28, height: 28)
-                        .contentShape(Rectangle())
-                    if hasActiveFilter {
-                        Circle()
-                            .fill(palette.textPrimary)
-                            .frame(width: 5, height: 5)
-                            .offset(x: -4, y: 5)
-                    }
-                }
+                .foregroundStyle(isNarrow ? palette.solidActiveFg : palette.textSecondary)
+                .padding(.horizontal, 7.5)
+                .padding(.vertical, 3.5)
+                .background(isNarrow ? palette.solidActiveBg : palette.rowHoverBg)
+                .overlay(
+                    Capsule()
+                        .stroke(isNarrow ? Color.clear : palette.hairline, lineWidth: 1)
+                )
+                .clipShape(Capsule())
+                .contentShape(Rectangle())
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("排序与筛选")
+            .help(store.selectedSource == .weekTouch ? "时间范围、上 / 下 1.618、同币去重或清空" : "切换显示时间范围、同币去重或一键清空")
+        } else {
+            Button {
+                withAnimation(.snappy(duration: 0.22, extraBounce: 0.03)) {
+                    store.openQuickSymbolPicker(addToWatchlist: true)
+                }
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 16.5, weight: .ultraLight))
+                    .foregroundStyle(palette.textPrimary.opacity(0.82))
+                    .frame(width: 26, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(store.activeCustomWatchlist.map { "添加合约到「\($0.name)」" } ?? "添加合约到 Watchlist")
         }
-        .padding(.horizontal, 12)
-        .frame(height: 42)
+
+        Button {
+            withAnimation(.easeOut(duration: 0.14)) {
+                showSearchField.toggle()
+                if !showSearchField { store.signalSearch = "" }
+            }
+        } label: {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 13.5, weight: .light))
+                .foregroundStyle(showSearchField ? palette.textPrimary : palette.textPrimary.opacity(0.75))
+                .frame(width: 26, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("过滤列表")
+
+        if store.selectedSource == .watchlist {
+            let activeCnt = store.watchlistFilter.activeCount
+            Button {
+                showWatchlistFilterPopover.toggle()
+            } label: {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "line.3.horizontal.decrease")
+                        .font(.system(size: 13.5, weight: activeCnt > 0 ? .medium : .light))
+                        .foregroundStyle(activeCnt > 0 ? palette.accent : palette.textPrimary.opacity(0.75))
+                        .frame(width: 26, height: 28)
+                        .contentShape(Rectangle())
+                    if activeCnt > 0 {
+                        Text("\(activeCnt)")
+                            .font(.system(size: 8.5, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                            .frame(minWidth: 13, minHeight: 13)
+                            .background(palette.accent)
+                            .clipShape(Circle())
+                            .offset(x: -1, y: 2)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .help(activeCnt > 0 ? "已启用 \(activeCnt) 项筛选（点击调整或重置）" : "筛选 Watchlist（美股 / 云带 / 趋势线 / 周一收回）")
+            .popover(isPresented: $showWatchlistFilterPopover, arrowEdge: .leading) {
+                WatchlistFilterPopover(store: store, palette: palette) {
+                    showWatchlistFilterPopover = false
+                }
+            }
+        }
+
+        Menu {
+            filterAndSortMenuItems
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                TVHollowEllipsisIcon(color: palette.textPrimary.opacity(0.78))
+                    .frame(width: 18, height: 18)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+                if hasActiveFilter {
+                    Circle()
+                        .fill(palette.textPrimary)
+                        .frame(width: 5, height: 5)
+                        .offset(x: -4, y: 5)
+                }
+            }
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("排序与筛选")
     }
 
     @ViewBuilder
@@ -543,14 +666,16 @@ struct SignalSidebar: View {
                 }
             }
             Divider()
-            if store.selectedSource == .monthTouch || store.selectedSource == .weekTouch || store.selectedSource == .cloud12H {
+            if store.selectedSource == .weekTouch {
+                weekTouchDirectionMenu
+            } else if store.selectedSource == .cloud12H {
                 Section("方向筛选") {
                     ForEach(TouchSideFilter.allCases, id: \.self) { f in
                         Button {
                             store.sideFilter = f
                         } label: {
                             HStack {
-                                Text(f.rawValue)
+                                Text(f.label)
                                 if store.sideFilter == f { Image(systemName: "checkmark") }
                             }
                         }
@@ -596,11 +721,11 @@ struct SignalSidebar: View {
     }
 
     /// 1:1 TradingView circular quick-source strip (28×28 generous discs with large bold ribbon flag):
-    /// `[ W ] [ 🚩 ] [ 月 ] [ 周 ] [ 云 ] [ 趋 ]` + any starred user-created custom watchlists
+    /// `[ W ] [ 🚩 ] [ V7 ] [ 周 ] [ 云 ] [ 趋 ]` + any starred user-created custom watchlists
     var quickCircleStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach([SignalSource.watchlist, .flagged, .monthTouch, .weekTouch, .cloud12H, .trendlineBreak]) { src in
+                ForEach([SignalSource.watchlist, .flagged, .v7Scanner, .weekTouch, .cloud12H, .trendlineBreak]) { src in
                     let active = (store.selectedSource == src) && (src != .watchlist || store.activeCustomListId == nil)
                     Button {
                         withAnimation(.snappy(duration: 0.20, extraBounce: 0.02)) {
@@ -628,6 +753,17 @@ struct SignalSidebar: View {
                                 Circle()
                                     .stroke(active ? Color.clear : palette.textMuted.opacity(0.6), lineWidth: 1)
                             )
+                        } else if src == .v7Scanner {
+                            Text(src.shortGlyph)
+                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                .foregroundStyle(active ? Color(hex: 0x051822) : (palette.darkChrome ? Color(hex: 0x38BDF8) : palette.accent))
+                                .frame(width: 28, height: 28)
+                                .background(active ? Color(hex: 0x22D3EE) : palette.rowHoverBg)
+                                .overlay(
+                                    Circle()
+                                        .stroke(active ? Color(hex: 0x9CF0FF) : Color(hex: 0x22D3EE, opacity: 0.55), lineWidth: active ? 1.5 : 1.0)
+                                )
+                                .clipShape(Circle())
                         } else {
                             Text(src.shortGlyph)
                                 .font(.system(size: 12, weight: active ? .bold : .medium))
@@ -968,8 +1104,35 @@ struct SignalSidebar: View {
         .padding(.bottom, 8)
     }
 
+    private var compactWeekTouches: Bool {
+        store.selectedSource == .weekTouch && store.rightSidebarWidth < 306
+    }
+
+    private var weekScoreWidth: CGFloat { compactWeekTouches ? 46 : 58 }
+    private var touchPriceWidth: CGFloat { compactWeekTouches ? 64 : 74 }
+
+    private var weekSideReset: some View {
+        Button {
+            store.weekTouchSide = .all
+        } label: {
+            HStack(spacing: 4) {
+                Text(store.weekTouchSide.mondayLabel)
+                Image(systemName: "xmark").font(.system(size: 8, weight: .semibold))
+            }
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(palette.textPrimary)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(palette.rowHoverBg, in: Capsule())
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("清除方向筛选，显示全部周一触价")
+        .accessibilityLabel("清除\(store.weekTouchSide.mondayLabel)筛选")
+    }
+
     var columnHeader: some View {
         let isSymbolList = (store.selectedSource == .watchlist || store.selectedSource == .flagged)
+        let quotes = WatchlistQuoteColumns(width: store.rightSidebarWidth)
         let symArrow: String? = isSymbolList
             ? (store.watchlistSortMode == .symbolAsc ? "arrow.up" : (store.watchlistSortMode == .symbolDesc ? "arrow.down" : nil))
             : (store.sortMode == .symbolAsc ? "arrow.up" : (store.sortMode == .symbolDesc ? "arrow.down" : nil))
@@ -1002,9 +1165,12 @@ struct SignalSidebar: View {
                 }
             }
 
+            if store.selectedSource == .weekTouch && store.weekTouchSide != .all {
+                weekSideReset.padding(.leading, 5)
+            }
             Spacer(minLength: 4)
 
-            // Unified middle price column across ALL 6 lists
+            // The native lists share their column widths with the header.
             sortableHeaderButton(title: "最新价", arrow: priceArrow, alignment: .trailing) {
                 if isSymbolList {
                     store.cycleWatchlistSort(column: .price)
@@ -1012,7 +1178,8 @@ struct SignalSidebar: View {
                     store.cycleSignalSort(column: .price)
                 }
             }
-            .frame(width: 74, alignment: .trailing)
+            .frame(width: isSymbolList ? quotes.price : touchPriceWidth, alignment: .trailing)
+            .padding(.trailing, isSymbolList ? quotes.gap : (store.selectedSource == .weekTouch ? 4 : 0))
 
             // Right column: 涨跌% (Watchlist / Flagged / 月 / 趋), 评分 (周), 盈亏比 (云)
             if store.selectedSource == .weekTouch {
@@ -1023,7 +1190,7 @@ struct SignalSidebar: View {
                 ) {
                     store.sortMode = (store.sortMode == .scoreDesc) ? .timeDesc : .scoreDesc
                 }
-                .frame(width: 58, alignment: .trailing)
+                .frame(width: weekScoreWidth, alignment: .trailing)
             } else if store.selectedSource == .cloud12H {
                 sortableHeaderButton(
                     title: "盈亏比",
@@ -1041,13 +1208,13 @@ struct SignalSidebar: View {
                         store.cycleSignalSort(column: .change)
                     }
                 }
-                .frame(width: 58, alignment: .trailing)
+                .frame(width: isSymbolList ? quotes.change : 58, alignment: .trailing)
             }
         }
         .font(.system(size: 12.5, weight: .regular))
         .foregroundStyle(palette.textMuted)
         .padding(.leading, 5)
-        .padding(.trailing, 10)
+        .padding(.trailing, isSymbolList ? quotes.inset : 10)
         .padding(.vertical, 6)
         .overlay(alignment: .bottom) { Rectangle().fill(palette.hairline).frame(height: 1) }
     }
@@ -1086,6 +1253,7 @@ struct SignalSidebar: View {
     @ViewBuilder
     var activeRows: some View {
         switch store.selectedSource {
+        case .v7Scanner: EmptyView()
         case .watchlist:
             let items = store.filteredWatchlist
             if items.isEmpty, let custom = store.activeCustomWatchlist {
@@ -1104,20 +1272,9 @@ struct SignalSidebar: View {
                     watchlistRow(sym, isFlaggedList: true)
                 }
             }
-        case .monthTouch:
-            let res = store.filterTouches(store.monthTouches, source: .monthTouch)
-            if res.items.isEmpty && store.hiddenSignalCount(for: .monthTouch) > 0 && store.timeWindow(for: .monthTouch) == .all {
-                hiddenSignalsEmptyState(for: .monthTouch)
-            } else if res.items.isEmpty {
-                signalWindowEmptyState(for: .monthTouch)
-            } else {
-                ForEach(res.items) { item in
-                    touchRow(item, isMonth: true, collapsedCount: res.counts[item.eventId] ?? 1)
-                }
-            }
         case .weekTouch:
             let res = store.filterTouches(store.weekTouches, source: .weekTouch)
-            if res.items.isEmpty && store.hiddenSignalCount(for: .weekTouch) > 0 && store.timeWindow(for: .weekTouch) == .d5 {
+            if res.items.isEmpty && store.weekTouchSide == .all && store.hiddenSignalCount(for: .weekTouch) > 0 && store.timeWindow(for: .weekTouch) == .d5 {
                 hiddenSignalsEmptyState(for: .weekTouch)
             } else if res.items.isEmpty {
                 signalWindowEmptyState(for: .weekTouch)
@@ -1169,7 +1326,8 @@ struct SignalSidebar: View {
             Image(systemName: "clock.badge.checkmark")
                 .font(.system(size: 20, weight: .light))
                 .foregroundStyle(palette.textMuted)
-            Text(win == .all ? "暂无匹配的\(source.title)信号" : "\(win.menuLabel)内暂无信号")
+            let noMatch = source == .weekTouch && store.weekTouchSide != .all ? "暂无\(store.weekTouchSide.mondayLabel)触价" : "暂无信号"
+            Text(win == .all ? "暂无匹配的\(source.title)信号" : "\(win.menuLabel)内\(noMatch)")
                 .font(.system(size: 12.5, weight: .semibold))
                 .foregroundStyle(palette.textPrimary)
             if source == .weekTouch {
@@ -1482,7 +1640,7 @@ struct SignalSidebar: View {
                     }
                 } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 13, weight: .light))
+                        .font(.system(size: density.primaryFontSize, weight: .light))
                         .foregroundStyle(palette.textSecondary)
                         .frame(width: 24, height: height, alignment: .trailing)
                         .background(fadeBase)
@@ -1534,7 +1692,7 @@ struct SignalSidebar: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            fadingSymbolText(PriceFormatter.tabSymbol(symbol), size: 13.0)
+            fadingSymbolText(PriceFormatter.tabSymbol(symbol), size: density.primaryFontSize)
         }
     }
 
@@ -1583,7 +1741,7 @@ struct SignalSidebar: View {
                                 }
                             } label: {
                                 Image(systemName: "trash")
-                                    .font(.system(size: 13, weight: .light))
+                                    .font(.system(size: density.primaryFontSize, weight: .light))
                                     .foregroundStyle(palette.textSecondary)
                                     .frame(width: 24, height: 28, alignment: .trailing)
                                     .background(fadeBase)
@@ -1649,16 +1807,19 @@ struct SignalSidebar: View {
 
     // MARK: - Unified Signal Rows (Shared Watchlist Aesthetic + Flagging + Digit-Diff Live Price)
 
-    func touchRow(_ item: TouchReclaimItem, isMonth: Bool, collapsedCount: Int = 1) -> some View {
-        let source: SignalSource = isMonth ? .monthTouch : .weekTouch
+    func touchRow(_ item: TouchReclaimItem, isMonth: Bool = false, collapsedCount: Int = 1) -> some View {
+        let source: SignalSource = .weekTouch
         let selected = (store.selectedEventId == item.eventId)
+        let direction = TouchSideFilter(rawValue: item.side)
+        let label = isMonth ? (item.isUpper ? "上" : "下") : direction?.mondayLabel ?? "—"
+        let scoreWidth: CGFloat = isMonth ? 58 : weekScoreWidth
         let ticker = store.okxTickers[item.symbol]
         let price = store.rawQuotesSnapshot[item.symbol] ?? ticker?.last ?? item.level
         let chg = ticker?.change24hPct
         let fadeBase: Color = selected ? palette.rowSelectedBg : palette.rowHoverBg
 
         return IsolatedHoverRow(selected: selected, palette: palette, height: 42) { hovered in
-            HStack(spacing: 6) {
+            HStack(spacing: isMonth ? 6 : 4) {
                 flagRibbonCell(for: item.symbol, hovered: hovered, height: 42)
 
                 CoinAvatarView(symbol: item.symbol, size: 20)
@@ -1670,10 +1831,12 @@ struct SignalSidebar: View {
                             .tracking(-0.15)
                             .foregroundStyle(palette.textPrimary)
                             .lineLimit(1)
-                        Text(item.isUpper ? "上" : "下")
-                            .font(.system(size: 10, weight: .regular))
+                            .minimumScaleFactor(0.78)
+                        Text(label)
+                            .font(.system(size: 10, weight: .medium))
                             .foregroundStyle(item.isUpper ? palette.bear : palette.bull)
                             .fixedSize()
+                            .help("\(source.title) · \(label) · \(PriceFormatter.format(item.level))")
                         Spacer(minLength: 0)
                     }
                     HStack(spacing: 4) {
@@ -1682,8 +1845,7 @@ struct SignalSidebar: View {
                             .monospacedDigit()
                             .foregroundStyle(palette.textMuted)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.82)
-                            .fixedSize(horizontal: true, vertical: false)
+                            .minimumScaleFactor(0.80)
                         HStack(spacing: 2.5) {
                             reclaimDot(item.reclaims?["1H"], label: "1")
                             reclaimDot(item.reclaims?["4H"], label: "4")
@@ -1698,7 +1860,7 @@ struct SignalSidebar: View {
                 .layoutPriority(2)
 
                 priceDiffText(symbol: item.symbol, price: price, fontSize: 13.0)
-                    .frame(width: 74, alignment: .trailing)
+                    .frame(width: touchPriceWidth, alignment: .trailing)
 
                 ZStack(alignment: .trailing) {
                     VStack(alignment: .trailing, spacing: 2) {
@@ -1718,16 +1880,17 @@ struct SignalSidebar: View {
                                     .monospacedDigit()
                                     .foregroundStyle((chg >= 0 ? palette.bull : palette.bear).opacity(0.85))
                                     .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
                             }
                         }
                     }
-                    .frame(width: 58, alignment: .trailing)
+                    .frame(width: scoreWidth, alignment: .trailing)
 
                     hoverTrashOverlay(hovered: hovered, fadeBase: fadeBase, height: 34, help: "从\(source.title)移除") {
                         store.dismissSignal(source: source, id: item.eventId, symbol: item.symbol)
                     }
                 }
-                .frame(width: 58, alignment: .trailing)
+                .frame(width: scoreWidth, alignment: .trailing)
             }
         }
         .id(item.eventId)
@@ -1960,9 +2123,8 @@ struct SignalSidebar: View {
             .fastTooltip(flag == nil ? "标记当前合约到标签列表 (⌥Return)" : "已加入\(flag!.title) (单击取消 · 右键换色)", edge: .top, darkChrome: palette.darkChrome)
 
             Button {
-                let p = store.marketQuotes[sym] ?? store.activeTab.repo.livePrice ?? store.activeTab.repo.candles.last?.close
                 withAnimation(.spring(response: 0.22, dampingFraction: 0.88)) {
-                    store.openPriceAlertCreator(symbol: sym, price: p)
+                    store.openPriceAlertCreator(symbol: sym, price: nil)
                 }
             } label: {
                 Image(systemName: "alarm")

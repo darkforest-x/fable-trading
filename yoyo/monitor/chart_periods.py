@@ -6,11 +6,11 @@ Source: https://www.okx.com/docs-v5/en/#rest-api-market-data-get-candlesticks
 """
 from yoyo.data.candle_hub import STEPS, bar_open
 
-PERIODS = ('1m', '2m', '3m', '5m', '15m', '30m', '1H', '4H', '12H', '1D')
+PERIODS = ('1m', '2m', '3m', '5m', '15m', '30m', '1H', '2H', '4H', '12H', '1D', '1W')
 
 
 def native_bar(period):
-    return {'2m': '1m', '12H': '12Hutc', '1D': '1Dutc'}.get(period, period)
+    return {'2m': '1m', '12H': '12Hutc', '1D': '1Dutc', '1W': '1Wutc'}.get(period, period)
 
 
 def step_ms(period):

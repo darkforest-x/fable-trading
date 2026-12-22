@@ -6,6 +6,7 @@ import SwiftUI
 @MainActor @Observable
 final class ChartTabState: Identifiable {
     let id: UUID
+    private(set) var isActive = false
     var symbol: String {
         didSet { if symbol != oldValue { onPersistableChange?() } }
     }
@@ -20,6 +21,8 @@ final class ChartTabState: Identifiable {
 
     let repo = CandleRepository()
     let controller = ChartCanvasController()
+    @ObservationIgnored var historyPageTask: Task<Void, Never>?
+    @ObservationIgnored var historyRetryAfter = Date.distantPast
 
     var mondayLevels: MondayLevelsPayload?
     var historicalMondays: [MondayLevelsPayload] = []
@@ -59,29 +62,87 @@ final class ChartTabState: Identifiable {
 
     var indicators: ComputedIndicators = .empty
     var cloudV19: SpikeCloudV19Snapshot = .empty
-    var playbookModelsV1: PlaybookModelSnapshot = .empty
-    var playbookModels: PlaybookModelSnapshot = .empty
     var playbookModelsV3: PlaybookModelV3Snapshot = .empty
-    var orderSignalV3: OrderSignalV3Snapshot = .empty
+    private(set) var playbookModelsV4: PlaybookModelV3Snapshot = .empty
+    private(set) var playbookModelsV7: PlaybookV7Snapshot = .empty
+    var activePlaybookSnapshot: PlaybookModelV3Snapshot {
+        if overlayConfig.showPlaybookModelsV6 {
+            guard replayPayload == nil else { return .empty }
+            return PlaybookModelV6Engine.preview(
+                calendar: playbookModelsV3.liveRadar, structure: playbookModelsV4.liveRadar,
+                symbol: symbol, period: effectivePeriod, bars: visibleCandles,
+                cutoff: barReplayCutoffTime ?? Date().timeIntervalSince1970
+            )
+        }
+        return overlayConfig.showPlaybookModelsV4 ? playbookModelsV4 : playbookModelsV3
+    }
+
+    // Compare auxiliary data as well as the exact closed primary bars before reusing a V4 result.
+    private struct StructureContext: Equatable {
+        let pinnedID: String?
+        let settings: PlaybookV3Settings
+        let trendlines: [V19TrendlineRec]
+        let quarterHours: [Candle]
+        let benchmark: [Candle]
+    }
+    @ObservationIgnored private var lastStructureContext: StructureContext?
     var momentumV1: MomentumV1Snapshot = .empty
     var spikeBurstV1: SpikeBurstV1Snapshot = .empty
     var spikeBurstV9: SpikeBurstV9Snapshot = .empty
     var spikeBurstV131: SpikeBurstV131Snapshot = .empty
     var fanshenV1: FanshenV1Snapshot = .empty
     var stochastic: StochasticSnapshot = .empty
-    var bybitFunding: BybitFundingSnapshot = .empty
     /// Cached merged month-first-week ranges so 120Hz canvas frames never re-scan thousands of bars with Calendar.
     var cachedMergedMonthRanges: [MonthFirstWeekRange] = []
+    private(set) var structureRanges: [StructureRange] = []
+    @ObservationIgnored private var lastStructureInput: (key: String, chart: CandlePeriod, closed: [Candle], reference: [Candle])?
+    @ObservationIgnored private var structureHours: (source: String, bars: [Candle])?
+    @ObservationIgnored private var structureHourTask: Task<Void, Never>?
+    @ObservationIgnored private var structureHourRequest: String?
+
+    var structurePeriod: CandlePeriod {
+        indicatorSettings.structureRange.rangePeriod(for: effectivePeriod)
+    }
+
+    private var structureSource: String {
+        guard let replayPayload else { return "OKX|\(symbol)" }
+        return "replay-\(replayPayload.source ?? replayPayload.track)|\(replayPayload.symbol)"
+    }
+
+    private var structureKey: String {
+        let settings = indicatorSettings.structureRange
+        let anchor = settings.useLastTest ? "test" : "extreme"
+        return "\(settings.confirmationMode.rawValue)|\(structureSource)|\(structurePeriod.rawValue)|\(anchor)"
+    }
+
+    var pinnedStructureID: String? {
+        get { overlayConfig.structurePins?[structureKey] }
+        set {
+            var pins = overlayConfig.structurePins ?? [:]
+            pins[structureKey] = newValue
+            overlayConfig.structurePins = pins.isEmpty ? nil : pins
+            if let input = lastStructureInput, input.key == structureKey, input.chart == effectivePeriod, overlayConfig.needsStructureRadar {
+                updateStructureModel(closed: input.closed, trendlines: lastStructureContext?.trendlines ?? [])
+            }
+        }
+    }
+
+    var displayedStructureRanges: [StructureRange] {
+        guard overlayConfig.needsStructureRadar else { return [] }
+        guard let id = pinnedStructureID else { return structureRanges }
+        // A pinned range must disappear when rewinding before its confirmation.
+        guard let pinned = structureRanges.last(where: { $0.id == id }) else { return [] }
+        return [pinned]
+    }
+
     var indicatorSettings: IndicatorSettings = .default
     /// Full native 4H history (multi-year progressive fetch) for 1:1 V1.9 4H Main Trendline V1.3 across ALL history.
     var h4TrendCandles: [Candle] = []
     private var h4ReachedOldest = false
     private var h4ExtendingOlder = false
-    /// On-demand auxiliary 5m & 1H bars for native `做单指标 V3.0` (only fetched when `showOrderSignalV3` is enabled).
+    /// On-demand auxiliary 5m & 1H bars for multi-TF indicators (V13.1 / V3 fallback).
     var auxM5Candles: [Candle] = []
     var auxH1Candles: [Candle] = []
-    private var auxOrderSignalSymbol = ""
-    private var auxOrderSignalTask: Task<Void, Never>?
     /// On-demand auxiliary 1H / 15m bars for `SPIKE 云带 V1.9` when user switches plan timeframe away from default 12H.
     var auxCloudH1Candles: [Candle] = []
     var auxCloudM15Candles: [Candle] = []
@@ -100,8 +161,11 @@ final class ChartTabState: Identifiable {
     private var auxPlaybookV3M15Task: Task<Void, Never>?
     /// Shared BTC-USDT-SWAP 1H benchmark injected by WorkspaceStore for M4-A SMT divergence & M4-B leader rotation.
     var btcBenchmarkH1: [Candle] = []
+    /// Long-horizon BTC-USDT-SWAP 4H benchmark (2+ years, auto-extended when scrolling deep history) for V7 TL4H-L3.
+    var btcBenchmarkH4: [Candle] = []
+    private var btcH4ExtendTask: Task<Void, Never>?
+    private var btcH4ExtendFloor: Double = .infinity
     var cachedCloudSignals: [CloudSignalItem] = []
-    var pineResults: [PineEvaluationResult] = []
     private var contextSymbol = ""
     private var contextTask: Task<Void, Never>?
     private var h4HistoryTask: Task<Void, Never>?
@@ -120,7 +184,7 @@ final class ChartTabState: Identifiable {
     }
 
     var sourceCandles: [Candle] {
-        replayPayload?.candles ?? barReplaySourceCandles ?? repo.candles
+        replayPayload?.candles ?? barReplaySourceCandles ?? controller.historyWindow?.bars ?? repo.candles
     }
 
     var effectivePeriod: CandlePeriod {
@@ -217,8 +281,13 @@ final class ChartTabState: Identifiable {
     }
 
     func activate() {
+        isActive = true
         if !(barReplayActive && !barReplayPicking && barReplaySourceCandles != nil) {
-            repo.switchTo(symbol: symbol, period: period)
+            if repo.activeSymbol == symbol && repo.activePeriod == period {
+                repo.resume()
+            } else {
+                repo.switchTo(symbol: symbol, period: period, startStreaming: true)
+            }
         }
         if contextSymbol != symbol {
             loadSymbolContext(force: true)
@@ -226,16 +295,29 @@ final class ChartTabState: Identifiable {
         recomputeIndicators()
     }
 
+    func deactivate() {
+        guard isActive else { return }
+        isActive = false
+        historyPageTask?.cancel()
+        historyPageTask = nil
+        cancelStructureHours()
+        lastStructureInput = nil
+        repo.pause()
+    }
+
     func setSymbol(
         _ next: String,
         period nextPeriod: CandlePeriod? = nil,
-        focusTime: Double? = nil,
-        pineScripts: [PineUserScript] = []
+        focusTime: Double? = nil
     ) {
         let normalized = next.isEmpty ? "ETH-USDT-SWAP" : next
         let p = nextPeriod ?? period
         let symbolChanged = (normalized != symbol)
         let periodChanged = (p != period)
+        if !symbolChanged, periodChanged, focusTime == nil, replayPayload == nil, !barReplayActive {
+            setPeriod(p)
+            return
+        }
         let preserveFreeReplay = (replayPayload == nil && barReplayActive)
         let preservedPicking = preserveFreeReplay ? barReplayPicking : false
         let preservedCursor: Double? = (preserveFreeReplay && !barReplayPicking)
@@ -275,6 +357,7 @@ final class ChartTabState: Identifiable {
             barReplayLoading = false
         }
 
+        clearStructureModel()
         symbol = normalized
         period = p
         if symbolChanged {
@@ -295,9 +378,6 @@ final class ChartTabState: Identifiable {
             h4ExtendingOlder = false
             auxM5Candles = []
             auxH1Candles = []
-            auxOrderSignalSymbol = ""
-            auxOrderSignalTask?.cancel()
-            auxOrderSignalTask = nil
             auxCloudH1Candles = []
             auxCloudM15Candles = []
             auxCloudH1Symbol = ""
@@ -314,8 +394,6 @@ final class ChartTabState: Identifiable {
             auxPlaybookV3M15Symbol = ""
             auxPlaybookV3M15Task?.cancel()
             auxPlaybookV3M15Task = nil
-            playbookModelsV1 = .empty
-            playbookModels = .empty
             playbookModelsV3 = .empty
             momentumV1 = .empty
             spikeBurstV1 = .empty
@@ -331,15 +409,12 @@ final class ChartTabState: Identifiable {
 
         if preserveFreeReplay {
             if preservedPicking {
-                repo.switchTo(symbol: normalized, period: p)
+                repo.switchTo(symbol: normalized, period: p, startStreaming: isActive)
                 if symbolChanged {
                     loadSymbolContext(force: true)
                 }
                 controller.markNeedsResetToLatest()
                 recomputeIndicators()
-                if !pineScripts.isEmpty {
-                    recomputePineScripts(pineScripts)
-                }
             } else if let cursor = preservedCursor {
                 barReplayActive = true
                 barReplayPicking = false
@@ -351,14 +426,13 @@ final class ChartTabState: Identifiable {
                 loadFreeReplayWindow(
                     aroundCursorTime: cursor,
                     targetPeriod: p,
-                    pineScripts: pineScripts,
                     preserveExactCursor: true
                 )
             }
             return
         }
 
-        repo.switchTo(symbol: normalized, period: p)
+        repo.switchTo(symbol: normalized, period: p, startStreaming: isActive)
         if symbolChanged {
             loadSymbolContext(force: true)
         }
@@ -374,13 +448,14 @@ final class ChartTabState: Identifiable {
     /// TradingView-grade timeframe switch:
     /// - During Bar Replay, NEVER exits replay; seamlessly syncs the new timeframe to the exact `barReplayCursorTime`.
     /// - Automatically fetches OKX historical candles around `barReplayCursorTime` when drilling into finer periods (e.g. 12H -> 15m/5m).
-    func setPeriod(_ nextPeriod: CandlePeriod, pineScripts: [PineUserScript] = []) {
+    func setPeriod(_ nextPeriod: CandlePeriod) {
         if let replay = replayPayload {
             let preserveCursor = (barReplayActive && !barReplayPicking && barReplayIndex < replay.candles.count - 1) ? barReplayCursorTime : nil
-            loadReplay(track: replay.track, tradeId: replay.tradeId, period: nextPeriod, pineScripts: pineScripts, preserveCursorTime: preserveCursor)
+            loadReplay(track: replay.track, tradeId: replay.tradeId, period: nextPeriod, preserveCursorTime: preserveCursor)
             return
         }
         guard nextPeriod != period else { return }
+        clearStructureModel()
 
         if barReplayActive {
             stopBarReplayPlayback()
@@ -390,16 +465,15 @@ final class ChartTabState: Identifiable {
             if barReplayPicking {
                 barReplaySourceCandles = nil
                 controller.markNeedsResetToLatest()
-                repo.switchTo(symbol: symbol, period: nextPeriod)
+                repo.switchTo(symbol: symbol, period: nextPeriod, startStreaming: isActive)
                 recomputeIndicators()
-                recomputePineScripts(pineScripts)
                 return
             }
 
             let targetCursor = barReplayCursorTime ?? visibleCandles.last.map { $0.time + period.seconds }
             if let cursor = targetCursor {
                 barReplayCursorTime = cursor
-                loadFreeReplayWindow(aroundCursorTime: cursor, targetPeriod: nextPeriod, pineScripts: pineScripts)
+                loadFreeReplayWindow(aroundCursorTime: cursor, targetPeriod: nextPeriod)
                 return
             }
         }
@@ -411,18 +485,16 @@ final class ChartTabState: Identifiable {
         barReplayCursorTime = nil
         barReplaySourceCandles = nil
         barReplayLoading = false
+        controller.prepareForPeriodChange(bars: sourceCandles, period: period)
         period = nextPeriod
-        controller.markNeedsResetToLatest()
-        repo.switchTo(symbol: symbol, period: nextPeriod)
+        repo.switchTo(symbol: symbol, period: nextPeriod, startStreaming: isActive)
         recomputeIndicators()
-        recomputePineScripts(pineScripts)
     }
 
     func loadReplay(
         track: String,
         tradeId: Int,
         period replayPeriod: CandlePeriod,
-        pineScripts: [PineUserScript] = [],
         preserveCursorTime: Double? = nil
     ) {
         replayTask?.cancel()
@@ -481,6 +553,8 @@ final class ChartTabState: Identifiable {
                     }
                 }
 
+                self.controller.historyWindow = nil
+                self.controller.clearPeriodAnchor()
                 self.replayPayload = resolved
                 self.barReplaySourceCandles = nil
                 self.barReplayActive = true
@@ -496,9 +570,6 @@ final class ChartTabState: Identifiable {
                     self.barReplayCursorTime = resolved.candles.last.map { $0.time + replayPeriod.seconds }
                 }
                 self.recomputeIndicators()
-                if !pineScripts.isEmpty {
-                    self.recomputePineScripts(pineScripts)
-                }
             } catch is CancellationError {
                 return
             } catch {
@@ -545,29 +616,33 @@ final class ChartTabState: Identifiable {
         return best
     }
 
-    func toggleFreeBarReplay(pineScripts: [PineUserScript]) {
+    func toggleFreeBarReplay() {
         if barReplayActive && replayPayload == nil {
-            exitBarReplay(pineScripts: pineScripts)
+            exitBarReplay()
         } else {
             barReplayActive = true
-            beginBarReplayPick(pineScripts: pineScripts)
+            beginBarReplayPick()
         }
     }
 
-    func beginBarReplayPick(pineScripts: [PineUserScript]) {
+    func beginBarReplayPick() {
+        if let window = controller.historyWindow {
+            barReplaySourceCandles = window.bars
+            controller.historyWindow = nil
+        }
+        controller.clearPeriodAnchor()
         stopBarReplayPlayback()
         barReplayActive = true
         barReplayPicking = true
         barReplayNoDataMessage = nil
         if replayPayload == nil && (barReplaySourceCandles?.isEmpty == true || repo.activeSymbol != symbol || repo.activePeriod != period) {
             barReplaySourceCandles = nil
-            repo.switchTo(symbol: symbol, period: period)
+            repo.switchTo(symbol: symbol, period: period, startStreaming: isActive)
         }
         recomputeIndicators()
-        recomputePineScripts(pineScripts)
     }
 
-    func commitBarReplayCut(at index: Int, pineScripts: [PineUserScript]) {
+    func commitBarReplayCut(at index: Int) {
         let src = sourceCandles
         guard !src.isEmpty else { return }
         stopBarReplayPlayback()
@@ -579,7 +654,6 @@ final class ChartTabState: Identifiable {
         let closeTime = src[clamped].time + effectivePeriod.seconds
         barReplayCursorTime = closeTime
         recomputeIndicators()
-        recomputePineScripts(pineScripts)
         controller.jumpToLatestKeepingSpacing()
         controller.hasInitializedFit = true
         ensureHistoricalMondaysCover(aroundSec: closeTime)
@@ -638,11 +712,11 @@ final class ChartTabState: Identifiable {
         }
     }
 
-    func pickEarliestReplayBar(pineScripts: [PineUserScript]) {
+    func pickEarliestReplayBar() {
         if replayPayload != nil {
             let src = sourceCandles
             guard !src.isEmpty else { return }
-            commitBarReplayCut(at: min(20, max(0, src.count - 1)), pineScripts: pineScripts)
+            commitBarReplayCut(at: min(20, max(0, src.count - 1)))
             return
         }
         let p = period
@@ -656,24 +730,24 @@ final class ChartTabState: Identifiable {
                 self.barReplayLoading = false
                 let src = self.sourceCandles
                 if !src.isEmpty {
-                    self.commitBarReplayCut(at: min(20, max(0, src.count - 1)), pineScripts: pineScripts)
+                    self.commitBarReplayCut(at: min(20, max(0, src.count - 1)))
                 }
                 return
             }
             guard !Task.isCancelled, self.barReplayActive else { return }
             let startCursorSec = earliestMs / 1000.0 + p.seconds * 24.0
             self.barReplayCursorTime = startCursorSec
-            self.loadFreeReplayWindow(aroundCursorTime: startCursorSec, targetPeriod: p, pineScripts: pineScripts)
+            self.loadFreeReplayWindow(aroundCursorTime: startCursorSec, targetPeriod: p)
         }
     }
 
-    func pickRandomReplayBar(pineScripts: [PineUserScript]) {
+    func pickRandomReplayBar() {
         if replayPayload != nil {
             let total = sourceCandles.count
             guard total > 10 else { return }
             let lo = max(15, Int(Double(total) * 0.2))
             let hi = max(lo, Int(Double(total) * 0.8))
-            commitBarReplayCut(at: Int.random(in: lo...hi), pineScripts: pineScripts)
+            commitBarReplayCut(at: Int.random(in: lo...hi))
             return
         }
         let p = period
@@ -695,18 +769,18 @@ final class ChartTabState: Identifiable {
             let maxSec = max(minSec + p.seconds, nowSec - p.seconds * 25.0)
             let randomCursor = Double.random(in: minSec...maxSec)
             self.barReplayCursorTime = randomCursor
-            self.loadFreeReplayWindow(aroundCursorTime: randomCursor, targetPeriod: p, pineScripts: pineScripts)
+            self.loadFreeReplayWindow(aroundCursorTime: randomCursor, targetPeriod: p)
         }
     }
 
     /// Jumps replay to any user-selected calendar date/time; uses local SSD full-history first, then OKX historical fallback.
-    func pickReplayDate(_ date: Date, pineScripts: [PineUserScript]) {
+    func pickReplayDate(_ date: Date) {
         let target = min(date.timeIntervalSince1970, Date().timeIntervalSince1970)
         if replayPayload != nil {
             let src = sourceCandles
             guard !src.isEmpty else { return }
             let idx = Self.indexAtOrBefore(cursorCloseTime: target + effectivePeriod.seconds, in: src, periodSeconds: effectivePeriod.seconds)
-            commitBarReplayCut(at: idx, pineScripts: pineScripts)
+            commitBarReplayCut(at: idx)
             return
         }
 
@@ -715,20 +789,26 @@ final class ChartTabState: Identifiable {
         if let first = cur.first?.time, let last = cur.last?.time,
            target >= first + p.seconds * 35 && target <= last + p.seconds {
             let idx = Self.indexAtOrBefore(cursorCloseTime: target + p.seconds, in: cur, periodSeconds: p.seconds)
-            commitBarReplayCut(at: idx, pineScripts: pineScripts)
+            commitBarReplayCut(at: idx)
         } else {
             barReplayActive = true
             barReplayPicking = false
             barReplayCursorTime = target + p.seconds
-            loadFreeReplayWindow(aroundCursorTime: target + p.seconds, targetPeriod: p, pineScripts: pineScripts)
+            loadFreeReplayWindow(aroundCursorTime: target + p.seconds, targetPeriod: p)
         }
     }
 
     /// Unified leftward pagination entry point for normal charts, scissor-pick mode, AND active historical slice replay.
-    func loadOlderHistoryForCurrentView(pineScripts: [PineUserScript] = []) {
-        if barReplayActive && barReplaySourceCandles != nil {
-            extendFreeReplayBackwardIfNeeded(pineScripts: pineScripts)
+    func loadOlderHistoryForCurrentView() {
+        if controller.historyWindow != nil {
+            extendHistoryWindowIfNeeded()
+        } else if barReplayActive && barReplaySourceCandles != nil {
+            extendFreeReplayBackwardIfNeeded()
         } else {
+            if !barReplayActive, let oldest = repo.candles.first?.time,
+               controller.requestPeriodHistoryIfNeeded(earliest: oldest, request: { repo.ensureCovers(timeSeconds: $0) }) {
+                return
+            }
             repo.loadOlderIfNeeded()
             if let oldest = repo.candles.first?.time {
                 ensureH4Covers(timeSeconds: oldest)
@@ -743,7 +823,6 @@ final class ChartTabState: Identifiable {
     private func loadFreeReplayWindow(
         aroundCursorTime cursorTime: Double,
         targetPeriod: CandlePeriod,
-        pineScripts: [PineUserScript],
         preserveExactCursor: Bool = false
     ) {
         barReplayFetchTask?.cancel()
@@ -765,7 +844,6 @@ final class ChartTabState: Identifiable {
                 barReplayCursorTime = repo.candles[idx].time + targetPeriod.seconds
             }
             recomputeIndicators()
-            recomputePineScripts(pineScripts)
             controller.jumpToLatestKeepingSpacing()
             controller.hasInitializedFit = true
             ensureHistoricalMondaysCover(aroundSec: cursorTime)
@@ -823,7 +901,6 @@ final class ChartTabState: Identifiable {
                     self.barReplayCursorTime = resolvedCandles[idx].time + targetPeriod.seconds
                 }
                 self.recomputeIndicators()
-                self.recomputePineScripts(pineScripts)
                 self.controller.jumpToLatestKeepingSpacing()
                 self.controller.hasInitializedFit = true
                 self.ensureHistoricalMondaysCover(aroundSec: cursorTime)
@@ -836,13 +913,12 @@ final class ChartTabState: Identifiable {
                 self.barReplayCursorTime = cursorTime
                 self.barReplayNoDataMessage = "\(PriceFormatter.shortSymbol(sym)) 在 \(PriceFormatter.shanghaiShort(epochSeconds: cursorTime)) 尚无历史数据"
                 self.recomputeIndicators()
-                self.recomputePineScripts(pineScripts)
             }
         }
     }
 
     /// Seamlessly prepends older historical pages when the user pans left during Bar Replay (zero cut-point shift!).
-    private func extendFreeReplayBackwardIfNeeded(pineScripts: [PineUserScript] = []) {
+    private func extendFreeReplayBackwardIfNeeded() {
         guard replayPayload == nil,
               barReplayActive,
               let buf = barReplaySourceCandles,
@@ -910,9 +986,6 @@ final class ChartTabState: Identifiable {
                 self.ensureH4Covers(timeSeconds: newOldest)
             }
             self.recomputeIndicators()
-            if !pineScripts.isEmpty {
-                self.recomputePineScripts(pineScripts)
-            }
         }
     }
 
@@ -973,7 +1046,7 @@ final class ChartTabState: Identifiable {
         }
     }
 
-    private func ensureHistoricalMondaysCover(aroundSec: Double) {
+    func ensureHistoricalMondaysCover(aroundSec: Double) {
         guard replayPayload == nil else { return }
         let targetMs = Int64(aroundSec * 1000.0)
         let covered = historicalMondays.contains { Int64($0.startMs) <= targetMs && Int64($0.expiresMs) >= targetMs }
@@ -1001,7 +1074,7 @@ final class ChartTabState: Identifiable {
     }
 
     /// Strategy Trade Replay: jumps to 24 bars before trade entry and auto-plays through entry & exit!
-    func startStrategyTradeAutoPlay(pineScripts: [PineUserScript]) {
+    func startStrategyTradeAutoPlay() {
         guard let replay = replayPayload else { return }
         let src = replay.candles
         guard !src.isEmpty else { return }
@@ -1009,11 +1082,11 @@ final class ChartTabState: Identifiable {
         var entryIdx = src.firstIndex(where: { $0.time >= entrySec }) ?? max(0, src.count / 2)
         entryIdx = max(0, min(entryIdx, src.count - 1))
         let startIdx = max(min(20, entryIdx), entryIdx - 24)
-        commitBarReplayCut(at: startIdx, pineScripts: pineScripts)
-        startBarReplayPlayback(pineScripts: pineScripts)
+        commitBarReplayCut(at: startIdx)
+        startBarReplayPlayback()
     }
 
-    func toggleBarReplayPlay(pineScripts: [PineUserScript]) {
+    func toggleBarReplayPlay() {
         if barReplayPlaying {
             stopBarReplayPlayback()
         } else {
@@ -1021,18 +1094,18 @@ final class ChartTabState: Identifiable {
             guard total > 1 else { return }
             if barReplayPicking {
                 if replayPayload != nil {
-                    startStrategyTradeAutoPlay(pineScripts: pineScripts)
+                    startStrategyTradeAutoPlay()
                     return
                 }
-                commitBarReplayCut(at: max(15, Int(Double(total) * 0.65)), pineScripts: pineScripts)
+                commitBarReplayCut(at: max(15, Int(Double(total) * 0.65)))
             } else if barReplayIndex >= total - 1 {
                 if replayPayload != nil {
-                    startStrategyTradeAutoPlay(pineScripts: pineScripts)
+                    startStrategyTradeAutoPlay()
                     return
                 }
-                commitBarReplayCut(at: min(30, total - 1), pineScripts: pineScripts)
+                commitBarReplayCut(at: min(30, total - 1))
             }
-            startBarReplayPlayback(pineScripts: pineScripts)
+            startBarReplayPlayback()
         }
     }
 
@@ -1041,7 +1114,7 @@ final class ChartTabState: Identifiable {
     /// - If user scrolled away to inspect history (`offset < 0`) OR has generous blank space on the right (`offset > 5`),
     ///   keep the visible canvas pinned motionless so new bars naturally grow rightward.
     /// - Only gently pans 1 bar left once the latest replayed bar approaches the right price-axis margin (`0 <= offset <= 5`).
-    private func advanceReplayBar(to nextIndex: Int, pineScripts: [PineUserScript]) {
+    private func advanceReplayBar(to nextIndex: Int) {
         let src = sourceCandles
         guard nextIndex >= 0, nextIndex < src.count, nextIndex != barReplayIndex else { return }
         let oldIdx = max(0, min(barReplayIndex, src.count - 1))
@@ -1060,36 +1133,34 @@ final class ChartTabState: Identifiable {
         // When 0 <= prevOffset <= 5.0, keeping `rightOffsetBars` unchanged softly slides 1 bar left to keep the growing candle visible.
 
         recomputeIndicators()
-        recomputePineScripts(pineScripts)
         extendFreeReplayForwardIfNeeded()
     }
 
-    func stepBarReplay(by delta: Int, pineScripts: [PineUserScript]) {
+    func stepBarReplay(by delta: Int) {
         let total = sourceCandles.count
         guard total > 0, !barReplayPicking else { return }
         stopBarReplayPlayback()
         let next = max(0, min(total - 1, barReplayIndex + delta))
-        advanceReplayBar(to: next, pineScripts: pineScripts)
+        advanceReplayBar(to: next)
     }
 
-    func jumpBarReplayToEnd(pineScripts: [PineUserScript]) {
+    func jumpBarReplayToEnd() {
         stopBarReplayPlayback()
         barReplayPicking = false
         barReplayNoDataMessage = nil
         if replayPayload == nil && (barReplaySourceCandles != nil || repo.activeSymbol != symbol || repo.activePeriod != period) {
             // Restore live candles when jumping to real-time end
             barReplaySourceCandles = nil
-            repo.switchTo(symbol: symbol, period: period)
+            repo.switchTo(symbol: symbol, period: period, startStreaming: isActive)
         }
         let src = sourceCandles
         barReplayIndex = max(0, src.count - 1)
         barReplayCursorTime = src.last.map { $0.time + effectivePeriod.seconds }
         recomputeIndicators()
-        recomputePineScripts(pineScripts)
         controller.jumpToLatestKeepingSpacing()
     }
 
-    func exitBarReplay(pineScripts: [PineUserScript]) {
+    func exitBarReplay() {
         stopBarReplayPlayback()
         barReplayFetchTask?.cancel()
         barReplayActive = false
@@ -1100,13 +1171,12 @@ final class ChartTabState: Identifiable {
         barReplaySourceCandles = nil
         barReplayLoading = false
         if hadCustomBuf || repo.activeSymbol != symbol || repo.activePeriod != period || repo.candles.isEmpty {
-            repo.switchTo(symbol: symbol, period: period)
+            repo.switchTo(symbol: symbol, period: period, startStreaming: isActive)
         }
         recomputeIndicators()
-        recomputePineScripts(pineScripts)
     }
 
-    private func startBarReplayPlayback(pineScripts: [PineUserScript]) {
+    private func startBarReplayPlayback() {
         stopBarReplayPlayback()
         barReplayPlaying = true
         barReplayTask = Task { [weak self] in
@@ -1120,7 +1190,7 @@ final class ChartTabState: Identifiable {
                     self.barReplayPlaying = false
                     break
                 }
-                self.advanceReplayBar(to: self.barReplayIndex + 1, pineScripts: pineScripts)
+                self.advanceReplayBar(to: self.barReplayIndex + 1)
             }
         }
     }
@@ -1131,6 +1201,149 @@ final class ChartTabState: Identifiable {
         barReplayPlaying = false
     }
 
+    private func clearStructureModel() {
+        cancelStructureHours()
+        lastStructureInput = nil
+        lastStructureContext = nil
+        if !structureRanges.isEmpty { structureRanges = [] }
+        if playbookModelsV4 != .empty { playbookModelsV4 = .empty }
+    }
+
+    private func cancelStructureHours() {
+        structureHourTask?.cancel()
+        structureHourTask = nil
+        structureHourRequest = nil
+    }
+
+    /// A cold 1m chart can cover less than a single swing. Load the same instrument's 1H
+    /// history independently, without borrowing live OKX data for strategy replays.
+    private func ensureStructureHours(through end: Double, from first: Double, reference: [Candle]) {
+        guard isActive, replayPayload == nil, end > 0 else { return }
+        let hour = CandlePeriod.h1.seconds
+        let hasTail = reference.last?.time == end - hour
+        let tail = CandleRepository.trailingContiguousSlice(from: reference, period: .h1)
+        let hasHistory = tail.count >= 100 && (tail.first?.time ?? end) <= first
+            && (structureHours?.bars.first?.time ?? end) <= first
+        guard !hasTail || !hasHistory else { return }
+        let target = symbol
+        let count = min(2400, max(720, Int((end - first) / hour) + 240))
+        let request = "\(target)|\(Int(end))|\(count / 240)"
+        guard request != structureHourRequest else { return }
+        cancelStructureHours()
+        structureHourRequest = request
+        let endMs = Int64(end * 1000)
+        structureHourTask = Task { [weak self] in
+            let local: FullHistoryCandlesPayload? = try? await MonitorAPI.shared.get(
+                "/api/full-history/candles", query: [
+                    URLQueryItem(name: "symbol", value: target),
+                    URLQueryItem(name: "period", value: CandlePeriod.h1.rawValue),
+                    URLQueryItem(name: "before_ms", value: String(endMs)),
+                    URLQueryItem(name: "limit", value: String(count))
+                ], timeout: 3)
+            guard !Task.isCancelled else { return }
+            var fetched = local?.source == "local_full_history" ? local?.candles ?? [] : []
+            if fetched.last?.time != end - hour {
+                fetched = await MonitorAPI.shared.fetchOkxHistoricalCandles(
+                    instId: target, period: .h1,
+                    startMs: endMs - Int64(count) * CandlePeriod.h1.ms,
+                    endMs: endMs - CandlePeriod.h1.ms, maxPages: (count + 299) / 300)
+            }
+            guard !Task.isCancelled, let self, self.structureHourRequest == request,
+                  self.isActive, self.symbol == target, self.replayPayload == nil,
+                  (self.structurePeriod != self.effectivePeriod && self.overlayConfig.needsStructureRadar)
+                    || (self.effectivePeriod.seconds < CandlePeriod.h1.seconds && self.overlayConfig.showPlaybookModelsV7),
+                  !fetched.isEmpty else { return }
+            self.structureHours = (self.structureSource, fetched)
+            self.lastStructureInput = nil
+            self.recomputeIndicators()
+        }
+    }
+
+    func updateStructureRanges(bars: [Candle], now: Double, trendlines: [V19TrendlineRec] = []) {
+        guard overlayConfig.needsStructureRadar else {
+            clearStructureModel()
+            return
+        }
+        let period = effectivePeriod
+        let cutoff = min(barReplayCutoffTime ?? now, now)
+        var end = bars.endIndex
+        while end > 0, !bars[end - 1].confirmed || bars[end - 1].time + period.seconds > cutoff {
+            end -= 1
+        }
+        let key = structureKey
+        if let last = lastStructureInput, last.key == key, last.chart == period, last.closed.count == end,
+           last.closed.elementsEqual(bars[..<end]) {
+            updateStructureModel(closed: last.closed, trendlines: trendlines)
+            return
+        }
+        let closed = Array(bars[..<end])
+        let reference: [Candle]
+        if structurePeriod != period, let first = closed.first, let last = closed.last {
+            let hour = CandlePeriod.h1.seconds
+            let through = floor((last.time + period.seconds) / hour) * hour
+            if structureHours?.source != structureSource {
+                let cached = isActive && replayPayload == nil ? repo.readDiskCache(symbol: symbol, period: .h1) : nil
+                structureHours = (structureSource, cached ?? [])
+            }
+            let hours = StructureRangeEngine.hourlyBars(native: structureHours?.bars ?? [],
+                chart: closed, period: period, cutoff: through)
+            ensureStructureHours(through: through, from: first.time, reference: hours)
+            // Never extend a stale range through missing hourly closes.
+            reference = hours.last?.time == through - hour ? hours : []
+        } else {
+            cancelStructureHours()
+            reference = closed
+            if period == .h1, !closed.isEmpty { structureHours = (structureSource, closed) }
+        }
+        if lastStructureInput?.key != key || lastStructureInput?.reference != reference {
+            let ranges = StructureRangeEngine.compute(
+                candles: reference, period: structurePeriod, cutoffTime: cutoff,
+                useLastTest: indicatorSettings.structureRange.useLastTest,
+                confirmationMode: indicatorSettings.structureRange.confirmationMode
+            )
+            if ranges != structureRanges { structureRanges = ranges }
+        }
+        lastStructureInput = (key, period, closed, reference)
+        lastStructureContext = nil
+        updateStructureModel(closed: closed, trendlines: trendlines)
+    }
+
+    private func updateStructureModel(closed: [Candle], trendlines: [V19TrendlineRec]) {
+        let period = effectivePeriod
+        let useAux = replayPayload == nil
+        let context = StructureContext(
+            pinnedID: pinnedStructureID, settings: indicatorSettings.playbookV4,
+            trendlines: useAux ? trendlines : [],
+            quarterHours: useAux && needsStructureM15 ? auxCloudM15Candles : [],
+            benchmark: useAux ? btcBenchmarkH1 : []
+        )
+        guard context != lastStructureContext else { return }
+        lastStructureContext = context
+        let snapshot = PlaybookModelV4Engine.compute(
+            symbol: replayPayload?.symbol ?? symbol, period: period, candles: closed,
+            ranges: displayedStructureRanges, m15Candles: context.quarterHours,
+            trendlines: context.trendlines, btcH1Candles: context.benchmark,
+            settings: context.settings, cutoffTime: (closed.last?.time ?? 0) + period.seconds,
+            confirmationMode: indicatorSettings.structureRange.confirmationMode,
+            rangePeriod: structurePeriod
+        )
+        if snapshot != playbookModelsV4 { playbookModelsV4 = snapshot }
+    }
+
+    private var needsStructureM15: Bool {
+        overlayConfig.needsStructureRadar && structurePeriod == effectivePeriod && effectivePeriod != .m15 &&
+            PlaybookV3RangeScope.structure.usesQuarterHourRetests(effectivePeriod)
+    }
+
+    func applyIndicatorSettings(_ settings: IndicatorSettings) {
+        let old = indicatorSettings
+        guard old != settings else { return }
+        indicatorSettings = settings
+        if isActive && overlayConfig.consumesChange(from: old, to: settings, period: effectivePeriod) {
+            recomputeIndicators()
+        }
+    }
+
     func recomputeIndicators(cloudSignals: [CloudSignalItem]? = nil, settings: IndicatorSettings? = nil) {
         if let cloudSignals {
             cachedCloudSignals = cloudSignals
@@ -1138,13 +1351,14 @@ final class ChartTabState: Identifiable {
         if let settings {
             indicatorSettings = settings
         }
+        guard isActive else { return }
         let bars = visibleCandles
         let cfg = overlayConfig
         let next = ComputedIndicators.compute(
             candles: bars,
             period: effectivePeriod,
             needMA: cfg.showAverages,
-            needCloud: cfg.showCloud,
+            needCloud: cfg.showCloud || (cfg.isV7Active(inStrategyReplay: replayPayload != nil) && indicatorSettings.playbookV7.showCloudBand),
             maSettings: indicatorSettings.dualMA
         )
         if next.fingerprint != indicators.fingerprint {
@@ -1172,81 +1386,24 @@ final class ChartTabState: Identifiable {
             settings: indicatorSettings.cloudV19,
             cutoffTime: barReplayCutoffTime
         )
-        if v19.fingerprint != cloudV19.fingerprint {
+        if v19.fingerprint != cloudV19.fingerprint || v19.mondayWicks != cloudV19.mondayWicks {
             cloudV19 = v19
         }
 
-        // Precompute merged month-first-week ranges off the 120Hz canvas draw hot-path
-        // (shared by MonthFib overlay AND Playbook V3.0 on 12H / 1D / 1W timeframes).
-        let needMonthRanges = (cfg.showMonthFib || (cfg.showPlaybookModelsV3 && PlaybookModelV3Engine.rangeScope(for: effectivePeriod) == .monthlyFirstWeek)) && replayPayload == nil
-        if needMonthRanges {
-            let monthSourceBars = (effectivePeriod == .w1 && !h4TrendCandles.isEmpty) ? h4TrendCandles : bars
-            let monthSourcePeriod: CandlePeriod = (effectivePeriod == .w1 && !h4TrendCandles.isEmpty) ? .h4 : effectivePeriod
-            cachedMergedMonthRanges = LevelProjection.mergedMonthRanges(
-                candles: monthSourceBars,
-                period: monthSourcePeriod,
-                authoritative: effectiveMonthRanges,
-                settings: indicatorSettings.monthFib,
-                cutoffTime: barReplayCutoffTime
-            )
-        } else if !cachedMergedMonthRanges.isEmpty {
+        if needsStructureM15 && replayPayload == nil && auxCloudM15Candles.isEmpty {
+            ensurePlaybookV3AuxM15IfNeeded()
+        }
+        updateStructureRanges(bars: bars, now: Date().timeIntervalSince1970, trendlines: v19.trendlines)
+
+        // Month-first-week overlay is retired by owner; keep empty array with zero CPU work.
+        if !cachedMergedMonthRanges.isEmpty {
             cachedMergedMonthRanges = []
         }
 
         let nowSecForPm = Date().timeIntervalSince1970
 
-        // 1) Archived V1.0 Playbook Model Annotations (M1 / M3 + live radar only, completely isolated)
-        if cfg.showPlaybookModelsV1 && replayPayload == nil {
-            if effectivePeriod != .h1 && mergedH1.isEmpty {
-                ensurePlaybookAuxH1IfNeeded()
-            }
-            let h1Source = (effectivePeriod == .h1) ? bars : mergedH1
-            let lastH1Live: Bool = {
-                guard barReplayCutoffTime == nil, let last = h1Source.last else { return false }
-                return (last.time + 3600.0) > nowSecForPm + 1.0
-            }()
-            let pm1 = PlaybookModelEngine.computeV1Legacy(
-                symbol: symbol,
-                h1Candles: h1Source,
-                weeks: v19.weeks,
-                isLastH1BarLive: lastH1Live,
-                cutoffTime: barReplayCutoffTime
-            )
-            if pm1.fingerprint != playbookModelsV1.fingerprint {
-                playbookModelsV1 = pm1
-            }
-        } else if !playbookModelsV1.fingerprint.isEmpty {
-            playbookModelsV1 = .empty
-        }
-
-        // 2) Preserved V2.0 Playbook Model Annotations (Full M1–M4 historical Mode B + live causal radar, untouched)
-        if cfg.showPlaybookModels && replayPayload == nil {
-            if effectivePeriod != .h1 && mergedH1.isEmpty {
-                ensurePlaybookAuxH1IfNeeded()
-            }
-            let h1Source = (effectivePeriod == .h1) ? bars : mergedH1
-            let lastH1Live: Bool = {
-                guard barReplayCutoffTime == nil, let last = h1Source.last else { return false }
-                return (last.time + 3600.0) > nowSecForPm + 1.0
-            }()
-            let pm = PlaybookModelEngine.compute(
-                symbol: symbol,
-                h1Candles: h1Source,
-                weeks: v19.weeks,
-                trendlines: v19.trendlines,
-                btcH1Candles: btcBenchmarkH1,
-                isLastH1BarLive: lastH1Live,
-                cutoffTime: barReplayCutoffTime
-            )
-            if pm.fingerprint != playbookModels.fingerprint {
-                playbookModels = pm
-            }
-        } else if !playbookModels.fingerprint.isEmpty {
-            playbookModels = .empty
-        }
-
-        // 3) Independent V3.0 Playbook Model Annotations (Causal 2/2 Swing MSB + Outer SD + 30% 15m Deep Reject + Multi-TF)
-        if cfg.showPlaybookModelsV3 && replayPayload == nil {
+        // 1) Independent V3.0 Playbook Model Annotations (Causal 2/2 Swing MSB + Outer SD + 30% 15m Deep Reject + Multi-TF)
+        if cfg.needsCalendarRadar && replayPayload == nil {
             let v3Scope = PlaybookModelV3Engine.rangeScope(for: effectivePeriod)
             let isUltraFine = (effectivePeriod == .m1 || effectivePeriod == .m3 || effectivePeriod == .m5)
             if v3Scope == .weeklyMonday {
@@ -1271,45 +1428,38 @@ final class ChartTabState: Identifiable {
                 return (last.time + evalPeriodV3.seconds) > nowSecForPm + 1.0
             }()
 
+            let preview = cfg.showPlaybookModelsV6
+            let closedThrough = min(barReplayCutoffTime ?? nowSecForPm, nowSecForPm)
+            let quarterBars = effectivePeriod == .m15 ? bars : auxCloudM15Candles
             let pm3 = PlaybookModelV3Engine.compute(
                 symbol: symbol,
                 chartPeriod: effectivePeriod,
-                evalCandles: evalBarsV3,
+                evalCandles: preview ? evalBarsV3.filter(\.confirmed) : evalBarsV3,
                 evalPeriod: evalPeriodV3,
-                m15Candles: effectivePeriod == .m15 ? bars : auxCloudM15Candles,
+                m15Candles: preview ? quarterBars.filter { $0.confirmed && $0.time + 900 <= closedThrough } : quarterBars,
                 weeks: v19.weeks,
                 monthRanges: cachedMergedMonthRanges.isEmpty ? effectiveMonthRanges : cachedMergedMonthRanges,
                 trendlines: v19.trendlines,
-                btcH1Candles: btcBenchmarkH1,
+                btcH1Candles: preview ? btcBenchmarkH1.filter { $0.confirmed && $0.time + 3600 <= closedThrough } : btcBenchmarkH1,
                 settings: indicatorSettings.playbookV3,
-                isLastEvalBarLive: lastV3Live,
-                cutoffTime: barReplayCutoffTime
+                isLastEvalBarLive: !preview && lastV3Live,
+                cutoffTime: preview ? closedThrough : barReplayCutoffTime
             )
-            if pm3.fingerprint != playbookModelsV3.fingerprint {
+            if pm3 != playbookModelsV3 {
                 playbookModelsV3 = pm3
             }
         } else if !playbookModelsV3.fingerprint.isEmpty {
             playbookModelsV3 = .empty
         }
 
-        // Compute native 1:1 "做单指标 V3.0" only when toggled ON (zero idle overhead)
-        if cfg.showOrderSignalV3 {
-            ensureOrderSignalAuxCandlesIfNeeded()
-            let os3 = OrderSignalV3Engine.compute(
-                symbol: symbol,
-                candles: bars,
-                period: effectivePeriod,
-                m5Candles: auxM5Candles,
-                h1Candles: auxH1Candles,
-                settings: indicatorSettings.orderSignalV3,
-                cutoffTime: barReplayCutoffTime
-            )
-            if os3.fingerprint != orderSignalV3.fingerprint {
-                orderSignalV3 = os3
-            }
-        } else if !orderSignalV3.fingerprint.isEmpty {
-            orderSignalV3 = .empty
-        }
+        // 4) Independent V7.0 All-in-One Engine (Structure + Macro Anchor + Full Symmetric M1-M4)
+        updatePlaybookV7(
+            bars: bars,
+            now: nowSecForPm,
+            v19: v19,
+            monthRanges: cachedMergedMonthRanges.isEmpty ? effectiveMonthRanges : cachedMergedMonthRanges,
+            cloudSegments: next.cloudSegments
+        )
 
         // Strict causal `barstate.isconfirmed` parity for live vs Bar Replay charts
         let nowSec = Date().timeIntervalSince1970
@@ -1421,26 +1571,6 @@ final class ChartTabState: Identifiable {
         } else if !stochastic.fingerprint.isEmpty {
             stochastic = .empty
         }
-
-        // 7) 资金费率 · Bybit BTCUSD（任意币种共用，回放严格截断）
-        if cfg.showBybitFunding {
-            let fundingStore = BybitFundingRateStore.shared
-            let earliestNeed = bars.first?.time ?? (Date().timeIntervalSince1970 - 60 * 86_400)
-            fundingStore.ensureCoverage(earliestNeededSec: earliestNeed)
-            let bf = BybitFundingAligner.align(
-                candles: bars,
-                period: effectivePeriod,
-                records: fundingStore.records,
-                predictedRatePct: fundingStore.predictedRatePct,
-                cutoffTime: barReplayCutoffTime,
-                statusMessage: fundingStore.lastStatusMessage
-            )
-            if bf.fingerprint != bybitFunding.fingerprint {
-                bybitFunding = bf
-            }
-        } else if !bybitFunding.fingerprint.isEmpty {
-            bybitFunding = .empty
-        }
     }
 
     func ensureV131AuxCandlesIfNeeded(force: Bool = false) {
@@ -1537,9 +1667,9 @@ final class ChartTabState: Identifiable {
         }
     }
 
-    /// Lightweight on-demand 1H history fetch for SPIKE Model Annotations V1.0 / V2.0 (and V3.0 ultra-fine fallback).
+    /// Lightweight on-demand 1H history fetch for SPIKE Model Annotations V3.0 ultra-fine fallback.
     func ensurePlaybookAuxH1IfNeeded(force: Bool = false) {
-        let needForAny = overlayConfig.showPlaybookModels || overlayConfig.showPlaybookModelsV1 || overlayConfig.showPlaybookModelsV3
+        let needForAny = overlayConfig.needsCalendarRadar
         guard needForAny, effectivePeriod != .h1 else { return }
         let target = symbol
         if !force && auxPlaybookH1Symbol == target && (!auxH1Candles.isEmpty || !auxCloudH1Candles.isEmpty) {
@@ -1560,11 +1690,169 @@ final class ChartTabState: Identifiable {
         }
     }
 
+    private var needsV7M15: Bool {
+        overlayConfig.showPlaybookModelsV7 && replayPayload == nil && effectivePeriod != .m15 &&
+            effectivePeriod.seconds >= 900 && effectivePeriod.seconds <= 14400
+    }
+
+    func updatePlaybookV7(
+        bars: [Candle],
+        now: Double,
+        v19: SpikeCloudV19Snapshot,
+        monthRanges: [MonthFirstWeekRange],
+        cloudSegments: [CloudBandSegment]
+    ) {
+        guard overlayConfig.isV7Active(inStrategyReplay: replayPayload != nil) else {
+            if !playbookModelsV7.fingerprint.isEmpty { playbookModelsV7 = .empty }
+            return
+        }
+        let v7Settings = indicatorSettings.playbookV7
+        let period = effectivePeriod
+        let cutoff = min(barReplayCutoffTime ?? now, now)
+        if needsV7M15 && auxCloudM15Candles.isEmpty {
+            ensurePlaybookV3AuxM15IfNeeded()
+        }
+        let closed = bars.filter { $0.isValid && $0.confirmed && $0.time + period.seconds <= cutoff }
+            .sorted { $0.time < $1.time }
+        let v7RangePeriod = v7Settings.rangePeriod(for: period)
+        var causalH1Bars: [Candle] = []
+        if period.seconds < CandlePeriod.h1.seconds, let first = closed.first, let last = closed.last {
+            let hour = CandlePeriod.h1.seconds
+            let through = floor((last.time + period.seconds) / hour) * hour
+            if structureHours?.source != structureSource {
+                let cached = isActive ? repo.readDiskCache(symbol: symbol, period: .h1) : nil
+                structureHours = (structureSource, cached ?? [])
+            }
+            let hours = StructureRangeEngine.hourlyBars(
+                native: structureHours?.bars ?? [],
+                chart: closed,
+                period: period,
+                cutoff: through
+            )
+            ensureStructureHours(through: through, from: first.time, reference: hours)
+            causalH1Bars = hours.last?.time == through - hour ? hours : []
+        } else if period == .h1 {
+            causalH1Bars = closed
+        }
+
+        let referenceBars: [Candle] = (v7RangePeriod != period) ? causalH1Bars : closed
+        let v7Ranges = PlaybookV7RangeEngine.compute(
+            candles: referenceBars,
+            period: v7RangePeriod,
+            cutoffTime: cutoff,
+            settings: v7Settings
+        )
+
+        // For lower timeframes (< 1H), always compute causal 1H SwingBox ranges as HTF anchor levels for HTF-Sniper & LTF overlay.
+        let htfRanges: [PlaybookV7Range] = {
+            guard period.seconds < CandlePeriod.h1.seconds, !causalH1Bars.isEmpty else { return [] }
+            if v7RangePeriod == .h1 { return v7Ranges }
+            return PlaybookV7RangeEngine.computeSwingBox(
+                candles: causalH1Bars,
+                period: .h1,
+                cutoffTime: cutoff,
+                settings: v7Settings
+            )
+        }()
+
+        // Always compute symmetric 4H resistance + support trendlines for V7 without mutating V1.9 preferences.
+        var tlSettings = indicatorSettings.cloudV19
+        tlSettings.tlShowSupport = true
+        let v7Trendlines = SpikeCloudV19Engine.compute4HTrendlines(
+            chartCandles: bars,
+            chartPeriod: period,
+            nativeH4Candles: h4TrendCandles,
+            settings: tlSettings,
+            cutoffTime: cutoff
+        )
+
+        let m15Source = effectivePeriod == .m15 ? closed : auxCloudM15Candles
+        let btcH1Source: [Candle] = {
+            if PlaybookModelV3Engine.normalizedBase(symbol) == "BTC" {
+                return causalH1Bars.isEmpty ? btcBenchmarkH1 : causalH1Bars
+            }
+            return btcBenchmarkH1
+        }()
+        if period.seconds >= CandlePeriod.m30.seconds, period.seconds <= CandlePeriod.h4.seconds,
+           let earliestBar = closed.first?.time {
+            ensureBtcBenchmarkH4Covers(earliest: earliestBar)
+        }
+        let btcH4Source: [Candle] = {
+            if PlaybookModelV3Engine.normalizedBase(symbol) == "BTC" {
+                if effectivePeriod == .h4 { return closed }
+                if !h4TrendCandles.isEmpty { return h4TrendCandles }
+            }
+            return btcBenchmarkH4
+        }()
+        let snap = PlaybookV7ModelEngine.compute(
+            symbol: symbol,
+            period: period,
+            candles: closed,
+            ranges: v7Ranges,
+            h1Candles: causalH1Bars,
+            htfRanges: htfRanges,
+            m15Candles: m15Source,
+            weeks: v19.weeks,
+            mondayWicks: v19.mondayWicks,
+            monthRanges: monthRanges,
+            trendlines: v7Trendlines,
+            btcH1Candles: btcH1Source,
+            btcH4Candles: btcH4Source,
+            cloudSegments: cloudSegments,
+            settings: v7Settings,
+            cutoffTime: cutoff
+        )
+        if snap != playbookModelsV7 {
+            playbookModelsV7 = snap
+        }
+    }
+
+    func mergeBtcBenchmarkH4(_ incoming: [Candle]) {
+        guard !incoming.isEmpty else { return }
+        var byTime: [Double: Candle] = [:]
+        for c in btcBenchmarkH4 { byTime[c.time] = c }
+        for c in incoming where c.isValid && c.close > 0 { byTime[c.time] = c }
+        btcBenchmarkH4 = byTime.values.sorted { $0.time < $1.time }
+    }
+
+    /// Ensures BTC 4H benchmark covers at least 20 days prior to the earliest visible chart candle
+    /// so historical TL4H-L3 signals remain accurate even when scrolling 1-2+ years back.
+    private func ensureBtcBenchmarkH4Covers(earliest: Double) {
+        guard isActive, replayPayload == nil, earliest > 0 else { return }
+        if btcBenchmarkH4.isEmpty,
+           let cached = repo.readDiskCache(symbol: "BTC-USDT-SWAP", period: .h4),
+           !cached.isEmpty {
+            mergeBtcBenchmarkH4(cached)
+        }
+        let targetStart = earliest - 20.0 * 86_400.0
+        let currentOldest = btcBenchmarkH4.first?.time ?? .infinity
+        guard currentOldest > targetStart + 86_400.0 else { return }
+        guard targetStart < btcH4ExtendFloor - 7.0 * 86_400.0 else { return }
+        btcH4ExtendFloor = targetStart
+        btcH4ExtendTask?.cancel()
+        let endSec = min(Date().timeIntervalSince1970, currentOldest.isFinite ? (currentOldest + 4 * 14_400.0) : Date().timeIntervalSince1970)
+        let startMs = Int64(targetStart * 1000.0)
+        let endMs = Int64(endSec * 1000.0)
+        btcH4ExtendTask = Task { [weak self] in
+            let fetched = await MonitorAPI.shared.fetchOkxHistoricalCandles(
+                instId: "BTC-USDT-SWAP", period: .h4, startMs: startMs, endMs: endMs, maxPages: 16
+            )
+            guard !Task.isCancelled, !fetched.isEmpty else { return }
+            await MainActor.run {
+                guard let self else { return }
+                self.mergeBtcBenchmarkH4(fetched)
+                if self.overlayConfig.showPlaybookModelsV7 {
+                    self.recomputeIndicators()
+                }
+            }
+        }
+    }
+
     /// Lightweight on-demand 15m history fetch for SPIKE Model Annotations V3.0 so 1H/30m charts pin exact 15m deep-rejection markers.
     func ensurePlaybookV3AuxM15IfNeeded(force: Bool = false) {
-        guard overlayConfig.showPlaybookModelsV3,
-              effectivePeriod != .m15,
-              PlaybookModelV3Engine.rangeScope(for: effectivePeriod) == .weeklyMonday else { return }
+        let needsV3 = overlayConfig.needsCalendarRadar && effectivePeriod != .m15 &&
+            PlaybookModelV3Engine.rangeScope(for: effectivePeriod) == .weeklyMonday
+        guard needsV3 || (needsStructureM15 && replayPayload == nil) || needsV7M15 else { return }
         let target = symbol
         if !force && auxPlaybookV3M15Symbol == target && !auxCloudM15Candles.isEmpty {
             return
@@ -1582,45 +1870,6 @@ final class ChartTabState: Identifiable {
             self.auxCloudM15Candles = fetched
             self.recomputeIndicators()
         }
-    }
-
-    func ensureOrderSignalAuxCandlesIfNeeded(force: Bool = false) {
-        guard overlayConfig.showOrderSignalV3 else { return }
-        let target = symbol
-        if !force && auxOrderSignalSymbol == target && (!auxH1Candles.isEmpty || effectivePeriod == .h1) && (!auxM5Candles.isEmpty || effectivePeriod == .m5) {
-            return
-        }
-        auxOrderSignalSymbol = target
-        auxOrderSignalTask?.cancel()
-        let needM5 = (effectivePeriod != .m5)
-        let needH1 = (effectivePeriod != .h1)
-        auxOrderSignalTask = Task { [weak self] in
-            let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
-            let m5StartMs = nowMs - Int64(14 * 86_400 * 1000)  // ~4000 5m bars (~14d) for 5m/10m/15m SAR & EMA55
-            let h1StartMs = nowMs - Int64(90 * 86_400 * 1000)  // ~2160 1H bars (~90d) for 60m EMA60 & EMA144
-
-            async let m5Fetched: [Candle] = needM5
-                ? await MonitorAPI.shared.fetchOkxHistoricalCandles(instId: target, period: .m5, startMs: m5StartMs, endMs: nowMs, maxPages: 14)
-                : []
-            async let h1Fetched: [Candle] = needH1
-                ? await MonitorAPI.shared.fetchOkxHistoricalCandles(instId: target, period: .h1, startMs: h1StartMs, endMs: nowMs, maxPages: 8)
-                : []
-            let (m5, h1) = await (m5Fetched, h1Fetched)
-            guard !Task.isCancelled, let self, self.symbol == target else { return }
-            if needM5 && !m5.isEmpty { self.auxM5Candles = m5 }
-            if needH1 && !h1.isEmpty { self.auxH1Candles = h1 }
-            self.recomputeIndicators()
-        }
-    }
-
-    func recomputePineScripts(_ scripts: [PineUserScript]) {
-        let bars = visibleCandles
-        let active = scripts.filter(\.enabled)
-        guard !active.isEmpty, !bars.isEmpty else {
-            if !pineResults.isEmpty { pineResults = [] }
-            return
-        }
-        pineResults = active.map { PineScriptEngine.evaluate(script: $0, candles: bars) }
     }
 
     func addDrawing(_ item: ChartDrawingItem) {
@@ -1682,8 +1931,6 @@ final class ChartTabState: Identifiable {
         contextSymbol = target
         contextTask?.cancel()
         h4HistoryTask?.cancel()
-        auxOrderSignalTask?.cancel()
-        auxOrderSignalSymbol = ""
         auxM5Candles = []
         auxH1Candles = []
         h4ReachedOldest = false
@@ -1749,10 +1996,6 @@ final class ChartTabState: Identifiable {
                 "/api/monday-fib/levels",
                 query: [URLQueryItem(name: "symbol", value: target)]
             )
-            async let mol: MonthLevelsPayload? = try? await MonitorAPI.shared.get(
-                "/api/month-first-week-1618/levels",
-                query: [URLQueryItem(name: "symbol", value: target)]
-            )
             async let tl: TrendlineLinePayload? = try? await MonitorAPI.shared.get(
                 "/api/trendline-line",
                 query: [URLQueryItem(name: "symbol", value: target)]
@@ -1768,10 +2011,10 @@ final class ChartTabState: Identifiable {
                 ]
             )
 
-            let (mRes, moRes, tlRes, wkRes) = await (ml, mol, tl, histWk)
+            let (mRes, tlRes, wkRes) = await (ml, tl, histWk)
             guard !Task.isCancelled, let self, self.symbol == target else { return }
             if let mRes { self.mondayLevels = mRes }
-            if let moRes { self.monthRanges = moRes.ranges }
+            self.monthRanges = []
             self.backendTrendline = tlRes?.line
             self.trendlineStatus = tlRes?.status
             self.trendlineReason = tlRes?.reason
@@ -1843,5 +2086,25 @@ final class ChartTabState: Identifiable {
                 self.trendlineReason = res.reason
             }
         }
+    }
+}
+
+extension ChartOverlayConfig {
+    /// Hidden overlays still receive the settings, and compute on activation or when enabled.
+    func consumesChange(from old: IndicatorSettings, to new: IndicatorSettings, period: CandlePeriod) -> Bool {
+        if old.cloudV19 != new.cloudV19 { return true }
+        return (needsStructureRadar && (old.structureRange.useLastTest != new.structureRange.useLastTest
+                || old.structureRange.fixedH1OnLowerPeriods != new.structureRange.fixedH1OnLowerPeriods
+                || old.structureRange.confirmationMode != new.structureRange.confirmationMode
+                || old.playbookV4 != new.playbookV4))
+            || (showAverages && old.dualMA != new.dualMA)
+            || (needsCalendarRadar && old.playbookV3 != new.playbookV3)
+            || (showPlaybookModelsV7 && old.playbookV7 != new.playbookV7)
+            || (showMomentumV1 && old.momentumV1 != new.momentumV1)
+            || (showSpikeBurstV1 && old.spikeBurstV1 != new.spikeBurstV1)
+            || (showSpikeBurstV9 && old.spikeBurstV9 != new.spikeBurstV9)
+            || (showSpikeBurstV131 && old.spikeBurstV131 != new.spikeBurstV131)
+            || (showFanshenV1 && old.fanshenV1 != new.fanshenV1)
+            || (showStochastic && old.stochastic != new.stochastic)
     }
 }

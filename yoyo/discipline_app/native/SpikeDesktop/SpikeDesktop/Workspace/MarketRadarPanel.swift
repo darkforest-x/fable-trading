@@ -41,6 +41,7 @@ struct MarketRadarPanel: View {
     @State private var hovered: String?
     @State private var expanded: Set<MarketRadarSession.Group> = []
     @State private var showInfo = false
+    @State private var showHistory = false
     @State private var showMissing = false
 
     private var accent: Color { palette.darkChrome ? .cyan : palette.accent }
@@ -56,6 +57,22 @@ struct MarketRadarPanel: View {
                 pinnedRow(symbol)
             }
             line
+            if let warning = radar.historyError {
+                Text(warning).font(AppFont.caption()).foregroundStyle(palette.warn)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 13).padding(.vertical, 6)
+                line
+            }
+            if radar.phase == nil, !radar.historyLoading, radar.canReturnToLatest {
+                HStack {
+                    Label("查看历史记录", systemImage: "clock")
+                        .foregroundStyle(palette.warn)
+                    Spacer()
+                    Button("返回最新") { radar.showLatest() }
+                        .buttonStyle(.plain).foregroundStyle(accent)
+                }.font(AppFont.caption(.medium)).padding(.horizontal, 13).frame(height: 30)
+                line
+            }
             if radar.phase != nil || radar.processed > 0 || radar.message != nil {
                 coverage
                 line
@@ -65,10 +82,12 @@ struct MarketRadarPanel: View {
                     results
                 }
             }
+            .id(radar.selectedHistoryID)
+            .disabled(radar.historyLoading)
             line
             HStack(spacing: 5) {
                 Image(systemName: "lock.shield")
-                Text("匿名特征 · 仅供观察")
+                Text(radar.historySaving ? "正在保存本机记录…" : "匿名特征 · 仅供观察")
                 Spacer()
                 if radar.asOf != nil {
                     Text(radar.building ? "12H 月首周" : "1H 周结构")
@@ -92,7 +111,8 @@ struct MarketRadarPanel: View {
                         Button("重新读取") { radar.previewSymbol(symbol, store: store) }
                     } else {
                         ProgressView().controlSize(.small)
-                        Text("读取四周期行情 · 未调用 AI").foregroundStyle(palette.textSecondary)
+                        Text(radar.historyLoading ? "正在读取本机快照" : "读取四周期行情 · 未调用 AI")
+                            .foregroundStyle(palette.textSecondary)
                     }
                     Button("返回列表") { radar.dismissDetail() }.buttonStyle(.plain).foregroundStyle(accent)
                 }.padding(16)
@@ -105,6 +125,10 @@ struct MarketRadarPanel: View {
         .onChange(of: radar.phase) { _, phase in
             if phase != nil { expanded.removeAll() }
         }
+        .onChange(of: radar.selectedHistoryID) { _, _ in
+            expanded.removeAll()
+            hovered = nil
+        }
     }
 
     private var header: some View {
@@ -112,6 +136,17 @@ struct MarketRadarPanel: View {
             MarketRadarToggle(radar: radar, store: store, palette: palette)
             Text("AI 看盘").font(.system(size: 14, weight: .semibold))
             Spacer()
+            Button { showHistory.toggle() } label: {
+                Label("历史", systemImage: "clock.arrow.circlepath")
+                    .font(AppFont.body(.medium)).foregroundStyle(showHistory ? accent : palette.textSecondary)
+                    .frame(height: 28).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("AI 分析历史记录")
+            .help("查看或删除本机历史记录，不消耗 AI 额度")
+            .popover(isPresented: $showHistory, arrowEdge: .leading) {
+                RadarHistoryPopover(radar: radar, palette: palette) { showHistory = false }
+            }
             tool("info.circle", "分析流程、模型与额度") { showInfo.toggle() }
                 .popover(isPresented: $showInfo) {
                     VStack(alignment: .leading, spacing: 10) {
@@ -121,6 +156,7 @@ struct MarketRadarPanel: View {
                         Text("批量复核只发精简规则和匿名特征。单币深度分析另用 6.3 Astra Ultra，手动确认后才发四周期匿名 K 线图、对应规则与纠错摘要。两者都不继承聊天记录，不发币名、原价或账户信息。")
                         Text("全部候选每批最多 \(RadarReview.batchSize) 项。按本地结构排序保留最多 3 个优先项，其余提名仍在跟踪内。酝酿、待回踩和云带接触都不代表入场。已触发的只回看。")
                         Text("使用当前 Codex 账号额度。无候选不调用。收线只标记历史快照。手动模式下重新分析才更新列表，自动模式在打开时检查并复用有效结果。收起停止任务，不后台轮询。")
+                        Text("已完成的分析和对应 K 线保存在本机。重启后恢复最近一次自选分析。可在「历史」中查看或逐条删除，回看不调用 AI。")
                     }
                     .font(AppFont.body()).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
                     .padding(15).frame(width: 316)
@@ -153,7 +189,7 @@ struct MarketRadarPanel: View {
                     .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(tint.opacity(0.4), lineWidth: 1))
                     .contentShape(Rectangle())
-                }.buttonStyle(.plain)
+                }.buttonStyle(.plain).disabled(radar.historyLoading && !busy)
                 Spacer(minLength: 0)
                 Text(controlHint).font(AppFont.caption()).foregroundStyle(palette.textSecondary)
                     .lineLimit(1).minimumScaleFactor(0.86)
@@ -162,6 +198,7 @@ struct MarketRadarPanel: View {
     }
 
     private var controlHint: String {
+        if radar.historyLoading { return "正在读取本机记录" }
         if radar.reviewInProgress { return "Codex 复核中 · 使用账号额度" }
         if radar.phase != nil { return "本地扫描中 · 尚未调用 AI" }
         if radar.reused { return "已复用结果 · 未重复调用" }
@@ -169,7 +206,9 @@ struct MarketRadarPanel: View {
     }
 
     @ViewBuilder private var results: some View {
-        if radar.phase != nil {
+        if radar.historyLoading && radar.processed == 0 {
+            ProgressView().controlSize(.small).frame(maxWidth: .infinity).padding(.vertical, 28)
+        } else if radar.phase != nil {
             Text("本地发现 \(radar.reviewableCount) 项待观察结构")
                 .foregroundStyle(palette.textSecondary).padding(13)
         } else if radar.processed == 0 {
@@ -334,14 +373,21 @@ struct MarketRadarPanel: View {
                 }.frame(height: 32).contentShape(Rectangle())
             }.buttonStyle(.plain)
             .help("切换币种 · 保持主图 \(store.activeTab.period.label)")
-            Button { radar.previewSymbol(symbol, store: store) } label: {
+            Button {
+                if radar.selectedHistoryID != nil, let candidate = result?.rows.first(where: \.reviewable) {
+                    radar.preview(candidate, store: store)
+                } else {
+                    radar.previewSymbol(symbol, store: store)
+                }
+            } label: {
                 Image(systemName: "sparkles").font(.system(size: 12, weight: .medium))
                     .foregroundStyle(accent).frame(width: 24, height: 22)
                     .background(accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 5))
                     .contentShape(Rectangle())
             }.buttonStyle(.plain).padding(.trailing, 10)
                 .accessibilityLabel("\(PriceFormatter.shortSymbol(symbol)) · AI 分析")
-                .help("单币深度分析 · 先本地预览")
+                .help(radar.selectedHistoryID != nil && result?.rows.contains(where: \.reviewable) == true
+                      ? "查看本轮单币快照" : "单币深度分析 · 先预览最新行情")
         }
         .background(hovered == symbol ? palette.rowHoverBg : .clear)
         .contentShape(Rectangle())
@@ -476,5 +522,127 @@ struct MarketRadarPanel: View {
         .onHover { hovered = $0 ? item.id : nil }
         .contextMenu { flagMenu(item.symbol) }
         .padding(.horizontal, priority ? 11 : 0).padding(.bottom, priority ? 9 : 0)
+    }
+}
+
+
+struct RadarHistoryPopover: View {
+    let radar: MarketRadarSession
+    let palette: TerminalPalette
+    let close: () -> Void
+    @State private var deleting: UUID?
+    @State private var hover: UUID?
+
+    private var accent: Color { palette.darkChrome ? .cyan : palette.accent }
+    private var busy: Bool { radar.phase != nil || radar.showingDetail || radar.historyLoading || radar.historySaving }
+    private var hint: String {
+        if radar.historySaving { return "正在保存本机记录…" }
+        if radar.historyLoading { return "正在读取本机记录…" }
+        return busy ? "分析进行中，结束后可切换或删除" : "保存在本机 · 查看不消耗 AI 额度"
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 7) {
+                Text("历史记录").font(AppFont.subhead())
+                Text("\(radar.history.count)").font(AppFont.monoCaption()).foregroundStyle(palette.textSecondary)
+                Spacer()
+                Button(action: close) {
+                    Image(systemName: "xmark").font(.system(size: 12)).frame(width: 24, height: 24)
+                }.buttonStyle(.plain).foregroundStyle(palette.textSecondary).accessibilityLabel("关闭历史记录")
+            }.padding(.horizontal, 13).frame(height: 42)
+            Divider()
+            if radar.history.isEmpty && (radar.historyLoading || radar.historySaving) {
+                ProgressView().controlSize(.small).frame(maxWidth: .infinity).padding(.vertical, 28)
+            } else if radar.history.isEmpty {
+                VStack(spacing: 7) {
+                    Image(systemName: "clock.arrow.circlepath").font(.system(size: 20))
+                    Text("暂无历史记录").font(AppFont.body(.medium)).foregroundStyle(palette.textPrimary)
+                    Text("完成自选分析或单币深度分析后自动保存。").font(AppFont.caption())
+                }.foregroundStyle(palette.textSecondary).frame(maxWidth: .infinity).padding(.vertical, 24)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(radar.history) { entry in
+                            historyRow(entry)
+                            Divider().padding(.horizontal, 12)
+                        }
+                    }
+                }.frame(height: min(CGFloat(radar.history.count) * 69, 345))
+            }
+            if let warning = radar.historyError {
+                Text(warning).font(AppFont.caption()).foregroundStyle(palette.warn)
+                    .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 12).padding(.top, 6)
+            }
+            HStack(spacing: 5) {
+                Image(systemName: busy ? "hourglass" : "internaldrive")
+                Text(hint)
+                Spacer()
+                Text("UTC+8").monospacedDigit()
+            }.font(AppFont.caption()).foregroundStyle(palette.textSecondary).padding(12)
+        }
+        .frame(width: 334)
+        .font(AppFont.body())
+        .foregroundStyle(palette.textPrimary).background(palette.sidebarBg)
+    }
+
+    private func historyRow(_ entry: MarketRadarSession.HistoryEntry) -> some View {
+        let current = entry.id == radar.selectedHistoryID
+        let date = PriceFormatter.shanghaiFull(epochSeconds: entry.asOf.timeIntervalSince1970)
+        let name = entry.symbol.map { PriceFormatter.shortSymbol($0) + " 深度分析" } ?? "自选分析"
+        let symbols = entry.picks.prefix(3).map { PriceFormatter.shortSymbol($0) }.joined(separator: " · ")
+        let summary = entry.symbol == nil
+            ? "复核 \(entry.reviewed) · 优先 \(entry.pickCount)" + (symbols.isEmpty ? " · 核对 \(entry.checked) 币" : "   " + symbols)
+            : "单币复核 · 四周期快照"
+        return HStack(spacing: 6) {
+            if deleting == entry.id {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("删除这条记录？").font(AppFont.body(.medium))
+                    Text(date).font(AppFont.monoCaption()).foregroundStyle(palette.textSecondary)
+                }
+                Spacer()
+                Button("取消") { deleting = nil }
+                    .foregroundStyle(palette.textSecondary)
+                Button("确认删除", role: .destructive) {
+                    deleting = nil
+                    radar.deleteHistory(entry.id)
+                }.foregroundStyle(palette.bear).padding(.leading, 8)
+            } else {
+                Button {
+                    radar.showHistory(entry.id)
+                    close()
+                } label: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 5) {
+                            if current {
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(accent)
+                                    .accessibilityLabel("当前显示")
+                            }
+                            Text(name).font(AppFont.body(.semibold))
+                            Spacer(minLength: 2)
+                            Text(date).font(AppFont.monoCaption()).foregroundStyle(palette.textSecondary)
+                        }.lineLimit(1).minimumScaleFactor(0.8)
+                        HStack(spacing: 5) {
+                            Text(summary).lineLimit(1).minimumScaleFactor(0.85)
+                            if entry.answerCount > 0, entry.symbol == nil {
+                                Text("深度 \(entry.answerCount)").foregroundStyle(accent)
+                            }
+                        }.font(AppFont.caption()).foregroundStyle(palette.textSecondary)
+                    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).contentShape(Rectangle())
+                }.help("查看 \(date) 的\(name)")
+                Button {
+                    deleting = entry.id
+                } label: {
+                    Image(systemName: "trash").font(.system(size: 12))
+                        .foregroundStyle(palette.textSecondary)
+                        .frame(width: 27, height: 32).contentShape(Rectangle())
+                }.help("删除记录").accessibilityLabel("删除 \(date) 的\(name)")
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(busy)
+        .padding(.horizontal, 12).frame(height: 68)
+        .background(current ? accent.opacity(0.08) : hover == entry.id ? palette.rowHoverBg : .clear)
+        .onHover { hover = $0 ? entry.id : nil }
     }
 }

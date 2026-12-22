@@ -275,11 +275,8 @@ class PushService:
 
     def tick(self):
         value = self.devices.load()
-        self._sync_month_first_week(value)
         if self.apns.configured:
             self._notify(value)
-            self._deliver_month_first_week(value)
-            self._deliver_month_h1_reclaims(value)
             self._activities(value)
 
     def _sync_month_first_week(self, devices):
@@ -450,77 +447,9 @@ class PushService:
                 devices=[d for d in value['devices'] if d.get('token') not in dead],
                 activities=[a for a in value['activities'] if a.get('token') not in dead]))
 
-    def enrich_notifications(self, snapshot, month_snapshot):
-        """Add monthly facts and APNs receipts to the existing inbox without rewriting its old events."""
-        result = dict(snapshot)
-        events = list(snapshot.get('events') or [])
-        touches = [event for event in month_snapshot.get('touches') or [] if valid_month_touch(event)]
-        deliveries = self.month_journal.delivery_statuses(event['event_id'] for event in touches)
-        reclaim_records = [event for event in month_snapshot.get('hour_reclaims') or []
-                           if valid_month_h1_reclaim_record(event)]
-        reclaim_deliveries = self.month_journal.h1_reclaim_delivery_statuses(
-            event['event_id'] for event in reclaim_records)
-        reclaim_by_touch = {event['touch_event_id']: event for event in reclaim_records}
-        for event in touches:
-            delivery = deliveries[event['event_id']]
-            event_channels = dict(event.get('channels') or {})
-            event_channels['apns'] = delivery['apns']
-            reclaim = reclaim_by_touch.get(event['event_id'])
-            reclaims = dict(event.get('reclaims') or {})
-            if reclaim:
-                reclaims['1H'] = dict(bar='1H', status=reclaim['status'], close=reclaim['close'],
-                                     close_ms=reclaim['close_ms'], source='OKX')
-            events.append(dict(id=f"{MONTH_TOUCH_TYPE}:{event['event_id']}", event_id=event['event_id'],
-                               type=MONTH_TOUCH_TYPE, kind=MONTH_TOUCH_TYPE, month=event['month'],
-                               source=event['source'], event_scope='month', provenance=event['source'],
-                               symbol=event['symbol'], side=event['side'], level=event['level'], price=event['price'],
-                               candle_extreme=event['candle_extreme'], at_ms=event['occurred_ms'],
-                               occurred_ms=event['occurred_ms'], candle_ms=event['candle_ms'],
-                               created_ms=event['created_ms'], expires_ms=event['expires_ms'],
-                               fresh_until_ms=event['fresh_until_ms'],
-                               touch_confirmed=event['touch_confirmed'], candle_confirmed=event['candle_confirmed'],
-                               pushed=delivery['apns'] == 'sent', apns_status=delivery['apns'],
-                               reclaims=reclaims,
-                               channels=event_channels))
-        for event in reclaim_records:
-            # The validated record's created_ms proves it was admitted during the
-            # original freshness window. Keep that fact in the monthly inbox after
-            # the delivery window expires; current freshness is enforced only by
-            # the APNs/foreground delivery gates.
-            if event['source'] != 'live' or event['status'] != 'reclaimed':
-                continue
-            delivery = reclaim_deliveries[event['event_id']]
-            events.append(dict(id=f"{MONTH_H1_RECLAIM_TYPE}:{event['event_id']}",
-                               event_id=event['event_id'], touch_event_id=event['touch_event_id'],
-                               type=MONTH_H1_RECLAIM_TYPE, kind=MONTH_H1_RECLAIM_TYPE,
-                               month=event['month'], source=event['source'],
-                               event_scope='month', provenance=event['source'],
-                               symbol=event['symbol'], side=event['side'], level=event['level'],
-                               close=event['close'], close_ms=event['close_ms'], at_ms=event['close_ms'],
-                               created_ms=event['created_ms'], fresh_until_ms=event['fresh_until_ms'],
-                               touch_candle_ms=event['touch_candle_ms'],
-                               touch_occurred_ms=event['touch_occurred_ms'],
-                               touch_expires_ms=event['touch_expires_ms'], status='reclaimed',
-                               pushed=delivery['apns'] == 'sent', apns_status=delivery['apns']))
-        events.sort(key=lambda e: -(e.get('at_ms') or 0))
-        # The monthly source is bounded to one row per symbol, side and calendar month.
-        # A burst of weekly notices must not empty the monthly inbox filter.
-        result['events'] = events
-        channels = dict(result.get('channels') or {})
-        month_channel = dict(apns_configured=self.apns.configured,
-                             apns_status=self.month_journal.status())
-        channels['month_first_week_1h_reclaim'] = dict(
-            apns_configured=self.apns.configured,
-            apns_status=self.month_journal.h1_reclaim_status())
-        configured_bark = (month_snapshot.get('channels') or {}).get('bark')
-        if isinstance(configured_bark, dict):
-            counts = configured_bark.get('counts') if isinstance(configured_bark.get('counts'), dict) else {}
-            month_channel.update(bark=bool(configured_bark.get('enabled')),
-                                 bark_configured=bool(configured_bark.get('configured')),
-                                 bark_sent=counts.get('sent', 0))
-        channels['month_first_week_touch'] = month_channel
-        result['channels'] = channels
-        return result
+    def enrich_notifications(self, snapshot, month_snapshot=None):
+        """Return inbox snapshot without monthly-first-week entries (retired by owner)."""
+        return dict(snapshot)
 
     def _notify(self, value):
         events = [e for e in self.monitor.notifications().get('events') or []

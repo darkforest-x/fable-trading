@@ -74,10 +74,12 @@ struct PriceAlertOverlay: View {
         }
         .onAppear {
             mode = draft.initialMode
-            priceText = PriceFormatter.format(draft.targetPrice).replacingOccurrences(of: ",", with: "")
+            priceText = draft.targetPrice.map {
+                PriceFormatter.format($0).replacingOccurrences(of: ",", with: "")
+            } ?? ""
             note = draft.note
-            if let ref = draft.referencePrice, ref > 0 {
-                direction = draft.targetPrice >= ref ? "above" : "below"
+            if let target = draft.targetPrice, let ref = draft.referencePrice, ref > 0 {
+                direction = target >= ref ? "above" : "below"
             }
             let curTf = store.activeTab.effectivePeriod.rawValue
             if Self.fanshenPeriods.contains(curTf) {
@@ -163,7 +165,7 @@ struct PriceAlertOverlay: View {
     // MARK: - Mode 1: Price Alert Form
 
     private var priceFormContent: some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("触发条件")
                     .font(.system(size: 10.5))
@@ -194,6 +196,11 @@ struct PriceAlertOverlay: View {
                             direction = p >= ref ? "above" : "below"
                         }
                     }
+                if draft.referencePrice == nil {
+                    Text(draft.targetPrice == nil ? "暂无报价，请手动输入目标价" : "暂无报价，请核对目标价和方向")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(palette.warn)
+                }
             }
         }
     }
@@ -370,7 +377,6 @@ struct PriceAlertOverlay: View {
                                 .foregroundStyle(palette.textSecondary)
                             Menu {
                                 Button("周 1.618 外（默认）") { boundary = "week_1618" }
-                                Button("月首周 1.618 外") { boundary = "month_1618" }
                                 Button("周一高低点外") { boundary = "monday_hl" }
                             } label: {
                                 HStack {
@@ -433,7 +439,8 @@ struct PriceAlertOverlay: View {
     }
 
     private var footerRow: some View {
-        HStack {
+        let invalidPrice = mode == .price && Self.parsePriceInput(priceText) == nil
+        return HStack {
             if mode == .price, let p = Self.parsePriceInput(priceText), let ref = draft.referencePrice, ref > 0 {
                 let diffPct = (p / ref - 1) * 100
                 Text(String(format: "距现价 %+.2f%%", diffPct))
@@ -474,7 +481,8 @@ struct PriceAlertOverlay: View {
                 .clipShape(RoundedRectangle(cornerRadius: 5))
             }
             .buttonStyle(.plain)
-            .disabled(submitting)
+            .disabled(submitting || invalidPrice)
+            .opacity(invalidPrice ? 0.5 : 1)
         }
     }
 
@@ -572,7 +580,6 @@ struct PriceAlertOverlay: View {
 
     private func boundaryLabel(_ key: String) -> String {
         switch key {
-        case "month_1618": return "月首周 1.618 外"
         case "monday_hl": return "周一高低点外"
         default: return "周 1.618 外"
         }

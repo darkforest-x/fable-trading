@@ -1,12 +1,15 @@
 import AppKit
 import SwiftUI
 
-/// Single-row flush macOS titlebar + TradingView toolbar (38px total height).
+/// Single-row flush macOS titlebar + TradingView toolbar with density-controlled height.
 /// Eliminates the wasted blank titlebar gap while embedding traffic lights cleanly on the left.
 struct TopToolbar: View {
     var store: WorkspaceStore
     let palette: TerminalPalette
+    @Environment(\.appDensity) private var density
 
+    @AppStorage(V6MondayDisplayPreference.storageKey) private var v6MondayDisplay = false
+    @AppStorage(RangeExtensionInk.storageKey) private var unified1618 = true
     @State private var showIndicatorsPopover = false
     @State private var showAppearancePopover = false
     @State private var hoveredId: String?
@@ -16,14 +19,19 @@ struct TopToolbar: View {
         let tab = store.activeTab
         VStack(spacing: 0) {
             HStack(spacing: 5) {
-                // Flush traffic-light safe zone (traffic lights sit vertically centered inside this 38px bar)
-                Color.clear.frame(width: 72, height: 38)
+                // Flush traffic-light safe zone keeps the controls vertically centered in the bar.
+                Color.clear.frame(width: 72, height: density.toolbarHeight)
 
                 symbolSearchButton(tab)
                 divider
-                periodStrip(tab)
+                ViewThatFits(in: .horizontal) {
+                    periodStrip(tab, inset: 6.5).fixedSize()
+                    periodStrip(tab, inset: 3).fixedSize()
+                }
+                .layoutPriority(1)
                 divider
                 indicatorsButton(tab)
+                playbookVersionPicker(tab)
                 replayButton(tab)
 
                 WindowDragArea()
@@ -35,7 +43,7 @@ struct TopToolbar: View {
                 settingsButton(tab)
             }
             .padding(.trailing, 8)
-            .frame(height: 38)
+            .frame(height: density.toolbarHeight)
             .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: AppRadius.panel)
 
             // Multi-tab strip appears smoothly only when 2+ tabs are open
@@ -70,11 +78,11 @@ struct TopToolbar: View {
                     }
                 } label: {
                     Text(symText)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(AppFont.primary(.semibold, density: density))
                         .tracking(-0.15)
                         .foregroundStyle(palette.textPrimary)
                         .lineLimit(1)
-                        .frame(maxWidth: 96, alignment: .leading)
+                        .frame(width: 96, alignment: .leading)
                         .padding(.leading, 10)
                         .padding(.vertical, 4)
                         .contentShape(Rectangle())
@@ -131,7 +139,7 @@ struct TopToolbar: View {
         }
     }
 
-    private func periodStrip(_ tab: ChartTabState) -> some View {
+    private func periodStrip(_ tab: ChartTabState, inset: CGFloat) -> some View {
         let curBar = tab.replayPayload?.bar ?? tab.period.rawValue
         return HStack(spacing: 1) {
             ForEach(CandlePeriod.allCases) { p in
@@ -139,14 +147,14 @@ struct TopToolbar: View {
                 let hid = "p-\(p.rawValue)"
                 Button {
                     withAnimation(AppMotion.snappy) {
-                        tab.setPeriod(p, pineScripts: store.pineScripts)
+                        tab.setPeriod(p)
                     }
                 } label: {
                     Text(p.label)
-                        .font(.system(size: 12.5, weight: selected ? .semibold : .regular))
+                        .font(.system(size: density.primaryFontSize - 0.5, weight: selected ? .semibold : .regular))
                         .monospacedDigit()
                         .foregroundStyle(selected ? palette.textPrimary : (hoveredId == hid ? palette.textPrimary : palette.textSecondary))
-                        .padding(.horizontal, 6.5)
+                        .padding(.horizontal, inset)
                         .padding(.vertical, 4)
                         .background {
                             if selected {
@@ -170,15 +178,71 @@ struct TopToolbar: View {
         }
     }
 
+    private func playbookVersionPicker(_ tab: ChartTabState) -> some View {
+        HStack(spacing: 1) {
+            playbookVersionButton(tab, id: "V3", title: "V3.0 日历区间", shortcut: "3", key: \.isPlaybookV3Active)
+            playbookVersionButton(tab, id: "V6", title: "V6.0 研究版 · 日历与结构观察", shortcut: "6", key: \.showPlaybookModelsV6)
+            playbookVersionButton(tab, id: "V7", title: "V7.0 全合一引擎 · 区间与全对称模型", shortcut: "7", key: \.showPlaybookModelsV7)
+        }
+        .padding(2)
+        .background(palette.rowHoverBg, in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(palette.hairline))
+        .fixedSize()
+        .disabled(store.hasModalOverlayOpen)
+    }
+
+    private func playbookVersionButton(_ tab: ChartTabState, id: String, title: String,
+                                       shortcut: KeyEquivalent, key: WritableKeyPath<ChartOverlayConfig, Bool>) -> some View {
+        let unavailable = tab.replayPayload != nil
+        let selected = !unavailable && tab.overlayConfig[keyPath: key]
+        let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
+        return Button {
+            let tab = store.activeTab
+            guard !tab.overlayConfig[keyPath: key], tab.replayPayload == nil else { return }
+            tab.overlayConfig[keyPath: key] = true
+            tab.recomputeIndicators()
+        } label: {
+            Text(id)
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(selected ? palette.accent : hoveredId == id ? palette.textPrimary : palette.textSecondary)
+                .frame(width: 32, height: 22)
+                .background(selected ? palette.accent.opacity(0.16) : hoveredId == id ? palette.rowHoverBg : .clear, in: shape)
+                .overlay(shape.strokeBorder(selected ? palette.accent.opacity(0.4) : .clear))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(TactileButtonStyle(pressedScale: 0.96))
+        .keyboardShortcut(shortcut, modifiers: .command)
+        .accessibilityIdentifier("playbook." + id)
+        .disabled(unavailable)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .onHover { hoveredId = $0 ? id : (hoveredId == id ? nil : hoveredId) }
+        .fastTooltip(unavailable ? "策略交易回放不显示 \(id)" : title + " (⌘\(shortcut.character))",
+                     edge: .bottom, darkChrome: palette.darkChrome)
+    }
+
     private func indicatorsButton(_ tab: ChartTabState) -> some View {
         let cfg = tab.overlayConfig
-        let activeCount = [
-            cfg.showMonthFib, cfg.showMondayFib, cfg.showInternalFib, cfg.showCloud,
-            cfg.showPlaybookModelsV3, cfg.showPlaybookModels, cfg.showPlaybookModelsV1,
-            cfg.showAverages, cfg.showOrderSignalV3, cfg.showMomentumV1,
-            cfg.showSpikeBurstV1, cfg.showSpikeBurstV9, cfg.showSpikeBurstV131,
-            cfg.showFanshenV1, cfg.showStochastic, cfg.showTrendline
-        ].filter { $0 }.count + store.enabledPineCount
+        let mondayLevels = V6MondayDisplayPreference.showsMondayLevels(
+            config: cfg, preferenceEnabled: v6MondayDisplay, isStrategyReplay: tab.replayPayload != nil
+        )
+        let activeCount: Int = {
+            if cfg.isV7Active(inStrategyReplay: tab.replayPayload != nil) {
+                let extraCount = [
+                    cfg.showAverages, cfg.showMomentumV1,
+                    cfg.showSpikeBurstV1, cfg.showSpikeBurstV9, cfg.showSpikeBurstV131,
+                    cfg.showFanshenV1, cfg.showStochastic, cfg.showWeightedFunding
+                ].filter { $0 }.count
+                return 1 + extraCount
+            }
+            return [
+                cfg.showPlaybookModelsV6, mondayLevels, cfg.showInternalFib, cfg.showCloud,
+                cfg.isPlaybookV3Active,
+                cfg.showAverages, cfg.showMomentumV1,
+                cfg.showSpikeBurstV1, cfg.showSpikeBurstV9, cfg.showSpikeBurstV131,
+                cfg.showFanshenV1, cfg.showStochastic, cfg.showTrendline, cfg.showWeightedFunding
+            ].filter { $0 }.count
+        }()
 
         return Button {
             showIndicatorsPopover.toggle()
@@ -208,12 +272,34 @@ struct TopToolbar: View {
     private func indicatorsPopover(_ tab: ChartTabState) -> some View {
         ScrollView(.vertical, showsIndicators: true) {
             VStack(alignment: .leading, spacing: 9) {
+                Text("SPIKE V7.0（单指标全合一）")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(palette.accent)
+
+                HStack {
+                    Toggle("SPIKE V7.0 · 区间 + 周一 + 云带 + 4H线 + M1–M4", isOn: Binding(
+                        get: { tab.overlayConfig.showPlaybookModelsV7 },
+                        set: { tab.overlayConfig.showPlaybookModelsV7 = $0; tab.recomputeIndicators() }
+                    ))
+                    .disabled(tab.replayPayload != nil)
+                    Spacer()
+                    indicatorGearButton(.playbookV7)
+                }
+                if tab.overlayConfig.isV7Active(inStrategyReplay: tab.replayPayload != nil) {
+                    v7QuickFamilyStrip()
+                    Text("已自动接管主图结构区间、纽约周一、云带、4H 阻支线与全对称 M1–M4；点右侧齿轮可细调参数与内建图层。")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(palette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Divider()
                 Text("内置主图指标 (1:1 TradingView)")
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(palette.textSecondary)
 
                 HStack {
-                    Toggle("SPIKE 云带 V1.9 (EMA 20/50)", isOn: Binding(get: { tab.overlayConfig.showCloud }, set: { tab.overlayConfig.showCloud = $0; tab.recomputeIndicators() }))
+                    Toggle("SPIKE 云带 V1.9 (EMA 20/50)", isOn: Binding(get: { tab.overlayConfig.showCloud }, set: { tab.overlayConfig.setCloudBandFromMenu($0); tab.recomputeIndicators() }))
                     Spacer()
                     indicatorGearButton(.cloudV19)
                 }
@@ -221,23 +307,64 @@ struct TopToolbar: View {
                     .disabled(!tab.overlayConfig.showCloud)
                 Toggle("V1.9 区间外 Stoch 勾叉 (✓ / ×)", isOn: Binding(get: { tab.overlayConfig.showV19Markers }, set: { tab.overlayConfig.showV19Markers = $0 }))
                     .disabled(!tab.overlayConfig.showCloud)
-                Toggle("V1.9 灰绿 K 线配色 (周一绿)", isOn: Binding(get: { tab.overlayConfig.useV19CandlePalette }, set: { tab.overlayConfig.useV19CandlePalette = $0 }))
-                    .disabled(!tab.overlayConfig.showCloud)
+                Toggle(store.candleStyle.pinOceanCandles ? "V1.9 灰绿配色（已固定冰蓝）" : (tab.overlayConfig.usesStructureChart ? "V1.9 普通 K 线配色" : "V1.9 灰绿 K 线配色 (周一绿)"), isOn: Binding(get: { tab.overlayConfig.useV19CandlePalette }, set: { tab.overlayConfig.useV19CandlePalette = $0 }))
+                    .disabled(store.candleStyle.pinOceanCandles || !tab.overlayConfig.showCloud)
                 Toggle("V1.9 信号关键 K 蓝标", isOn: Binding(get: { tab.overlayConfig.showV19KeyCandles }, set: { tab.overlayConfig.showV19KeyCandles = $0 }))
                     .disabled(!tab.overlayConfig.showCloud)
+                Toggle("统一 1.618 配色", isOn: $unified1618)
+                    .accessibilityIdentifier("range.unified1618")
+                    .help("结构与周一 1.618 统一上红下青绿，历史线淡化。关闭后恢复主题与原指标颜色。")
 
                 Divider()
                 Text("SPIKE 模型标注系列（版本独立）")
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(palette.textSecondary)
 
+                Toggle("SPIKE V6.0 研究版 · 日历与结构观察", isOn: Binding(
+                    get: { tab.overlayConfig.showPlaybookModelsV6 },
+                    set: { tab.overlayConfig.showPlaybookModelsV6 = $0; tab.recomputeIndicators() }
+                ))
+                .disabled(tab.replayPayload != nil)
+                .help("沿用原生 M1–M4 识别和图表设置。模拟报价可单独显示，仅供研究。")
+                if tab.overlayConfig.showPlaybookModelsV6 && tab.replayPayload == nil {
+                    Toggle("使用日历区间与模型（V3）", isOn: Binding(
+                        get: { tab.overlayConfig.v6Calendar },
+                        set: { tab.overlayConfig.v6Calendar = $0; tab.recomputeIndicators() }
+                    ))
+                    .padding(.leading, 18)
+                    .help("默认沿用 V4.2 结构区间和模型。切换后使用 V3 日历模型及已有日历显示设置。")
+                    if !tab.overlayConfig.v6Calendar {
+                        Toggle("周一 K 线着色与区间", isOn: $v6MondayDisplay)
+                            .accessibilityIdentifier("v6-monday")
+                            .padding(.leading, 18)
+                            .help("按纽约时间为周一 K 线着色，叠加周一高低点与 1.618。仅影响显示，结构区间和 M1–M4 不变。")
+                    }
+                    Toggle("显示历史模拟记录", isOn: Binding(
+                        get: { tab.overlayConfig.v6Receipts },
+                        set: { tab.overlayConfig.v6Receipts = $0 }
+                    ))
+                    .padding(.leading, 18)
+                    .help("2026 年 6 月 18 日至 12 月 18 日的历史回测。空心点为候选，实心点为模拟出资。")
+                    if tab.overlayConfig.v6Receipts, let summary = tab.activePlaybookSnapshot.liveRadar {
+                        Text(summary.riskTargetDetail)
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(palette.textSecondary)
+                            .padding(.leading, 18)
+                    }
+                    playbookQuickModelFilterStrip(isV4: !tab.overlayConfig.v6Calendar, research: true)
+                }
+                if tab.overlayConfig.usesStructureChart {
+                    Toggle("小周期固定用 1H 区间", isOn: Bindable(store).indicatorSettings.structureRange.fixedH1OnLowerPeriods)
+                        .padding(.leading, 18)
+                        .help("1H 以下沿用小时区间，MSB 和回踩按主图周期判断。关闭后区间跟随主图。")
+                }
                 HStack {
-                    Toggle("SPIKE 模型标注 V3.0", isOn: Binding(get: { tab.overlayConfig.showPlaybookModelsV3 }, set: { tab.overlayConfig.showPlaybookModelsV3 = $0; tab.recomputeIndicators() }))
+                    Toggle("SPIKE 模型标注 V3.0", isOn: Binding(get: { tab.overlayConfig.isPlaybookV3Active }, set: { tab.overlayConfig.isPlaybookV3Active = $0; tab.recomputeIndicators() }))
                     Spacer()
                     indicatorGearButton(.playbookV3)
                 }
-                if tab.overlayConfig.showPlaybookModelsV3 {
-                    playbookV3QuickModelFilterStrip
+                if tab.overlayConfig.isPlaybookV3Active {
+                    playbookQuickModelFilterStrip(isV4: false)
                 }
                 Toggle("V3.0 供需区触达报警 (M1-C / M1-D · 全市场)", isOn: Binding(
                     get: {
@@ -248,29 +375,20 @@ struct TopToolbar: View {
                         Task { await store.updateAlertRule(ruleId: "playbook_v3_retest_15m", enabled: next) }
                     }
                 ))
-                Toggle("SPIKE 模型标注 V2.0 (M1–M4 · 历史版)", isOn: Binding(get: { tab.overlayConfig.showPlaybookModels }, set: { tab.overlayConfig.showPlaybookModels = $0; tab.recomputeIndicators() }))
-                Toggle("V2.0 自选池破 MSB 弹窗 (1H)", isOn: Binding(get: { store.playbookMsbAlertsEnabled }, set: { store.playbookMsbAlertsEnabled = $0 }))
-                Toggle("SPIKE 模型标注 V1.0 (M1/M3 · 初代版)", isOn: Binding(get: { tab.overlayConfig.showPlaybookModelsV1 }, set: { tab.overlayConfig.showPlaybookModelsV1 = $0; tab.recomputeIndicators() }))
 
                 Divider()
-                HStack {
-                    Toggle("月首周 1.618 V1.5", isOn: Binding(get: { tab.overlayConfig.showMonthFib }, set: { tab.overlayConfig.showMonthFib = $0 }))
-                    Spacer()
-                    indicatorGearButton(.monthFib)
+                Group {
+                    Toggle("周一 1.618 线", isOn: Binding(get: { tab.overlayConfig.showsMondayLevels }, set: { tab.overlayConfig.showMondayFib = $0 }))
+                    Toggle("周一高低点线", isOn: Binding(get: { store.indicatorSettings.cloudV19.showMondayBounds }, set: { store.indicatorSettings.cloudV19.showMondayBounds = $0 }))
+                        .disabled(!tab.overlayConfig.showMondayFib)
                 }
-                Toggle("周一 1.618 线", isOn: Binding(get: { tab.overlayConfig.showMondayFib }, set: { tab.overlayConfig.showMondayFib = $0 }))
-                Toggle("周一高低点线", isOn: Binding(get: { store.indicatorSettings.cloudV19.showMondayBounds }, set: { store.indicatorSettings.cloudV19.showMondayBounds = $0 }))
-                    .disabled(!tab.overlayConfig.showMondayFib)
+                .disabled(tab.overlayConfig.usesStructureChart)
+                .help(tab.overlayConfig.showPlaybookModelsV6 && !tab.overlayConfig.v6Calendar ? "在 V6 研究版下开启「周一 K 线着色与区间」。" : tab.overlayConfig.usesStructureChart ? "使用 \(tab.structurePeriod.label) 结构区间，关闭后恢复日历区间。" : "")
                 Toggle("内部线 (0.705 / 0.618 / 0.5)", isOn: Binding(get: { tab.overlayConfig.showInternalFib }, set: { tab.overlayConfig.showInternalFib = $0 }))
                 HStack {
                     Toggle("双均线 V1.1 (SMA/EMA)", isOn: Binding(get: { tab.overlayConfig.showAverages }, set: { tab.overlayConfig.showAverages = $0; tab.recomputeIndicators() }))
                     Spacer()
                     indicatorGearButton(.dualMA)
-                }
-                HStack {
-                    Toggle("做单指标 V3.0 (1:1 正式版)", isOn: Binding(get: { tab.overlayConfig.showOrderSignalV3 }, set: { tab.overlayConfig.showOrderSignalV3 = $0; tab.recomputeIndicators() }))
-                    Spacer()
-                    indicatorGearButton(.orderSignalV3)
                 }
                 HStack {
                     Toggle("动能指标 1.0", isOn: Binding(get: { tab.overlayConfig.showMomentumV1 }, set: { tab.overlayConfig.showMomentumV1 = $0; tab.recomputeIndicators() }))
@@ -327,55 +445,12 @@ struct TopToolbar: View {
                     Spacer()
                     indicatorGearButton(.stochastic)
                 }
-                Toggle("资金费率 · Bybit BTCUSD", isOn: Binding(get: { tab.overlayConfig.showBybitFunding }, set: { tab.overlayConfig.showBybitFunding = $0; tab.recomputeIndicators() }))
+                WeightedFundingControls(tab: tab, palette: palette)
 
                 Divider()
                 Toggle("成交量柱", isOn: Binding(get: { tab.overlayConfig.showVolume }, set: { tab.overlayConfig.showVolume = $0 }))
                 Toggle("背景网格线", isOn: Binding(get: { tab.overlayConfig.showGrid }, set: { tab.overlayConfig.showGrid = $0 }))
                 Toggle("叠加所选模拟盘进出场点位", isOn: Binding(get: { tab.overlayConfig.showPaperTrades }, set: { tab.overlayConfig.showPaperTrades = $0 }))
-
-                Divider()
-                HStack {
-                    Text("自定义 Pine 脚本")
-                        .font(.system(size: 11.5, weight: .semibold))
-                        .foregroundStyle(palette.textSecondary)
-                    Spacer()
-                    Button("编辑 / 新建") {
-                        showIndicatorsPopover = false
-                        withAnimation(.easeOut(duration: 0.16)) {
-                            store.openPineEditor()
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(palette.textPrimary)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .background(palette.controlActiveBg)
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-                }
-                ForEach(store.pineScripts) { script in
-                    HStack(spacing: 6) {
-                        Toggle(script.name, isOn: Binding(
-                            get: { script.enabled },
-                            set: { _ in store.togglePineScript(id: script.id) }
-                        ))
-                        Spacer()
-                        Button {
-                            showIndicatorsPopover = false
-                            withAnimation(.easeOut(duration: 0.16)) {
-                                store.openPineEditor(scriptId: script.id)
-                            }
-                        } label: {
-                            Image(systemName: "curlybraces")
-                                .font(.system(size: 10.5, weight: .medium))
-                                .foregroundStyle(palette.textSecondary)
-                                .frame(width: 20, height: 18)
-                        }
-                        .buttonStyle(.plain)
-                        .help("编辑脚本源码")
-                    }
-                }
             }
             .toggleStyle(.checkbox)
             .font(.system(size: 12))
@@ -388,8 +463,9 @@ struct TopToolbar: View {
         .preferredColorScheme(palette.darkChrome ? .dark : .light)
     }
 
-    /// Compact in-menu per-model quick toggle chips for V3.0 (M1-A/B/C/D + M2/M3/M4).
-    private var playbookV3QuickModelFilterStrip: some View {
+    private func playbookQuickModelFilterStrip(isV4: Bool, research: Bool = false) -> some View {
+        let bindings = Bindable(store)
+        let models = isV4 ? bindings.indicatorSettings.playbookV4 : bindings.indicatorSettings.playbookV3
         let row1: [PlaybookModelKind] = [.m1a, .m1b, .m1c, .m1d]
         let row2: [PlaybookModelKind] = [.m2a, .m2d, .m3a, .m3b]
         let row3: [PlaybookModelKind] = [.m4a, .m4b]
@@ -407,12 +483,12 @@ struct TopToolbar: View {
 
         @ViewBuilder
         func modelChip(_ kind: PlaybookModelKind) -> some View {
-            let on = store.indicatorSettings.playbookV3.isEnabled(kind)
+            let on = models.wrappedValue.isEnabled(kind)
             let col = chipColor(kind)
             Button {
-                var next = store.indicatorSettings.playbookV3
+                var next = models.wrappedValue
                 next.setEnabled(kind, !on)
-                store.indicatorSettings.playbookV3 = next
+                models.wrappedValue = next
             } label: {
                 Text(kind.rawValue)
                     .font(.system(size: 10.5, weight: on ? .semibold : .regular, design: .monospaced))
@@ -433,23 +509,23 @@ struct TopToolbar: View {
 
         return VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
-                Text("V3.0 分模型显示")
+                Text(research ? "V6.0 分模型显示" : (isV4 ? "V4.2 分模型显示" : "V3.0 分模型显示"))
                     .font(.system(size: 10.5, weight: .medium))
                     .foregroundStyle(palette.textMuted)
                 Spacer()
                 Button("全选") {
-                    var next = store.indicatorSettings.playbookV3
+                    var next = models.wrappedValue
                     next.enableAllModels()
-                    store.indicatorSettings.playbookV3 = next
+                    models.wrappedValue = next
                 }
                 .buttonStyle(.plain)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(palette.accent)
                 Text("·").foregroundStyle(palette.textMuted).font(.system(size: 10))
                 Button("仅 M1") {
-                    var next = store.indicatorSettings.playbookV3
+                    var next = models.wrappedValue
                     next.enableOnlyM1()
-                    store.indicatorSettings.playbookV3 = next
+                    models.wrappedValue = next
                 }
                 .buttonStyle(.plain)
                 .font(.system(size: 10, weight: .medium))
@@ -475,7 +551,7 @@ struct TopToolbar: View {
         let active = tab.barReplayActive
         return Button {
             withAnimation(.easeOut(duration: 0.16)) {
-                tab.toggleFreeBarReplay(pineScripts: store.pineScripts)
+                tab.toggleFreeBarReplay()
             }
         } label: {
             // 1:1 TradingView hollow double-left-triangle replay icon (◁◁, zero redundant text)
@@ -527,6 +603,33 @@ struct TopToolbar: View {
         .fastTooltip("新建标签页 (⌘T)", edge: .bottom, darkChrome: palette.darkChrome)
     }
 
+    @ViewBuilder
+    private func v7QuickFamilyStrip() -> some View {
+        let families = ["M1", "M2", "M3", "M4"]
+        HStack(spacing: 4) {
+            ForEach(families, id: \.self) { fam in
+                let kinds = PlaybookV7ModelKind.selectableCases.filter { $0.family == fam }
+                let active = kinds.contains { store.indicatorSettings.playbookV7.isEnabled($0) }
+                Button {
+                    var next = store.indicatorSettings.playbookV7
+                    next.setFamily(fam, !active)
+                    store.indicatorSettings.playbookV7 = next
+                } label: {
+                    Text(fam)
+                        .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(active ? palette.accent : palette.textMuted)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 3.5)
+                        .background(active ? palette.accent.opacity(0.15) : palette.rowHoverBg)
+                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(active ? palette.accent.opacity(0.45) : palette.hairline, lineWidth: 0.8))
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.leading, 18)
+    }
+
     private func indicatorGearButton(_ target: IndicatorSettingsTarget) -> some View {
         Button {
             showIndicatorsPopover = false
@@ -563,7 +666,7 @@ struct TopToolbar: View {
         }
         .onHover { hoveredId = $0 ? "appearance" : (hoveredId == "appearance" ? nil : hoveredId) }
         .buttonStyle(TactileButtonStyle())
-        .fastTooltip("外观主题与液态玻璃 (\(store.themeMode.label) · ⌘D)", edge: .bottom, darkChrome: palette.darkChrome)
+        .fastTooltip("外观与密度 (\(store.themeMode.label) · ⌘D)", edge: .bottom, darkChrome: palette.darkChrome)
         .popover(isPresented: $showAppearancePopover, arrowEdge: .bottom) {
             AppearancePopover(store: store, palette: palette) {
                 showAppearancePopover = false
@@ -683,5 +786,65 @@ private struct TVReplayIcon: View {
             rightTri.closeSubpath()
             ctx.stroke(rightTri, with: .color(color), style: st)
         }
+    }
+}
+
+struct WeightedFundingControls: View {
+    let tab: ChartTabState
+    let palette: TerminalPalette
+    @State private var draft = ""
+
+    private var access: WeightedFundingAccess { .shared }
+
+    var body: some View {
+        @Bindable var tab = tab
+        let source = tab.overlayConfig.weightedFundingSource ?? .coinBoss
+        VStack(alignment: .leading, spacing: 7) {
+            Toggle("持仓加权平均费率", isOn: $tab.overlayConfig.showWeightedFunding)
+                .help("跟随当前币种，按各交易所合约持仓量加权")
+                .accessibilityIdentifier("weightedFundingToggle")
+            if tab.overlayConfig.showWeightedFunding {
+                VStack(alignment: .leading, spacing: 6) {
+                    Picker("数据源", selection: Binding(
+                        get: { source },
+                        set: { tab.overlayConfig.weightedFundingSource = $0; draft = "" }
+                    )) {
+                        Text("CoinBoss · 免密").tag(WeightedFundingSource.coinBoss)
+                        Text("CoinGlass · API").tag(WeightedFundingSource.coinGlass)
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .controlSize(.small)
+                    if source == .coinBoss {
+                        Text("1H 快照 · 小周期沿用当小时的费率")
+                            .help("跨交易所持仓加权，未统一结算间隔，数值可能与 CoinGlass 不同。")
+                    } else {
+                        HStack(spacing: 5) {
+                            SecureField(access.hasKey ? "已配置，输入新 Key 替换" : "CoinGlass API Key", text: $draft)
+                                .textFieldStyle(.roundedBorder)
+                                .onSubmit(apply)
+                            Button("应用", action: apply)
+                                .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            if access.hasKey {
+                                Button("清除") { access.use(""); draft = "" }
+                            }
+                        }
+                        .controlSize(.small)
+                        Text("仅本次运行有效 · 可用周期取决于 API 权限")
+                    }
+                }
+                .font(.system(size: 10.5))
+                .foregroundStyle(palette.textSecondary)
+                .padding(.leading, 18)
+            }
+        }
+        .onDisappear { draft = "" }
+        .onChange(of: tab.overlayConfig.showWeightedFunding) { _, _ in draft = "" }
+    }
+
+    private func apply() {
+        guard !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        access.use(draft)
+        draft = ""
     }
 }

@@ -12,20 +12,15 @@ struct UserNotificationProfile: Codable, Equatable {
     var telegramChatId: String = ""
 
     static let `default` = UserNotificationProfile()
-    private static let storageKey = "spike.desktop.userNotifyProfile.v1"
+    var lockedRoute: Bool?
 
-    static func load() -> UserNotificationProfile {
-        SettingsPersistence.load(UserNotificationProfile.self, key: storageKey, defaultValue: .default)
-    }
-
-    func save() {
-        if let data = try? JSONEncoder().encode(self) {
-            UserDefaults.standard.set(data, forKey: Self.storageKey)
-        }
+    var hasSecrets: Bool {
+        !barkURL.isEmpty || !telegramBotToken.isEmpty || !telegramChatId.isEmpty
     }
 
     var hasAnyCustomChannel: Bool {
-        (customBarkEnabled && !barkURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) ||
+        if let lockedRoute { return lockedRoute }
+        return (customBarkEnabled && !barkURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) ||
         (customTelegramEnabled && !telegramBotToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !telegramChatId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 }
@@ -102,7 +97,7 @@ struct NotificationProfileModal: View {
                             .controlSize(.small)
                     }
                     if draft.customBarkEnabled {
-                        TextField("例如：https://api.day.app/你的Key/", text: $draft.barkURL)
+                        SecureField("例如：https://api.day.app/你的Key/", text: $draft.barkURL)
                             .textFieldStyle(.plain)
                             .font(.system(size: 12, design: .monospaced))
                             .foregroundStyle(palette.textPrimary)
@@ -127,7 +122,7 @@ struct NotificationProfileModal: View {
                             .controlSize(.small)
                     }
                     if draft.customTelegramEnabled {
-                        TextField("Bot Token（例如 123456:ABC-DEF...）", text: $draft.telegramBotToken)
+                        SecureField("Bot Token（例如 123456:ABC-DEF...）", text: $draft.telegramBotToken)
                             .textFieldStyle(.plain)
                             .font(.system(size: 12, design: .monospaced))
                             .foregroundStyle(palette.textPrimary)
@@ -137,7 +132,7 @@ struct NotificationProfileModal: View {
                             .overlay(RoundedRectangle(cornerRadius: 6).stroke(palette.hairline, lineWidth: 1))
                             .clipShape(RoundedRectangle(cornerRadius: 6))
 
-                        TextField("Chat ID（例如 987654321）", text: $draft.telegramChatId)
+                        SecureField("Chat ID（例如 987654321）", text: $draft.telegramChatId)
                             .textFieldStyle(.plain)
                             .font(.system(size: 12, design: .monospaced))
                             .foregroundStyle(palette.textPrimary)
@@ -149,6 +144,15 @@ struct NotificationProfileModal: View {
                     }
                 }
 
+                if let issue = store.notificationStorageWarning {
+                    Text(issue).font(.caption).foregroundStyle(palette.warn)
+                    Button("重新读取通知配置") {
+                        let result = NotificationVault().load()
+                        store.notificationProfile = result.profile
+                        store.notificationStorageWarning = result.warning
+                        draft = result.profile
+                    }
+                }
                 if let testStatus {
                     Text(testStatus)
                         .font(.system(size: 11))
@@ -171,7 +175,7 @@ struct NotificationProfileModal: View {
                         .clipShape(RoundedRectangle(cornerRadius: 6))
                     }
                     .buttonStyle(.plain)
-                    .disabled(testing || !draft.hasAnyCustomChannel)
+                    .disabled(testing || !draft.hasAnyCustomChannel || draft.lockedRoute != nil)
 
                     Spacer()
 
@@ -183,6 +187,7 @@ struct NotificationProfileModal: View {
                         .padding(.vertical, 6)
 
                     Button("保存") { saveAndClose() }
+                        .disabled(draft.lockedRoute != nil)
                         .buttonStyle(.plain)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(palette.solidActiveFg)
@@ -221,8 +226,15 @@ struct NotificationProfileModal: View {
     }
 
     private func saveAndClose() {
-        store.notificationProfile = draft
-        store.showNotificationSettings = false
+        guard draft.lockedRoute == nil else { return }
+        do {
+            try NotificationVault().save(draft)
+            store.notificationProfile = draft
+            store.notificationStorageWarning = nil
+            store.showNotificationSettings = false
+        } catch {
+            testStatus = "保存失败，请检查钥匙串权限。"
+        }
     }
 
     private func closeWithoutSave() {

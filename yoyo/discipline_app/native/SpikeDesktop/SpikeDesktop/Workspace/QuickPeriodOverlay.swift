@@ -83,7 +83,7 @@ struct QuickPeriodOverlay: View {
 
     private func submit() {
         if let p = matched {
-            store.activeTab.setPeriod(p, pineScripts: store.pineScripts)
+            store.activeTab.setPeriod(p)
         }
         close()
     }

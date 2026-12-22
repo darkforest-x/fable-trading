@@ -1,0 +1,28 @@
+/* Mobile web anti-selection & anti-copy guard (all routes: terminal + legacy workspaces).
+ * Scoped to touch / coarse-pointer / narrow mobile viewports so desktop selection stays intact.
+ * Editable controls are explicitly exempted. Zero layout or visual changes. */
+@media (hover: none), (pointer: coarse), (max-width: 900px) {
+  html,
+  body,
+  body *,
+  body *::before,
+  body *::after {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+  }
+
+  body input,
+  body textarea,
+  body [contenteditable=""],
+  body [contenteditable="true"],
+  body [contenteditable="plaintext-only"],
+  body [contenteditable=""] *,
+  body [contenteditable="true"] *,
+  body [contenteditable="plaintext-only"] * {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+}

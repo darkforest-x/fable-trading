@@ -416,7 +416,7 @@
 <p class="sa-rule" data-sa="rules" hidden></p>
 <p class="sa-last" data-sa="last"></p>
 </div>
-<div class="sa-pane" data-sa-pane="notifications" hidden><p class="sa-month-rule"><strong>月首周 1H 收回</strong>首次触及 1.618 的那根 1H 收盘回到轨内时提醒。</p><div class="sa-list">${['telegram','bark'].map(channel=>`<div class="sa-row"><span class="sa-row-title">${channel==='telegram'?'Telegram':'Bark'}</span><button type="button" class="sa-switch" role="switch" disabled aria-checked="false" aria-label="月首周 1H 收回 ${channel==='telegram'?'Telegram':'Bark'} 通知" data-month-channel="${channel}"><span></span></button></div>`).join('')}</div><p data-month-feedback role="status"></p><a class="sa-month-ledger" href="#signals?pane=reclaim&amp;tab=events&amp;source=cloud&amp;ledger=1">12H 云带仅记录 · 查看触价 ↗</a></div>
+<div class="sa-pane" data-sa-pane="notifications" hidden><p class="sa-month-rule">月首周 1H 收回通知已下线。</p><p data-month-feedback role="status"></p><a class="sa-month-ledger" href="#signals?pane=reclaim&amp;tab=events&amp;source=cloud&amp;ledger=1">12H 云带仅记录 · 查看触价 ↗</a></div>
 </div>
 </section>`;
     const dialog=doc.createElement('dialog');dialog.id='spike-alarm-dialog';dialog.dataset.globalAlert='';dialog.setAttribute('aria-labelledby','spike-alarm-title');dialog.setAttribute('aria-describedby','spike-alarm-summary');
@@ -562,18 +562,7 @@
       button.title=status&&!status.configured?'渠道未配置':'';
     }
     async function loadChannels(feedback=''){
-      if(savingMonth)return;
-      const seq=++readingMonth;
-      monthStatus.textContent='正在读取…';
-      monthSwitches().forEach(b=>b.disabled=true);
-      try{
-        const response=await env.fetch(monthApi+'/channels',{cache:'no-store',credentials:'same-origin'});
-        if(!response.ok)throw Error();
-        const channels=await response.json();
-        if(seq!==readingMonth)return;
-        monthSwitches().forEach(b=>setChannel(b,channels[b.dataset.monthChannel]));
-        monthStatus.textContent=feedback||(Object.values(channels).some(v=>!v.configured)?'未配置的渠道无法开启。':'');
-      }catch{if(seq===readingMonth)monthStatus.textContent='无法读取渠道，重新打开通知可重试。';}
+      monthStatus.textContent=feedback||'';
     }
     panel.addEventListener('click',async event=>{
       if(event.target.closest('.sa-month-ledger')){if(!isEmbedded())settings(false);return;}

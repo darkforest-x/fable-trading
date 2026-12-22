@@ -1,7 +1,7 @@
 import Foundation
 
 /// Read-only observations. No order, alert or strategy settings are mutated.
-struct RadarObservation: Identifiable, Equatable {
+struct RadarObservation: Codable, Identifiable, Equatable {
     let symbol: String
     let period: CandlePeriod
     let kind: PlaybookModelKind
@@ -61,7 +61,7 @@ struct RadarObservation: Identifiable, Equatable {
 struct RadarInspection {
     let rows: [RadarObservation]
     let clouds: [Int]
-    // Keep the exact closed candles used for the scan, in memory only.
+    // Keep the original closed candles for local snapshot review.
     var frames: [[Candle]] = []
     var range: PlaybookV3MotherRange?
 
@@ -306,14 +306,7 @@ enum RadarFeed {
         async let h1 = symbol == "BTC-USDT-SWAP" ? btc : candles(symbol, .h1, cut)
         async let m15 = candles(symbol, .m15, cut)
         guard let frames = await collect([h12, h4, h1, m15]), !Task.isCancelled else { return nil }
-        var months: [MonthFirstWeekRange] = []
-        if cut < SpikeCloudV19Engine.nyMondayBounds(for: cut).ready {
-            guard let payload: MonthLevelsPayload = try? await get("api/month-first-week-1618/levels", ["symbol": symbol]),
-                  payload.symbol == symbol else { return nil }
-            months = payload.ranges
-        }
-        guard !Task.isCancelled else { return nil }
-        return MarketRadar.evaluate(symbol: symbol, frames: frames, btc: btc, months: months,
+        return MarketRadar.evaluate(symbol: symbol, frames: frames, btc: btc, months: [],
                                      settings: settings, cut: cut)
     }
 

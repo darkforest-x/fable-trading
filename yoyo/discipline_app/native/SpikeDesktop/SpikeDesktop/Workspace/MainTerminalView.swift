@@ -1,10 +1,32 @@
 import SwiftUI
 
+private struct ChartRefreshKey: Equatable {
+    let tab: UUID
+    let count: Int
+    let price: Double?
+    let confirmed: Bool?
+    let historyRevision: UInt64
+    let windowID: UUID?
+
+    @MainActor init(_ state: ChartTabState) {
+        tab = state.id
+        let window = state.controller.historyWindow
+        windowID = window?.id
+        count = window?.bars.count ?? state.repo.candles.count
+        price = window == nil ? state.repo.livePrice : nil
+        confirmed = window == nil ? state.repo.candles.last?.confirmed : nil
+        historyRevision = window == nil ? state.repo.historyRevision : 0
+    }
+}
+
 struct MainTerminalView: View {
     @Environment(\.colorScheme) private var systemScheme
     var store: WorkspaceStore
 
+    @AppStorage(AppDensity.storageKey) private var densityRaw = AppDensity.standard.rawValue
+    private var density: AppDensity { AppDensity(rawValue: densityRaw) ?? .standard }
     @State private var radar = MarketRadarSession()
+    @State private var fundingFeed = WeightedFundingFeed()
     @State private var workspaceWidth: CGFloat = 1400
     @State private var plotWidth: CGFloat = 1000
 
@@ -15,6 +37,8 @@ struct MainTerminalView: View {
     var body: some View {
         let tab = store.activeTab
         let showRadarButton = !radar.visible && !tab.blocksMarketRadar
+        let fundingQuery = tab.weightedFundingQuery(source: tab.overlayConfig.activeFundingSource,
+                                                    access: WeightedFundingAccess.shared)
         ZStack {
             WindowGlassBackdrop(mode: store.glassMode, palette: palette)
 
@@ -36,26 +60,26 @@ struct MainTerminalView: View {
                                     bars: tab.visibleCandles,
                                     indicators: tab.indicators,
                                     cloudV19: tab.cloudV19,
-                                    playbookModelsV1: tab.playbookModelsV1,
-                                    playbookModels: tab.playbookModels,
-                                    playbookModelsV3: tab.playbookModelsV3,
-                                    orderSignalV3: tab.orderSignalV3,
+                                    playbookSnapshot: tab.chartPlaybookSnapshot,
+                                    playbookV7Snapshot: tab.playbookModelsV7,
                                     momentumV1: tab.momentumV1,
                                     spikeBurstV1: tab.spikeBurstV1,
                                     spikeBurstV9: tab.spikeBurstV9,
                                     spikeBurstV131: tab.spikeBurstV131,
                                     fanshenV1: tab.fanshenV1,
                                     stochastic: tab.stochastic,
-                                    bybitFunding: tab.bybitFunding,
+                                    weightedFunding: fundingFeed.history(for: fundingQuery),
                                     indicatorSettings: store.indicatorSettings,
                                     candleStyle: store.candleStyle,
                                     defaultFibSettings: store.fibSettings,
                                     glassMode: store.effectiveCanvasGlassMode,
-                                    pineResults: tab.pineResults,
                                     mondayLevels: tab.effectiveMondayLevels,
                                     historicalMondays: tab.effectiveHistoricalMondays,
                                     monthRanges: tab.effectiveMonthRanges,
                                     mergedMonthRanges: tab.cachedMergedMonthRanges,
+                                    structureRanges: tab.displayedStructureRanges,
+                                    structurePinned: tab.pinnedStructureID != nil,
+                                    onPinStructure: { tab.pinnedStructureID = $0 },
                                     activeTrendline: tab.effectiveTrendline,
                                     trendlineStatus: tab.trendlineStatus,
                                     trendlineReason: tab.trendlineReason,
@@ -142,14 +166,6 @@ struct MainTerminalView: View {
                                     onSetFlag: { color in
                                         store.setFlag(color, for: tab.symbol)
                                     },
-                                    onTogglePineScript: { id in
-                                        store.togglePineScript(id: id)
-                                    },
-                                    onEditPineScript: { id in
-                                        withAnimation(.easeOut(duration: 0.16)) {
-                                            store.openPineEditor(scriptId: id)
-                                        }
-                                    },
                                     onOpenIndicatorSettings: { target in
                                         withAnimation(.spring(response: 0.2, dampingFraction: 0.9)) {
                                             store.editingIndicatorTarget = target
@@ -181,7 +197,7 @@ struct MainTerminalView: View {
                                         if tab.barReplayPicking {
                                             tab.barReplayPicking = false
                                             if tab.replayPayload == nil {
-                                                tab.exitBarReplay(pineScripts: store.pineScripts)
+                                                tab.exitBarReplay()
                                             }
                                             return
                                         }
@@ -197,26 +213,25 @@ struct MainTerminalView: View {
                                         }
                                     },
                                     onLoadMoreHistory: {
-                                        tab.loadOlderHistoryForCurrentView(pineScripts: store.pineScripts)
+                                        tab.loadOlderHistoryForCurrentView()
                                     },
                                     onReplayPeriodChange: { p in
-                                        tab.setPeriod(p, pineScripts: store.pineScripts)
+                                        tab.setPeriod(p)
                                     },
                                     onExitReplay: {
                                         tab.exitReplay()
-                                        tab.recomputePineScripts(store.pineScripts)
                                     },
                                     onStartStrategyAutoPlay: {
-                                        tab.startStrategyTradeAutoPlay(pineScripts: store.pineScripts)
+                                        tab.startStrategyTradeAutoPlay()
                                     },
                                     onPickReplayCutIndex: { idx in
-                                        tab.commitBarReplayCut(at: idx, pineScripts: store.pineScripts)
+                                        tab.commitBarReplayCut(at: idx)
                                     },
                                     onBarReplayTogglePlay: {
-                                        tab.toggleBarReplayPlay(pineScripts: store.pineScripts)
+                                        tab.toggleBarReplayPlay()
                                     },
                                     onBarReplayStepForward: {
-                                        tab.stepBarReplay(by: 1, pineScripts: store.pineScripts)
+                                        tab.stepBarReplay(by: 1)
                                     },
                                     hudTrailingInset: showRadarButton ? MarketRadarToggle.size + 7 : 0
                                 )
@@ -257,12 +272,16 @@ struct MainTerminalView: View {
                             }
 
                             if tab.barReplayActive || tab.replayPayload != nil {
-                                BarReplayControlBar(tab: tab, store: store, palette: palette)
-                                    .padding(.bottom, ChartLayoutMetrics.bottomAxisHeight + 10)
-                                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                                GeometryReader { geometry in
+                                    let layout = ChartLayoutMetrics(size: geometry.size, subPaneSpecs: tab.overlayConfig.activeSubPaneSpecs)
+                                    BarReplayControlBar(tab: tab, store: store, palette: palette)
+                                        .frame(maxWidth: .infinity, alignment: .center)
+                                        .frame(height: max(0, layout.plotRect.maxY - 10), alignment: .bottom)
+                                }
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
                             }
 
-                            if tab.repo.loading || tab.repo.loadingMore || tab.barReplayLoading || tab.barReplayBackwardLoading {
+                            if tab.repo.loading || tab.repo.loadingMore || tab.barReplayLoading || tab.barReplayBackwardLoading || tab.controller.restoringHistory {
                                 VStack(spacing: 0) {
                                     CanvasTopLoadingHairline(accent: palette.accent)
                                     Spacer(minLength: 0)
@@ -281,32 +300,26 @@ struct MainTerminalView: View {
                         .animation(AppMotion.snappy, value: tab.barReplayActive)
                         .animation(AppMotion.snappy, value: store.showFavoritesToolbar)
 
-                        if store.showPineEditor {
-                            PineEditorDrawer(store: store, palette: palette)
-                                .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: AppRadius.panel)
-                                .transition(.move(edge: .bottom).combined(with: .opacity))
-                        }
-
                         bottomStatusBar(tab)
                             .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: AppRadius.panel)
                     }
-                    .animation(AppMotion.drawer, value: store.showPineEditor)
-                    .onChange(of: tab.repo.candles.count) { _, _ in
+                    .onChange(of: ChartRefreshKey(tab)) { old, new in
+                        tab.recomputeIndicators()
+                        guard new.windowID == nil, old.count != new.count || old.tab != new.tab || old.historyRevision != new.historyRevision || old.windowID != nil else { return }
                         if tab.symbol.uppercased() == "BTC-USDT-SWAP" && tab.effectivePeriod == .h1 {
                             store.ingestBtcBenchmarkH1(tab.repo.candles)
                         } else if tab.btcBenchmarkH1.isEmpty && !store.btcBenchmarkH1.isEmpty {
                             tab.btcBenchmarkH1 = store.btcBenchmarkH1
                         }
-                        tab.recomputeIndicators()
-                        tab.recomputePineScripts(store.pineScripts)
                         if let oldest = tab.repo.candles.first?.time {
                             tab.ensureH4Covers(timeSeconds: oldest)
                         }
                     }
                     .onChange(of: tab.repo.livePrice) { _, nextPrice in
-                        store.recordLiveQuoteTick(symbol: tab.symbol, price: nextPrice)
-                        tab.recomputeIndicators()
-                        tab.recomputePineScripts(store.pineScripts)
+                        // Disk and memory previews are for drawing only, never alert samples.
+                        if tab.repo.hasLiveUpdate, tab.repo.activeSymbol == tab.symbol, !tab.repo.isPaused {
+                            store.recordLiveQuoteTick(symbol: tab.symbol, price: nextPrice)
+                        }
                     }
 
                     if radar.visible && !tab.blocksMarketRadar {
@@ -343,8 +356,9 @@ struct MainTerminalView: View {
                     .zIndex(22)
             }
 
-            if store.showReplayDatePicker {
-                ReplayDatePickerModal(tab: tab, store: store, palette: palette)
+            if let mode = store.chartDatePicker {
+                ReplayDatePickerModal(tab: tab, store: store, palette: palette, mode: mode)
+                    .id(tab.id)
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
                     .zIndex(24)
             }
@@ -450,6 +464,24 @@ struct MainTerminalView: View {
                 .zIndex(45)
             }
         }
+        .environment(\.appDensity, density)
+        .font(.system(size: density.primaryFontSize))
+        .task(id: fundingQuery) {
+            await fundingFeed.follow(fundingQuery, access: WeightedFundingAccess.shared)
+        }
+        .task(id: tab.controller.restoringHistory ? "\(tab.id)-\(tab.controller.focusToken)" : nil) {
+            guard tab.controller.restoringHistory, let target = tab.controller.historyTime else { return }
+            let moved = await tab.jumpToTime(target)
+            if !moved, !Task.isCancelled, tab.controller.restoringHistory {
+                tab.controller.resetToLatest()
+                store.showToast("该周期没有对应的历史 K 线，已返回最新行情")
+            }
+        }
+        .task(id: "\(tab.id)-\(tab.symbol)-\(tab.period.rawValue)") {
+            guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+            do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
+            store.prewarmNeighbours()
+        }
         .animation(AppMotion.snappy, value: store.globalSpikeAlarm.shouldShowMinimizedPill)
         .onChange(of: store.globalSpikeAlarm.shouldPresentOverlay) { _, shouldShow in
             GlobalAlarmFullscreenPresenter.shared.sync(presented: shouldShow, store: store, palette: palette)
@@ -461,7 +493,7 @@ struct MainTerminalView: View {
         }
         .animation(AppMotion.sheet, value: store.showSymbolPicker)
         .animation(AppMotion.sheet, value: store.showQuickPeriodPicker)
-        .animation(AppMotion.sheet, value: store.showReplayDatePicker)
+        .animation(AppMotion.sheet, value: store.chartDatePicker)
         .animation(AppMotion.sheet, value: store.alertDraft != nil)
         .animation(AppMotion.sheet, value: store.textAnnotationDraft != nil)
         .animation(AppMotion.sheet, value: store.editingIndicatorTarget != nil)
@@ -473,13 +505,14 @@ struct MainTerminalView: View {
         .animation(AppMotion.snappy, value: store.toastMessage)
         .onAppear {
             store.start()
-            store.recomputeAllTabsPine()
         }
     }
 
     private func bottomStatusBar(_ tab: ChartTabState) -> some View {
-        let activeBars = tab.visibleCandles
+        let activeBars = tab.controller.historyWindow == nil ? tab.visibleCandles : tab.repo.candles
         let activePeriod = tab.effectivePeriod
+        let restoring = tab.controller.restoringHistory
+        let viewingHistory = tab.canJumpToTime && (tab.controller.historyWindow != nil || tab.controller.historyTime != nil)
 
         return HStack(spacing: 4) {
             ForEach(ChartTimePreset.allCases) { preset in
@@ -500,32 +533,26 @@ struct MainTerminalView: View {
             Rectangle().fill(palette.hairline).frame(width: 1, height: 12).padding(.horizontal, 4)
 
             Button {
-                withAnimation(.easeOut(duration: 0.16)) {
-                    store.showPineEditor.toggle()
-                }
+                store.chartDatePicker = .history
             } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "curlybraces")
-                        .font(.system(size: 10.5, weight: .regular))
-                    Text("Pine 编辑器")
-                        .font(.system(size: 11.5, weight: store.showPineEditor ? .medium : .regular))
-                    if store.enabledPineCount > 0 {
-                        Text("\(store.enabledPineCount)")
-                            .font(.system(size: 10, weight: .regular))
-                            .monospacedDigit()
-                            .foregroundStyle(palette.bull)
-                    }
-                }
-                .foregroundStyle(store.showPineEditor ? palette.textPrimary : palette.textSecondary)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 3)
-                .background(store.showPineEditor ? palette.controlActiveBg : Color.clear)
-                .clipShape(RoundedRectangle(cornerRadius: 4))
+                Image(systemName: "calendar.badge.clock")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(store.chartDatePicker == .history ? palette.accent : palette.textSecondary)
+                    .frame(width: 28, height: 22)
+                    .background(store.chartDatePicker == .history ? palette.controlActiveBg : Color.clear,
+                                in: RoundedRectangle(cornerRadius: AppRadius.pill))
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .fastTooltip("打开 / 收起自定义 Pine 编辑器", edge: .top, darkChrome: palette.darkChrome)
+            .buttonStyle(TactileButtonStyle())
+            .accessibilityIdentifier("chart.jumpToTime")
+            .accessibilityLabel("跳转到时间")
+            .disabled(!tab.canJumpToTime || restoring)
+            .fastTooltip(restoring ? "正在定位历史行情" : (tab.canJumpToTime ? "跳转到时间 (UTC+8)" : "退出回放后可跳转到时间"),
+                         edge: .top, darkChrome: palette.darkChrome)
 
             Spacer()
+
+            DataStatusButton(store: store, palette: palette)
 
             if let err = tab.replayError ?? tab.repo.error ?? store.feedError {
                 Text(err)
@@ -535,13 +562,11 @@ struct MainTerminalView: View {
 
             HStack(spacing: 5) {
                 Circle()
-                    .fill(tab.barReplayActive ? palette.accent : (tab.repo.wsConnected ? palette.bull : palette.warn))
+                    .fill(viewingHistory || tab.barReplayActive ? palette.accent : (tab.repo.wsConnected ? palette.bull : palette.warn))
                     .frame(width: 6, height: 6)
-                Text(
-                    tab.replayPayload != nil
-                        ? "\(tab.replayPayload?.source ?? "历史") 策略回放"
-                        : (tab.barReplayActive ? "K 线回放中" : (tab.repo.wsConnected ? "OKX 实时流" : "轮询兜底"))
-                )
+                Text(viewingHistory ? "OKX 历史行情" :
+                    tab.replayPayload != nil ? "\(tab.replayPayload?.source ?? "历史") 策略回放" :
+                    tab.barReplayActive ? "K 线回放中" : (tab.repo.wsConnected ? "OKX 实时流" : "轮询兜底"))
                     .font(.system(size: 11, weight: .regular))
                     .foregroundStyle(palette.textSecondary)
             }

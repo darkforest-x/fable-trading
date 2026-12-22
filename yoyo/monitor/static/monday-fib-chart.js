@@ -311,16 +311,8 @@
   if(typeof document==='undefined')return;
   const shared=window.SpikePublicChartCache,cache=shared?.candles||new Map(),levelCache=shared?.levels||new Map(),monthLevelCache=new Map();
   const eventChartCache=new Map();
-  function requestMonthlyRanges(symbol,signal){
-    const cached=monthLevelCache.get(symbol);
-    if(cached&&cached.due>Date.now())return Promise.resolve(cached.ranges);
-    const url='/api/month-first-week-1618/levels?symbol='+encodeURIComponent(symbol);
-    return fetch(url,{signal,cache:'no-store',credentials:'same-origin'}).then(async response=>{
-      if(!response.ok)throw Error('月首周锚点暂不可用');
-      const ranges=validateMonthlyRanges(await response.json(),symbol);
-      monthLevelCache.set(symbol,{ranges,due:Date.now()+(ranges.length?300000:30000)});
-      return ranges;
-    }).catch(()=>cached?.ranges||[]);
+  function requestMonthlyRanges(){
+    return Promise.resolve([]);
   }
   function create({decorate,monthly=false,monthlyEnabled=false,inlineLevelLabels=true}={}){
   const view={decorate,bars:720,initialBars:80,range:true,fib:true,fitAll:false,showLevels:false,mondayBand:true,wallpaper:true,inlineLevelLabels};
@@ -1001,5 +993,5 @@
   }
   return {show,showReplay,showTrendEvent,showMonthlyEvent,showTouchEvent,showAlarmEvent,retry:refresh,hide:stop,pause,setInternal,setMa,setAppearance,setMonthly,fit,latest,zoom};
   }
-  window.SpikeMondayFibChart=Object.assign(create({monthly:true,monthlyEnabled:true}),{create});
+  window.SpikeMondayFibChart=Object.assign(create({monthly:false,monthlyEnabled:false}),{create});
 })();

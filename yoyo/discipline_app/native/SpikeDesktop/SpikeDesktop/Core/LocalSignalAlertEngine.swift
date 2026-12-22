@@ -57,13 +57,10 @@ enum LocalSignalAlertEngine {
     /// Rules that execute 100% locally on each Mac using native Swift + public OKX market data.
     static let localSupportedRuleIds: Set<String> = [
         "playbook_v3_retest_15m",
-        "playbook_msb_1h",
-        "order_signal_v3",
         "fanshen_markers",
         "cloud_12h_reclaim",
         "tl4h_break_1h",
         "tl4h_touch",
-        "month_1618_reclaim",
     ]
 
     static let localSupportedCustomKinds: Set<String> = [
@@ -147,53 +144,8 @@ enum LocalSignalAlertEngine {
         h1Candles: [Candle],
         settings: OrderSignalV3Settings = .default
     ) -> [LocalOrderV3Hit] {
-        guard candles.count >= 60, let lastBar = candles.last else { return [] }
-        let snap = OrderSignalV3Engine.compute(
-            symbol: symbol,
-            candles: candles,
-            period: period,
-            m5Candles: m5Candles,
-            h1Candles: h1Candles,
-            settings: settings,
-            cutoffTime: nil
-        )
-        let lastIdx = candles.count - 1
-        var hits: [LocalOrderV3Hit] = []
-
-        for agg in snap.aggLabels where agg.barIndex == lastIdx {
-            let isPerf = agg.header.contains("⭐") || agg.colorHex == 0xEAB308
-            hits.append(LocalOrderV3Hit(
-                signalKind: isPerf ? "agg_perfect" : "agg",
-                direction: agg.isBullish ? "long" : "short",
-                barOpenSec: lastBar.time,
-                closePrice: lastBar.close,
-                title: agg.header.replacingOccurrences(of: "  ", with: " "),
-                rrText: agg.rrText == "RR: -" ? nil : agg.rrText
-            ))
-        }
-
-        for m in snap.markers where m.barIndex == lastIdx {
-            if m.id.hasPrefix("spa_") {
-                hits.append(LocalOrderV3Hit(
-                    signalKind: "spa",
-                    direction: m.isBullish ? "long" : "short",
-                    barOpenSec: lastBar.time,
-                    closePrice: lastBar.close,
-                    title: m.title,
-                    rrText: nil
-                ))
-            } else if m.id.hasPrefix("rdt_") {
-                hits.append(LocalOrderV3Hit(
-                    signalKind: "real",
-                    direction: m.isBullish ? "long" : "short",
-                    barOpenSec: lastBar.time,
-                    closePrice: lastBar.close,
-                    title: m.isBullish ? "Real多" : "Real空",
-                    rrText: nil
-                ))
-            }
-        }
-        return hits
+        // OrderSignalV3Engine retired by owner.
+        return []
     }
 
     /// 1:1 port of `fanshen_alerts.evaluate_closed_bar_fanshen` (Stoch(5,3,3) outside target boundary, NY weekend skipped).
@@ -611,154 +563,8 @@ actor LocalSignalAlertScanner {
         wlSet: Set<String>,
         v3Settings: OrderSignalV3Settings
     ) async -> [LocalAlertDelivery] {
-        let gRule = rules.first { $0.id == "order_signal_v3" && $0.enabled }
-        let cRules = customAlerts.filter { $0.enabled && $0.kind == "order_v3" }
-        guard gRule != nil || !cRules.isEmpty else { return [] }
-
-        let validTfs: [CandlePeriod] = [.m5, .m15]
-        struct TfSlot {
-            let period: CandlePeriod
-            let targetOpenSec: Double
-            let targetCloseMs: Double
-            let sig: String
-            let globalRule: AlertRuleItem?
-            let customs: [CustomConditionAlertItem]
-        }
-
-        var dueSlots: [TfSlot] = []
-        for p in validTfs {
-            let tf = p.rawValue
-            let gMatch = (gRule?.params.timeframes ?? []).contains(tf) ? gRule : nil
-            let cMatch = cRules.filter { $0.timeframes.contains(tf) }
-            guard gMatch != nil || !cMatch.isEmpty else { continue }
-
-            let stepMs = p.seconds * 1000.0
-            let curOpenMs = floor(nowMs / stepMs) * stepMs
-            let targetOpenMs = curOpenMs - stepMs
-            let targetCloseMs = curOpenMs
-            guard nowMs >= targetCloseMs + LocalSignalAlertEngine.closeSettleMs,
-                  nowMs <= targetCloseMs + LocalSignalAlertEngine.freshWindowMs else { continue }
-
-            let anyEligibleTime = (gMatch != nil && targetCloseMs > (gMatch?.activatedMs ?? 0))
-                || cMatch.contains { targetCloseMs > $0.activatedMs }
-            guard anyEligibleTime else { continue }
-
-            var sigParts: [String] = []
-            if let g = gMatch {
-                sigParts.append("G:\(g.params.direction ?? "both"):\((g.params.signals ?? []).sorted().joined(separator: ","))")
-            }
-            for c in cMatch {
-                sigParts.append("C:\(c.id):\(Int64(c.activatedMs)):\((c.signals ?? []).sorted().joined(separator: ","))")
-            }
-            let slotKey = "v3:\(tf):\(Int64(targetOpenMs)):\(sigParts.sorted().joined(separator: "|"))"
-            if scannedSlots.contains(slotKey) { continue }
-
-            dueSlots.append(TfSlot(
-                period: p, targetOpenSec: targetOpenMs / 1000.0, targetCloseMs: targetCloseMs,
-                sig: slotKey, globalRule: gMatch, customs: cMatch
-            ))
-        }
-        guard !dueSlots.isEmpty else { return [] }
-
-        var symbolJobs: [String: [TfSlot]] = [:]
-        for slot in dueSlots {
-            var syms = Set<String>()
-            if slot.globalRule != nil { syms.formUnion(watchlist) }
-            for c in slot.customs {
-                if c.targetScope == "symbol", !c.symbol.isEmpty { syms.insert(c.symbol.uppercased()) }
-                else if c.targetScope == "watchlist" { syms.formUnion(watchlist) }
-            }
-            for s in syms { symbolJobs[s, default: []].append(slot) }
-        }
-
-        let nowSec = nowMs / 1000.0
-        var laggingSlotKeys = Set<String>()
-        var out: [LocalAlertDelivery] = []
-
-        for (sym, slots) in symbolJobs.sorted(by: { $0.key < $1.key }) {
-            let needM5Open = slots.map { ($0.targetCloseMs / 1000.0) - 300.0 }.max() ?? 0
-            let m5Res = await fetchClosedBars(symbol: sym, period: .m5, targetCount: 1200, minRequiredOpenSec: needM5Open, nowSec: nowSec)
-            if m5Res.lagging {
-                for sl in slots { laggingSlotKeys.insert(sl.sig) }
-                continue
-            }
-            guard m5Res.ok, m5Res.bars.count >= 120 else { continue }
-
-            let h1Res = await fetchClosedBars(symbol: sym, period: .h1, targetCount: 240, minRequiredOpenSec: nil, nowSec: nowSec)
-
-            for sl in slots {
-                let m5Cutoff = (sl.targetCloseMs / 1000.0) - 300.0
-                let m5Slice = m5Res.bars.filter { $0.time <= m5Cutoff + 1.0 }
-                guard let last5 = m5Slice.last, abs(last5.time - m5Cutoff) < 1.0 else { continue }
-
-                let evalBars: [Candle]
-                if sl.period == .m5 {
-                    evalBars = m5Slice
-                } else {
-                    let agg15 = LocalSignalAlertEngine.aggregateComplete15m(from: m5Slice)
-                    guard let last15 = agg15.last, abs(last15.time - sl.targetOpenSec) < 1.0 else { continue }
-                    evalBars = agg15
-                }
-                let h1Slice = h1Res.bars.filter { ($0.time + 3600.0) <= (sl.targetCloseMs / 1000.0) + 1.0 }
-
-                let hits = LocalSignalAlertEngine.evaluateOrderV3ClosedBar(
-                    symbol: sym, candles: evalBars, period: sl.period,
-                    m5Candles: m5Slice, h1Candles: h1Slice, settings: v3Settings
-                )
-                for h in hits {
-                    var gOk = false
-                    if let g = sl.globalRule,
-                       sl.targetCloseMs > (g.activatedMs ?? 0),
-                       wlSet.contains(sym),
-                       (g.params.direction ?? "both") == "both" || g.params.direction == h.direction,
-                       LocalSignalAlertEngine.orderV3SignalMatches(h.signalKind, allowed: g.params.signals ?? []) {
-                        gOk = true
-                    }
-                    let cHits = sl.customs.filter { c in
-                        guard sl.targetCloseMs > c.activatedMs else { return false }
-                        guard c.direction == "both" || c.direction == h.direction else { return false }
-                        guard LocalSignalAlertEngine.orderV3SignalMatches(h.signalKind, allowed: c.signals ?? []) else { return false }
-                        if c.targetScope == "symbol" { return c.symbol.uppercased() == sym }
-                        if c.targetScope == "watchlist" { return wlSet.contains(sym) }
-                        return false
-                    }
-                    guard gOk || !cHits.isEmpty else { continue }
-
-                    let grp = LocalSignalAlertEngine.dedupGroup(forOrderV3Signal: h.signalKind)
-                    let key = "v3:\(sym):\(sl.period.rawValue):\(grp):\(Int64(h.barOpenSec * 1000)):\(h.direction)"
-                    guard recordFiredKey(key) else { continue }
-
-                    let coin = PriceFormatter.shortSymbol(sym)
-                    let emoji = h.direction == "long" ? "🟢" : "🔴"
-                    let dirTxt = h.direction == "long" ? "做多" : "做空"
-                    let pStr = PriceFormatter.format(h.closePrice)
-                    let rrPart = h.rrText.map { " · \($0)" } ?? ""
-                    let notePart = cHits.first(where: { !$0.note.isEmpty }).map { "\n备注：\($0.note)" } ?? ""
-                    out.append(LocalAlertDelivery(
-                        eventKey: key,
-                        category: "order_v3",
-                        ruleId: "order_signal_v3",
-                        ruleTitle: "做单 V3 · \(sl.period.rawValue)",
-                        symbol: sym,
-                        timeframe: sl.period.rawValue,
-                        direction: h.direction,
-                        pushTitle: "\(emoji) \(coin) · \(sl.period.rawValue) \(h.title)",
-                        pushBody: "方向：\(dirTxt) · 收盘：\(pStr)\(rrPart) · 本机收盘确认\(notePart)",
-                        summary: "\(h.title) · 收盘 \(pStr)\(rrPart)",
-                        price: h.closePrice,
-                        level: nil,
-                        barCloseMs: sl.targetCloseMs,
-                        matchedCustomIds: cHits.map(\.id)
-                    ))
-                }
-            }
-            try? await Task.sleep(for: .milliseconds(50))
-        }
-
-        for sl in dueSlots where !laggingSlotKeys.contains(sl.sig) {
-            scannedSlots.insert(sl.sig)
-        }
-        return out
+        // OrderSignalV3 retired by owner.
+        return []
     }
 
     // MARK: - 2. 1.618 Fanshen Check/Cross Scanner
@@ -787,7 +593,7 @@ actor LocalSignalAlertScanner {
         }
 
         var dueSlots: [FSlot] = []
-        let boundaries = ["week_1618", "month_1618", "monday_hl"]
+        let boundaries = ["week_1618", "monday_hl"]
         for p in supportedPeriods {
             let tf = p.rawValue
             let stepMs = p.seconds * 1000.0
@@ -839,32 +645,20 @@ actor LocalSignalAlertScanner {
 
         for (sym, slots) in symbolJobs.sorted(by: { $0.key < $1.key }) {
             let needWeek = slots.contains { $0.boundary == "week_1618" || $0.boundary == "monday_hl" }
-            let needMonth = slots.contains { $0.boundary == "month_1618" }
 
             var weeks: [V19WeekRange] = []
-            var months: [MonthFirstWeekRange] = []
-            if needWeek || needMonth {
-                let h1Count = needMonth ? 520 : 220
-                let h1Res = await fetchClosedBars(symbol: sym, period: .h1, targetCount: h1Count, minRequiredOpenSec: nil, nowSec: nowSec)
-                if needWeek {
-                    weeks = SpikeCloudV19Engine.buildWeeks(candles: h1Res.bars, period: .h1, h4Candles: [], backendWeeks: [], cutoffTime: nowSec)
-                }
-                if needMonth {
-                    months = LevelProjection.mergedMonthRanges(candles: h1Res.bars, period: .h1, authoritative: [], settings: monthSettings, cutoffTime: nowSec)
-                }
+            if needWeek {
+                let h1Res = await fetchClosedBars(symbol: sym, period: .h1, targetCount: 220, minRequiredOpenSec: nil, nowSec: nowSec)
+                weeks = SpikeCloudV19Engine.buildWeeks(candles: h1Res.bars, period: .h1, h4Candles: [], backendWeeks: [], cutoffTime: nowSec)
             }
 
             for sl in slots {
+                guard sl.boundary != "month_1618" else { continue }
                 let bounds: (lo: Double, hi: Double, ready: Double, exp: Double)? = {
-                    if sl.boundary == "month_1618" {
-                        guard let m = months.last(where: { (sl.targetOpenSec >= $0.readyMs / 1000.0) && (sl.targetOpenSec < $0.expiresMs / 1000.0) }) else { return nil }
-                        return (m.lower, m.upper, m.readyMs / 1000.0, m.expiresMs / 1000.0)
-                    } else {
-                        guard let w = weeks.last(where: { sl.targetOpenSec >= $0.readyTime && sl.targetOpenSec < $0.expiresTime }) else { return nil }
-                        return sl.boundary == "monday_hl"
-                            ? (w.low, w.high, w.readyTime, w.expiresTime)
-                            : (w.lower1618, w.upper1618, w.readyTime, w.expiresTime)
-                    }
+                    guard let w = weeks.last(where: { sl.targetOpenSec >= $0.readyTime && sl.targetOpenSec < $0.expiresTime }) else { return nil }
+                    return sl.boundary == "monday_hl"
+                        ? (w.low, w.high, w.readyTime, w.expiresTime)
+                        : (w.lower1618, w.upper1618, w.readyTime, w.expiresTime)
                 }()
                 guard let b = bounds else { continue }
 
@@ -899,7 +693,7 @@ actor LocalSignalAlertScanner {
                 let coin = PriceFormatter.shortSymbol(sym)
                 let emoji = hit.side == "long" ? "🟢" : "🔴"
                 let glyphTxt = hit.side == "long" ? "✓ 绿勾做多" : "× 红叉做空"
-                let bLabel = sl.boundary == "month_1618" ? "月1.618外" : (sl.boundary == "monday_hl" ? "周一高低外" : "周1.618外")
+                let bLabel = sl.boundary == "monday_hl" ? "周一高低外" : "周1.618外"
                 let pStr = PriceFormatter.format(hit.closePrice)
                 let notePart = cHits.first(where: { !$0.note.isEmpty }).map { "\n备注：\($0.note)" } ?? ""
                 out.append(LocalAlertDelivery(
@@ -1037,62 +831,8 @@ actor LocalSignalAlertScanner {
         watchlist: [String],
         monthSettings: MonthFibSettings
     ) async -> [LocalAlertDelivery] {
-        guard let gRule = rules.first(where: { $0.id == "month_1618_reclaim" && $0.enabled }) else { return [] }
-        let stepMs = CandlePeriod.h1.seconds * 1000.0
-        let curOpenMs = floor(nowMs / stepMs) * stepMs
-        let targetOpenMs = curOpenMs - stepMs
-        let targetCloseMs = curOpenMs
-        guard nowMs >= targetCloseMs + LocalSignalAlertEngine.closeSettleMs,
-              nowMs <= targetCloseMs + LocalSignalAlertEngine.freshWindowMs,
-              targetCloseMs > (gRule.activatedMs ?? 0) else { return [] }
-
-        let slotKey = "m1618:\(Int64(targetOpenMs))"
-        if scannedSlots.contains(slotKey) { return [] }
-
-        let nowSec = nowMs / 1000.0
-        let targetOpenSec = targetOpenMs / 1000.0
-        var lagging = false
-        var out: [LocalAlertDelivery] = []
-
-        for sym in watchlist {
-            let h1Res = await fetchClosedBars(symbol: sym, period: .h1, targetCount: 520, minRequiredOpenSec: targetOpenSec, nowSec: nowSec)
-            if h1Res.lagging { lagging = true; continue }
-            guard h1Res.ok else { continue }
-
-            let months = LevelProjection.mergedMonthRanges(candles: h1Res.bars, period: .h1, authoritative: [], settings: monthSettings, cutoffTime: nowSec)
-            guard let m = months.last(where: { (targetOpenSec >= $0.readyMs / 1000.0) && (targetOpenSec < $0.expiresMs / 1000.0) }) else { continue }
-            guard let hit = LocalSignalAlertEngine.evaluateMonth1618ReclaimClosedBar(
-                h1Bars: h1Res.bars, lower1618: m.lower, upper1618: m.upper,
-                readySec: m.readyMs / 1000.0, expiresSec: m.expiresMs / 1000.0
-            ) else { continue }
-
-            let key = "m1618:\(sym):\(Int64(hit.barOpenSec * 1000)):\(hit.side)"
-            guard recordFiredKey(key) else { continue }
-
-            let coin = PriceFormatter.shortSymbol(sym)
-            let emoji = hit.side == "long" ? "🟢" : "🔴"
-            let sideTxt = hit.side == "long" ? "下轨收回" : "上轨收回"
-            let pStr = PriceFormatter.format(hit.closePrice)
-            out.append(LocalAlertDelivery(
-                eventKey: key,
-                category: "month_1618",
-                ruleId: "month_1618_reclaim",
-                ruleTitle: "月首周 1.618 收回",
-                symbol: sym,
-                timeframe: "1H",
-                direction: hit.side,
-                pushTitle: "\(emoji) \(coin) · 月首周 1.618 收回 (\(sideTxt))",
-                pushBody: "月首周 1.618 \(PriceFormatter.format(hit.boundPrice)) · 1H 收盘 \(pStr)",
-                summary: "月 1.618 \(sideTxt) · 收盘 \(pStr)",
-                price: hit.closePrice,
-                level: hit.boundPrice,
-                barCloseMs: targetCloseMs,
-                matchedCustomIds: []
-            ))
-            try? await Task.sleep(for: .milliseconds(35))
-        }
-        if !lagging { scannedSlots.insert(slotKey) }
-        return out
+        // Retired by owner: month-first-week 1.618 reclaim scanner is permanently disabled.
+        return []
     }
 
     // MARK: - 5. 4H Trendline 1H Breakout Scanner
@@ -1278,146 +1018,8 @@ actor LocalSignalAlertScanner {
         activatedMs: Double,
         watchlist: [String]
     ) async -> [LocalAlertDelivery] {
-        guard enabled, !isScanningPlaybookMSB else { return [] }
-        let stepMs = CandlePeriod.h1.seconds * 1000.0
-        let curOpenMs = floor(nowMs / stepMs) * stepMs
-        let targetOpenMs = curOpenMs - stepMs
-        let targetCloseMs = curOpenMs
-        guard nowMs >= targetCloseMs + LocalSignalAlertEngine.closeSettleMs,
-              nowMs <= targetCloseMs + LocalSignalAlertEngine.freshWindowMs,
-              targetCloseMs > activatedMs else { return [] }
-
-        let slotKey = "pmsb:\(Int64(targetOpenMs))"
-        if scannedSlots.contains(slotKey) { return [] }
-
-        isScanningPlaybookMSB = true
-        defer { isScanningPlaybookMSB = false }
-
-        // Build deduplicated target list: top 30 watchlist symbols + BTC/ETH guaranteed
-        var symbols: [String] = []
-        var seen = Set<String>()
-        for raw in watchlist.prefix(30) {
-            let norm = raw.uppercased()
-            if !norm.isEmpty && seen.insert(norm).inserted {
-                symbols.append(norm)
-            }
-        }
-        for core in ["BTC-USDT-SWAP", "ETH-USDT-SWAP"] {
-            if seen.insert(core).inserted {
-                symbols.append(core)
-            }
-        }
-        guard !symbols.isEmpty else { return [] }
-
-        let nowSec = nowMs / 1000.0
-        let targetOpenSec = targetOpenMs / 1000.0
-
-        // Fetch BTC 1H closed bars first for M4-A SMT divergence & M4-B leader rotation
-        let btcH1Res = await fetchClosedBars(
-            symbol: "BTC-USDT-SWAP",
-            period: .h1,
-            targetCount: 220,
-            minRequiredOpenSec: targetOpenSec,
-            nowSec: nowSec
-        )
-        if btcH1Res.lagging { return [] }
-        let btcH1Bars = btcH1Res.ok ? btcH1Res.bars : []
-
-        var lagging = false
-        var out: [LocalAlertDelivery] = []
-
-        for sym in symbols {
-            let h1Bars: [Candle]
-            if sym == "BTC-USDT-SWAP" {
-                guard btcH1Res.ok, btcH1Bars.count >= 40 else { continue }
-                h1Bars = btcH1Bars
-            } else {
-                let h1Res = await fetchClosedBars(
-                    symbol: sym,
-                    period: .h1,
-                    targetCount: 220,
-                    minRequiredOpenSec: targetOpenSec,
-                    nowSec: nowSec
-                )
-                if h1Res.lagging { lagging = true; continue }
-                guard h1Res.ok, h1Res.bars.count >= 40 else { continue }
-                h1Bars = h1Res.bars
-            }
-
-            let h4Res = await fetchClosedBars(
-                symbol: sym,
-                period: .h4,
-                targetCount: 220,
-                minRequiredOpenSec: nil,
-                nowSec: nowSec
-            )
-            let h4Bars = h4Res.bars
-
-            let weeks = SpikeCloudV19Engine.buildWeeks(
-                candles: h1Bars,
-                period: .h1,
-                h4Candles: h4Bars,
-                backendWeeks: [],
-                cutoffTime: nowSec
-            )
-            guard !weeks.isEmpty else { continue }
-
-            let trendlines = SpikeCloudV19Engine.compute4HTrendlines(
-                chartCandles: h1Bars,
-                chartPeriod: .h1,
-                nativeH4Candles: h4Bars,
-                cutoffTime: targetOpenSec
-            )
-
-            guard let hit = PlaybookModelEngine.evaluateFreshMSBClosedBar(
-                symbol: sym,
-                h1ClosedBars: h1Bars,
-                weeks: weeks,
-                trendlines: trendlines,
-                btcH1ClosedBars: btcH1Bars
-            ) else {
-                if sym != "BTC-USDT-SWAP" {
-                    try? await Task.sleep(for: .milliseconds(35))
-                }
-                continue
-            }
-
-            let key = "pmsb:\(sym):\(Int64(hit.barOpenSec * 1000)):\(hit.kind.rawValue)"
-            guard recordFiredKey(key) else { continue }
-
-            let coin = PriceFormatter.shortSymbol(sym)
-            let emoji = hit.isLong ? "🟢" : "🔴"
-            let dirStr = hit.isLong ? "long" : "short"
-            let closeStr = PriceFormatter.format(hit.closePrice)
-            let msbStr = PriceFormatter.format(hit.msbLevel)
-            let stopStr = PriceFormatter.format(hit.stopLevel)
-            let tpStr = PriceFormatter.format(hit.targetLevel)
-            out.append(LocalAlertDelivery(
-                eventKey: key,
-                category: "playbook_msb",
-                ruleId: "playbook_msb_1h",
-                ruleTitle: "SPIKE 模型破 MSB · 1H",
-                symbol: sym,
-                timeframe: "1H",
-                direction: dirStr,
-                pushTitle: "\(emoji) \(coin) · 1H 破 MSB (\(hit.kind.shortTitle))",
-                pushBody: "1H 收盘 \(closeStr) · MSB \(msbStr) · 防守 \(stopStr) · 目标 \(tpStr)",
-                summary: "\(hit.kind.shortTitle) · 收盘 \(closeStr) · 目标 \(tpStr)",
-                price: hit.closePrice,
-                level: hit.msbLevel,
-                barCloseMs: targetCloseMs,
-                matchedCustomIds: []
-            ))
-            try? await Task.sleep(for: .milliseconds(35))
-        }
-
-        if !lagging {
-            scannedSlots.insert(slotKey)
-            if scannedSlots.count > 400 {
-                scannedSlots = Set(scannedSlots.suffix(200))
-            }
-        }
-        return out
+        // V2.0 Playbook MSB scanner retired by owner.
+        return []
     }
 
     // MARK: - 8. SPIKE Playbook V3.0 Two-Stage Retest Scanner (1H Swing MSB Forecast + 15m >=30% Deep Rejection Trigger)

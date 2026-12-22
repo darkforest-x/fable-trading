@@ -87,6 +87,11 @@ def test_alert_rules_cutover_custom_alerts_and_price_pause(tmp_path):
 
     snap = client.get("/api/alert-rules").json()
     assert snap["total_rule_count"] == 11
+    assert all(r["id"] != "month_1618_reclaim" for r in snap["rules"])
+    pv3_rule = next(r for r in snap["rules"] if r["id"] == "playbook_v3_retest_15m")
+    assert pv3_rule["enabled"] is True
+    assert pv3_rule["params"]["scope"] == "all"
+    assert pv3_rule["params"]["direction"] == "both"
     fanshen_rule = next(r for r in snap["rules"] if r["id"] == "fanshen_markers")
     assert fanshen_rule["enabled"] is False
     v3_rule = next(r for r in snap["rules"] if r["id"] == "order_signal_v3")
@@ -106,16 +111,16 @@ def test_alert_rules_cutover_custom_alerts_and_price_pause(tmp_path):
     # Post-activation event allowed
     assert is_rule_allowed(tmp_path, "market_spike_25", event_ms=now[0] + 1)[0] is True
 
-    # Update fanshen timeframes & boundary
+    # Update fanshen timeframes & boundary (retired month_1618 falls back / rejected cleanly)
     upd = client.put(
         "/api/alert-rules/fanshen_markers",
-        json={"enabled": True, "params": {"timeframes": ["1H", "4H", "12H"], "boundary": "month_1618", "scope": "watchlist"}},
+        json={"enabled": True, "params": {"timeframes": ["1H", "4H", "12H"], "boundary": "monday_hl", "scope": "watchlist"}},
     )
     assert upd.status_code == 200
     f_after = next(r for r in upd.json()["rules"] if r["id"] == "fanshen_markers")
     assert f_after["enabled"] is True
     assert f_after["params"]["timeframes"] == ["1H", "4H", "12H"]
-    assert f_after["params"]["boundary"] == "month_1618"
+    assert f_after["params"]["boundary"] == "monday_hl"
 
     # Sync watchlist & create custom single-symbol condition alert
     wl_res = client.put("/api/alert-rules/watchlist", json={"symbols": ["SOXS-USDT-SWAP", "ETH-USDT-SWAP"]})
@@ -269,3 +274,75 @@ def test_fanshen_alert_service_end_to_end_scan_and_dedup(tmp_path, monkeypatch):
     assert triggers[0]["symbol"] == "SOXS-USDT-SWAP"
     assert triggers[0]["timeframe"] == "1H"
     assert "红叉 ×" in triggers[0]["summary"]
+
+
+def test_clear_and_delete_alert_triggers_with_watermarks(tmp_path):
+    import sqlite3
+    from yoyo.monitor.alert_rules import record_alert_trigger
+
+    now = [1_796_050_000_000]
+    svc = AlertRulesService(tmp_path, clock=lambda: now[0])
+    app = FastAPI()
+    install_alert_rules(app, svc)
+    client = TestClient(app)
+
+    # Seed trigger_log across categories and ages
+    record_alert_trigger(
+        tmp_path, dedup_key="f1", category="fanshen", rule_id="fanshen_markers",
+        rule_title="勾叉", symbol="BTC-USDT-SWAP", timeframe="1H", direction="long",
+        summary="old fanshen", event_ms=now[0] - 48 * 3_600_000,
+    )
+    record_alert_trigger(
+        tmp_path, dedup_key="f2", category="fanshen", rule_id="fanshen_markers",
+        rule_title="勾叉", symbol="ETH-USDT-SWAP", timeframe="4H", direction="short",
+        summary="recent fanshen", event_ms=now[0] - 2 * 3_600_000,
+    )
+    record_alert_trigger(
+        tmp_path, dedup_key="v3", category="order_v3", rule_id="order_signal_v3",
+        rule_title="做单 V3", symbol="SOL-USDT-SWAP", timeframe="15m", direction="long",
+        summary="recent v3", event_ms=now[0] - 1 * 3_600_000,
+    )
+
+    # Seed a separate spike-alerts.sqlite3 batch to verify watermark hides it without deleting source DB
+    with sqlite3.connect(str(tmp_path / "spike-alerts.sqlite3")) as sdb:
+        sdb.execute(
+            "CREATE TABLE alerts (id INTEGER PRIMARY KEY, side TEXT, first_ms INTEGER, last_ms INTEGER, "
+            "n INTEGER, symbols TEXT, all_symbols TEXT, test INTEGER DEFAULT 0)"
+        )
+        sdb.execute(
+            "INSERT INTO alerts VALUES (1, 'lower', ?, ?, 30, '[\"BTC-USDT-SWAP\"]', NULL, 0)",
+            (now[0] - 10 * 3_600_000, now[0] - 10 * 3_600_000),
+        )
+
+    assert len(client.get("/api/alert-rules").json()["recent_triggers"]) == 4
+
+    # Keep only last 24h -> drops 48h old fanshen, keeps 3 items
+    res24 = client.delete("/api/alert-rules/triggers", params={"category": "all", "keep_hours": 24}).json()
+    assert len(res24["recent_triggers"]) == 3
+    assert all(item["summary"] != "old fanshen" for item in res24["recent_triggers"])
+
+    # Delete a single item (recent v3)
+    v3_id = next(x["id"] for x in res24["recent_triggers"] if x["category"] == "order_v3")
+    res_one = client.delete(f"/api/alert-rules/triggers/{v3_id}").json()
+    assert all(x["id"] != v3_id for x in res_one["recent_triggers"])
+
+    # Clear fanshen category only -> spike batch remains
+    res_f = client.delete("/api/alert-rules/triggers", params={"category": "fanshen"}).json()
+    assert [x["category"] for x in res_f["recent_triggers"]] == ["spike"]
+
+    # Clear all -> empty, yet underlying spike-alerts.sqlite3 audit row is preserved untouched
+    res_all = client.delete("/api/alert-rules/triggers", params={"category": "all"}).json()
+    assert res_all["recent_triggers"] == []
+    assert res_all["triggers_cleared_ms"] == now[0]
+    with sqlite3.connect(str(tmp_path / "spike-alerts.sqlite3")) as sdb:
+        assert sdb.execute("SELECT COUNT(*) FROM alerts").fetchone()[0] == 1
+
+    # New trigger after clear watermark still appears normally
+    now[0] += 60_000
+    record_alert_trigger(
+        tmp_path, dedup_key="f3", category="fanshen", rule_id="fanshen_markers",
+        rule_title="勾叉", symbol="SUI-USDT-SWAP", timeframe="1H", direction="long",
+        summary="fresh after clear", event_ms=now[0],
+    )
+    fresh = client.get("/api/alert-rules").json()["recent_triggers"]
+    assert len(fresh) == 1 and fresh[0]["symbol"] == "SUI-USDT-SWAP"

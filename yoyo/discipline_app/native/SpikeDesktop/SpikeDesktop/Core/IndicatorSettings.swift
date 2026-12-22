@@ -52,9 +52,9 @@ enum GlassAppearanceMode: String, CaseIterable, Codable, Identifiable {
 enum IndicatorSettingsTarget: String, Identifiable, Equatable {
     case cloudV19
     case playbookV3
-    case monthFib
+    case playbookV4
+    case playbookV7
     case dualMA
-    case orderSignalV3
     case momentumV1
     case spikeBurstV1
     case spikeBurstV9
@@ -68,9 +68,9 @@ enum IndicatorSettingsTarget: String, Identifiable, Equatable {
         switch self {
         case .cloudV19: return "SPIKE 云带 V1.9"
         case .playbookV3: return "SPIKE 模型标注 V3.0"
-        case .monthFib: return "月首周 1.618 V1.5"
+        case .playbookV4: return "SPIKE 模型标注 V4.2 · 结构区间"
+        case .playbookV7: return "SPIKE V7.0 · 全合一区间与模型"
         case .dualMA: return "双均线 V1.1"
-        case .orderSignalV3: return "做单指标 V3.0 (1:1 正式版)"
         case .momentumV1: return "动能指标 1.0"
         case .spikeBurstV1: return "SPIKE 强劲爆发 V1"
         case .spikeBurstV9: return "SPIKE V9 · 标的量能时段过滤"
@@ -896,7 +896,10 @@ struct PlaybookV3Settings: Codable, Equatable {
 struct IndicatorSettings: Codable, Equatable {
     var cloudV19: CloudV19Settings = .default
     var playbookV3: PlaybookV3Settings = .default
+    var playbookV4: PlaybookV3Settings = .default
+    var playbookV7: PlaybookV7Settings = .default
     var monthFib: MonthFibSettings = .default
+    var structureRange: StructureRangeSettings = .default
     var dualMA: DualMASettings = .default
     var orderSignalV3: OrderSignalV3Settings = .default
     var momentumV1: MomentumV1Settings = .default
@@ -909,14 +912,17 @@ struct IndicatorSettings: Codable, Equatable {
     static let `default` = IndicatorSettings()
 
     enum CodingKeys: String, CodingKey {
-        case cloudV19, playbookV3, monthFib, dualMA, orderSignalV3
+        case cloudV19, playbookV3, playbookV4, playbookV7, monthFib, structureRange, dualMA, orderSignalV3
         case momentumV1, spikeBurstV1, spikeBurstV9, spikeBurstV131, fanshenV1, stochastic
     }
 
     init(
         cloudV19: CloudV19Settings = .default,
         playbookV3: PlaybookV3Settings = .default,
+        playbookV4: PlaybookV3Settings = .default,
+        playbookV7: PlaybookV7Settings = .default,
         monthFib: MonthFibSettings = .default,
+        structureRange: StructureRangeSettings = .default,
         dualMA: DualMASettings = .default,
         orderSignalV3: OrderSignalV3Settings = .default,
         momentumV1: MomentumV1Settings = .default,
@@ -928,7 +934,10 @@ struct IndicatorSettings: Codable, Equatable {
     ) {
         self.cloudV19 = cloudV19
         self.playbookV3 = playbookV3
+        self.playbookV4 = playbookV4
+        self.playbookV7 = playbookV7
         self.monthFib = monthFib
+        self.structureRange = structureRange
         self.dualMA = dualMA
         self.orderSignalV3 = orderSignalV3
         self.momentumV1 = momentumV1
@@ -943,6 +952,9 @@ struct IndicatorSettings: Codable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         cloudV19 = try c.decodeIfPresent(CloudV19Settings.self, forKey: .cloudV19) ?? .default
         playbookV3 = try c.decodeIfPresent(PlaybookV3Settings.self, forKey: .playbookV3) ?? .default
+        playbookV4 = try c.decodeIfPresent(PlaybookV3Settings.self, forKey: .playbookV4) ?? playbookV3
+        playbookV7 = try c.decodeIfPresent(PlaybookV7Settings.self, forKey: .playbookV7) ?? .default
+        structureRange = try c.decodeIfPresent(StructureRangeSettings.self, forKey: .structureRange) ?? .default
         monthFib = try c.decodeIfPresent(MonthFibSettings.self, forKey: .monthFib) ?? .default
         dualMA = try c.decodeIfPresent(DualMASettings.self, forKey: .dualMA) ?? .default
         orderSignalV3 = try c.decodeIfPresent(OrderSignalV3Settings.self, forKey: .orderSignalV3) ?? .default
@@ -1022,6 +1034,9 @@ struct CandleColorSwatch: Codable, Equatable {
 }
 
 struct CandleStyleSettings: Codable, Equatable {
+    // Leave the manual palette intact while the shared ocean style is pinned.
+    var pinOceanCandles: Bool = true
+
     /// TradingView "K线颜色基于前一收盘价" (`colorBarsOnPreviousClose`)
     var colorBasedOnPrevClose: Bool = false
 
@@ -1039,7 +1054,9 @@ struct CandleStyleSettings: Codable, Equatable {
 
     static let `default` = CandleStyleSettings()
 
+    static let tvClassic = CandleStyleSettings(pinOceanCandles: false)
     static let tvTealRed = CandleStyleSettings(
+        pinOceanCandles: false,
         colorBasedOnPrevClose: false,
         showBody: true,
         bodyUp: CandleColorSwatch(hex: 0x089981, opacity: 1.0),
@@ -1053,6 +1070,7 @@ struct CandleStyleSettings: Codable, Equatable {
     )
 
     static let hollowClassic = CandleStyleSettings(
+        pinOceanCandles: false,
         colorBasedOnPrevClose: false,
         showBody: true,
         bodyUp: CandleColorSwatch(hex: 0x4CAF50, opacity: 0.0),
@@ -1066,6 +1084,7 @@ struct CandleStyleSettings: Codable, Equatable {
     )
 
     static let monochromePro = CandleStyleSettings(
+        pinOceanCandles: false,
         colorBasedOnPrevClose: false,
         showBody: true,
         bodyUp: CandleColorSwatch(hex: 0xD1D4DC, opacity: 1.0),

@@ -10,7 +10,7 @@ import time
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, Field
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.middleware.gzip import GZipMiddleware
@@ -77,10 +77,6 @@ def create_app(runtime=None, start_monitor=True):
     monitor = Monitor(store)
     market_sync = MarketSync(runtime)
     market_context = MarketContext(runtime, market_sync.client)
-    from yoyo.monitor.altcoin_leader_service import LeaderService, install as install_leaders
-    altcoin_leaders = LeaderService(runtime)
-    from yoyo.monitor.vidya_retest_api import VidyaRetestService
-    vidya_retest = VidyaRetestService(runtime)
     from yoyo.monitor.monday_fib_service import MondayFibService, install as install_monday_fib
     monday_fib = MondayFibService(runtime)
 
@@ -93,12 +89,6 @@ def create_app(runtime=None, start_monitor=True):
     trendline_breaks = TrendlineBreakFeed(runtime, symbols_source=lambda: monday_fib.symbols,
                                           quotes_source=fib_quotes)
     monday_fib.listeners.append(trendline_breaks)
-    from yoyo.monitor.month_first_week_1618_service import (MonthFirstWeek1618Service,
-        install as install_month_first_week_1618)
-    # Share MondayFib's confirmed OKX universe, open candle client, public
-    # CandleHub and existing candle1m business websocket.
-    month_first_week_1618 = MonthFirstWeek1618Service(runtime, quote_source=monday_fib,
-                                                       client=monday_fib.client)
     from yoyo.monitor.monday_reclaim_paper import ReclaimPaper, install as install_reclaim_paper
     reclaim_paper = ReclaimPaper(runtime, monday_fib, enable_live_allin3=True, enable_live_wick=True)
     monday_fib.listeners.append(reclaim_paper)
@@ -127,8 +117,15 @@ def create_app(runtime=None, start_monitor=True):
     from yoyo.monitor.price_alerts import PriceAlertService, install as install_price_alerts
     price_alerts = PriceAlertService(runtime, quotes_fn=fib_quotes)
     from yoyo.monitor.fanshen_alerts import FanshenAlertService, install as install_fanshen_alerts
-    fanshen_alerts = FanshenAlertService(runtime, monday_fib=monday_fib, month_fib=month_first_week_1618,
-                                         client=monday_fib.client)
+    fanshen_alerts = FanshenAlertService(runtime, monday_fib=monday_fib, client=monday_fib.client)
+    from yoyo.monitor.playbook_v3_alerts import PlaybookV3AlertService, install as install_playbook_v3_alerts
+    playbook_v3_alerts = PlaybookV3AlertService(
+        runtime,
+        monday_fib=monday_fib,
+        quotes_fn=fib_quotes,
+        trendline_states_fn=trendline_breaks.screener_states,
+        client=monday_fib.client,
+    )
     from yoyo.monitor.full_history_store import FullHistoryStore, install as install_full_history
     full_history = FullHistoryStore(runtime, clock=monday_fib.client.clock)
     from yoyo.monitor.order_signal_v3_alerts import (
@@ -146,10 +143,10 @@ def create_app(runtime=None, start_monitor=True):
         runtime,
         clock=monday_fib.client.clock,
         monday_fib=monday_fib,
-        month_fib=month_first_week_1618,
         trendline_breaks=trendline_breaks,
         on_change=lambda: (
             fanshen_alerts.notify_config_changed(),
+            playbook_v3_alerts.notify_config_changed(),
             order_v3_alerts.notify_config_changed(),
             full_history.wake.set(),
         ),
@@ -162,25 +159,21 @@ def create_app(runtime=None, start_monitor=True):
             fcntl.flock(lockfile, fcntl.LOCK_EX | fcntl.LOCK_NB)
             if start_monitor:
                 store.pause_v130(int(time.time()*1000), 'owner: signal center uses 12H EMA cloud + 1.618 reclaim')
-                monitor.start()
-                # Owner retired the market workspace on 2026-10-23.
-                # Keep shared quotes, Monday monitoring and execution independent.
-                altcoin_leaders.start()
-                vidya_retest.start()
+                # Owner slimmed port 8766 on 2026-12-22: retired monitor legacy
+                # threads, altcoin_leaders, vidya_retest, month_first_week_1618,
+                # yolo_workbench worker, copier, and full_history background sync.
+                monitor.refresh_status()
                 monday_fib.start()
-                month_first_week_1618.start()
                 reclaim_paper.start()
                 spike_alert.start()
                 breadth_paper.start()
                 price_alerts.start()
                 fanshen_alerts.start()
+                playbook_v3_alerts.start()
                 order_v3_alerts.start()
-                full_history.start()
                 app.state.cloud_signals.start()
                 trendline_breaks.start()
                 trendline_l3s1_paper.start()
-            if start_monitor:
-                app.state.start_yolo_workbench()
             # Owner 2026-11-06 retired the paper desk's background feed: no
             # all-market ticker/mark polling and no automatic limit/TP/SL/
             # liquidation checks. Page reads still fetch quotes on demand and
@@ -197,19 +190,17 @@ def create_app(runtime=None, start_monitor=True):
             app.state.yolo_workbench_supervisor.close()
             app.state.paper_desk_worker.close()
             app.state.paper_desk_market.close()
-            vidya_retest.close()
             reclaim_paper.close()
             spike_alert.close()
             breadth_paper.close()
             fanshen_alerts.close()
+            playbook_v3_alerts.close()
             order_v3_alerts.close()
             full_history.close()
             price_alerts.close()
-            month_first_week_1618.close()
             monday_fib.close()
             market_context.close()
             market_sync.close()
-            altcoin_leaders.close()
             monitor.close()
             lockfile.close()
 
@@ -221,35 +212,47 @@ def create_app(runtime=None, start_monitor=True):
     install_market_workstation(app)
     from yoyo.monitor.signal_cache import SignalReadCache
     app.state.signal_read_cache = SignalReadCache(store)
-    app.state.altcoin_leaders = altcoin_leaders
-    install_leaders(app, altcoin_leaders)
 
     from yoyo.monitor.notification_api import install as install_notifications
     install_notifications(app, runtime, monitor)
-    from yoyo.monitor.copier_proxy import install as install_copier
-    install_copier(app)
     from yoyo.okx_execution.dashboard import install as install_okx_dashboard
     install_okx_dashboard(app)
-    from yoyo.monitor.vidya_retest_api import install as install_vidya_retest
-    install_vidya_retest(app, runtime, vidya_retest)
     install_monday_fib(app, monday_fib)
-    install_month_first_week_1618(app, month_first_week_1618)
     install_reclaim_paper(app, reclaim_paper)
     install_spike_alert(app, spike_alert)
     install_breadth_paper(app, breadth_paper)
     install_trendline_l3s1_paper(app, trendline_l3s1_paper)
     install_price_alerts(app, price_alerts)
     install_fanshen_alerts(app, fanshen_alerts)
+    install_playbook_v3_alerts(app, playbook_v3_alerts)
     install_order_v3_alerts(app, order_v3_alerts)
     install_full_history(app, full_history)
     install_alert_rules(app, alert_rules)
     from yoyo.monitor.monday_candles import install as install_monday_candles
     install_monday_candles(app, runtime)
-    from yoyo.monitor.month_first_week_chart import install as install_month_chart
-    install_month_chart(app, month_first_week_1618, paper=reclaim_paper)
+    from yoyo.monitor.touch_reclaims import install as install_touch_reclaims
+    if hasattr(app.state, "monday_chart_history"):
+        install_touch_reclaims(
+            app,
+            monday_book=monday_fib.book,
+            month_book=None,
+            history=app.state.monday_chart_history,
+            owner=monday_fib,
+            paper=reclaim_paper,
+        )
     from yoyo.monitor.cloud_signals import install as install_cloud_signals
     install_cloud_signals(app, runtime)
     install_trendline_breaks(app, trendline_breaks)
+    from yoyo.monitor.watchlist_screener import WatchlistScreener, install as install_watchlist_screener
+    watchlist_screener = WatchlistScreener(
+        runtime,
+        monday_fib=monday_fib,
+        trendline_breaks=trendline_breaks,
+        touch_reclaim_reader=getattr(app.state, "touch_reclaim_reader", None),
+        playbook_v3_alerts=playbook_v3_alerts,
+        clock=monday_fib.client.clock,
+    )
+    install_watchlist_screener(app, watchlist_screener)
     from yoyo.monitor.strategy_backtest import install as install_strategy_backtest
     install_strategy_backtest(app, runtime=runtime)
     from yoyo.monitor.breadth_replay import install as install_breadth_replay
@@ -275,12 +278,16 @@ def create_app(runtime=None, start_monitor=True):
     def workspace_boot():
         return Response(boot_bundle(STATIC)[0], media_type='text/javascript')
 
-    @app.get('/static/workspace-signals.js')
-    def workspace_signals_script():
-        bundle = group_bundles(STATIC, 'signals').get('js')
-        if bundle is None:
-            raise HTTPException(404, 'script_not_found')
-        return Response(bundle[0], media_type='text/javascript')
+    @app.get('/static/workspace-{name}.js')
+    def workspace_group_script(name: str):
+        bundle = group_bundles(STATIC, name).get('js')
+        if bundle is not None:
+            return Response(bundle[0], media_type='text/javascript')
+        if name.isascii() and name.replace('-', '').isalnum():
+            path = STATIC / f'workspace-{name}.js'
+            if path.is_file():
+                return FileResponse(path, media_type='text/javascript')
+        raise HTTPException(404, 'script_not_found')
 
     @app.get('/static/workspace-{name}.css')
     def workspace_styles(name: str):
@@ -585,12 +592,19 @@ def create_app(runtime=None, start_monitor=True):
     from yoyo.research_workspace.api import install as install_research_workspace
     install_research_workspace(app, runtime)
     from yoyo.yolo_workbench.api import install as install_yolo_workbench
-    install_yolo_workbench(app, runtime, launch_worker=start_monitor)
+    install_yolo_workbench(app, runtime, launch_worker=False)
     from yoyo.okx_execution.manual_api import install as install_manual_live
     install_manual_live(app, app.state.yolo_workbench)
 
     from yoyo.monitor.pro.delivery import install as install_pro
     install_pro(app)
+
+    playbook_dir = Path(__file__).resolve().parents[2] / "docs" / "playbook"
+    if playbook_dir.is_dir():
+        @app.get("/playbook", include_in_schema=False)
+        def playbook_redirect():
+            return RedirectResponse(url="/playbook/")
+        app.mount("/playbook", StaticFiles(directory=str(playbook_dir), html=True), name="playbook")
 
     app.mount("/coin-assets", StaticFiles(directory=str(coin_root(STATIC)), check_dir=False), name="coin-assets")
     app.mount("/static", StaticFiles(directory=str(STATIC), check_dir=False), name="static")

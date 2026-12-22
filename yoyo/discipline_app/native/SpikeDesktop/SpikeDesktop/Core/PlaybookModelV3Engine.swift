@@ -10,22 +10,37 @@ import SwiftUI
 enum PlaybookV3RangeScope: String, Codable, Equatable {
     case weeklyMonday = "Mon"
     case monthlyFirstWeek = "MoW1"
+    case structure = "Structure"
+
+    var title: String {
+        switch self {
+        case .weeklyMonday: return "周一区间"
+        case .monthlyFirstWeek: return "月首周区间"
+        case .structure: return "结构区间"
+        }
+    }
+
+    func usesQuarterHourRetests(_ period: CandlePeriod) -> Bool {
+        self == .weeklyMonday || (self == .structure && period.seconds >= 900 && period.seconds <= 14400)
+    }
 
     var highTag: String {
-        self == .weeklyMonday ? "MonH" : "MoH"
+        self == .structure ? "结构高点" : (self == .weeklyMonday ? "MonH" : "MoH")
     }
 
     var lowTag: String {
-        self == .weeklyMonday ? "MonL" : "MoL"
+        self == .structure ? "结构低点" : (self == .weeklyMonday ? "MonL" : "MoL")
     }
 }
 
-struct PlaybookV3MotherRange: Equatable {
+struct PlaybookV3MotherRange: Codable, Equatable {
     let key: String
     let scope: PlaybookV3RangeScope
     let startTime: Double
     let readyTime: Double
     var expiresTime: Double
+    // Set only by V4 for the one post-break sweep. The original window stays closed.
+    var recoverySweepTime: Double? = nil
     let high: Double
     let low: Double
     let upper1618: Double
@@ -35,6 +50,18 @@ struct PlaybookV3MotherRange: Equatable {
     var mid: Double { (high + low) * 0.5 }
     var upper113: Double { low + 1.13 * span }
     var lower113: Double { high - 1.13 * span }
+
+    init(structure: StructureRange) {
+        key = structure.id
+        scope = .structure
+        startTime = min(structure.highTime, structure.lowTime)
+        readyTime = structure.readyTime
+        expiresTime = .infinity
+        high = structure.high
+        low = structure.low
+        upper1618 = structure.upper
+        lower1618 = structure.lower
+    }
 
     init(from wk: V19WeekRange) {
         self.key = wk.weekKey
@@ -61,7 +88,7 @@ struct PlaybookV3MotherRange: Equatable {
     }
 }
 
-struct PlaybookV3QualityScore: Equatable {
+struct PlaybookV3QualityScore: Codable, Equatable {
     let score: Int        // 0...100
     let grade: String     // "S" | "A" | "B" | "C"
     let reasons: [String]
@@ -70,7 +97,7 @@ struct PlaybookV3QualityScore: Equatable {
     var fullBadge: String { "\(grade) \(score)" }
 }
 
-struct PlaybookV3Annotation: Equatable, Identifiable {
+struct PlaybookV3Annotation: Codable, Equatable, Identifiable {
     let rangeKey: String
     let rangeScope: PlaybookV3RangeScope
     let isLiveRange: Bool
@@ -137,6 +164,7 @@ struct PlaybookV3Annotation: Equatable, Identifiable {
     let midStartTime: Double
     let midEndTime: Double
     let midPrice: Double
+    var isRecovery: Bool = false
 
     var id: String {
         "\(rangeScope.rawValue)-\(rangeKey)-\(kind.rawValue)-\(Int64(originTime))"
@@ -205,6 +233,16 @@ struct PlaybookModelV3Snapshot: Equatable {
     let annotations: [PlaybookV3Annotation]
     let liveRadar: PlaybookV3LiveRadar?
     var historyStats: PlaybookV3HistoryStats? = nil
+
+    // Only the extension and its old boundaries are references for the reversal.
+    // Keep them separate from the active range, its lifetime and pin selection.
+    var recoveryEnds: [String: Double] {
+        var result: [String: Double] = [:]
+        for ann in annotations where ann.isRecovery {
+            result[ann.rangeKey] = ann.isLiveRange ? .infinity : ann.midEndTime
+        }
+        return result
+    }
 
     static let empty = PlaybookModelV3Snapshot(
         fingerprint: "",
@@ -412,6 +450,46 @@ enum PlaybookModelV3Engine {
             return true
         }.sorted { $0.time < $1.time }
 
+        let ranges: [PlaybookV3MotherRange] = {
+            switch scope {
+            case .structure:
+                return [] // Only V4 supplies structure windows.
+            case .weeklyMonday:
+                return weeks
+                    .filter { $0.span > 0 && $0.low > 0 && $0.span / $0.low >= 0.004 }
+                    .map { PlaybookV3MotherRange(from: $0) }
+                    .sorted { $0.startTime < $1.startTime }
+            case .monthlyFirstWeek:
+                var list = monthRanges
+                    .filter { $0.isValid && ($0.high - $0.low) / $0.low >= 0.005 }
+                    .map { PlaybookV3MotherRange(from: $0) }
+                    .sorted { $0.startTime < $1.startTime }
+                // Extend each month's first-week range smoothly until the NEXT month's first complete week finishes,
+                // eliminating the 1–14 day dead gap at the start of every new calendar month!
+                for i in list.indices {
+                    if i + 1 < list.count {
+                        list[i].expiresTime = max(list[i].expiresTime, list[i + 1].readyTime)
+                    } else {
+                        list[i].expiresTime = max(list[i].expiresTime, list[i].expiresTime + 14.0 * 86_400.0)
+                    }
+                }
+                return list
+            }
+        }()
+
+        return evaluate(symbol: symbol, chartPeriod: chartPeriod, sorted: sorted, evalPeriod: evalPeriod,
+                        m15Candles: m15Candles, scope: scope, ranges: ranges, trendlines: trendlines,
+                        btcH1Candles: btcH1Candles, settings: settings, isLastEvalBarLive: isLastEvalBarLive,
+                        cutoffTime: cutoffTime)
+    }
+
+    /// V3 and V4 share every model, scoring rule, filter and plan. Callers own the anchor clock.
+    static func evaluate(
+        symbol: String, chartPeriod: CandlePeriod, sorted: [Candle], evalPeriod: CandlePeriod,
+        m15Candles: [Candle], scope: PlaybookV3RangeScope, ranges: [PlaybookV3MotherRange],
+        trendlines: [V19TrendlineRec], btcH1Candles: [Candle], settings: PlaybookV3Settings,
+        isLastEvalBarLive: Bool, cutoffTime: Double?
+    ) -> PlaybookModelV3Snapshot {
         guard sorted.count >= 12 else {
             return PlaybookModelV3Snapshot(
                 fingerprint: "",
@@ -436,33 +514,8 @@ enum PlaybookModelV3Engine {
         let lastClosedTime = lastClosed.time
         let lastClosedCloseTime = lastClosedTime + evalPeriod.seconds
 
-        let ranges: [PlaybookV3MotherRange] = {
-            switch scope {
-            case .weeklyMonday:
-                return weeks
-                    .filter { $0.span > 0 && $0.low > 0 && $0.span / $0.low >= 0.004 }
-                    .map { PlaybookV3MotherRange(from: $0) }
-                    .sorted { $0.startTime < $1.startTime }
-            case .monthlyFirstWeek:
-                var list = monthRanges
-                    .filter { $0.isValid && ($0.high - $0.low) / $0.low >= 0.005 }
-                    .map { PlaybookV3MotherRange(from: $0) }
-                    .sorted { $0.startTime < $1.startTime }
-                // Extend each month's first-week range smoothly until the NEXT month's first complete week finishes,
-                // eliminating the 1–14 day dead gap at the start of every new calendar month!
-                for i in list.indices {
-                    if i + 1 < list.count {
-                        list[i].expiresTime = max(list[i].expiresTime, list[i + 1].readyTime)
-                    } else {
-                        list[i].expiresTime = max(list[i].expiresTime, list[i].expiresTime + 14.0 * 86_400.0)
-                    }
-                }
-                return list
-            }
-        }()
-
         let m15Closed: [Candle] = {
-            guard scope == .weeklyMonday else { return [] }
+            guard scope.usesQuarterHourRetests(evalPeriod) else { return [] }
             let raw = (evalPeriod == .m15) ? sorted : m15Candles
             return raw.filter { c in
                 guard c.isValid else { return false }
@@ -480,7 +533,8 @@ enum PlaybookModelV3Engine {
             return true
         }.sorted { $0.time < $1.time }
 
-        let fp = "v3|\(symbol)|\(chartPeriod.rawValue)|\(evalPeriod.rawValue)|\(scope.rawValue)|\(sorted.count)|\(Int64(lastClosedTime))|r\(ranges.count)|\(ranges.last?.key ?? "")|m15:\(m15Closed.count)|tl:\(trendlines.count)|btc:\(btcSorted.count)|\(settings.fingerprint)|\(Int64(cutoffTime ?? 0))"
+        let version = scope == .structure ? "v4" : "v3"
+        let fp = "\(version)|\(symbol)|\(chartPeriod.rawValue)|\(evalPeriod.rawValue)|\(scope.rawValue)|\(sorted.count)|\(Int64(lastClosedTime))|r\(ranges.count)|\(ranges.last?.key ?? "")|m15:\(m15Closed.count)|tl:\(trendlines.count)|btc:\(btcSorted.count)|\(settings.fingerprint)|\(Int64(cutoffTime ?? 0))"
 
         guard !ranges.isEmpty else {
             return PlaybookModelV3Snapshot(
@@ -509,6 +563,12 @@ enum PlaybookModelV3Engine {
             }
             rangeLookup[range.key] = range
             let isLive = lastClosedCloseTime < range.expiresTime - 1.0
+            var enabled = settings
+            if range.recoverySweepTime != nil {
+                for kind in enabled.enabledModelList where kind != .m1c {
+                    enabled.setEnabled(kind, false)
+                }
+            }
             let (anns, radar) = evaluateMotherRangeCausal(
                 symbol: symbol,
                 range: range,
@@ -528,10 +588,10 @@ enum PlaybookModelV3Engine {
                 isBTC: isBTC,
                 isTop20: isTop20,
                 isLiveRange: isLive,
-                settings: settings
+                settings: enabled
             )
             allAnnotations.append(contentsOf: anns)
-            if isLive {
+            if isLive, range.recoverySweepTime == nil || radar?.kind == .m1c {
                 liveRadar = radar
             }
         }
@@ -1317,6 +1377,17 @@ enum PlaybookModelV3Engine {
         let longWatching: M1SideState?
     }
 
+    // Structure charts can have hundreds of ranges in one loaded history.
+    static func firstIndex(atOrAfter time: Double, in bars: [Candle]) -> Int {
+        var lo = 0
+        var hi = bars.count
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2
+            if bars[mid].time < time { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
+    }
+
     private static func runM1CausalTracker(
         range: PlaybookV3MotherRange,
         bars: [Candle],
@@ -1325,20 +1396,20 @@ enum PlaybookModelV3Engine {
         isSH: [Bool],
         isSL: [Bool]
     ) -> M1TrackerResult {
-        guard let r0 = bars.firstIndex(where: { $0.time >= range.readyTime && $0.time < range.expiresTime }),
-              r0 <= endIdx else {
+        let r0 = firstIndex(atOrAfter: range.recoverySweepTime ?? range.readyTime, in: bars)
+        guard r0 <= endIdx, r0 < bars.count, bars[r0].time < range.expiresTime else {
             return M1TrackerResult(r0: 0, r1: -1, minPivotIdx: 2, shortConfirmed: [], shortWatching: nil, longConfirmed: [], longWatching: nil)
         }
         var r1 = r0
         while r1 + 1 <= endIdx && bars[r1 + 1].time < range.expiresTime {
             r1 += 1
         }
-        let rangeStartIdx = bars.firstIndex(where: { $0.time >= range.startTime }) ?? max(0, r0 - 24)
+        let rangeStartIdx = firstIndex(atOrAfter: range.startTime, in: bars)
         let minPivotIdx = max(2, rangeStartIdx)
 
         var shortSt = M1SideState()
         var shortConfirmed: [M1SideState] = []
-        var longSt = M1SideState()
+        var longSt = M1SideState(armed: range.recoverySweepTime != nil)
         var longConfirmed: [M1SideState] = []
 
         for i in r0...r1 {
@@ -1465,8 +1536,8 @@ enum PlaybookModelV3Engine {
                                 longSt.sweepExtreme = b.low
                                 let hit1618 = b.low < range.lower1618
                                 longSt.swept1618 = hit1618
-                                // Anchor outer Demand cleanly at -1.618 when -1.618 is swept, otherwise MonL
-                                longSt.anchorBound = hit1618 ? range.lower1618 : range.low
+                                // Only a post-break recovery must also reclaim the original low.
+                                longSt.anchorBound = hit1618 && range.recoverySweepTime == nil ? range.lower1618 : range.low
                                 longSt.msbIdx = sw.idx
                                 longSt.msbPrice = sw.price
                                 longSt.msbSource = sw.source
@@ -1476,6 +1547,13 @@ enum PlaybookModelV3Engine {
                     if longSt.sweeping && i > longSt.sweepIdx {
                         let bound = longSt.anchorBound > 0 ? longSt.anchorBound : range.low
                         if b.close > bound && b.close > longSt.msbPrice {
+                            if range.recoverySweepTime != nil {
+                                // A late break still describes the pattern, never a tradable retest.
+                                longSt.skippedPastMid = b.close >= range.mid
+                                longSt.confirmedIdx = i
+                                longConfirmed.append(longSt)
+                                break
+                            }
                             if b.close >= range.mid {
                                 longSt.skippedPastMid = true
                             } else {
@@ -1541,10 +1619,15 @@ enum PlaybookModelV3Engine {
         let nowPrice = nowBar.close
         let projEndTime = min(range.expiresTime, nowTime + 12.0 * step)
         let ratio = min(max(settings.deepRetestRatio, 0.10), 0.70)
-        // Weekly scope uses exact `retestWindowHours` (default 12h); monthly scope scales to 12 eval bars
-        let retestWindowSec: Double = (range.scope == .weeklyMonday)
+        // Keep the V3 retest clock on each corresponding chart timeframe.
+        let retestWindowSec: Double = range.scope == .weeklyMonday || (range.scope == .structure && step <= 14400)
             ? Double(max(1, settings.retestWindowHours)) * 3600.0
             : max(Double(settings.retestWindowHours) * 3600.0, 12.0 * step)
+
+        func retestNote(_ boundary: String, at price: Double) -> String {
+            let level = boundary + " " + fmtPrice(price, isBTC: isBTC)
+            return range.scope == .structure ? "等待回踩 · " + level : "盘中触及" + level + " 即报"
+        }
 
         var candidates: [(priority: Int, ann: PlaybookV3Annotation, radar: PlaybookV3LiveRadar?)] = []
 
@@ -1552,6 +1635,7 @@ enum PlaybookModelV3Engine {
         //   1) Outer Supply/Demand zone (`>=30%` Deep OR `<30%` Retest edge) + reclaim inside `reclaimLine`
         //   2) 0.618 OTE / MSB S/R-flip pullback (catches textbook strong-momentum retests like ETH 12/02 @ 0.618!)
         // Also verifies m15 lower timestamp bound before switching to 15m bars (fixes historical >21d false cancellations).
+        var lastRecoveryCheck: Double?
         func scanDeepRetest(
             isLong: Bool,
             confirmIdx: Int,
@@ -1568,10 +1652,14 @@ enum PlaybookModelV3Engine {
             touchedDeep: Bool
         ) {
             let confirmCloseSec = bars[confirmIdx].time + step
+            if range.recoverySweepTime != nil && bars[confirmIdx].close >= range.mid {
+                return (nil, "PastMid", false, false)
+            }
             let deadline = min(range.expiresTime, confirmCloseSec + retestWindowSec)
             let closeStopPx = isLong ? sweepExtreme * 0.9985 : sweepExtreme * 1.0015
             let hardStopPx = isLong ? sweepExtreme * 0.985 : sweepExtreme * 1.015
-            let reclaimLine = isLong ? min(anchorBound, msbPrice) : max(anchorBound, msbPrice)
+            let recovery = range.recoverySweepTime != nil
+            let reclaimLine = recovery ? range.low : (isLong ? min(anchorBound, msbPrice) : max(anchorBound, msbPrice))
 
             func scanBars(_ series: [Candle], barStep: Double, is15m: Bool) -> (
                 triggered: (time: Double, price: Double, extremeTime: Double, extremePrice: Double, isDeep: Bool, isOte: Bool, is15m: Bool)?,
@@ -1592,6 +1680,7 @@ enum PlaybookModelV3Engine {
                 for b in series {
                     if b.time < confirmCloseSec - 1.0 { continue }
                     if b.time + barStep > deadline + 1.0 { break }
+                    if recovery { lastRecoveryCheck = b.time + barStep }
                     if isLong {
                         // Once a retest trigger is already captured, stop upgrading as soon as price expands past Mid or opposite boundary
                         if bestTrig != nil {
@@ -1601,6 +1690,7 @@ enum PlaybookModelV3Engine {
                             if b.high >= range.high { return (nil, "Hit Opp", touchedEdge, touchedDeep) }
                             if b.close < closeStopPx || b.low <= hardStopPx { return (nil, "Stopped", touchedEdge, touchedDeep) }
                         }
+                        if recovery && b.close >= range.mid { return (nil, "PastMid", touchedEdge, touchedDeep) }
                         if b.low <= zoneHigh {
                             touchedEdge = true
                             if b.low < extPx { extPx = b.low; extTime = b.time }
@@ -1609,7 +1699,7 @@ enum PlaybookModelV3Engine {
                         let impulse = postImpulseExt - sweepExtreme
                         let oteLvl = postImpulseExt - 0.618 * impulse
                         let oteTrigger = min(msbPrice, oteLvl)
-                        if !touchedEdge && impulse > 0 && postImpulseExt > msbPrice && b.low <= oteTrigger {
+                        if !recovery && !touchedEdge && impulse > 0 && postImpulseExt > msbPrice && b.low <= oteTrigger {
                             touchedOte = true
                             if b.low < extPx { extPx = b.low; extTime = b.time }
                         }
@@ -1624,6 +1714,7 @@ enum PlaybookModelV3Engine {
                                 bestTrig = (b.time, b.close, extTime, finalExt, false, true, is15m)
                             }
                         }
+                        if recovery && bestTrig != nil { break }
                         postImpulseExt = max(postImpulseExt, b.high)
                     } else {
                         if bestTrig != nil {
@@ -1668,7 +1759,7 @@ enum PlaybookModelV3Engine {
                 return (nil, nil, touchedEdge, touchedDeep)
             }
 
-            let use15m = (range.scope == .weeklyMonday)
+            let use15m = range.scope.usesQuarterHourRetests(period)
                 && !m15Closed.isEmpty
                 && (m15Closed.first?.time ?? Double.greatestFiniteMagnitude) <= confirmCloseSec + 900.0
                 && (m15Closed.last?.time ?? 0) >= confirmCloseSec
@@ -1685,8 +1776,9 @@ enum PlaybookModelV3Engine {
         }
 
         // Helper: resolve endpoint inside mother range after entry or confirm (terminates cleanly at swing extreme once reversed!)
-        func resolveOutcome(isLong: Bool, fromTime: Double, entryPx: Double) -> (time: Double, price: Double, pct: Double, label: String, projected: Bool) {
-            let startI = bars.firstIndex(where: { $0.time >= fromTime }) ?? r0
+        func resolveOutcome(isLong: Bool, fromTime: Double, entryPx: Double, moveOnly: Bool = false) -> (time: Double, price: Double, pct: Double, label: String, projected: Bool) {
+            let index = firstIndex(atOrAfter: fromTime, in: bars)
+            let startI = index < bars.count ? index : r0
             var bestI = min(r1, startI)
             var bestP = isLong ? bars[bestI].high : bars[bestI].low
             if startI < r1 {
@@ -1702,6 +1794,7 @@ enum PlaybookModelV3Engine {
                 ? max(0, (bestP - entryPx) / max(entryPx, 1e-9) * 100.0)
                 : max(0, (entryPx - bestP) / max(entryPx, 1e-9) * 100.0)
             let sign = isLong ? "+" : "-"
+            let format = moveOnly || range.recoverySweepTime != nil ? "波幅 %@%.1f%%" : "TP %@%.1f%%"
 
             if isLiveRange {
                 let livePct = isLong
@@ -1711,11 +1804,11 @@ enum PlaybookModelV3Engine {
                 // terminate the red/green dashed leg cleanly at the true extreme instead of dragging it across the bounce!
                 let legRetraced = bestPct >= 2.5 && bestI < r1 && (bestPct - livePct) >= max(1.2, bestPct * 0.20)
                 if legRetraced {
-                    return (bars[bestI].time, bestP, bestPct, String(format: "TP %@%.1f%%", sign, bestPct), false)
+                    return (bars[bestI].time, bestP, bestPct, String(format: format, sign, bestPct), false)
                 }
                 return (nowTime, nowPrice, livePct, String(format: "%@%.1f%%", sign, livePct), true)
             }
-            return (bars[bestI].time, bestP, bestPct, String(format: "TP %@%.1f%%", sign, bestPct), false)
+            return (bars[bestI].time, bestP, bestPct, String(format: format, sign, bestPct), false)
         }
 
         // ---- 1) M1-B / M1-D (Short: Bearish Continuation M1-B vs Top Reversal M1-D) ----
@@ -1898,7 +1991,7 @@ enum PlaybookModelV3Engine {
                         headline: radarHeadline,
                         triggerDetail: "供应区 \(fmtPrice(sdLo, isBTC: isBTC))–\(fmtPrice(sdHi, isBTC: isBTC)) · MSB \(fmtPrice(msbP, isBTC: isBTC))",
                         riskTargetDetail: "止损 > \(fmtPrice(swpHi * 1.0015, isBTC: isBTC)) · 中轴 \(fmtPrice(range.mid, isBTC: isBTC)) · 目标 \(fmtPrice(range.low, isBTC: isBTC))",
-                        warningNote: st == .invalidated ? "形态已失效 · 切勿追空" : (st == .msbConfirmed ? "盘中触及供应区下沿 \(fmtPrice(sdLo, isBTC: isBTC)) 即报" : nil),
+                        warningNote: st == .invalidated ? "形态已失效 · 切勿追空" : (st == .msbConfirmed ? retestNote("供应区下沿", at: sdLo) : nil),
                         factorTags: tags,
                         qualityScore: qScore,
                         retestRemainingSec: remaining,
@@ -1989,7 +2082,9 @@ enum PlaybookModelV3Engine {
                 let bound = wave.anchorBound > 0 ? wave.anchorBound : range.low
                 let msbI = wave.msbIdx
                 let msbP = wave.msbPrice
-                let (sdLo, sdHi) = sdZoneBounds(isLong: true, anchorBound: bound, msbPrice: msbP, sweepExtreme: swpLo, range: range)
+                // The reclaimed M1-C demand spans the wick up to the original range low.
+                let (sdLo, sdHi) = range.recoverySweepTime != nil ? (swpLo, range.low) :
+                    sdZoneBounds(isLong: true, anchorBound: bound, msbPrice: msbP, sweepExtreme: swpLo, range: range)
                 let confirmCloseSec = bars[cIdx].time + step
                 let expirySec = min(range.expiresTime, confirmCloseSec + retestWindowSec)
                 let deepPx = bound - ratio * (bound - swpLo)
@@ -2005,7 +2100,10 @@ enum PlaybookModelV3Engine {
                     zoneLow: sdLo, zoneHigh: sdHi, sweepExtreme: swpLo, deepPrice: deepPx
                 )
                 let expiredOrInvalid = (retest.triggered == nil) && (retest.invalidatedReason != nil)
-                let showThis = isLiveRange || !expiredOrInvalid || settings.showHistoryExpiredZones
+                let recovery = range.recoverySweepTime != nil
+                let tracking = isLiveRange && !(recovery && expiredOrInvalid)
+                let showThis = tracking || !expiredOrInvalid || settings.showHistoryExpiredZones
+                let msbText = recovery ? PriceFormatter.format(msbP) : fmtPrice(msbP, isBTC: isBTC)
 
                 if showThis {
                     let st: PlaybookLiveStage = {
@@ -2027,7 +2125,7 @@ enum PlaybookModelV3Engine {
                         return min(range.expiresTime, min(expirySec, bars[cIdx].time + 12.0 * step))
                     }()
                     let showTarget = ((retest.triggered != nil) && outRes.pct >= 0.5)
-                        || (isLiveRange && isLatestWave && !expiredOrInvalid && outRes.pct >= 0.5)
+                        || (range.recoverySweepTime == nil && isLiveRange && isLatestWave && !expiredOrInvalid && outRes.pct >= 0.5)
                     let retestDelay: Double? = retest.triggered.map { max(0, $0.time - confirmCloseSec) }
                     let qScore = computeQualityScore(
                         isTop20: isTop20,
@@ -2040,6 +2138,7 @@ enum PlaybookModelV3Engine {
                     )
                     let entryLbl: String? = retest.triggered.map { tr in
                         let prefix = tr.isDeep ? "Deep" : (tr.isOte ? "OTE" : "Retest")
+                        if recovery { return "回踩 \(PriceFormatter.format(tr.extremePrice)) · 收 \(PriceFormatter.format(tr.price))" }
                         return "\(prefix) \(fmtPrice(tr.extremePrice, isBTC: isBTC))"
                     }
                     let baseCode = resolvedKind.rawValue
@@ -2047,7 +2146,7 @@ enum PlaybookModelV3Engine {
                     let ann = PlaybookV3Annotation(
                         rangeKey: range.key,
                         rangeScope: range.scope,
-                        isLiveRange: isLiveRange && isLatestWave,
+                        isLiveRange: tracking && isLatestWave,
                         kind: resolvedKind,
                         isLong: true,
                         stage: st,
@@ -2055,11 +2154,11 @@ enum PlaybookModelV3Engine {
                         movePct: outRes.pct,
                         originTime: bars[swpI].time,
                         originPrice: swpLo,
-                        originLabel: "\(baseCode) [\(qScore.score)]",
+                        originLabel: wave.skippedPastMid ? "\(baseCode) · 已过中轴" : "\(baseCode) [\(qScore.score)]",
                         msbStartTime: bars[msbI].time,
                         msbEndTime: min(range.expiresTime, bars[cIdx].time + 6.0 * step),
                         msbPrice: msbP,
-                        msbLabel: "MSB \(fmtPrice(msbP, isBTC: isBTC))",
+                        msbLabel: "MSB \(msbText)",
                         msbDashed: false,
                         msbSource: wave.msbSource,
                         zoneStartTime: bars[swpI].time,
@@ -2095,8 +2194,10 @@ enum PlaybookModelV3Engine {
                         isProjectedTarget: outRes.projected,
                         showMidLine: isLatestWave,
                         midStartTime: range.readyTime,
-                        midEndTime: isLiveRange ? projEndTime : range.expiresTime,
-                        midPrice: range.mid
+                        midEndTime: recovery && expiredOrInvalid
+                            ? min(expirySec, lastRecoveryCheck ?? confirmCloseSec)
+                            : (isLiveRange ? projEndTime : range.expiresTime),
+                        midPrice: range.mid, isRecovery: range.recoverySweepTime != nil
                     )
 
                     let remaining: Double? = (st == .msbConfirmed && isLiveRange && isLatestWave) ? max(0, expirySec - nowCloseTime) : nil
@@ -2119,7 +2220,7 @@ enum PlaybookModelV3Engine {
                         if retest.touchedEdge { return "已触需求区上沿 · 观察企稳" }
                         return "已破 MSB 确认 · 等待回踩需求区"
                     }()
-                    let plan: PlaybookV3TradePlan? = (st != .invalidated) ? makeTradePlan(
+                    let plan: PlaybookV3TradePlan? = (st != .invalidated && (!recovery || st == .active)) ? makeTradePlan(
                         isLong: true,
                         kind: resolvedKind,
                         entryTime: retest.triggered?.time ?? nowTime,
@@ -2129,7 +2230,7 @@ enum PlaybookModelV3Engine {
                         slPrice: swpLo * 0.9985,
                         note: "\(baseCode) 计划 · Mid \(fmtPrice(range.mid, isBTC: isBTC))"
                     ) : nil
-                    let radar: PlaybookV3LiveRadar? = (isLiveRange && isLatestWave) ? PlaybookV3LiveRadar(
+                    let radar: PlaybookV3LiveRadar? = (tracking && isLatestWave) ? PlaybookV3LiveRadar(
                         rangeKey: range.key,
                         rangeScope: range.scope,
                         timeframeLabel: period.label,
@@ -2137,9 +2238,9 @@ enum PlaybookModelV3Engine {
                         stage: st,
                         badgeText: baseCode,
                         headline: radarHeadline,
-                        triggerDetail: "需求区 \(fmtPrice(sdLo, isBTC: isBTC))–\(fmtPrice(sdHi, isBTC: isBTC)) · MSB \(fmtPrice(msbP, isBTC: isBTC))",
+                        triggerDetail: "需求区 \(fmtPrice(sdLo, isBTC: isBTC))–\(fmtPrice(sdHi, isBTC: isBTC)) · MSB \(msbText)",
                         riskTargetDetail: "止损 < \(fmtPrice(swpLo * 0.9985, isBTC: isBTC)) · 中轴 \(fmtPrice(range.mid, isBTC: isBTC)) · 目标 \(fmtPrice(range.high, isBTC: isBTC))",
-                        warningNote: st == .invalidated ? "形态已失效 · 切勿追多" : (st == .msbConfirmed ? "盘中触及需求区上沿 \(fmtPrice(sdHi, isBTC: isBTC)) 即报" : nil),
+                        warningNote: st == .invalidated ? "形态已失效 · 切勿追多" : (st == .msbConfirmed ? retestNote("需求区上沿", at: sdHi) : nil),
                         factorTags: tags,
                         qualityScore: qScore,
                         retestRemainingSec: remaining,
@@ -2161,6 +2262,7 @@ enum PlaybookModelV3Engine {
                     let swpLo = watch.sweepExtreme
                     let msbI = watch.msbIdx
                     let msbP = watch.msbPrice
+                    let msbText = range.recoverySweepTime != nil ? PriceFormatter.format(msbP) : fmtPrice(msbP, isBTC: isBTC)
                     let tagLvl = watch.swept1618 ? "-1.618" : range.scope.lowTag
                     let fvgPre = hasBearishFVG(bars: bars, step: step, from: max(m1.minPivotIdx, swpI - 6), to: swpI)
                     let fvgZone = findVisualPreSweepFVG(bars: bars, step: step, isBullish: false, from: max(m1.minPivotIdx, swpI - 6), to: swpI, range: range)
@@ -2176,7 +2278,7 @@ enum PlaybookModelV3Engine {
                         originTime: bars[swpI].time, originPrice: swpLo,
                         originLabel: watchKind.rawValue,
                         msbStartTime: bars[msbI].time, msbEndTime: projEndTime,
-                        msbPrice: msbP, msbLabel: "MSB \(fmtPrice(msbP, isBTC: isBTC))", msbDashed: true, msbSource: watch.msbSource,
+                        msbPrice: msbP, msbLabel: "MSB \(msbText)", msbDashed: true, msbSource: watch.msbSource,
                         zoneStartTime: nil, zoneEndTime: nil,
                         zoneLow: nil, zoneHigh: nil, zoneLabel: nil, isDemandZone: true,
                         deepRetestPrice: nil,
@@ -2186,7 +2288,8 @@ enum PlaybookModelV3Engine {
                         has4HTrendlineConfluence: false, isTop20Major: isTop20, factorTags: tags,
                         entryTime: nil, entryPrice: nil, entryLabel: nil,
                         targetTime: nil, targetPrice: nil, targetLabel: nil, isProjectedTarget: true,
-                        showMidLine: true, midStartTime: range.readyTime, midEndTime: projEndTime, midPrice: range.mid
+                        showMidLine: true, midStartTime: range.readyTime, midEndTime: projEndTime, midPrice: range.mid,
+                        isRecovery: range.recoverySweepTime != nil
                     )
                     let watchPlan = makeTradePlan(
                         isLong: true,
@@ -2201,12 +2304,16 @@ enum PlaybookModelV3Engine {
                     let radar = PlaybookV3LiveRadar(
                         rangeKey: range.key, rangeScope: range.scope, timeframeLabel: period.label,
                         kind: watchKind, stage: .watching, badgeText: "\(watchKind.rawValue) 监控中",
-                        headline: "已扫 \(tagLvl) · 等待 \(period.label) 收盘破 MSB",
-                        triggerDetail: "触发条件：收盘站破 \(fmtPrice(msbP, isBTC: isBTC))",
+                        headline: range.recoverySweepTime != nil
+                            ? "已扫下 1.618 · 等待收回区间并突破 MSB"
+                            : "已扫 \(tagLvl) · 等待 \(period.label) 收盘破 MSB",
+                        triggerDetail: range.recoverySweepTime != nil
+                            ? "下沿 \(PriceFormatter.format(range.low)) · MSB \(PriceFormatter.format(msbP))"
+                            : "触发条件：收盘站破 \(fmtPrice(msbP, isBTC: isBTC))",
                         riskTargetDetail: "防守 < \(fmtPrice(swpLo, isBTC: isBTC)) · 中轴 \(fmtPrice(range.mid, isBTC: isBTC))",
                         warningNote: "尚未破 MSB · 禁止提前左手抄底",
                         factorTags: tags, retestRemainingSec: nil, isLong: true,
-                        tradePlan: watchPlan
+                        tradePlan: range.recoverySweepTime == nil ? watchPlan : nil
                     )
                     candidates.append((60, ann, radar))
                 }
@@ -2560,7 +2667,7 @@ enum PlaybookModelV3Engine {
                 var supI = r0
                 for k in r0...bi where bars[k].low < bars[supI].low { supI = k }
                 let sp = bars[supI].low
-                let outRes = resolveOutcome(isLong: true, fromTime: bars[bi].time, entryPx: sp)
+                let outRes = resolveOutcome(isLong: true, fromTime: bars[bi].time, entryPx: sp, moveOnly: range.scope == .structure)
                 let realExpansion = outRes.price >= range.high * 1.02
                 if (isLiveRange && ema20[r1] >= ema50[r1] && nowPrice > range.high) || (!isLiveRange && outRes.pct >= 4.0 && realExpansion) {
                     let qScore = computeQualityScore(isTop20: isTop20, hasPreSweepFVG: false, has4HTrendline: false, swept1618: false, isDeepReject: false, isEdgeReject: false, retestDelaySec: nil)
@@ -2609,7 +2716,7 @@ enum PlaybookModelV3Engine {
                 var rejI = r0
                 for k in r0...bi where bars[k].high > bars[rejI].high { rejI = k }
                 let sp = bars[rejI].high
-                let outRes = resolveOutcome(isLong: false, fromTime: bars[bi].time, entryPx: sp)
+                let outRes = resolveOutcome(isLong: false, fromTime: bars[bi].time, entryPx: sp, moveOnly: range.scope == .structure)
                 let realExpansion = outRes.price <= range.low * 0.98
                 if (isLiveRange && ema20[r1] <= ema50[r1] && nowPrice < range.low) || (!isLiveRange && outRes.pct >= 4.0 && realExpansion) {
                     let qScore = computeQualityScore(isTop20: isTop20, hasPreSweepFVG: false, has4HTrendline: false, swept1618: false, isDeepReject: false, isEdgeReject: false, retestDelaySec: nil)
@@ -2703,7 +2810,7 @@ enum PlaybookModelV3Engine {
 
         if isLiveRange && chosenRadar == nil {
             let cloudBull = ema20[r1] >= ema50[r1]
-            let scopeCn = (range.scope == .weeklyMonday) ? "周一区间" : "月首周区间"
+            let scopeCn = range.scope.title
             chosenRadar = PlaybookV3LiveRadar(
                 rangeKey: range.key,
                 rangeScope: range.scope,

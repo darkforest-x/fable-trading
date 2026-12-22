@@ -1,6 +1,27 @@
 import XCTest
 @testable import SpikeDesktop
 
+private actor MarketRadarTestGate {
+    private var continuation: CheckedContinuation<Void, Never>?
+    private var waiting = false
+
+    func block() async {
+        await withCheckedContinuation { continuation in
+            self.continuation = continuation
+            waiting = true
+        }
+    }
+
+    func waitUntilBlocked() async {
+        while !waiting { await Task.yield() }
+    }
+
+    func release() {
+        continuation?.resume()
+        continuation = nil
+    }
+}
+
 final class MarketRadarTests: XCTestCase {
     private let monday = 1_796_014_800.0
 
@@ -9,10 +30,60 @@ final class MarketRadarTests: XCTestCase {
                close: close, confirmed: confirmed)
     }
 
-    private func observation(_ name: String, stage: PlaybookLiveStage = .msbConfirmed) -> RadarObservation {
+    private func observation(_ name: String, stage: PlaybookLiveStage = .msbConfirmed,
+                             lastClose: Double = 91666.23) -> RadarObservation {
         RadarObservation(symbol: name, period: .h1, kind: .m1d, stage: stage, isLong: false,
             score: 76, clouds: [-1,-1,-1,1], level: 91234.56, zoneLow: 91555.25, zoneHigh: 91999.95,
-            lastClose: 91666.23, movesBP: [-8,-5,-1,2], time: monday, expires: nil, hasGap: true, hasTrendline: false)
+            lastClose: lastClose, movesBP: [-8,-5,-1,2], time: monday, expires: nil, hasGap: true, hasTrendline: false)
+    }
+
+    private func temporaryHistoryDirectory() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("MarketRadarTests-\(UUID().uuidString)", isDirectory: true)
+    }
+
+    private func isolatedPreferences() throws -> UserDefaults {
+        guard let preferences = UserDefaults(suiteName: "MarketRadarHistoryTests.\(UUID().uuidString)") else {
+            throw CocoaError(.coderInvalidValue)
+        }
+        return preferences
+    }
+
+    private func historyFrames(cut: Double, base: Double = 100) -> [[Candle]] {
+        MarketRadar.periods.map { period in
+            let step = period.seconds
+            let end = floor(cut / step) * step
+            return (0..<64).map { index in
+                let close = base + Double(index) * 0.01
+                return Candle(time: end - Double(64 - index) * step, open: close,
+                              high: close + 0.02, low: close - 0.02, close: close,
+                              volume: 100 + Double(index), firstWeek: index == 0)
+            }
+        }
+    }
+
+    private func alignedCut() -> Double {
+        floor((monday + 1_000_000) / 43_200) * 43_200
+    }
+
+    private func latestClose(_ frames: [[Candle]]) throws -> Double {
+        try XCTUnwrap(frames.last?.last?.close)
+    }
+
+    private func deepAnswer(for row: RadarObservation) -> RadarDeepReview.Answer {
+        let count = RadarDeepReview.rules(for: row).checks.count
+        return RadarDeepReview.Answer(frames: ["结构清晰", "边界明确", "等待确认", "暂无触发"],
+            checks: (1...count).map { RadarDeepReview.Finding(id: $0, state: .met, fact: "周期依据\($0)") },
+            next: "等待后续确认")
+    }
+
+    @MainActor
+    private func spinUntil(_ predicate: @MainActor () -> Bool, file: StaticString = #filePath,
+                           line: UInt = #line) async {
+        for _ in 0..<30_000 {
+            if predicate() { return }
+            await Task.yield()
+        }
+        XCTAssertTrue(predicate(), "Timed out waiting for the expected session state.", file: file, line: line)
     }
 
     func testClosedFramesRejectStaleUnconfirmedAndIncompleteWarmup() throws {
@@ -560,5 +631,248 @@ final class MarketRadarTests: XCTestCase {
         XCTAssertTrue(tab.blocksMarketRadar)
         tab.barReplayActive = false
         XCTAssertFalse(tab.blocksMarketRadar)
+    }
+
+    @MainActor
+    func testHistoryRestoresGroupsPinnedSummaryAndOriginalFramesOnDemand() async throws {
+        let root = temporaryHistoryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let session = MarketRadarSession(preferences: try isolatedPreferences(), historyDirectory: root)
+        await spinUntil { !session.historyLoading }
+        let cut = alignedCut()
+        let pickFrames = historyFrames(cut: cut)
+        let watchFrames = historyFrames(cut: cut, base: 200)
+        let pick = observation("PICK", lastClose: try latestClose(pickFrames))
+        let watch = observation("WATCH", stage: .watching, lastClose: try latestClose(watchFrames))
+
+        await session.scan([MarketRadar.pinned[0], pick.symbol, watch.symbol], cut: cut, spacing: .zero,
+            inspect: { symbol in
+                if symbol == MarketRadar.pinned[0] {
+                    return RadarInspection(rows: [], clouds: [1, -1, 1, 1])
+                }
+                if symbol == pick.symbol { return RadarInspection(rows: [pick], clouds: [1, 1, 1, 1], frames: pickFrames) }
+                return RadarInspection(rows: [watch], clouds: [-1, -1, -1, -1], frames: watchFrames)
+            }, review: { rows in
+                let picks = rows.filter { $0.symbol == "PICK" }.map(\.id)
+                let watch = rows.filter { $0.symbol == "WATCH" }.map(\.id)
+                XCTAssertEqual(picks.count, 1)
+                XCTAssertEqual(watch.count, 1)
+                return .init(picks: picks, watch: watch, deferred: [])
+            })
+        await spinUntil { session.history.count == 1 && !session.historySaving }
+        XCTAssertEqual(session.history.count, 1)
+        let entry = session.history[0]
+        XCTAssertNil(entry.symbol)
+        XCTAssertEqual(entry.checked, 3)
+        XCTAssertEqual(entry.reviewed, 2)
+        XCTAssertEqual(entry.pickCount, 1)
+        XCTAssertEqual(entry.picks, ["PICK"])
+
+        let restored = MarketRadarSession(preferences: try isolatedPreferences(), historyDirectory: root)
+        await spinUntil { !restored.historyLoading }
+        XCTAssertEqual(restored.selectedHistoryID, entry.id)
+        XCTAssertEqual(restored.rows.map(\.symbol), ["PICK", "WATCH"])
+        XCTAssertEqual(restored.selected.map(\.symbol), ["PICK"])
+        XCTAssertEqual(restored.foldedRows[.tracking]?.map(\.symbol), ["WATCH"])
+        XCTAssertEqual(restored.pinnedResults[MarketRadar.pinned[0]]?.clouds, [1, -1, 1, 1])
+        XCTAssertTrue(restored.detail == nil)
+
+        let savedWatch = try XCTUnwrap(restored.rows.first { $0.symbol == "WATCH" })
+        restored.preview(savedWatch, store: WorkspaceStore())
+        await spinUntil { restored.detail?.frames.count == MarketRadar.periods.count }
+        XCTAssertEqual(restored.detail?.frames, watchFrames)
+        XCTAssertEqual(restored.detail?.answer, nil)
+    }
+
+    @MainActor
+    func testHistoryCanReturnFromOlderBatchAndDeletingCurrentBatchDoesNotResurrect() async throws {
+        let root = temporaryHistoryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let session = MarketRadarSession(preferences: try isolatedPreferences(), historyDirectory: root)
+        await spinUntil { !session.historyLoading }
+
+        func scan(_ symbol: String, _ cut: Double, expectedHistoryCount: Int) async throws {
+            let frames = historyFrames(cut: cut)
+            let row = observation(symbol, lastClose: try latestClose(frames))
+            await session.scan([symbol], cut: cut, spacing: .zero,
+                inspect: { _ in RadarInspection(rows: [row], clouds: [1, 1, 1, 1], frames: frames) },
+                review: { rows in .init(picks: Array(rows.prefix(1).map(\.id)), watch: [], deferred: []) })
+            await spinUntil { session.history.count >= expectedHistoryCount && !session.historySaving }
+        }
+
+        let firstCut = alignedCut()
+        try await scan("OLDER", firstCut, expectedHistoryCount: 1)
+        let firstID = try XCTUnwrap(session.history.first?.id)
+        try await scan("NEWER", firstCut + 900, expectedHistoryCount: 2)
+        XCTAssertEqual(session.history.count, 2)
+        let latestID = try XCTUnwrap(session.history.first?.id)
+        XCTAssertNotEqual(firstID, latestID)
+
+        session.showHistory(firstID)
+        await spinUntil { !session.historyLoading && session.selectedHistoryID == firstID }
+        XCTAssertEqual(session.rows.map(\.symbol), ["OLDER"])
+        session.showLatest()
+        XCTAssertEqual(session.selectedHistoryID, latestID)
+        XCTAssertEqual(session.rows.map(\.symbol), ["NEWER"])
+
+        session.showHistory(latestID)
+        await spinUntil { !session.historyLoading && session.selectedHistoryID == latestID }
+        session.deleteHistory(latestID)
+        await spinUntil { session.history.count == 1 && session.selectedHistoryID == firstID && !session.historyLoading }
+        XCTAssertEqual(session.rows.map(\.symbol), ["OLDER"])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent(latestID.uuidString).path))
+
+        let reopened = MarketRadarSession(preferences: try isolatedPreferences(), historyDirectory: root)
+        await spinUntil { !reopened.historyLoading }
+        XCTAssertEqual(reopened.history.map(\.id), [firstID])
+        XCTAssertEqual(reopened.selectedHistoryID, firstID)
+        XCTAssertEqual(reopened.rows.map(\.symbol), ["OLDER"])
+    }
+
+    @MainActor
+    func testIndependentSingleHistoryRestoresAnswerAndDeletingItClearsSingleCache() async throws {
+        let root = temporaryHistoryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = WorkspaceStore()
+        let session = MarketRadarSession(preferences: try isolatedPreferences(), historyDirectory: root)
+        await spinUntil { !session.historyLoading }
+        let cut = alignedCut()
+        let frames = historyFrames(cut: cut, base: 300)
+        let row = observation("SOLO", lastClose: try latestClose(frames))
+        let inspection = RadarInspection(rows: [row], clouds: [1, 1, 1, 1], frames: frames)
+        var loads = 0
+        session.previewSymbol(row.symbol, store: store, now: Date(timeIntervalSince1970: cut), load: { _, _, _ in
+            loads += 1
+            return inspection
+        })
+        await spinUntil { session.detail?.image != nil }
+        let answer = deepAnswer(for: row)
+        session.reviewDetail(store: store, review: { _, _ in answer })
+        await spinUntil { session.history.count == 1 && !session.historySaving && session.detail?.answer == answer }
+        XCTAssertEqual(loads, 1)
+        let entry = try XCTUnwrap(session.history.first)
+        XCTAssertEqual(entry.symbol, row.symbol)
+        XCTAssertEqual(entry.answerCount, 1)
+        XCTAssertEqual(entry.picks, [row.symbol])
+
+        let reopened = MarketRadarSession(preferences: try isolatedPreferences(), historyDirectory: root)
+        await spinUntil { !reopened.historyLoading }
+        reopened.showHistory(entry.id)
+        await spinUntil { !reopened.historyLoading && reopened.detail?.answer == answer }
+        XCTAssertEqual(reopened.detail?.frames, frames)
+        XCTAssertEqual(reopened.detail?.independent, true)
+
+        session.deleteHistory(entry.id)
+        await spinUntil { session.history.isEmpty && !session.historySaving }
+        XCTAssertNil(session.detail)
+        session.previewSymbol(row.symbol, store: store, now: Date(timeIntervalSince1970: cut), load: { _, _, _ in
+            loads += 1
+            return inspection
+        })
+        await spinUntil { loads == 2 && session.detail != nil }
+        XCTAssertEqual(loads, 2, "A deleted independent answer must not be recovered from the singles cache.")
+
+        let reopenedAgain = MarketRadarSession(preferences: try isolatedPreferences(), historyDirectory: root)
+        await spinUntil { !reopenedAgain.historyLoading }
+        XCTAssertTrue(reopenedAgain.history.isEmpty)
+    }
+
+    @MainActor
+    func testFailedAndCancelledScansLeaveCompletedHistoryUntouched() async throws {
+        let root = temporaryHistoryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let session = MarketRadarSession(preferences: try isolatedPreferences(), historyDirectory: root)
+        await spinUntil { !session.historyLoading }
+        let cut = alignedCut()
+        let baselineFrames = historyFrames(cut: cut)
+        let baseline = observation("BASE", lastClose: try latestClose(baselineFrames))
+        await session.scan([baseline.symbol], cut: cut, spacing: .zero,
+            inspect: { _ in RadarInspection(rows: [baseline], clouds: [], frames: baselineFrames) },
+            review: { rows in .init(picks: Array(rows.prefix(1).map(\.id)), watch: [], deferred: []) })
+        await spinUntil { session.history.count == 1 && !session.historySaving }
+        let savedID = try XCTUnwrap(session.history.first?.id)
+
+        let failed = observation("FAILED", stage: .watching)
+        await session.scan([failed.symbol], cut: cut + 900, spacing: .zero,
+            inspect: { _ in RadarInspection(rows: [failed], clouds: []) },
+            review: { _ in throw RadarReview.Timeout(stage: .awaitingReply) })
+        XCTAssertEqual(session.history.map(\.id), [savedID])
+        XCTAssertEqual(session.asOf, Date(timeIntervalSince1970: cut))
+        XCTAssertTrue(session.canResume)
+
+        let gate = MarketRadarTestGate()
+        let cancelled = Task { @MainActor in
+            await session.scan(["CANCEL"], cut: cut + 1_800, spacing: .zero,
+                inspect: { _ in
+                    await gate.block()
+                    return nil
+                }, review: { _ in .init(picks: [], watch: [], deferred: []) })
+        }
+        await gate.waitUntilBlocked()
+        cancelled.cancel()
+        await gate.release()
+        await cancelled.value
+        session.stop()
+        XCTAssertEqual(session.history.map(\.id), [savedID])
+        XCTAssertEqual(session.asOf, Date(timeIntervalSince1970: cut))
+        XCTAssertFalse(session.canResume)
+    }
+
+    @MainActor
+    func testCorruptHistoryIsReportedAndLeftOnDisk() async throws {
+        let root = temporaryHistoryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let session = MarketRadarSession(preferences: try isolatedPreferences(), historyDirectory: root)
+        await spinUntil { !session.historyLoading }
+        let frames = historyFrames(cut: alignedCut())
+        let row = observation("CORRUPT", lastClose: try latestClose(frames))
+        await session.scan([row.symbol], cut: alignedCut(), spacing: .zero,
+            inspect: { _ in RadarInspection(rows: [row], clouds: [], frames: frames) },
+            review: { rows in .init(picks: Array(rows.prefix(1).map(\.id)), watch: [], deferred: []) })
+        await spinUntil { session.history.count == 1 && !session.historySaving }
+        let id = try XCTUnwrap(session.history.first?.id)
+        let snapshotURL = root.appendingPathComponent(id.uuidString).appendingPathComponent("snapshot.json")
+        let damaged = Data("broken archive".utf8)
+        try damaged.write(to: snapshotURL, options: .atomic)
+
+        let reopened = MarketRadarSession(preferences: try isolatedPreferences(), historyDirectory: root)
+        await spinUntil { !reopened.historyLoading }
+        XCTAssertEqual(reopened.history.map(\.id), [id])
+        XCTAssertNil(reopened.selectedHistoryID)
+        XCTAssertNotNil(reopened.historyError)
+        reopened.showHistory(id)
+        await spinUntil { !reopened.historyLoading }
+        XCTAssertEqual(reopened.history.map(\.id), [id])
+        XCTAssertEqual(try Data(contentsOf: snapshotURL), damaged)
+        XCTAssertNotNil(reopened.historyError)
+    }
+
+    @MainActor
+    func testHistoryWriteFailureIsVisibleAndDoesNotDiscardSessionRows() async throws {
+        let parent = FileManager.default.temporaryDirectory.appendingPathComponent("MarketRadarTestFile-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: parent) }
+        try Data("file where directory should be".utf8).write(to: parent)
+        let session = MarketRadarSession(preferences: try isolatedPreferences(), historyDirectory: parent)
+        await spinUntil { !session.historyLoading }
+        let frames = historyFrames(cut: alignedCut())
+        let row = observation("WRITE", lastClose: try latestClose(frames))
+        await session.scan([row.symbol], cut: alignedCut(), spacing: .zero,
+            inspect: { _ in RadarInspection(rows: [row], clouds: [], frames: frames) },
+            review: { rows in .init(picks: Array(rows.prefix(1).map(\.id)), watch: [], deferred: []) })
+        await spinUntil { !session.historySaving && session.historyError != nil }
+        XCTAssertEqual(session.rows.map(\.symbol), [row.symbol])
+        XCTAssertTrue(session.history.isEmpty)
+        XCTAssertNotNil(session.historyError)
+    }
+
+    @MainActor
+    func testDefaultTestSessionsDoNotTouchUserHistoryOrShareAnalyzePreference() {
+        let first = MarketRadarSession()
+        XCTAssertFalse(first.historyLoading)
+        XCTAssertFalse(first.autoAnalyze)
+        first.autoAnalyze = true
+        let second = MarketRadarSession()
+        XCTAssertFalse(second.autoAnalyze)
+        XCTAssertTrue(second.history.isEmpty)
     }
 }

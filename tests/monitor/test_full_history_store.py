@@ -183,6 +183,18 @@ def test_sync_symbol_backwards_to_genesis_and_local_window_reads(tmp_path: Path)
     assert store.probe_earliest_ms("BTC-USDT-SWAP", "5m") == genesis_ms
     assert store.probe_earliest_ms("BTC-USDT-SWAP", "12H") == genesis_ms
 
+    # Stale-before_ms guard: must return None if local store lags behind before_ms
+    # (prevents tearing an internal candle gap between newest_stored and caller's earliest bar)
+    newest_5m = genesis_ms + 719 * 300_000
+    assert store.read_local_window("BTC-USDT-SWAP", "5m", before_ms=newest_5m + 300_000, limit=50) is not None
+    assert store.read_local_window("BTC-USDT-SWAP", "5m", before_ms=newest_5m + 600_000, limit=50) is None
+    # Derived 15m: last complete 15m bucket ends at newest_5m (720 = 240 * 3 complete 15m bars)
+    next_15m = newest_5m + 300_000
+    assert next_15m % 900_000 == 0
+    ok_15m = store.read_local_window("BTC-USDT-SWAP", "15m", before_ms=next_15m, limit=20)
+    assert ok_15m is not None and ok_15m["candles"][-1]["time"] == next_15m - 900_000
+    assert store.read_local_window("BTC-USDT-SWAP", "15m", before_ms=next_15m + 900_000, limit=20) is None
+
 
 def test_probe_earliest_binary_search_and_fastapi_routes(tmp_path: Path):
     day_ms = 86_400_000

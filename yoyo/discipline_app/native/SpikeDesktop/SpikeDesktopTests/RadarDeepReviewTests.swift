@@ -114,6 +114,66 @@ final class RadarDeepReviewTests: XCTestCase {
     }
 
     @MainActor
+    func testWatchlistKeepsLogoAndFitsQuotesWhenResized() throws {
+        let cell = WatchlistRowCellView(identifier: .init("LogoTest"))
+        let colors = NativeWatchlistTableView.NativeColors(from: .resolve(.midnightSlate, systemScheme: .dark))
+        for density in AppDensity.allCases {
+            cell.configure(symbol: "PEPE-USDT-SWAP", selected: true, hovered: false, canRemove: true,
+                           flagColor: .red, price: 0.0000035, diff: nil, changePct: -19.84,
+                           colors: colors, density: density, onToggleFlag: {}, onRemove: {})
+            for width: CGFloat in [338, 264, 288, 305, 306, 440] {
+                cell.setFrameSize(NSSize(width: width, height: density.watchlistRowHeight))
+                cell.layoutSubtreeIfNeeded()
+                XCTAssertFalse(cell.iconView.isHidden)
+                XCTAssertNotNil(cell.iconView.image)
+                XCTAssertGreaterThanOrEqual(cell.iconView.frame.width, 18)
+                XCTAssertLessThanOrEqual(cell.analysisButton.frame.maxX, cell.iconView.frame.minX)
+                let labels = cell.subviews.compactMap { $0 as? NSTextField }.sorted { $0.frame.minX < $1.frame.minX }
+                XCTAssertEqual(labels.count, 3)
+                let name = try XCTUnwrap(labels.first)
+                XCTAssertGreaterThan(name.frame.minX, cell.iconView.frame.maxX)
+                XCTAssertTrue(["PEPE", "PEPEUSDT.P"].contains(name.stringValue))
+                XCTAssertLessThanOrEqual(name.fittingSize.width, name.frame.width)
+                if width == 440 { XCTAssertEqual(name.stringValue, "PEPEUSDT.P") }
+                XCTAssertEqual(labels.dropFirst().map(\.stringValue), ["0.0000035", "−19.84%"])
+                for (left, right) in zip(labels, labels.dropFirst()) {
+                    XCTAssertLessThan(left.frame.maxX, right.frame.minX)
+                    XCTAssertLessThanOrEqual(right.fittingSize.width, right.frame.width, right.stringValue)
+                }
+            }
+        }
+    }
+
+    @MainActor
+    func testWatchlistNameUsesFreeSpaceWithoutMovingTheQuoteEdge() throws {
+        let cell = WatchlistRowCellView(identifier: .init("TickerTest"))
+        let colors = NativeWatchlistTableView.NativeColors(from: .resolve(.midnightSlate, systemScheme: .dark))
+        cell.setFrameSize(NSSize(width: 264, height: 34))
+        var edge: CGFloat?
+        for (base, price) in [("BTC", 44818.0), ("ETH", 1402.35), ("TRUMP", 0.79390),
+                              ("PEPE", 0.0000035), ("JELLYJELLY", 0.0000035), ("1000RATS", 0.0000035)] {
+            cell.configure(symbol: base + "-USDT-SWAP", selected: false, hovered: false, canRemove: true,
+                           flagColor: nil, price: price, diff: nil, changePct: -13.42, colors: colors,
+                           density: .standard, onToggleFlag: {}, onRemove: {})
+            cell.layoutSubtreeIfNeeded()
+            let labels = cell.subviews.compactMap { $0 as? NSTextField }.sorted { $0.frame.minX < $1.frame.minX }
+            let name = try XCTUnwrap(labels.first)
+            let quote = try XCTUnwrap(labels.dropFirst().first)
+            XCTAssertEqual(name.stringValue, base.count <= 5 ? base + "USDT.P" : base)
+            for tick in [price, 7.0, 0.0000035, 100001.0, price] {
+                cell.updatePriceOnly(price: tick, diff: nil, changePct: -13.42, colors: colors)
+                cell.layoutSubtreeIfNeeded()
+                if edge == nil { edge = quote.frame.maxX }
+                XCTAssertEqual(quote.frame.maxX, edge)
+                XCTAssertGreaterThan(quote.frame.minX, name.frame.maxX)
+                XCTAssertTrue([base, base + "USDT.P"].contains(name.stringValue))
+                XCTAssertLessThanOrEqual(name.fittingSize.width, name.frame.width, base)
+                XCTAssertLessThanOrEqual(quote.fittingSize.width, quote.frame.width, quote.stringValue)
+            }
+        }
+    }
+
+    @MainActor
     func testWatchlistAnalysisTapSurvivesCellReuseWithoutOverlappingFlagOrDelete() {
         let cell = WatchlistRowCellView(identifier: .init("RadarTest"))
         var opened = [String]()

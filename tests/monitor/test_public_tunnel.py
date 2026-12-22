@@ -219,6 +219,53 @@ def test_fixed_migration_retires_old_endpoint_only_after_public_health_check(mon
         assert not removed
 
 
+def test_market_connector_rechecks_physical_address_and_preserves_ingress(monkeypatch, tmp_path):
+    from yoyo.monitor import named_tunnel as named
+
+    tunnel = "f2c1b564-afd7-4e38-9081-54764ec40714"
+    binary = "/opt/homebrew/bin/cloudflared"
+    monkeypatch.setattr(named.gateway, "RUNTIME", tmp_path)
+    info = "   utun6 : flags      : IPv4\n     en2 : flags      : IPv6\n     en0 : flags      : IPv4\n"
+    monkeypatch.setattr(named.subprocess, "check_output", lambda *a, **kw: info)
+    addresses = {"en2": "", "en0": "192.168.1.3"}
+
+    def lookup(args, **kw):
+        assert args[:2] == ["/usr/sbin/ipconfig", "getifaddr"]
+        return subprocess.CompletedProcess(args, 0, stdout=addresses[args[2]])
+
+    commands = []
+    monkeypatch.setattr(named.subprocess, "run", lookup)
+    monkeypatch.setattr(named.os, "execv", lambda path, args: commands.append(args))
+    job = named.connector_job("https://spikeok.com", binary, tunnel)
+    assert job[-3:] == ["--connect-market", binary, tunnel]
+    for ip in ("192.168.1.3", "10.9.8.7"):
+        addresses["en0"] = ip
+        named.connect_market(*job[-2:])
+        args = commands[-1]
+        assert args[args.index("--edge-bind-address") + 1] == ip
+        assert args[:4] == [binary, "tunnel", "--config", str(tmp_path / "cloudflare-named.yml")]
+        assert args[-2:] == ["run", tunnel]
+        assert "--no-tls-verify" not in args
+        assert args[args.index("--metrics") + 1] == "127.0.0.1:0"
+        edges = {args[i + 1] for i, arg in enumerate(args) if arg == "--edge"}
+        assert len(edges) == 20
+        assert all(edge.endswith(":7844") for edge in edges)
+        assert {edge.rsplit(".", 1)[0] for edge in edges} == {"198.41.192", "198.41.200"}
+    old = named.connector_job("https://workspace.example.com", binary, tunnel)
+    assert old == named.connector_command(binary, tunnel)
+    assert "--edge" not in old
+
+
+@pytest.mark.parametrize("address", ["", "127.0.0.1", "198.18.0.5", "198.19.0.5", "169.254.0.1", "0.0.0.0"])
+def test_market_connector_waits_for_usable_interface(monkeypatch, address):
+    from yoyo.monitor import named_tunnel as named
+
+    monkeypatch.setattr(named.subprocess, "run",
+                        lambda args, **kw: subprocess.CompletedProcess(args, 0, stdout=address))
+    with pytest.raises(RuntimeError, match="physical IPv4"):
+        named.physical_ipv4("   utun1 : flags   : IPv4\n  en0 : flags    : IPv4\n")
+
+
 @pytest.mark.parametrize("reachable", [False, True])
 def test_named_tunnel_waits_for_public_dns_before_retiring_fallback(monkeypatch, tmp_path, reachable):
     from yoyo.monitor import named_tunnel, public_tunnel as tunnel

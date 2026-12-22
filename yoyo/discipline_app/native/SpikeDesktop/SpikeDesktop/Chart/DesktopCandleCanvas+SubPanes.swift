@@ -72,21 +72,16 @@ extension DesktopCandleCanvas {
             let pad = span * 0.14
             return SubPaneScale(low: mn - pad, high: mx + pad, rect: insetRect)
 
-        case .bybitFunding:
+        case .weightedFunding:
             var mn = 0.0, mx = 0.0
             var hasFinite = false
-            if let vis, !bybitFunding.values.isEmpty {
-                let loIdx = max(0, vis.lowerBound)
-                let hiIdx = min(bybitFunding.values.count - 1, vis.upperBound)
-                if loIdx <= hiIdx {
-                    for i in loIdx...hiIdx {
-                        let v = bybitFunding.values[i]
-                        if v.isFinite {
-                            mn = min(mn, v)
-                            mx = max(mx, v)
-                            hasFinite = true
-                        }
-                    }
+            let asOf = fundingAsOf
+            if let vis {
+                for i in vis {
+                    guard let v = fundingValue(for: pane.kind, at: i, asOf: asOf) else { continue }
+                    mn = min(mn, v)
+                    mx = max(mx, v)
+                    hasFinite = true
                 }
             }
             if !hasFinite {
@@ -152,25 +147,38 @@ extension DesktopCandleCanvas {
                     }
                 }()
                 drawBurstSubPane(ctx: &ctx, pane: pane, data: data, showPanel: showPanel, scale: scale, vis: vis, mapper: mapper)
-            case .bybitFunding:
-                drawBybitFundingSubPane(ctx: &ctx, pane: pane, scale: scale, vis: vis, mapper: mapper)
+            case .weightedFunding:
+                drawFundingSubPane(ctx: &ctx, pane: pane, scale: scale, vis: vis, mapper: mapper)
             }
 
             drawSubPaneRightAxis(ctx: &ctx, pane: pane, scale: scale)
         }
     }
 
-    // MARK: - 0. Bybit BTCUSD Funding Rate Histogram Sub-Pane
+    // MARK: - Funding histograms
 
-    private func drawBybitFundingSubPane(
+    private var fundingAsOf: Double {
+        if let replayCutoffTime { return replayCutoffTime }
+        if replayPayload != nil, let last = activeBars.last { return last.time + activePeriod.seconds }
+        return Date().timeIntervalSince1970
+    }
+
+    private func fundingValue(for kind: ChartSubPaneKind, at index: Int, asOf: Double) -> Double? {
+        guard activeBars.indices.contains(index), kind == .weightedFunding else { return nil }
+        return weightedFunding?.percent(open: activeBars[index].time, period: activePeriod, asOf: asOf,
+                                        replaying: replayCutoffTime != nil || replayPayload != nil)
+    }
+
+    private func drawFundingSubPane(
         ctx: inout GraphicsContext,
         pane: ChartSubPaneLayout,
         scale: SubPaneScale,
         vis: ClosedRange<Int>?,
         mapper: ChartCoordinateMapper
     ) {
-        let bullCol = Color(hex: 0x16B978)
-        let bearCol = Color(hex: 0xE63946)
+        let bullCol = Color(hex: palette.darkCanvas ? 0x77A9C7 : 0x3C769D)
+        let bearCol = Color(hex: palette.darkCanvas ? 0x3B5970 : 0x8BA5B7)
+        let asOf = fundingAsOf
 
         ctx.drawLayer { layer in
             layer.clip(to: Path(pane.plotRect))
@@ -181,25 +189,23 @@ extension DesktopCandleCanvas {
                 var zeroLine = Path()
                 zeroLine.move(to: CGPoint(x: pane.plotRect.minX, y: y0))
                 zeroLine.addLine(to: CGPoint(x: pane.plotRect.maxX, y: y0))
-                layer.stroke(zeroLine, with: .color(palette.canvasTextMuted.opacity(0.45)), style: StrokeStyle(lineWidth: 0.9, dash: [3, 3]))
+                layer.stroke(zeroLine, with: .color(palette.canvasTextMuted.opacity(0.45)), style: StrokeStyle(lineWidth: 0.9))
             }
 
-            guard let vis, !bybitFunding.values.isEmpty, activeBars.count == bybitFunding.values.count else { return }
+            guard let vis, !activeBars.isEmpty else { return }
             let loIdx = max(0, vis.lowerBound)
-            let hiIdx = min(bybitFunding.values.count - 1, vis.upperBound)
+            let hiIdx = min(activeBars.count - 1, vis.upperBound)
             guard loIdx <= hiIdx else { return }
 
             let barW = max(1.4, min(mapper.spacing * 0.72, 18.0))
             for i in loIdx...hiIdx {
-                let v = bybitFunding.values[i]
-                guard v.isFinite else { continue }
+                guard let v = fundingValue(for: pane.kind, at: i, asOf: asOf), v != 0 else { continue }
                 let x = mapper.x(atTime: activeBars[i].time)
                 let yv = scale.y(for: v)
                 let top = min(y0, yv)
                 let h = max(1.0, abs(yv - y0))
                 let rect = CGRect(x: x - barW * 0.5, y: top, width: barW, height: h)
-                let isPred = (i == bybitFunding.values.count - 1 && bybitFunding.lastIsPredicted)
-                let col = (v >= 0 ? bullCol : bearCol).opacity(isPred ? 0.65 : 0.90)
+                let col = (v >= 0 ? bullCol : bearCol).opacity(0.90)
                 layer.fill(Path(rect), with: .color(col))
             }
         }
@@ -383,7 +389,7 @@ extension DesktopCandleCanvas {
                         layer.fill(Path(ellipseIn: CGRect(x: cx - 3.6, y: cy - 3.6, width: 7.2, height: 7.2)), with: .color(col))
                         if let cap = m.caption {
                             let ty = m.isBullish ? max(plot.minY + 14, cy - 11) : min(plot.maxY - 10, cy + 11)
-                            layer.draw(Text(cap).font(.system(size: 9, weight: .semibold)).foregroundStyle(col), at: CGPoint(x: cx, y: ty))
+                            layer.draw(Text(cap).font(chartAnnotationFont(9, weight: .semibold)).foregroundStyle(col), at: CGPoint(x: cx, y: ty))
                         }
                     }
                 }
@@ -434,13 +440,13 @@ extension DesktopCandleCanvas {
                 }
             }()
             layer.draw(
-                Text(row.label).font(.system(size: idx == 0 ? 9.5 : 8.5, weight: idx == 0 ? .semibold : .regular)).foregroundStyle(idx == 0 ? palette.canvasTextPrimary : palette.canvasTextMuted),
+                Text(row.label).font(chartAnnotationFont(idx == 0 ? 9.5 : 8.5, weight: idx == 0 ? .semibold : .regular)).foregroundStyle(idx == 0 ? palette.canvasTextPrimary : palette.canvasTextMuted),
                 at: CGPoint(x: ox + padX, y: cy),
                 anchor: .leading
             )
             let clippedVal = row.value.count > 26 ? String(row.value.prefix(25)) + "…" : row.value
             layer.draw(
-                Text(clippedVal).font(.system(size: idx == 0 ? 9.5 : 8.5, weight: idx == 0 ? .semibold : .medium)).monospacedDigit().foregroundStyle(valCol),
+                Text(clippedVal).font(chartAnnotationFont(idx == 0 ? 9.5 : 8.5, weight: idx == 0 ? .semibold : .medium)).monospacedDigit().foregroundStyle(valCol),
                 at: CGPoint(x: ox + tableW - padX, y: cy),
                 anchor: .trailing
             )
@@ -457,38 +463,54 @@ extension DesktopCandleCanvas {
             ticks = scale.high > 110 ? [0, 20, 50, 80, floor(scale.high / 20) * 20] : [20, 50, 80]
         case .spikeBurstV1, .spikeBurstV9, .spikeBurstV131:
             ticks = ChartScaleCalculator.niceTicks(low: scale.low, high: scale.high, targetCount: max(3, min(5, Int(pane.plotRect.height / 32.0))), isLogScale: false)
-        case .bybitFunding:
+        case .weightedFunding:
             var t = ChartScaleCalculator.niceTicks(low: scale.low, high: scale.high, targetCount: max(3, min(5, Int(pane.plotRect.height / 34.0))), isLogScale: false)
             if !t.contains(where: { abs($0) < 1e-9 }) { t.append(0) }
             ticks = t.sorted()
         }
 
+        let weighted = pane.kind == .weightedFunding
+        let cursorY = controller.hoverPoint.flatMap { position -> CGFloat? in
+            guard weighted, pane.plotRect.contains(position) else { return nil }
+            return min(max(position.y, pane.plotRect.minY + 11), pane.plotRect.maxY - 11)
+        }
+        let latest: Double? = {
+            guard weighted, let rate = fundingValue(for: pane.kind, at: activeBars.count - 1, asOf: fundingAsOf),
+                  (scale.low...scale.high).contains(rate) else { return nil }
+            if let cursorY, abs(cursorY - scale.y(for: rate)) < 21 { return nil }
+            return rate
+        }()
         for val in ticks {
             let y = scale.y(for: val)
+            if let cursorY, abs(y - cursorY) < 17 { continue }
+            if let latest, abs(y - scale.y(for: latest)) < 17 { continue }
             guard y >= pane.plotRect.minY + 8 && y <= pane.plotRect.maxY - 8 else { continue }
             let txt = formatSubAxisValue(val, kind: pane.kind)
             ctx.draw(
-                Text(txt).font(.system(size: 10.5, weight: .regular)).monospacedDigit().foregroundStyle(palette.canvasTextSecondary),
+                Text(txt).font(chartAnnotationFont(10.5, weight: .regular)).monospacedDigit().foregroundStyle(palette.canvasTextSecondary),
                 at: CGPoint(x: axisX, y: y),
                 anchor: .leading
             )
         }
 
-        // Latest value pill on right axis for Bybit funding rate (CoinGlass-style)
-        if pane.kind == .bybitFunding, let lastVal = bybitFunding.values.last(where: \.isFinite) {
-            let ly = min(max(scale.y(for: lastVal), pane.plotRect.minY + 11), pane.plotRect.maxY - 11)
-            let pillRect = CGRect(x: pane.axisRect.minX, y: ly - 9.5, width: ChartLayoutMetrics.rightAxisWidth - 4, height: 19)
-            let pillCol = lastVal >= 0 ? Color(hex: 0x16B978) : Color(hex: 0xE63946)
-            ctx.fill(tvAxisTagPath(in: pillRect), with: .color(pillCol))
-            ctx.draw(
-                Text(formatSubAxisValue(lastVal, kind: .bybitFunding))
-                    .font(.system(size: 10, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.white),
-                at: CGPoint(x: pane.axisRect.minX + 6, y: pillRect.midY),
-                anchor: .leading
-            )
+        // Never present an older weighted sample as the current rate when the current hour is missing.
+        if let latest {
+            drawWeightedBadge(ctx: &ctx, value: latest, y: scale.y(for: latest), pane: pane, crosshair: false)
         }
+    }
+
+    private func drawWeightedBadge(ctx: inout GraphicsContext, value: Double, y: CGFloat,
+                                   pane: ChartSubPaneLayout, crosshair: Bool) {
+        let label = Text(String(format: "%.6f%%", value))
+            .font(.system(size: 10, weight: .semibold)).monospacedDigit()
+            .foregroundStyle(crosshair ? palette.crosshairBadgeFg : .white)
+        let text = ctx.resolve(label)
+        let width = max(pane.axisRect.width - 4, ceil(text.measure(in: .init(width: 200, height: 20)).width) + 10)
+        let center = min(max(y, pane.plotRect.minY + 11), pane.plotRect.maxY - 11)
+        let rect = CGRect(x: pane.axisRect.maxX - width - 4, y: center - 9.5, width: width, height: 19)
+        let color = crosshair ? palette.crosshairBadgeBg : Color(hex: value >= 0 ? 0x487593 : 0x354F63)
+        ctx.fill(tvAxisTagPath(in: rect), with: .color(color))
+        ctx.draw(text, at: CGPoint(x: rect.midX, y: center), anchor: .center)
     }
 
     func drawSubPaneCrosshairOverlay(ctx: inout GraphicsContext, hover: CGPoint, metrics: ChartLayoutMetrics, mapper: ChartCoordinateMapper) {
@@ -504,11 +526,15 @@ extension DesktopCandleCanvas {
         ctx.stroke(hLine, with: .color(palette.canvasTextSecondary.opacity(0.55)), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
 
         let v = scale.value(forY: hover.y)
+        if pane.kind == .weightedFunding {
+            drawWeightedBadge(ctx: &ctx, value: v, y: cy, pane: pane, crosshair: true)
+            return
+        }
         let vStr = formatSubAxisValue(v, kind: pane.kind)
         let pRect = CGRect(x: pane.axisRect.minX, y: min(max(cy - 10, pane.plotRect.minY + 1), pane.plotRect.maxY - 21), width: ChartLayoutMetrics.rightAxisWidth - 5, height: 20)
         ctx.fill(tvAxisTagPath(in: pRect), with: .color(palette.crosshairBadgeBg))
         ctx.draw(
-            Text(vStr).font(.system(size: 10.5, weight: .regular)).monospacedDigit().foregroundStyle(palette.crosshairBadgeFg),
+            Text(vStr).font(chartAnnotationFont(10.5, weight: .regular)).monospacedDigit().foregroundStyle(palette.crosshairBadgeFg),
             at: CGPoint(x: pane.axisRect.minX + 8, y: pRect.midY),
             anchor: .leading
         )
@@ -525,9 +551,9 @@ extension DesktopCandleCanvas {
             if a >= 1 { return String(format: "%.2f", v) }
             if a >= 0.01 { return String(format: "%.4f", v) }
             return String(format: "%.5f", v)
-        case .bybitFunding:
-            if abs(v) < 1e-7 { return "0.0000" }
-            return String(format: "%.4f", v)
+        case .weightedFunding:
+            let digits = abs(v * 100 - (v * 100).rounded()) < 1e-7 ? 2 : 4
+            return String(format: "%.*f%%", digits, abs(v) < 1e-9 ? 0.0 : v)
         }
     }
 
@@ -609,8 +635,11 @@ extension DesktopCandleCanvas {
         case .stochastic:
             let s = indicatorSettings.stochastic
             return "Stoch \(s.periodK) \(s.smoothK) \(s.periodD)"
-        case .bybitFunding:
-            return "资金费率 (%) · Bybit BTCUSD"
+        case .weightedFunding:
+            let coin = SpikeIndicatorMath.baseCurrency(from: replayPayload?.symbol ?? symbol)
+            let source = config.wrappedValue.weightedFundingSource ?? .coinBoss
+            let name = source == .coinBoss ? "CoinBoss 1H 快照" : "CoinGlass " + activePeriod.label
+            return "\(kind.shortTitle) · \(coin) · \(name)"
         }
     }
 
@@ -644,24 +673,22 @@ extension DesktopCandleCanvas {
             if idx < data.sb.count && data.sb[idx].isFinite { items.append((formatSubAxisValue(data.sb[idx], kind: kind), Color(hex: 0xCB882A))) }
             return items
 
-        case .bybitFunding:
-            var items: [(String, Color)] = []
-            if idx >= 0 && idx < bybitFunding.values.count && bybitFunding.values[idx].isFinite {
-                let v = bybitFunding.values[idx]
-                let c = v >= 0 ? Color(hex: 0x16B978) : Color(hex: 0xE63946)
-                let isPred = (idx == bybitFunding.values.count - 1 && bybitFunding.lastIsPredicted)
-                let label = String(format: "%+.4f%%%@", v, isPred ? " (预测)" : "")
-                items.append((label, c))
+        case .weightedFunding:
+            guard let weightedFunding else {
+                return [(activeBars.isEmpty ? "等待行情" : "加载中…", palette.canvasTextMuted)]
             }
-            if let note = bybitFunding.statusMessage, !note.isEmpty {
-                items.append((note, Color(hex: 0xF59E0B)))
+            if let message = weightedFunding.message { return [(message, Color(hex: 0xEB9D38))] }
+            guard let rate = fundingValue(for: kind, at: idx, asOf: fundingAsOf) else {
+                return [("该时段暂无数据", palette.canvasTextMuted)]
             }
-            return items
+            return [(String(format: "%.6f%%", rate), Color(hex: palette.darkCanvas ? 0x91BFDB : 0x315D79))]
         }
     }
 }
 
 private struct SubPaneHeaderRow: View {
+    @Environment(\.appDensity) private var density
+
     let title: String
     let readouts: [(String, Color)]
     let isHidden: Bool
@@ -675,14 +702,14 @@ private struct SubPaneHeaderRow: View {
     var body: some View {
         HStack(spacing: 6) {
             Text(title)
-                .font(.system(size: 11, weight: .medium))
+                .font(annotationFont(11, weight: .medium))
                 .foregroundStyle(isHidden ? palette.canvasTextMuted : palette.canvasTextSecondary)
                 .lineLimit(1)
 
             if !isHidden {
                 ForEach(Array(readouts.enumerated()), id: \.offset) { _, item in
                     Text(item.0)
-                        .font(.system(size: 10.5, weight: .regular))
+                        .font(annotationFont(10.5, weight: .regular))
                         .monospacedDigit()
                         .foregroundStyle(item.1)
                 }
@@ -691,7 +718,7 @@ private struct SubPaneHeaderRow: View {
             HStack(spacing: 2) {
                 Button(action: onToggleHide) {
                     Image(systemName: isHidden ? "eye.slash" : "eye")
-                        .font(.system(size: 10))
+                        .font(annotationFont(10))
                         .foregroundStyle(palette.canvasTextSecondary)
                         .frame(width: 18, height: 16)
                         .contentShape(Rectangle())
@@ -702,7 +729,7 @@ private struct SubPaneHeaderRow: View {
                 if let onOpenSettings {
                     Button(action: onOpenSettings) {
                         Image(systemName: "gearshape")
-                            .font(.system(size: 10))
+                            .font(annotationFont(10))
                             .foregroundStyle(palette.canvasTextSecondary)
                             .frame(width: 18, height: 16)
                             .contentShape(Rectangle())
@@ -713,7 +740,7 @@ private struct SubPaneHeaderRow: View {
 
                 Button(action: onClose) {
                     Image(systemName: "xmark")
-                        .font(.system(size: 9.5, weight: .semibold))
+                        .font(annotationFont(9.5, weight: .semibold))
                         .foregroundStyle(palette.canvasTextSecondary)
                         .frame(width: 18, height: 16)
                         .contentShape(Rectangle())
@@ -728,5 +755,13 @@ private struct SubPaneHeaderRow: View {
         .background(palette.canvasBg.opacity(isHovered ? 0.82 : 0.45))
         .clipShape(RoundedRectangle(cornerRadius: 4))
         .onHover { isHovered = $0 }
+    }
+
+    private func annotationFont(
+        _ baseSize: CGFloat,
+        weight: Font.Weight = .regular,
+        design: Font.Design = .default
+    ) -> Font {
+        .system(size: density.annotationFontSize(for: baseSize), weight: weight, design: design)
     }
 }

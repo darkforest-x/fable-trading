@@ -7,13 +7,68 @@ Source: https://developers.cloudflare.com/tunnel/features/locally-managed-tunnel
 """
 from __future__ import annotations
 
+from ipaddress import IPv4Address, IPv4Network
 import json
+import os
 from pathlib import Path
+import re
 import subprocess
+import sys
 import time
 from uuid import UUID
 
 from . import public_tunnel as gateway
+
+
+# Both global pools published for Cloudflare Tunnel, not the website's A records.
+# https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/tunnel-with-firewall/
+EDGE_POOLS = (
+    ("198.41.192", (167, 67, 57, 107, 27, 7, 227, 47, 37, 77)),
+    ("198.41.200", (13, 193, 33, 233, 53, 63, 113, 73, 43, 23)),
+)
+
+
+def physical_ipv4(network_info):
+    """Use macOS network order. Never bind to a VPN, a proxy fake IP or a stale DHCP lease."""
+    for name in re.findall(r"^\s*(en\d+)\s+: flags\s+:", network_info, re.M):
+        result = subprocess.run(["/usr/sbin/ipconfig", "getifaddr", name], capture_output=True,
+                                text=True, timeout=3)
+        if result.returncode:
+            continue
+        try:
+            ip = IPv4Address(result.stdout.strip())
+        except ValueError:
+            continue
+        if not (ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast
+                or ip.is_reserved or ip in IPv4Network("198.18.0.0/15")):
+            return str(ip)
+    raise RuntimeError("Waiting for an active physical IPv4 interface")
+
+
+def connector_command(binary, tunnel_id, *, bind=None):
+    args = [binary, "tunnel", "--config", str(gateway.RUNTIME / "cloudflare-named.yml"),
+            "--no-autoupdate", "--protocol", "http2", "--metrics", "127.0.0.1:0"]
+    if bind is not None:
+        args.extend(["--edge-bind-address", str(IPv4Address(bind)), "--edge-ip-version", "4"])
+        # Addressing only the edge transport preserves cloudflared's TLS identity checks.
+        for prefix, suffixes in EDGE_POOLS:
+            for suffix in suffixes:
+                args.extend(["--edge", f"{prefix}.{suffix}:7844"])
+    return [*args, "run", str(UUID(tunnel_id))]
+
+
+def connector_job(url, binary, tunnel_id):
+    if url == "https://spikeok.com":
+        return [str(gateway.ROOT / ".venv/bin/python"), "-m", "yoyo.monitor.named_tunnel",
+                "--connect-market", binary, str(UUID(tunnel_id))]
+    return connector_command(binary, tunnel_id)
+
+
+def connect_market(binary, tunnel_id):
+    # Resolve the current source address on each launchd start, including watchdog restarts.
+    info = subprocess.check_output(["/usr/sbin/scutil", "--nwi"], timeout=5, text=True)
+    args = connector_command(binary, tunnel_id, bind=physical_ipv4(info))
+    os.execv(binary, args)
 
 
 def saved():
@@ -70,9 +125,7 @@ def start(url, tunnel_id, credentials_file):
     candidate.replace(tunnel_config)
     old_url = gateway.saved_fixed_url()
     gateway.start_gateway(public_url=url, additional_public_urls=(old_url,) if old_url else ())
-    gateway.start_job(gateway.NAMED_LABEL, [cloudflared, "tunnel", "--config", str(tunnel_config),
-                     "--no-autoupdate", "--protocol", "http2", "--metrics", "127.0.0.1:0",
-                     "run", tunnel_id])
+    gateway.start_job(gateway.NAMED_LABEL, connector_job(url, cloudflared, tunnel_id))
     endpoint = {**previous, "provider": "cloudflare_named", "url": url,
                 "tunnel_id": tunnel_id, "credentials_file": str(private_credentials)}
     gateway.private_write(gateway.RUNTIME / "named-endpoint.json", json.dumps(endpoint) + "\n")
@@ -110,3 +163,9 @@ def status(services=None, reachable=None):
                 public_ready=reachable, pending_activation=not bool(endpoint.get("activated_at_ms")),
                 access_file=str(gateway.RUNTIME / "access.txt"),
                 note="Persistent hostname; public_ready probes this Mac's network path. Mac and network must remain online")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4 or sys.argv[1] != "--connect-market":
+        raise SystemExit("Expected --connect-market CLOUDFLARED TUNNEL_ID")
+    connect_market(sys.argv[2], sys.argv[3])

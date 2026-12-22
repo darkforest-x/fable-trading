@@ -22,6 +22,7 @@ struct ChartContextMenuActions {
     let onDeleteHitDrawing: (String) -> Void
     let onToggleHitExtendRight: (String) -> Void
     let onOpenChartSettings: () -> Void
+    var structureAction: (title: String, perform: () -> Void)?
 }
 
 /// Shared geometry for the TradingView-style `+` add-alert pill hugging the left edge of the price axis.
@@ -515,6 +516,11 @@ final class ChartEventNSView: NSView {
             addCondAlert.target = self
             menu.addItem(addCondAlert)
 
+            if let action = actions.structureAction {
+                let item = NSMenuItem(title: action.title, action: #selector(handleStructure), keyEquivalent: "")
+                item.target = self
+                menu.addItem(item)
+            }
             let addHLine = NSMenuItem(
                 title: "在此价位添加水平线 (\(PriceFormatter.format(actions.cursorPrice)))",
                 action: #selector(handleAddHLine),
@@ -572,6 +578,7 @@ final class ChartEventNSView: NSView {
             activeMenuActions?.onDeleteHitAlert(id)
         }
     }
+    @objc private func handleStructure() { activeMenuActions?.structureAction?.perform() }
     @objc private func handleAddHLine() { activeMenuActions?.onAddHLineAtCursor() }
     @objc private func handleCopyPrice() { activeMenuActions?.onCopyCursorPrice() }
     @objc private func handleToggleLog() { activeMenuActions?.onToggleLogScale() }

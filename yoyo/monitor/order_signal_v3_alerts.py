@@ -25,7 +25,7 @@ import time
 from typing import Any, Callable, Iterable, Mapping, Optional
 from zoneinfo import ZoneInfo
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 import requests
 
 from yoyo.data.candle_hub import validate
@@ -44,7 +44,7 @@ from .bark import SERVER as BARK_SERVER, credentials as bark_credentials
 from .chart_periods import candles as parse_candles, native_bar, open_time, step_ms
 from .full_history_store import DEFAULT_TOP20, FullHistoryStore, aggregate_5m_candles
 from .okx import OKX
-from .order_signal_v3 import evaluate_latest_closed_bar
+from .order_signal_v3 import PERIOD_SECONDS, compute_order_signal_v3, evaluate_latest_closed_bar
 from .telegram import credentials as tg_credentials
 
 SHANGHAI_TZ = ZoneInfo("Asia/Shanghai")
@@ -676,6 +676,100 @@ class OrderSignalV3AlertService:
         ]
         return {"now_ms": int(self.clock()), "items": items}
 
+    def compute_overlay(
+        self,
+        symbol: str,
+        period: str = "15m",
+        *,
+        ultra_short_filter_hours: int = 24,
+        vwap_mult: float = 1.28,
+    ) -> dict[str, Any]:
+        """Compute read-only Order Signal V3.0 chart overlays (signals, M12 pivot S/R, Osc badge)."""
+        sym = str(symbol or "").strip().upper()
+        if not SYMBOL_RE.fullmatch(sym):
+            raise HTTPException(422, "无效合约名称")
+        if period not in PERIOD_SECONDS:
+            raise HTTPException(422, f"不支持的周期：{period}")
+        now_ms = int(self.clock())
+        cache_key = (sym, period, int(ultra_short_filter_hours), round(float(vwap_mult), 3))
+        if not hasattr(self, "_overlay_cache"):
+            self._overlay_cache: dict[tuple[Any, ...], tuple[int, dict[str, Any]]] = {}
+        with self.lock:
+            hit = self._overlay_cache.get(cache_key)
+            if hit and now_ms - hit[0] < 12_000:
+                return hit[1]
+
+        target_bars = 420 if period in ("1m", "3m", "5m", "15m") else 320
+        _, primary = self._fetch_closed_series(sym, period, target_bars, None)
+        if len(primary) < 20:
+            return {"symbol": sym, "period": period, "now_ms": now_ms, "agg": [], "spa": [], "real": [], "sr_lines": [], "osc_badge": None}
+
+        m5_bars: Optional[list[dict[str, Any]]] = None
+        h1_bars: Optional[list[dict[str, Any]]] = None
+        if period != "5m":
+            _, m5_bars = self._fetch_closed_series(sym, "5m", 600, None)
+        if period != "1H":
+            _, h1_bars = self._fetch_closed_series(sym, "1H", 220, None)
+
+        res = compute_order_signal_v3(
+            sym,
+            primary,
+            period,
+            m5_candles=m5_bars,
+            h1_candles=h1_bars,
+            ultra_short_filter_hours=max(1, min(72, int(ultra_short_filter_hours))),
+            vwap_mult=max(0.5, min(3.5, float(vwap_mult))),
+        )
+
+        # Compute M12 pivot(20, 20) support/resistance dashed lines + latest Osc momentum badge
+        sr_lines: list[dict[str, Any]] = []
+        n = len(primary)
+        piv_len = 20
+        if n >= piv_len * 2 + 1:
+            last_t = int(primary[-1]["time"])
+            hi_vals = [float(b["high"]) for b in primary]
+            lo_vals = [float(b["low"]) for b in primary]
+            res_pts: list[tuple[int, float]] = []
+            sup_pts: list[tuple[int, float]] = []
+            for idx in range(piv_len, n - piv_len):
+                h = hi_vals[idx]
+                if all(h >= hi_vals[j] for j in range(idx - piv_len, idx)) and all(h > hi_vals[j] for j in range(idx + 1, idx + piv_len + 1)):
+                    res_pts.append((int(primary[idx]["time"]), h))
+                l = lo_vals[idx]
+                if all(l <= lo_vals[j] for j in range(idx - piv_len, idx)) and all(l < lo_vals[j] for j in range(idx + 1, idx + piv_len + 1)):
+                    sup_pts.append((int(primary[idx]["time"]), l))
+            for st, px in res_pts[-4:]:
+                sr_lines.append({"start_ms": st, "end_ms": last_t, "price": px, "is_resistance": True})
+            for st, px in sup_pts[-4:]:
+                sr_lines.append({"start_ms": st, "end_ms": last_t, "price": px, "is_resistance": False})
+
+        osc_badge: Optional[dict[str, Any]] = None
+        if n >= 14:
+            closes = [float(b["close"]) for b in primary[-20:]]
+            lo_w, hi_w = min(closes), max(closes)
+            pct = ((closes[-1] - lo_w) / (hi_w - lo_w) * 100.0) if hi_w > lo_w else 50.0
+            osc_badge = {
+                "time_ms": int(primary[-1]["time"]),
+                "price": float(primary[-1]["close"]),
+                "value": round(pct, 1),
+            }
+
+        payload = {
+            "symbol": sym,
+            "period": period,
+            "now_ms": now_ms,
+            "agg": res.get("agg", []),
+            "spa": res.get("spa", []),
+            "real": res.get("real", []),
+            "sr_lines": sr_lines,
+            "osc_badge": osc_badge,
+        }
+        with self.lock:
+            if len(self._overlay_cache) > 64:
+                self._overlay_cache.clear()
+            self._overlay_cache[cache_key] = (now_ms, payload)
+        return payload
+
 
 def install(app: FastAPI, service: OrderSignalV3AlertService) -> None:
     app.state.order_v3_alerts = service
@@ -686,3 +780,17 @@ def install(app: FastAPI, service: OrderSignalV3AlertService) -> None:
         timeframe: Optional[str] = Query(None, max_length=8),
     ):
         return service.list_events(limit=limit, timeframe=timeframe)
+
+    @app.get("/api/order-signal-v3/overlay")
+    def get_order_v3_overlay(
+        symbol: str = Query(..., max_length=40),
+        period: str = Query("15m", max_length=8),
+        ultra_short_filter_hours: int = Query(24, ge=1, le=72),
+        vwap_mult: float = Query(1.28, ge=0.5, le=3.5),
+    ):
+        return service.compute_overlay(
+            symbol,
+            period,
+            ultra_short_filter_hours=ultra_short_filter_hours,
+            vwap_mult=vwap_mult,
+        )

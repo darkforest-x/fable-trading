@@ -387,10 +387,6 @@ extension SignalSidebar {
         HStack(spacing: 7) {
             Button {
                 let firstTf = item.timeframes.first.flatMap { CandlePeriod(rawValue: $0) }
-                if item.kind == "order_v3" && !store.activeTab.overlayConfig.showOrderSignalV3 {
-                    store.activeTab.overlayConfig.showOrderSignalV3 = true
-                    store.activeTab.recomputeIndicators()
-                }
                 if item.targetScope == "symbol", !item.symbol.isEmpty {
                     store.activeTab.setSymbol(item.symbol, period: firstTf)
                 } else if let firstTf {
@@ -568,10 +564,6 @@ extension SignalSidebar {
 
         return Button {
             let targetPeriod = CandlePeriod(rawValue: log.timeframe) ?? store.activeTab.period
-            if log.category == "order_v3" && !store.activeTab.overlayConfig.showOrderSignalV3 {
-                store.activeTab.overlayConfig.showOrderSignalV3 = true
-                store.activeTab.recomputeIndicators()
-            }
             store.activeTab.setSymbol(log.symbol, period: targetPeriod, focusTime: log.eventMs / 1000.0)
         } label: {
             HStack(alignment: .top, spacing: 8) {
@@ -896,7 +888,6 @@ struct StrategyRuleAccordionRow: View {
         case "tl4h_touch": return "4H 趋势线触达"
         case "playbook_v3_retest_15m": return "SPIKE 模型标注 V3.0"
         case "monday_1618_score": return "周一 1.618 高分 (>0.4)"
-        case "month_1618_reclaim": return "月首周 1.618 收回"
         case "market_spike_25": return "全市场插针共振 (≥25币)"
         case "paper_monday_live": return "周一 live- 模拟盘"
         case "paper_live_breadth": return "全市场宽度模拟盘"
@@ -948,7 +939,6 @@ struct StrategyRuleAccordionRow: View {
         }
         switch rule.id {
         case "monday_1618_score": return "触及周一 1.618 且 5m 收盘评分 > 0.4"
-        case "month_1618_reclaim": return "1H 收盘收回月首周 1.618 内侧"
         case "market_spike_25": return "5m 内 ≥25 币同向首次触周一 1.618"
         case "paper_monday_live": return "live-allin3 / live-wick 开仓推送"
         case "paper_live_breadth": return "31–62 币下轨宽度 · SOL 模拟开平仓"
@@ -1053,7 +1043,6 @@ struct StrategyRuleAccordionRow: View {
                             segmentedChoices(
                                 items: [
                                     ("week_1618", "周1.618"),
-                                    ("month_1618", "月1.618"),
                                     ("monday_hl", "周一高低"),
                                 ],
                                 selected: curB
@@ -1346,7 +1335,6 @@ struct StrategyRuleAccordionRow: View {
 
     private func boundaryShortLabel(_ key: String) -> String {
         switch key {
-        case "month_1618": return "月1.618外"
         case "monday_hl": return "周一高低外"
         default: return "周1.618外"
         }

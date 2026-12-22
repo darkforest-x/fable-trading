@@ -50,6 +50,8 @@ extension DesktopCandleCanvas {
         let shortCoral = Color(hex: 0xF05265)
         let pillBg = palette.darkCanvas ? Color(hex: 0x0A141E, opacity: 0.92) : palette.canvasBg.opacity(0.94)
 
+        let structural = snapshot.rangeScope == .structure
+        let structureStyle = indicatorSettings.structureRange
         var placedRects: [CGRect] = []
 
         func drawPill(
@@ -62,7 +64,9 @@ extension DesktopCandleCanvas {
             offsetX: CGFloat = 20
         ) {
             guard showTextLabels else { return }
-            let font = Font.system(size: 10.5, weight: bold ? .semibold : .medium, design: .monospaced)
+            // Do not clamp off-screen historical markers over the chart legend.
+            if structural && (anchor.x < plot.minX || anchor.x > plot.maxX) { return }
+            let font = chartPrimaryAnnotationFont(weight: bold ? .semibold : .medium, design: .monospaced)
             let resolved = gctx.resolve(Text(text).font(font).foregroundStyle(color))
             let sz = resolved.measure(in: CGSize(width: 420, height: 24))
             let pw = sz.width + 12
@@ -183,6 +187,7 @@ extension DesktopCandleCanvas {
             layer.clip(to: Path(plot))
 
             for ann in snapshot.annotations {
+                if structural && !structureStyle.showHistory && !ann.isLiveRange { continue }
                 let xOrigin = mapper.x(atTime: ann.originTime)
                 let rightBoundTime = [ann.targetTime, ann.retestExpiryTime, ann.msbEndTime, ann.zoneEndTime]
                     .compactMap { $0 }.max() ?? (ann.originTime + 48 * 3600)
@@ -199,7 +204,8 @@ extension DesktopCandleCanvas {
                 let modelCol = playbookV3AccentColor(kind: ann.kind, isLong: ann.isLong, stage: ann.stage)
 
                 // 1) Mid reference dotted line
-                if ann.showMidLine && !isDimmed {
+                // The live structure already draws its midpoint and axis tag in the level layer.
+                if ann.showMidLine && !isDimmed && (!structural || (!ann.isLiveRange && structureStyle.showMidpoint)) {
                     let xm0 = max(plot.minX, mapper.x(atTime: ann.midStartTime))
                     let xm1 = min(plot.maxX, mapper.x(atTime: ann.midEndTime))
                     let ym = mapper.y(forPrice: ann.midPrice)
@@ -250,7 +256,7 @@ extension DesktopCandleCanvas {
                         if showTextLabels && fRect.width >= 30 && fRect.height >= 12 {
                             let fTag = ann.fvgIsBullish ? "FVG ↑" : "FVG ↓"
                             let fTxt = layer.resolve(
-                                Text(fTag).font(.system(size: 9.2, weight: .semibold, design: .monospaced)).foregroundStyle(fvgInk.opacity(0.92 * textAlpha))
+                                Text(fTag).font(chartPrimaryAnnotationFont(weight: .semibold, design: .monospaced)).foregroundStyle(fvgInk.opacity(0.92 * textAlpha))
                             )
                             let fSz = fTxt.measure(in: CGSize(width: 80, height: 14))
                             let tx = min(fRect.maxX - fSz.width * 0.5 - 4, plot.maxX - fSz.width * 0.5 - 4)
@@ -312,7 +318,7 @@ extension DesktopCandleCanvas {
                             if showTextLabels && zRect.width >= 44 {
                                 let pctInt = Int((settings.deepRetestRatio * 100).rounded())
                                 let dTxt = layer.resolve(
-                                    Text("\(pctInt)%").font(.system(size: 9.0, weight: .semibold, design: .monospaced)).foregroundStyle(dCol)
+                                    Text("\(pctInt)%").font(chartPrimaryAnnotationFont(weight: .semibold, design: .monospaced)).foregroundStyle(dCol)
                                 )
                                 let dSz = dTxt.measure(in: CGSize(width: 90, height: 14))
                                 let tagX = min(zx1 - dSz.width * 0.5 - 4, plot.maxX - dSz.width * 0.5 - 4)
@@ -334,7 +340,7 @@ extension DesktopCandleCanvas {
                                 return ann.isDemandZone ? Color(hex: 0xA7E8D8) : Color(hex: 0xF5A8B4)
                             }
                         }()
-                        let rTxt = layer.resolve(Text(zLbl).font(.system(size: 10.0, weight: .medium)).foregroundStyle(zInk.opacity(0.84 * textAlpha)))
+                        let rTxt = layer.resolve(Text(zLbl).font(chartPrimaryAnnotationFont(weight: .medium)).foregroundStyle(zInk.opacity(0.84 * textAlpha)))
                         layer.draw(rTxt, at: CGPoint(x: zRect.midX, y: zRect.midY), anchor: .center)
                     }
                 }
@@ -354,7 +360,7 @@ extension DesktopCandleCanvas {
                         layer.stroke(msbPath, with: .color(segCol), lineWidth: 1.85)
                     }
                     if showTextLabels, let mLbl = ann.msbLabel {
-                        let mTxt = layer.resolve(Text(mLbl).font(.system(size: 10, weight: .semibold, design: .monospaced)).foregroundStyle(segCol))
+                        let mTxt = layer.resolve(Text(mLbl).font(chartPrimaryAnnotationFont(weight: .semibold, design: .monospaced)).foregroundStyle(segCol))
                         let mSz = mTxt.measure(in: CGSize(width: 200, height: 18))
                         let lx = (mx0 - mSz.width - 6 >= plot.minX + 4) ? (mx0 - mSz.width * 0.5 - 6) : (mx1 + mSz.width * 0.5 + 6)
                         let bgR = CGRect(x: lx - mSz.width * 0.5 - 3, y: my - mSz.height * 0.5 - 2, width: mSz.width + 6, height: mSz.height + 4)
@@ -477,7 +483,8 @@ extension DesktopCandleCanvas {
             }
         }()
 
-        let scopeCn: String = (radar.rangeScope == .weeklyMonday) ? "周一区间" : "月首周"
+        let scopeCn = radar.rangeScope == .monthlyFirstWeek ? "月首周" : radar.rangeScope.title
+        let version = config.wrappedValue.showPlaybookModelsV6 ? "V6.0 研究" : (radar.rangeScope == .structure ? "V4.2" : "V3.0")
 
         if collapsed {
             Button {
@@ -486,8 +493,8 @@ extension DesktopCandleCanvas {
                 }
             } label: {
                 HStack(spacing: 6) {
-                    Text("V3.0")
-                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                    Text(version)
+                        .font(chartAnnotationFont(9.5, weight: .bold, design: .monospaced))
                         .foregroundStyle(Color(hex: 0x38BDF8))
                         .padding(.horizontal, 4)
                         .padding(.vertical, 1)
@@ -495,12 +502,12 @@ extension DesktopCandleCanvas {
                         .clipShape(RoundedRectangle(cornerRadius: 3))
                     Circle().fill(accentCol).frame(width: 6.5, height: 6.5)
                     Text(radar.badgeText)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(chartPrimaryAnnotationFont(weight: .semibold))
                         .foregroundStyle(accentCol)
                     if let qs = radar.qualityScore {
                         let gCol = playbookV3GradeColor(qs.grade)
                         Text(qs.shortBadge)
-                            .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                            .font(chartAnnotationFont(9.5, weight: .bold, design: .monospaced))
                             .foregroundStyle(gCol)
                             .padding(.horizontal, 4.5)
                             .padding(.vertical, 1)
@@ -509,10 +516,10 @@ extension DesktopCandleCanvas {
                             .clipShape(RoundedRectangle(cornerRadius: 3))
                     }
                     Text("· \(stageShortCn)")
-                        .font(.system(size: 10.5, weight: .medium))
+                        .font(chartAnnotationFont(10.5, weight: .medium))
                         .foregroundStyle(palette.canvasTextSecondary)
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(chartAnnotationFont(9, weight: .semibold))
                         .foregroundStyle(palette.canvasTextMuted)
                 }
                 .padding(.horizontal, 10)
@@ -523,12 +530,12 @@ extension DesktopCandleCanvas {
                 .shadow(color: Color.black.opacity(0.22), radius: 8, y: 2)
             }
             .buttonStyle(.plain)
-            .help("展开 V3.0 实时剧本雷达")
+            .help("展开 \(version) 实时剧本雷达")
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 5) {
-                    Text("V3.0")
-                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                    Text(version)
+                        .font(chartAnnotationFont(9.5, weight: .bold, design: .monospaced))
                         .foregroundStyle(Color(hex: 0x38BDF8))
                         .padding(.horizontal, 4.5)
                         .padding(.vertical, 2)
@@ -537,7 +544,7 @@ extension DesktopCandleCanvas {
                         .clipShape(RoundedRectangle(cornerRadius: 3.5))
 
                     Text(radar.badgeText)
-                        .font(.system(size: 10.5, weight: .semibold))
+                        .font(chartAnnotationFont(10.5, weight: .semibold))
                         .foregroundStyle(accentCol)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -546,7 +553,7 @@ extension DesktopCandleCanvas {
                         .clipShape(RoundedRectangle(cornerRadius: 4))
 
                     Text("\(scopeCn)·\(radar.timeframeLabel)")
-                        .font(.system(size: 10, weight: .medium))
+                        .font(chartAnnotationFont(10, weight: .medium))
                         .foregroundStyle(palette.canvasTextMuted)
                         .lineLimit(1)
 
@@ -555,7 +562,7 @@ extension DesktopCandleCanvas {
                     if let qs = radar.qualityScore {
                         let gCol = playbookV3GradeColor(qs.grade)
                         Text(qs.fullBadge)
-                            .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                            .font(chartAnnotationFont(9.5, weight: .bold, design: .monospaced))
                             .foregroundStyle(gCol)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1.5)
@@ -570,17 +577,17 @@ extension DesktopCandleCanvas {
                         }
                     } label: {
                         Image(systemName: "chevron.up")
-                            .font(.system(size: 9.5, weight: .semibold))
+                            .font(chartAnnotationFont(9.5, weight: .semibold))
                             .foregroundStyle(palette.canvasTextMuted)
                             .frame(width: 18, height: 18)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help("收起 V3.0 剧本雷达")
+                    .help("收起 \(version) 剧本雷达")
                 }
 
                 Text(radar.headline)
-                    .font(.system(size: 11.5, weight: .semibold))
+                    .font(chartPrimaryAnnotationFont(weight: .semibold))
                     .foregroundStyle(palette.canvasTextPrimary)
                     .lineLimit(1)
 
@@ -597,7 +604,7 @@ extension DesktopCandleCanvas {
                                     }
                                 }()
                                 Text(tag)
-                                    .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                                    .font(chartAnnotationFont(9.5, weight: .semibold, design: .monospaced))
                                     .foregroundStyle(tagCol)
                                     .padding(.horizontal, 5)
                                     .padding(.vertical, 1.5)
@@ -610,9 +617,9 @@ extension DesktopCandleCanvas {
                             Spacer(minLength: 2)
                             HStack(spacing: 3) {
                                 Image(systemName: "timer")
-                                    .font(.system(size: 9))
+                                    .font(chartAnnotationFont(9))
                                 Text(cd)
-                                    .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                                    .font(chartAnnotationFont(9.5, weight: .semibold, design: .monospaced))
                             }
                             .foregroundStyle(Color(hex: 0xEAB354))
                             .padding(.horizontal, 5)
@@ -627,18 +634,18 @@ extension DesktopCandleCanvas {
                     let gCol = playbookV3GradeColor(qs.grade)
                     let cnReasons = qs.reasons.map(localizePlaybookV3Reason).joined(separator: " · ")
                     Text("基础 45 · \(cnReasons)")
-                        .font(.system(size: 9.5, weight: .medium))
+                        .font(chartAnnotationFont(9.5, weight: .medium))
                         .foregroundStyle(gCol.opacity(0.92))
                         .lineLimit(1)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(radar.triggerDetail)
-                        .font(.system(size: 10.5, weight: .regular, design: .monospaced))
+                        .font(chartPrimaryAnnotationFont(weight: .regular, design: .monospaced))
                         .foregroundStyle(palette.canvasTextSecondary)
                         .lineLimit(1)
                     Text(radar.riskTargetDetail)
-                        .font(.system(size: 10.5, weight: .regular, design: .monospaced))
+                        .font(chartPrimaryAnnotationFont(weight: .regular, design: .monospaced))
                         .foregroundStyle(palette.canvasTextMuted)
                         .lineLimit(1)
                 }
@@ -646,10 +653,10 @@ extension DesktopCandleCanvas {
                 if let warn = radar.warningNote {
                     HStack(spacing: 5) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: 9.5))
+                            .font(chartAnnotationFont(9.5))
                             .foregroundStyle(Color(hex: 0xE08963))
                         Text(warn)
-                            .font(.system(size: 10, weight: .medium))
+                            .font(chartAnnotationFont(10, weight: .medium))
                             .foregroundStyle(Color(hex: 0xF5B89A))
                             .lineLimit(1)
                     }
@@ -663,7 +670,7 @@ extension DesktopCandleCanvas {
 
                 if let plan = radar.tradePlan, radar.stage != .invalidated {
                     let planCol: Color = plan.isLong ? Color(hex: 0x34C796) : Color(hex: 0xE05A6D)
-                    let planId = "pv3-plan-\(radar.rangeKey)-\(plan.kind.rawValue)"
+                    let planId = playbookPlanID(plan, rangeKey: radar.rangeKey)
                     let alreadyPlaced = drawings.contains { $0.id == planId }
                     HStack(spacing: 6) {
                         Button {
@@ -671,9 +678,9 @@ extension DesktopCandleCanvas {
                         } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: plan.isLong ? "arrow.up.right.square" : "arrow.down.right.square")
-                                    .font(.system(size: 10, weight: .semibold))
+                                    .font(chartAnnotationFont(10, weight: .semibold))
                                 Text(alreadyPlaced ? "更新计划框" : "生成计划框")
-                                    .font(.system(size: 10, weight: .semibold))
+                                    .font(chartAnnotationFont(10, weight: .semibold))
                             }
                             .foregroundStyle(planCol)
                             .padding(.horizontal, 8)
@@ -688,7 +695,7 @@ extension DesktopCandleCanvas {
                         Spacer(minLength: 4)
 
                         Text("盈亏比 \(plan.rrText)")
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .font(chartAnnotationFont(10, weight: .semibold, design: .monospaced))
                             .foregroundStyle(palette.canvasTextSecondary)
                     }
                 }
@@ -696,10 +703,10 @@ extension DesktopCandleCanvas {
                 if let stats = historyStats, stats.sampleCount >= 2 {
                     HStack(spacing: 4) {
                         Image(systemName: "chart.bar.xaxis")
-                            .font(.system(size: 9))
+                            .font(chartAnnotationFont(9))
                             .foregroundStyle(palette.canvasTextMuted)
                         Text(stats.summaryText)
-                            .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                            .font(chartAnnotationFont(9.5, weight: .medium, design: .monospaced))
                             .foregroundStyle(palette.canvasTextMuted)
                             .lineLimit(1)
                     }
@@ -715,8 +722,13 @@ extension DesktopCandleCanvas {
         }
     }
 
+    private func playbookPlanID(_ plan: PlaybookV3TradePlan, rangeKey: String) -> String {
+        let prefix = playbookSnapshot.rangeScope == .structure ? "pv4-\(activePeriod.rawValue)" : "pv3"
+        return "\(prefix)-plan-\(rangeKey)-\(plan.kind.rawValue)"
+    }
+
     private func commitPlaybookTradePlan(_ plan: PlaybookV3TradePlan, rangeKey: String) {
-        let planId = "pv3-plan-\(rangeKey)-\(plan.kind.rawValue)"
+        let planId = playbookPlanID(plan, rangeKey: rangeKey)
         let rightTime = plan.entryTime + max(activePeriod.seconds * 24.0, 6.0 * 3600.0)
         let item = ChartDrawingItem(
             id: planId,

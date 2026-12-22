@@ -43,10 +43,10 @@ def test_native_bar_boundaries_and_complete_history(period):
     service = MondayCandles(client=client)
     try:
         entry = run_fetch(service, period)
-        native = {'12H': '12Hutc', '1D': '1Dutc'}.get(period, period)
+        native = {'12H': '12Hutc', '1D': '1Dutc', '1W': '1Wutc'}.get(period, period)
         step = STEPS[native]
         assert len(entry['candles']) == 720
-        assert all(b['time'] % step == 0 for b in entry['candles'])
+        assert all(b['time'] == bar_open(b['time'], native) for b in entry['candles'])
         assert entry['candles'][-1]['time'] + step == bar_open(NOW, native)
         assert all(q['bar'] == native for _, q in client.calls)
         assert all(path == '/api/v5/market/history-candles' for path, _ in client.calls)
@@ -65,7 +65,7 @@ def test_native_bar_boundaries_and_complete_history(period):
 @pytest.mark.parametrize('period', [p for p in PERIODS if p != '2m'])
 def test_live_display_tail_never_enters_the_closed_snapshot(period):
     client = Client()
-    native = {'12H': '12Hutc', '1D': '1Dutc'}.get(period, period)
+    native = {'12H': '12Hutc', '1D': '1Dutc', '1W': '1Wutc'}.get(period, period)
     step = STEPS[native]
     boundary = bar_open(NOW, native)
     class Live(Client):

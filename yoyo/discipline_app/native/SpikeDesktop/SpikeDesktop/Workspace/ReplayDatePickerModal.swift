@@ -1,12 +1,16 @@
 import SwiftUI
 
-/// 1:1 TradingView centered "选择日期" (Select Date) modal dialog for Bar Replay.
+/// Shared calendar for navigating the chart and selecting a Bar Replay cut.
 /// Features Monday-first custom calendar grid, YYYY-MM-DD + HH:MM inputs, quick clock picker,
 /// "选择第一个可用日期" shortcut, and crisp monochrome theme adaptation (zero popover overflow).
 struct ReplayDatePickerModal: View {
     var tab: ChartTabState
     var store: WorkspaceStore
     let palette: TerminalPalette
+    let mode: ChartDatePickerMode
+
+    @State private var jumpTask: Task<Void, Never>?
+    @State private var jumpError: String?
 
     @State private var displayedMonth: Date = Date()
     @State private var selectedDay: Date = Date()
@@ -75,7 +79,7 @@ struct ReplayDatePickerModal: View {
             VStack(alignment: .leading, spacing: 14) {
                 // Header: "选择日期" + close X
                 HStack {
-                    Text("选择日期")
+                    Text(mode == .history ? "跳转到时间" : "选择日期")
                         .font(.system(size: 15.5, weight: .semibold))
                         .foregroundStyle(palette.textPrimary)
                     Spacer()
@@ -91,6 +95,16 @@ struct ReplayDatePickerModal: View {
                     .buttonStyle(.plain)
                 }
 
+                if mode == .history {
+                    HStack {
+                        Text("日期与时间")
+                        Spacer()
+                        Text("UTC+8").monospacedDigit()
+                    }
+                    .font(AppFont.caption(.regular))
+                    .foregroundStyle(palette.textSecondary)
+                }
+
                 // Dual input row: YYYY-MM-DD + HH:MM
                 HStack(spacing: 8) {
                     HStack(spacing: 6) {
@@ -99,7 +113,10 @@ struct ReplayDatePickerModal: View {
                             .font(.system(size: 12.5, weight: .regular))
                             .monospacedDigit()
                             .foregroundStyle(palette.textPrimary)
-                            .onSubmit { applyTypedDate() }
+                            .accessibilityIdentifier("chart.date")
+                            .onSubmit {
+                                if mode == .history { confirmSelection() } else { applyTypedDate() }
+                            }
                         Image(systemName: "calendar")
                             .font(.system(size: 12))
                             .foregroundStyle(palette.textSecondary)
@@ -117,6 +134,7 @@ struct ReplayDatePickerModal: View {
                             .monospacedDigit()
                             .foregroundStyle(palette.textPrimary)
                             .frame(width: 44)
+                            .accessibilityIdentifier("chart.time")
                             .onSubmit { confirmSelection() }
                         Menu {
                             ForEach(quickTimes, id: \.self) { t in
@@ -139,6 +157,7 @@ struct ReplayDatePickerModal: View {
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(inputBorder, lineWidth: 1))
                     .clipShape(RoundedRectangle(cornerRadius: 6))
                 }
+                .disabled(jumpTask != nil)
 
                 // Custom 1:1 TradingView Calendar Well
                 VStack(spacing: 10) {
@@ -223,31 +242,41 @@ struct ReplayDatePickerModal: View {
                 .padding(12)
                 .background(calendarWellBg)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .disabled(jumpTask != nil)
 
-                // Quick action: "跳转至最早可用历史" + exact earliest genesis date (Stitch spec)
-                Button {
-                    tab.pickEarliestReplayBar(pineScripts: store.pineScripts)
-                    dismiss()
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "clock.arrow.circlepath")
-                            .font(.system(size: 11.5, weight: .medium))
-                            .foregroundStyle(palette.textSecondary)
-                        Text("跳转至最早可用历史")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(palette.textPrimary)
-                        Spacer()
-                        Text(earliestAvailableDate.map { Self.dateFmt.string(from: $0) } ?? "探测中…")
-                            .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(earliestAvailableDate != nil ? Color(hex: 0x10B981) : palette.textMuted)
+                if mode == .history {
+                    if let jumpError {
+                        Text(jumpError)
+                            .font(AppFont.caption(.medium))
+                            .foregroundStyle(palette.warn)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.horizontal, 12)
-                    .frame(maxWidth: .infinity, minHeight: 32, maxHeight: 32)
-                    .background(subtleButtonBg)
-                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                    .contentShape(Rectangle())
+                } else {
+                    // Quick action: "跳转至最早可用历史" + exact earliest genesis date (Stitch spec)
+                    Button {
+                        tab.pickEarliestReplayBar()
+                        dismiss()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "clock.arrow.circlepath")
+                                .font(.system(size: 11.5, weight: .medium))
+                                .foregroundStyle(palette.textSecondary)
+                            Text("跳转至最早可用历史")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(palette.textPrimary)
+                            Spacer()
+                            Text(earliestAvailableDate.map { Self.dateFmt.string(from: $0) } ?? "探测中…")
+                                .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(earliestAvailableDate != nil ? Color(hex: 0x10B981) : palette.textMuted)
+                        }
+                        .padding(.horizontal, 12)
+                        .frame(maxWidth: .infinity, minHeight: 32, maxHeight: 32)
+                        .background(subtleButtonBg)
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
 
                 // Footer action buttons: 取消 + 选择
                 HStack(spacing: 8) {
@@ -271,7 +300,7 @@ struct ReplayDatePickerModal: View {
                     Button {
                         confirmSelection()
                     } label: {
-                        Text("选择")
+                        Text(mode == .replay ? "选择" : (jumpTask == nil ? "跳转" : "加载中…"))
                             .font(.system(size: 12.5, weight: .semibold))
                             .foregroundStyle(palette.solidActiveFg)
                             .padding(.horizontal, 18)
@@ -281,6 +310,8 @@ struct ReplayDatePickerModal: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .disabled(jumpTask != nil)
+                    .accessibilityIdentifier("chart.date.confirm")
                 }
             }
             .padding(18)
@@ -289,9 +320,11 @@ struct ReplayDatePickerModal: View {
             .shadow(color: Color.black.opacity(palette.darkChrome ? 0.55 : 0.20), radius: 28, y: 12)
         }
         .onAppear {
-            tab.prefetchEarliestAvailableDate()
+            if mode == .replay { tab.prefetchEarliestAvailableDate() }
             let initDate: Date
-            if let t = tab.visibleCandles.last?.time {
+            if mode == .history, let t = tab.controller.historyTime ?? tab.controller.periodCenterTime {
+                initDate = Date(timeIntervalSince1970: t)
+            } else if let t = tab.visibleCandles.last?.time {
                 initDate = Date(timeIntervalSince1970: t)
             } else {
                 initDate = Date()
@@ -301,6 +334,14 @@ struct ReplayDatePickerModal: View {
             dateText = Self.dateFmt.string(from: initDate)
             timeText = Self.timeFmt.string(from: initDate)
         }
+        .onChange(of: dateText) { _, _ in
+            jumpError = nil
+            if mode == .history, dateText.count == 10 { applyTypedDate() }
+        }
+        .onChange(of: timeText) { _, _ in jumpError = nil }
+        .onChange(of: tab.symbol) { _, _ in dismiss() }
+        .onChange(of: tab.effectivePeriod) { _, _ in dismiss() }
+        .onDisappear { jumpTask?.cancel() }
         .onExitCommand { dismiss() }
     }
 
@@ -313,6 +354,8 @@ struct ReplayDatePickerModal: View {
     }
 
     private var earliestAvailableDate: Date? {
+        // A partial cache boundary does not establish the listing date.
+        guard mode == .replay else { return nil }
         guard let ms = tab.currentEarliestAvailableMs ?? store.fullHistoryStatus(for: tab.symbol)?.earliestMs,
               ms > 0 else { return nil }
         return Date(timeIntervalSince1970: ms / 1000.0)
@@ -385,6 +428,29 @@ struct ReplayDatePickerModal: View {
     }
 
     private func confirmSelection() {
+        if mode == .history {
+            guard jumpTask == nil else { return }
+            guard let date = ChartDatePickerMode.parseHistoryDate(day: dateText, clock: timeText) else {
+                jumpError = "请输入有效日期和时间，格式为 YYYY-MM-DD HH:mm"
+                return
+            }
+            guard date <= Date() else {
+                jumpError = "请选择当前时间或更早的时间"
+                return
+            }
+            jumpError = nil
+            jumpTask = Task { @MainActor in
+                let moved = await tab.jumpToTime(date.timeIntervalSince1970)
+                guard !Task.isCancelled, store.activeTab.id == tab.id, store.chartDatePicker == .history else { return }
+                jumpTask = nil
+                if moved {
+                    dismiss()
+                } else {
+                    jumpError = "未取到该时刻的 K 线，请检查日期或稍后重试"
+                }
+            }
+            return
+        }
         applyTypedDate()
         let cal = Self.shanghaiCal
         var comps = cal.dateComponents([.year, .month, .day], from: selectedDay)
@@ -395,13 +461,15 @@ struct ReplayDatePickerModal: View {
         comps.minute = min(59, max(0, mm))
         comps.second = 0
         let targetDate = cal.date(from: comps) ?? selectedDay
-        tab.pickReplayDate(targetDate, pineScripts: store.pineScripts)
+        tab.pickReplayDate(targetDate)
         dismiss()
     }
 
     private func dismiss() {
+        jumpTask?.cancel()
+        jumpTask = nil
         withAnimation(.easeOut(duration: 0.14)) {
-            store.showReplayDatePicker = false
+            store.chartDatePicker = nil
         }
     }
 }

@@ -4,9 +4,23 @@ import SwiftUI
 import UserNotifications
 
 enum TouchSideFilter: String, CaseIterable {
-    case all = "全部"
-    case upper = "上轨"
-    case lower = "下轨"
+    case all, upper, lower
+
+    var label: String {
+        switch self {
+        case .all: return "全部"
+        case .upper: return "上轨"
+        case .lower: return "下轨"
+        }
+    }
+
+    var mondayLabel: String {
+        switch self {
+        case .all: return "全部"
+        case .upper: return "上 1.618"
+        case .lower: return "下 1.618"
+        }
+    }
 }
 
 enum TrendKindFilter: String, CaseIterable {
@@ -17,10 +31,38 @@ enum TrendKindFilter: String, CaseIterable {
 
 struct PriceAlertDraft: Equatable {
     var symbol: String
-    var targetPrice: Double
+    var targetPrice: Double?
     var referencePrice: Double?
     var note: String = ""
     var initialMode: AlertCreatorMode = .price
+
+    static func initialTargetPrice(suggestedPrice: Double?, referencePrice: Double?) -> Double? {
+        validPrice(suggestedPrice) ?? validPrice(referencePrice)
+    }
+
+    static func chartReferencePrice(
+        for symbol: String,
+        chartSymbol: String?,
+        hasLiveUpdate: Bool,
+        chartLivePrice: Double?,
+        chartCandleClose: Double?
+    ) -> Double? {
+        let key = normalizedSymbol(symbol)
+        guard !key.isEmpty,
+              hasLiveUpdate,
+              let chartSymbol,
+              normalizedSymbol(chartSymbol) == key else { return nil }
+        return validPrice(chartLivePrice) ?? validPrice(chartCandleClose)
+    }
+
+    private static func validPrice(_ value: Double?) -> Double? {
+        guard let value, value.isFinite, value > 0 else { return nil }
+        return value
+    }
+
+    private static func normalizedSymbol(_ symbol: String) -> String {
+        symbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+    }
 }
 
 enum SignalSortMode: String, CaseIterable {
@@ -64,7 +106,6 @@ enum WatchlistSortMode: String, CaseIterable {
 enum MonitorFeedChannel: Hashable, CaseIterable {
     case mondayFib
     case watchlistScreener
-    case monthTouches
     case weekTouches
     case cloudSignals
     case trendlineBreaks
@@ -103,9 +144,10 @@ final class WorkspaceStore {
     }
     var indicatorSettings: IndicatorSettings {
         didSet {
+            guard oldValue != indicatorSettings else { return }
             indicatorSettings.save()
             for tab in tabs {
-                tab.recomputeIndicators(settings: indicatorSettings)
+                tab.applyIndicatorSettings(indicatorSettings)
             }
         }
     }
@@ -129,9 +171,9 @@ final class WorkspaceStore {
     var renamingCustomListId: String? = nil
 
     // Zero-friction optional personal notification profile (all OFF by default — never affects owner's machine)
+    var notificationStorageWarning: String?
     var notificationProfile: UserNotificationProfile {
         didSet {
-            notificationProfile.save()
             if !oldValue.hasAnyCustomChannel && notificationProfile.hasAnyCustomChannel {
                 resumeClientAlertSampling()
             }
@@ -152,23 +194,10 @@ final class WorkspaceStore {
             UserDefaults.standard.set(playbookV3RetestAlertsActivatedMs, forKey: "spike.desktop.playbookV3RetestAlertsActivatedMs.v1")
         }
     }
-    /// Independent toggle for Watchlist 1H Playbook MSB V2.0 (M1–M4) macOS desktop alerts (runs in both local & standalone modes).
-    var playbookMsbAlertsEnabled: Bool {
-        didSet {
-            UserDefaults.standard.set(playbookMsbAlertsEnabled, forKey: "spike.desktop.playbookMsbAlerts.v1")
-            if playbookMsbAlertsEnabled && !oldValue {
-                playbookMsbAlertsActivatedMs = Date().timeIntervalSince1970 * 1000.0
-                requestMacNotificationPermissionIfNeeded()
-            }
-        }
-    }
-    var playbookMsbAlertsActivatedMs: Double = 0 {
-        didSet {
-            UserDefaults.standard.set(playbookMsbAlertsActivatedMs, forKey: "spike.desktop.playbookMsbAlertsActivatedMs.v1")
-        }
-    }
-    /// Shared BTC-USDT-SWAP 1H benchmark for M4-A SMT divergence & M4-B leader rotation across all non-BTC chart tabs.
+    /// Shared BTC-USDT-SWAP 1H benchmark injected by WorkspaceStore for M4-A SMT divergence & M4-B leader rotation.
     var btcBenchmarkH1: [Candle] = []
+    /// Shared long-horizon BTC-USDT-SWAP 4H benchmark (~2 years) for V7 TL4H-L3 historical & live BTC 4H green cloud gating.
+    var btcBenchmarkH4: [Candle] = []
     @ObservationIgnored var btcBenchmarkFetchedAt: Date = .distantPast
     @ObservationIgnored var btcBenchmarkInFlight: Bool = false
     var showNotificationSettings: Bool = false
@@ -265,9 +294,48 @@ final class WorkspaceStore {
             if selectedSource != oldValue {
                 scheduleVisibleFeedRefreshIfStale()
                 scheduleWorkspacePersist()
+                if selectedSource == .v7Scanner {
+                    refreshV7MarketScanIfStale()
+                }
             }
         }
     }
+    // MARK: - V7 Curated Market Radar State (Read-Only)
+    var v7ScanMode: PlaybookV7ScanMode = .swing1H {
+        didSet {
+            if v7ScanMode != oldValue, selectedSource == .v7Scanner {
+                refreshV7MarketScanIfStale(mode: v7ScanMode)
+            }
+        }
+    }
+    var v7DirectionFilter: PlaybookV7DirectionFilter = .all
+    var v7ShowFinishedHits: Bool = false
+    var v7ScanLimit: PlaybookV7ScanLimit = .top60 {
+        didSet {
+            if v7ScanLimit != oldValue {
+                if workspacePersistenceReady {
+                    UserDefaults.standard.set(v7ScanLimit.rawValue, forKey: "spike.desktop.v7ScanLimit.v1")
+                    if selectedSource == .v7Scanner {
+                        refreshV7MarketScan(mode: v7ScanMode, force: true)
+                    }
+                }
+            }
+        }
+    }
+    var v7HitsByMode: [PlaybookV7ScanMode: [PlaybookV7ScanHit]] = [:]
+    var v7Scanning: Bool = false
+    var v7ScanningMode: PlaybookV7ScanMode? = nil
+    var v7ScanCompleted: Int = 0
+    var v7ScanTotal: Int = 0
+    var v7LastScannedAt: [PlaybookV7ScanMode: Date] = [:]
+    var v7LastUniverseCount: [PlaybookV7ScanMode: Int] = [:]
+    var v7SelectedHitId: String? = nil
+    @ObservationIgnored private var v7ScanTask: Task<Void, Never>?
+    var screenerAsOf: Date?
+    var lastLocalSampleAt: Date?
+    var tickerFailure: String?
+    var tickerRoute = ""
+    var feedHealth = FeedHealth()
     var watchlistSortMode: WatchlistSortMode = .custom {
         didSet { scheduleWorkspacePersist() }
     }
@@ -288,6 +356,10 @@ final class WorkspaceStore {
     var lastUsedFlagColor: SymbolFlagColor = .red
     var selectedFlagColorFilter: SymbolFlagColor? = nil
     var sideFilter: TouchSideFilter = .all
+    static let weekTouchSideKey = "spike.desktop.weekTouchSide.v1"
+    var weekTouchSide: TouchSideFilter = .all {
+        didSet { UserDefaults.standard.set(weekTouchSide.rawValue, forKey: Self.weekTouchSideKey) }
+    }
     var trendKindFilter: TrendKindFilter = .all
     /// Watchlist screener filter state (persisted locally; hidden behind minimalist header funnel icon).
     var watchlistFilter: WatchlistFilterState = WatchlistFilterState() {
@@ -333,13 +405,13 @@ final class WorkspaceStore {
     /// Legacy compatibility bridge for 24H toggle tests/callers: updates all 4 signal monitor lists.
     var onlyRecent24H: Bool {
         get {
-            let target: SignalSource = [.monthTouch, .weekTouch, .cloud12H, .trendlineBreak].contains(selectedSource)
+            let target: SignalSource = [.weekTouch, .cloud12H, .trendlineBreak].contains(selectedSource)
                 ? selectedSource
                 : .trendlineBreak
             return timeWindow(for: target) == .h24
         }
         set {
-            for src in [SignalSource.monthTouch, .weekTouch, .cloud12H, .trendlineBreak] {
+            for src in [SignalSource.weekTouch, .cloud12H, .trendlineBreak] {
                 setTimeWindow(newValue ? .h24 : .all, for: src)
             }
         }
@@ -357,18 +429,11 @@ final class WorkspaceStore {
     var symbolPickerAddToWatchlist: Bool = false
     var showQuickPeriodPicker: Bool = false
     var quickPeriodInitialDigit: String = ""
-    var showReplayDatePicker: Bool = false
+    var chartDatePicker: ChartDatePickerMode?
     var showBookletSheet: Bool = false
     var selectedPaperTrack: String = "spike"
     var selectedPaperPositionId: Int?
     var selectedEventId: String?
-
-    // Custom Pine script editor & overlays
-    var pineScripts: [PineUserScript] = []
-    var selectedPineScriptId: String = ""
-    var showPineEditor: Bool = false
-    var pineDrawerHeight: CGFloat = 248
-    var pineLastError: PineScriptError?
 
     // Watchlist & signal list price tick diff coloring (+1 up / -1 down) & lightweight toast banner
     var priceFlashDirection: [String: Int] = [:]
@@ -421,7 +486,6 @@ final class WorkspaceStore {
     @ObservationIgnored var watchlistCacheValue: [String] = []
     @ObservationIgnored var flaggedCacheKey: Int = 0
     @ObservationIgnored var flaggedCacheValue: [String] = []
-    var monthTouches: [TouchReclaimItem] = []
     var weekTouches: [TouchReclaimItem] = []
     var cloudSignals: [CloudSignalItem] = []
     var trendlineBreaks: [TrendlineBreakItem] = []
@@ -475,8 +539,6 @@ final class WorkspaceStore {
     var paperHistoryLoading: Bool = false
 
     var pollingTask: Task<Void, Never>?
-    @ObservationIgnored var fundingPollingTask: Task<Void, Never>?
-    @ObservationIgnored private let fundingObserverId = UUID()
 
     init() {
         let savedTheme = ThemeMode(rawValue: UserDefaults.standard.string(forKey: "spike.desktop.theme") ?? "tvClassic") ?? .tvClassic
@@ -488,7 +550,8 @@ final class WorkspaceStore {
         let savedEp = EndpointPreference(rawValue: UserDefaults.standard.string(forKey: "spike.desktop.endpoint") ?? "auto") ?? .auto
         let loadedIndicators = IndicatorSettings.load()
         let loadedFib = FibRetracementSettings.load()
-        let loadedNotify = UserNotificationProfile.load()
+        let loadedNotify = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
+            ? NotificationVault().load() : NotificationVault.Loaded(profile: .default)
         self.themeMode = savedTheme
         self.accentPreset = savedAccent
         self.glassMode = savedGlass
@@ -496,15 +559,12 @@ final class WorkspaceStore {
         self.indicatorSettings = loadedIndicators
         self.fibSettings = loadedFib
         self.candleStyle = CandleStyleSettings.load()
-        self.notificationProfile = loadedNotify
+        self.notificationProfile = loadedNotify.profile
+        self.notificationStorageWarning = loadedNotify.warning
         self.playbookV3RetestAlertsEnabled = UserDefaults.standard.object(forKey: "spike.desktop.playbookV3RetestAlerts.v1") == nil
             ? true
             : UserDefaults.standard.bool(forKey: "spike.desktop.playbookV3RetestAlerts.v1")
         self.playbookV3RetestAlertsActivatedMs = UserDefaults.standard.double(forKey: "spike.desktop.playbookV3RetestAlertsActivatedMs.v1")
-        self.playbookMsbAlertsEnabled = UserDefaults.standard.object(forKey: "spike.desktop.playbookMsbAlerts.v1") == nil
-            ? true
-            : UserDefaults.standard.bool(forKey: "spike.desktop.playbookMsbAlerts.v1")
-        self.playbookMsbAlertsActivatedMs = UserDefaults.standard.double(forKey: "spike.desktop.playbookMsbAlertsActivatedMs.v1")
         if let rawAlerts = UserDefaults.standard.data(forKey: "spike.desktop.localPriceAlerts.v1"),
            let decodedAlerts = try? JSONDecoder().decode([PriceAlertItem].self, from: rawAlerts) {
             self.localPriceAlerts = decodedAlerts
@@ -530,6 +590,9 @@ final class WorkspaceStore {
         if let rawFilter = UserDefaults.standard.data(forKey: "spike.desktop.watchlistFilter.v1"),
            let decodedFilter = SettingsPersistence.decodeMerged(WatchlistFilterState.self, from: rawFilter, defaultValue: WatchlistFilterState()) {
             self.watchlistFilter = decodedFilter
+        }
+        if let savedSide = UserDefaults.standard.string(forKey: Self.weekTouchSideKey) {
+            self.weekTouchSide = TouchSideFilter(rawValue: savedSide) ?? .all
         }
         if let rawWin = UserDefaults.standard.dictionary(forKey: "spike.desktop.signalTimeWindows.v1") as? [String: String] {
             var parsed: [String: SignalTimeWindow] = [:]
@@ -597,9 +660,6 @@ final class WorkspaceStore {
                 self.favoriteDrawingTools = parsed
             }
         }
-        let loadedPine = PineScriptStore.shared.load()
-        self.pineScripts = loadedPine
-        self.selectedPineScriptId = loadedPine.first?.id ?? ""
 
         let restored = Self.restoredTabs(indicatorSettings: loadedIndicators)
         self.tabs = restored.tabs
@@ -617,6 +677,9 @@ final class WorkspaceStore {
         }
         for tab in self.tabs {
             wirePersistence(for: tab)
+        }
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+            self.loadV7RadarHistory()
         }
         self.workspacePersistenceReady = true
 
@@ -696,10 +759,11 @@ final class WorkspaceStore {
     }
 
     var hasModalOverlayOpen: Bool {
-        globalSpikeAlarm.shouldPresentOverlay || showSymbolPicker || showQuickPeriodPicker || showReplayDatePicker || showBookletSheet || alertDraft != nil || textAnnotationDraft != nil || editingIndicatorTarget != nil || showFibSettingsModal || showChartSettingsModal || showNotificationSettings || showCreateListModal || renamingCustomListId != nil
+        globalSpikeAlarm.shouldPresentOverlay || showSymbolPicker || showQuickPeriodPicker || chartDatePicker != nil || showBookletSheet || alertDraft != nil || textAnnotationDraft != nil || editingIndicatorTarget != nil || showFibSettingsModal || showChartSettingsModal || showNotificationSettings || showCreateListModal || renamingCustomListId != nil
     }
 
     func start() {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         isAppActive = NSApp?.isActive ?? true
         installAppLifecycleObservers()
 
@@ -710,7 +774,7 @@ final class WorkspaceStore {
             await loadBookletAndBacktest(track: selectedPaperTrack)
             await refreshBtcBenchmarkH1IfNeeded(force: true)
         }
-        if playbookMsbAlertsEnabled || playbookV3RetestAlertsEnabled {
+        if playbookV3RetestAlertsEnabled {
             requestMacNotificationPermissionIfNeeded()
         }
         activeTab.activate()
@@ -740,26 +804,6 @@ final class WorkspaceStore {
             while !Task.isCancelled {
                 await self?.tickLocalSignalAlertEngine()
                 try? await Task.sleep(for: .seconds(10))
-            }
-        }
-
-        // Shared Bybit BTCUSD funding-rate observer & 60s live predicted-rate refresh (active only when any tab enables the pane)
-        BybitFundingRateStore.shared.registerObserver(id: fundingObserverId) { [weak self] in
-            guard let self else { return }
-            for tab in self.tabs where tab.overlayConfig.showBybitFunding {
-                tab.recomputeIndicators()
-            }
-        }
-        fundingPollingTask?.cancel()
-        fundingPollingTask = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(60))
-                guard !Task.isCancelled, let self else { break }
-                let activeTabs = self.tabs.filter { $0.overlayConfig.showBybitFunding }
-                guard !activeTabs.isEmpty else { continue }
-                let earliest = activeTabs.compactMap { $0.visibleCandles.first?.time }.min()
-                    ?? (Date().timeIntervalSince1970 - 60 * 86_400)
-                BybitFundingRateStore.shared.ensureCoverage(earliestNeededSec: earliest, forceLiveRefresh: true)
             }
         }
     }
@@ -812,11 +856,17 @@ final class WorkspaceStore {
            !usesLocalPriceAlerts,
            let local = baseline.merging(feed, at: Date(), latestChartTick: latestChartTick) {
             fetched = local
+            tickerRoute = "本机快照"
             clientAlertQuotes.removeAll(keepingCapacity: true)
         } else {
             guard !Task.isCancelled else { return }
             fetched = await source.fetchOkxSwapTickers()
-            guard !Task.isCancelled, !fetched.isEmpty else { return }
+            guard !Task.isCancelled else { return }
+            guard fetched.values.contains(where: { $0.last.isFinite && $0.last > 0 }) else {
+                tickerFailure = "OKX 报价请求失败或响应为空"
+                return
+            }
+            tickerRoute = "OKX 直连"
             clientAlertQuotes = fetched.mapValues(\.last).filter { $0.value > 0 }
         }
         if isAppActive && rightSidebarVisible && activeDockTab == .signals {
@@ -824,12 +874,14 @@ final class WorkspaceStore {
             let newMap = fetched.mapValues(\.last)
             recordPriceFlashes(old: oldMap, new: newMap)
         }
+        tickerFailure = nil
         okxTickers = fetched
         for (sym, info) in fetched where info.last > 0 {
             marketQuotes[sym] = info.last
             rawQuotesSnapshot[sym] = info.last
         }
         if usesLocalPriceAlerts {
+            if !clientAlertQuotes.isEmpty { lastLocalSampleAt = Date() }
             evaluateAllLocalPriceAlerts(quotes: clientAlertQuotes)
         }
         if lastTickerFetchAt == .distantPast {
@@ -866,9 +918,30 @@ final class WorkspaceStore {
         let fetched = await MonitorAPI.shared.fetchOkxHistoricalCandles(
             instId: "BTC-USDT-SWAP", period: .h1, startMs: startMs, endMs: endMs, maxPages: 8
         )
+        let h4StartMs = endMs - Int64(730 * 86_400 * 1000) // ~2y (4380 4H bars) so historical TL4H-L3 always has BTC 4H cloud
+        let fetchedH4 = await MonitorAPI.shared.fetchOkxHistoricalCandles(
+            instId: "BTC-USDT-SWAP", period: .h4, startMs: h4StartMs, endMs: endMs, maxPages: 16
+        )
+        if fetchedH4.contains(where: { $0.close.isFinite && $0.close > 0 }) {
+            applyBtcBenchmarkH4(fetchedH4)
+        }
         guard fetched.contains(where: { $0.close.isFinite && $0.close > 0 }) else { return }
         btcBenchmarkFetchedAt = Date()
         applyBtcBenchmarkH1(fetched)
+    }
+
+    private func applyBtcBenchmarkH4(_ candles: [Candle]) {
+        var byTime: [Double: Candle] = [:]
+        for c in btcBenchmarkH4 { byTime[c.time] = c }
+        for c in candles where c.isValid && c.close > 0 { byTime[c.time] = c }
+        let merged = byTime.values.sorted { $0.time < $1.time }
+        btcBenchmarkH4 = merged
+        for tab in tabs {
+            tab.mergeBtcBenchmarkH4(merged)
+            if tab.overlayConfig.showPlaybookModelsV7 {
+                tab.recomputeIndicators()
+            }
+        }
     }
 
     func ingestBtcBenchmarkH1(_ candles: [Candle]) {
@@ -884,7 +957,7 @@ final class WorkspaceStore {
         btcBenchmarkH1 = candles
         for tab in tabs {
             tab.btcBenchmarkH1 = candles
-            if (tab.overlayConfig.showPlaybookModels || tab.overlayConfig.showPlaybookModelsV3) && !tab.symbol.uppercased().hasPrefix("BTC") {
+            if (tab.overlayConfig.needsCalendarRadar || tab.overlayConfig.needsStructureRadar || tab.overlayConfig.showPlaybookModelsV7) && !tab.symbol.uppercased().hasPrefix("BTC") {
                 tab.recomputeIndicators()
             }
         }
@@ -895,7 +968,9 @@ final class WorkspaceStore {
         let tab = ChartTabState(symbol: symbol, period: p, overlayConfig: activeTab.overlayConfig)
         tab.indicatorSettings = indicatorSettings
         tab.btcBenchmarkH1 = btcBenchmarkH1
+        tab.btcBenchmarkH4 = btcBenchmarkH4
         wirePersistence(for: tab)
+        activeTab.deactivate()
         tabs.append(tab)
         activeTabId = tab.id
         tab.activate()
@@ -906,13 +981,15 @@ final class WorkspaceStore {
     }
 
     func selectTab(_ id: UUID) {
-        guard tabs.contains(where: { $0.id == id }) else { return }
+        guard activeTabId != id, tabs.contains(where: { $0.id == id }) else { return }
+        activeTab.deactivate()
         activeTabId = id
         activeTab.activate()
     }
 
     func closeTab(_ id: UUID) {
         guard tabs.count > 1, let idx = tabs.firstIndex(where: { $0.id == id }) else { return }
+        tabs[idx].deactivate()
         tabs.remove(at: idx)
         if activeTabId == id {
             let nextIdx = min(idx, tabs.count - 1)
@@ -933,6 +1010,7 @@ final class WorkspaceStore {
     }
 
     func resetAppearanceToDefaults() {
+        candleStyle.pinOceanCandles = true
         themeMode = .tvClassic
         accentPreset = .tvBlue
         glassMode = .liquid
@@ -953,11 +1031,13 @@ final class WorkspaceStore {
         selectedEventId = item.eventId
         let inFreeReplay = activeTab.barReplayActive && !activeTab.barReplayPicking && activeTab.replayPayload == nil
         let tSec = item.eventMs > 0 ? item.eventMs / 1000.0 : nil
-        activeTab.setSymbol(item.symbol, period: activeTab.period, focusTime: inFreeReplay ? nil : tSec, pineScripts: pineScripts)
+        activeTab.setSymbol(item.symbol, period: activeTab.period, focusTime: inFreeReplay ? nil : tSec)
         guard !inFreeReplay else { return }
         var markerList: [ChartEventMarker] = []
         if let t = tSec, let price = item.level ?? item.price {
-            let title = isMonth ? "月首周\(item.isUpper ? "上" : "下") 1.618" : String(format: "%.2f分", item.score ?? 0)
+            let side = TouchSideFilter(rawValue: item.side)?.mondayLabel ?? "触价"
+            let score = item.score.map { String(format: " · %.2f分", $0) } ?? ""
+            let title = isMonth ? "月首周\(item.isUpper ? "上" : "下") 1.618" : "周一\(side)\(score)"
             markerList.append(ChartEventMarker(
                 id: item.eventId, time: t, price: price,
                 title: title, bullish: !item.isUpper, highlight: true
@@ -970,7 +1050,7 @@ final class WorkspaceStore {
         selectedEventId = item.id
         let inFreeReplay = activeTab.barReplayActive && !activeTab.barReplayPicking && activeTab.replayPayload == nil
         let tSec = item.confirmedMs / 1000.0
-        activeTab.setSymbol(item.symbol, period: inFreeReplay ? activeTab.period : .h12, focusTime: inFreeReplay ? nil : tSec, pineScripts: pineScripts)
+        activeTab.setSymbol(item.symbol, period: inFreeReplay ? activeTab.period : .h12, focusTime: inFreeReplay ? nil : tSec)
         guard !inFreeReplay else { return }
         activeTab.overlayConfig.showCloud = true
         if let entry = item.entry ?? item.confirmationClose {
@@ -982,12 +1062,203 @@ final class WorkspaceStore {
         }
     }
 
+    func selectV7ScanHit(_ hit: PlaybookV7ScanHit) {
+        v7SelectedHitId = hit.id
+        selectedEventId = hit.id
+        let inFreeReplay = activeTab.barReplayActive && !activeTab.barReplayPicking && activeTab.replayPayload == nil
+        activeTab.overlayConfig.showPlaybookModelsV7 = true
+        activeTab.setSymbol(
+            hit.symbol,
+            period: inFreeReplay ? activeTab.period : hit.period,
+            focusTime: nil
+        )
+        activeTab.recomputeIndicators()
+    }
+
+    var filteredV7ScanHits: [PlaybookV7ScanHit] {
+        let base = v7HitsByMode[v7ScanMode] ?? []
+        let q = signalSearch.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        return base.filter { hit in
+            if !v7ShowFinishedHits && hit.isFinished { return false }
+            switch v7DirectionFilter {
+            case .all: break
+            case .long: if !hit.isLong { return false }
+            case .short: if hit.isLong { return false }
+            }
+            if !q.isEmpty {
+                let symMatch = hit.symbol.uppercased().contains(q)
+                    || PriceFormatter.shortSymbol(hit.symbol).uppercased().contains(q)
+                let badgeMatch = hit.badgeText.uppercased().contains(q)
+                if !symMatch && !badgeMatch { return false }
+            }
+            return true
+        }
+    }
+
+    var v7HiddenFinishedCount: Int {
+        let base = v7HitsByMode[v7ScanMode] ?? []
+        return base.filter(\.isFinished).count
+    }
+
+    func v7ActiveCount(for mode: PlaybookV7ScanMode) -> Int {
+        let base = v7HitsByMode[mode] ?? []
+        return v7ShowFinishedHits ? base.count : base.filter { !$0.isFinished }.count
+    }
+
+    func refreshV7MarketScanIfStale(mode: PlaybookV7ScanMode? = nil) {
+        let targetMode = mode ?? v7ScanMode
+        if v7Scanning && v7ScanningMode == targetMode { return }
+        if let last = v7LastScannedAt[targetMode], Date().timeIntervalSince(last) < 300.0, v7HitsByMode[targetMode] != nil {
+            return
+        }
+        refreshV7MarketScan(mode: targetMode, force: false)
+    }
+
+    func loadV7RadarHistory() {
+        let savedLimit = UserDefaults.standard.integer(forKey: "spike.desktop.v7ScanLimit.v1")
+        if let parsed = PlaybookV7ScanLimit(rawValue: savedLimit) {
+            v7ScanLimit = parsed
+        }
+        let persisted = PlaybookV7RadarHistoryStore.load()
+        for mode in PlaybookV7ScanMode.allCases {
+            if let list = persisted.hitsByMode[mode.rawValue], !list.isEmpty {
+                v7HitsByMode[mode] = list
+            }
+            if let ts = persisted.lastScannedAt[mode.rawValue], ts > 0 {
+                v7LastScannedAt[mode] = Date(timeIntervalSince1970: ts)
+            }
+            if let cnt = persisted.lastUniverseCount[mode.rawValue], cnt > 0 {
+                v7LastUniverseCount[mode] = cnt
+            }
+        }
+    }
+
+    func persistV7RadarHistory() {
+        guard workspacePersistenceReady else { return }
+        var out = PlaybookV7PersistedRadarHistory()
+        for mode in PlaybookV7ScanMode.allCases {
+            if let list = v7HitsByMode[mode] { out.hitsByMode[mode.rawValue] = list }
+            if let dt = v7LastScannedAt[mode] { out.lastScannedAt[mode.rawValue] = dt.timeIntervalSince1970 }
+            if let cnt = v7LastUniverseCount[mode] { out.lastUniverseCount[mode.rawValue] = cnt }
+        }
+        PlaybookV7RadarHistoryStore.save(out)
+    }
+
+    func clearV7RadarHistory() {
+        v7HitsByMode = [:]
+        v7LastScannedAt = [:]
+        v7SelectedHitId = nil
+        if workspacePersistenceReady {
+            PlaybookV7RadarHistoryStore.clear()
+        }
+        showToast("已清空 V7 精选雷达历史记录")
+    }
+
+    func refreshV7MarketScan(mode: PlaybookV7ScanMode? = nil, force: Bool = true) {
+        let targetMode = mode ?? v7ScanMode
+        let targetLimit = v7ScanLimit.rawValue
+        if !force, v7Scanning, v7ScanningMode == targetMode { return }
+        v7ScanTask?.cancel()
+        v7Scanning = true
+        v7ScanningMode = targetMode
+        v7ScanCompleted = 0
+        v7ScanTotal = targetLimit
+
+        let settingsSnapshot = indicatorSettings.playbookV7
+        let flaggedSnapshot = flaggedOrder
+        let watchlistFallback = watchlistSymbols
+        let existingTickers = okxTickers
+        let existingBtcH1 = btcBenchmarkH1
+        let existingBtcH4 = btcBenchmarkH4
+        let existingHitsSnapshot = v7HitsByMode[targetMode] ?? []
+
+        v7ScanTask = Task { [weak self] in
+            guard let self else { return }
+            var tickers = existingTickers
+            if tickers.isEmpty {
+                let fetched = await MonitorAPI.shared.fetchOkxSwapTickers()
+                if !fetched.isEmpty {
+                    tickers = fetched
+                    await MainActor.run {
+                        if self.okxTickers.isEmpty { self.okxTickers = fetched }
+                    }
+                }
+            }
+            if Task.isCancelled { return }
+
+            let stockSet: Set<String> = await MainActor.run {
+                var s: Set<String> = []
+                for sym in tickers.keys where self.isStockSymbol(sym) { s.insert(sym.uppercased()) }
+                for sym in watchlistFallback where self.isStockSymbol(sym) { s.insert(sym.uppercased()) }
+                return s
+            }
+            var universe = PlaybookV7MarketScanner.selectUniverse(
+                tickers: tickers,
+                stockSymbols: stockSet,
+                flaggedSymbols: flaggedSnapshot,
+                maxCount: targetLimit
+            )
+            if universe.isEmpty {
+                universe = Array(watchlistFallback.filter { !stockSet.contains($0.uppercased()) }.prefix(targetLimit))
+            }
+            let universeSet = Set(universe.map { $0.uppercased() })
+            let scanNow = Date().timeIntervalSince1970
+
+            await MainActor.run {
+                self.v7ScanTotal = universe.count
+                self.v7LastUniverseCount[targetMode] = universe.count
+            }
+
+            let freshHits = await PlaybookV7MarketScanner.scanUniverse(
+                symbols: universe,
+                mode: targetMode,
+                tickers: tickers,
+                btcH1Bars: existingBtcH1,
+                btcH4Bars: existingBtcH4,
+                settings: settingsSnapshot,
+                nowSec: scanNow,
+                onProgress: { [weak self] done, total, partial in
+                    guard let self, self.v7ScanningMode == targetMode else { return }
+                    self.v7ScanCompleted = done
+                    self.v7ScanTotal = total
+                    let partialSymbols = Set(partial.map { $0.symbol.uppercased() })
+                    self.v7HitsByMode[targetMode] = PlaybookV7MarketScanner.mergeHistoricalHits(
+                        existing: existingHitsSnapshot,
+                        fresh: partial,
+                        scannedSymbols: partialSymbols,
+                        mode: targetMode,
+                        nowSec: scanNow
+                    )
+                }
+            )
+            guard !Task.isCancelled else { return }
+            let mergedFinal = PlaybookV7MarketScanner.mergeHistoricalHits(
+                existing: existingHitsSnapshot,
+                fresh: freshHits,
+                scannedSymbols: universeSet,
+                mode: targetMode,
+                nowSec: scanNow
+            )
+            await MainActor.run {
+                self.v7HitsByMode[targetMode] = mergedFinal
+                self.v7LastScannedAt[targetMode] = Date()
+                self.v7ScanCompleted = universe.count
+                self.v7ScanTotal = universe.count
+                if self.v7ScanningMode == targetMode {
+                    self.v7Scanning = false
+                    self.v7ScanningMode = nil
+                }
+                self.persistV7RadarHistory()
+            }
+        }
+    }
+
     func selectTrendlineBreak(_ item: TrendlineBreakItem) {
         selectedEventId = item.eventId
         let inFreeReplay = activeTab.barReplayActive && !activeTab.barReplayPicking && activeTab.replayPayload == nil
         let tSec = item.candleMs / 1000.0
         let targetPeriod: CandlePeriod = (item.kind == "touch" && item.timeframe == "5m") ? .m5 : .h1
-        activeTab.setSymbol(item.symbol, period: inFreeReplay ? activeTab.period : targetPeriod, focusTime: inFreeReplay ? nil : tSec, pineScripts: pineScripts)
+        activeTab.setSymbol(item.symbol, period: inFreeReplay ? activeTab.period : targetPeriod, focusTime: inFreeReplay ? nil : tSec)
         guard !inFreeReplay else { return }
         activeTab.overlayConfig.showTrendline = true
         activeTab.isTrendlineFocusMode = true
@@ -1030,12 +1301,12 @@ final class WorkspaceStore {
                 let idx = list.firstIndex(of: activeTab.symbol)
                 let next = idx.map { max(0, min(list.count - 1, $0 + delta)) } ?? (delta > 0 ? 0 : list.count - 1)
                 activeTab.setSymbol(list[next])
-            case .monthTouch:
-                let list = filteredMonthTouches
+            case .v7Scanner:
+                let list = filteredV7ScanHits
                 guard !list.isEmpty else { return }
-                let idx = list.firstIndex(where: { $0.eventId == selectedEventId })
+                let idx = list.firstIndex(where: { $0.id == v7SelectedHitId })
                 let next = idx.map { max(0, min(list.count - 1, $0 + delta)) } ?? (delta > 0 ? 0 : list.count - 1)
-                selectMonthOrWeekTouch(list[next], isMonth: true)
+                selectV7ScanHit(list[next])
             case .weekTouch:
                 let list = filteredWeekTouches
                 guard !list.isEmpty else { return }
@@ -1098,7 +1369,7 @@ final class WorkspaceStore {
             } else {
                 let replayId = BacktestTradeRow.paperIdBase + pos.id
                 selectedBacktestTradeId = replayId
-                activeTab.loadReplay(track: track, tradeId: replayId, period: defaultPeriod, pineScripts: pineScripts)
+                activeTab.loadReplay(track: track, tradeId: replayId, period: defaultPeriod)
             }
         }
     }
@@ -1106,7 +1377,7 @@ final class WorkspaceStore {
     func selectBacktestTrade(_ row: BacktestTradeRow, track: String) {
         selectedBacktestTradeId = row.id
         let defaultPeriod = StrategyTrackInfo.defaultReplayPeriod(for: track)
-        activeTab.loadReplay(track: track, tradeId: row.id, period: defaultPeriod, pineScripts: pineScripts)
+        activeTab.loadReplay(track: track, tradeId: row.id, period: defaultPeriod)
     }
 
     /// Always includes new backend strategies (such as `live-tl4h-combo` / `live-tl4h-l3`) dynamically.

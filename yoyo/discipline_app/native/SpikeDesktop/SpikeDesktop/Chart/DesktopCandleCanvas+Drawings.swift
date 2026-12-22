@@ -4,7 +4,7 @@ import SwiftUI
 extension DesktopCandleCanvas {
     // MARK: - User Drawings & Quick Measure
 
-    func drawUserDrawings(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper) {
+    func drawUserDrawings(ctx: inout GraphicsContext, mapper: ChartCoordinateMapper) -> [RayPriceTag] {
         var all: [ChartDrawingItem] = config.wrappedValue.showDrawings ? drawings : []
         if let draft = controller.draftDrawing, !draft.points.isEmpty {
             if config.wrappedValue.showDrawings || draft.type == .zoomIn || draft.type == .measure {
@@ -24,9 +24,10 @@ extension DesktopCandleCanvas {
             let pts = makeDefaultPositionPoints(type: activeTool, entry: snap.point, mapper: mapper)
             all.append(ChartDrawingItem(id: "__draft__", type: activeTool, points: pts))
         }
-        guard !all.isEmpty else { return }
+        guard !all.isEmpty else { return [] }
 
         let plot = mapper.plot
+        var rayTags: [RayPriceTag] = []
         ctx.drawLayer { layer in
             layer.clip(to: Path(plot))
             for d in all {
@@ -70,7 +71,7 @@ extension DesktopCandleCanvas {
                         )
                         layer.fill(Path(roundedRect: pill, cornerRadius: 3), with: .color(baseColor.opacity(0.92)))
                         layer.draw(
-                            Text(tLabel).font(.system(size: 9.5, weight: .semibold, design: .monospaced)).foregroundStyle(.white),
+                            Text(tLabel).font(chartPrimaryAnnotationFont(weight: .semibold, design: .monospaced)).foregroundStyle(.white),
                             at: CGPoint(x: pill.midX, y: pill.midY)
                         )
                     }
@@ -83,6 +84,10 @@ extension DesktopCandleCanvas {
                         p.move(to: CGPoint(x: startX, y: y))
                         p.addLine(to: CGPoint(x: plot.maxX, y: y))
                         layer.stroke(p, with: .color(baseColor), style: strokeStyle)
+                        if !isDraft, p0.y >= plot.minY, p0.y <= plot.maxY {
+                            // Keep the saved price exact even when the stroke snaps to a half pixel.
+                            rayTags.append(RayPriceTag(price: d.points[0].price, y: y, color: baseColor))
+                        }
                     }
 
                 case .trend, .ray:
@@ -96,6 +101,9 @@ extension DesktopCandleCanvas {
                         p.move(to: c1)
                         p.addLine(to: c2)
                         layer.stroke(p, with: .color(baseColor), style: strokeStyle)
+                        if !isDraft, d.type == .ray, c2.x > c1.x, abs(c2.x - plot.maxX) < 1e-6 {
+                            rayTags.append(RayPriceTag(price: mapper.price(forY: c2.y), y: c2.y, color: baseColor))
+                        }
                     }
                     // Show inline % / bars pill while drawing or editing trendline / ray
                     if isDraft || isSelected {
@@ -112,7 +120,7 @@ extension DesktopCandleCanvas {
                         )
                         layer.fill(Path(roundedRect: pill, cornerRadius: 4), with: .color(baseColor.opacity(0.92)))
                         layer.draw(
-                            Text(info).font(.system(size: 9.5, weight: .semibold, design: .monospaced)).foregroundStyle(.white),
+                            Text(info).font(chartPrimaryAnnotationFont(weight: .semibold, design: .monospaced)).foregroundStyle(.white),
                             at: CGPoint(x: pill.midX, y: pill.midY)
                         )
                     }
@@ -141,7 +149,7 @@ extension DesktopCandleCanvas {
                         )
                         layer.fill(Path(roundedRect: pill, cornerRadius: 4), with: .color(baseColor.opacity(0.90)))
                         layer.draw(
-                            Text(info).font(.system(size: 9.5, weight: .semibold, design: .monospaced)).foregroundStyle(.white),
+                            Text(info).font(chartPrimaryAnnotationFont(weight: .semibold, design: .monospaced)).foregroundStyle(.white),
                             at: CGPoint(x: pill.midX, y: pill.midY)
                         )
                     }
@@ -156,7 +164,7 @@ extension DesktopCandleCanvas {
                     }
                     layer.draw(
                         Text(labelText)
-                            .font(.system(size: 12, weight: .medium))
+                            .font(chartPrimaryAnnotationFont(weight: .medium))
                             .foregroundStyle(baseColor),
                         at: CGPoint(x: p0.x, y: p0.y),
                         anchor: .leading
@@ -176,7 +184,7 @@ extension DesktopCandleCanvas {
                     if rect.width >= 56 && rect.height >= 24 {
                         layer.draw(
                             Text("放大选区")
-                                .font(.system(size: 10, weight: .semibold))
+                                .font(chartAnnotationFont(10, weight: .semibold))
                                 .foregroundStyle(zoomCol),
                             at: CGPoint(x: rect.midX, y: rect.midY)
                         )
@@ -238,7 +246,7 @@ extension DesktopCandleCanvas {
                                     let labelY = h >= 12 ? oteRect.midY : max(plot.minY + 7, topY - 6)
                                     layer.draw(
                                         Text("OTE")
-                                            .font(.system(size: 10, weight: .semibold))
+                                            .font(chartPrimaryAnnotationFont(weight: .semibold))
                                             .foregroundStyle(oteCol.opacity(isSelected ? 1.0 : 0.92)),
                                         at: CGPoint(x: x0 + 6, y: labelY),
                                         anchor: .leading
@@ -293,7 +301,7 @@ extension DesktopCandleCanvas {
                         let useTrailing = (labelAnchorX >= plot.maxX - 10)
                         layer.draw(
                             Text(labelStr)
-                                .font(.system(size: 10.5, weight: .regular))
+                                .font(chartPrimaryAnnotationFont(weight: .regular))
                                 .monospacedDigit()
                                 .foregroundStyle(col.opacity(isSelected ? 1.0 : 0.92)),
                             at: CGPoint(x: labelAnchorX, y: y),
@@ -331,6 +339,7 @@ extension DesktopCandleCanvas {
                 }
             }
         }
+        return rayTags
     }
 
     /// Builds TradingView-style 1-click Long/Short position points:
@@ -418,7 +427,7 @@ extension DesktopCandleCanvas {
             let centerRect = CGRect(x: clampedX(width: centerW), y: pEntry.y - 9, width: centerW, height: 18)
             layer.fill(Path(roundedRect: centerRect, cornerRadius: 4), with: .color(Color(hex: 0x1E222D).opacity(0.92 * alphaMul)))
             layer.draw(
-                Text(centerStr).font(.system(size: 9.5, weight: .semibold, design: .monospaced)).foregroundStyle(.white),
+                Text(centerStr).font(chartPrimaryAnnotationFont(weight: .semibold, design: .monospaced)).foregroundStyle(.white),
                 at: CGPoint(x: centerRect.midX, y: centerRect.midY)
             )
 
@@ -428,7 +437,7 @@ extension DesktopCandleCanvas {
             let tpBadge = CGRect(x: clampedX(width: tpW), y: tpBadgeY, width: tpW, height: 16)
             layer.fill(Path(roundedRect: tpBadge, cornerRadius: 3), with: .color(Color(hex: cs.profitFillHex, opacity: 0.92 * alphaMul)))
             layer.draw(
-                Text(tpStr).font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(.white),
+                Text(tpStr).font(chartPrimaryAnnotationFont(weight: .semibold, design: .monospaced)).foregroundStyle(.white),
                 at: CGPoint(x: tpBadge.midX, y: tpBadge.midY)
             )
 
@@ -438,7 +447,7 @@ extension DesktopCandleCanvas {
             let slBadge = CGRect(x: clampedX(width: slW), y: slBadgeY, width: slW, height: 16)
             layer.fill(Path(roundedRect: slBadge, cornerRadius: 3), with: .color(Color(hex: cs.lossFillHex, opacity: 0.92 * alphaMul)))
             layer.draw(
-                Text(slStr).font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(.white),
+                Text(slStr).font(chartPrimaryAnnotationFont(weight: .semibold, design: .monospaced)).foregroundStyle(.white),
                 at: CGPoint(x: slBadge.midX, y: slBadge.midY)
             )
         }
@@ -496,11 +505,11 @@ extension DesktopCandleCanvas {
         let card = CGRect(x: cardX, y: cardY, width: cardW, height: cardH)
         layer.fill(Path(roundedRect: card, cornerRadius: 5), with: .color(col))
         layer.draw(
-            Text(line1).font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundStyle(.white),
+            Text(line1).font(chartPrimaryAnnotationFont(weight: .bold, design: .monospaced)).foregroundStyle(.white),
             at: CGPoint(x: card.midX, y: card.minY + 10)
         )
         layer.draw(
-            Text(line2).font(.system(size: 9.5, weight: .medium, design: .monospaced)).foregroundStyle(.white.opacity(0.92)),
+            Text(line2).font(chartAnnotationFont(9.5, weight: .medium, design: .monospaced)).foregroundStyle(.white.opacity(0.92)),
             at: CGPoint(x: card.midX, y: card.minY + 24)
         )
     }
@@ -595,11 +604,11 @@ extension DesktopCandleCanvas {
                 let card = CGRect(x: cardX, y: cardY, width: cardW, height: cardH)
                 layer.fill(Path(roundedRect: card, cornerRadius: 5), with: .color(col))
                 layer.draw(
-                    Text(line1).font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundStyle(.white),
+                    Text(line1).font(chartPrimaryAnnotationFont(weight: .bold, design: .monospaced)).foregroundStyle(.white),
                     at: CGPoint(x: card.midX, y: card.minY + 10)
                 )
                 layer.draw(
-                    Text(line2).font(.system(size: 9.5, weight: .medium, design: .monospaced)).foregroundStyle(.white.opacity(0.92)),
+                    Text(line2).font(chartAnnotationFont(9.5, weight: .medium, design: .monospaced)).foregroundStyle(.white.opacity(0.92)),
                     at: CGPoint(x: card.midX, y: card.minY + 24)
                 )
             }

@@ -3,7 +3,79 @@ import SwiftUI
 
 struct ChartOverlayConfig: Equatable, Codable {
     var showGrid: Bool = false
-    var showMonthFib: Bool = true
+    /// Legacy Codable field kept for workspace compatibility; month-first-week overlay is retired.
+    var showMonthFib: Bool = false
+    // Optional storage keeps workspaces saved before this indicator directly decodable.
+    private(set) var structureEnabled: Bool?
+    private(set) var researchEnabled: Bool?
+    private(set) var v7Enabled: Bool?
+    var showPlaybookModelsV7: Bool {
+        get { v7Enabled == true }
+        set {
+            v7Enabled = newValue ? true : nil
+            if newValue {
+                researchEnabled = nil
+                structureEnabled = nil
+                showPlaybookModelsV3 = false
+            }
+        }
+    }
+    func isV7Active(inStrategyReplay replay: Bool) -> Bool {
+        showPlaybookModelsV7 && !replay
+    }
+    var showPlaybookModelsV6: Bool {
+        get { researchEnabled == true && v7Enabled != true }
+        set {
+            researchEnabled = newValue ? true : nil
+            if newValue {
+                v7Enabled = nil
+                structureEnabled = nil
+                showPlaybookModelsV3 = false
+            }
+        }
+    }
+    var needsStructureRadar: Bool { showPlaybookModelsV4 || showPlaybookModelsV6 }
+    // Older workspaces open V6 with the native structure chart. Keep both optional
+    // preferences independent from the user's cloud, calendar and model switches.
+    private(set) var researchCalendarEnabled: Bool?
+    private(set) var researchReceiptsEnabled: Bool?
+    var v6Calendar: Bool {
+        get { researchCalendarEnabled == true }
+        set { researchCalendarEnabled = newValue ? true : nil }
+    }
+    var v6Receipts: Bool {
+        get { researchReceiptsEnabled == true }
+        set { researchReceiptsEnabled = newValue ? true : nil }
+    }
+    var usesStructureChart: Bool { showPlaybookModelsV4 || (showPlaybookModelsV6 && !v6Calendar) }
+    var v6SettingsTarget: IndicatorSettingsTarget { v6Calendar ? .playbookV3 : .playbookV4 }
+    func showsStructureRange(inStrategyReplay replay: Bool) -> Bool {
+        usesStructureChart && (!replay || showPlaybookModelsV4)
+    }
+    func showsReceipts(inStrategyReplay replay: Bool) -> Bool {
+        showPlaybookModelsV6 && v6Receipts && !replay
+    }
+
+    var needsCalendarRadar: Bool { isPlaybookV3Active || showPlaybookModelsV6 }
+    // Migrate the previous lines-only toggle. V4 owns both its lines and the active model.
+    var showPlaybookModelsV4: Bool {
+        get { structureEnabled == true && !showPlaybookModelsV6 && !showPlaybookModelsV7 }
+        set {
+            structureEnabled = newValue ? true : nil
+            if newValue { v7Enabled = nil; researchEnabled = nil; showPlaybookModelsV3 = false }
+        }
+    }
+    var isPlaybookV3Active: Bool {
+        get { showPlaybookModelsV3 && !showPlaybookModelsV4 && !showPlaybookModelsV6 && !showPlaybookModelsV7 }
+        set {
+            if newValue { v7Enabled = nil; researchEnabled = nil; showPlaybookModelsV4 = false }
+            showPlaybookModelsV3 = newValue
+        }
+    }
+    var showsMondayLevels: Bool { showMondayFib && !usesStructureChart }
+    var showsMonthLevels: Bool { false }
+    var highlightsMonday: Bool { !usesStructureChart }
+    var structurePins: [String: String]?
     var showMondayFib: Bool = true
     var showInternalFib: Bool = false
     var showCloud: Bool = true
@@ -24,12 +96,27 @@ struct ChartOverlayConfig: Equatable, Codable {
     var showFanshenV1: Bool = false
     var showStochastic: Bool = false
     var showBybitFunding: Bool = false
+    // Optional settings keep older workspaces decodable. Closing retains the source preference.
+    private(set) var weightedFundingEnabled: Bool?
+    var weightedFundingSource: WeightedFundingSource?
+    var showWeightedFunding: Bool {
+        get { weightedFundingEnabled == true }
+        set {
+            weightedFundingEnabled = newValue ? true : nil
+            hiddenSubPanes.remove(.weightedFunding)
+        }
+    }
+    var activeFundingSource: WeightedFundingSource? {
+        guard showWeightedFunding, !hiddenSubPanes.contains(.weightedFunding) else { return nil }
+        return weightedFundingSource ?? .coinBoss
+    }
     var showTrendline: Bool = true
     var showVolume: Bool = false
     var showPaperTrades: Bool = false
     var showDrawings: Bool = true
     var hollowBullCandles: Bool = false
     var indicatorsExpanded: Bool = true
+    var legendState: ChartLegendState?
 
     /// User-resized heights for active sub-panes (default height when absent).
     var subPaneHeights: [ChartSubPaneKind: CGFloat] = [:]
@@ -53,8 +140,8 @@ struct ChartOverlayConfig: Equatable, Codable {
         if showStochastic {
             specs.append((.stochastic, subPaneHeights[.stochastic] ?? ChartSubPaneKind.stochastic.defaultHeight))
         }
-        if showBybitFunding {
-            specs.append((.bybitFunding, subPaneHeights[.bybitFunding] ?? ChartSubPaneKind.bybitFunding.defaultHeight))
+        if showWeightedFunding {
+            specs.append((.weightedFunding, subPaneHeights[.weightedFunding] ?? ChartSubPaneKind.weightedFunding.defaultHeight))
         }
         return specs
     }
@@ -66,7 +153,7 @@ struct ChartOverlayConfig: Equatable, Codable {
         case .spikeBurstV1: showSpikeBurstV1 = false
         case .fanshenV1: showFanshenV1 = false
         case .stochastic: showStochastic = false
-        case .bybitFunding: showBybitFunding = false
+        case .weightedFunding: showWeightedFunding = false
         }
         hiddenSubPanes.remove(kind)
     }
@@ -166,7 +253,80 @@ final class ChartCanvasController {
     var pendingFocus = false
     var focusToken: Int = 0
 
+    @ObservationIgnored var viewportWidth: CGFloat = 0
+    private(set) var periodCenterTime: Double?
+    @ObservationIgnored private var requestedPeriodHistory = false
+    var historyWindow: ChartHistoryWindow?
+    private(set) var historyTime: Double?
+    private(set) var restoringHistory = false
+
+    /// Keep the exact request across period changes, but center on the actual candle open.
+    func centerHistory(target: Double, open: Double, window: ChartHistoryWindow?, bars: [Candle], period: CandlePeriod) {
+        glide = nil
+        hoverPoint = nil
+        focusTimestamp = nil
+        pendingFocus = false
+        resetAutoScale()
+        historyWindow = window
+        historyTime = target
+        restoringHistory = false
+        periodCenterTime = open
+        requestedPeriodHistory = false
+        hasInitializedFit = true
+        if viewportWidth > 40 {
+            restorePeriodCenter(bars: bars, period: period, plotWidth: viewportWidth)
+        }
+        focusToken &+= 1
+    }
+
+    /// Keep the live edge pinned. For a historical view the bar offset is period-specific,
+    /// so carry the UTC time under the plot center across cache and network updates.
+    func prepareForPeriodChange(bars: [Candle], period: CandlePeriod) {
+        let offset = glide?.offset(at: Date()) ?? rightOffsetBars
+        glide = nil
+        requestedPeriodHistory = false
+        if periodCenterTime == nil, !pendingFocus, (offset < 0 || historyWindow != nil), viewportWidth > 0, spacing > 0,
+           let first = bars.first?.time, let last = bars.last?.time {
+            let center = last + Double(offset - viewportWidth / (2 * spacing)) * period.seconds
+            periodCenterTime = min(last, max(first, center))
+        }
+        if historyWindow != nil && historyTime == nil { historyTime = periodCenterTime }
+        historyWindow = nil
+        restoringHistory = historyTime != nil
+        if periodCenterTime != nil || !bars.isEmpty { hasInitializedFit = true }
+        focusToken &+= 1
+    }
+
+    func clearPeriodAnchor() {
+        historyTime = nil
+        restoringHistory = false
+        periodCenterTime = nil
+        requestedPeriodHistory = false
+    }
+
+    func restorePeriodCenter(bars: [Candle], period: CandlePeriod, plotWidth: CGFloat) {
+        guard let time = periodCenterTime, let first = bars.first?.time, let last = bars.last?.time else { return }
+        // A cold preview may not cover the desired time yet. Keep the target for the next page.
+        let center = min(max(time, first), last)
+        let offset = CGFloat((center - last) / period.seconds) + plotWidth / (2 * spacing)
+        rightOffsetBars = historyTime != nil ? offset :
+            ChartPanMath.clampOffset(offset, spacing: spacing, barCount: bars.count, plotWidth: plotWidth)
+        hasInitializedFit = true
+    }
+
+    /// Use the repository's bounded historical fetch once per switch, even for 1W → 1m.
+    func requestPeriodHistoryIfNeeded(earliest: Double, request: (Double) -> Void) -> Bool {
+        guard let time = periodCenterTime, earliest > time else { return false }
+        if !requestedPeriodHistory {
+            requestedPeriodHistory = true
+            request(time)
+        }
+        return true
+    }
+
     func setFocus(time: Double) {
+        historyWindow = nil
+        clearPeriodAnchor()
         focusTimestamp = time
         pendingFocus = true
         hasInitializedFit = false
@@ -174,6 +334,8 @@ final class ChartCanvasController {
     }
 
     func markNeedsResetToLatest() {
+        historyWindow = nil
+        clearPeriodAnchor()
         focusTimestamp = nil
         pendingFocus = false
         hasInitializedFit = false
@@ -191,6 +353,8 @@ final class ChartCanvasController {
     }
 
     func resetToLatest(plotWidth: CGFloat? = nil, barCount: Int = 0) {
+        historyWindow = nil
+        clearPeriodAnchor()
         glide = nil
         focusTimestamp = nil
         pendingFocus = false
@@ -203,6 +367,11 @@ final class ChartCanvasController {
     }
 
     func jumpToLatestKeepingSpacing() {
+        if historyWindow != nil {
+            resetToLatest()
+            return
+        }
+        clearPeriodAnchor()
         let target = ChartLayoutMetrics.defaultRightPadBars
         if let g = ChartGlide.easeTo(from: rightOffsetBars, to: target, duration: 0.30) {
             glide = g
@@ -218,10 +387,12 @@ final class ChartCanvasController {
     }
 
     func isScrolledAwayFromLatest() -> Bool {
-        rightOffsetBars < -14.0
+        historyWindow != nil || historyTime != nil || rightOffsetBars < -14.0
     }
 
     func applyPreset(_ preset: ChartTimePreset, bars: [Candle], period: CandlePeriod, plotWidth: CGFloat) {
+        historyWindow = nil
+        clearPeriodAnchor()
         guard !bars.isEmpty, plotWidth > 40 else { return }
         glide = nil
         focusTimestamp = nil
@@ -268,6 +439,7 @@ final class ChartCanvasController {
     }
 
     func fitReplayRange(entryMs: Double, exitMs: Double, bars: [Candle], period: CandlePeriod, plotWidth: CGFloat) {
+        clearPeriodAnchor()
         guard let first = bars.first?.time, let last = bars.last?.time, plotWidth > 60 else { return }
         glide = nil
         resetAutoScale()
@@ -289,32 +461,63 @@ final class ChartCanvasController {
 
 struct DesktopCandleCanvas: View {
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.appDensity) var density
+    @AppStorage(V6MondayDisplayPreference.storageKey) var v6MondayDisplayPreference = false
+    @AppStorage(RangeExtensionInk.storageKey) var unified1618 = true
     var effectiveDisplayScale: CGFloat { displayScale }
+
+    func chartAnnotationFont(
+        _ baseSize: CGFloat,
+        weight: Font.Weight = .regular,
+        design: Font.Design = .default
+    ) -> Font {
+        .system(size: density.annotationFontSize(for: baseSize), weight: weight, design: design)
+    }
+
+    func chartPrimaryAnnotationFont(
+        weight: Font.Weight = .regular,
+        design: Font.Design = .default
+    ) -> Font {
+        .system(size: density.chartAnnotationFontSize, weight: weight, design: design)
+    }
+
     let symbol: String
     let period: CandlePeriod
     let bars: [Candle]
     let indicators: ComputedIndicators
     let cloudV19: SpikeCloudV19Snapshot
-    let playbookModelsV1: PlaybookModelSnapshot
-    let playbookModels: PlaybookModelSnapshot
-    let playbookModelsV3: PlaybookModelV3Snapshot
-    let orderSignalV3: OrderSignalV3Snapshot
+    let playbookSnapshot: PlaybookModelV3Snapshot
+    var playbookV7Snapshot: PlaybookV7Snapshot = .empty
+    private var playbookSettings: PlaybookV3Settings {
+        config.wrappedValue.usesStructureChart ? indicatorSettings.playbookV4 : indicatorSettings.playbookV3
+    }
+    var showsStructureRange: Bool {
+        config.wrappedValue.showsStructureRange(inStrategyReplay: replayPayload != nil)
+    }
+    private var showsPlaybook: Bool {
+        let cfg = config.wrappedValue
+        if cfg.showPlaybookModelsV6 { return replayPayload == nil }
+        return cfg.showPlaybookModelsV4 ? playbookSnapshot.rangeScope == .structure :
+            cfg.isPlaybookV3Active && playbookSnapshot.rangeScope != .structure
+    }
     let momentumV1: MomentumV1Snapshot
     let spikeBurstV1: SpikeBurstV1Snapshot
     let spikeBurstV9: SpikeBurstV9Snapshot
     let spikeBurstV131: SpikeBurstV131Snapshot
     let fanshenV1: FanshenV1Snapshot
     let stochastic: StochasticSnapshot
-    let bybitFunding: BybitFundingSnapshot
+    var weightedFunding: WeightedFundingHistory? = nil
     let indicatorSettings: IndicatorSettings
     let candleStyle: CandleStyleSettings
     let defaultFibSettings: FibRetracementSettings
     let glassMode: GlassAppearanceMode
-    let pineResults: [PineEvaluationResult]
     let mondayLevels: MondayLevelsPayload?
     let historicalMondays: [MondayLevelsPayload]
     let monthRanges: [MonthFirstWeekRange]
     let mergedMonthRanges: [MonthFirstWeekRange]
+    let structureRanges: [StructureRange]
+    let structurePinned: Bool
+    let onPinStructure: (String?) -> Void
     let activeTrendline: TrendlineSegment?
     let trendlineStatus: String?
     let trendlineReason: String?
@@ -353,8 +556,6 @@ struct DesktopCandleCanvas: View {
     var onDeletePriceAlert: (Int) -> Void
     var onToggleFlag: () -> Void
     var onSetFlag: (SymbolFlagColor?) -> Void
-    var onTogglePineScript: (String) -> Void
-    var onEditPineScript: (String) -> Void
     var onOpenIndicatorSettings: (IndicatorSettingsTarget) -> Void
     var onOpenFibSettings: (String?) -> Void
     var onOpenChartSettings: () -> Void
@@ -372,8 +573,6 @@ struct DesktopCandleCanvas: View {
     var onBarReplayTogglePlay: () -> Void
     var onBarReplayStepForward: () -> Void
     var hudTrailingInset: CGFloat = 0
-
-    @State var lastPlotSize: CGSize = .zero
 
     var activeBars: [Candle] {
         bars
@@ -439,24 +638,18 @@ struct DesktopCandleCanvas: View {
                     .frame(maxWidth: .infinity, alignment: .top)
                     .padding(.top, 8)
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
-                } else if config.wrappedValue.showPlaybookModelsV3, let radarV3 = playbookModelsV3.liveRadar {
+                } else if isV7CanvasActive, let radarV7 = playbookV7Snapshot.liveRadar {
+                    playbookV7LiveRadarHUD(radar: radarV7)
+                        .frame(maxWidth: .infinity, alignment: .topTrailing)
+                        .padding(.top, 10)
+                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10 + hudTrailingInset)
+                        .transition(.opacity)
+                } else if showsPlaybook, let radar = playbookSnapshot.liveRadar {
                     playbookV3LiveRadarHUD(
-                        radar: radarV3,
-                        historyStats: playbookModelsV3.historyStats,
-                        settings: indicatorSettings.playbookV3
+                        radar: radar,
+                        historyStats: playbookSnapshot.historyStats,
+                        settings: playbookSettings
                     )
-                        .frame(maxWidth: .infinity, alignment: .topTrailing)
-                        .padding(.top, 10)
-                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10 + hudTrailingInset)
-                        .transition(.opacity)
-                } else if config.wrappedValue.showPlaybookModels, let radar = playbookModels.liveRadar {
-                    playbookLiveRadarHUD(radar: radar, versionTag: "V2.0")
-                        .frame(maxWidth: .infinity, alignment: .topTrailing)
-                        .padding(.top, 10)
-                        .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10 + hudTrailingInset)
-                        .transition(.opacity)
-                } else if config.wrappedValue.showPlaybookModelsV1, let radarV1 = playbookModelsV1.liveRadar {
-                    playbookLiveRadarHUD(radar: radarV1, versionTag: "V1.0")
                         .frame(maxWidth: .infinity, alignment: .topTrailing)
                         .padding(.top, 10)
                         .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10 + hudTrailingInset)
@@ -484,6 +677,9 @@ struct DesktopCandleCanvas: View {
                 if replayPayload == nil && isLoadingMoreHistory {
                     historyLoadingBadge(metrics: metrics)
                         .transition(.opacity)
+                } else if replayPayload == nil, !isBarReplayActive,
+                          let target = controller.periodCenterTime, let first = activeBars.first?.time, first > target {
+                    historyLoadingBadge(metrics: metrics, missingHistory: true)
                 }
 
                 if controller.isScrolledAwayFromLatest() && !activeBars.isEmpty {
@@ -499,15 +695,14 @@ struct DesktopCandleCanvas: View {
             .animation(.easeOut(duration: 0.14), value: isBarReplayLoading)
             .background(glassMode.isTranslucent ? Color.clear : palette.canvasBg)
             .onAppear {
-                lastPlotSize = metrics.plotRect.size
                 fitOrFocusIfReady(plotWidth: metrics.plotRect.width)
                 checkLoadMoreHistory(plotWidth: metrics.plotRect.width)
             }
             .onChange(of: geo.size) { _, next in
                 let nextMetrics = ChartLayoutMetrics(size: next, subPaneSpecs: config.wrappedValue.activeSubPaneSpecs)
                 let w = nextMetrics.plotRect.width
-                lastPlotSize = nextMetrics.plotRect.size
-                if !controller.hasInitializedFit && !activeBars.isEmpty && w > 120 {
+                controller.viewportWidth = w
+                if (!controller.hasInitializedFit || controller.periodCenterTime != nil) && !activeBars.isEmpty && w > 120 {
                     fitOrFocusIfReady(plotWidth: w)
                 }
                 checkLoadMoreHistory(plotWidth: w)
@@ -532,6 +727,7 @@ struct DesktopCandleCanvas: View {
             }
             .onChange(of: activeBars.first?.time) { _, _ in
                 if !isBarReplayActive {
+                    if controller.periodCenterTime != nil { fitOrFocusIfReady(plotWidth: metrics.plotRect.width) }
                     checkLoadMoreHistory(plotWidth: metrics.plotRect.width)
                 }
             }
@@ -585,7 +781,15 @@ struct DesktopCandleCanvas: View {
     }
 
     func checkLoadMoreHistory(plotWidth: CGFloat) {
-        guard replayPayload == nil, !isLoadingMoreHistory else { return }
+        guard replayPayload == nil, !isLoadingMoreHistory, !controller.restoringHistory else { return }
+        if controller.historyWindow != nil {
+            onLoadMoreHistory()
+            return
+        }
+        if !isBarReplayActive, let time = controller.periodCenterTime, let first = activeBars.first?.time, time < first {
+            onLoadMoreHistory()
+            return
+        }
         if ChartHistoryTrigger.shouldLoadMore(
             bars: activeBars,
             period: activePeriod,
@@ -598,6 +802,7 @@ struct DesktopCandleCanvas: View {
     }
 
     func fitOrFocusIfReady(plotWidth: CGFloat) {
+        controller.viewportWidth = plotWidth
         let curBars = activeBars
         guard !curBars.isEmpty, plotWidth > 120 else { return }
         if let replay = replayPayload {
@@ -612,6 +817,10 @@ struct DesktopCandleCanvas: View {
                 )
                 controller.hasInitializedFit = true
             }
+            return
+        }
+        if !isBarReplayActive, controller.periodCenterTime != nil {
+            controller.restorePeriodCenter(bars: curBars, period: activePeriod, plotWidth: plotWidth)
             return
         }
         if controller.pendingFocus, let t = controller.focusTimestamp {
@@ -675,100 +884,116 @@ struct DesktopCandleCanvas: View {
         let effectiveOffset = controller.glide?.offset(at: now) ?? controller.rightOffsetBars
         let mapper = precomputedMapper ?? buildMapper(metrics: metrics, rightOffset: effectiveOffset)
 
-        return Canvas(rendersAsynchronously: false) { ctx, size in
-            guard let mapper else {
-                drawEmptyHint(ctx: &ctx, size: size)
-                return
-            }
-            if config.wrappedValue.showGrid {
-                drawGrid(ctx: &ctx, mapper: mapper, metrics: metrics)
-            }
-
-            // Full indicators stay alive in BOTH live and Bar/Strategy Replay (strictly causal on visibleCandles)
-            if !pineResults.isEmpty {
-                drawPineBackgrounds(ctx: &ctx, mapper: mapper)
-            }
-            if replayPayload == nil && config.wrappedValue.showMonthFib && indicatorSettings.monthFib.showFirstWeekShade {
-                let allMonths = mergedMonthRanges.isEmpty ? monthRanges : mergedMonthRanges
-                let (_, zones) = LevelProjection.monthLines(ranges: allMonths, palette: palette, settings: indicatorSettings.monthFib, cutoffTime: replayCutoffTime)
-                drawMonthZones(ctx: &ctx, zones: zones, mapper: mapper)
-            }
-            if config.wrappedValue.showCloud {
-                drawCloudBands(ctx: &ctx, segments: indicators.cloudSegments, mapper: mapper)
-            }
-            if replayPayload == nil && config.wrappedValue.showCloud && config.wrappedValue.showV19Plans && !cloudV19.plans.isEmpty {
-                drawV19TradePlans(ctx: &ctx, plans: cloudV19.plans, mapper: mapper)
-            }
-            if !pineResults.isEmpty {
-                drawPineFills(ctx: &ctx, mapper: mapper)
-            }
-            if config.wrappedValue.showVolume {
-                drawVolume(ctx: &ctx, mapper: mapper)
-            }
-            if config.wrappedValue.showAverages {
-                drawAverages(ctx: &ctx, averages: indicators.averages, mapper: mapper)
-            }
-            drawBurstAndMomentumUnderlay(ctx: &ctx, mapper: mapper)
-
-            drawCandles(ctx: &ctx, mapper: mapper)
-            if replayPayload == nil && config.wrappedValue.showCloud && config.wrappedValue.showV19Markers && !cloudV19.markers.isEmpty {
-                drawV19FanshenMarkers(ctx: &ctx, markers: cloudV19.markers, mapper: mapper)
-            }
-            if config.wrappedValue.showOrderSignalV3 && !orderSignalV3.fingerprint.isEmpty {
-                drawOrderSignalV3(ctx: &ctx, snapshot: orderSignalV3, mapper: mapper)
-            }
-            drawBurstAndMomentumOverlay(ctx: &ctx, mapper: mapper)
-            if !pineResults.isEmpty {
-                drawPinePlotsAndHLines(ctx: &ctx, mapper: mapper)
-                drawPineShapes(ctx: &ctx, mapper: mapper)
-            }
-            drawHorizontalAndAuxiliaryLines(ctx: &ctx, mapper: mapper)
-
-            if replayPayload == nil && config.wrappedValue.showPlaybookModelsV1 && !playbookModelsV1.annotations.isEmpty {
-                drawPlaybookModels(ctx: &ctx, snapshot: playbookModelsV1, mapper: mapper)
-            }
-            if replayPayload == nil && config.wrappedValue.showPlaybookModels && !playbookModels.annotations.isEmpty {
-                drawPlaybookModels(ctx: &ctx, snapshot: playbookModels, mapper: mapper)
-            }
-            if replayPayload == nil && config.wrappedValue.showPlaybookModelsV3 && !playbookModelsV3.annotations.isEmpty {
-                drawPlaybookModelsV3(ctx: &ctx, snapshot: playbookModelsV3, settings: indicatorSettings.playbookV3, mapper: mapper)
-            }
-
-            if config.wrappedValue.showTrendline {
-                if replayPayload == nil && !cloudV19.trendlines.isEmpty {
-                    drawV19Trendlines(ctx: &ctx, recs: cloudV19.trendlines, mapper: mapper)
+        // Keep indicator overrides in a single pass. Otherwise SwiftUI can reuse
+        // the history layer between ticks while the forming candle changes.
+        let history: ClosedRange<Int>? = {
+            guard let mapper, !hasAnyIndicatorCandleOverride,
+                  let visible = mapper.visibleIndexRange(), visible.count > 1 else { return nil }
+            return visible.lowerBound...min(visible.upperBound, mapper.bars.count - 2)
+        }()
+        return ZStack {
+            Canvas(rendersAsynchronously: false) { ctx, size in
+                guard let mapper else {
+                    drawEmptyHint(ctx: &ctx, size: size)
+                    return
                 }
-                if let seg = activeTrendline, (replayPayload != nil || isTrendlineFocusMode || cloudV19.trendlines.isEmpty) {
-                    drawBackendTrendline(ctx: &ctx, seg: seg, mapper: mapper)
+                if config.wrappedValue.showGrid {
+                    drawGrid(ctx: &ctx, mapper: mapper, metrics: metrics)
                 }
-            }
 
-            if config.wrappedValue.showDrawings || controller.draftDrawing?.type == .zoomIn || controller.draftDrawing?.type == .measure {
-                drawUserDrawings(ctx: &ctx, mapper: mapper)
+                // Full indicators stay alive in BOTH live and Bar/Strategy Replay (strictly causal on visibleCandles)
+                if isV7CanvasActive {
+                    drawPlaybookV7Underlay(ctx: &ctx, mapper: mapper)
+                } else {
+                    if replayPayload == nil && config.wrappedValue.showsMonthLevels && indicatorSettings.monthFib.showFirstWeekShade {
+                        let allMonths = mergedMonthRanges.isEmpty ? monthRanges : mergedMonthRanges
+                        let (_, zones) = LevelProjection.monthLines(ranges: allMonths, palette: palette, settings: indicatorSettings.monthFib, cutoffTime: replayCutoffTime)
+                        drawMonthZones(ctx: &ctx, zones: zones, mapper: mapper)
+                    }
+                    if config.wrappedValue.showCloud {
+                        drawCloudBands(ctx: &ctx, segments: indicators.cloudSegments, mapper: mapper)
+                    }
+                    if replayPayload == nil && config.wrappedValue.showCloud && config.wrappedValue.showV19Plans && !cloudV19.plans.isEmpty {
+                        drawV19TradePlans(ctx: &ctx, plans: cloudV19.plans, mapper: mapper)
+                    }
+                }
+                if config.wrappedValue.showVolume {
+                    drawVolume(ctx: &ctx, mapper: mapper)
+                }
+                if config.wrappedValue.showAverages {
+                    drawAverages(ctx: &ctx, averages: indicators.averages, mapper: mapper)
+                }
+                drawBurstAndMomentumUnderlay(ctx: &ctx, mapper: mapper)
             }
+            if let mapper, let history {
+                historyLayer(mapper: mapper, range: history)
+            }
+            Canvas(rendersAsynchronously: false) { ctx, _ in
+                guard let mapper else { return }
+                if let history {
+                    let last = mapper.bars.count - 1
+                    if history.upperBound == last - 1, mapper.visibleIndexRange()?.contains(last) == true {
+                        drawCandles(ctx: &ctx, mapper: mapper, range: last...last)
+                    }
+                } else {
+                    drawCandles(ctx: &ctx, mapper: mapper)
+                }
+                if !isV7CanvasActive && replayPayload == nil && config.wrappedValue.showCloud && config.wrappedValue.showV19Markers && !cloudV19.markers.isEmpty {
+                    drawV19FanshenMarkers(ctx: &ctx, markers: cloudV19.markers, mapper: mapper)
+                }
+                drawBurstAndMomentumOverlay(ctx: &ctx, mapper: mapper)
+                var rayTags: [RayPriceTag] = []
+                if isV7CanvasActive {
+                    rayTags += drawPlaybookV7LevelsAndTrendlines(ctx: &ctx, mapper: mapper)
+                    drawPlaybookV7Annotations(ctx: &ctx, mapper: mapper)
+                } else {
+                    rayTags = drawHorizontalAndAuxiliaryLines(ctx: &ctx, mapper: mapper)
 
-            if let qm = controller.quickMeasure {
-                drawQuickMeasure(ctx: &ctx, start: qm.start, end: qm.end, mapper: mapper)
-            }
+                    if (replayPayload == nil || config.wrappedValue.showPlaybookModelsV4) && showsPlaybook && !playbookSnapshot.annotations.isEmpty {
+                        drawPlaybookModelsV3(ctx: &ctx, snapshot: playbookSnapshot, settings: playbookSettings, mapper: mapper)
+                    }
 
-            if replayPayload == nil && config.wrappedValue.showPaperTrades && replayCutoffTime == nil && !paperTrades.isEmpty {
-                drawPaperTradeBoxes(ctx: &ctx, mapper: mapper)
-            }
+                    if config.wrappedValue.showTrendline {
+                        if replayPayload == nil && !cloudV19.trendlines.isEmpty {
+                            drawV19Trendlines(ctx: &ctx, recs: cloudV19.trendlines, mapper: mapper)
+                        }
+                        if let seg = activeTrendline, (replayPayload != nil || isTrendlineFocusMode || cloudV19.trendlines.isEmpty) {
+                            drawBackendTrendline(ctx: &ctx, seg: seg, mapper: mapper)
+                        }
+                    }
 
-            if let replay = replayPayload {
-                drawBacktestReplay(ctx: &ctx, replay: replay, mapper: mapper)
-            } else {
-                drawMarkers(ctx: &ctx, mapper: mapper)
-            }
+                    rayTags += drawStructureRanges(ctx: &ctx, mapper: mapper)
+                    if config.wrappedValue.showsReceipts(inStrategyReplay: replayPayload != nil) {
+                        drawV6Receipts(ctx: &ctx, mapper: mapper)
+                    }
+                }
+                rayTags += drawUserDrawings(ctx: &ctx, mapper: mapper)
 
-            drawAxes(ctx: &ctx, mapper: mapper, metrics: metrics, now: now, drawCountdownInCanvas: drawCountdownInCanvas)
-            if !metrics.subPanes.isEmpty {
-                drawSubPanes(ctx: &ctx, mapper: mapper, metrics: metrics)
+                if let qm = controller.quickMeasure {
+                    drawQuickMeasure(ctx: &ctx, start: qm.start, end: qm.end, mapper: mapper)
+                }
+
+                if replayPayload == nil && config.wrappedValue.showPaperTrades && replayCutoffTime == nil && !paperTrades.isEmpty {
+                    drawPaperTradeBoxes(ctx: &ctx, mapper: mapper)
+                }
+
+                if let replay = replayPayload {
+                    drawBacktestReplay(ctx: &ctx, replay: replay, mapper: mapper)
+                } else {
+                    drawMarkers(ctx: &ctx, mapper: mapper)
+                }
+
+                let occupiedBands = drawAxes(ctx: &ctx, mapper: mapper, metrics: metrics, now: now,
+                                             drawCountdownInCanvas: drawCountdownInCanvas, rayTags: rayTags)
+                if !metrics.subPanes.isEmpty {
+                    drawSubPanes(ctx: &ctx, mapper: mapper, metrics: metrics)
+                }
+                if replayPayload == nil && replayCutoffTime == nil && !priceAlerts.isEmpty {
+                    drawPriceAlerts(ctx: &ctx, mapper: mapper, metrics: metrics)
+                }
+                drawCrosshairAndMagnet(ctx: &ctx, mapper: mapper, metrics: metrics)
+                drawRayPriceTags(ctx: &ctx, tags: rayTags, axis: metrics.priceAxisRect, occupiedBands: occupiedBands)
             }
-            if replayPayload == nil && replayCutoffTime == nil && !priceAlerts.isEmpty {
-                drawPriceAlerts(ctx: &ctx, mapper: mapper, metrics: metrics)
-            }
-            drawCrosshairAndMagnet(ctx: &ctx, mapper: mapper, metrics: metrics)
         }
     }
 
@@ -805,27 +1030,15 @@ struct DesktopCandleCanvas: View {
             if config.wrappedValue.showPaperTrades && replayCutoffTime == nil {
                 extra = paperTrades.flatMap { [$0.entry, $0.exitPrice ?? $0.target].compactMap { $0 } }
             }
-            // Include price-aligned overlay Pine plots in auto-scale without letting oscillator scripts crush candles
-            if let vis = visible, !pineResults.isEmpty, let refClose = curBars[vis.upperBound].close as Double?, refClose > 0 {
-                let loGuard = refClose * 0.25
-                let hiGuard = refClose * 4.0
-                for res in pineResults where res.overlay && res.error == nil {
-                    for plot in res.plots where plot.values.count == curBars.count {
-                        var pLo = Double.infinity, pHi = -Double.infinity
-                        for i in vis {
-                            let v = plot.values[i]
-                            if v.isFinite && v >= loGuard && v <= hiGuard {
-                                pLo = min(pLo, v)
-                                pHi = max(pHi, v)
-                            }
-                        }
-                        if pLo.isFinite && pHi.isFinite {
-                            extra.append(pLo)
-                            extra.append(pHi)
-                        }
-                    }
-                }
-            }
+        }
+        // Fit the complete pinned setup while its pivots are in view. Distant old pins must
+        // leave the scale alone when zooming into newer price action.
+        if controller.autoScale, showsStructureRange, structurePinned,
+           let box = structureRanges.last,
+           min(box.highTime, box.lowTime) >= tempMapper.time(atX: metrics.plotRect.minX),
+           box.isActive(at: min(replayCutoffTime ?? .infinity, tempMapper.time(atX: metrics.plotRect.maxX))) {
+            extra += [box.low, box.high]
+            if indicatorSettings.structureRange.showExtensions { extra += [box.lower, box.upper] }
         }
         let domain = ChartScaleCalculator.priceDomain(
             bars: curBars,

@@ -2,6 +2,27 @@ import AppKit
 import Foundation
 import SwiftUI
 
+/// The chart, the watchlist and OKX use different spellings of the same perpetual.
+struct ContractSearch {
+    let query: String
+    private let base: String?
+
+    init(_ input: String) {
+        var text = input.uppercased().filter { !$0.isWhitespace }
+        if text.hasPrefix("OKX:") { text.removeFirst(4) }
+        query = text
+        let suffixes = ["-USDT-SWAP", "/USDT:USDT", "/USDT.P", "-USDT.P", "USDT.P", "/USDT", "-USDT", "USDT"]
+        base = suffixes.first { text.hasSuffix($0) && text.count > $0.count }.map { String(text.dropLast($0.count)) }
+    }
+
+    func matches(_ symbol: String) -> Bool {
+        guard !query.isEmpty else { return true }
+        let canonical = symbol.uppercased()
+        if let base { return canonical == base + "-USDT-SWAP" }
+        return canonical.contains(query) || PriceFormatter.tabSymbol(canonical).contains(query)
+    }
+}
+
 extension WorkspaceStore {
     // MARK: - Custom Watchlists CRUD
 
@@ -186,98 +207,25 @@ extension WorkspaceStore {
         UserDefaults.standard.set(watchlistSymbols, forKey: "spike.desktop.watchlist")
     }
 
-    // MARK: - Pine User Scripts Management
-
-    var enabledPineCount: Int {
-        pineScripts.filter(\.enabled).count
-    }
-
-    func openPineEditor(scriptId: String? = nil) {
-        if let scriptId, pineScripts.contains(where: { $0.id == scriptId }) {
-            selectedPineScriptId = scriptId
-        } else if selectedPineScriptId.isEmpty {
-            selectedPineScriptId = pineScripts.first?.id ?? ""
+    /// Prewarms bounded disk/memory candle snapshots for adjacent symbols in the active list (zero network requests).
+    func prewarmNeighbours() {
+        guard rightSidebarVisible, activeDockTab == .signals else { return }
+        let list: [String]
+        switch selectedSource {
+        case .watchlist: list = filteredWatchlist
+        case .flagged: list = filteredFlaggedSymbols
+        case .v7Scanner: list = filteredV7ScanHits.map(\.symbol)
+        case .weekTouch: list = filteredWeekTouches.map(\.symbol)
+        case .cloud12H: list = filteredCloudSignals.map(\.symbol)
+        case .trendlineBreak: list = filteredTrendlines.map(\.symbol)
+        case .marketAlarm: return
         }
-        showPineEditor = true
-    }
-
-    @discardableResult
-    func createBlankPineScript() -> PineUserScript {
-        let num = pineScripts.count + 1
-        let item = PineUserScript(
-            id: "pine-\(UUID().uuidString.prefix(8))",
-            name: "自定义指标 \(num)",
-            code: """
-            //@version=5
-            indicator("自定义指标 \(num)", overlay=true)
-            len = input.int(20, title="均线周期")
-            ma = ta.ema(close, len)
-            plot(ma, title="EMA", color=#F59E0B, linewidth=1.6)
-            """,
-            enabled: false,
-            updatedAt: Date()
-        )
-        pineScripts.append(item)
-        selectedPineScriptId = item.id
-        PineScriptStore.shared.save(pineScripts)
-        return item
-    }
-
-    @discardableResult
-    func createPineScriptFromTemplate(_ tpl: PineUserScript) -> PineUserScript {
-        let item = PineUserScript(
-            id: "pine-\(UUID().uuidString.prefix(8))",
-            name: tpl.name,
-            code: tpl.code,
-            enabled: false,
-            updatedAt: Date()
-        )
-        pineScripts.append(item)
-        selectedPineScriptId = item.id
-        PineScriptStore.shared.save(pineScripts)
-        return item
-    }
-
-    func updatePineScript(id: String, code: String, enabled: Bool) {
-        guard let idx = pineScripts.firstIndex(where: { $0.id == id }) else { return }
-        let extracted = PineScriptEngine.extractTitle(from: code, fallback: pineScripts[idx].name)
-        pineScripts[idx].code = code
-        pineScripts[idx].name = extracted
-        pineScripts[idx].enabled = enabled
-        pineScripts[idx].updatedAt = Date()
-        PineScriptStore.shared.save(pineScripts)
-
-        // Validate immediately against current tab candles so line errors appear even if disabled
-        let check = PineScriptEngine.evaluate(script: pineScripts[idx], candles: activeTab.repo.candles)
-        pineLastError = check.error
-        recomputeAllTabsPine()
-        if check.error == nil {
-            showToast(enabled ? "已应用 Pine 指标：\(extracted)" : "已隐藏 Pine 指标：\(extracted)")
-        }
-    }
-
-    func togglePineScript(id: String) {
-        guard let idx = pineScripts.firstIndex(where: { $0.id == id }) else { return }
-        pineScripts[idx].enabled.toggle()
-        PineScriptStore.shared.save(pineScripts)
-        recomputeAllTabsPine()
-    }
-
-    func deletePineScript(id: String) {
-        guard pineScripts.count > 1 else { return }
-        pineScripts.removeAll { $0.id == id }
-        if selectedPineScriptId == id {
-            selectedPineScriptId = pineScripts.first?.id ?? ""
-        }
-        pineLastError = nil
-        PineScriptStore.shared.save(pineScripts)
-        recomputeAllTabsPine()
-    }
-
-    func recomputeAllTabsPine() {
-        for tab in tabs {
-            tab.recomputePineScripts(pineScripts)
-        }
+        guard let idx = list.firstIndex(of: activeTab.symbol) else { return }
+        var neighbours: [String] = []
+        if idx + 1 < list.count { neighbours.append(list[idx + 1]) }
+        if idx - 1 >= 0 { neighbours.append(list[idx - 1]) }
+        guard !neighbours.isEmpty else { return }
+        CandleRepository.prewarmAdjacent(symbols: neighbours, period: activeTab.period)
     }
 
     // MARK: - Quick Period, Screenshot & Toast
@@ -787,14 +735,11 @@ extension WorkspaceStore {
             return flaggedCacheValue
         }
 
-        let q = signalSearch.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let search = ContractSearch(signalSearch)
         let base = flaggedOrder.filter { sym in
             guard let c = symbolFlags[sym] else { return false }
             if let filter = selectedFlagColorFilter, c != filter { return false }
-            if !q.isEmpty && !PriceFormatter.shortSymbol(sym).uppercased().contains(q) && !sym.uppercased().contains(q) {
-                return false
-            }
-            return true
+            return search.matches(sym)
         }
         let sorted = applyWatchlistSort(base)
         flaggedCacheKey = key
@@ -822,13 +767,9 @@ extension WorkspaceStore {
         }
 
         let nowMs = Date().timeIntervalSince1970 * 1000.0
-        let q = signalSearch.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let search = ContractSearch(signalSearch)
         let universe = activeCustomWatchlist?.symbols ?? allWatchlistSymbols
-        let searched = q.isEmpty ? universe : universe.filter {
-            PriceFormatter.shortSymbol($0).uppercased().contains(q)
-                || PriceFormatter.tabSymbol($0).uppercased().contains(q)
-                || $0.uppercased().contains(q)
-        }
+        let searched = search.query.isEmpty ? universe : universe.filter(search.matches)
         let filtered = watchlistFilter.isActive
             ? searched.filter { matchesWatchlistFilter($0, filter: watchlistFilter, nowMs: nowMs) }
             : searched
@@ -857,16 +798,23 @@ extension WorkspaceStore {
         return dict
     }()
 
+    /// Only the picker price cell observes individual ticks. AppKit rows receive them directly.
+    func watchlistPrice(for symbol: String, observingTicks: Bool = false) -> Double? {
+        let live = observingTicks ? marketQuotes[symbol] ?? rawQuotesSnapshot[symbol] : rawQuotesSnapshot[symbol]
+        if let live, live.isFinite, live > 0 { return live }
+        guard let last = okxTickers[symbol]?.last, last.isFinite, last > 0 else { return nil }
+        return last
+    }
+
     func rankedMarketItems(query rawQuery: String, limit: Int = 80) -> [MondayFibMarketItem] {
-        let q = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        let baseList: [MondayFibMarketItem]
-        if q.isEmpty {
-            baseList = marketItems
-        } else {
-            baseList = marketItems.filter { item in
-                let short = PriceFormatter.shortSymbol(item.symbol).uppercased()
-                return short.contains(q) || item.symbol.uppercased().contains(q)
-            }
+        let search = ContractSearch(rawQuery)
+        let q = search.query
+        var seen = Set<String>()
+        var baseList = marketItems.filter { search.matches($0.symbol) && seen.insert($0.symbol).inserted }
+        // A contract can be tradable before the Monday snapshot has arrived.
+        for symbol in okxTickers.keys where symbol.hasSuffix("-USDT-SWAP") && !seen.contains(symbol) && search.matches(symbol) {
+            baseList.append(MondayFibMarketItem(symbol: symbol, state: nil, high: nil, low: nil,
+                                               upper: nil, lower: nil, price: nil, candleMs: nil, touches: nil))
         }
 
         let sorted = baseList.sorted { a, b in
@@ -1062,7 +1010,6 @@ extension WorkspaceStore {
     func dismissAllVisibleSignals(for source: SignalSource) {
         var ids: [String] = []
         switch source {
-        case .monthTouch: ids = filteredMonthTouches.map(\.eventId)
         case .weekTouch: ids = filteredWeekTouches.map(\.eventId)
         case .cloud12H: ids = filteredCloudSignals.map(\.id)
         case .trendlineBreak: ids = filteredTrendlines.map(\.eventId)
@@ -1079,10 +1026,8 @@ extension WorkspaceStore {
         showToast("已清空\(source.title)当前 \(ids.count) 条信号（可在 ○○○ 恢复）")
     }
 
-    var filteredMonthTouches: [TouchReclaimItem] { filterTouches(monthTouches, source: .monthTouch).items }
     var filteredWeekTouches: [TouchReclaimItem] { filterTouches(weekTouches, source: .weekTouch).items }
 
-    var monthTouchCollapseCounts: [String: Int] { filterTouches(monthTouches, source: .monthTouch).counts }
     var weekTouchCollapseCounts: [String: Int] { filterTouches(weekTouches, source: .weekTouch).counts }
     var cloudCollapseCounts: [String: Int] { computeFilteredCloudSignals().counts }
     var trendlineCollapseCounts: [String: Int] { computeFilteredTrendlines().counts }
@@ -1123,6 +1068,7 @@ extension WorkspaceStore {
     func filterTouches(_ items: [TouchReclaimItem], source: SignalSource, nowMs: Double = Date().timeIntervalSince1970 * 1000.0) -> (items: [TouchReclaimItem], counts: [String: Int]) {
         let q = signalSearch.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         let win = timeWindow(for: source)
+        let direction = source == .weekTouch ? weekTouchSide : sideFilter
         let cutoffMs: Double = {
             if let dur = win.durationMs {
                 return nowMs - dur
@@ -1136,8 +1082,7 @@ extension WorkspaceStore {
             if isSignalHidden(source: source, id: row.eventId) { return false }
             if cutoffMs > 0 && row.eventMs < cutoffMs { return false }
             if hideStocksInSignals && isStockSymbol(row.symbol) { return false }
-            if sideFilter == .upper && !row.isUpper { return false }
-            if sideFilter == .lower && row.isUpper { return false }
+            if direction != .all && row.side != direction.rawValue { return false }
             if !q.isEmpty && !row.symbol.uppercased().contains(q) { return false }
             return true
         }
@@ -1319,12 +1264,12 @@ extension WorkspaceStore {
             switch activeDockTab {
             case .signals:
                 switch selectedSource {
-                case .monthTouch: visible.insert(.monthTouches)
                 case .weekTouch: visible.insert(.weekTouches)
                 case .cloud12H: visible.insert(.cloudSignals)
                 case .trendlineBreak: visible.insert(.trendlineBreaks)
                 case .marketAlarm: visible.insert(.spikeAlerts)
                 case .watchlist, .flagged: visible.insert(.watchlistScreener)
+                case .v7Scanner: break
                 }
             case .alarms:
                 visible.insert(.spikeAlerts)
@@ -1371,7 +1316,7 @@ extension WorkspaceStore {
                 anyPaperTradesOverlayEnabled: anyPaperTradesOverlayEnabled
             )
             return visible.contains(.watchlistScreener) ? (isAppActive ? 30.0 : 90.0) : slow
-        case .monthTouches, .weekTouches, .cloudSignals, .trendlineBreaks:
+        case .weekTouches, .cloudSignals, .trendlineBreaks:
             let visible = visibleFeedChannels(
                 rightSidebarVisible: rightSidebarVisible,
                 activeDockTab: activeDockTab,
@@ -1524,28 +1469,25 @@ extension WorkspaceStore {
             ? (try? await MonitorAPI.shared.get("/api/monday-fib", query: [URLQueryItem(name: "compact", value: "true")]))
             : nil
         async let scr: WatchlistScreenerPayload? = toFetch.contains(.watchlistScreener)
-            ? (try? await MonitorAPI.shared.get("/api/watchlist-screener", query: [URLQueryItem(name: "days", value: "3")]))
-            : nil
-        async let mo: TouchReclaimsPayload? = toFetch.contains(.monthTouches)
-            ? (try? await MonitorAPI.shared.get("/api/touch-reclaims", query: [URLQueryItem(name: "kind", value: "month_first_week"), URLQueryItem(name: "limit", value: "1000")]))
+            ? (await observedFetch(.screener, "/api/watchlist-screener", query: [URLQueryItem(name: "days", value: "3")]))
             : nil
         async let wk: TouchReclaimsPayload? = toFetch.contains(.weekTouches)
-            ? (try? await MonitorAPI.shared.get("/api/touch-reclaims", query: [URLQueryItem(name: "kind", value: "monday"), URLQueryItem(name: "days", value: "5"), URLQueryItem(name: "limit", value: "1000")]))
+            ? (await observedFetch(.week, "/api/touch-reclaims", query: [URLQueryItem(name: "kind", value: "monday"), URLQueryItem(name: "days", value: "5"), URLQueryItem(name: "limit", value: "1000")]))
             : nil
         async let cl: CloudSignalsPayload? = toFetch.contains(.cloudSignals)
-            ? (try? await MonitorAPI.shared.get("/api/cloud-signals", query: [URLQueryItem(name: "limit", value: "300")]))
+            ? (await observedFetch(.cloud, "/api/cloud-signals", query: [URLQueryItem(name: "limit", value: "300")]))
             : nil
         async let tl: TrendlineBreaksPayload? = toFetch.contains(.trendlineBreaks)
-            ? (try? await MonitorAPI.shared.get("/api/trendline-breaks", query: [URLQueryItem(name: "limit", value: "400")]))
+            ? (await observedFetch(.trend, "/api/trendline-breaks", query: [URLQueryItem(name: "limit", value: "400")]))
             : nil
         async let al: SpikeAlertsPayload? = toFetch.contains(.spikeAlerts)
-            ? (try? await MonitorAPI.shared.get("/api/spike-alerts"))
+            ? (await observedFetch(.spike, "/api/spike-alerts"))
             : nil
         async let pa: PriceAlertsPayload? = (useServerAlerts && toFetch.contains(.serverAlerts))
-            ? (try? await MonitorAPI.shared.get("/api/price-alerts"))
+            ? (await observedFetch(.prices, "/api/price-alerts"))
             : nil
         async let ar: AlertRulesSnapshot? = (useServerAlerts && toFetch.contains(.serverAlerts))
-            ? (try? await MonitorAPI.shared.get("/api/alert-rules"))
+            ? (await observedFetch(.rules, "/api/alert-rules"))
             : nil
         async let pp: PaperLedgerSnapshot? = toFetch.contains(.paperTracks)
             ? (try? await MonitorAPI.shared.get("/api/monday-reclaim-paper", query: [URLQueryItem(name: "compact", value: "true")]))
@@ -1554,10 +1496,10 @@ extension WorkspaceStore {
             ? (try? await MonitorAPI.shared.get("/static/strategy-booklet/live-cloud-v17-forward.json"))
             : nil
         async let fh: FullHistoryStatusPayload? = (cRes.isLocal && toFetch.contains(.fullHistory))
-            ? (try? await MonitorAPI.shared.get("/api/full-history/status", timeout: 4))
+            ? (await observedFetch(.history, "/api/full-history/status", timeout: 4))
             : nil
 
-        let (mktRes, scrRes, moRes, wkRes, clRes, tlRes, alRes, paRes, arRes, ppRes, cfRes, fhRes) = await (mkt, scr, mo, wk, cl, tl, al, pa, ar, pp, cf, fh)
+        let (mktRes, scrRes, wkRes, clRes, tlRes, alRes, paRes, arRes, ppRes, cfRes, fhRes) = await (mkt, scr, wk, cl, tl, al, pa, ar, pp, cf, fh)
         let doneAt = Date()
 
         if let mktRes {
@@ -1574,16 +1516,13 @@ extension WorkspaceStore {
         }
         if let scrRes {
             feedLastFetchedAt[.watchlistScreener] = doneAt
+            screenerAsOf = scrRes.nowMs > 0 ? Date(timeIntervalSince1970: scrRes.nowMs / 1000) : nil
             if screenerItems != scrRes.items {
                 screenerItems = scrRes.items
             }
             if screenerCoverage != scrRes.coverage {
                 screenerCoverage = scrRes.coverage
             }
-        }
-        if let moRes {
-            feedLastFetchedAt[.monthTouches] = doneAt
-            if monthTouches != moRes.items { monthTouches = moRes.items }
         }
         if let wkRes {
             feedLastFetchedAt[.weekTouches] = doneAt

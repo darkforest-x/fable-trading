@@ -76,9 +76,16 @@ struct V19TrendlineRec: Equatable, Identifiable {
     }
 }
 
+/// Display anchors only. Models and signals still use the completed range's readyTime.
+struct MondayWickTimes: Equatable {
+    var high: Double?
+    var low: Double?
+}
+
 struct SpikeCloudV19Snapshot: Equatable {
     let fingerprint: String
     let weeks: [V19WeekRange]
+    var mondayWicks: [String: MondayWickTimes] = [:]
     let plans: [V19TradePlan]
     let markers: [V19FanshenMarker]
     /// Sorted UTC open timestamps of confirmed 12H key bars.
@@ -228,6 +235,7 @@ enum SpikeCloudV19Engine {
         return SpikeCloudV19Snapshot(
             fingerprint: fp,
             weeks: weeks,
+            mondayWicks: mondayWickTimes(weeks: weeks, candles: candles, period: period, backendWeeks: backendWeeks),
             plans: plans,
             markers: markers,
             keyCandleWindows: keyWindows,
@@ -236,6 +244,45 @@ enum SpikeCloudV19Engine {
     }
 
     // MARK: - NY Monday Weeks (Authoritative + Historical Chart Fallback)
+
+    /// Resolve both wicks once per snapshot, outside the canvas redraw loop.
+    static func mondayWickTimes(
+        weeks: [V19WeekRange], candles: [Candle], period: CandlePeriod, backendWeeks: [MondayLevelsPayload]
+    ) -> [String: MondayWickTimes] {
+        guard let first = candles.first?.time, !weeks.isEmpty else { return [:] }
+        let step = period.seconds
+        var sources: [String: MondayLevelsPayload] = [:]
+        for w in backendWeeks where w.isReady { sources[w.week] = w }
+        var result: [String: MondayWickTimes] = [:]
+        var index = 0
+        for w in weeks {
+            // A 5m source timestamp belongs to the containing chart bar, never the nearest one.
+            func barOpen(_ ms: Double?) -> Double? {
+                guard let ms, ms / 1000 >= w.startTime, ms / 1000 < w.readyTime else { return nil }
+                return first + floor((ms / 1000 - first) / step) * step
+            }
+            let source = sources[w.weekKey]
+            var times = MondayWickTimes(high: barOpen(source?.highMs), low: barOpen(source?.lowMs))
+            // Use chart wicks for finer timeframes or missing source timestamps.
+            // Keep the first exact match per side within the completed Monday.
+            if step < CandlePeriod.m5.seconds || times.high == nil || times.low == nil {
+                while index < candles.count && candles[index].time + step <= w.startTime { index += 1 }
+                var high = step < CandlePeriod.m5.seconds ? nil : times.high
+                var low = step < CandlePeriod.m5.seconds ? nil : times.low
+                while index < candles.count && candles[index].time < w.readyTime {
+                    let bar = candles[index]
+                    if high == nil && bar.high == w.high { high = bar.time }
+                    if low == nil && bar.low == w.low { low = bar.time }
+                    index += 1
+                    if high != nil && low != nil { break }
+                }
+                times.high = high ?? times.high
+                times.low = low ?? times.low
+            }
+            result[w.weekKey] = times
+        }
+        return result
+    }
 
     static func buildWeeks(
         candles: [Candle],

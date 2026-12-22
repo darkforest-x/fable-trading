@@ -1,13 +1,19 @@
 import SwiftUI
 
-/// Visual macOS Appearance Popover aligned with Stitch screen `dbf6f5c077ec442da3466db94cfe2210`.
-/// Unifies 6 eye-friendly theme cards, 5 primary accent swatches, 3-tier glass control, and Solid-Canvas Guard.
+/// Appearance popover retaining the theme controls from `dbf6f5c077ec442da3466db94cfe2210` and density selector from `a94305edbed34e48a7a85e33e79945e5`.
+/// Includes 6 eye-friendly theme cards, 5 primary accent swatches, 3-tier glass control, and Solid-Canvas Guard.
 struct AppearancePopover: View {
     var store: WorkspaceStore
     let palette: TerminalPalette
     var onClose: () -> Void
 
+    @AppStorage(AppDensity.storageKey) private var densityRawValue = AppDensity.standard.rawValue
+
     @Namespace private var glassNS
+
+    private var density: AppDensity {
+        AppDensity.resolve(rawValue: densityRawValue)
+    }
 
     private let themeColumns = [
         GridItem(.flexible(), spacing: 8),
@@ -15,15 +21,30 @@ struct AppearancePopover: View {
         GridItem(.flexible(), spacing: 8),
     ]
 
+    private var scrollHeight: CGFloat {
+        let screen = NSApp?.keyWindow?.screen ?? NSScreen.main
+        return min(732, max(280, (screen?.visibleFrame.height ?? 800) - 170))
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
             headerRow
-            themeGridSection
-            systemFollowRow
-            Divider().overlay(palette.hairline)
-            accentSection
-            Divider().overlay(palette.hairline)
-            glassSection
+            ScrollView {
+                VStack(alignment: .leading, spacing: 13) {
+                    themeGridSection
+                    oceanCandlesRow
+                    systemFollowRow
+                    Divider().overlay(palette.hairline)
+                    densitySection
+                    Divider().overlay(palette.hairline)
+                    accentSection
+                    Divider().overlay(palette.hairline)
+                    glassSection
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: scrollHeight)
             footerRow
         }
         .padding(14)
@@ -36,7 +57,7 @@ struct AppearancePopover: View {
             Image(systemName: "sparkles")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(palette.accent)
-            Text("视觉外观与主题")
+            Text("外观与密度")
                 .font(AppFont.subhead(.semibold))
                 .foregroundStyle(palette.textPrimary)
             Spacer()
@@ -109,11 +130,11 @@ struct AppearancePopover: View {
                         ZStack {
                             Color(hex: preset.previewCanvasHex)
                             HStack(alignment: .bottom, spacing: 4) {
-                                if preset == .playbookOcean {
-                                    miniCandle(height: 11, color: Color(hex: 0x2CA67A))
-                                    miniCandle(height: 15, color: Color(hex: 0x3B5066))
-                                    miniCandle(height: 17, color: Color(hex: 0x6F99B5))
-                                    miniCandle(height: 13, color: Color(hex: 0x8AB3CD))
+                                if store.candleStyle.pinOceanCandles || preset == .playbookOcean {
+                                    miniCandle(height: 11, color: OceanCandle.mondayUp.body, edge: OceanCandle.mondayUp.edge)
+                                    miniCandle(height: 15, color: OceanCandle.down.body, edge: OceanCandle.down.edge)
+                                    miniCandle(height: 17, color: OceanCandle.up.body, edge: OceanCandle.up.edge)
+                                    miniCandle(height: 13, color: OceanCandle.mondayDown.body, edge: OceanCandle.mondayDown.edge)
                                 } else {
                                     miniCandle(height: 10, color: preset == .graphiteAmber ? Color(hex: 0xF59E0B) : Color(hex: 0x22AB94))
                                     miniCandle(height: 14, color: Color(hex: 0xF23645))
@@ -156,12 +177,28 @@ struct AppearancePopover: View {
         .buttonStyle(TactileButtonStyle(pressedScale: 0.96))
     }
 
-    private func miniCandle(height: CGFloat, color: Color) -> some View {
+    private func miniCandle(height: CGFloat, color: Color, edge: Color? = nil) -> some View {
         VStack(spacing: 0) {
-            Rectangle().fill(color.opacity(0.75)).frame(width: 1, height: 3)
-            RoundedRectangle(cornerRadius: 0.8).fill(color).frame(width: 3.5, height: height)
-            Rectangle().fill(color.opacity(0.75)).frame(width: 1, height: 2.5)
+            Rectangle().fill(edge ?? color.opacity(0.75)).frame(width: 1, height: 3)
+            Rectangle().fill(color).frame(width: 4, height: height)
+                .overlay(Rectangle().strokeBorder(edge ?? .clear, lineWidth: 0.5))
+            Rectangle().fill(edge ?? color.opacity(0.75)).frame(width: 1, height: 2.5)
         }
+    }
+
+    private var oceanCandlesRow: some View {
+        HStack {
+            Text("固定深海冰蓝 K 线")
+                .font(AppFont.caption(.medium))
+                .foregroundStyle(palette.textSecondary)
+            Spacer()
+            Toggle("固定深海冰蓝 K 线", isOn: Bindable(store).candleStyle.pinOceanCandles)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .tint(palette.accent)
+        }
+        .help("切换主题时保留冰蓝、深灰蓝和纽约周一的绿色 K 线。关闭后恢复原有配色。")
     }
 
     private var systemFollowRow: some View {
@@ -226,6 +263,69 @@ struct AppearancePopover: View {
                     .buttonStyle(TactileButtonStyle(pressedScale: 0.92))
                     .help(preset.label)
                 }
+            }
+        }
+    }
+
+    private var densitySection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("界面密度")
+                .font(AppFont.caption(.semibold))
+                .foregroundStyle(palette.textSecondary)
+
+            HStack(spacing: 3) {
+                ForEach(AppDensity.allCases) { option in
+                    let isSelected = density == option
+                    Button {
+                        withAnimation(AppMotion.snappy) {
+                            densityRawValue = option.rawValue
+                        }
+                        store.showToast("界面密度：\(option.label)")
+                    } label: {
+                        Text(option.label)
+                            .font(AppFont.body(isSelected ? .medium : .regular))
+                            .foregroundStyle(isSelected ? palette.textPrimary : palette.textSecondary)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 26)
+                            .background(isSelected ? palette.rowSelectedBg : Color.clear)
+                            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(2)
+            .background(palette.chromeBg)
+            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .stroke(palette.hairline, lineWidth: 0.8)
+            )
+
+            VStack(spacing: 0) {
+                densityValueRow("主字号", values: "12 / 13 / 14")
+                densityValueRow("Watchlist 行高", values: "28 / 34 / 40")
+                densityValueRow("工具栏", values: "34 / 40 / 46")
+                densityValueRow("图表标注", values: "10 / 11 / 12", isLast: true)
+            }
+        }
+    }
+
+    private func densityValueRow(_ title: String, values: String, isLast: Bool = false) -> some View {
+        HStack {
+            Text(title)
+                .font(AppFont.body(.regular))
+                .foregroundStyle(palette.textSecondary)
+            Spacer()
+            Text(values)
+                .font(AppFont.monoCaption(.medium))
+                .foregroundStyle(palette.textPrimary)
+                .monospacedDigit()
+        }
+        .padding(.vertical, 5)
+        .overlay(alignment: .bottom) {
+            if !isLast {
+                Rectangle().fill(palette.hairline.opacity(0.55)).frame(height: 1)
             }
         }
     }
@@ -332,6 +432,7 @@ struct AppearancePopover: View {
             Button {
                 withAnimation(AppMotion.snappy) {
                     store.resetAppearanceToDefaults()
+                    densityRawValue = AppDensity.standard.rawValue
                 }
             } label: {
                 Text("恢复默认")

@@ -28,14 +28,17 @@
     });
     return {...data,items};
   }
-  function model(data,preferences,{q='',filter='all',catalog=[],now=Date.now()}={}){
+  function model(data,preferences,{q='',filter='all',catalog=[],now=Date.now(),staleGraceMs=0}={}){
     const visible=preferences.visible(data?.items||[],data?.display_week||data?.week),favorites=preferences.favorites();
     if(filter==='all'||filter==='favorites'){
       const touches=new Map(visible.map(row=>[row.symbol,row])),quotes=new Map(catalog.map(row=>[row.symbol,row]));
       const symbols=catalog.filter(row=>filter!=='favorites'||favorites.has(row.symbol)).map(row=>row.symbol);
-      return {total:catalog.length,items:catalogModel.rankedSymbols(symbols,quotes,'volume',q,now).map(symbol=>{
+      const effectiveNow=staleGraceMs>0?now-staleGraceMs:now;
+      return {total:catalog.length,items:catalogModel.rankedSymbols(symbols,quotes,'volume',q,effectiveNow).map(symbol=>{
         const quote=quotes.get(symbol);
-        return {...touches.get(symbol),symbol,catalog:true,price:catalogModel.number(quote,'last',now),volume:catalogModel.number(quote,'volume_usdt_24h',now),change:catalogModel.number(quote,'change_24h_percent',now),stale:!(quote.expires_ms>now)};
+        const fresh=Boolean(quote&&quote.expires_ms>effectiveNow);
+        const readVal=key=>fresh?catalogModel.number(quote,key,effectiveNow):null;
+        return {...touches.get(symbol),symbol,catalog:true,price:readVal('last'),volume:readVal('volume_usdt_24h'),change:readVal('change_24h_percent'),stale:!fresh};
       })};
     }
     return {total:selectRows(visible).length,items:selectRows(visible,q,filter,data?.now_ms,favorites)};
@@ -155,18 +158,17 @@
     root.append(panel);
     let storage;try{storage=window.localStorage;}catch{}
     const preferences=createListPreferences(storage),platform=navigator.userAgentData?.platform||navigator.platform||'';
-    let active=false,open=false,filter='all',q='',shown=50,lastRemoval=null,expandedSymbol='',searching=false,period='week',lastFeedSyncAt=0;
+    let active=false,open=false,filter='all',q='',shown=50,lastRemoval=null,expandedSymbol='',searching=false,period='week',lastFeedSyncAt=0,lastCatalogSyncAt=0,catalogClockOffsetMs=0;
     const pointers=new Set();
     const requests=window.SpikeRuntime.createRequests();
     const feed=createFeed({read:async()=>{const data=await requests.json('/api/monday-fib/display');lastFeedSyncAt=Date.now();return data;},validateData:validate,cancel:()=>requests.cancel(),change:render,interval:()=>open?10000:60000});
-    const monthRequests=window.SpikeRuntime.createRequests();
-    const monthFeed=createFeed({read:()=>monthRequests.json('/api/month-first-week-1618'),validateData:validateMonthly,cancel:()=>monthRequests.cancel(),change:render});
+    const monthFeed={getState:()=>({data:null,error:null}),setActive(){},refresh(){return Promise.resolve();}};
     const catalogRequests=window.SpikeRuntime.createRequests();
-    const catalogFeed=createFeed({read:()=>catalogRequests.json('/api/research/paper-desk/symbols'),validateData:catalogModel.validateCatalog,cancel:()=>catalogRequests.cancel(),change:render});
+    const catalogFeed=createFeed({read:async()=>{const data=await catalogRequests.json('/api/research/paper-desk/symbols');const nowMs=Date.now();lastCatalogSyncAt=nowMs;const rows=Array.isArray(data?.symbols)?data.symbols:[];let maxRecv=0;for(const r of rows){const ts=Number(r?.received_ms);if(Number.isFinite(ts)&&ts>maxRecv)maxRecv=ts;}if(maxRecv>0)catalogClockOffsetMs=maxRecv-nowMs;return data;},validateData:catalogModel.validateCatalog,cancel:()=>catalogRequests.cancel(),change:render,interval:()=>open?10000:45000});
     const sheet=window.SpikeYoloPreviewSheet.bind({panel,isOpen:()=>open,dismiss:()=>setOpen(false)});
     window.SpikeYoloPreviewSheet.bindOutside({panel,triggers:[trigger,recent,pinnedSlot].filter(Boolean),isOpen:()=>open,dismiss:restore=>setOpen(false,restore)});
     const el=id=>panel.querySelector(`[data-watch="${id}"]`),scroll=panel.querySelector('.rp-watch-scroll');
-    function setOpen(value,focus=true){sheet.reset();open=value;panel.classList.toggle('is-open',value);panel.inert=!value;panel.setAttribute('aria-hidden',String(!value));trigger?.setAttribute('aria-expanded',String(value));catalogFeed.setActive(active&&open);feed.setActive(active);monthFeed.setActive(active&&!!recent&&period==='month');if(value){preferences.read();onOpen?.();if(active&&Date.now()-lastFeedSyncAt>10000)feed.refresh();render();}else if(focus)trigger?.focus({preventScroll:true});}
+    function setOpen(value,focus=true){sheet.reset();open=value;panel.classList.toggle('is-open',value);panel.inert=!value;panel.setAttribute('aria-hidden',String(!value));trigger?.setAttribute('aria-expanded',String(value));catalogFeed.setActive(active);feed.setActive(active);monthFeed.setActive(active&&!!recent&&period==='month');if(value){preferences.read();onOpen?.();if(active&&Date.now()-lastFeedSyncAt>10000)feed.refresh();if(active&&Date.now()-lastCatalogSyncAt>10000)catalogFeed.refresh();render();}else if(focus)trigger?.focus({preventScroll:true});}
     function setSearch(value){
       searching=value;const heading=panel.querySelector('.rp-watch-heading'),button=heading.querySelector('[data-watch-action="search"]');
       heading.classList.toggle('is-searching',value);heading.querySelector('.rp-search').hidden=!value;
@@ -178,9 +180,8 @@
       const weekly=feed.getState(),monthly=monthFeed.getState(),stripState=period==='month'?monthly:weekly,{data:stripData,error:stripError}=stripState,context=getContext();
       onScore?.(period==='week'?selectedScore(stripData,context.symbol,context.signals):null);
       if(recent){
-        const periodButton=recent.querySelector('[data-period-toggle]');
-        periodButton.textContent=periodLabel(period);periodButton.setAttribute('aria-label',`${periodDescription(period)}信号，点击切换到${periodDescription(period==='week'?'month':'week')}信号`);
-        periodButton.title=`当前：${periodDescription(period)}信号。点击切换到${periodDescription(period==='week'?'month':'week')}信号。`;
+      const periodButton=recent.querySelector('[data-period-toggle]');
+        if(periodButton){periodButton.textContent='周一';periodButton.disabled=true;periodButton.setAttribute('aria-label','周一 1.618 触价信号');periodButton.title='周一 1.618 触价信号';}
         recent.setAttribute('aria-label',`${periodDescription(period)}币种`);
         recent.dataset.previous=String(period==='week'&&!!stripData?.display_previous);
         recent.title=period==='week'&&stripData?.display_previous?'本周周一区间形成中，保留上周触价记录':'';
@@ -199,7 +200,7 @@
       }
       if(pinnedSlot)reconcile(pinnedSlot,pinnedHTML(context.symbol));
       if(!open)return;
-      const panelData=weekly.data,catalog=catalogFeed.getState(),catalogTab=filter==='all'||filter==='favorites',view=model(panelData,preferences,{q,filter,catalog:catalog.data||[]}),panelSource=catalogTab?catalog:weekly;
+      const panelData=weekly.data,catalog=catalogFeed.getState(),catalogTab=filter==='all'||filter==='favorites',view=model(panelData,preferences,{q,filter,catalog:catalog.data||[],now:Date.now()+catalogClockOffsetMs,staleGraceMs:180000}),panelSource=catalogTab?catalog:weekly;
       if(trigger)trigger.title='选择币种';el('total').textContent=(catalogTab?catalog.data:panelData)?view.items.length:'—';
       panel.querySelectorAll('[data-watch-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.watchFilter===filter)));
       panel.querySelector('[data-watch-action="search"]').classList.toggle('has-query',!!q);
@@ -223,7 +224,7 @@
     });
     const handleChipClick=event=>{
       const toggle=event.target.closest('[data-period-toggle]');
-      if(toggle){period=period==='week'?'month':'week';monthFeed.setActive(active&&!!recent&&period==='month');feed.setActive(active);onPeriodChange?.(period);render();return;}
+      if(toggle){return;}
       const b=event.target.closest('[data-watch-select]');if(b){onSelect(b.dataset.watchSelect,{period});setOpen(false,false);}
     };
     recent?.addEventListener('click',handleChipClick);
@@ -235,7 +236,7 @@
     window.addEventListener('blur',()=>{pointers.clear();resetDrag();render();});
     window.addEventListener('storage',event=>{if(event.key===preferences.key){preferences.read();render();}});
     setOpen(open,false);
-    return {render,refreshPreferences(){preferences.read();render();},setOpen,toggle:()=>setOpen(!open),refresh(){if(open)catalogFeed.refresh();return period==='month'&&recent?Promise.all([monthFeed.refresh(),...(open?[feed.refresh()]:[])]):feed.refresh();},setActive(value){active=value;catalogFeed.setActive(active&&open);if(value)preferences.read();else{pointers.clear();resetDrag();setOpen(false,false);}feed.setActive(value);monthFeed.setActive(value&&!!recent&&period==='month');render();}};
+    return {render,refreshPreferences(){preferences.read();render();},setOpen,toggle:()=>setOpen(!open),refresh(){if(active)catalogFeed.refresh();return period==='month'&&recent?Promise.all([monthFeed.refresh(),...(open?[feed.refresh()]:[])]):feed.refresh();},setActive(value){active=value;catalogFeed.setActive(active);if(value)preferences.read();else{pointers.clear();resetDrag();setOpen(false,false);}feed.setActive(value);monthFeed.setActive(value&&!!recent&&period==='month');render();}};
   }
   window.SpikeReclaimWatchlist={...api,create};
 })();

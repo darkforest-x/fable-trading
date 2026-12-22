@@ -107,12 +107,8 @@ final class DesktopTickerSnapshotTests: XCTestCase {
 
     @MainActor
     private func makeStore(profile: UserNotificationProfile = .default) -> WorkspaceStore {
-        let defaults = UserDefaults.standard
-        let key = "spike.desktop.userNotifyProfile.v1"
-        let saved = defaults.data(forKey: key)
-        defer { defaults.set(saved, forKey: key) }
-        profile.save()
         let store = WorkspaceStore()
+        store.notificationProfile = profile
         store.localPriceAlerts = []
         store.connectionStatus = .local(latencyMs: 1)
         store.lastTickerFetchAt = now
@@ -142,8 +138,12 @@ final class DesktopTickerSnapshotTests: XCTestCase {
         let offline = TickerProbe(DesktopTickerSnapshot(rows: [], receivedAt: now), nil)
         await store.refreshOkxTickers(using: offline)
         XCTAssertEqual(store.lastTickerFetchAt, previous)
+        XCTAssertNotNil(store.tickerFailure)
         XCTAssertEqual(store.okxTickers[symbol]?.last, 101)
         XCTAssertEqual(store.marketQuotes[symbol], 101)
+        await store.refreshOkxTickers(using: live)
+        XCTAssertNil(store.tickerFailure)
+        XCTAssertEqual(store.okxTickers[symbol]?.last, 105)
     }
 
     @MainActor

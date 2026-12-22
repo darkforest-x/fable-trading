@@ -396,54 +396,30 @@ def create_app(book: Book, token: str, market_enabled=True, origins=(), web_dire
 
     @app.get('/v1/notifications', dependencies=[Depends(auth)])
     def unified_notifications():
-        """New-client inbox; the legacy monitor route intentionally remains byte-compatible."""
+        """New-client inbox; monthly first-week feed retired by owner."""
         try:
             snapshot = app.state.monitor.notifications()
         except MonitorUnavailable as error:
             raise HTTPException(503, str(error)) from None
-        try:
-            month_snapshot = app.state.monitor.month_first_week_1618()
-        except (MonitorUnavailable, AttributeError):
-            # Existing alarms and weekly touches remain available while the additive monthly source starts.
-            return snapshot
-        return app.state.push.enrich_notifications(snapshot, month_snapshot)
+        return app.state.push.enrich_notifications(snapshot)
 
     @app.get('/v1/monitor/month-first-week-1618', dependencies=[Depends(auth)])
     def monitor_month_first_week_1618():
-        try:
-            return app.state.monitor.month_first_week_1618()
-        except MonitorUnavailable as error:
-            raise HTTPException(503, str(error)) from None
+        raise HTTPException(410, '月首周触价已下线')
 
     @app.get('/v1/monitor/month-first-week-1618/levels', dependencies=[Depends(auth)])
     def month_levels(symbol: str = Query(..., pattern=r'^[A-Z0-9]{1,32}-USDT-SWAP$')):
-        try:
-            return app.state.monitor.month_first_week_levels(symbol)
-        except MonitorUnavailable as error:
-            raise HTTPException(503, str(error)) from None
+        raise HTTPException(410, '月首周触价已下线')
 
     @app.get('/v1/monitor/month-first-week-1618/chart', dependencies=[Depends(auth)])
     def month_chart(event_id: Optional[str] = Query(None, min_length=1, max_length=96),
                     symbol: Optional[str] = Query(None, pattern=r'^[A-Z0-9]{1,32}-USDT-SWAP$'),
                     period: str = Query('1H', pattern=r'^(1m|2m|3m|5m|15m|30m|1H|4H|12H|1D)$')):
-        if bool(event_id) == bool(symbol):
-            raise HTTPException(422, '请选择一条触价或一个合约')
-        try:
-            return app.state.monitor.month_first_week_chart(event_id, period, symbol)
-        except MonthTouchNotFound as error:
-            raise HTTPException(404, str(error)) from None
-        except MonitorUnavailable as error:
-            raise HTTPException(503, str(error)) from None
+        raise HTTPException(410, '月首周触价已下线')
 
     @app.post('/v1/monitor/month-first-week-1618/bark', dependencies=[Depends(auth)])
     def monitor_month_first_week_bark(body: BarkSwitch):
-        """Change only the monthly-touch Bark switch; the loopback monitor owns delivery and dedupe."""
-        try:
-            month_snapshot = app.state.monitor.set_month_first_week_bark(body.enabled)
-            snapshot = app.state.monitor.notifications()
-            return app.state.push.enrich_notifications(snapshot, month_snapshot)
-        except MonitorUnavailable as error:
-            raise HTTPException(409, str(error)) from None
+        raise HTTPException(410, '月首周触价已下线')
 
     # The single monitor write (owner 2026-11-06): switch 1.618 Bark pushes. No order or ledger effect.
     @app.post('/v1/monitor/fib-bark', dependencies=[Depends(auth)])

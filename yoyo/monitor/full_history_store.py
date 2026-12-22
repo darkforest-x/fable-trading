@@ -736,6 +736,18 @@ class FullHistoryStore:
                 elif before_ms is not None:
                     if not back_complete and before_ms <= oldest_stored:
                         return None
+                    # Refuse to serve a stale local page when `newest_stored` lags behind
+                    # `before_ms`, otherwise callers merging `[older] + [current]` would
+                    # introduce an internal candle gap between `newest_stored` and `before_ms`.
+                    p_step = step_ms(period)
+                    if is_derived:
+                        last_bucket_start = ((int(before_ms) - 1) // p_step) * p_step
+                        required_5m_ms = last_bucket_start + p_step - 300_000
+                        if newest_stored < required_5m_ms:
+                            return None
+                    else:
+                        if newest_stored < int(before_ms) - p_step:
+                            return None
                     rows = sdb.execute(
                         "SELECT t,o,h,l,c,v FROM candles WHERE period=? AND t<? ORDER BY t DESC LIMIT ?",
                         (src_period, int(before_ms), src_limit),

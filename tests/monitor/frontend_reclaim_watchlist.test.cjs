@@ -186,3 +186,13 @@ test('catalog validates the endpoint envelope and stale quotes never become zero
  const html=ui.rowHTML({symbol:'NEW-USDT-SWAP',catalog:true,price:null,volume:null,change:null,stale:true},'');
  assert.match(html,/行情待更新/);assert.doesNotMatch(html,/data-watch-action="remove"|收藏币种|0.00%/);
 });
+test('stale batch quotes retain 24h volume order instead of collapsing to A-Z alphabetical order',()=>{
+ const prefs=list.createListPreferences(disk()),data=snapshot([]);
+ const batch=[quote('AAVE',20,{expires_ms:15000}),quote('SOL',500,{expires_ms:15000}),quote('BTC',1000,{expires_ms:15000}),quote('ZEC',300,{expires_ms:15000})];
+ const staleView=ui.model(data,prefs,{catalog:batch,now:50000});
+ assert.deepEqual(staleView.items.map(x=>x.symbol),['BTC','SOL','ZEC','AAVE'].map(x=>x+'-USDT-SWAP'));
+ const graceView=ui.model(data,prefs,{catalog:batch,now:50000,staleGraceMs:180000});
+ assert.deepEqual(graceView.items.map(x=>x.symbol),['BTC','SOL','ZEC','AAVE'].map(x=>x+'-USDT-SWAP'));
+ assert.equal(graceView.items[0].stale,false);
+ assert.equal(graceView.items[0].volume,1000);
+});

@@ -22,6 +22,7 @@ from starlette.responses import JSONResponse
 from . import strategy_backtest_evidence as evidence
 from . import strategy_live_cloud as cloud
 from . import strategy_live_tl4h as tl4h
+from . import strategy_playbook_m1 as playbook_m1
 from . import strategy_paper_bridge as paper_bridge
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,8 +32,8 @@ IDENTITIES = ROOT / 'experiments/active/exp-monday-limit-reclaim-20261024-v1/sym
 # paths that continue past it; read only, appended after the identity's own files.
 EXTENSION = ROOT / 'experiments/active/exp-monday-limit-live-october-20261101-v1/symbols'
 EXTENDED = ('live-wick6x3', 'live-wick3x3', 'live-wick6x3hi', 'live-wick3x3far', 'live-wick6x3mid')
-TRACKS = ('60', '5', 'v3', 'v3add', 'spike', 'v3lock', 'allin3', 'v3add20', 'live-allin3', 'live-wick6x3', 'live-wick3x3', 'live-wick6x3hi', 'live-wick3x3far', 'live-wick6x3mid', 'live-breadth', cloud.TRACK, *tl4h.TRACKS)
-SAVED_FILLS = ('live-allin3', 'live-wick6x3', 'live-wick3x3', 'live-wick6x3hi', 'live-wick3x3far', 'live-wick6x3mid', 'live-breadth', *tl4h.TRACKS)
+TRACKS = ('60', '5', 'v3', 'v3add', 'spike', 'v3lock', 'allin3', 'v3add20', 'live-allin3', 'live-wick6x3', 'live-wick3x3', 'live-wick6x3hi', 'live-wick3x3far', 'live-wick6x3mid', 'live-breadth', cloud.TRACK, *tl4h.TRACKS, *playbook_m1.TRACKS)
+SAVED_FILLS = ('live-allin3', 'live-wick6x3', 'live-wick3x3', 'live-wick6x3hi', 'live-wick3x3far', 'live-wick6x3mid', 'live-breadth', *tl4h.TRACKS, *playbook_m1.TRACKS)
 PERIODS = {'1m': 60000, '2m': 120000, '3m': 180000, '5m': 300000, '15m': 900000, '1H': 3600000, '4H': 14400000,
            '12H': 43200000, '1D': 86400000}
 SLOTS = BoundedSemaphore(2)
@@ -43,6 +44,8 @@ def ledger(track, directory=LEDGERS):
         return cloud.ledger()
     if track in tl4h.TRACKS:
         return tl4h.ledger(track)
+    if track in playbook_m1.TRACKS:
+        return playbook_m1.ledger(track)
     if track == 'live-allin3':
         from .strategy_live_allin3 import ledger as live_ledger
         return live_ledger()
@@ -176,7 +179,7 @@ def day_page(track, day, *, offset=0, limit=50, directory=LEDGERS):
     # IDs are the same ones accepted by /candles. Never renumber a filtered day.
     rows = sorted((r for r in ledger(track, directory)['rows'] if start <= r['exit_ms'] < end),
                   key=lambda r: (r['exit_ms'], r['id']))
-    return dict(schema=1, track=track, date=day, timezone='UTC', source='OKX' if track in (cloud.TRACK, *tl4h.TRACKS) else 'Binance',
+    return dict(schema=1, track=track, date=day, timezone='UTC', source='OKX' if track in (cloud.TRACK, *tl4h.TRACKS, *playbook_m1.TRACKS) else 'Binance',
                 rows=rows[offset:offset + limit], total=len(rows), offset=offset,
                 has_more=offset + limit < len(rows), pnl=sum(r['pnl'] for r in rows))
 
@@ -256,6 +259,8 @@ def candles(track, trade, period, *, directory=LEDGERS, identities=IDENTITIES):
         return cloud.candles(trade)
     if track in tl4h.TRACKS:
         return tl4h.candles(track, trade, period)
+    if track in playbook_m1.TRACKS:
+        return playbook_m1.candles(track, trade, period)
     row = next((r for r in ledger(track, directory)['rows'] if r['id'] == trade), None)
     if row is None:
         raise KeyError('trade_not_found')

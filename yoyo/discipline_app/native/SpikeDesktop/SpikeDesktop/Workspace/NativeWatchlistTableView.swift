@@ -7,6 +7,8 @@ import SwiftUI
 /// builds right-click `NSMenu` strictly on demand, and applies 10Hz WebSocket price ticks
 /// in-place to visible rows without triggering SwiftUI layout or list re-sorting.
 struct NativeWatchlistTableView: NSViewRepresentable {
+    @Environment(\.appDensity) private var density
+
     @Environment(MarketRadarSession.self) private var radar: MarketRadarSession?
     let store: WorkspaceStore
     let symbols: [String]
@@ -39,7 +41,7 @@ struct NativeWatchlistTableView: NSViewRepresentable {
         tableView.backgroundColor = .clear
         tableView.gridStyleMask = []
         tableView.intercellSpacing = .zero
-        tableView.rowHeight = 34
+        tableView.rowHeight = density.watchlistRowHeight
         tableView.usesAutomaticRowHeights = false
         tableView.selectionHighlightStyle = .none
         tableView.focusRingType = .none
@@ -80,7 +82,8 @@ struct NativeWatchlistTableView: NSViewRepresentable {
             palette: palette,
             paletteSignature: paletteSignature,
             quoteBatchToken: quoteBatchToken,
-            flagToken: flagToken
+            flagToken: flagToken,
+            density: density
         )
         if changed { context.coordinator.tableView?.reloadData() }
     }
@@ -139,6 +142,7 @@ struct NativeWatchlistTableView: NSViewRepresentable {
         var colors: NativeColors = NativeColors(from: TerminalPalette.resolve(.tvClassic, systemScheme: .dark))
         var lastQuoteBatchToken: Int = -1
         var lastFlagToken: Int = -1
+        var density: AppDensity = .standard
         var hoveredRow: Int = -1
         var isLiveScrolling: Bool = false
 
@@ -202,7 +206,8 @@ struct NativeWatchlistTableView: NSViewRepresentable {
             palette: TerminalPalette,
             paletteSignature: String,
             quoteBatchToken: Int,
-            flagToken: Int
+            flagToken: Int,
+            density: AppDensity
         ) {
             self.store = store
             if store.onLiveQuoteTick == nil {
@@ -216,6 +221,7 @@ struct NativeWatchlistTableView: NSViewRepresentable {
             let selectionChanged = (prevSelected != selectedSymbol)
             let quoteBatchChanged = (self.lastQuoteBatchToken != quoteBatchToken)
             let flagChanged = (self.lastFlagToken != flagToken)
+            let densityChanged = (self.density != density)
 
             self.isFlaggedList = isFlaggedList
             self.canDragReorder = canDragReorder
@@ -223,6 +229,7 @@ struct NativeWatchlistTableView: NSViewRepresentable {
             self.selectedSymbol = selectedSymbol
             self.lastQuoteBatchToken = quoteBatchToken
             self.lastFlagToken = flagToken
+            self.density = density
 
             if paletteChanged {
                 self.paletteSignature = paletteSignature
@@ -230,6 +237,10 @@ struct NativeWatchlistTableView: NSViewRepresentable {
             }
 
             guard let tv = tableView else { return }
+
+            if densityChanged {
+                tv.rowHeight = density.watchlistRowHeight
+            }
 
             if listChanged {
                 self.symbols = symbols
@@ -239,6 +250,14 @@ struct NativeWatchlistTableView: NSViewRepresentable {
                 self.rowBySymbol = idxMap
                 self.hoveredRow = -1
                 tv.reloadData()
+                return
+            }
+
+            if densityChanged {
+                if !symbols.isEmpty {
+                    tv.noteHeightOfRows(withIndexesChanged: IndexSet(integersIn: 0..<symbols.count))
+                }
+                refreshVisibleRows(full: true)
                 return
             }
 
@@ -276,7 +295,7 @@ struct NativeWatchlistTableView: NSViewRepresentable {
                   let cell = tv.view(atColumn: 0, row: row, makeIfNecessary: false) as? WatchlistRowCellView,
                   let store else { return }
             let ticker = store.okxTickers[symbol]
-            let price = store.rawQuotesSnapshot[symbol] ?? ticker?.last
+            let price = store.watchlistPrice(for: symbol)
             let diff = store.rawPriceTickDiffs[symbol]
             cell.updatePriceOnly(price: price, diff: diff, changePct: ticker?.change24hPct, colors: colors)
         }
@@ -293,7 +312,7 @@ struct NativeWatchlistTableView: NSViewRepresentable {
                     configureCell(cell, row: row, symbol: sym, store: store)
                 } else {
                     let ticker = store.okxTickers[sym]
-                    let price = store.rawQuotesSnapshot[sym] ?? ticker?.last
+                    let price = store.watchlistPrice(for: sym)
                     let diff = store.rawPriceTickDiffs[sym]
                     cell.updatePriceOnly(price: price, diff: diff, changePct: ticker?.change24hPct, colors: colors)
                 }
@@ -337,7 +356,7 @@ struct NativeWatchlistTableView: NSViewRepresentable {
             let selected = (selectedSymbol == symbol)
             let hovered = (hoveredRow == row)
             let ticker = store.okxTickers[symbol]
-            let price = store.rawQuotesSnapshot[symbol] ?? ticker?.last
+            let price = store.watchlistPrice(for: symbol)
             let diff = store.rawPriceTickDiffs[symbol]
             let flagColor = store.flagColor(for: symbol)
 
@@ -355,6 +374,7 @@ struct NativeWatchlistTableView: NSViewRepresentable {
                 diff: diff,
                 changePct: ticker?.change24hPct,
                 colors: colors,
+                density: density,
                 onToggleFlag: { [weak self] in
                     guard let self, let store = self.store else { return }
                     store.toggleFlag(for: symbol)
@@ -437,7 +457,7 @@ struct NativeWatchlistTableView: NSViewRepresentable {
         func buildContextMenu(forRow row: Int) -> NSMenu? {
             guard row >= 0, row < symbols.count, let store else { return nil }
             let symbol = symbols[row]
-            let price = store.rawQuotesSnapshot[symbol] ?? store.okxTickers[symbol]?.last
+            let price = store.watchlistPrice(for: symbol)
             let menu = NSMenu()
             menu.autoenablesItems = false
 
@@ -587,12 +607,38 @@ final class WatchlistAppKitTableView: NSTableView {
     }
 }
 
-// MARK: - Reusable Zero-Allocation Native Watchlist Cell View (34pt)
+// MARK: - Reusable Zero-Allocation Native Watchlist Cell View
+
+/// Keep the SwiftUI headings aligned with the native row's trailing edges.
+struct WatchlistQuoteColumns {
+    let compact: Bool
+    let price: CGFloat
+    let change: CGFloat
+    let gap: CGFloat
+    let inset: CGFloat
+
+    init(width: CGFloat) {
+        compact = width < 306
+        price = compact ? 69 : 74
+        change = compact ? 55 : 58
+        gap = compact ? 3 : 6
+        inset = compact ? 8 : 10
+    }
+}
 
 final class WatchlistRowCellView: NSTableCellView {
-    private static let symbolFont = NSFont.systemFont(ofSize: 13.0, weight: .regular)
-    private static let priceFont = NSFont.monospacedDigitSystemFont(ofSize: 13.0, weight: .regular)
-    private static let changeFont = NSFont.monospacedDigitSystemFont(ofSize: 13.0, weight: .regular)
+    private var density: AppDensity = .standard
+    private var symbolFont: NSFont { NSFont.systemFont(ofSize: density.primaryFontSize, weight: .regular) }
+    private var quoteFont: NSFont { NSFont.monospacedDigitSystemFont(ofSize: density.primaryFontSize, weight: .regular) }
+    private static let priceStyle: NSParagraphStyle = {
+        let style = NSMutableParagraphStyle()
+        style.alignment = .right
+        style.lineBreakMode = .byClipping
+        return style
+    }()
+    private var fullSymbol = ""
+    private var baseSymbol = ""
+    private var symbolOptions: [(title: String, font: NSFont, width: CGFloat)] = []
 
     private let bgLayer = CALayer()
     private let hairlineLayer = CALayer()
@@ -653,13 +699,13 @@ final class WatchlistRowCellView: NSTableCellView {
         iconView.imageScaling = .scaleAxesIndependently
         iconView.wantsLayer = false
 
-        symbolLabel.font = Self.symbolFont
+        symbolLabel.font = symbolFont
         symbolLabel.lineBreakMode = .byTruncatingTail
         symbolLabel.maximumNumberOfLines = 1
         symbolLabel.isBordered = false
         symbolLabel.drawsBackground = false
 
-        priceLabel.font = Self.priceFont
+        priceLabel.font = quoteFont
         priceLabel.alignment = .right
         priceLabel.lineBreakMode = .byClipping
         priceLabel.maximumNumberOfLines = 1
@@ -667,7 +713,7 @@ final class WatchlistRowCellView: NSTableCellView {
         priceLabel.drawsBackground = false
         priceLabel.allowsDefaultTighteningForTruncation = true
 
-        changeLabel.font = Self.changeFont
+        changeLabel.font = quoteFont
         changeLabel.alignment = .right
         changeLabel.lineBreakMode = .byClipping
         changeLabel.maximumNumberOfLines = 1
@@ -721,23 +767,37 @@ final class WatchlistRowCellView: NSTableCellView {
         flagHitArea.frame = CGRect(x: flagX, y: 0, width: 14, height: h)
 
         analysisButton.frame = CGRect(x: flagHitArea.frame.maxX + 2, y: floor((h - 21) / 2), width: 21, height: 21)
-        let iconX = analysisButton.frame.maxX + 5
-        iconView.isHidden = w < 306
-        iconView.frame = CGRect(x: iconX, y: floor((h - 20) * 0.5), width: 20, height: 20)
+        let columns = WatchlistQuoteColumns(width: w)
+        let iconX = analysisButton.frame.maxX + (columns.compact ? 2 : 5)
+        let iconSize: CGFloat = columns.compact ? 18 : 20
+        iconView.frame = CGRect(x: iconX, y: floor((h - iconSize) / 2), width: iconSize, height: iconSize)
 
-        // Right columns: 2pt outer + 8pt inner = 10pt right margin
-        let rightEdge = w - 10
-        let changeW: CGFloat = 58
-        let changeX = rightEdge - changeW
-        let priceW: CGFloat = 74
-        let priceX = changeX - 6 - priceW
+        let rightEdge = w - columns.inset
+        let changeX = rightEdge - columns.change
+        let current = priceLabel.attributedStringValue
+        if current.length > 0 {
+            let font = fittedQuoteFont(current.string, width: columns.price)
+            if current.attribute(.font, at: 0, effectiveRange: nil) as? NSFont != font {
+                let scaled = NSMutableAttributedString(attributedString: current)
+                scaled.addAttribute(.font, value: font, range: NSRange(location: 0, length: scaled.length))
+                priceLabel.attributedStringValue = scaled
+            }
+        }
 
-        let symX = iconView.isHidden ? iconX : iconX + 24
-        let symW = max(24, priceX - 6 - symX)
+        // Anchor the quote on its right edge and give unused leading space back to the name.
+        let priceWidth = displayedPriceWidth(columns)
+        let priceX = changeX - columns.gap - priceWidth
+        let symX = iconView.frame.maxX + 4
+        let symW = max(0, priceX - columns.gap - symX)
 
-        symbolLabel.frame = CGRect(x: symX, y: floor((h - 17) * 0.5), width: symW, height: 17)
-        priceLabel.frame = CGRect(x: priceX, y: floor((h - 17) * 0.5), width: priceW, height: 17)
-        changeLabel.frame = CGRect(x: changeX, y: floor((h - 17) * 0.5), width: changeW, height: 17)
+        let textHeight = density.primaryFontSize + 4
+        symbolLabel.frame = CGRect(x: symX, y: floor((h - textHeight) * 0.5), width: symW, height: textHeight)
+        priceLabel.frame = CGRect(x: priceX, y: floor((h - textHeight) * 0.5), width: priceWidth, height: textHeight)
+        changeLabel.frame = CGRect(x: changeX, y: floor((h - textHeight) * 0.5), width: columns.change, height: textHeight)
+
+        updateSymbolLabel()
+        let changeFont = fittedQuoteFont(changeLabel.stringValue, width: columns.change)
+        if changeLabel.font != changeFont { changeLabel.font = changeFont }
 
         fadeLayer.frame = CGRect(x: rightEdge - 48, y: 3, width: 24, height: h - 6)
         removeButton.frame = CGRect(x: rightEdge - 24, y: 3, width: 24, height: h - 6)
@@ -753,9 +813,12 @@ final class WatchlistRowCellView: NSTableCellView {
         diff: PriceTickDiff?,
         changePct: Double?,
         colors: NativeWatchlistTableView.NativeColors,
+        density: AppDensity,
         onToggleFlag: @escaping () -> Void,
         onRemove: @escaping () -> Void
     ) {
+        let densityChanged = self.density != density
+        self.density = density
         self.isSelectedRow = selected
         self.isHoveredRow = hovered
         self.onToggleFlag = onToggleFlag
@@ -793,16 +856,27 @@ final class WatchlistRowCellView: NSTableCellView {
         // Pre-rendered 40x40px circular icon (zero disk I/O, zero GPU clip)
         iconView.image = CoinIconProvider.shared.cachedRoundedIcon(for: symbol)
 
-        // Symbol label
+        // Measure only on symbol or density changes, never on every market tick.
         let tabSym = PriceFormatter.tabSymbol(symbol)
-        if symbolLabel.stringValue != tabSym || symbolLabel.textColor != colors.textPrimary {
-            let attr = NSAttributedString(string: tabSym, attributes: [
-                .font: Self.symbolFont,
-                .foregroundColor: colors.textPrimary,
-                .kern: -0.15,
-            ])
-            symbolLabel.attributedStringValue = attr
+        if densityChanged || fullSymbol != tabSym {
+            fullSymbol = tabSym
+            baseSymbol = PriceFormatter.shortSymbol(symbol)
+            symbolLabel.toolTip = tabSym
+            let size = density.primaryFontSize
+            var fonts = [
+                symbolFont,
+                NSFont.systemFont(ofSize: size, weight: .regular, width: .init(rawValue: -0.11)),
+                NSFont.systemFont(ofSize: size, weight: .regular, width: .condensed)
+            ]
+            if size > 12 { fonts.append(.systemFont(ofSize: 12, weight: .regular, width: .condensed)) }
+            symbolOptions = [fullSymbol, baseSymbol].flatMap { title in
+                fonts.map { font in
+                    (title, font, ceil((title as NSString).size(withAttributes: [.font: font]).width) + 4)
+                }
+            }
+            needsLayout = true
         }
+        symbolLabel.textColor = colors.textPrimary
 
         // Live price + 24h change%
         lastPriceFormatted = ""
@@ -825,6 +899,48 @@ final class WatchlistRowCellView: NSTableCellView {
         }
     }
 
+    private func displayedPriceWidth(_ columns: WatchlistQuoteColumns) -> CGFloat {
+        if lastPriceFormatted.isEmpty || lastPriceFormatted == "—" { return columns.price }
+        return min(columns.price, ceil(priceLabel.fittingSize.width))
+    }
+
+    private func updateSymbolLabel() {
+        let width = symbolLabel.frame.width
+        guard width > 0, !baseSymbol.isEmpty else { return }
+        let title: String
+        let font: NSFont
+        if let option = symbolOptions.first(where: { $0.width <= width }) {
+            (title, font) = (option.title, option.font)
+        } else {
+            title = baseSymbol
+            let compact = NSFont.systemFont(ofSize: density.primaryFontSize, weight: .regular, width: .compressed)
+            let size = fittedSize(title, font: compact, width: width)
+            font = NSFont.systemFont(ofSize: size, weight: .regular, width: .compressed)
+        }
+        if symbolLabel.font != font { symbolLabel.font = font }
+        if symbolLabel.stringValue != title { symbolLabel.stringValue = title }
+    }
+
+    private func fittedSize(_ text: String, font: NSFont, width: CGFloat) -> CGFloat {
+        let available = width - 4
+        guard available > 0, !text.isEmpty else { return font.pointSize }
+        let natural = (text as NSString).size(withAttributes: [.font: font]).width
+        guard natural > available else { return font.pointSize }
+        return max(10, floor(font.pointSize * available / natural * 2) / 2)
+    }
+
+    private func fittedQuoteFont(_ text: String, width: CGFloat) -> NSFont {
+        var size = fittedSize(text, font: quoteFont, width: width)
+        guard size < density.primaryFontSize else { return quoteFont }
+        // Optical sizing can leave the proportional estimate a fraction of a point too wide.
+        var font = NSFont.monospacedDigitSystemFont(ofSize: size, weight: .regular)
+        while size > 10 && (text as NSString).size(withAttributes: [.font: font]).width > width - 4 {
+            size -= 0.5
+            font = NSFont.monospacedDigitSystemFont(ofSize: size, weight: .regular)
+        }
+        return font
+    }
+
     func updatePriceOnly(
         price: Double?,
         diff: PriceTickDiff?,
@@ -840,35 +956,26 @@ final class WatchlistRowCellView: NSTableCellView {
             lastDiffPrefixLen = split.prefix.count
             lastDiffDir = dir
 
-            let font = formatted.count > 9
-                ? NSFont.monospacedDigitSystemFont(ofSize: 11.4, weight: .regular)
-                : Self.priceFont
-            if dir == 0 {
-                priceLabel.attributedStringValue = NSAttributedString(string: formatted, attributes: [
-                    .font: font,
-                    .foregroundColor: colors.textPrimary,
-                ])
-            } else {
-                let mut = NSMutableAttributedString(string: split.prefix, attributes: [
-                    .font: font,
-                    .foregroundColor: colors.textPrimary,
-                ])
-                mut.append(NSAttributedString(string: split.changed, attributes: [
-                    .font: font,
-                    .foregroundColor: dir > 0 ? colors.bull : colors.bear,
-                ]))
-                priceLabel.attributedStringValue = mut
+            let columns = WatchlistQuoteColumns(width: bounds.width)
+            let value = NSMutableAttributedString(string: formatted, attributes: [
+                .font: fittedQuoteFont(formatted, width: columns.price),
+                .paragraphStyle: Self.priceStyle,
+                .foregroundColor: colors.textPrimary,
+            ])
+            if dir != 0 {
+                let changed = NSRange(location: split.prefix.utf16.count, length: split.changed.utf16.count)
+                value.addAttribute(.foregroundColor, value: dir > 0 ? colors.bull : colors.bear, range: changed)
             }
+            priceLabel.attributedStringValue = value
+            if displayedPriceWidth(columns) != priceLabel.frame.width { needsLayout = true }
         }
 
-        if let pct = changePct {
-            let txt = String(format: "%.2f%%", pct).replacingOccurrences(of: "-", with: "\u{2212}")
-            changeLabel.stringValue = txt
-            changeLabel.textColor = pct >= 0 ? colors.bull : colors.bear
-        } else {
-            changeLabel.stringValue = "—"
-            changeLabel.textColor = colors.textMuted
+        let change = changePct.map { String(format: "%.2f%%", $0).replacingOccurrences(of: "-", with: "\u{2212}") } ?? "—"
+        if changeLabel.stringValue != change {
+            changeLabel.stringValue = change
+            changeLabel.font = fittedQuoteFont(change, width: changeLabel.bounds.width)
         }
+        changeLabel.textColor = changePct.map { $0 >= 0 ? colors.bull : colors.bear } ?? colors.textMuted
     }
 
     func triggerFlagTap() {

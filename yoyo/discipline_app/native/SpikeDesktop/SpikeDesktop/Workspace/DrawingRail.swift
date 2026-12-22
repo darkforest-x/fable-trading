@@ -461,13 +461,6 @@ struct DrawingRail: View {
                         tab.clearDrawings()
                         openPopoverKey = nil
                     }
-                    Divider().padding(.vertical, 2)
-                    flyoutMenuRow("关闭所有自定义 Pine 脚本", disabled: store.enabledPineCount == 0) {
-                        for s in store.pineScripts where s.enabled {
-                            store.togglePineScript(id: s.id)
-                        }
-                        openPopoverKey = nil
-                    }
                 }
                 .padding(6)
                 .frame(width: 190)
@@ -554,15 +547,49 @@ struct FavoriteDrawingToolbar: View {
     var store: WorkspaceStore
     let palette: TerminalPalette
 
+    @Environment(\.appDensity) private var appDensity
     @State private var hoveredId: String?
 
     var body: some View {
-        HStack(spacing: 3) {
-            Image(systemName: "line.3.horizontal")
-                .font(.system(size: 9))
-                .foregroundStyle(palette.textMuted)
-                .padding(.horizontal, 4)
+        let metrics = FavoriteDrawingToolbarMetrics(density: appDensity)
 
+        HStack(spacing: 4) {
+            Image(systemName: "line.3.horizontal")
+                .font(.system(size: metrics.handleIconSize))
+                .foregroundStyle(palette.textMuted)
+                .frame(width: metrics.handleWidth, height: metrics.controlHeight)
+                .contentShape(Rectangle())
+
+            ViewThatFits(in: .horizontal) {
+                toolButtons(metrics)
+                ScrollView(.horizontal) {
+                    toolButtons(metrics)
+                }
+                .scrollIndicators(.hidden)
+                .frame(height: metrics.controlHeight)
+            }
+
+            Button {
+                withAnimation(.easeOut(duration: 0.14)) {
+                    store.showFavoritesToolbar = false
+                }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: metrics.closeIconSize, weight: .semibold))
+                    .foregroundStyle(palette.textMuted)
+                    .frame(width: metrics.closeWidth, height: metrics.controlHeight)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, metrics.horizontalPadding)
+        .padding(.vertical, metrics.verticalPadding)
+        .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: 7, isModal: true)
+        .shadow(color: Color.black.opacity(0.26), radius: 10, y: 4)
+    }
+
+    private func toolButtons(_ metrics: FavoriteDrawingToolbarMetrics) -> some View {
+        HStack(spacing: 4) {
             ForEach(store.favoriteDrawingTools) { tool in
                 let active = (store.activeDrawingTool == tool)
                 let hovered = (hoveredId == tool.id)
@@ -572,9 +599,9 @@ struct FavoriteDrawingToolbar: View {
                     TVDrawingIcon(
                         kind: iconFor(tool),
                         color: active ? palette.controlActiveFg : (hovered ? palette.textPrimary : palette.textSecondary),
-                        iconSize: 19
+                        iconSize: metrics.iconSize
                     )
-                    .frame(width: 28, height: 26)
+                    .frame(width: metrics.controlWidth, height: metrics.controlHeight)
                     .background(active ? palette.controlActiveBg : (hovered ? palette.rowHoverBg : Color.clear))
                     .clipShape(RoundedRectangle(cornerRadius: 5))
                     .contentShape(Rectangle())
@@ -583,24 +610,8 @@ struct FavoriteDrawingToolbar: View {
                 .buttonStyle(.plain)
                 .fastTooltip(tool.title, edge: .bottom, darkChrome: palette.darkChrome)
             }
-
-            Button {
-                withAnimation(.easeOut(duration: 0.14)) {
-                    store.showFavoritesToolbar = false
-                }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(palette.textMuted)
-                    .frame(width: 20, height: 24)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 3)
-        .glassPanel(mode: store.glassMode, palette: palette, cornerRadius: 7, isModal: true)
-        .shadow(color: Color.black.opacity(0.26), radius: 10, y: 4)
+        .fixedSize()
     }
 
     private func iconFor(_ tool: DrawingToolType) -> TVDrawingIcon.Kind {
@@ -619,6 +630,53 @@ struct FavoriteDrawingToolbar: View {
         case .text: return .textT
         case .measure: return .ruler
         case .zoomIn: return .zoomIn
+        }
+    }
+}
+
+private struct FavoriteDrawingToolbarMetrics {
+    let iconSize: CGFloat
+    let controlWidth: CGFloat
+    let controlHeight: CGFloat
+    let handleWidth: CGFloat
+    let handleIconSize: CGFloat
+    let closeWidth: CGFloat
+    let closeIconSize: CGFloat
+    let horizontalPadding: CGFloat
+    let verticalPadding: CGFloat
+
+    init(density: AppDensity) {
+        switch density {
+        case .compact:
+            iconSize = 22
+            controlWidth = 32
+            controlHeight = 30
+            handleWidth = 22
+            handleIconSize = 11
+            closeWidth = 24
+            closeIconSize = 12
+            horizontalPadding = 6
+            verticalPadding = 4
+        case .standard:
+            iconSize = 26
+            controlWidth = 36
+            controlHeight = 36
+            handleWidth = 24
+            handleIconSize = 12
+            closeWidth = 28
+            closeIconSize = 13
+            horizontalPadding = 7
+            verticalPadding = 4
+        case .comfortable:
+            iconSize = 29
+            controlWidth = 40
+            controlHeight = 40
+            handleWidth = 26
+            handleIconSize = 13
+            closeWidth = 30
+            closeIconSize = 14
+            horizontalPadding = 8
+            verticalPadding = 4
         }
     }
 }

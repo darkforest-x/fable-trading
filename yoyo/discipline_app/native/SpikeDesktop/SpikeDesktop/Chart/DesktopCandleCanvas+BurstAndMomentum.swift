@@ -207,7 +207,7 @@ extension DesktopCandleCanvas {
                     let y = sig.isLong ? (mapper.y(forPrice: sig.priceAnchor) + 11) : (mapper.y(forPrice: sig.priceAnchor) - 11)
                     guard y >= plot.minY + 6 && y <= plot.maxY - 6 else { continue }
                     layer.draw(
-                        Text(sig.isLong ? "✓" : "×").font(.system(size: 10.5, weight: .bold)).foregroundStyle(sig.isLong ? green : red),
+                        Text(sig.isLong ? "✓" : "×").font(chartPrimaryAnnotationFont(weight: .bold)).foregroundStyle(sig.isLong ? green : red),
                         at: CGPoint(x: x, y: y)
                     )
                 }
@@ -259,7 +259,7 @@ extension DesktopCandleCanvas {
                     guard cy >= plot.minY - 12 && cy <= plot.maxY + 12 else { continue }
                     let bg = tag.isUp ? Color(hex: 0x0B0C10, opacity: 0.90) : Color(hex: 0xE53935, opacity: 0.92)
                     let txt = tag.isUp ? "动能↑" : "动能↓"
-                    let resolved = layer.resolve(Text(txt).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(Color.white))
+                    let resolved = layer.resolve(Text(txt).font(chartPrimaryAnnotationFont(weight: .semibold)).foregroundStyle(Color.white))
                     let sz = resolved.measure(in: CGSize(width: 80, height: 20))
                     let w = sz.width + 10, h = sz.height + 5
                     let tipH: CGFloat = 4
@@ -288,7 +288,7 @@ extension DesktopCandleCanvas {
                 let y = mapper.y(forPrice: c)
                 if x < plot.maxX - 18 && y >= plot.minY + 10 && y <= plot.maxY - 10 {
                     let txt = String(format: "Osc: %.2f%%", oscVal)
-                    let resolved = layer.resolve(Text(txt).font(.system(size: 10, weight: .semibold)).monospacedDigit().foregroundStyle(Color.white))
+                    let resolved = layer.resolve(Text(txt).font(chartPrimaryAnnotationFont(weight: .semibold)).monospacedDigit().foregroundStyle(Color.white))
                     let sz = resolved.measure(in: CGSize(width: 120, height: 20))
                     let w = sz.width + 12, h = sz.height + 6
                     let bg = Color(hex: snap.latestColorHex ?? ms.colUpHex)
@@ -319,7 +319,7 @@ extension DesktopCandleCanvas {
                 for row in 0...20 {
                     let rRect = CGRect(x: ox, y: oy + CGFloat(row) * cellH, width: cellW, height: cellH)
                     if row == 10 {
-                        layer.draw(Text("x").font(.system(size: 7.5)).foregroundStyle(palette.canvasTextMuted), at: CGPoint(x: rRect.midX, y: rRect.midY))
+                        layer.draw(Text("x").font(chartAnnotationFont(7.5)).foregroundStyle(palette.canvasTextMuted), at: CGPoint(x: rRect.midX, y: rRect.midY))
                     }
                 }
                 for s in 0...steps {
@@ -329,10 +329,10 @@ extension DesktopCandleCanvas {
                     let hex = SpikeIndicatorMath.gradientHex(value: Double(row), minVal: 0, maxVal: 20, lowHex: ms.colUpHex, highHex: ms.colDnHex)
                     layer.fill(Path(rRect), with: .color(Color(hex: hex, opacity: 0.90)))
                     if s == 0 {
-                        layer.draw(Text("0%").font(.system(size: 7.5, weight: .semibold)).foregroundStyle(Color.white), at: CGPoint(x: rRect.midX, y: rRect.midY))
+                        layer.draw(Text("0%").font(chartAnnotationFont(7.5, weight: .semibold)).foregroundStyle(Color.white), at: CGPoint(x: rRect.midX, y: rRect.midY))
                     } else if s == steps {
                         let pctTxt = String(format: "%.0f%%", oscVal)
-                        layer.draw(Text(pctTxt).font(.system(size: 7.5, weight: .bold)).monospacedDigit().foregroundStyle(Color.white), at: CGPoint(x: rRect.midX, y: rRect.midY))
+                        layer.draw(Text(pctTxt).font(chartAnnotationFont(7.5, weight: .bold)).monospacedDigit().foregroundStyle(Color.white), at: CGPoint(x: rRect.midX, y: rRect.midY))
                     }
                 }
                 layer.stroke(Path(outerRect), with: .color(palette.canvasTextSecondary.opacity(0.55)), lineWidth: 1.0)
@@ -522,18 +522,18 @@ extension DesktopCandleCanvas {
                     layer.stroke(ep, with: .color(tone), style: StrokeStyle(lineWidth: 1.6, dash: [5, 3]))
                     if x2 >= plot.minX && x2 <= plot.maxX {
                         let txt = String(format: "exit %@%.2fR", gr > 0 ? "+" : "", gr)
-                        layer.draw(Text(txt).font(.system(size: 9.5, weight: .semibold)).monospacedDigit().foregroundStyle(tone), at: CGPoint(x: x2 + 4, y: xy), anchor: .leading)
+                    layer.draw(Text(txt).font(chartPrimaryAnnotationFont(weight: .semibold)).monospacedDigit().foregroundStyle(tone), at: CGPoint(x: x2 + 4, y: xy), anchor: .leading)
                     }
                 }
 
                 // Right-edge compact price captions when box is wide enough
                 if (x2 - x1) >= 24 && x2 >= plot.minX && x2 <= plot.maxX - 8 {
                     let tagX = x2 + 4
-                    layer.draw(Text(g.entryTagText).font(.system(size: 9, weight: .medium)).monospacedDigit().foregroundStyle(palette.canvasTextPrimary.opacity(0.85)), at: CGPoint(x: tagX, y: yEntry), anchor: .leading)
-                    layer.draw(Text(g.stopTagText).font(.system(size: 9, weight: .medium)).monospacedDigit().foregroundStyle(Color(hex: SpikeBurstV9Engine.bearHex)), at: CGPoint(x: tagX, y: yStop), anchor: .leading)
+                    layer.draw(Text(g.entryTagText).font(chartPrimaryAnnotationFont(weight: .medium)).monospacedDigit().foregroundStyle(palette.canvasTextPrimary.opacity(0.85)), at: CGPoint(x: tagX, y: yEntry), anchor: .leading)
+                    layer.draw(Text(g.stopTagText).font(chartPrimaryAnnotationFont(weight: .medium)).monospacedDigit().foregroundStyle(Color(hex: SpikeBurstV9Engine.bearHex)), at: CGPoint(x: tagX, y: yStop), anchor: .leading)
                     if !g.peakTagText.isEmpty && g.rewardExtent > 0 {
                         let yRew = mapper.y(forPrice: g.rewardExtent)
-                        layer.draw(Text(g.peakTagText).font(.system(size: 9, weight: .medium)).monospacedDigit().foregroundStyle(Color(hex: SpikeBurstV9Engine.bullHex)), at: CGPoint(x: tagX, y: yRew), anchor: .leading)
+                        layer.draw(Text(g.peakTagText).font(chartPrimaryAnnotationFont(weight: .medium)).monospacedDigit().foregroundStyle(Color(hex: SpikeBurstV9Engine.bullHex)), at: CGPoint(x: tagX, y: yRew), anchor: .leading)
                     }
                 }
             }
@@ -738,7 +738,9 @@ extension DesktopCandleCanvas {
                 guard cy >= plot.minY - 24 && cy <= plot.maxY + 24 else { continue }
 
                 let fg = resolveBurstColor(lbl.textHex)
-                let font = Font.system(size: lbl.small ? 9.5 : 10.5, weight: lbl.bold ? .semibold : .medium)
+                let font = lbl.small
+                    ? chartAnnotationFont(10, weight: lbl.bold ? .semibold : .medium)
+                    : chartPrimaryAnnotationFont(weight: lbl.bold ? .semibold : .medium)
                 let resolved = layer.resolve(Text(lbl.text).font(font).monospacedDigit().foregroundStyle(fg))
                 let sz = resolved.measure(in: CGSize(width: 240, height: 60))
 

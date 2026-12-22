@@ -82,3 +82,18 @@ test('history sort changes clear old pages and reject their late responses',asyn
  h.load(true);await flush();assert.equal(requests[3].sort,'time_desc');assert.equal(requests[3].offset,2);
  pending[3]({...page([2,1]),has_more:false});await flush();assert.deepEqual(h.getState().rows.map(r=>r.id),[4,3,2,1]);
 });
+test('historyContext blocks open tab, unsupported tracks, and normalizes trendline sorts',async()=>{
+ const data={now_ms:midnight+100};
+ assert.equal(ui.historyContext({track:'spike',tab:'open',history:'1',scope:'funded',sort:'time_desc',q:''},data),null);
+ assert.equal(ui.historyContext({track:'live-cloud-v17',tab:'closed',history:'1',scope:'funded',sort:'time_desc',q:''},data),null);
+ assert.equal(ui.historyContext({track:'breadth-ema20',tab:'closed',history:'1',scope:'funded',sort:'time_desc',q:''},data),null);
+ assert.equal(ui.route({track:'live-cloud-v17',tab:'closed',history:'1'}).history,'');
+ const ctx=ui.historyContext({track:'spike',tab:'closed',history:'1',scope:'funded',sort:'change_desc',q:' btc '},data);
+ assert.equal(ctx.tab,'closed');
+ assert.equal(ctx.sort,'time_desc');
+ assert.equal(ctx.q,'btc');
+ const h=ui.createHistory({read:()=>Promise.reject(Object.assign(Error('aborted'),{name:'AbortError'}))});
+ h.select({track:'spike',tab:'closed',q:''});await flush();
+ assert.equal(h.getState().error,null);
+ assert.equal(h.getState().busy,false);
+});

@@ -334,13 +334,14 @@
     if((!extra.source||extra.source==='week')&&params.min_score==='all')extra.min_score='all';
     if(params.ledger==='1')extra.ledger='1';
     const period=extra.alarm_symbol&&['5m','15m','1H','4H'].includes(params.alarm_period)?params.alarm_period:params.period||(extra.source==='trendline'?'1H':undefined);
+    const resolvedTrack = SELECTABLE_TRACKS.includes(params.track) ? params.track : 'spike';
     const resolvedTab = extra.tab || (['open','closed','events'].includes(params.tab) ? params.tab : 'open');
     const fallbackSort = defaultSortFor(resolvedTab, extra.source);
     const rawSort = recordSort(params.sort, fallbackSort);
     const sort = extra.source!=='trendline'&&(rawSort==='change_desc'||rawSort==='change_asc') ? fallbackSort : rawSort;
-    return {...extra,track:SELECTABLE_TRACKS.includes(params.track) ? params.track : 'spike',tab:resolvedTab,
+    return {...extra,track:resolvedTrack,tab:resolvedTab,
       sort,
-      history:!['alarm','trendline'].includes(extra.source)&&params.history==='1'&&['closed','events'].includes(params.tab)?'1':'',
+      history:!['alarm','trendline'].includes(extra.source)&&params.history==='1'&&['closed','events'].includes(resolvedTab)&&TRACKS.includes(resolvedTrack)?'1':'',
       scope:['funded','shadow','all'].includes(params.scope) ? params.scope : 'funded',q:String(params.q || '').slice(0,80),period:['1m','2m','3m','5m','15m','30m','1H','4H','12H','1D'].includes(period)?period:'15m',trade:!['alarm','trendline'].includes(extra.source)&&/^\d+$/.test(String(params.trade||''))?String(params.trade):'',symbol:extra.alarm_symbol||(touch?touch.symbol:(validSymbol(params.symbol)?params.symbol:''))};
   }
   function signalChartLink(symbol,eventId){
@@ -405,6 +406,14 @@
     return sort==='score' ? (Number(finite(b.score))-Number(finite(a.score)))
       || (finite(a.score)&&finite(b.score)?b.score-a.score:0) || time : time;
   }
+  const HISTORY_SORTS = new Set(['score','time_desc','time_asc']);
+  const isCancelledError = error => Boolean(error && (error.name === 'AbortError' || error.message === 'cancelled'));
+  function historyContext(state, data, held=new Set()) {
+    if (!state || !state.history || !data || !['events','closed'].includes(state.tab) || !TRACKS.includes(state.track)) return null;
+    const sort = HISTORY_SORTS.has(state.sort) ? state.sort : defaultSortFor(state.tab, 'paper');
+    const scope = ['funded','shadow','all'].includes(state.scope) ? state.scope : 'funded';
+    return {track:state.track,tab:state.tab,scope,sort,q:String(state.q||'').trim(),day:dayStart(data.now_ms),held:Array.from(held).sort().join(',')};
+  }
   // History is fetched only while visible; changing filters cancels stale pages.
   function createHistory({read,cancel=()=>{},change=()=>{}}) {
     let key='',context=null,epoch=0,pending=null;
@@ -419,7 +428,7 @@
         if(!Array.isArray(page?.rows)||!page.rows.every(r=>r&&typeof r.symbol==='string')||!Number.isInteger(page.total)||page.total<0||typeof page.has_more!=='boolean')throw Error('历史记录格式不完整');
         const combined=more?[...state.rows,...page.rows]:page.rows;
         emit({rows:Array.from(new Map(combined.map(r=>[r.id,r])).values()),total:page.total,has_more:page.has_more,loaded:true,busy:false,error:null});
-      }).catch(error=>{if(revision===epoch)emit({error:error instanceof TypeError?'网络暂时不可用':error.message||'读取失败',busy:false});})
+      }).catch(error=>{if(revision===epoch){if(isCancelledError(error))emit({busy:false});else emit({error:error instanceof TypeError?'网络暂时不可用':error.message||'读取失败',busy:false});}})
         .finally(()=>{if(pending===task)pending=null;});
       pending=task;return task;
     }
@@ -443,7 +452,7 @@
       const revision=epoch;
       const task=Promise.resolve().then(()=>active && revision===epoch ? read() : null)
         .then(data=>{if(active && revision===epoch)emit({data:validateData(data),error:null,busy:false});})
-        .catch(error=>{if(active && revision===epoch)emit({error:error instanceof TypeError ? '网络暂时不可用' : error?.message || '读取失败，请稍后重试',busy:false});})
+        .catch(error=>{if(active && revision===epoch){if(isCancelledError(error))emit({busy:false});else emit({error:error instanceof TypeError ? '网络暂时不可用' : error?.message || '读取失败，请稍后重试',busy:false});}})
         .finally(()=>{if(pending!==task)return;pending=null;if(active)timer=schedule(refresh,typeof interval==='function'?interval():interval);});
       pending=task;emit({busy:true});return task;
     }
@@ -756,7 +765,7 @@
     const pad=n=>String(n).padStart(2,'0');
     return h>0?`${pad(h)}:${pad(m)}:${pad(s)}`:`${pad(m)}:${pad(s)}`;
   }
-  const api={isBreadthTrack,isBreadthRow,isCloudTrack,isCloudRow,isTl4hTrack,isTl4hRow,CLOUD,SELECTABLE_TRACKS,projectCloudForward,breadthRowHTML,cloudRowHTML,tl4hRowHTML,detailHTML,touchDetailHTML,span,finite,esc,num,signed,bp,price,funded,detailPending,orderLabel,marginLeverage,TRACKS,trackLabel,targetLabel,stopPrice,stage,signalStatus,allocation,route,chartLink,signalChartLink,validate,summary,refillTotal,capitalLabel,capitalHTML,refillsHTML,rows,dayStart,heldSignals,createHistory,createFeed,rowHTML,pendingHTML,rulesHTML,publicRecordNote,MOBILE_PERIOD_LABELS,formatBarCountdown};
+  const api={isBreadthTrack,isBreadthRow,isCloudTrack,isCloudRow,isTl4hTrack,isTl4hRow,CLOUD,SELECTABLE_TRACKS,projectCloudForward,breadthRowHTML,cloudRowHTML,tl4hRowHTML,detailHTML,touchDetailHTML,span,finite,esc,num,signed,bp,price,funded,detailPending,orderLabel,marginLeverage,TRACKS,trackLabel,targetLabel,stopPrice,stage,signalStatus,allocation,route,chartLink,signalChartLink,validate,summary,refillTotal,capitalLabel,capitalHTML,refillsHTML,rows,dayStart,heldSignals,historyContext,createHistory,createFeed,rowHTML,pendingHTML,rulesHTML,publicRecordNote,MOBILE_PERIOD_LABELS,formatBarCountdown};
   if(typeof module!=='undefined' && module.exports){module.exports=api;return;}
   const root=document.getElementById('monday-reclaim-paper');
   if(!root)return;
@@ -996,9 +1005,11 @@
       const nextTab=['events','open','closed'].includes(ledgerTab)?ledgerTab:'open';
       ledgerTab=nextTab;
       clearTouchSelection();clearAlarmRoute();clearAlarmSelection();
-      if(state.tab!==nextTab||(nextTab==='events'&&state.source!=='paper')||(nextTab!=='events'&&PUBLIC_SOURCES.includes(state.source))){
+      const invalidHistory=Boolean(state.history&&(nextTab==='open'||!TRACKS.includes(state.track)));
+      if(state.tab!==nextTab||invalidHistory||(nextTab==='events'&&state.source!=='paper')||(nextTab!=='events'&&PUBLIC_SOURCES.includes(state.source))){
         const wasEvents=state.tab==='events';
         state.tab=nextTab;
+        if(invalidHistory)state.history='';
         if(nextTab==='events')state.source='paper';else delete state.source;
         delete state.reclaim;delete state.min_score;delete state.trend_kind;
         if(nextTab!=='events'&&(wasEvents||state.sort==='change_desc'||state.sort==='change_asc'))state.sort='time_desc';
@@ -1585,7 +1596,7 @@
         button.setAttribute('aria-expanded',String(next));
         return;
       }
-      if(action==='history'||action==='today'){state.history=action==='today'||state.history?'':'1';if(state.history&&state.tab==='open')state.tab='closed';shown=50;sync();render(feed.getState());return;}
+      if(action==='history'||action==='today'){state.history=action==='today'||state.history?'':'1';if(state.history&&!TRACKS.includes(state.track))state.history='';if(state.history&&state.tab==='open'){state.tab='closed';ledgerTab='closed';}shown=50;sync();render(feed.getState());return;}
       if(action==='retry-history'){history.load(history.getState().loaded);return;}
       if(action==='clear-search'){updateSearch('');el('search').focus({preventScroll:true});return;}
       if(action==='search'){setSearch(!root.querySelector('.rp-ledger-heading').classList.contains('is-searching'));return;}
@@ -1622,7 +1633,7 @@
     if(fromSignals&&!['events','open','closed'].includes(ledgerTab))ledgerTab='open';
     primaryView='ledger';
     state.track=track;state.trade='';chosenBreadthId='';
-    if(isCloudTrack(track))state.history='';
+    if(!TRACKS.includes(track)||state.tab==='open')state.history='';
     pinned=null;shown=50;
     if(sidebarView!=='ledger')setSidebarView('ledger');
     else{activatePrimaryContext('ledger');sync();render(feed.getState());}
@@ -1842,7 +1853,7 @@
     drawings?.renderAlertLedger?.();
     const selectedPeriod=inSignals&&['week','month'].includes(currentSource)?state.event_id?.split('|')[0]:'';
     el('event-period').textContent=inSignals?(selectedPeriod||(currentSource==='week'?'本周':currentSource==='month'?'本月':'')):trackLabel(state.track)+' · 模拟';
-    if(cloud&&state.history)state.history='';
+    if((cloud||!TRACKS.includes(state.track)||state.tab==='open')&&state.history)state.history='';
     const filter=root.querySelector('[data-rp-action="filter"]');
     filter.hidden=inSignals&&['cloud','alarm'].includes(currentSource);
     filter.classList.toggle('is-active',inSignals?Boolean(state.reclaim||(currentSource==='week'&&state.min_score!=='all')||(currentSource==='trendline'&&(state.trend_kind==='break'||state.trend_kind==='touch'))):inLedger&&state.tab!=='events'&&state.scope!=='funded');
@@ -1992,8 +2003,10 @@
       renderSelectionDetail({data,items:[],track,selected,publicTouches:true,breadth,cloud,source});
       return;
     }
-    const held=data?heldSignals(data):new Set(),archive=!!state.history;
-    history.select(archive&&data&&!document.hidden?{track:state.track,tab:state.tab,scope:state.scope,sort:state.sort,q:state.q.trim(),day:dayStart(data.now_ms),held:Array.from(held).sort().join(',')}:null);
+    const held=data?heldSignals(data):new Set();
+    const pastContext=!document.hidden?historyContext(state,data,held):null;
+    const archive=!!pastContext;
+    history.select(pastContext);
     const past=history.getState();
     const items=archive?past.rows:data&&!(state.tab==='closed'&&pendingDetail)?rows(data,state,held):[];
     const visible=archive?items:items.slice(0,shown);
