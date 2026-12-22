@@ -187,9 +187,9 @@ def execute(symbol: str, frame: pd.DataFrame, jobs: pd.DataFrame) -> pd.DataFram
             raise RuntimeError(f"trade_id {trade_id} has an incomplete native exit fill")
         entry = float(entry_fill["price"])
         exit_price = float(exit_fill["price"])
-        if not math.isclose(entry, float(job["entry"]), rel_tol=0, abs_tol=tick * 1e-7):
+        if not math.isclose(entry, float(job["entry"]), rel_tol=0, abs_tol=max(tick * 1e-7, 2 * math.ulp(entry))):
             raise RuntimeError(f"trade_id {trade_id} did not enter at the requested bar open")
-        if not math.isclose(exit_price, float(native["exit_price"]), rel_tol=0, abs_tol=tick * 1e-7):
+        if not math.isclose(exit_price, float(native["exit_price"]), rel_tol=0, abs_tol=max(tick * 1e-7, 2 * math.ulp(entry))):
             raise RuntimeError(f"trade_id {trade_id} native exit receipt does not reconcile")
 
         reason_code = int(native["reason"])
@@ -207,8 +207,9 @@ def execute(symbol: str, frame: pd.DataFrame, jobs: pd.DataFrame) -> pd.DataFram
         exit_fee_type = "maker" if reason == "target" else "taker"
         expected_entry_commission = entry * quantity * TAKER_FEE
         expected_exit_commission = exit_price * quantity * (MAKER_FEE if exit_fee_type == "maker" else TAKER_FEE)
-        if (not math.isclose(entry_commission, expected_entry_commission, rel_tol=1e-10, abs_tol=1e-10)
-                or not math.isclose(exit_commission, expected_exit_commission, rel_tol=1e-10, abs_tol=1e-10)):
+        # Nautilus Money rounds each commission independently to 8 USDT decimals.
+        if (not math.isclose(entry_commission, expected_entry_commission, rel_tol=0, abs_tol=5.01e-9)
+                or not math.isclose(exit_commission, expected_exit_commission, rel_tol=0, abs_tol=5.01e-9)):
             raise RuntimeError(f"native commission does not match the fill classes for trade_id {trade_id}")
         slip = MARKET_SLIPPAGE * (
             entry * quantity + (0.0 if exit_fee_type == "maker" else exit_price * quantity)

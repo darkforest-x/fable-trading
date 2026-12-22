@@ -170,3 +170,11 @@ def test_rejects_noncontinuous_clock_and_bad_bracket_geometry():
         execute("ETH-USDT-SWAP", gap, pd.DataFrame(job))
     with pytest.raises(ValueError, match="stop and target"):
         execute("ETH-USDT-SWAP", frame, pd.DataFrame([bracket(72, stop=110, target=130, end_i=1)]))
+
+
+def test_nonintegral_usdt_commission_uses_native_currency_rounding():
+    data = bars([[.31115, .31117, .31, .311], [.311, .312, .308, .309]])
+    trade = bracket(4, stop=.30813552, target=.32019344)
+    row = run(data, [trade], symbol='ADA-USDT-SWAP').iloc[0]
+    expected = row.exit_price * row.exit_fill_quantity * .0005
+    assert 0 < abs(expected - row.exit_commission) <= 5.01e-9
