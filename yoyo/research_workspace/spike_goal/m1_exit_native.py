@@ -226,7 +226,7 @@ def settle(job):
         index=pd.to_datetime(times, unit="ms", utc=True),
         columns=["open", "high", "low", "close"],
     )
-    parents, legs, identity = {}, {}, {}
+    parents, legs, identity = {}, [], {}
     for num, t in enumerate(orders):
         a, z = ix.searchsorted([t["i"], t["end_i"]])
         assert ix[z] - ix[a] == z - a == t["end_i"] - t["i"]
