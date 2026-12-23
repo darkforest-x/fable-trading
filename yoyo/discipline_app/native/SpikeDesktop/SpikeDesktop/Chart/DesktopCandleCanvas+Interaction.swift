@@ -368,10 +368,12 @@ extension DesktopCandleCanvas {
                 controller.hoverModifiers = mods
                 guard let pt, metrics.plotRect.contains(pt),
                       let mapper = buildMapper(metrics: metrics, rightOffset: controller.rightOffsetBars) else {
+                    paperWorkspace?.paperChart.hover = nil
                     controller.hoveredDrawingId = nil
                     controller.magnetIndicator = nil
                     return
                 }
+                updatePaperHover(at: pt, mapper: mapper)
                 if replayPayload == nil && activeTool == .select {
                     controller.hoveredAlertId = DrawingHitTest.hitTestPriceAlert(point: pt, alerts: priceAlerts, mapper: mapper)?.id
                     if controller.hoveredAlertId == nil && config.wrappedValue.showDrawings && !drawingsLocked {
@@ -498,7 +500,11 @@ extension DesktopCandleCanvas {
             onEditDrawingDrag: { point, mods in
                 handleEditDrawingDrag(at: point, modifiers: mods, metrics: metrics)
             },
-            onEditDrawingEnd: {
+            onEditDrawingEnd: { point in
+                if let chart = activePaperChart, chart.drag != nil {
+                    finishPaperDrag(at: point, metrics: metrics)
+                    return
+                }
                 if let dragAlert = controller.draggingAlert {
                     controller.draggingAlert = nil
                     onUpdatePriceAlert(dragAlert.id, dragAlert.previewPrice)
@@ -572,6 +578,7 @@ extension DesktopCandleCanvas {
                 onDeleteDrawing(controller.selectedDrawingId)
             },
             onEscapeTool: {
+                if paperWorkspace?.paperChart.cancelDrag() == true { return }
                 controller.quickMeasure = nil
                 controller.magnetIndicator = nil
                 if controller.draftDrawing != nil {
@@ -767,6 +774,7 @@ extension DesktopCandleCanvas {
               let mapper = buildMapper(metrics: metrics, rightOffset: controller.rightOffsetBars) else {
             return false
         }
+        if beginPaperDrag(at: point, mapper: mapper) { return true }
         // Priority 1: Dragging an active K-line price alert line up/down to adjust target price
         if let alert = DrawingHitTest.hitTestPriceAlert(point: point, alerts: priceAlerts, mapper: mapper) {
             controller.draggingAlert = (alert.id, alert.targetPrice)
@@ -794,6 +802,11 @@ extension DesktopCandleCanvas {
     func handleEditDrawingDrag(at point: CGPoint, modifiers: NSEvent.ModifierFlags, metrics: ChartLayoutMetrics) {
         guard let mapper = buildMapper(metrics: metrics, rightOffset: controller.rightOffsetBars) else { return }
 
+        if let session = activePaperChart, let position = session.position, var drag = session.drag {
+            drag.update(point, mapper: mapper, position: position)
+            session.drag = drag
+            return
+        }
         if var dragAlert = controller.draggingAlert {
             dragAlert.previewPrice = max(1e-9, mapper.price(forY: point.y))
             controller.draggingAlert = dragAlert

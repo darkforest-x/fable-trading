@@ -36,6 +36,9 @@ enum DesktopOrder {
     struct Position: Decodable, Equatable {
         let id, symbol, side, stop: String
         var entry, remaining: String?
+        var takeProfitPrices: [String]?
+        var stages: [Int]?
+        var protectionRevision: String?
     }
 
     struct Pending: Decodable, Equatable {
@@ -278,5 +281,23 @@ final class DesktopOrderService: NSObject, DesktopOrderServing, DesktopPaperMana
             return try await send(path + "/abandon-unreceived", account: account, body: Data("{}".utf8))
         }
         return try await send(path, account: account)
+    }
+}
+
+extension DesktopOrderService: PaperChartServing {
+    func paperSnapshot(symbol: String) async throws -> DesktopOrder.Snapshot {
+        try await snapshot(account: DesktopOrder.Account.paper.id, symbol: symbol)
+    }
+
+    func changePaperProtection(_ edit: PaperProtectionEdit) async throws {
+        let id = edit.positionID
+        guard id.range(of: #"^[a-f0-9]{32}$"#, options: .regularExpression) != nil else {
+            throw DesktopOrder.Failure("模拟仓位编号无效")
+        }
+        let result: DesktopOrder.Receipt = try await send("positions/\(id)/protection",
+            account: DesktopOrder.Account.paper.id, body: Self.encode(edit.body))
+        guard result.id == id, result.mode == "paper", result.status == "verified" else {
+            throw DesktopOrder.Failure("未能核对模拟保护价格，正在刷新")
+        }
     }
 }

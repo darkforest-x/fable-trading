@@ -36,6 +36,7 @@ struct MainTerminalView: View {
 
     var body: some View {
         let tab = store.activeTab
+        let paperContext = store.paperChartContext
         let showRadarButton = store.orderSession == nil && !radar.visible && !tab.blocksMarketRadar
         let fundingQuery = tab.weightedFundingQuery(source: tab.overlayConfig.activeFundingSource,
                                                     access: WeightedFundingAccess.shared)
@@ -233,7 +234,8 @@ struct MainTerminalView: View {
                                     onBarReplayStepForward: {
                                         tab.stepBarReplay(by: 1)
                                     },
-                                    hudTrailingInset: showRadarButton ? MarketRadarToggle.size + 7 : 0
+                                    hudTrailingInset: showRadarButton ? MarketRadarToggle.size + 7 : 0,
+                                    paperWorkspace: paperContext == nil ? nil : store
                                 )
                                 .overlay(alignment: .topTrailing) {
                                     if showRadarButton {
@@ -342,6 +344,7 @@ struct MainTerminalView: View {
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { workspaceWidth = $0 }
+                .task(id: paperContext) { await store.paperChart.follow(paperContext) }
                 .onChange(of: store.orderContext) { _, _ in
                     store.orderSession = nil
                 }

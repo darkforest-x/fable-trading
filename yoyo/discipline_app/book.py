@@ -919,14 +919,58 @@ class Book:
             return dict(id=identity, stop=str(value), mode='paper')
         return self.command(key, dict(action='tighten', id=identity, stop=stop), execute)
 
-    def change_protection(self, key, identity, stop=None, take_profits=None):
+    @staticmethod
+    def protection_prices(state, pos):
+        """Return the complete effective TP ladder for one stored position."""
+        policy = Policy.parse(pos['policy'])
+        count = len(policy.take_profits)
+        prices = pos.get('take_profit_prices')
+        if (isinstance(prices, list) and len(prices) == count
+                and all(isinstance(value, str) and value for value in prices)):
+            return list(prices)
+        tick = positive(state['instruments'][pos['symbol']]['tick'], '最小价格单位')
+        overrides = normalize_take_profit_overrides(pos.get('take_profit_overrides'),
+            policy, pos['entry'], pos['side'], tick)
+        return take_profit_targets(pos['entry'], pos['quantity'], pos['risk'],
+            pos['entry_fee'], policy, pos['side'], tick, overrides)
+
+    @classmethod
+    def protection_revision(cls, state, pos):
+        """Opaque stable token for position and active protection state."""
+        policy = Policy.parse(pos['policy'])
+        count = len(policy.take_profits)
+        values = dict(id=pos['id'], symbol=pos['symbol'], side=pos['side'],
+            direction=pos.get('direction'), opened=pos.get('opened'),
+            quantity=pos.get('quantity'), remaining=pos.get('remaining'),
+            entry=pos.get('entry'), original_stop=pos.get('original_stop'),
+            stop=pos.get('stop'), risk=pos.get('risk'), entry_fee=pos.get('entry_fee'),
+            take_profit_prices=cls.protection_prices(state, pos),
+            take_profit_overrides=pos.get('take_profit_overrides'),
+            take_profit_frozen=pos.get('take_profit_frozen') or [False] * count,
+            stages=pos.get('stages') or [])
+        digest = hashlib.sha256(encoded(values).encode()).hexdigest()
+        return 'paper-protection-v1:' + digest
+
+    def change_protection(self, key, identity, stop=None, take_profits=None,
+                          protection_revision=None, symbol=None):
         """Tighten an open paper stop and/or adjust outstanding TP prices."""
         request = dict(action='change_protection', id=identity, stop=stop, take_profits=take_profits)
+        # Keep old receipts fingerprint-compatible when callers omit the
+        # desktop optimistic-lock fields.
+        if protection_revision is not None:
+            request['protection_revision'] = protection_revision
+        if symbol is not None:
+            request['symbol'] = symbol
 
         def execute(db, state):
             pos = next((x for x in state['positions'] if x['id'] == identity), None)
             if pos is None:
                 raise Rejected('持仓不存在')
+            if symbol is not None and symbol != pos['symbol']:
+                raise Rejected('持仓币种已变化，请刷新后重试')
+            if (protection_revision is not None
+                    and protection_revision != self.protection_revision(state, pos)):
+                raise Rejected('持仓保护已变化，请刷新后重试')
             policy = Policy.parse(pos['policy'])
             count = len(policy.take_profits)
             if take_profits is not None and len(take_profits) != count:

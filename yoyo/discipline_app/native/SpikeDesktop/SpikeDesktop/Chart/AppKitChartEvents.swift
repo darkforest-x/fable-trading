@@ -62,7 +62,7 @@ struct ChartEventCallbacks {
     // Hit-test selection & handle/body editing in select mode
     var onTryBeginEditDrawing: (_ point: CGPoint) -> Bool
     var onEditDrawingDrag: (_ point: CGPoint, _ modifiers: NSEvent.ModifierFlags) -> Void
-    var onEditDrawingEnd: () -> Void
+    var onEditDrawingEnd: (CGPoint) -> Void
     var onClearSelection: () -> Void
 
     // Shift+Drag quick ruler
@@ -93,6 +93,7 @@ struct ChartEventCallbacks {
 struct AppKitChartEventBridge: NSViewRepresentable {
     var isDrawingToolActive: Bool
     var isHoveringDrawing: Bool
+    var isHoveringProtection: Bool
     var isReplayMode: Bool
     var isReplayPicking: Bool
     var isBarReplayActive: Bool
@@ -105,6 +106,7 @@ struct AppKitChartEventBridge: NSViewRepresentable {
         let view = ChartEventNSView()
         view.callbacks = callbacks
         view.isDrawingToolActive = isDrawingToolActive
+        view.isHoveringProtection = isHoveringProtection
         view.isHoveringDrawing = isHoveringDrawing
         view.isReplayMode = isReplayMode
         view.isReplayPicking = isReplayPicking
@@ -118,6 +120,7 @@ struct AppKitChartEventBridge: NSViewRepresentable {
     func updateNSView(_ nsView: ChartEventNSView, context: Context) {
         nsView.callbacks = callbacks
         nsView.isDrawingToolActive = isDrawingToolActive
+        nsView.isHoveringProtection = isHoveringProtection
         nsView.isHoveringDrawing = isHoveringDrawing
         nsView.isReplayMode = isReplayMode
         nsView.isReplayPicking = isReplayPicking
@@ -140,6 +143,13 @@ final class ChartEventNSView: NSView {
     var isBarReplayActive = false
     var isKeyboardCaptureSuspended = false
     var subPaneSpecs: [(kind: ChartSubPaneKind, height: CGFloat)] = []
+    var isHoveringProtection = false {
+        didSet {
+            if oldValue != isHoveringProtection, draggingMode == nil {
+                window?.invalidateCursorRects(for: self)
+            }
+        }
+    }
     var isHoveringDrawing = false {
         didSet {
             if oldValue != isHoveringDrawing, draggingMode == nil {
@@ -228,7 +238,9 @@ final class ChartEventNSView: NSView {
         let metrics = currentMetrics
         addCursorRect(metrics.priceAxisRect, cursor: .resizeUpDown)
         addCursorRect(metrics.timeAxisRect, cursor: .resizeLeftRight)
-        if isHoveringAxisPlus || (!isDrawingToolActive && isHoveringDrawing) {
+        if isHoveringProtection {
+            addCursorRect(metrics.plotRect, cursor: .resizeUpDown)
+        } else if isHoveringAxisPlus || (!isDrawingToolActive && isHoveringDrawing) {
             addCursorRect(metrics.plotRect, cursor: .pointingHand)
         } else {
             addCursorRect(metrics.plotRect, cursor: .crosshair)
@@ -395,7 +407,7 @@ final class ChartEventNSView: NSView {
             callbacks?.onDrawingPointerUp(p, didMoveBeyondClick, event.modifierFlags)
         case .drawingEdit:
             NSCursor.pop()
-            callbacks?.onEditDrawingEnd()
+            callbacks?.onEditDrawingEnd(p)
         case .quickMeasure:
             callbacks?.onQuickMeasureEnd()
         case .priceAxisScale, .timeAxisScale, .none:

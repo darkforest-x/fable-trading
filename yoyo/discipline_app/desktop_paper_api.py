@@ -5,10 +5,12 @@ import os
 from pathlib import Path
 import secrets
 import stat
+from typing import Annotated, Optional
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from .api import Command, Entry, Ticket
 from .desktop_paper import DesktopPaperBook
@@ -18,6 +20,18 @@ from .policy import Rejected
 ACCOUNT = 'desktop-paper'
 RUNTIME = Path.home() / 'Library/Application Support/SpikeDesktop/Paper'
 PORT = 8917
+ProtectionPrice = Annotated[str, Field(max_length=32)]
+
+
+class PaperProtectionChange(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+    request_id: str = Field(min_length=16, max_length=80)
+    symbol: str = Field(pattern=r'^[A-Z0-9]{1,40}-USDT-SWAP$')
+    protection_revision: str = Field(min_length=1, max_length=100)
+    stop: Optional[ProtectionPrice] = None
+    take_profits: Optional[list[Optional[ProtectionPrice]]] = Field(default=None, max_length=8)
+    confirmed_live: StrictBool = False
 
 
 def create_paper_app(book: DesktopPaperBook, token: str, market_enabled=True):
@@ -91,6 +105,17 @@ def create_paper_app(book: DesktopPaperBook, token: str, market_enabled=True):
         if body.confirmed_live:
             raise Rejected('模拟平仓不能携带实盘确认')
         return book.close(body.request_id, identity)
+
+    @router.post('/positions/{identity}/protection')
+    def change_protection(identity: str, body: PaperProtectionChange):
+        if body.confirmed_live:
+            raise Rejected('模拟保护修改不能携带实盘确认')
+        selected = int(body.stop is not None) + sum(value is not None
+            for value in body.take_profits or [])
+        if selected != 1:
+            raise Rejected('每次只能修改一个止损或止盈价格')
+        return book.change_protection(body.request_id, identity, body.stop, body.take_profits,
+            protection_revision=body.protection_revision, symbol=body.symbol)
 
     @router.post('/orders/{identity}/cancel')
     def cancel(identity: str, body: Command):

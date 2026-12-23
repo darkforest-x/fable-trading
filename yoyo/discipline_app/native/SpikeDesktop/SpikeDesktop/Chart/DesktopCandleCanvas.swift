@@ -573,6 +573,15 @@ struct DesktopCandleCanvas: View {
     var onBarReplayTogglePlay: () -> Void
     var onBarReplayStepForward: () -> Void
     var hudTrailingInset: CGFloat = 0
+    var paperWorkspace: WorkspaceStore?
+    @State private var paperHUDHeight: CGFloat = 0
+
+    var paperTopInset: CGFloat {
+        if selectedDrawing != nil { return 50 }
+        let hasRadar = (isV7CanvasActive && playbookV7Snapshot.liveRadar != nil)
+            || (showsPlaybook && playbookSnapshot.liveRadar != nil)
+        return hasRadar ? paperHUDHeight + 18 : 48
+    }
 
     var activeBars: [Candle] {
         bars
@@ -603,6 +612,7 @@ struct DesktopCandleCanvas: View {
                 AppKitChartEventBridge(
                     isDrawingToolActive: activeTool != .select,
                     isHoveringDrawing: controller.hoveredDrawingId != nil || controller.hoveredAlertId != nil,
+                    isHoveringProtection: paperWorkspace?.paperChart.hover != nil,
                     isReplayMode: replayPayload != nil,
                     isReplayPicking: isReplayPicking,
                     isBarReplayActive: isBarReplayActive,
@@ -640,6 +650,7 @@ struct DesktopCandleCanvas: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
                 } else if isV7CanvasActive, let radarV7 = playbookV7Snapshot.liveRadar {
                     playbookV7LiveRadarHUD(radar: radarV7)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { paperHUDHeight = $0 }
                         .frame(maxWidth: .infinity, alignment: .topTrailing)
                         .padding(.top, 10)
                         .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10 + hudTrailingInset)
@@ -650,6 +661,7 @@ struct DesktopCandleCanvas: View {
                         historyStats: playbookSnapshot.historyStats,
                         settings: playbookSettings
                     )
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { paperHUDHeight = $0 }
                         .frame(maxWidth: .infinity, alignment: .topTrailing)
                         .padding(.top, 10)
                         .padding(.trailing, ChartLayoutMetrics.rightAxisWidth + 10 + hudTrailingInset)
@@ -994,6 +1006,10 @@ struct DesktopCandleCanvas: View {
                 drawCrosshairAndMagnet(ctx: &ctx, mapper: mapper, metrics: metrics)
                 drawRayPriceTags(ctx: &ctx, tags: rayTags, axis: metrics.priceAxisRect, occupiedBands: occupiedBands)
             }
+            if let mapper, let session = activePaperChart, let position = session.position {
+                PaperPositionOverlay(position: position, session: session, mapper: mapper, palette: palette,
+                                     latest: latestPaperMark(position), topInset: paperTopInset)
+            }
         }
     }
 
@@ -1039,6 +1055,9 @@ struct DesktopCandleCanvas: View {
            box.isActive(at: min(replayCutoffTime ?? .infinity, tempMapper.time(atX: metrics.plotRect.maxX))) {
             extra += [box.low, box.high]
             if indicatorSettings.structureRange.showExtensions { extra += [box.lower, box.upper] }
+        }
+        if let chart = activePaperChart, chart.showAll, let position = chart.position {
+            extra += position.levels.map { NSDecimalNumber(decimal: position.price($0)).doubleValue }
         }
         let domain = ChartScaleCalculator.priceDomain(
             bars: curBars,

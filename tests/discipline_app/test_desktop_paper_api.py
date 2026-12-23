@@ -21,7 +21,9 @@ def client(tmp_path):
     book.update_market({SYMBOL: dict(symbol=SYMBOL, tradable=True, max_leverage=100, contract_value='.01',
                                      tick='.01', minimum='.01', step='.01')},
                        {SYMBOL: dict(last='100', ask='100', bid='100', time=time.time())})
-    with TestClient(create_paper_app(book, TOKEN, market_enabled=False),
+    app = create_paper_app(book, TOKEN, market_enabled=False)
+    app.state.paper_book = book
+    with TestClient(app,
                     headers={'Authorization': 'Bearer ' + TOKEN, 'X-Spike-Account': ACCOUNT}) as session:
         yield session
 
@@ -30,6 +32,20 @@ def ticket(kind='market'):
     return dict(client_surface='desktop', balance_multiple='2', symbol=SYMBOL, kind=kind, side='long',
                 stop='99' if kind == 'market' else '94', price='' if kind == 'market' else '95',
                 fraction='1', leverage=1, sizing_mode='exposure')
+
+
+def open_position(client, side='long'):
+    request = ticket()
+    request['side'] = side
+    request['stop'] = '99' if side == 'long' else '101'
+    reviewed = client.post(URL + '/preview', json=request)
+    assert reviewed.status_code == 200, reviewed.text
+    plan = reviewed.json()
+    result = client.post(URL + '/order-requests', json=dict(ticket=request,
+        preview_id=plan['preview_id'], request_id=uuid4().hex,
+        policy_revision=plan['policy_revision'], confirmed_live=False))
+    assert result.status_code == 200, result.text
+    return client.get(STATE).json()['positions'][0]
 
 
 def test_no_live_or_anonymous_path_to_practice(client):
@@ -92,3 +108,85 @@ def test_late_request_can_be_fenced_in_practice_only(client):
     assert result.status_code == 200
     assert result.json()['status'] == 'cancelled'
     assert client.get(path).json()['mode'] == 'paper'
+
+
+@pytest.mark.parametrize('side', ['long', 'short'])
+def test_protection_edits_one_effective_tp_level_in_both_directions(client, side):
+    position = open_position(client, side)
+    assert len(position['take_profit_prices']) == 2
+    assert all(isinstance(value, str) for value in position['take_profit_prices'])
+    index = 1
+    direction = Decimal(1) if side == 'long' else Decimal(-1)
+    requested = str(Decimal(position['take_profit_prices'][index]) + direction * Decimal(10))
+    take_profits = [None, requested]
+    body = dict(request_id=uuid4().hex, symbol=SYMBOL,
+        protection_revision=position['protection_revision'], take_profits=take_profits,
+        confirmed_live=False)
+    path = f'{URL}/positions/{position["id"]}/protection'
+
+    response = client.post(path, json=body)
+    assert response.status_code == 200, response.text
+    receipt = response.json()
+    assert receipt['id'] == position['id'] and receipt['status'] == 'verified'
+    assert receipt['mode'] == 'paper'
+    assert receipt['take_profit_prices'][index] == requested
+    assert client.post(path, json=body).json() == receipt
+
+    after = client.get(STATE).json()['positions'][0]
+    assert after['take_profit_prices'][index] == requested
+    assert after['protection_revision'] != position['protection_revision']
+    assert client.post(f'/v1/positions/{position["id"]}/protection', json=body).status_code == 404
+
+
+def test_protection_revision_is_checked_atomically_and_replays_are_idempotent(client):
+    position = open_position(client)
+    path = f'{URL}/positions/{position["id"]}/protection'
+    body = dict(request_id=uuid4().hex, symbol=SYMBOL,
+        protection_revision=position['protection_revision'], stop='99.50', confirmed_live=False)
+
+    changed = client.post(path, json=body)
+    assert changed.status_code == 200, changed.text
+    assert client.post(path, json=body).json() == changed.json()
+
+    stale = dict(body, request_id=uuid4().hex, stop='99.75')
+    response = client.post(path, json=stale)
+    assert response.status_code == 409
+    assert '持仓保护已变化' in response.json()['detail']
+    assert client.get(STATE).json()['positions'][0]['stop'] == '99.50'
+
+    reused = dict(body, stop='99.75')
+    assert client.post(path, json=reused).status_code == 409
+
+
+def test_completed_tp_stage_is_visible_and_cannot_be_changed(client):
+    position = open_position(client)
+    first_target = Decimal(position['take_profit_prices'][0])
+    price = first_target + Decimal('.01')
+    book = client.app.state.paper_book
+    book.update_market({SYMBOL: dict(symbol=SYMBOL, tradable=True, max_leverage=100,
+            contract_value='.01', tick='.01', minimum='.01', step='.01')},
+        {SYMBOL: dict(last=str(price), ask=str(price), bid=str(price), time=time.time())})
+
+    updated = client.get(STATE).json()['positions'][0]
+    assert updated['stages'] == [0]
+    assert Decimal(updated['remaining']) < Decimal(position['remaining'])
+    assert len(updated['take_profit_prices']) == 2
+    assert updated['protection_revision'] != position['protection_revision']
+    body = dict(request_id=uuid4().hex, symbol=SYMBOL,
+        protection_revision=updated['protection_revision'],
+        take_profits=[str(first_target + Decimal(10)), None], confirmed_live=False)
+    response = client.post(f'{URL}/positions/{position["id"]}/protection', json=body)
+    assert response.status_code == 409
+    assert '已完成的止盈档位不能修改' in response.json()['detail']
+
+
+def test_protection_rejects_multiple_changes_live_confirmation_and_wrong_symbol(client):
+    position = open_position(client)
+    path = f'{URL}/positions/{position["id"]}/protection'
+    base = dict(request_id=uuid4().hex, symbol=SYMBOL,
+        protection_revision=position['protection_revision'])
+    assert client.post(path, json=dict(base, stop='99.50',
+        take_profits=[None, '120'])).status_code == 409
+    assert client.post(path, json=dict(base, stop='99.50', confirmed_live=True)).status_code == 409
+    assert client.post(path, json=dict(base, symbol='BTC-USDT-SWAP', stop='99.50')).status_code == 409
+    assert client.post(path, json=dict(base, stop=None, take_profits=[None, None])).status_code == 409

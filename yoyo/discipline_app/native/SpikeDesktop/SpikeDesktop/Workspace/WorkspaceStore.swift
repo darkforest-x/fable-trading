@@ -428,6 +428,15 @@ final class WorkspaceStore {
     var orderAccountID: String?
     var orderSession: DesktopOrderSession?
 
+    let paperChart = PaperChartSession()
+
+    var paperChartContext: PaperChartSession.Context? {
+        let tab = activeTab
+        let selected = orderSession?.account?.id ?? orderAccountID ?? DesktopOrder.Account.paper.id
+        guard selected == DesktopOrder.Account.paper.id, orderContext != nil else { return nil }
+        return .init(tab: tab.id, symbol: tab.symbol, period: tab.effectivePeriod)
+    }
+
     var orderContext: String? {
         let tab = activeTab
         guard !tab.blocksMarketRadar, tab.controller.historyWindow == nil, tab.controller.historyTime == nil,
@@ -436,6 +445,7 @@ final class WorkspaceStore {
     }
 
     func dismissOrderStep() {
+        if paperChart.cancelDrag() { return }
         if let session = orderSession, session.review != nil {
             session.edit()
         } else {

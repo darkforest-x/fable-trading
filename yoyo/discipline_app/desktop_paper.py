@@ -353,12 +353,19 @@ class DesktopPaperBook(Book):
             quote = state.get('quotes', {}).get(symbol)
             instrument = state.get('instruments', {}).get(symbol)
             policy = self.policy(state)
+            positions = []
+            for position in state.get('positions', []):
+                projected = {key: position[key]
+                    for key in ('id', 'symbol', 'side', 'stop', 'entry', 'remaining')}
+                projected.update(take_profit_prices=self.protection_prices(state, position),
+                    stages=list(position.get('stages') or []),
+                    protection_revision=self.protection_revision(state, position))
+                positions.append(projected)
             return dict(mode=self.mode, account_id=self.account_id,
                 policy_revision=state['policy_revision'], server_time=self.clock(),
                 private_error=state.get('quote_error'),
                 entry_limits=self._entry_limits_in(state, symbol),
-                positions=[{key: position[key] for key in ('id', 'symbol', 'side', 'stop', 'entry', 'remaining')}
-                           for position in state.get('positions', [])],
+                positions=positions,
                 pending=[{key: order.get(key) for key in ('id', 'symbol', 'side', 'price')}
                          for order in state.get('pending', [])],
                 quotes=({symbol: {key: quote[key] for key in ('bid', 'ask', 'last', 'time')}} if quote else {}),

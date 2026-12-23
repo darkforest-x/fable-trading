@@ -198,6 +198,50 @@ def test_desktop_snapshot_exposes_only_swift_projection_and_selected_market(tmp_
     assert 'previews' not in snapshot and 'daily' not in snapshot
 
 
+def test_position_protection_projection_has_complete_ladder_and_stable_revision(tmp_path):
+    book, _ = make_book(tmp_path)
+    _, _, identity = preview_enter(book)
+    position = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+
+    assert position['id'] == identity
+    assert len(position['take_profit_prices']) == 2
+    assert all(isinstance(value, str) for value in position['take_profit_prices'])
+    assert position['stages'] == []
+    assert position['protection_revision'].startswith('paper-protection-v1:')
+
+    quotes(book, price='100.10')
+    market_only = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    assert market_only['protection_revision'] == position['protection_revision']
+
+    changed = book.change_protection('protect-' + uuid.uuid4().hex, identity,
+        stop='96', protection_revision=position['protection_revision'],
+        symbol='BTC-USDT-SWAP')
+    assert changed['status'] == 'verified'
+    tightened = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    assert tightened['stop'] == '96'
+    assert tightened['protection_revision'] != position['protection_revision']
+
+
+def test_protection_revision_invalidates_after_scale_in_changes_position_size(tmp_path):
+    book, now = make_book(tmp_path)
+    _, _, identity = preview_enter(book, ticket(balance_multiple='.05'))
+    before = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    added = ticket(kind='limit', price='99.90', stop=before['stop'], balance_multiple='.05')
+    receipt, _, _ = preview_enter(book, added)
+    assert receipt['status'] == 'pending'
+
+    now[0] += 1
+    book.update_market(instruments(), {
+        symbol: dict(last='99.89', bid='99.89', ask='99.89', time=now[0]) for symbol in SYMBOLS
+    })
+    after = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    assert after['id'] == identity
+    assert after['protection_revision'] != before['protection_revision']
+    with pytest.raises(Rejected, match='持仓保护已变化'):
+        book.change_protection('stale-' + uuid.uuid4().hex, identity, stop='96',
+            protection_revision=before['protection_revision'], symbol='BTC-USDT-SWAP')
+
+
 def test_pending_fee_tracks_higher_mark_and_releases_on_cancel(tmp_path):
     book, _ = make_book(tmp_path)
     order, _, key = preview_enter(book, ticket(kind='limit', price='99.90', stop='98'))
