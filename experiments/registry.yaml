@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-confluence-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 74687dcf2aa5b8026b5361a2847c2526ddaf6dda
-    status: active
+    source_commit: bc1f78f1f64551c7504aec54ce65acdf7ae5fe66
+    status: inconclusive
     question: "Can one causal confluence improve H1 box M1-D recovery and deliver over 65 percent funded net wins with positive half-years on 1000 USDT?"
     single_variable: "Pre-entry confluence on the locked upper recovery tickets. Select using first two halves only. Keep the original account, exits, costs and paired clocks."
-    result: "Pending development-only choice and historical validation."
+    result: "Locked far_room 23/27 in development, 24/34 validation +44.70 USDT vs draws -33.06 and +71.67. Two years 47/61 +147.91 DD 3.88 percent. Last half 10/16 +1.65, validation week interval crosses 65 percent. Historical only."
     notes: "Parent exp-spike-mac-upper-recovery-okx26-20261219-v1. Four disjoint half-years of reused history. Dec 2026 incremental cases diagnostic only. No production change."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-confluence-okx26-20261223-v1]
 
   - experiment_id: exp-spike-m1-three-clocks-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
