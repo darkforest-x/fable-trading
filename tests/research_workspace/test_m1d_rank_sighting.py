@@ -47,3 +47,41 @@ def test_no_retry_or_backfill(tmp_path, monkeypatch):
     (tmp_path / "started.json").write_text("{}")
     with pytest.raises(ValueError):
         g.run()
+
+
+def test_observed_cut_has_full_universe_and_prior_prefix():
+    import json
+
+    cfg, cut = g.config()
+    before, seen, result = [
+        json.loads((g.ROOT / f).read_text())
+        for f in ("before.json", "first-seen.json", "summary.json")
+    ]
+    assert result["status"] == "observed"
+    assert (
+        seen["started"]
+        < before["prepared"]
+        < cut
+        < seen["observed"]
+        <= result["committed"]
+        < cut + g.o.FIVE
+    )
+    assert result["orders"] == result["forward_adjudications"] == 0
+    assert result["eligible"] == 0 and result["new"] == 0 and result["quotes"] == []
+    assert set(seen["reads"]) == set(before["daily"]) == set(cfg["symbols"])
+    for t0, t1 in seen["reads"].values():
+        assert cut <= t0 <= t1 <= seen["observed"]
+    for name in ("old", "other"):
+        assert before["prefix"][name] == seen["panels"][name]["truncated"]
+    assert (
+        26 * seen["panels"]["other"]["decisions"]
+        == 35 * seen["panels"]["old"]["decisions"]
+    )
+    end = g.o.millis(before["week"])
+    raw = {
+        s: {int(k): v for k, v in rows.items()} for s, rows in before["daily"].items()
+    }
+    assert all(
+        sorted(x) == list(range(end - 7 * g.w.DAY, end, g.w.DAY)) for x in raw.values()
+    )
+    assert g.w.ranked(raw, before["week"]) == before["rank"]

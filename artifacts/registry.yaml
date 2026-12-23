@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-rank-sighting-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_rank_sighting
+    source_repo: darkforest-x/fable-trading
+    source_commit: bc66c529e046749388962bbd41e53d758f0f0199
+    generator_commit: e73956970c212e11027ce13088f0a943a683946f
+    source_path: experiments/active/exp-spike-m1d-rank-sighting-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-rank-sighting-okx60-20261223-v1/summary.json
+    sha256: c9d4a6f111d8f288f6e5dd5245cbb6aad45bee93cd858f142ecbfa7b37cdb455
+    size_bytes: 1122
+    config_hash: a987a228e5700de11769ff7185dd6f19ec842c451ad6e346d44156421814d7a6
+    data_cutoff: "2026-12-23T08:30:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Single preregistered observation. No trade or P4 credit. See m1d_rank_sighting."
+
   - artifact_id: spike-m1d-m5-paths-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_m5_paths
