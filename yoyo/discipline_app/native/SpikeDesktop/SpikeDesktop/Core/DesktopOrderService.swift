@@ -10,6 +10,12 @@ enum DesktopOrder {
 
     struct Account: Decodable, Identifiable, Hashable {
         let id, name, environment: String
+        static let paper = Self(id: "desktop-paper", name: "模拟账户", environment: "paper")
+        var isPaper: Bool { self == .paper }
+
+        static func mode(for id: String) -> String {
+            id == paper.id ? "paper" : "okx_live"
+        }
     }
 
     struct Accounts: Decodable {
@@ -29,6 +35,24 @@ enum DesktopOrder {
 
     struct Position: Decodable, Equatable {
         let id, symbol, side, stop: String
+        var entry, remaining: String?
+    }
+
+    struct Pending: Decodable, Equatable {
+        let id, symbol, side, price: String
+    }
+
+    enum PaperAction: Equatable {
+        case close(Position)
+        case cancel(Pending)
+        var id: String {
+            switch self { case let .close(row): return row.id
+            case let .cancel(row): return row.id }
+        }
+        var title: String {
+            switch self { case .close: return "模拟平仓"
+            case .cancel: return "模拟撤单" }
+        }
     }
 
     struct Limits: Decodable {
@@ -49,6 +73,8 @@ enum DesktopOrder {
         let quotes: [String: Quote]
         let instruments: [String: Instrument]
         var policy: Policy? = nil
+        var pending: [Pending]? = nil
+        var equity: String? = nil
     }
 
     struct Ticket: Encodable, Equatable {
@@ -82,7 +108,7 @@ enum DesktopOrder {
         let requestId, previewId: String
         let policyRevision: Int
         let ticket: Ticket
-        let confirmedLive = true
+        let confirmedLive: Bool
     }
 
     struct Receipt: Decodable {
@@ -107,6 +133,10 @@ enum DesktopOrder {
     }
 }
 
+protocol DesktopPaperManaging {
+    func perform(_ action: DesktopOrder.PaperAction) async throws -> DesktopOrder.Receipt
+}
+
 protocol DesktopOrderServing {
     func accounts() async throws -> DesktopOrder.Accounts
     func snapshot(account: String, symbol: String) async throws -> DesktopOrder.Snapshot
@@ -118,26 +148,35 @@ protocol DesktopOrderServing {
 
 /// Only the independent local service may receive this credential. Never use the chart
 /// fallback, a remote proxy, redirects or a credential bundled with the application.
-final class DesktopOrderService: NSObject, DesktopOrderServing, URLSessionTaskDelegate {
-    private let base: URL
-    private let token: String
-
-    static func local() throws -> DesktopOrderService {
-        #if DEBUG
-        if ProcessInfo.processInfo.environment["SPIKE_ORDER_FIXTURE"] == "1" {
-            return DesktopOrderService(port: 8916, token: "ui-fixture-only-not-an-account-secret-123456")
-        }
-        #endif
-        let path = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/SpikeDiscipline/access-token")
-        guard let value = try? String(contentsOf: path, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines),
-              !value.isEmpty else { throw DesktopOrder.Failure("未找到本机交易服务授权，请检查 Spike 交易服务") }
-        return DesktopOrderService(port: 8897, token: value)
+final class DesktopOrderService: NSObject, DesktopOrderServing, DesktopPaperManaging, URLSessionTaskDelegate {
+    private struct Endpoint {
+        let base: URL
+        let token: String
     }
 
-    private init(port: Int, token: String) {
-        self.base = URL(string: "http://127.0.0.1:\(port)/v1")!
-        self.token = token
+    // Resolve exactly one route per request. Never fall back to another
+    // environment when authentication, a quote or a request fails.
+    private func endpoint(account: String) throws -> Endpoint {
+        let paper = account == DesktopOrder.Account.paper.id
+        var port = paper ? 8917 : 8897
+        let root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
+        let file = root.appendingPathComponent(paper ? "SpikeDesktop/Paper/access-token" : "SpikeDiscipline/access-token")
+        let token: String?
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["SPIKE_ORDER_FIXTURE"] == "1" {
+            port = paper ? 8918 : 8916
+            token = paper ? "fixture-paper-unauthorized-for-live-123456" : "ui-fixture-only-not-an-account-secret-123456"
+        } else {
+            token = try? String(contentsOf: file, encoding: .utf8)
+        }
+        #else
+        token = try? String(contentsOf: file, encoding: .utf8)
+        #endif
+        guard let value = token?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else {
+            throw DesktopOrder.Failure(paper ? "未找到本机模拟服务，请检查模拟账户服务" : "未找到本机实盘交易服务授权")
+        }
+        let prefix = paper ? "paper/v1" : "v1"
+        return Endpoint(base: URL(string: "http://127.0.0.1:\(port)/\(prefix)")!, token: value)
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask,
@@ -156,11 +195,12 @@ final class DesktopOrderService: NSObject, DesktopOrderServing, URLSessionTaskDe
 
     private func send<T: Decodable>(_ path: String, account: String, symbol: String? = nil,
                                     body: Data? = nil) async throws -> T {
-        var components = URLComponents(url: base.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        let route = try endpoint(account: account)
+        var components = URLComponents(url: route.base.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
         if let symbol { components.queryItems = [URLQueryItem(name: "entry_symbol", value: symbol)] }
         var request = URLRequest(url: components.url!)
         request.timeoutInterval = path == "preview" ? 45 : 12
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(route.token)", forHTTPHeaderField: "Authorization")
         request.setValue(account, forHTTPHeaderField: "X-Spike-Account")
         if let body {
             request.httpMethod = "POST"
@@ -170,6 +210,11 @@ final class DesktopOrderService: NSObject, DesktopOrderServing, URLSessionTaskDe
         let (data, response) = try await Self.session.data(for: request, delegate: self)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(code) else {
+            // A server error can happen after the paper ledger committed. Keep the
+            // original request identity so a lost response cannot trigger a retry.
+            if path == "order-requests", !(400..<500).contains(code) {
+                throw URLError(.badServerResponse)
+            }
             let detail = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["detail"] as? String
             throw DesktopOrder.Failure(detail ?? "本机交易服务返回错误（\(code)）")
         }
@@ -185,7 +230,9 @@ final class DesktopOrderService: NSObject, DesktopOrderServing, URLSessionTaskDe
     }
 
     func accounts() async throws -> DesktopOrder.Accounts {
-        try await send("accounts", account: "primary")
+        let live: DesktopOrder.Accounts? = try? await send("accounts", account: "primary")
+        let accounts = (live?.items ?? []).filter { $0.environment == "okx_live" && $0.id != DesktopOrder.Account.paper.id }
+        return .init(items: [.paper] + accounts, defaultAccountId: DesktopOrder.Account.paper.id)
     }
 
     func snapshot(account: String, symbol: String) async throws -> DesktopOrder.Snapshot {
@@ -201,7 +248,28 @@ final class DesktopOrderService: NSObject, DesktopOrderServing, URLSessionTaskDe
     }
 
     func submit(account: String, entry: DesktopOrder.Entry) async throws -> DesktopOrder.Receipt {
-        try await send("order-requests", account: account, body: Self.encode(entry))
+        let paper = account == DesktopOrder.Account.paper.id
+        guard entry.confirmedLive == !paper else { throw DesktopOrder.Failure("确认环境与下单账户不一致") }
+        do {
+            return try await send("order-requests", account: account, body: Self.encode(entry))
+        } catch let error as DesktopOrder.Failure where paper {
+            return .init(id: entry.requestId, status: "rejected", mode: "paper", message: error.message)
+        }
+    }
+
+    func perform(_ action: DesktopOrder.PaperAction) async throws -> DesktopOrder.Receipt {
+        struct Command: Encodable {
+            let requestId = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        }
+        guard action.id.range(of: #"^[a-f0-9]{32}$"#, options: .regularExpression) != nil else {
+            throw DesktopOrder.Failure("模拟记录编号无效")
+        }
+        let path: String
+        switch action {
+        case .close: path = "positions/\(action.id)/close"
+        case .cancel: path = "orders/\(action.id)/cancel"
+        }
+        return try await send(path, account: DesktopOrder.Account.paper.id, body: Self.encode(Command()))
     }
 
     func status(account: String, id: String, fenceMissing: Bool) async throws -> DesktopOrder.Receipt {

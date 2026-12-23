@@ -65,7 +65,7 @@ extension DesktopOrder {
         let receivedAt = Date()
 
         init(_ state: Snapshot, account: String, symbol: String) throws {
-            guard state.mode == "okx_live", state.accountId == account else { throw Failure("账户或交易环境已变，请重新选择") }
+            guard state.mode == Account.mode(for: account), state.accountId == account else { throw Failure("账户或交易环境已变，请重新选择") }
             if let message = state.privateError, !message.isEmpty { throw Failure(message) }
             budget = try Budget(state.entryLimits, symbol: symbol)
             guard let instrument = state.instruments[symbol], instrument.tradable != false,
@@ -154,7 +154,7 @@ extension DesktopOrder {
         init(account: Account, market: Market, ticket: Ticket, preview: Preview) throws {
             let budget = try Budget(preview.entryLimits, symbol: ticket.symbol)
             let plan = preview.plan
-            guard budget.cash > 0, preview.mode == "okx_live", !preview.previewId.isEmpty,
+            guard budget.cash > 0, preview.mode == Account.mode(for: account.id), preview.mode == market.snapshot.mode, !preview.previewId.isEmpty,
                   account.id == market.snapshot.accountId, account.environment == preview.mode,
                   preview.policyRevision == market.snapshot.policyRevision, plan.addTo == market.position?.id,
                   number(plan.stop) == number(ticket.stop), let requested = input(ticket.balanceMultiple),
@@ -177,7 +177,8 @@ extension DesktopOrder {
         }
 
         var entry: Entry {
-            Entry(requestId: id, previewId: preview.previewId, policyRevision: preview.policyRevision, ticket: ticket)
+            Entry(requestId: id, previewId: preview.previewId, policyRevision: preview.policyRevision, ticket: ticket,
+                  confirmedLive: account.environment == "okx_live")
         }
     }
 }

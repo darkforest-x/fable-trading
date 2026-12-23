@@ -424,6 +424,8 @@ final class WorkspaceStore {
     }
     var sortMode: SignalSortMode = .timeDesc
     var signalSearch: String = ""
+    // Keep the user's explicit choice across chart changes, within this launch only.
+    var orderAccountID: String?
     var orderSession: DesktopOrderSession?
 
     var orderContext: String? {
@@ -445,7 +447,7 @@ final class WorkspaceStore {
         if orderSession != nil {
             orderSession = nil
         } else if orderContext != nil {
-            orderSession = DesktopOrderSession(symbol: activeTab.symbol, tabID: activeTab.id)
+            orderSession = DesktopOrderSession(symbol: activeTab.symbol, tabID: activeTab.id, preferredAccount: orderAccountID)
         }
     }
 

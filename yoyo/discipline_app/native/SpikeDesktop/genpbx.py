@@ -21,7 +21,7 @@ KEYS = [
 ]
 I = {k: oid(k) for k in KEYS}
 T = "\t\t\t\t"
-VERSION, BUILD = "1.1.0", "2"
+VERSION, BUILD = "1.2.0", "3"
 
 
 def lines(*xs: str) -> str:

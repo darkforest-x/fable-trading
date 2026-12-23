@@ -47,6 +47,7 @@ final class DesktopOrderSession {
     let symbol: String
     let tabID: UUID
     private let journal: DesktopOrderJournal
+    private let preferredAccount: String?
     private var api: DesktopOrderServing?
     private(set) var accounts: [Order.Account] = []
     private(set) var account: Order.Account?
@@ -74,7 +75,9 @@ final class DesktopOrderSession {
     private var sending = false
     var refreshID = UUID()
 
-    init(symbol: String, tabID: UUID, api: DesktopOrderServing? = nil, journal: DesktopOrderJournal = .local) {
+    init(symbol: String, tabID: UUID, api: DesktopOrderServing? = nil, journal: DesktopOrderJournal = .local,
+         preferredAccount: String? = nil) {
+        self.preferredAccount = preferredAccount
         self.symbol = symbol
         self.tabID = tabID
         self.api = api
@@ -82,7 +85,7 @@ final class DesktopOrderSession {
     }
 
     func select(_ next: Order.Account) {
-        guard intent == nil, !busy, account != next else { return }
+        guard intent == nil, !busy, account != next, accounts.contains(next) else { return }
         generation = UUID()
         account = next
         market = nil
@@ -103,17 +106,19 @@ final class DesktopOrderSession {
     func refresh() async {
         let current = generation
         do {
-            if api == nil { api = try DesktopOrderService.local() }
+            if api == nil { api = DesktopOrderService() }
             guard let api else { return }
             if accounts.isEmpty {
                 let result = try await api.accounts()
                 guard current == generation, !Task.isCancelled else { return }
                 let saved = try journal.pending()
-                let id = saved?.account ?? result.defaultAccountId
-                guard let match = result.items.first(where: { $0.id == id }), match.environment == "okx_live" else {
+                let allowed = result.items.filter { $0.isPaper || ($0.id != Order.Account.paper.id && $0.environment == "okx_live") }
+                let preferred = allowed.first { $0.id == preferredAccount }
+                let id = saved?.account ?? preferred?.id ?? result.defaultAccountId
+                guard let match = allowed.first(where: { $0.id == id }) else {
                     throw Order.Failure("原交易账户不可用，请核对本机服务")
                 }
-                accounts = result.items.filter { $0.environment == "okx_live" }
+                accounts = allowed
                 account = match
                 intent = saved
             }
@@ -203,13 +208,36 @@ final class DesktopOrderSession {
     }
 
     private func accept(_ result: Order.Receipt, for record: Intent) throws {
-        guard result.id == record.id, result.mode == "okx_live", intent == record else {
+        guard result.id == record.id, result.mode == Order.Account.mode(for: record.account), intent == record else {
             throw Order.Failure("回执编号或环境不一致，继续核对")
         }
         missingReads = result.status == "not_found" ? missingReads + 1 : 0
         if result.resolved { try journal.resolve(record) }
         receipt = result
         connectionIssue = nil
+    }
+
+    func managePaper(_ action: Order.PaperAction) async {
+        guard account?.isPaper == true, let api = api as? DesktopPaperManaging,
+              let snapshot = market?.snapshot, snapshot.mode == "paper", !busy,
+              review == nil, intent == nil else { return }
+        switch action {
+        case let .close(row): guard snapshot.positions.contains(row) else { return }
+        case let .cancel(row): guard snapshot.pending?.contains(row) == true else { return }
+        }
+        busy = true
+        issue = nil
+        do {
+            let result = try await api.perform(action)
+            guard result.mode == "paper", result.id == action.id,
+                  ["closed", "cancelled"].contains(result.status) else {
+                throw Order.Failure("请核对模拟账户中的最新持仓与挂单")
+            }
+        } catch {
+            issue = error.localizedDescription
+        }
+        busy = false
+        await refresh()
     }
 
     func startNext() {

@@ -1,0 +1,211 @@
+"""Local-only desktop paper ledger tests; no exchange or network fixture."""
+from datetime import datetime
+import uuid
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from yoyo.discipline_app.desktop_paper import DesktopPaperBook
+from yoyo.discipline_app.policy import Rejected
+
+
+SYMBOLS = ('BTC-USDT-SWAP', 'ETH-USDT-SWAP', 'SOL-USDT-SWAP', 'ADA-USDT-SWAP',
+           'XRP-USDT-SWAP', 'DOGE-USDT-SWAP')
+
+
+def instruments(symbols=SYMBOLS):
+    return {symbol: dict(symbol=symbol, step='.001', minimum='.001', tick='.01',
+        contract_value='.001', max_leverage=100 if symbol.startswith(('BTC-', 'ETH-')) else 25)
+        for symbol in symbols}
+
+
+def quotes(book, symbols=SYMBOLS, *, price='100'):
+    book.update_market(instruments(symbols), {
+        symbol: dict(last=price, bid=price, ask=price, time=book.clock()) for symbol in symbols
+    })
+
+
+def make_book(tmp_path, *, at=1792332000.0, path='desktop-paper.sqlite3'):
+    now = [at]
+    book = DesktopPaperBook(tmp_path / path, lambda: now[0])
+    quotes(book)
+    return book, now
+
+
+def ticket(**changes):
+    value = dict(symbol='BTC-USDT-SWAP', side='long', kind='market', price='', stop='95',
+        take_profits=None, fraction='1', sizing_mode='exposure', leverage=1,
+        client_surface='desktop', balance_multiple='1')
+    value.update(changes)
+    return value
+
+
+def preview_enter(book, request=None, key=None):
+    request = request or ticket()
+    reviewed = book.preview(request)
+    key = key or uuid.uuid4().hex
+    return book.enter(key, request, reviewed['policy_revision'], reviewed['preview_id']), reviewed, key
+
+
+def test_initial_capital_policy_persistence_and_account_isolation(tmp_path):
+    book, _ = make_book(tmp_path)
+    state = book.desktop_snapshot('BTC-USDT-SWAP')
+
+    assert state['equity'] == '2000'
+    assert state['account_id'] == 'desktop-paper'
+    saved_policy = book.snapshot()['policy']
+    assert saved_policy['entry_sizing'] == 'exposure'
+    assert saved_policy['major_exposure_multiple'] == '10'
+    assert saved_policy['alt_exposure_multiple'] == '5'
+    assert not hasattr(book, 'client')
+
+    _, _, key = preview_enter(book)
+    reopened = DesktopPaperBook(book.path, book.clock)
+    assert reopened.request_status(key)['status'] == 'filled'
+    assert reopened.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]['id'] == key
+    isolated = DesktopPaperBook(tmp_path / 'another-paper.sqlite3', book.clock)
+    assert isolated.desktop_snapshot('BTC-USDT-SWAP')['equity'] == '2000'
+    assert not isolated.desktop_snapshot('BTC-USDT-SWAP')['positions']
+
+
+def test_preview_is_persisted_single_use_and_entry_retry_is_idempotent(tmp_path):
+    book, _ = make_book(tmp_path)
+    request = ticket()
+    reviewed = book.preview(request)
+    key = uuid.uuid4().hex
+    first = book.enter(key, request, reviewed['policy_revision'], reviewed['preview_id'])
+    before = book.desktop_snapshot('BTC-USDT-SWAP')['equity']
+
+    assert first['id'] == key and first['mode'] == 'paper' and first['status'] == 'filled'
+    assert first['plan']['leverage'] == 100
+    assert book.enter(key, request, reviewed['policy_revision'], reviewed['preview_id']) == first
+    assert book.desktop_snapshot('BTC-USDT-SWAP')['equity'] == before
+    with pytest.raises(Rejected, match='预览'):
+        book.enter(uuid.uuid4().hex, request, reviewed['policy_revision'], reviewed['preview_id'])
+
+
+def test_manual_close_and_limit_cancel_are_paper_only_and_status_tracks_them(tmp_path):
+    book, _ = make_book(tmp_path)
+    request = ticket(balance_multiple='.05')
+    opened, _, position_id = preview_enter(book, request)
+    close_key = 'close-' + uuid.uuid4().hex
+    result = book.close(close_key, position_id)
+    assert opened['status'] == 'filled' and result['status'] == 'closed'
+    assert not book.desktop_snapshot('BTC-USDT-SWAP')['positions']
+
+    limit = ticket(kind='limit', price='99.90', stop='95', balance_multiple='.05')
+    placed, _, order_id = preview_enter(book, limit)
+    assert placed['status'] == 'pending'
+    assert book.request_status(order_id)['status'] == 'pending'
+    cancel_key = 'cancel-' + uuid.uuid4().hex
+    assert book.cancel(cancel_key, order_id)['status'] == 'cancelled'
+    assert book.request_status(order_id)['status'] == 'cancelled'
+
+
+def test_same_direction_limit_add_merges_and_status_moves_beyond_pending(tmp_path):
+    book, now = make_book(tmp_path)
+    first_request = ticket(balance_multiple='.05')
+    _, _, position_id = preview_enter(book, first_request)
+    initial = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    add_request = ticket(kind='limit', price='99.90', stop=initial['stop'], balance_multiple='.05')
+    pending, _, add_id = preview_enter(book, add_request)
+    assert pending['status'] == 'pending' and pending['plan']['add_to'] == position_id
+
+    now[0] += 1
+    book.update_market(instruments(), {
+        symbol: dict(last='99.89', bid='99.89', ask='99.89', time=now[0]) for symbol in SYMBOLS
+    })
+    merged = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    assert merged['id'] == position_id
+    assert float(merged['remaining']) > float(initial['remaining'])
+    assert book.request_status(add_id)['status'] == 'filled'
+
+
+def test_unreceived_request_fence_blocks_delayed_first_entry(tmp_path):
+    book, _ = make_book(tmp_path)
+    key = uuid.uuid4().hex
+    request = ticket()
+    reviewed = book.preview(request)
+
+    assert book.request_status(key)['status'] == 'not_found'
+    assert book.request_status(key, fence_missing=True)['status'] == 'cancelled'
+    assert book.enter(key, request, reviewed['policy_revision'], reviewed['preview_id'])['status'] == 'cancelled'
+    assert book.request_status(key)['status'] == 'cancelled'
+    assert not book.desktop_snapshot('BTC-USDT-SWAP')['positions']
+
+
+def test_automatic_stop_is_cost_aware_and_preserves_five_percent_risk(tmp_path):
+    book, _ = make_book(tmp_path)
+    request = ticket(stop='', balance_multiple='1')
+    result = book.auto_stop(request)
+    plan = result['plan']
+
+    assert result['entry_limits']['balance_basis'] == 'cashBal'
+    assert float(plan['risk']) <= float(plan['budget'])
+    assert float(result['stop']) < float(plan['entry'])
+    assert float(plan['leverage']) == 100
+
+
+def test_caps_include_opening_limits_pending_fees_and_global_37_multiple(tmp_path):
+    book, _ = make_book(tmp_path)
+    requests = [
+        ticket(symbol='BTC-USDT-SWAP', kind='limit', price='99.90', stop='99.60', balance_multiple='10'),
+        ticket(symbol='ETH-USDT-SWAP', kind='limit', price='99.90', stop='99.60', balance_multiple='10'),
+        ticket(symbol='SOL-USDT-SWAP', kind='limit', price='99.90', stop='99.60', balance_multiple='5'),
+        ticket(symbol='ADA-USDT-SWAP', kind='limit', price='99.90', stop='99.60', balance_multiple='5'),
+        ticket(symbol='XRP-USDT-SWAP', kind='limit', price='99.90', stop='99.60', balance_multiple='5'),
+    ]
+    for request in requests:
+        preview_enter(book, request)
+
+    limits = book.entry_limits('DOGE-USDT-SWAP')
+    assert limits['supported'] is True
+    assert limits['symbol_cap_multiple'] == '5' and limits['account_cap_multiple'] == '37'
+    assert float(limits['account_used_notional']) > 60000
+    with pytest.raises(Rejected, match='37|剩余额度'):
+        book.preview(ticket(symbol='DOGE-USDT-SWAP', balance_multiple='3'))
+
+
+def test_four_pending_entries_can_cross_midnight_and_fill_without_mobile_caps(tmp_path):
+    midnight = datetime(2026, 12, 22, 23, 59, 30, tzinfo=ZoneInfo('Asia/Shanghai')).timestamp()
+    book, now = make_book(tmp_path, at=midnight)
+    symbols = SYMBOLS[:4]
+    for symbol in symbols:
+        request = ticket(symbol=symbol, kind='limit', price='99.90', stop='90', balance_multiple='.01')
+        receipt, _, _ = preview_enter(book, request)
+        assert receipt['status'] == 'pending'
+
+    with book.read_transaction() as (_, state):
+        assert state['daily']['entries'] == 4
+    now[0] += 40
+    book.update_market(instruments(symbols), {
+        symbol: dict(last='99', bid='99', ask='99', time=now[0]) for symbol in symbols
+    })
+    snapshot = book.desktop_snapshot('BTC-USDT-SWAP')
+
+    assert len(snapshot['positions']) == 4
+    assert snapshot['pending'] == []
+
+
+def test_desktop_snapshot_exposes_only_swift_projection_and_selected_market(tmp_path):
+    book, _ = make_book(tmp_path)
+    snapshot = book.desktop_snapshot('BTC-USDT-SWAP')
+
+    assert set(snapshot) == {'mode', 'account_id', 'policy_revision', 'server_time', 'private_error',
+        'entry_limits', 'positions', 'pending', 'quotes', 'instruments', 'policy', 'equity'}
+    assert set(snapshot['quotes']) == {'BTC-USDT-SWAP'}
+    assert set(snapshot['instruments']) == {'BTC-USDT-SWAP'}
+    assert 'previews' not in snapshot and 'daily' not in snapshot
+
+
+def test_pending_fee_tracks_higher_mark_and_releases_on_cancel(tmp_path):
+    book, _ = make_book(tmp_path)
+    order, _, key = preview_enter(book, ticket(kind='limit', price='99.90', stop='98'))
+    quotes(book, price='110')
+    with book.read_transaction() as (_, state):
+        _, used, fees = book._usage_in(state)
+        assert float(used) == pytest.approx(float(order['plan']['quantity']) * 110)
+        assert float(fees) == pytest.approx(float(used) * float(book.policy(state).fee_rate))
+    book.cancel(uuid.uuid4().hex, key)
+    with book.read_transaction() as (_, state):
+        assert book._usage_in(state) == (0, 0, 0)

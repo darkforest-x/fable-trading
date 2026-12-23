@@ -11,7 +11,17 @@ private func limits(_ symbol: String = btc, _ used: String = "2000", _ total: St
           symbolCapMultiple: [btc, "ETH-USDT-SWAP"].contains(symbol) ? "10" : "5", accountCapMultiple: "37")
 }
 
-private final class OrderStub: DesktopOrderServing {
+private final class OrderStub: DesktopOrderServing, DesktopPaperManaging {
+    var includePaper = false
+    var responseMode: String?
+    var submissionAccounts: [String] = []
+    var paperActions: [Order.PaperAction] = []
+
+    func perform(_ action: Order.PaperAction) async throws -> Order.Receipt {
+        paperActions.append(action)
+        return .init(id: action.id, status: "closed", mode: "paper", message: nil)
+    }
+
     var capabilities: Order.Limits? = limits()
     var responseAccount: String?
     var position: Order.Position?
@@ -23,12 +33,12 @@ private final class OrderStub: DesktopOrderServing {
     var planValue = "990"
 
     func accounts() async throws -> Order.Accounts {
-        .init(items: [.init(id: "primary", name: "A", environment: "okx_live"),
-                      .init(id: "other", name: "B", environment: "okx_live")], defaultAccountId: "primary")
+        .init(items: (includePaper ? [.paper] : []) + [.init(id: "primary", name: "A", environment: "okx_live"),
+                      .init(id: "other", name: "B", environment: "okx_live")], defaultAccountId: includePaper ? Order.Account.paper.id : "primary")
     }
 
     func snapshot(account: String, symbol: String) async throws -> Order.Snapshot {
-        .init(mode: "okx_live", accountId: responseAccount ?? account, policyRevision: 4, serverTime: 80,
+        .init(mode: responseMode ?? Order.Account.mode(for: account), accountId: responseAccount ?? account, policyRevision: 4, serverTime: 80,
               privateError: nil, entryLimits: capabilities, positions: position.map { [$0] } ?? [],
               quotes: [symbol: .init(bid: "100", ask: "100.05", last: "100", time: 79)],
               instruments: [symbol: .init(tick: "0.05", tradable: true)])
@@ -38,21 +48,22 @@ private final class OrderStub: DesktopOrderServing {
 
     func preview(account: String, ticket: Order.Ticket) async throws -> Order.Preview {
         while holdPreview { await Task.yield() }
-        return .init(mode: "okx_live", previewId: "serverPreview", plan: .init(
+        return .init(mode: responseMode ?? Order.Account.mode(for: account), previewId: "serverPreview", plan: .init(
             quantity: "9.9", notional: planValue, margin: "9.9", risk: "10", entry: "100", stop: ticket.stop,
             leverage: 100, takeProfitPrices: ["103", "105"], addTo: nil, reservedNotional: planValue,
             riskLimited: false), policyRevision: 4, entryLimits: limits())
     }
 
     func submit(account: String, entry: Order.Entry) async throws -> Order.Receipt {
+        submissionAccounts.append(account)
         submissions.append(entry)
         if lost { throw URLError(.timedOut) }
-        return .init(id: entry.requestId, status: "processing", mode: "okx_live", message: nil)
+        return .init(id: entry.requestId, status: "processing", mode: responseMode ?? Order.Account.mode(for: account), message: nil)
     }
 
     func status(account: String, id: String, fenceMissing: Bool) async throws -> Order.Receipt {
         lookups.append(fenceMissing)
-        return .init(id: id, status: fenceMissing ? "cancelled" : statusValue, mode: "okx_live", message: nil)
+        return .init(id: id, status: fenceMissing ? "cancelled" : statusValue, mode: responseMode ?? Order.Account.mode(for: account), message: nil)
     }
 }
 
@@ -68,6 +79,85 @@ final class DesktopOrderTests: XCTestCase {
         await s.refresh()
         s.draft.stop = "99"
         return s
+    }
+
+    @MainActor func testPaperIsDefaultAndItsConfirmationCannotBeRoutedToLive() async throws {
+        let api = OrderStub()
+        api.includePaper = true
+        let s = await session(api, journal())
+        XCTAssertEqual(s.account, .paper)
+        await s.calculate()
+        let review = try XCTUnwrap(s.review)
+        XCTAssertFalse(review.entry.confirmedLive)
+        let wire = try XCTUnwrap(JSONSerialization.jsonObject(with: DesktopOrderService.encode(review.entry)) as? [String: Any])
+        XCTAssertEqual(wire["confirmed_live"] as? Bool, false)
+        s.select(s.accounts[1])
+        XCTAssertNil(s.review)
+        XCTAssertNil(s.market)
+        XCTAssertTrue(s.draft.stop.isEmpty)
+        await s.confirm(review)
+        XCTAssertTrue(api.submissions.isEmpty)
+        await s.refresh()
+        s.draft.stop = "99"
+        await s.calculate()
+        let liveReview = try XCTUnwrap(s.review)
+        XCTAssertTrue(liveReview.entry.confirmedLive)
+        s.select(.paper)
+        await s.confirm(liveReview)
+        XCTAssertTrue(api.submissions.isEmpty)
+        await s.refresh()
+        s.draft.stop = "99"
+        await s.calculate()
+        await s.confirm(try XCTUnwrap(s.review))
+        XCTAssertEqual(api.submissionAccounts, [Order.Account.paper.id])
+        XCTAssertFalse(try XCTUnwrap(api.submissions.first).confirmedLive)
+    }
+
+    @MainActor func testMismatchedEnvironmentFailsAndPendingPaperRecoveryStaysPaper() async throws {
+        let api = OrderStub()
+        api.includePaper = true
+        let memory = journal()
+        let s = await session(api, memory)
+        api.responseMode = "okx_live"
+        await s.calculate()
+        XCTAssertNil(s.review)
+        await s.refresh()
+        XCTAssertNil(s.market)
+        api.responseMode = nil
+        await s.refresh()
+        s.draft.stop = "99"
+        await s.calculate()
+        api.lost = true
+        await s.confirm(try XCTUnwrap(s.review))
+        api.statusValue = "filled"
+        api.responseMode = "okx_live"
+        let recovered = DesktopOrderSession(symbol: btc, tabID: UUID(), api: api, journal: memory, preferredAccount: "primary")
+        await recovered.refresh()
+        XCTAssertEqual(recovered.account, .paper)
+        XCTAssertNotNil(try memory.pending())
+        XCTAssertNil(recovered.receipt)
+        api.responseMode = nil
+        await recovered.refresh()
+        XCTAssertNil(try memory.pending())
+        XCTAssertEqual(recovered.receipt?.mode, "paper")
+        XCTAssertEqual(api.submissions.count, 1)
+    }
+
+    @MainActor func testPaperManagementRequiresSelectedPaperAndMatchingPosition() async throws {
+        let api = OrderStub()
+        api.includePaper = true
+        let pos = Order.Position(id: "existing", symbol: btc, side: "long", stop: "99")
+        let s = await session(api, journal())
+        await s.managePaper(.close(pos))
+        XCTAssertTrue(api.paperActions.isEmpty)
+        api.position = pos
+        await s.refresh()
+        await s.managePaper(.close(pos))
+        XCTAssertEqual(api.paperActions.count, 1)
+        s.select(s.accounts[1])
+        await s.refresh()
+        await s.managePaper(.close(pos))
+        XCTAssertEqual(api.paperActions.count, 1)
     }
 
     func testBalanceLimitsAreGrossAndPerSymbol() throws {

@@ -1,0 +1,368 @@
+"""Persistent local paper ledger for the Spike Desktop account.
+
+This adapter reuses ``Book`` for paper fills, fees, protection, settlement and
+SQLite durability. Desktop balance multiples add a 10x/5x per-contract cap and
+37x account-wide cap; they are not exchange leverage. This module has no
+exchange client and never sends network or order requests.
+"""
+import hashlib
+import json
+import time
+import uuid
+from decimal import Decimal
+
+from .book import Book, encoded
+from .policy import Policy, Rejected, ceil_step, dec, floor_step, positive
+
+
+class DesktopPaperBook(Book):
+    """The isolated, durable 2,000 USDT paper account used by Spike Desktop."""
+
+    mode = 'paper'
+    account_id = 'desktop-paper'
+    account_multiple = Decimal('37')
+    preview_ttl_seconds = 45
+
+    def __init__(self, path, clock=time.time):
+        super().__init__(path, clock, initial_equity='2000')
+        with self.connect() as db:
+            db.execute('''CREATE TABLE IF NOT EXISTS desktop_request_fences(
+                request_id TEXT PRIMARY KEY, created REAL NOT NULL)''')
+        with self.read_transaction() as (_, state):
+            initialized = state.get('policy') is not None
+        if not initialized:
+            self.configure(Policy().with_exposure_sizing())
+        with self.transaction() as (_, state):
+            state.setdefault('previews', {})
+
+    def entry_limit(self, state):
+        """Desktop does not inherit the mobile three-entry daily cap."""
+        # Book also consults this hook when a pending order crosses midnight.
+        return state['daily']['entries'] + 1
+
+    def entry_guard(self, state, exclude_pending=None, add_to=None, *,
+                    enforce_daily_entry_limit=True, enforce_position_limit=True):
+        """Keep loss/daily guards, while removing the mobile count limits."""
+        return super().entry_guard(state, exclude_pending, add_to,
+            enforce_daily_entry_limit=False, enforce_position_limit=False)
+
+    @staticmethod
+    def _validate_request_id(key):
+        if (not isinstance(key, str) or not 16 <= len(key) <= 80
+                or not all(char.isalnum() or char in '-_' for char in key)):
+            raise Rejected('请求编号无效')
+
+    def _desktop_multiple(self, request):
+        if request.get('client_surface') != 'desktop':
+            raise Rejected('此账户只接受 Spike Desktop 票据')
+        if request.get('sizing_mode') != 'exposure' or dec(request.get('fraction'), '仓位比例') != 1:
+            raise Rejected('桌面票据必须使用 exposure 模式和 1 倍份额')
+        if dec(request.get('leverage'), '杠杆') != 1:
+            raise Rejected('桌面余额倍数不是交易所杠杆，请保持 leverage=1')
+        raw = request.get('balance_multiple')
+        if not isinstance(raw, str):
+            raise Rejected('请填写本次余额倍数')
+        multiple = positive(raw, '本次余额倍数')
+        if multiple > self.account_multiple:
+            raise Rejected('本次余额倍数不得超过账户总上限 37')
+        return multiple
+
+    @staticmethod
+    def _symbol_multiple(symbol):
+        return Decimal('10') if symbol in ('BTC-USDT-SWAP', 'ETH-USDT-SWAP') else Decimal('5')
+
+    @staticmethod
+    def _marked_price(state, symbol, fallback):
+        quote = state.get('quotes', {}).get(symbol)
+        try:
+            return positive(quote['last']) if quote else positive(fallback)
+        except (KeyError, TypeError, Rejected):
+            return positive(fallback)
+
+    def _usage_in(self, state, symbol=None, exclude_pending=None):
+        symbol_used = Decimal(0)
+        account_used = Decimal(0)
+        pending_fee = Decimal(0)
+        for position in state.get('positions', []):
+            mark = self._marked_price(state, position['symbol'], position['entry'])
+            amount = mark * dec(position['remaining'])
+            account_used += amount
+            if position['symbol'] == symbol:
+                symbol_used += amount
+        for order in state.get('pending', []):
+            if order['id'] == exclude_pending:
+                continue
+            plan = order.get('plan') or {}
+            entry = positive(plan.get('entry') or order.get('price') or '0')
+            mark = self._marked_price(state, order['symbol'], entry)
+            amount = max(mark, entry) * dec(plan['quantity'])
+            account_used += amount
+            if order['symbol'] == symbol:
+                symbol_used += amount
+            pending_fee += amount * dec(self.policy(state).fee_rate)
+        return symbol_used, account_used, pending_fee
+
+    def _entry_limits_in(self, state, symbol):
+        instrument = state.get('instruments', {}).get(symbol) if isinstance(symbol, str) else None
+        if not isinstance(symbol, str) or not symbol.endswith('-USDT-SWAP') or not instrument:
+            return dict(supported=False, reason='请选择有效的 USDT 永续合约')
+        if not instrument.get('tradable', True):
+            return dict(supported=False, reason='当前合约不可开仓')
+        balance = dec(state['cash'])
+        symbol_used, account_used, _ = self._usage_in(state, symbol)
+        return dict(supported=True, reason=None, balance_basis='cashBal', balance=str(balance),
+            symbol=symbol, symbol_used_notional=str(symbol_used),
+            account_used_notional=str(account_used),
+            symbol_cap_multiple=str(self._symbol_multiple(symbol)), account_cap_multiple='37')
+
+    def entry_limits(self, symbol):
+        with self.read_transaction() as (_, state):
+            return self._entry_limits_in(state, symbol)
+
+    def _desktop_capacity(self, state, symbol, exclude_pending=None):
+        """Return raw and fee-reserved room under coin and whole-account caps."""
+        limits = self._entry_limits_in(state, symbol)
+        if not limits['supported']:
+            raise Rejected(limits.get('reason') or '余额额度无法核对')
+        balance = dec(limits['balance'])
+        coin_multiple = dec(limits['symbol_cap_multiple'])
+        symbol_used, account_used, pending_fee = self._usage_in(state, symbol, exclude_pending)
+        account_multiple = self.account_multiple
+        raw_room = max(Decimal(0), min(
+            coin_multiple * balance - symbol_used,
+            account_multiple * balance - account_used))
+        fee_rate = dec(self.policy(state).fee_rate)
+        coin_room_after_fees = max(Decimal(0),
+            coin_multiple * balance - symbol_used - coin_multiple * pending_fee) / (1 + coin_multiple * fee_rate)
+        account_room_after_fees = max(Decimal(0),
+            account_multiple * balance - account_used - account_multiple * pending_fee) / (1 + account_multiple * fee_rate)
+        return raw_room, min(coin_room_after_fees, account_room_after_fees)
+
+    def quantity_limit(self, state, symbol, entry, side, leverage, exclude_pending=None):
+        """Recheck both desktop notional caps at each paper fill."""
+        raw_room, after_fees = self._desktop_capacity(state, symbol, exclude_pending)
+        if raw_room <= 0 or after_fees <= 0:
+            return Decimal(0)
+        mark = self._marked_price(state, symbol, entry)
+        unit = max(mark, positive(entry))
+        return after_fees / unit
+
+    def _sizing_inputs(self, state, request):
+        multiple = self._desktop_multiple(request)
+        symbol = request.get('symbol')
+        limits = self._entry_limits_in(state, symbol)
+        if not limits['supported']:
+            raise Rejected(limits.get('reason') or '桌面余额额度无法核对')
+        balance = positive(limits['balance'], 'USDT 现金余额')
+        requested_input = balance * multiple
+        raw_room, after_fees = self._desktop_capacity(state, symbol)
+        if requested_input > raw_room:
+            raise Rejected('本次余额倍数超过该币或全账户剩余额度，请降低倍数后重新预览')
+        requested_reserve = min(requested_input, after_fees)
+        if requested_reserve <= 0:
+            raise Rejected('余额扣除开仓费预留后无剩余额度')
+        quote = self.quote(state, symbol)
+        if request.get('side') not in ('long', 'short'):
+            raise Rejected('方向无效')
+        direction = 1 if request.get('side') == 'long' else -1
+        if request.get('kind') == 'limit':
+            entry = positive(request.get('price'), '委托价格')
+        else:
+            field = 'ask' if direction == 1 else 'bid'
+            entry = positive(quote[field]) * (1 + direction * dec(self.policy(state).slippage_rate))
+        mark = positive(quote['last'])
+        requested_at_entry = requested_reserve * entry / max(mark, entry)
+        return direction, entry, mark, requested_input, requested_at_entry
+
+    def _size_desktop(self, state, request, reviewed_plan=None):
+        symbol = request.get('symbol')
+        _, _, mark, requested_input, requested_at_entry = self._sizing_inputs(state, request)
+        normalized = {key: value for key, value in request.items()
+                      if key not in ('client_surface', 'balance_multiple')}
+        candidate = next((pos for pos in state['positions'] if pos['symbol'] == symbol), None)
+        leverage = (dec(candidate['leverage']) if candidate else
+                    self.policy(state).target_leverage(symbol, state['instruments'][symbol]))
+        result = super().preview_in(state, normalized, reviewed_plan,
+            leverage_override=leverage, requested_exposure_notional=requested_at_entry,
+            include_policy_exposure=False, desktop_balance=True)
+        reserved_unit = max(mark, dec(result['entry']))
+        result.update(requested_reserved_notional=str(requested_input),
+            reserved_notional=str(reserved_unit * dec(result['quantity'])),
+            reserved_fee=str(reserved_unit * dec(result['quantity']) * dec(self.policy(state).fee_rate)))
+        if reviewed_plan is not None:
+            for field in ('quantity', 'notional', 'margin', 'risk', 'reserved_notional'):
+                if dec(result[field]) > dec(reviewed_plan[field]):
+                    raise Rejected('行情变化使本单超出已确认计划，请重新预览')
+            if dec(result['leverage']) != dec(reviewed_plan['leverage']):
+                raise Rejected('合约杠杆变化使本单超出已确认计划，请重新预览')
+            old_targets = reviewed_plan.get('take_profit_prices')
+            new_targets = result.get('take_profit_prices')
+            old_overrides = reviewed_plan.get('take_profit_overrides')
+            new_overrides = result.get('take_profit_overrides')
+            if (old_targets is not None and new_targets is not None
+                    and old_overrides is not None and new_overrides is not None
+                    and (len(old_targets) != len(new_targets) or len(old_overrides) != len(new_overrides)
+                         or any(value is not None and dec(old_targets[index]) != dec(new_targets[index])
+                                for index, value in enumerate(old_overrides)))):
+                raise Rejected('行情变化使止盈目标偏离预览，请重新预览')
+        return result
+
+    def preview_in(self, state, request, reviewed_plan=None):
+        if 'client_surface' in request or 'balance_multiple' in request:
+            return self._size_desktop(state, request, reviewed_plan)
+        return super().preview_in(state, request, reviewed_plan)
+
+    def preview(self, request):
+        with self.transaction() as (_, state):
+            plan = self._size_desktop(state, request)
+            previews = state.setdefault('previews', {})
+            state['previews'] = {key: value for key, value in previews.items()
+                                 if value.get('expires', 0) > self.clock()}
+            if len(state['previews']) >= 20:
+                state['previews'].pop(next(iter(state['previews'])))
+            identity = uuid.uuid4().hex
+            state['previews'][identity] = dict(request=request, plan=plan,
+                expires=self.clock() + self.preview_ttl_seconds,
+                revision=state['policy_revision'])
+            return dict(plan=plan, policy_revision=state['policy_revision'],
+                mode=self.mode, preview_id=identity,
+                entry_limits=self._entry_limits_in(state, request.get('symbol')))
+
+    def auto_stop(self, request):
+        """Calculate a cost-aware 1R stop using the requested paper exposure."""
+        with self.read_transaction() as (_, state):
+            direction, entry, _, _, requested_at_entry = self._sizing_inputs(state, request)
+            symbol = request['symbol']
+            limits = self._entry_limits_in(state, symbol)
+            existing = next((pos for pos in state['positions'] if pos['symbol'] == symbol), None)
+            if existing:
+                plan = self._size_desktop(state, dict(request, stop=existing['stop']))
+                return dict(stop=plan['stop'], plan=plan,
+                    policy_revision=state['policy_revision'], entry_limits=limits)
+            instrument = state['instruments'][symbol]
+            unit_cost = entry * (2 * dec(self.policy(state).fee_rate) + dec(self.policy(state).slippage_rate))
+            collateral_limit = self.available_entry_quantity_limit(state, entry,
+                self.policy(state).target_leverage(symbol, instrument), unit_cost)
+            quantity = floor_step(min(requested_at_entry / entry, collateral_limit), positive(instrument['step']))
+            if quantity < positive(instrument['minimum']):
+                raise Rejected('剩余仓位额度低于最小委托量')
+            equity = positive(self.equity(state))
+            distance = equity * dec(self.policy(state).risk_fraction) / quantity - unit_cost
+            stop = (ceil_step if direction == 1 else floor_step)(entry - direction * distance,
+                positive(instrument['tick']))
+            if distance <= 0 or stop <= 0 or (entry - stop) * direction <= 0:
+                raise Rejected('此余额倍数无法设置有效的 1R 止损，请降低倍数或检查价格')
+            ticket = dict(request, stop=str(stop))
+            plan = self._size_desktop(state, ticket)
+            if dec(plan['quantity']) < quantity:
+                distance = equity * dec(self.policy(state).risk_fraction) / dec(plan['quantity']) - unit_cost
+                stop = (ceil_step if direction == 1 else floor_step)(entry - direction * distance,
+                    positive(instrument['tick']))
+                if distance <= 0 or stop <= 0 or (entry - stop) * direction <= 0:
+                    raise Rejected('最终委托数量无法设置有效的 1R 止损')
+                plan = self._size_desktop(state, dict(request, stop=str(stop)))
+            return dict(stop=plan['stop'], plan=plan,
+                policy_revision=state['policy_revision'], entry_limits=limits)
+
+    def enter(self, key, request, revision, preview_id=None, confirmed_live=False):
+        self._validate_request_id(key)
+        if confirmed_live:
+            raise Rejected('服务当前为模拟模式，不接受实盘确认')
+        if not isinstance(preview_id, str) or not preview_id:
+            raise Rejected('模拟开仓必须绑定有效预览，请重新预览')
+        fingerprint = hashlib.sha256(encoded([request, revision, preview_id]).encode()).hexdigest()
+        with self.transaction() as (db, state):
+            previous = db.execute('SELECT fingerprint,body FROM receipts WHERE key=?', (key,)).fetchone()
+            if previous:
+                if previous[0] != fingerprint:
+                    raise Rejected('同一请求编号不能用于不同指令')
+                return json.loads(previous[1])
+            fenced = db.execute('SELECT 1 FROM desktop_request_fences WHERE request_id=?', (key,)).fetchone()
+            if fenced:
+                return dict(id=key, status='cancelled', mode=self.mode,
+                    message='请求未送达，已停止等待；本次没有发送开仓委托')
+            saved = state.get('previews', {}).get(preview_id)
+            if (not saved or saved.get('consumed_by') or saved.get('expires', 0) <= self.clock()
+                    or saved.get('request') != request or saved.get('revision') != revision
+                    or revision != state['policy_revision']):
+                raise Rejected('模拟预览已过期或参数变化，请重新预览')
+            sized = self._size_desktop(state, request, saved['plan'])
+            self.entry_guard(state, add_to=sized.get('add_to'))
+            self.day(state)
+            order = dict(id=key, **request, plan=sized, created=self.clock(),
+                expires=self.clock() + self.policy(state).pending_ttl_seconds,
+                entry_day=state['daily']['key'])
+            state['daily']['entries'] += 1
+            if request['kind'] == 'market':
+                self.fill(db, state, order, dec(sized['entry']))
+                status = 'filled'
+            else:
+                state['pending'].append(order)
+                status = 'pending'
+            saved['consumed_by'] = key
+            result = dict(id=key, status=status, mode=self.mode, plan=sized)
+            db.execute('INSERT INTO receipts VALUES(?,?,?)', (key, fingerprint, encoded(result)))
+            self.event(db, 'desktop_paper_entry_accepted', dict(id=key, status=status,
+                request=request, plan=sized))
+            return result
+
+    def _request_status_in(self, db, state, key):
+        row = db.execute('SELECT body FROM receipts WHERE key=?', (key,)).fetchone()
+        if not row:
+            fenced = db.execute('SELECT 1 FROM desktop_request_fences WHERE request_id=?', (key,)).fetchone()
+            if fenced:
+                return dict(id=key, status='cancelled', mode=self.mode,
+                    message='请求未送达，已停止等待；本次没有发送开仓委托')
+            return dict(id=key, status='not_found', mode=self.mode)
+        result = json.loads(row[0])
+        if any(position['id'] == key for position in state.get('positions', [])):
+            result['status'] = 'filled'
+        elif any(order['id'] == key for order in state.get('pending', [])):
+            result['status'] = 'pending'
+        elif any(position['id'] == key for position in state.get('closed', [])):
+            result['status'] = 'closed'
+        elif result.get('status') == 'pending':
+            for (body,) in db.execute("SELECT body FROM journal WHERE kind IN ('pending_cancelled','pending_cancelled_by_guard')"):
+                if json.loads(body).get('id') == key:
+                    result['status'] = 'cancelled'
+                    break
+            else:
+                for (body,) in db.execute("SELECT body FROM journal WHERE kind='paper_scale_in'"):
+                    if json.loads(body).get('order_id') == key:
+                        result['status'] = 'filled'
+                        break
+        return result
+
+    def request_status(self, key, fence_missing=False):
+        self._validate_request_id(key)
+        if not fence_missing:
+            with self.read_transaction() as (db, state):
+                return self._request_status_in(db, state, key)
+        with self.transaction() as (db, state):
+            result = self._request_status_in(db, state, key)
+            if result['status'] == 'not_found':
+                db.execute('INSERT OR IGNORE INTO desktop_request_fences VALUES(?,?)', (key, self.clock()))
+                self.event(db, 'desktop_request_fenced', dict(id=key))
+                return dict(id=key, status='cancelled', mode=self.mode,
+                    message='请求未送达，已停止等待；本次没有发送开仓委托')
+            return result
+
+    def desktop_snapshot(self, symbol):
+        """Return the desktop projection for one selected market contract."""
+        with self.read_transaction() as (_, state):
+            quote = state.get('quotes', {}).get(symbol)
+            instrument = state.get('instruments', {}).get(symbol)
+            policy = self.policy(state)
+            return dict(mode=self.mode, account_id=self.account_id,
+                policy_revision=state['policy_revision'], server_time=self.clock(),
+                private_error=state.get('quote_error'),
+                entry_limits=self._entry_limits_in(state, symbol),
+                positions=[{key: position[key] for key in ('id', 'symbol', 'side', 'stop', 'entry', 'remaining')}
+                           for position in state.get('positions', [])],
+                pending=[{key: order.get(key) for key in ('id', 'symbol', 'side', 'price')}
+                         for order in state.get('pending', [])],
+                quotes=({symbol: {key: quote[key] for key in ('bid', 'ask', 'last', 'time')}} if quote else {}),
+                instruments=({symbol: {key: instrument[key] for key in ('tick', 'tradable') if key in instrument}}
+                             if instrument else {}),
+                policy={'slippage_rate': policy.slippage_rate},
+                equity=str(self.equity(state)))
