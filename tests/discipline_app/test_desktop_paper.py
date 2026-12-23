@@ -386,7 +386,8 @@ def test_desktop_snapshot_exposes_only_swift_projection_and_selected_market(tmp_
 
     assert set(snapshot) == {'mode', 'account_id', 'policy_revision', 'server_time', 'private_error',
         'entry_limits', 'positions', 'pending', 'pending_ttl_seconds', 'recent_cancellations',
-        'quotes', 'instruments', 'policy', 'equity'}
+        'quotes', 'instruments', 'policy', 'equity', 'cooldown_until', 'loss_streak'}
+    assert snapshot['cooldown_until'] == snapshot['loss_streak'] == 0
     assert snapshot['recent_cancellations'] == []
     assert snapshot['pending_ttl_seconds'] == 900
     assert set(snapshot['quotes']) == {'BTC-USDT-SWAP'}
@@ -416,6 +417,35 @@ def test_chart_estimate_snapshot_projects_policy_and_fee_reserved_capacity_witho
             take_profits=targets, balance_multiple='10'))['plan']
         assert result['risk_limited'] and result['quantity'] == quantity
         assert result['take_profit_prices'] == targets
+
+
+def test_scale_in_snapshot_budget_matches_preview_and_minimum_quantity_gate(tmp_path):
+    book, _ = make_book(tmp_path)
+    _, _, position_id = preview_enter(book, ticket(balance_multiple='.05'))
+    position = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    add_request = ticket(stop=position['stop'], balance_multiple='.05')
+
+    allowed_snapshot = book.desktop_snapshot('BTC-USDT-SWAP')
+    allowed = book.preview(add_request)['plan']
+    allowed_budget = Decimal(allowed_snapshot['scale_in_remaining_budget'])
+    assert allowed['add_to'] == position_id
+    assert allowed_budget == (Decimal(allowed['merged_budget'])
+        - Decimal(allowed['merged_risk']) + Decimal(allowed['risk']))
+    instrument = allowed_snapshot['instruments']['BTC-USDT-SWAP']
+    assert instrument['minimum'] == '.001' and instrument['step'] == '.001'
+    assert Decimal(allowed['quantity']) >= Decimal(instrument['minimum'])
+
+    # Lower only the stored policy fraction to leave a positive budget smaller
+    # than the risk required for one instrument minimum. Preview must reject it.
+    prior_position_risk = Decimal(allowed['merged_risk']) - Decimal(allowed['risk'])
+    with book.transaction() as (_, state):
+        state['policy']['risk_fraction'] = str(
+            (prior_position_risk + Decimal('.0001')) / book.equity(state))
+    limited_snapshot = book.desktop_snapshot('BTC-USDT-SWAP')
+    limited_budget = Decimal(limited_snapshot['scale_in_remaining_budget'])
+    assert Decimal(0) < limited_budget < Decimal(instrument['minimum']) * Decimal('5')
+    with pytest.raises(Rejected, match='风险允许数量低于最小委托量'):
+        book.preview(add_request)
 
 
 def test_position_protection_projection_has_complete_ladder_and_stable_revision(tmp_path):

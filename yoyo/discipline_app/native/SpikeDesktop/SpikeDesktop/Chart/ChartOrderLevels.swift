@@ -79,6 +79,53 @@ struct ChartOrderLevel: Identifiable, Equatable {
         return levels
     }
 
+    static func pendingLevels(_ order: DesktopOrder.Pending) -> [Self] {
+        let long = order.side == "long"
+        guard long || order.side == "short", let entry = order.price(at: .entry) else { return [] }
+        var result = [Self(id: .pending, price: entry, long: long)]
+        if let stop = order.price(at: .stop) { result.append(.init(id: .stop, price: stop, long: long)) }
+        for i in (order.takeProfitPrices ?? []).indices {
+            if let price = order.price(at: .target(i)) {
+                result.append(.init(id: .target(i), price: price, long: long))
+            }
+        }
+        return result
+    }
+
+    // Preview only automatic targets when repricing a resting entry or stop.
+    // Explicit tiers keep their trigger, as they do in the paper book.
+    static func pendingEstimate(_ order: DesktopOrder.Pending, basis: ProtectionEstimate.Basis,
+                                tick: Decimal, moving: Self?) -> ProtectionEstimate? {
+        guard order.addTo == nil, tick > 0, let size = DesktopOrder.input(order.quantity ?? "") else { return nil }
+        func price(_ level: PaperLevel) -> Decimal? {
+            if let moving, moving.pendingLevel == level { return moving.price }
+            return order.price(at: level)
+        }
+        guard let entry = price(.entry), let stop = price(.stop) else { return nil }
+        let long = order.side == "long"
+        let distance = long ? entry - stop : stop - entry
+        guard distance > 0 else { return nil }
+        let risk = distance + entry * (2 * basis.fee + basis.slip)
+        let repricing = moving?.id == .pending || moving?.id == .stop
+        let targets = basis.fractions.indices.map { i -> Decimal? in
+            if repricing, let overrides = order.takeProfitOverrides, overrides.indices.contains(i), overrides[i] == nil {
+                return basis.automatic(i, entry: entry, risk: risk, long: long, tick: tick)
+            }
+            return price(.target(i))
+        }
+        return ProtectionEstimate(basis: basis, long: long, entry: entry, entryFee: entry * size * basis.fee,
+                                  original: size, remaining: size, stop: stop, prices: targets)
+    }
+
+    var pendingLevel: PaperLevel? {
+        switch id {
+        case .pending: return .entry
+        case .target(let index): return .target(index)
+        case .stop: return .stop
+        case .limit, .market: return nil
+        }
+    }
+
     func adjustedPrice(_ point: CGPoint, from start: CGPoint? = nil, in mapper: ChartCoordinateMapper, tick: Decimal) -> String? {
         guard mapper.plot.contains(point) else { return nil }
         // When adjacent labels were separated, drag by the same distance as
@@ -303,15 +350,33 @@ extension DesktopOrderSession {
 }
 
 extension DesktopCandleCanvas {
-    func orderOverlay(_ mapper: ChartCoordinateMapper) -> ChartOrderOverlay? {
+    func orderOverlay(_ mapper: ChartCoordinateMapper, resting: Bool = false) -> ChartOrderOverlay? {
         guard let store = orderStore, store.showTradeLevels,
-              store.orderSession?.showsChartDraft == true || activePaperChart?.pending != nil else { return nil }
-        return ChartOrderOverlay(store: store, mapper: mapper, pending: activePaperChart?.pending,
+              resting ? activePaperChart?.pending != nil : store.orderSession?.showsChartDraft == true else { return nil }
+        return ChartOrderOverlay(store: store, mapper: mapper, pending: resting ? activePaperChart?.pending : nil,
                                  palette: palette, topInset: paperTopInset, allowEditing: activeTool == .select,
                                  pointer: controller.hoverPoint)
     }
 
+    func pendingHit(_ point: CGPoint, mapper: ChartCoordinateMapper) -> ChartOrderLayout.Hit? {
+        guard let overlay = orderOverlay(mapper, resting: true) else { return nil }
+        if let hit = overlay.hit(point) { return hit }
+        // Labels own their area. Bare lines yield to drawings, alerts and
+        // existing position controls on the same contract.
+        guard activePaperChart?.position == nil, mapper.plot.contains(point),
+              DrawingHitTest.hitTestPriceAlert(point: point, alerts: priceAlerts, mapper: mapper) == nil else { return nil }
+        if config.wrappedValue.showDrawings && !drawingsLocked,
+           DrawingHitTest.hitTest(point: point, drawings: drawings, mapper: mapper) != nil { return nil }
+        return overlay.hit(point, line: true)
+    }
+
     func beginOrderDrag(at point: CGPoint, mapper: ChartCoordinateMapper) -> Bool {
+        if let chart = activePaperChart, let tick = chart.pendingTick,
+           let hit = pendingHit(point, mapper: mapper) {
+            controller.glide = nil
+            chart.pendingDrag = .init(original: hit.level, start: point, period: period, tick: tick)
+            return true
+        }
         guard let order = orderStore?.orderSession, let market = order.market,
               let hit = orderOverlay(mapper)?.hit(point) else { return false }
         controller.glide = nil
@@ -321,6 +386,20 @@ extension DesktopCandleCanvas {
     }
 
     func finishOrderDrag(at point: CGPoint, metrics: ChartLayoutMetrics) {
+        if let chart = tradeWorkspace?.paperChart, var drag = chart.pendingDrag {
+            chart.pendingDrag = nil
+            guard let store = orderStore, store.showTradeLevels, chart === activePaperChart, chart.canAmend,
+                  let order = chart.pending, drag.period == period, drag.tick == chart.pendingTick,
+                  activeTool == .select, !store.hasModalOverlayOpen,
+                  let mapper = buildMapper(metrics: metrics, rightOffset: controller.rightOffsetBars) else { return }
+            drag.update(point, mapper: mapper)
+            guard let next = drag.preview, let level = next.pendingLevel,
+                  next.price != order.price(at: level) else { return }
+            do {
+                chart.amendment = try PaperPendingEdit(order: order, level: level, price: next.price)
+            } catch { store.showToast(error.localizedDescription) }
+            return
+        }
         guard let order = tradeWorkspace?.orderSession, var drag = order.chartDrag else { return }
         order.chartDrag = nil
         guard let store = orderStore, store.showTradeLevels, store.orderSession === order, order.symbol == symbol,
@@ -351,8 +430,8 @@ extension DesktopCandleCanvas {
     }
 }
 
-/// Stitch da72e899b5814d389fb068c6c74be97a. Only draft handles accept a
-/// gesture. The underlying chart keeps its crosshair, drawing and zoom events.
+/// Drafts and resting paper orders use independent layouts and gestures.
+/// A resting price is committed only after an explicit user confirmation.
 struct ChartOrderOverlay: View {
     let store: WorkspaceStore
     let mapper: ChartCoordinateMapper
@@ -363,12 +442,19 @@ struct ChartOrderOverlay: View {
     let pointer: CGPoint?
 
     private var session: DesktopOrderSession? {
-        guard let order = store.orderSession, order.tabID == store.activeTab.id,
+        guard pending == nil, let order = store.orderSession, order.tabID == store.activeTab.id,
               order.symbol == store.activeTab.symbol, order.showsChartDraft else { return nil }
         return order
     }
 
     private func originalLevels(estimate: ProtectionEstimate?) -> [ChartOrderLevel] {
+        if let pending {
+            return ChartOrderLevel.pendingLevels(pending).map { level in
+                guard pendingPreview != nil, case .target(let i) = level.id,
+                      let price = estimate?.targets[i]?.price else { return level }
+                return ChartOrderLevel(id: level.id, price: price, long: level.long)
+            }
+        }
         var result: [ChartOrderLevel] = []
         if let session {
             result = ChartOrderLevel.levels(draft: session.draft,
@@ -394,36 +480,70 @@ struct ChartOrderOverlay: View {
                 }
             }
         }
-        if let pending, let price = DesktopOrder.number(pending.price), price > 0 {
-            result.append(.init(id: .pending, price: price, long: pending.side == "long"))
-        }
         return result
     }
 
     private var sharesChart: Bool {
-        store.paperChartContext != nil && store.paperChart.position != nil
+        store.paperChartContext != nil && (store.paperChart.position != nil ||
+            (pending == nil && store.paperChart.pending != nil))
+    }
+
+    private var drag: ChartOrderDrag? {
+        pending == nil ? session?.chartDrag : store.paperChart.pendingDrag
+    }
+
+    private var pendingPreview: ChartOrderLevel? {
+        guard let pending else { return nil }
+        if let moving = drag?.preview { return moving }
+        guard let edit = store.paperChart.amendment, edit.order == pending,
+              let level = ChartOrderLevel.pendingLevels(pending).first(where: { $0.pendingLevel == edit.level })
+        else { return nil }
+        return .init(id: level.id, price: edit.price, long: level.long)
     }
 
     private var editable: Bool {
-        allowEditing && session?.busy == false && session?.review == nil && !store.hasModalOverlayOpen
+        guard allowEditing, !store.hasModalOverlayOpen, store.paperChart.amendment == nil,
+              !store.paperChart.amending else { return false }
+        if let pending {
+            let order = store.orderSession
+            return store.paperChart.canAmend && store.paperChart.pending == pending &&
+                order?.busy != true && order?.review == nil && order?.intent == nil
+        }
+        return session?.busy == false && session?.review == nil
+    }
+
+    private func editable(_ level: ChartOrderLevel) -> Bool {
+        if let pending { return editable && (level.id != .stop || pending.addTo == nil) }
+        return editable && level.isEditable(adding: session?.market?.position != nil)
     }
 
     private func layout(estimate: ProtectionEstimate?) -> ChartOrderLayout {
         ChartOrderLayout(levels: originalLevels(estimate: estimate), mapper: mapper, topInset: sharesChart ? max(90, topInset) : topInset,
-                         allowsProtection: editable && session?.market?.position == nil,
-                         leftAligned: sharesChart, moving: session?.chartDrag?.preview, pointer: pointer)
+                         allowsProtection: pending == nil && editable && session?.market?.position == nil,
+                         leftAligned: sharesChart, moving: pendingPreview ?? drag?.preview, pointer: pointer)
     }
 
-    func hit(_ point: CGPoint) -> ChartOrderLayout.Hit? {
-        guard editable, mapper.plot.width > 104, let session,
-              let hit = layout(estimate: session.calculatedStop && session.automaticPlan == nil ? session.chartEstimate : nil).hit(point),
-              hit.level.isEditable(adding: session.market?.position != nil) else { return nil }
+    func hit(_ point: CGPoint, line: Bool = false) -> ChartOrderLayout.Hit? {
+        guard editable, mapper.plot.width > 104 else { return nil }
+        let layout = layout(estimate: session?.calculatedStop == true && session?.automaticPlan == nil ? session?.chartEstimate : nil)
+        if line {
+            guard pending != nil, let row = layout.rows.min(by: { abs(point.y - $0.y) < abs(point.y - $1.y) }),
+                  abs(row.y - point.y) <= 4, editable(row.level) else { return nil }
+            return .init(level: row.level, creating: false)
+        }
+        guard let hit = layout.hit(point), editable(hit.level) else { return nil }
         return hit
+    }
+
+    private var estimate: ProtectionEstimate? {
+        guard let pending else { return session?.chartEstimate }
+        guard let basis = store.paperChart.pendingBasis, let tick = store.paperChart.pendingTick else { return nil }
+        return ChartOrderLevel.pendingEstimate(pending, basis: basis, tick: tick, moving: pendingPreview)
     }
 
     var body: some View {
         let plot = mapper.plot
-        let estimate = session?.chartEstimate
+        let estimate = self.estimate
         let layout = layout(estimate: estimate)
         let rows = layout.rows
         let box = store.showTradeBox ? layout.referenceBox(mapper: mapper, automaticTarget: estimate?.targets[0]?.price) : nil
@@ -438,7 +558,7 @@ struct ChartOrderOverlay: View {
                             var line = Path()
                             line.move(to: CGPoint(x: plot.minX, y: row.y))
                             line.addLine(to: CGPoint(x: plot.maxX, y: row.y))
-                            context.stroke(line, with: .color(tint.opacity(session?.chartDrag?.original.id == row.id ? 0.9 : 0.42)),
+                            context.stroke(line, with: .color(tint.opacity(drag?.original.id == row.id ? 0.9 : 0.42)),
                                            style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
                         }
                         if abs(row.y - row.center) > 1 {
@@ -468,9 +588,42 @@ struct ChartOrderOverlay: View {
         }
     }
 
+    @ViewBuilder var amendmentPrompt: some View {
+        if let pending, let edit = store.paperChart.amendment, edit.order == pending,
+           let source = store.paperChartContext {
+            HStack(spacing: 10) {
+                Text(edit.title + "  " + edit.oldPrice.description + " → " + edit.price.description)
+                    .font(.system(size: 12, weight: .medium)).monospacedDigit().foregroundStyle(palette.textPrimary)
+                Button("取消") { store.paperChart.amendment = nil }.foregroundStyle(palette.textSecondary)
+                Button {
+                    let chart = store.paperChart
+                    guard chart.amendment?.id == edit.id, store.paperChartContext == source, store.showTradeLevels else { return }
+                    chart.amendment = nil
+                    Task { @MainActor in
+                        guard store.paperChartContext == source, store.orderSession?.busy != true,
+                              store.orderSession?.review == nil, store.orderSession?.intent == nil else { return }
+                        if let message = await chart.amend(edit, in: source), store.paperChartContext == source {
+                            store.showToast(message)
+                            await store.orderSession?.refresh()
+                        }
+                    }
+                } label: {
+                    Text("确认模拟改单").fontWeight(.semibold).foregroundStyle(palette.accent)
+                        .padding(.horizontal, 10).frame(height: 27).background(palette.accentSoft, in: Capsule())
+                }
+            }
+            .font(.system(size: 12)).buttonStyle(.plain)
+            .padding(9).background(palette.cardElevatedBg, in: RoundedRectangle(cornerRadius: 10))
+            .shadow(color: Color.black.opacity(0.15), radius: 6)
+            .padding(.trailing, TradeReferenceBox.axisInset).padding(.bottom, 14)
+            .frame(width: mapper.plot.width, height: mapper.plot.height, alignment: .bottomTrailing)
+            .offset(x: mapper.plot.minX, y: mapper.plot.minY)
+        }
+    }
+
     private func protectionHandle(_ control: ChartOrderLayout.Handle) -> some View {
         let tint = control.kind == .stop ? palette.bear : palette.bull
-        let active = session?.chartDrag?.original.id == control.kind
+        let active = drag?.original.id == control.kind
         let shape = RoundedRectangle(cornerRadius: 5)
         return Text(control.title)
             .font(.system(size: 11.5, weight: .bold)).foregroundStyle(tint)
@@ -493,7 +646,7 @@ struct ChartOrderOverlay: View {
         let level = row.level
         let warning = session?.chartDrag?.preview?.id == level.id ? session?.chartProtectionIssue(for: level) : nil
         let tint = warning == nil ? color(level) : palette.warn
-        let editable = self.editable && level.isEditable(adding: session?.market?.position != nil)
+        let editable = self.editable(level)
         let arrow = row.y < mapper.plot.minY ? "↑ " : row.y > mapper.plot.maxY ? "↓ " : ""
         let badge = HStack(spacing: 5) {
             if let warning {
@@ -504,7 +657,7 @@ struct ChartOrderOverlay: View {
                 } else if level.id == .limit || level.id == .market {
                     Image(systemName: session?.review == nil ? "pencil" : "doc.text.magnifyingglass")
                         .font(.system(size: 10))
-                } else if editable && (width > 145 || session?.chartDrag?.original.id == level.id) {
+                } else if editable && (width > 145 || drag?.original.id == level.id) {
                     Image(systemName: "arrow.up.and.down").font(.system(size: 9, weight: .medium))
                 }
             }
@@ -530,12 +683,12 @@ struct ChartOrderOverlay: View {
         }
         .font(.system(size: 11.5, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.72)
         .foregroundStyle(tint).padding(.horizontal, 6).frame(height: 22)
-        .background(tint.opacity(session?.chartDrag?.original.id == level.id ? 0.15 : 0), in: RoundedRectangle(cornerRadius: 3))
+        .background(tint.opacity(drag?.original.id == level.id ? 0.15 : 0), in: RoundedRectangle(cornerRadius: 3))
         .background(palette.canvasBg, in: RoundedRectangle(cornerRadius: 3))
         .frame(width: width, alignment: .trailing)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint(level.id == .pending ? "模拟挂单" : session?.review == nil ? "下单草稿" : "下单预览")
+        .accessibilityHint(pending != nil ? (editable ? "拖动修改模拟挂单" : "模拟挂单") : session?.review == nil ? "下单草稿" : "下单预览")
         badge
     }
 }

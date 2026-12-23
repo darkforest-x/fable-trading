@@ -51,6 +51,9 @@ enum DesktopOrder {
     struct Pending: Decodable, Equatable {
         let id, symbol, side, price: String
         var expires: Double?
+        var stop, revision, quantity, addTo: String?
+        var takeProfitPrices: [String]?
+        var takeProfitOverrides: [String?]?
     }
 
     struct Cancellation: Decodable, Identifiable {
@@ -121,6 +124,11 @@ enum DesktopOrder {
         var recentCancellations: [Cancellation]?
         var accountSynced: Bool?
         var privateAt: Double?
+        var cooldownUntil: Double?
+        var lossStreak: Int?
+        var scaleInRemainingBudget: String?
+
+        var coolingDown: Bool { (cooldownUntil ?? 0) > serverTime }
 
         func hasVerifiedProtection(_ position: Position) -> Bool {
             guard mode == "okx_live", accountSynced == true, let privateAt,
@@ -365,6 +373,23 @@ final class DesktopOrderService: NSObject, DesktopOrderServing, DesktopPaperMana
 }
 
 extension DesktopOrderService: PaperChartServing {
+    func amendPaperOrder(_ edit: PaperPendingEdit) async throws -> String {
+        struct Reply: Decodable {
+            let id, mode, status, revision: String
+        }
+        let id = edit.order.id
+        guard id.range(of: #"^[a-f0-9]{32}$"#, options: .regularExpression) != nil else {
+            throw DesktopOrder.Failure("模拟挂单编号无效")
+        }
+        let result: Reply = try await send("orders/\(id)/amend", account: DesktopOrder.Account.paper.id,
+                                           body: Self.encode(edit.body))
+        guard result.id == id, result.mode == "paper", result.status == "amended",
+              !result.revision.isEmpty, result.revision != edit.body.revision else {
+            throw DesktopOrder.Failure("未能核对改单，请刷新挂单")
+        }
+        return result.revision
+    }
+
     func paperSnapshot(symbol: String) async throws -> DesktopOrder.Snapshot {
         try await snapshot(account: DesktopOrder.Account.paper.id, symbol: symbol)
     }

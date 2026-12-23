@@ -5,6 +5,7 @@ SQLite durability. Desktop balance multiples add a 10x/5x per-contract cap and
 37x account-wide cap; they are not exchange leverage. This module has no
 exchange client and never sends network or order requests.
 """
+import copy
 import hashlib
 import json
 import time
@@ -13,6 +14,7 @@ from decimal import Decimal
 
 from .book import Book, encoded
 from .policy import Policy, Rejected, desktop_auto_stop, dec, floor_step, positive, price_on_step
+from .scaling import remaining_risk
 
 
 class DesktopPaperBook(Book):
@@ -147,20 +149,14 @@ class DesktopPaperBook(Book):
         unit = max(mark, positive(entry))
         return after_fees / unit
 
-    def _sizing_inputs(self, state, request):
+    def _sizing_inputs(self, state, request, *, fixed_quantity=None):
         multiple = self._desktop_multiple(request)
         symbol = request.get('symbol')
         limits = self._entry_limits_in(state, symbol)
         if not limits['supported']:
             raise Rejected(limits.get('reason') or '桌面余额额度无法核对')
         balance = positive(limits['balance'], 'USDT 现金余额')
-        requested_input = balance * multiple
         raw_room, after_fees = self._desktop_capacity(state, symbol)
-        if requested_input > raw_room:
-            raise Rejected('本次余额倍数超过该币或全账户剩余额度，请降低倍数后重新预览')
-        requested_reserve = min(requested_input, after_fees)
-        if requested_reserve <= 0:
-            raise Rejected('余额扣除开仓费预留后无剩余额度')
         quote = self.quote(state, symbol)
         if request.get('side') not in ('long', 'short'):
             raise Rejected('方向无效')
@@ -171,12 +167,26 @@ class DesktopPaperBook(Book):
             field = 'ask' if direction == 1 else 'bid'
             entry = positive(quote[field]) * (1 + direction * dec(self.policy(state).slippage_rate))
         mark = positive(quote['last'])
+        if fixed_quantity is not None:
+            # Only an amendment can supply the quantity from the stored order.
+            # Revalue that quantity at today's mark, not the initial UI slider.
+            reserve = fixed_quantity * max(mark, entry)
+            if reserve > min(raw_room, after_fees):
+                raise Rejected('按原委托数量改单将超过剩余额度')
+            return direction, entry, mark, reserve, fixed_quantity * entry
+        requested_input = balance * multiple
+        if requested_input > raw_room:
+            raise Rejected('本次余额倍数超过该币或全账户剩余额度，请降低倍数后重新预览')
+        requested_reserve = min(requested_input, after_fees)
+        if requested_reserve <= 0:
+            raise Rejected('余额扣除开仓费预留后无剩余额度')
         requested_at_entry = requested_reserve * entry / max(mark, entry)
         return direction, entry, mark, requested_input, requested_at_entry
 
-    def _size_desktop(self, state, request, reviewed_plan=None):
+    def _size_desktop(self, state, request, reviewed_plan=None, *, fixed_quantity=None):
         symbol = request.get('symbol')
-        _, _, mark, requested_input, requested_at_entry = self._sizing_inputs(state, request)
+        _, _, mark, requested_input, requested_at_entry = self._sizing_inputs(
+            state, request, fixed_quantity=fixed_quantity)
         normalized = {key: value for key, value in request.items()
                       if key not in ('client_surface', 'balance_multiple')}
         candidate = next((pos for pos in state['positions'] if pos['symbol'] == symbol), None)
@@ -353,8 +363,15 @@ class DesktopPaperBook(Book):
         cancellations = [(at, json.loads(body)) for at, body in rows]
         missing = {event['id'] for _, event in cancellations}
         tickets = {}
-        for (body,) in db.execute("SELECT body FROM journal WHERE kind='desktop_paper_entry_accepted' ORDER BY seq DESC"):
+        amendments = {}
+        for kind, body in db.execute("""SELECT kind, body FROM journal
+                WHERE kind IN ('desktop_paper_entry_accepted', 'desktop_pending_amended')
+                ORDER BY seq DESC"""):
             event = json.loads(body)
+            if kind == 'desktop_pending_amended':
+                if event.get('id') in missing:
+                    amendments.setdefault(event['id'], event['plan']['entry'])
+                continue
             if event.get('id') in missing and event.get('status') == 'pending':
                 tickets[event['id']] = event['request']
                 missing.remove(event['id'])
@@ -365,8 +382,145 @@ class DesktopPaperBook(Book):
             ticket = tickets.get(event['id'])
             if ticket:
                 result.append(dict(id=event['id'], symbol=ticket['symbol'], side=ticket['side'],
-                    price=ticket['price'], time=at, reason=event.get('reason') or '已手动撤单'))
+                    price=amendments.get(event['id'], ticket['price']), time=at,
+                    reason=event.get('reason') or '已手动撤单'))
         return result
+
+    @staticmethod
+    def pending_revision(order):
+        """Return an opaque token for the current amendable pending order."""
+        plan = order.get('plan') or {}
+        values = dict(id=order.get('id'), symbol=order.get('symbol'), side=order.get('side'),
+            kind=order.get('kind'), price=order.get('price'), stop=plan.get('stop'),
+            take_profit_prices=plan.get('take_profit_prices'), quantity=plan.get('quantity'),
+            expires=order.get('expires'), add_to=plan.get('add_to'),
+            parent_snapshot=plan.get('parent_snapshot'), plan=plan)
+        digest = hashlib.sha256(encoded(values).encode()).hexdigest()
+        return 'paper-pending-v1:' + digest
+
+    def amend_pending(self, key, identity, symbol, revision, target, price, tier_index=None):
+        """Atomically amend one pending paper price while preserving its identity and size."""
+        self._validate_request_id(key)
+        if target not in ('entry', 'stop', 'tier'):
+            raise Rejected('改单目标无效')
+        if (target == 'tier') != (tier_index is not None):
+            raise Rejected('止盈档位编号与改单目标不匹配')
+        if tier_index is not None and (type(tier_index) is not int or tier_index < 0):
+            raise Rejected('止盈档位编号无效')
+        raw_price = positive(price, '改单价格')
+        request_payload = dict(action='amend_pending', id=identity, symbol=symbol,
+            revision=revision, target=target, tier_index=tier_index, price=str(raw_price))
+
+        def execute(db, state):
+            order = next((item for item in state.get('pending', []) if item.get('id') == identity), None)
+            if order is None:
+                raise Rejected('挂单不存在，可能已成交、撤销或被替换')
+            if order.get('symbol') != symbol:
+                raise Rejected('挂单币种已变化，请刷新后重试')
+            if self.clock() >= order.get('expires', 0):
+                raise Rejected('挂单已过期，不能改单')
+            if revision != self.pending_revision(order):
+                raise Rejected('挂单已变化，请刷新后重试')
+            if order.get('kind') != 'limit':
+                raise Rejected('只有限价挂单可以改单')
+
+            plan = order.get('plan')
+            if not isinstance(plan, dict) or not plan.get('quantity'):
+                raise Rejected('挂单计划不完整，不能改单')
+            add_to = plan.get('add_to')
+            if target == 'stop' and add_to:
+                raise Rejected('加仓挂单继承父仓止损，不能改单')
+
+            instrument = state.get('instruments', {}).get(symbol)
+            if not isinstance(instrument, dict) or instrument.get('tick') is None:
+                raise Rejected('合约价格精度缺失，不能改单')
+            tick = positive(instrument['tick'], '最小价格单位')
+            if not price_on_step(raw_price, tick, '改单价格'):
+                raise Rejected('改单价格不符合最小价格单位')
+            quote = self.quote(state, symbol)
+            direction = 1 if order.get('side') == 'long' else -1
+
+            request = {name: order[name] for name in (
+                'symbol', 'side', 'kind', 'price', 'stop', 'fraction', 'sizing_mode',
+                'leverage', 'client_surface', 'balance_multiple') if name in order}
+            overrides = plan.get('take_profit_overrides')
+            if not isinstance(overrides, list):
+                overrides = order.get('take_profits')
+            if overrides is not None:
+                request['take_profits'] = list(overrides)
+
+            if target == 'entry':
+                marketable = (positive(quote['ask']) <= raw_price if direction == 1
+                              else positive(quote['bid']) >= raw_price)
+                if marketable:
+                    raise Rejected('改单价格已触及行情，不能改成可立即成交的委托')
+                request['price'] = format(raw_price, 'f')
+            elif target == 'stop':
+                request['stop'] = format(raw_price, 'f')
+            else:
+                policy = self.policy(state)
+                if tier_index >= len(policy.take_profits):
+                    raise Rejected('止盈档位与当前规则不匹配')
+                count = len(policy.take_profits)
+                if not isinstance(overrides, list) or len(overrides) != count:
+                    overrides = [None] * count
+                overrides[tier_index] = format(raw_price, 'f')
+                request['take_profits'] = overrides
+
+            # The book's normal entry preview rejects a same-symbol pending
+            # order. Exclude only this order while running all existing checks.
+            order_index = state['pending'].index(order)
+            state['pending'].pop(order_index)
+            reviewed = copy.deepcopy(plan)
+            reviewed_quantity = dec(plan['quantity'])
+            new_entry = positive(request['price'], '委托价格')
+            new_stop = positive(plan['stop'] if add_to else request['stop'], '止损价格')
+            new_leverage = positive(plan['leverage'], '杠杆')
+            new_mark = self._marked_price(state, symbol, new_entry)
+            new_distance = (new_entry - new_stop) * direction
+            new_unit_cost = new_entry * (2 * dec(self.policy(state).fee_rate)
+                + dec(self.policy(state).slippage_rate))
+            # Keep the original base quantity as the sole old-plan ceiling.
+            # Rebase price-dependent limits so the normal preview can check
+            # the amended entry and stop against today's risk and cash limits.
+            reviewed.update(quantity=str(reviewed_quantity),
+                notional=str(reviewed_quantity * new_entry),
+                margin=str(reviewed_quantity * new_entry / new_leverage),
+                risk=str(reviewed_quantity * (new_distance + new_unit_cost)),
+                reserved_notional=str(max(new_mark, new_entry) * reviewed_quantity))
+            if target == 'tier':
+                reviewed_overrides = list(reviewed.get('take_profit_overrides') or [None] * len(overrides))
+                reviewed_targets = list(reviewed.get('take_profit_prices') or [])
+                if len(reviewed_overrides) != len(overrides) or len(reviewed_targets) != len(overrides):
+                    state['pending'].insert(order_index, order)
+                    raise Rejected('止盈档位与已保存计划不匹配')
+                reviewed_overrides[tier_index] = format(raw_price, 'f')
+                reviewed_targets[tier_index] = format(raw_price, 'f')
+                reviewed['take_profit_overrides'] = reviewed_overrides
+                reviewed['take_profit_prices'] = reviewed_targets
+            try:
+                updated_plan = self._size_desktop(state, request, reviewed, fixed_quantity=reviewed_quantity)
+            finally:
+                state['pending'].insert(order_index, order)
+
+            if dec(updated_plan['quantity']) != dec(plan['quantity']):
+                raise Rejected('剩余额度变化会影响原委托数量，请刷新后重试')
+
+            order.update(request)
+            order['price'] = updated_plan['entry']
+            order['stop'] = updated_plan['stop']
+            order['take_profits'] = updated_plan.get('take_profit_overrides')
+            order['plan'] = updated_plan
+            new_revision = self.pending_revision(order)
+            self.event(db, 'desktop_pending_amended', dict(id=identity, symbol=symbol,
+                target=target, tier_index=tier_index, price=format(raw_price, 'f'),
+                revision=new_revision, plan=updated_plan, expires=order['expires']))
+            return dict(id=identity, status='amended', mode=self.mode, revision=new_revision,
+                price=updated_plan['entry'], stop=updated_plan['stop'],
+                take_profit_prices=updated_plan.get('take_profit_prices'),
+                quantity=updated_plan['quantity'], expires=order['expires'])
+
+        return self.command(key, request_payload, execute)
 
     def desktop_snapshot(self, symbol):
         """Return the desktop projection for one selected market contract."""
@@ -406,20 +560,36 @@ class DesktopPaperBook(Book):
                         else None),
                     protection_revision=self.protection_revision(state, position))
                 positions.append(projected)
-            return dict(mode=self.mode, account_id=self.account_id,
+            snapshot = dict(mode=self.mode, account_id=self.account_id,
                 policy_revision=state['policy_revision'], server_time=self.clock(),
+                cooldown_until=state['cooldown_until'], loss_streak=state['loss_streak'],
                 private_error=state.get('quote_error'),
                 entry_limits=limits,
                 positions=positions,
                 pending_ttl_seconds=policy.pending_ttl_seconds,
                 recent_cancellations=self._recent_cancellations(db),
-                pending=[{key: order.get(key) for key in ('id', 'symbol', 'side', 'price', 'expires')}
-                         for order in state.get('pending', [])],
+                pending=[dict(id=order.get('id'), symbol=order.get('symbol'), side=order.get('side'),
+                    price=order.get('price'), entry=(order.get('plan') or {}).get('entry', order.get('price')),
+                    stop=(order.get('plan') or {}).get('stop', order.get('stop')),
+                    take_profit_prices=(order.get('plan') or {}).get('take_profit_prices'),
+                    take_profit_overrides=(order.get('plan') or {}).get('take_profit_overrides'),
+                    revision=self.pending_revision(order),
+                    quantity=(order.get('plan') or {}).get('quantity'),
+                    add_to=(order.get('plan') or {}).get('add_to'), expires=order.get('expires'))
+                    for order in state.get('pending', [])],
                 quotes=({symbol: {key: quote[key] for key in ('bid', 'ask', 'last', 'time')}} if quote else {}),
                 instruments=({symbol: {key: instrument[key] for key in ('tick', 'tradable', 'step', 'minimum') if key in instrument}}
                              if instrument else {}),
                 policy=chart_policy(policy),
                 equity=str(self.equity(state)))
+            selected_positions = [position for position in state.get('positions', [])
+                                  if position['symbol'] == symbol]
+            if selected_positions:
+                position = selected_positions[0]
+                snapshot['scale_in_remaining_budget'] = str(max(
+                    Decimal(0), self.equity(state) * dec(policy.risk_fraction)
+                    - remaining_risk(position, policy)))
+            return snapshot
 
     def history(self, limit=100, offset=0):
         """Return persisted desktop-paper opening lifecycles in reverse time order.

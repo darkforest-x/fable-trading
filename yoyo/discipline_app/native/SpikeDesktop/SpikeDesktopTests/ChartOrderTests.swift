@@ -2,6 +2,41 @@ import XCTest
 @testable import SpikeDesktop
 
 final class ChartOrderTests: XCTestCase {
+    func testPendingDragFollowsAutomaticTiersWithoutOverwritingManualTargets() throws {
+        let order = DesktopOrder.Pending(id: "id", symbol: "DEMO", side: "long", price: "95",
+            stop: "90", revision: "r", quantity: "1", takeProfitPrices: ["110.68", "150"],
+            takeProfitOverrides: [nil, "150"])
+        let policy = DesktopOrder.Policy(slippageRate: "0.001", feeRate: "0.0005",
+                                         takeProfits: [["3", "0.6"], ["5", "0.4"]])
+        let basis = try XCTUnwrap(ProtectionEstimate.Basis(policy, step: "0.001"))
+        let preview = try XCTUnwrap(ChartOrderLevel.pendingEstimate(order, basis: basis, tick: 0.01,
+            moving: .init(id: .stop, price: 92, long: true)))
+        XCTAssertEqual(preview.targets[0]?.price, Decimal(string: "104.67"))
+        XCTAssertEqual(preview.targets[1]?.price, 150)
+        XCTAssertEqual(order.stop, "90")
+        XCTAssertEqual(order.takeProfitPrices, ["110.68", "150"])
+    }
+
+    func testPendingLevelsAreDistinctFromDraftAndCanBePickedWithLogScale() throws {
+        let order = DesktopOrder.Pending(id: "id", symbol: "DEMO", side: "short", price: "103",
+            stop: "105", revision: "r", takeProfitPrices: ["101", "99"])
+        let levels = ChartOrderLevel.pendingLevels(order)
+        XCTAssertEqual(levels.map(\.pendingLevel), [.entry, .stop, .target(0), .target(1)])
+        let m = mapper(log: true)
+        let layout = ChartOrderLayout(levels: levels, mapper: m, topInset: 10)
+        XCTAssertNotNil(layout.referenceBox(mapper: m)?.reward)
+        XCTAssertNotNil(layout.referenceBox(mapper: m)?.risk)
+        for row in layout.rows {
+            let center = CGPoint(x: row.frame.midX, y: row.frame.midY)
+            let hit = try XCTUnwrap(layout.hit(center))
+            XCTAssertEqual(hit.level, row.level)
+            var drag = ChartOrderDrag(original: hit.level, start: center, period: .m15, tick: 0.05)
+            drag.update(.init(x: center.x, y: center.y + 20), mapper: m)
+            XCTAssertLessThan(try XCTUnwrap(drag.preview).price, row.level.price)
+        }
+        XCTAssertEqual(order.price, "103")
+    }
+
     private func mapper(log: Bool = false) -> ChartCoordinateMapper {
         .init(bars: [], periodSeconds: 900, plot: CGRect(x: 0, y: 0, width: 720, height: 600),
               spacing: 6, rightBarPos: 0, priceLow: 95, priceHigh: 107, isLogScale: log)

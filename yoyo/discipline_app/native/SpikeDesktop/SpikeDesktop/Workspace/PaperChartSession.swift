@@ -12,12 +12,27 @@ final class PaperChartSession {
     }
 
     var drag: PaperChartDrag?
+    var pendingDrag: ChartOrderDrag?
+    var amendment: PaperPendingEdit?
+    private(set) var pendingTick: Decimal?
+    private(set) var pendingBasis: ProtectionEstimate.Basis?
+    private var pendingQuoteTime: Double?
+    private(set) var amending = false
+    var canAmend: Bool {
+        guard !amending, !unavailable, saving == nil, drag == nil, pendingTick != nil,
+              let pending, pending.revision?.isEmpty == false, let time = pendingQuoteTime,
+              let expires = pending.expires else { return false }
+        let now = Date().timeIntervalSince1970
+        return (0...15).contains(now - time) && expires > now
+    }
     var hover: PaperLevel?
     var showAll = false
 
     @discardableResult
     func cancelDrag() -> Bool {
-        guard drag != nil else { return false }
+        guard drag != nil || pendingDrag != nil || amendment != nil else { return false }
+        pendingDrag = nil
+        amendment = nil
         drag = nil
         hover = nil
         return true
@@ -40,13 +55,19 @@ final class PaperChartSession {
         activate(next)
         guard let next else { return }
         while !Task.isCancelled, context == next {
-            if saving == nil { await refresh() }
+            if saving == nil && !amending { await refresh() }
             try? await Task.sleep(for: .seconds(1))
         }
     }
 
     func activate(_ next: Context?) {
         epoch = UUID()
+        pendingDrag = nil
+        amendment = nil
+        pendingTick = nil
+        pendingBasis = nil
+        pendingQuoteTime = nil
+        amending = false
         drag = nil
         hover = nil
         showAll = false
@@ -75,7 +96,16 @@ final class PaperChartSession {
             } == true
             // The paper book allows only one pending entry per contract.
             let order = snapshot.pending?.first { $0.symbol == context.symbol }
-            if order != pending { pending = order }
+            let spec = snapshot.instruments[context.symbol]
+            let tick = spec.flatMap { DesktopOrder.input($0.tick) }
+            if order != pending || tick != pendingTick || unavailable {
+                pendingDrag = nil
+                amendment = nil
+                pending = order
+            }
+            pendingTick = tick
+            pendingQuoteTime = snapshot.quotes[context.symbol]?.time
+            pendingBasis = order == nil ? nil : ProtectionEstimate.Basis(snapshot.policy, step: spec?.step)
             if next?.revision != position?.revision || unavailable {
                 drag = nil
                 hover = nil
@@ -89,6 +119,29 @@ final class PaperChartSession {
 
     func fresh(_ position: PaperChartPosition, now: Date = Date()) -> Bool {
         !unavailable && (0...15).contains(now.timeIntervalSince1970 - position.quotedAt)
+    }
+
+    func amend(_ edit: PaperPendingEdit, in source: Context) async -> String? {
+        guard context == source, canAmend, pending == edit.order else { return "行情或挂单已变化，请重新核对" }
+        epoch = UUID()
+        let current = epoch
+        amending = true
+        let errorMessage: String?
+        var revision: String?
+        do {
+            revision = try await api.amendPaperOrder(edit)
+            errorMessage = nil
+        } catch {
+            errorMessage = (error as? DesktopOrder.Failure)?.message ?? "改单结果待核对，请刷新挂单"
+        }
+        guard current == epoch else { return nil }
+        await refresh()
+        guard current == epoch else { return nil }
+        amending = false
+        if let errorMessage { return errorMessage }
+        guard let pending, pending.id == edit.order.id, pending.revision == revision,
+              pending.price(at: edit.level) == edit.price else { return "挂单状态已变化，请核对成交和委托" }
+        return "模拟挂单\(edit.title)已更新至 \(edit.price)"
     }
 
     func apply(_ edit: PaperProtectionEdit, level: PaperLevel, in source: Context) async -> String? {

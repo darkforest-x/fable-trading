@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Native adaptation of Stitch bcbabde10a814c9a804ea814bb5640fe.
+/// Native adaptation of Stitch a7b0a08202354320afea80a7efc5ea54.
 struct PaperCloseSheet: View {
     let size: PaperCloseSize
     let session: DesktopOrderSession
@@ -18,7 +18,6 @@ struct PaperCloseSheet: View {
     }
 
     private var quantity: Decimal? { DesktopOrder.input(input) }
-    private var divider: some View { Rectangle().fill(palette.hairline).frame(height: 1) }
 
     private var isCurrent: Bool {
         store.orderSession === session && session.account?.isPaper == true &&
@@ -42,117 +41,90 @@ struct PaperCloseSheet: View {
     private var submitTitle: String {
         if quantity == size.remaining { return "确认模拟全部平仓" }
         if let preset { return "确认模拟平仓 \(preset)%" }
-        if let quantity, issue == nil { return "确认模拟平仓 \(quantity) \(size.coin)" }
         return "确认模拟平仓"
+    }
+
+    private func notional(_ amount: Decimal?) -> String {
+        guard let latest, let amount else { return "—" }
+        return (amount * latest).formatted(.number.precision(.fractionLength(2)))
     }
 
     var body: some View {
         let problem = issue
         let amount = problem == nil ? quantity : nil
-        VStack(spacing: 0) {
-            HStack {
-                Text("模拟平仓").font(.system(size: 15, weight: .semibold))
-                Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark").frame(width: 24, height: 24).contentShape(Rectangle())
+        let net = amount.flatMap { book.position?.estimatedClosePnL(quantity: $0) }
+        VStack(spacing: 16) {
+            PaperSheetHeader(symbol: size.row.symbol, side: size.row.side, title: "模拟市价平仓", palette: palette)
+            VStack(spacing: 6) {
+                Text("本次平仓金额").font(.system(size: 12)).foregroundStyle(palette.textSecondary)
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(notional(amount)).font(.system(size: 26, weight: .semibold))
+                    Text("USDT").foregroundStyle(palette.textSecondary)
                 }
-                .accessibilityLabel("取消平仓").keyboardShortcut(.cancelAction)
+                HStack(spacing: 5) {
+                    Text("预计净盈亏").foregroundStyle(palette.textSecondary)
+                    Text(net.map(ProtectionEstimate.amountText) ?? "—").fontWeight(.semibold)
+                        .foregroundStyle((net ?? 0) > 0 ? palette.bull : (net ?? 0) < 0 ? palette.bear : palette.textSecondary)
+                }
             }
-            .padding(.horizontal, 18).padding(.vertical, 12)
-            divider
-            VStack(alignment: .leading, spacing: 13) {
-                HStack {
-                    PaperContractLabel(symbol: size.row.symbol, side: size.row.side, palette: palette)
-                    Spacer()
-                    Text("市价").foregroundStyle(palette.textSecondary)
-                }
-                HStack {
-                    Text("可平数量").foregroundStyle(palette.textSecondary)
-                    Text("\(size.remaining.description) \(size.coin)").fontWeight(.medium)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                }
-                quantityField
-                HStack(spacing: 8) {
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity).padding(.vertical, 13)
+            .background(palette.cardElevatedBg, in: RoundedRectangle(cornerRadius: 11))
+            .help("金额按最新价折算，盈亏按平仓对手价估算，含分摊的开仓费、平仓费和滑点")
+            VStack(spacing: 10) {
+                HStack(spacing: 6) {
                     ForEach([25, 50, 75, 100], id: \.self) { value in
                         let selected = preset == value
                         Button {
                             focused = false
                             preset = value
                         } label: {
-                            Text("\(value)%").fontWeight(.medium)
-                                .frame(maxWidth: .infinity).frame(height: 30)
-                                .background(selected ? palette.accentSoft : palette.controlTrackBg,
-                                            in: RoundedRectangle(cornerRadius: 6))
-                                .overlay(RoundedRectangle(cornerRadius: 6)
-                                    .strokeBorder(selected ? palette.accent : palette.hairline))
-                                .contentShape(Rectangle())
+                            Text("\(value)%").fontWeight(.semibold)
+                                .foregroundStyle(selected ? palette.accent : palette.textSecondary)
+                                .frame(maxWidth: .infinity).frame(height: 29)
+                                .background(selected ? palette.accentSoft : palette.controlTrackBg, in: Capsule())
+                                .overlay(Capsule().strokeBorder(selected ? palette.accent.opacity(0.6) : Color.clear))
+                                .contentShape(Capsule())
                         }
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
-                divider
-                VStack(spacing: 9) {
-                    summary("本次平仓", amount)
-                    summary("平仓后剩余", amount.map { size.remaining - $0 })
+                HStack(spacing: 8) {
+                    Text("平仓数量").foregroundStyle(palette.textSecondary)
+                    TextField("输入数量", text: Binding(get: { input }, set: { text in
+                        guard text != input else { return }
+                        typed = text
+                        preset = nil
+                    }))
+                    .textFieldStyle(.plain).focused($focused).accessibilityLabel("平仓数量")
+                    .multilineTextAlignment(.trailing).font(.system(size: 15, weight: .medium))
+                    .onSubmit { focused = false }
+                    Text(size.coin).foregroundStyle(palette.textSecondary)
                 }
-                .help("按最新价折合 USDT，实际成交以模拟撮合为准")
-                Text(problem ?? (amount == size.remaining ? "平掉全部剩余仓位，止盈止损随之结束。" : "剩余仓位继续执行止盈止损。"))
-                    .font(.system(size: 12)).foregroundStyle(problem == nil ? palette.textSecondary : palette.warn)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(action: submit) {
-                    Text(submitTitle).font(.system(size: 14, weight: .semibold))
-                        .lineLimit(1).minimumScaleFactor(0.75).foregroundStyle(Color.white)
-                        .frame(maxWidth: .infinity).frame(height: 38)
-                        .background(palette.bear, in: RoundedRectangle(cornerRadius: 7))
-                        .contentShape(Rectangle())
+                .padding(.horizontal, 11).frame(height: 38)
+                .background(palette.controlTrackBg, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(focused ? palette.accent : Color.clear))
+                .help("可平 \(size.remaining.description) \(size.coin)，步长 \(size.step.description) \(size.coin)")
+                if let problem {
+                    Text(problem).foregroundStyle(palette.warn).frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    HStack {
+                        Text("平仓后剩余").foregroundStyle(palette.textSecondary)
+                        Spacer()
+                        Text(notional(amount.map { size.remaining - $0 }) + " USDT").fontWeight(.medium)
+                    }.help("剩余仓位沿用当前止盈止损")
                 }
-                .disabled(problem != nil || submitted || session.busy || book.saving != nil)
             }
-            .padding(18)
+            Button(action: submit) {
+                Text(submitTitle).font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(palette.darkChrome ? Color.black : Color.white)
+                    .frame(maxWidth: .infinity).frame(height: 37)
+                    .background(palette.bear, in: Capsule()).contentShape(Capsule())
+            }
+            .disabled(problem != nil || submitted || session.busy || book.saving != nil)
         }
-        .buttonStyle(.plain).font(.system(size: 13)).monospacedDigit()
-        .foregroundStyle(palette.textPrimary)
-        .frame(width: 380).background(palette.sidebarBg)
-    }
-
-    private var quantityField: some View {
-        VStack(spacing: 7) {
-            HStack {
-                Text("平仓数量")
-                Spacer()
-                Text("步长 \(size.step.description) \(size.coin)").font(.caption)
-            }
-            .foregroundStyle(palette.textSecondary)
-            HStack {
-                TextField("输入数量", text: Binding(get: { input }, set: { text in
-                    // AppKit writes the displayed value back when the field first takes focus.
-                    guard text != input else { return }
-                    typed = text
-                    preset = nil
-                }))
-                .textFieldStyle(.plain).focused($focused).accessibilityLabel("平仓数量")
-                .font(.system(size: 18, weight: .semibold))
-                .onSubmit { focused = false }
-                Text(size.coin).foregroundStyle(palette.textSecondary)
-            }
-            .padding(.horizontal, 12).frame(height: 42)
-            .background(palette.cardElevatedBg, in: RoundedRectangle(cornerRadius: 7))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(focused ? palette.accent : palette.hairline))
-        }
-    }
-
-    private func summary(_ label: String, _ amount: Decimal?) -> some View {
-        HStack(spacing: 5) {
-            Text(label).foregroundStyle(palette.textSecondary).fixedSize()
-            Spacer(minLength: 0)
-            if let amount, let latest {
-                let value = (amount * latest).formatted(.number.precision(.fractionLength(2)))
-                Text("\(amount.description) \(size.coin)  (≈ \(value) USDT)")
-                    .fontWeight(.medium).lineLimit(1).minimumScaleFactor(0.7)
-            } else {
-                Text("—")
-            }
-        }
+        .padding(18).frame(width: 368).background(palette.sidebarBg)
+        .buttonStyle(.plain).font(.system(size: 13)).monospacedDigit().foregroundStyle(palette.textPrimary)
     }
 
     private func submit() {
@@ -161,12 +133,12 @@ struct PaperCloseSheet: View {
         submitted = true
         dismiss()
         Task { @MainActor in
-            guard store.orderSession === session, session.account?.isPaper == true else { return }
+            guard isCurrent, latest != nil, !session.busy, book.saving == nil else { return }
             let confirmed = await session.managePaper(.close(close))
             guard store.orderSession === session, session.account?.isPaper == true else { return }
             await book.refresh()
             if confirmed {
-                store.showToast("模拟已平 \(quantity) \(size.coin) · 剩余 \(close.remaining) \(size.coin)")
+                store.showToast(close.remaining == 0 ? "\(size.coin) 模拟仓位已平" : "\(size.coin) 已部分平仓")
             }
         }
     }

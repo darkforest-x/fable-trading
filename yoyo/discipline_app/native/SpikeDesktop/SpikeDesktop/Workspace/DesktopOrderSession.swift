@@ -86,7 +86,7 @@ final class DesktopOrderSession {
         return draft != initial || marketHandlesRequested || review != nil
     }
     var showsChartDraft: Bool {
-        selectedSection == .entry && intent == nil && market != nil && hasDraft
+        selectedSection == .entry && intent == nil && market?.snapshot.coolingDown == false && hasDraft
     }
     var draft = Order.Draft() {
         didSet {
@@ -195,10 +195,23 @@ final class DesktopOrderSession {
                 }
                 return
             }
-            guard !busy, review == nil else { return }
+            guard !busy else { return }
+            let reviewID = review?.id
             let state = try await api.snapshot(account: account.id, symbol: symbol)
-            guard current == generation, !Task.isCancelled, review == nil, !busy, intent == nil else { return }
+            guard current == generation, !Task.isCancelled, review?.id == reviewID, !busy, intent == nil else { return }
+            // Keep an active review immutable unless a newly settled trade
+            // has put this very account into cooldown.
+            if reviewID != nil {
+                guard state.accountId == account.id, state.mode == Order.Account.mode(for: account.id),
+                      state.coolingDown else { return }
+                review = nil
+            }
             let next = try Order.Market(state, account: account.id, symbol: symbol)
+            if state.coolingDown {
+                pendingChartLimit = nil
+                chartDrag = nil
+                if market?.snapshot.coolingDown != true { issue = nil }
+            }
             if next.position != market?.position {
                 automaticPlan = nil
                 marketHandlesRequested = false
@@ -254,6 +267,7 @@ final class DesktopOrderSession {
 
     private func applyChartLimit(_ price: Double, side: String, market: Order.Market, updatesID: Bool) -> Bool {
         guard !busy, review == nil, intent == nil else { return false }
+        guard !market.snapshot.coolingDown else { return false }
         guard let formatted = Order.chartLimitPrice(price, tick: market.tick) else {
             issue = "图表选价无法按合约最小单位取整"
             return false
@@ -279,6 +293,7 @@ final class DesktopOrderSession {
 
     func calculate(automaticStop: Bool = false) async {
         guard !busy, review == nil, intent == nil, let account, let api, let market else { return }
+        guard !market.snapshot.coolingDown else { return }
         let previous = draft
         let current = generation
         let suggest = market.position == nil && (automaticStop || calculatedStop || previous.needsStopSuggestion(market))
@@ -330,7 +345,14 @@ final class DesktopOrderSession {
                 return
             }
         } catch {
-            if current == generation, previous == draft { issue = error.localizedDescription }
+            if current == generation, previous == draft {
+                if error.localizedDescription == "风险允许数量低于最小委托量" {
+                    issue = Order.ScaleInCapacity(market, draft: previous)?.blocked ??
+                        "按当前止损和额度，可委托金额低于合约最小值"
+                } else {
+                    issue = error.localizedDescription
+                }
+            }
         }
     }
 

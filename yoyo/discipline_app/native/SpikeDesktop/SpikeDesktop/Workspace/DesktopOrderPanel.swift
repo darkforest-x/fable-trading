@@ -7,6 +7,7 @@ struct DesktopOrderPanel: View {
     let store: WorkspaceStore
     let palette: TerminalPalette
     @State private var showTargets = false
+    @State private var showDetails = false
     @State private var lastLiveID: String?
     @State private var escapeMonitor: Any?
     @FocusState private var focus: Field?
@@ -39,6 +40,20 @@ struct DesktopOrderPanel: View {
                 confirmation(review)
             } else if let market = session.market {
                 let section = paper ? session.selectedSection : .entry
+                if market.snapshot.coolingDown {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        HStack(spacing: 7) {
+                            Image(systemName: "lock.fill")
+                            Text("冷静期 · 暂停开仓和加仓")
+                            Spacer()
+                            Text(market.cooldownText(at: context.date)).fontWeight(.semibold)
+                        }
+                        .font(.system(size: 12)).foregroundStyle(palette.warn)
+                        .padding(.horizontal, 11).frame(height: 34)
+                        .background(palette.warn.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+                        .help("连续 3 笔净亏损后停 24 小时，仍可管理持仓和撤单")
+                    }
+                }
                 if paper {
                     PaperBookTabs(market: market, selection: section, palette: palette) { next in
                         focus = nil
@@ -99,6 +114,7 @@ struct DesktopOrderPanel: View {
             showTargets = false
             store.showToast("\(environmentLabel) · \(PriceFormatter.shortSymbol(intent.symbol)) \(result.title)")
         }
+        .onChange(of: session.review?.id) { _, _ in showDetails = false }
         .onChange(of: session.account) { _, account in
             if let account, !account.isPaper { lastLiveID = account.id }
         }
@@ -154,11 +170,22 @@ struct DesktopOrderPanel: View {
                     }
                     Spacer(minLength: 0)
                 }
-                if let cash = session.review?.budget.cash ?? session.market?.budget.cash {
-                    Text("余额 \(cash.formatted(.number.precision(.fractionLength(0...2)))) U")
+                if let budget = session.review?.budget ?? session.market?.budget {
+                    Text("余额 \(budget.cash.formatted(.number.precision(.fractionLength(0...2)))) U")
                         .lineLimit(1).minimumScaleFactor(0.75).layoutPriority(1)
                         .foregroundStyle(palette.textSecondary).font(.system(size: 12))
                         .help("USDT 现金余额，不含未实现盈亏")
+                    Spacer(minLength: 0)
+                    let multiple = budget.currentMultiple
+                    let leverage = multiple.map { Order.format($0) + "×" } ?? "—"
+                    HStack(spacing: 4) {
+                        Text("总杠杆").foregroundStyle(palette.textSecondary)
+                        Text(leverage).fontWeight(.semibold)
+                            .foregroundStyle((multiple ?? 0) >= budget.totalCap ? palette.warn : palette.textPrimary)
+                    }
+                    .font(.system(size: 12)).lineLimit(1).minimumScaleFactor(0.8)
+                    .accessibilityElement(children: .combine)
+                    .help("全账户持仓与开仓挂单名义金额合计 ÷ USDT 现金余额，不含本次草稿")
                 }
                 if paper {
                     Spacer(minLength: 0)
@@ -201,27 +228,38 @@ struct DesktopOrderPanel: View {
     /// Stitch 437571a5404d49cf8daad09c2172ceec. Keep preview inside the ticket,
     /// so it never covers a position action as the user scrolls.
     private func entryForm(_ market: Order.Market) -> some View {
-        let problem = validation(market)
+        let capacity = Order.ScaleInCapacity(market, draft: session.draft)
+        let problem = validation(market) ?? capacity?.blocked
         let direction = market.position == nil ? side : (long ? "加多" : "加空")
         return ScrollView {
             LazyVStack(spacing: 12) {
-                VStack(spacing: 9) {
-                    editor(market)
-                    if let issue = session.issue {
-                        warning(issue)
-                    } else if let problem, market.budget.room > 0 {
-                        warning(problem)
+                if !market.snapshot.coolingDown {
+                    VStack(spacing: 9) {
+                        editor(market, capacity: capacity)
+                        if let reason = capacity?.blocked, market.budget.room > 0 {
+                            Text(reason).font(.system(size: 12, weight: .medium)).foregroundStyle(palette.warn)
+                                .lineLimit(1).minimumScaleFactor(0.74)
+                                .frame(maxWidth: .infinity).frame(height: 34)
+                                .background(palette.warn.opacity(0.09), in: Capsule())
+                                .help("沿用当前止损，原持仓与新增仓位共用单笔风险额度。仅调整倍数无法增加风险额度。")
+                        } else if let issue = session.issue {
+                            warning(issue)
+                        } else if let problem, market.budget.room > 0 {
+                            warning(problem)
+                        }
+                        if market.budget.room == 0 {
+                            unavailable(market.budget)
+                        } else if capacity?.blocked == nil {
+                            previewButton(direction: direction, enabled: problem == nil && !session.busy,
+                                          canChangeSide: market.position == nil)
+                        }
                     }
-                    if market.budget.room == 0 {
-                        unavailable(market.budget)
-                    } else {
-                        previewButton(direction: direction, enabled: problem == nil && !session.busy,
-                                      canChangeSide: market.position == nil)
-                    }
+                    .modifier(PaperCardSurface(palette: palette))
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("order.ticket")
+                } else if let issue = session.issue {
+                    warning(issue)
                 }
-                .modifier(PaperCardSurface(palette: palette))
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("order.ticket")
                 if paper {
                     let count = market.snapshot.positions.count
                     HStack {
@@ -254,11 +292,13 @@ struct DesktopOrderPanel: View {
             .background(palette.warn.opacity(0.09), in: Capsule())
     }
 
-    private func editor(_ market: Order.Market) -> some View {
+    private func editor(_ market: Order.Market, capacity: Order.ScaleInCapacity?) -> some View {
         let budget = market.budget
-        let available = budget.room > 0
+        let available = budget.room > 0 && capacity?.blocked == nil
         let multiple = available ? Order.input(session.draft.multiple) ?? 0 : 0
-        let notional = multiple * budget.cash
+        let requested = multiple * budget.cash
+        let notional = capacity?.notional(for: requested) ?? requested
+        let reserve = capacity.map { $0.reserveUnit * $0.quantity(for: requested) } ?? requested
         return Group {
             HStack {
                 quote("买一", market.quote.bid, palette.bull)
@@ -283,13 +323,13 @@ struct DesktopOrderPanel: View {
             protection(market)
             rule
             if available {
-                leverage(budget, multiple: multiple)
+                leverage(budget, multiple: multiple, capacity: capacity)
             }
-            meters(budget, added: notional)
+            meters(budget, added: reserve)
             if available {
                 rule
                 HStack(alignment: .firstTextBaseline) {
-                    Text("名义金额 (USDT)").font(.system(size: 12)).foregroundStyle(palette.textSecondary)
+                    Text(capacity == nil ? "名义金额 (USDT)" : "预计加仓 (USDT)").font(.system(size: 12)).foregroundStyle(palette.textSecondary)
                     Spacer(minLength: 4)
                     Text(notional.formatted(.number.precision(.fractionLength(2))))
                         .font(.system(size: 16, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
@@ -349,12 +389,13 @@ struct DesktopOrderPanel: View {
         }
     }
 
-    private func leverage(_ budget: Order.Budget, multiple: Decimal) -> some View {
+    private func leverage(_ budget: Order.Budget, multiple: Decimal, capacity: Order.ScaleInCapacity?) -> some View {
         let maxSize = NSDecimalNumber(decimal: budget.maximum).doubleValue
         return VStack(spacing: 6) {
             HStack(spacing: 6) {
                 Text("余额杠杆").fontWeight(.medium).fixedSize()
-                Text("可加 " + Order.format(budget.maximum, digits: 6, rounding: .down) + "×")
+                Text(capacity.map { "预计可加 " + Order.format($0.maximumNotional, digits: 2, rounding: .down) + " U" }
+                     ?? ("杠杆余量 " + Order.format(budget.maximum, digits: 4, rounding: .down) + "×"))
                     .font(.caption).foregroundStyle(palette.textSecondary)
                     .lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
@@ -505,6 +546,11 @@ struct DesktopOrderPanel: View {
         do {
             let automatic = session.calculatedStop || session.draft.needsStopSuggestion(market)
             _ = try session.draft.ticket(market, automaticStop: automatic)
+            if let capacity = Order.ScaleInCapacity(market, draft: session.draft),
+               let multiple = Order.input(session.draft.multiple),
+               multiple * market.budget.cash < capacity.minimumReserve {
+                return "本次金额不足，最少需 " + Order.format(capacity.minimumReserve, digits: 2, rounding: .up) + " U"
+            }
             return nil
         }
         catch { return error.localizedDescription }
@@ -577,12 +623,12 @@ struct DesktopOrderPanel: View {
 
     private func outcomeRow(_ label: String, _ price: String, _ leg: ProtectionEstimate.Leg?) -> some View {
         HStack(spacing: 7) {
-            Text(label).foregroundStyle(palette.textSecondary)
+            Text(label).foregroundStyle(palette.textSecondary).frame(width: 31, alignment: .leading)
             Text(price).fontWeight(.medium).textSelection(.enabled)
             Spacer(minLength: 2)
             if let leg {
                 outcomeAmount(leg.amount)
-                if let ratio = leg.ratio {
+                if showDetails, let ratio = leg.ratio {
                     Text(ProtectionEstimate.ratioText(ratio)).foregroundStyle(palette.textSecondary)
                 }
             }
@@ -599,9 +645,12 @@ struct DesktopOrderPanel: View {
     @ViewBuilder private func protectionOutcomes(_ plan: Order.Plan) -> some View {
         if let estimate = session.chartEstimate, let prices = plan.takeProfitPrices {
             VStack(spacing: 10) {
-                outcomeRow("SL 止损", plan.stop, estimate.stop)
+                Text(plan.addTo == nil ? "预计净盈亏" : "加仓后整仓净盈亏")
+                    .font(.system(size: 12)).foregroundStyle(palette.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                outcomeRow("SL", plan.stop, estimate.stop)
                 ForEach(prices.indices, id: \.self) { index in
-                    outcomeRow("TP\(index + 1) 止盈", prices[index], estimate.targets[index])
+                    outcomeRow("TP\(index + 1)", prices[index], estimate.targets[index])
                 }
                 if let total = estimate.total {
                     HStack(spacing: 6) {
@@ -613,55 +662,72 @@ struct DesktopOrderPanel: View {
                     }
                     .lineLimit(1).minimumScaleFactor(0.76)
                 }
-                Text((plan.addTo == nil ? "" : "按加仓后整仓估算 · ") + "预计净盈亏含手续费和滑点，未计资金费")
-                    .font(.caption).foregroundStyle(palette.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .help("每档金额按分批平仓估算，档位盈亏比按同等仓位计算。综合盈亏比为止盈合计除以预计止损亏损。")
         } else {
             metric("止损价", plan.stop)
             if let prices = plan.takeProfitPrices { metric("止盈价", prices.joined(separator: "  /  ")) }
-            metric("预计净盈亏 / 盈亏比", "—")
+
         }
     }
 
     private func confirmation(_ review: Order.Review) -> some View {
         let plan = review.preview.plan
         let operation = plan.addTo == nil ? side : (long ? "加多" : "加空")
-        let amount = Order.format(review.notional, digits: 4)
-        let actual = Order.format(review.notional / review.budget.cash, digits: 6, rounding: .down)
+        let amount = review.notional.formatted(.number.precision(.fractionLength(2)))
+        let multiple = review.notional / review.budget.cash
+        let actual = Order.format(multiple, digits: multiple < 0.01 ? 6 : 3, rounding: .down)
+        let marketOrder = review.ticket.kind == "market"
         return Group {
             ScrollView {
-                VStack(spacing: 14) {
-                    HStack {
-                        Text("\(review.ticket.kind == "market" ? "市价" : "限价")\(plan.addTo == nil ? "开仓" : "加仓") · \(side)")
-                            .font(.headline).foregroundStyle(tint)
-                        Spacer()
-                        Text("\(actual)×").font(.title2.bold())
+                VStack(spacing: 13) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text((marketOrder ? "市价" : "限价") + operation)
+                            .font(.system(size: 15, weight: .semibold)).foregroundStyle(tint)
+                        Spacer(minLength: 2)
+                        Text(amount + " U").font(.system(size: 19, weight: .bold))
+                        Text(actual + "×").fontWeight(.medium).foregroundStyle(palette.textSecondary)
+                            .help("本次核定的余额杠杆")
                     }
+                    .lineLimit(1).minimumScaleFactor(0.72)
                     if let requested = Order.number(review.ticket.balanceMultiple),
-                       requested - review.notional / review.budget.cash >= 0.001 {
-                        let detail = plan.riskLimited == true ? "已按止损风险缩量。" :
-                            (review.reserved > review.notional ? "按较高的行情价预占额度。" : "已计入费用、可用额度和合约步长。")
-                        warning("申请 \(review.ticket.balanceMultiple)×，核定 \(actual)×。\(detail)")
+                       requested - multiple >= 0.001 || plan.riskLimited == true {
+                        let reason: String = if plan.riskLimited == true { "按止损风险缩量" }
+                            else if plan.addTo != nil { "按剩余风险与额度调整" }
+                            else if review.reserved > review.notional { "按较高价格预占额度" }
+                            else { "按可用额度和步长调整" }
+                        warning(reason + "  " + Order.format(requested, digits: 4) + "× → " + actual + "×")
                     }
-                    metric("名义金额", "\(amount) USDT")
-                    metric(review.ticket.kind == "market" ? "预估成交价" : "委托价", plan.entry)
-                    if paper, review.ticket.kind == "limit", let ttl = session.market?.snapshot.pendingTtlSeconds {
+                    metric(marketOrder ? "预计成交价" : "委托价", plan.entry)
+                    if paper, !marketOrder, let ttl = session.market?.snapshot.pendingTtlSeconds {
                         metric("挂单有效期", ttl % 60 == 0 ? "\(ttl / 60) 分钟" : "\(ttl) 秒")
                     }
-                    protectionOutcomes(plan)
-                    metric("计划风险（含成本）", "\(Order.format(review.risk, digits: 4)) U")
                     rule
-                    metric("保证金", "\(Order.format(review.margin, digits: 4)) U")
-                    metric(paper ? "模拟保证金杠杆 · 全仓" : "交易所杠杆 · 全仓", "\(Order.format(Decimal(plan.leverage)))×")
-                    if review.reserved > review.notional {
-                        metric("按较高价格占用额度", "\(Order.format(review.reserved, digits: 2)) U")
+                    protectionOutcomes(plan)
+                    rule
+                    Button {
+                        showDetails.toggle()
+                    } label: {
+                        HStack {
+                            Text("详情")
+                            Spacer()
+                            Image(systemName: showDetails ? "chevron.up" : "chevron.down").font(.caption)
+                        }.contentShape(Rectangle()).foregroundStyle(palette.textSecondary)
+                    }.buttonStyle(.plain)
+                    if showDetails {
+                        metric("本次计划风险", "\(Order.format(review.risk, digits: 4)) U")
+                        metric("保证金", "\(Order.format(review.margin, digits: 4)) U")
+                        metric(paper ? "模拟保证金杠杆 · 全仓" : "交易所杠杆 · 全仓", "\(Order.format(Decimal(plan.leverage)))×")
+                        if review.reserved > review.notional {
+                            metric("额度占用", "\(Order.format(review.reserved, digits: 2)) U")
+                        }
+                        meters(review.budget, added: review.reserved)
+                        Text("预计净盈亏含手续费和滑点，未计资金费。")
+                            .font(.caption).foregroundStyle(palette.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    meters(review.budget, added: review.reserved)
-                    Text(paper ? "仅使用模拟资金，按公开行情撮合，不会发送到交易所。" : "提交前会再次核算余额与挂单。实际成交可能与预览有差异。")
-                        .font(.caption).foregroundStyle(palette.textSecondary)
                 }
+                .modifier(PaperCardSurface(palette: palette))
             }
             if let issue = session.issue { warning(issue) }
             TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -681,11 +747,8 @@ struct DesktopOrderPanel: View {
                             Task { await session.refresh(); await session.calculate() }
                         }
                     }
-                    HStack(spacing: 28) {
-                        Button("返回修改") { session.edit() }.buttonStyle(.plain)
-                        clearDraftButton
-                    }
-                    .frame(height: 32)
+                    Button("返回修改") { session.edit() }.buttonStyle(.plain)
+                        .foregroundStyle(palette.textSecondary).frame(height: 30)
                 }
             }
         }

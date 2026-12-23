@@ -40,7 +40,7 @@ struct TradeReferenceBox {
 
 extension ChartOrderLayout {
     func referenceBox(mapper: ChartCoordinateMapper, automaticTarget: Decimal? = nil) -> TradeReferenceBox? {
-        guard let entry = rows.first(where: { $0.id == .limit || $0.id == .market }) else { return nil }
+        guard let entry = rows.first(where: { $0.id == .limit || $0.id == .market || $0.id == .pending }) else { return nil }
         let stop = rows.first { $0.id == .stop }
         let target = rows.first { $0.id == .target(0) }
         guard stop != nil || target != nil else { return nil }

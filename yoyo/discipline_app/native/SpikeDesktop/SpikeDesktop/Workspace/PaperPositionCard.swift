@@ -31,11 +31,16 @@ struct PaperPositionCard: View {
             Rectangle().fill(palette.hairline).frame(height: 1)
             details(values, tick: position?.tick)
             HStack(spacing: 8) {
+                Button(position?.breakEvenSecured == true ? "已保本" : "一键保本") {
+                    if let edit = book.position?.breakEvenEdit { save(edit, level: .stop) }
+                }
+                .disabled(values == nil || position?.breakEvenEdit == nil || book.saving != nil || book.drag != nil)
+                .help(position?.breakEvenHelp ?? "等待模拟持仓行情")
                 Button("止盈止损") { editing = true }
                     .disabled(values == nil || book.saving != nil)
                     .sheet(isPresented: $editing) {
                         if let position, values != nil {
-                            PaperProtectionForm(position: position, palette: palette) { edit, level in
+                            PaperProtectionForm(position: position, book: book, palette: palette) { edit, level in
                                 save(edit, level: level)
                             }
                         } else {
@@ -161,8 +166,12 @@ struct PaperPositionCard: View {
         editing = false
         Task { @MainActor in
             guard store.orderSession === session, session.account?.isPaper == true,
+                  store.activeTab.id == session.tabID, store.activeTab.symbol == session.symbol,
                   !session.busy, session.intent == nil, session.review == nil,
-                  session.market?.snapshot.positions.contains(row) == true else { return }
+                  chart.drag == nil, session.market?.snapshot.positions.contains(row) == true else {
+                store.showToast("模拟仓位已变化，请核对保护价")
+                return
+            }
             if let notice = await chart.apply(edit, level: level, in: context),
                store.orderSession === session, session.account?.isPaper == true {
                 store.showToast(notice)

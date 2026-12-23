@@ -6,21 +6,36 @@ private let identity = String(repeating: "e", count: 32)
 
 private func chartSnapshot(long: Bool = true, stage: Bool = false, revision: String = "v1",
                            mode: String = "paper", account: String = "desktop-paper", age: Double = 0,
-                           withPosition: Bool = true) -> DesktopOrder.Snapshot {
+                           withPosition: Bool = true, stop: String? = nil, remaining: String? = nil,
+                           quantity: String? = "2", entryFee: String? = "0.2",
+                           policy: DesktopOrder.Policy? = DesktopOrder.Policy(slippageRate: "0.002",
+                               feeRate: "0.001", riskFraction: "0.05", takeProfits: [["1", "1"]]),
+                           closeStep: String? = "0.01", mark: String = "100",
+                           bid: String = "100", ask: String = "100.05") -> DesktopOrder.Snapshot {
     let now = Date().timeIntervalSince1970
     let row = DesktopOrder.Position(id: identity, symbol: symbol, side: long ? "long" : "short",
-        stop: long ? "98" : "102", entry: "100", remaining: stage ? "1.2" : "2",
+        stop: stop ?? (long ? "98" : "102"), entry: "100", remaining: remaining ?? (stage ? "1.2" : "2"),
         takeProfitPrices: long ? ["103", "105"] : ["97", "95"], stages: stage ? [0] : [],
-        protectionRevision: revision)
+        protectionRevision: revision, closeStep: closeStep, quantity: quantity, entryFee: entryFee, policy: policy)
     return .init(mode: mode, accountId: account, policyRevision: 1, serverTime: now,
                  privateError: nil, entryLimits: nil, positions: withPosition ? [row] : [],
-                 quotes: [symbol: .init(bid: "100", ask: "100.05", last: "100", time: now - age)],
+                 quotes: [symbol: .init(bid: bid, ask: ask, last: mark, time: now - age)],
                  instruments: [symbol: .init(tick: "0.05", tradable: true)])
 }
 
 private final class ChartStub: PaperChartServing {
     var next = chartSnapshot(long: true)
     var changes: [PaperProtectionEdit] = []
+    var amendments: [PaperPendingEdit] = []
+    func amendPaperOrder(_ edit: PaperPendingEdit) async throws -> String {
+        amendments.append(edit)
+        if reject { throw DesktopOrder.Failure("挂单已变化") }
+        let o = edit.order
+        next.pending = [.init(id: o.id, symbol: o.symbol, side: o.side, price: edit.body.price,
+                              expires: o.expires, stop: o.stop, revision: "v2", quantity: o.quantity,
+                              takeProfitPrices: o.takeProfitPrices)]
+        return "v2"
+    }
     var reject = false
     func paperSnapshot(symbol: String) async throws -> DesktopOrder.Snapshot { next }
     func changePaperProtection(_ edit: PaperProtectionEdit) async throws {
@@ -30,6 +45,54 @@ private final class ChartStub: PaperChartServing {
 }
 
 final class PaperChartTests: XCTestCase {
+    @MainActor func testRestingPaperDragRequiresConfirmationAndUnchangedRevision() async throws {
+        let api = ChartStub()
+        let chart = PaperChartSession(api: api)
+        let context = PaperChartSession.Context(tab: UUID(), symbol: symbol, period: .m15)
+        chart.activate(context)
+        let order = DesktopOrder.Pending(id: identity, symbol: symbol, side: "long", price: "99",
+            expires: Date().timeIntervalSince1970 + 100, stop: "97", revision: "v1", quantity: "2",
+            takeProfitPrices: ["103", "105"])
+        api.next = chartSnapshot(withPosition: false)
+        api.next.pending = [order]
+        await chart.refresh()
+        XCTAssertTrue(chart.canAmend)
+        let entry = try PaperPendingEdit(order: order, level: .entry, price: 98)
+        let tier = try PaperPendingEdit(order: order, level: .target(1), price: 106)
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: DesktopOrderService.encode(tier.body)) as? [String: Any])
+        XCTAssertEqual(payload["target"] as? String, "tier")
+        XCTAssertEqual(payload["tier_index"] as? Int, 1)
+        XCTAssertEqual(payload["confirmed_live"] as? Bool, false)
+        XCTAssertEqual(payload["revision"] as? String, "v1")
+        var scale = order
+        scale.addTo = "parent"
+        XCTAssertThrowsError(try PaperPendingEdit(order: scale, level: .stop, price: 98))
+        chart.amendment = entry
+        XCTAssertTrue(chart.cancelDrag())
+        XCTAssertNil(chart.amendment)
+        XCTAssertTrue(api.amendments.isEmpty)
+        _ = await chart.amend(entry, in: context)
+        XCTAssertEqual(chart.pending?.price, "98")
+        XCTAssertEqual(chart.pending?.revision, "v2")
+        _ = await chart.amend(tier, in: context)
+        XCTAssertEqual(api.amendments.count, 1)
+        chart.amendment = try PaperPendingEdit(order: XCTUnwrap(chart.pending), level: .stop, price: 96)
+        api.next = chartSnapshot()
+        await chart.refresh()
+        XCTAssertNil(chart.amendment)
+        XCTAssertFalse(chart.canAmend)
+    }
+
+    func testCloseEstimateUsesExecutableQuoteAndProratesEntryCosts() throws {
+        let long = try XCTUnwrap(PaperChartPosition(chartSnapshot(remaining: "1", bid: "102"), symbol: symbol))
+        XCTAssertEqual(long.estimatedClosePnL(quantity: 0.5), Decimal(string: "0.797102"))
+        let short = try XCTUnwrap(PaperChartPosition(chartSnapshot(long: false, ask: "105"), symbol: symbol))
+        XCTAssertEqual(short.estimatedClosePnL(quantity: 1), Decimal(string: "-5.41521"))
+        XCTAssertNil(long.estimatedClosePnL(quantity: 2))
+        XCTAssertNil(PaperChartPosition(chartSnapshot(entryFee: nil), symbol: symbol)?.estimatedClosePnL(quantity: 1))
+        XCTAssertNil(PaperChartPosition(chartSnapshot(bid: "0"), symbol: symbol)?.estimatedClosePnL(quantity: 1))
+    }
+
     private func mapper(_ low: Double = 95, _ high: Double = 107, log: Bool = false) -> ChartCoordinateMapper {
         .init(bars: [], periodSeconds: 900, plot: CGRect(x: 0, y: 0, width: 720, height: 600),
               spacing: 6, rightBarPos: 0, priceLow: low, priceHigh: high, isLogScale: log)
@@ -96,6 +159,85 @@ final class PaperChartTests: XCTestCase {
         let tiers = try XCTUnwrap(body["take_profits"] as? [Any])
         XCTAssertTrue(tiers[0] is NSNull)
         XCTAssertEqual(tiers[1] as? String, "94")
+    }
+
+    func testBreakEvenIncludesOriginalEntryFeeSlippageAndOutwardTickRounding() throws {
+        let buy = try XCTUnwrap(PaperChartPosition(chartSnapshot(mark: "101"), symbol: symbol))
+        let sell = try XCTUnwrap(PaperChartPosition(chartSnapshot(long: false, mark: "99.5"), symbol: symbol))
+        let minimalCosts = try XCTUnwrap(PaperChartPosition(chartSnapshot(
+            policy: .init(slippageRate: "0.002", feeRate: "0.001"), closeStep: nil, mark: "101"), symbol: symbol))
+
+        XCTAssertEqual(buy.breakEvenPrice, 100.45)
+        XCTAssertEqual(sell.breakEvenPrice, 99.60)
+        XCTAssertEqual(minimalCosts.breakEvenPrice, 100.45)
+        XCTAssertFalse(buy.breakEvenSecured)
+        XCTAssertFalse(sell.breakEvenSecured)
+
+        let buyEdit = try XCTUnwrap(buy.breakEvenEdit)
+        XCTAssertEqual(buyEdit.price, 100.45)
+        XCTAssertEqual(buyEdit.body.stop, "100.45")
+        XCTAssertNil(buyEdit.body.takeProfits)
+        let sellEdit = try XCTUnwrap(sell.breakEvenEdit)
+        XCTAssertEqual(sellEdit.price, 99.60)
+        XCTAssertEqual(sellEdit.body.stop, "99.6")
+        XCTAssertNil(sellEdit.body.takeProfits)
+    }
+
+    func testBreakEvenKeepsOriginalQuantityAfterPartialClose() throws {
+        let position = try XCTUnwrap(PaperChartPosition(
+            chartSnapshot(remaining: "0.5", quantity: "2", entryFee: "0.2", mark: "101"), symbol: symbol))
+
+        XCTAssertEqual(position.remaining, 0.5)
+        XCTAssertEqual(position.breakEvenPrice, 100.45)
+        XCTAssertNotNil(position.breakEvenEdit)
+    }
+
+    func testBreakEvenNeverRepeatsSecuredStopOrMovesThroughMarket() throws {
+        let securedLong = try XCTUnwrap(PaperChartPosition(
+            chartSnapshot(stop: "100.5", mark: "101"), symbol: symbol))
+        let securedShort = try XCTUnwrap(PaperChartPosition(
+            chartSnapshot(long: false, stop: "99.55", mark: "99.5"), symbol: symbol))
+        XCTAssertTrue(securedLong.breakEvenSecured)
+        XCTAssertTrue(securedShort.breakEvenSecured)
+        XCTAssertNil(securedLong.breakEvenEdit)
+        XCTAssertNil(securedShort.breakEvenEdit)
+
+        let crossedLong = try XCTUnwrap(PaperChartPosition(
+            chartSnapshot(mark: "100.4"), symbol: symbol))
+        let crossedShort = try XCTUnwrap(PaperChartPosition(
+            chartSnapshot(long: false, mark: "99.65"), symbol: symbol))
+        XCTAssertFalse(crossedLong.breakEvenSecured)
+        XCTAssertFalse(crossedShort.breakEvenSecured)
+        XCTAssertNil(crossedLong.breakEvenEdit)
+        XCTAssertNil(crossedShort.breakEvenEdit)
+    }
+
+    func testBreakEvenDoesNotGuessWhenCostInputsAreMissing() throws {
+        let missingFee = try XCTUnwrap(PaperChartPosition(
+            chartSnapshot(entryFee: nil, mark: "101"), symbol: symbol))
+        let missingOriginal = try XCTUnwrap(PaperChartPosition(
+            chartSnapshot(quantity: nil, mark: "101"), symbol: symbol))
+        let missingPolicy = try XCTUnwrap(PaperChartPosition(
+            chartSnapshot(policy: nil, mark: "101"), symbol: symbol))
+
+        for position in [missingFee, missingOriginal, missingPolicy] {
+            XCTAssertNil(position.breakEvenPrice)
+            XCTAssertFalse(position.breakEvenSecured)
+            XCTAssertNil(position.breakEvenEdit)
+        }
+    }
+
+    func testCloseQuoteUsesSideSpecificExecutableQuote() throws {
+        let buy = try XCTUnwrap(PaperChartPosition(chartSnapshot(), symbol: symbol))
+        let sell = try XCTUnwrap(PaperChartPosition(chartSnapshot(long: false), symbol: symbol))
+        let missingBuy = try XCTUnwrap(PaperChartPosition(chartSnapshot(bid: "0"), symbol: symbol))
+        let malformedSell = try XCTUnwrap(PaperChartPosition(
+            chartSnapshot(long: false, ask: "not-a-price"), symbol: symbol))
+
+        XCTAssertEqual(buy.closeQuote, 100)
+        XCTAssertEqual(sell.closeQuote, 100.05)
+        XCTAssertNil(missingBuy.closeQuote)
+        XCTAssertNil(malformedSell.closeQuote)
     }
 
     func testPlotLineAndBadgeDragAcrossLinearAndLogScales() throws {

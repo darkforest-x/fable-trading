@@ -615,7 +615,7 @@ struct DesktopCandleCanvas: View {
                     isHoveringDrawing: controller.hoveredDrawingId != nil || controller.hoveredAlertId != nil,
                     isHoveringProtection: tradeWorkspace?.showTradeLevels == true &&
                         (tradeWorkspace?.paperChart.hover != nil ||
-                         (controller.hoveringOrderLevel && orderStore?.orderSession?.showsChartDraft == true)),
+                         (controller.hoveringOrderLevel && (orderStore?.orderSession?.showsChartDraft == true || activePaperChart?.pending != nil))),
                     isReplayMode: replayPayload != nil,
                     isReplayPicking: isReplayPicking,
                     isBarReplayActive: isBarReplayActive,
@@ -625,7 +625,13 @@ struct DesktopCandleCanvas: View {
                     callbacks: makeCallbacks(metrics: metrics)
                 )
 
-                if let mapper = legendMapper { orderOverlay(mapper) }
+                if let mapper = legendMapper {
+                    orderOverlay(mapper)
+                    if let resting = orderOverlay(mapper, resting: true) {
+                        resting
+                        resting.amendmentPrompt
+                    }
+                }
 
                 topLeftOverlayLegend(mapper: legendMapper)
 
@@ -1069,6 +1075,9 @@ struct DesktopCandleCanvas: View {
         if controller.autoScale, let store = orderStore, store.showTradeLevels,
            let order = store.orderSession, order.symbol == symbol, order.tabID == store.activeTab.id {
             extra += order.chartFitPrices
+        }
+        if controller.autoScale, tradeWorkspace?.showTradeLevels == true, let order = activePaperChart?.pending {
+            extra += ChartOrderLevel.pendingLevels(order).map { NSDecimalNumber(decimal: $0.price).doubleValue }
         }
         let domain = ChartScaleCalculator.priceDomain(
             bars: curBars,

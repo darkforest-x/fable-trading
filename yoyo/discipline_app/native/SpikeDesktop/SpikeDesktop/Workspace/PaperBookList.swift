@@ -132,6 +132,20 @@ struct PaperBookList: View {
                 Text("\(row.price) USDT").fontWeight(.medium).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer()
                 Button("撤单") { pending = row }.buttonStyle(.bordered)
+                    .disabled(store.paperChart.amending || store.paperChart.amendment?.order.id == row.id)
+            }
+            if let stop = row.stop {
+                HStack(spacing: 5) {
+                    Text("SL").foregroundStyle(palette.bear)
+                    Text(stop)
+                    ForEach(Array((row.takeProfitPrices ?? []).enumerated()), id: \.offset) { index, price in
+                        Spacer(minLength: 2)
+                        Text("TP\(index + 1)").foregroundStyle(palette.bull)
+                        Text(price)
+                    }
+                }
+                .font(.system(size: 12, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
+                .help(row.addTo == nil ? "在 K 线上拖动委托价、止损或止盈调整挂单" : "加仓挂单沿用持仓止损")
             }
             if let expires = row.expires {
                 HStack {

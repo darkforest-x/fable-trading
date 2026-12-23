@@ -5,12 +5,12 @@ import os
 from pathlib import Path
 import secrets
 import stat
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 
 from .api import Command, Entry, Ticket
 from .desktop_paper import DesktopPaperBook
@@ -43,6 +43,19 @@ class PaperQuantityClose(BaseModel):
     quantity: StrictStr = Field(min_length=1, max_length=32,
         pattern=r'^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$')
     confirmed_live: StrictBool
+
+
+class PaperPendingAmend(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+    request_id: StrictStr = Field(min_length=16, max_length=80)
+    symbol: StrictStr = Field(pattern=r'^[A-Z0-9]{1,40}-USDT-SWAP$')
+    revision: StrictStr = Field(min_length=1, max_length=100)
+    target: Literal['entry', 'stop', 'tier']
+    tier_index: Optional[StrictInt] = Field(default=None, ge=0, le=7)
+    price: StrictStr = Field(min_length=1, max_length=32,
+        pattern=r'^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$')
+    confirmed_live: StrictBool = False
 
 
 def create_paper_app(book: DesktopPaperBook, token: str, market_enabled=True):
@@ -144,6 +157,13 @@ def create_paper_app(book: DesktopPaperBook, token: str, market_enabled=True):
         if body.confirmed_live:
             raise Rejected('模拟撤单不能携带实盘确认')
         return book.cancel(body.request_id, identity)
+
+    @router.post('/orders/{identity}/amend')
+    def amend(identity: str, body: PaperPendingAmend):
+        if body.confirmed_live:
+            raise Rejected('模拟改单不能携带实盘确认')
+        return book.amend_pending(body.request_id, identity, body.symbol, body.revision,
+            body.target, body.price, body.tier_index)
 
     app.include_router(router)
     return app

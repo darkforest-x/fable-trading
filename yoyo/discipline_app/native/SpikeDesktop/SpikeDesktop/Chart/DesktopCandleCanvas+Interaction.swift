@@ -375,7 +375,7 @@ extension DesktopCandleCanvas {
                     return
                 }
                 updatePaperHover(at: pt, mapper: mapper)
-                controller.hoveringOrderLevel = orderOverlay(mapper)?.hit(pt) != nil
+                controller.hoveringOrderLevel = orderOverlay(mapper)?.hit(pt) != nil || pendingHit(pt, mapper: mapper) != nil
                 if replayPayload == nil && activeTool == .select {
                     controller.hoveredAlertId = DrawingHitTest.hitTestPriceAlert(point: pt, alerts: priceAlerts, mapper: mapper)?.id
                     if controller.hoveredAlertId == nil && config.wrappedValue.showDrawings && !drawingsLocked {
@@ -503,7 +503,7 @@ extension DesktopCandleCanvas {
                 handleEditDrawingDrag(at: point, modifiers: mods, metrics: metrics)
             },
             onEditDrawingEnd: { point in
-                if tradeWorkspace?.orderSession?.chartDrag != nil {
+                if tradeWorkspace?.orderSession?.chartDrag != nil || tradeWorkspace?.paperChart.pendingDrag != nil {
                     finishOrderDrag(at: point, metrics: metrics)
                     return
                 }
@@ -804,6 +804,11 @@ extension DesktopCandleCanvas {
     func handleEditDrawingDrag(at point: CGPoint, modifiers: NSEvent.ModifierFlags, metrics: ChartLayoutMetrics) {
         guard let mapper = buildMapper(metrics: metrics, rightOffset: controller.rightOffsetBars) else { return }
 
+        if let session = activePaperChart, var drag = session.pendingDrag {
+            drag.update(point, mapper: mapper)
+            session.pendingDrag = drag
+            return
+        }
         if let session = orderStore?.orderSession, var drag = session.chartDrag {
             drag.update(point, mapper: mapper)
             session.chartDrag = drag

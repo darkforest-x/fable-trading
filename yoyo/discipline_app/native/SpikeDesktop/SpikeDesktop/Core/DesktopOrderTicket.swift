@@ -86,6 +86,7 @@ extension DesktopOrder {
 
         var room: Decimal { max(0, min(symbolCap * cash - symbolUsed, totalCap * cash - totalUsed)) }
         var maximum: Decimal { cash > 0 ? room / cash : 0 }
+        var currentMultiple: Decimal? { cash > 0 ? totalUsed / cash : nil }
 
         func issue(_ multiple: Decimal) -> String? {
             guard cash > 0 else { return "交易账户 USDT 现金余额为 0，暂无可开额度" }
@@ -123,6 +124,79 @@ extension DesktopOrder {
         }
 
         var fresh: Bool { Date().timeIntervalSince(receivedAt) + snapshot.serverTime - quote.time <= 15 }
+
+        // Unlock only on a fresh ledger response. A local clock change must
+        // never authorize an entry that the service still considers blocked.
+        func cooldownText(at date: Date) -> String {
+            guard let until = snapshot.cooldownUntil, snapshot.coolingDown else { return "" }
+            let left = until - snapshot.serverTime - max(0, date.timeIntervalSince(receivedAt))
+            guard left > 0 else { return "正在核对" }
+            let seconds = Int(min(ceil(left), 999 * 3600))
+            return String(format: "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+        }
+    }
+
+    // Mirror the paper service's reserve for the existing position. This is
+    // a display estimate only. Preview still owns the accepted order size.
+    struct ScaleInCapacity {
+        let remainingRisk, minimumRisk, maximumNotional, minimumReserve: Decimal
+        let entry, reserveUnit, maxQuantity, step: Decimal
+
+        init?(_ market: Market, draft: Draft) {
+            let state = market.snapshot
+            guard state.mode == "paper", state.accountId == Account.paper.id,
+                  let position = market.position, let stop = input(position.stop),
+                  let risk = number(state.scaleInRemainingBudget), let fraction = number(state.policy?.riskFraction),
+                  let fee = number(state.policy?.feeRate), let slip = number(state.policy?.slippageRate),
+                  let spec = state.instruments[market.symbol], let step = number(spec.step), step > 0,
+                  let minimum = number(spec.minimum), minimum > 0,
+                  let mark = number(market.quote.last), let best = number(position.side == "long" ? market.quote.ask : market.quote.bid)
+            else { return nil }
+            let sign: Decimal = position.side == "long" ? 1 : -1
+            let price = draft.kind == "limit" ? input(draft.price) : best * (1 + sign * slip)
+            guard let price, price > 0, (price - stop) * sign > 0 else { return nil }
+            let adverse = max(0, (price - mark) * sign)
+            let unit = (price - stop) * sign + price * (2 * fee + slip) + (price * fee + adverse) * fraction
+            let reserve = max(price, mark)
+            let room = min(market.budget.room, number(state.entryLimits?.feeAdjustedRoom) ?? market.budget.room)
+            var available = min(risk / unit, room / reserve)
+            if let collateral = number(state.entryLimits?.collateralNotional) {
+                available = min(available, collateral / price)
+            }
+            self.step = step
+            entry = price
+            reserveUnit = reserve
+            remainingRisk = risk
+            let least = Self.lots(minimum, step, .up)
+            minimumRisk = least * unit
+            minimumReserve = least * reserve
+            maxQuantity = Self.lots(available, step, .down)
+            maximumNotional = maxQuantity * price
+        }
+
+        private static func lots(_ quantity: Decimal, _ step: Decimal, _ mode: Decimal.RoundingMode) -> Decimal {
+            var units = quantity / step
+            var count = Decimal()
+            NSDecimalRound(&count, &units, 0, mode)
+            return count * step
+        }
+
+        func quantity(for requested: Decimal) -> Decimal {
+            Self.lots(min(requested / reserveUnit, maxQuantity), step, .down)
+        }
+
+        func notional(for requested: Decimal) -> Decimal {
+            quantity(for: requested) * entry
+        }
+
+        var blocked: String? {
+            if remainingRisk < minimumRisk {
+                let left = format(remainingRisk, digits: 4, rounding: .down)
+                let required = format(minimumRisk, digits: 4, rounding: .up)
+                return "剩余风险 \(left) U，最小加仓需 \(required) U"
+            }
+            return maxQuantity * reserveUnit < minimumReserve ? "剩余额度不足最小加仓金额" : nil
+        }
     }
 
     struct Draft: Equatable {

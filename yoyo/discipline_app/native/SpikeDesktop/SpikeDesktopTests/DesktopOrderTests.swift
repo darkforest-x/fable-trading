@@ -29,6 +29,7 @@ private final class OrderStub: DesktopOrderServing, DesktopPaperManaging {
     }
 
     var capabilities: Order.Limits? = limits()
+    var cooldownUntil: Double?
     var responseAccount: String?
     var position: Order.Position?
     var statusValue = "processing"
@@ -55,7 +56,7 @@ private final class OrderStub: DesktopOrderServing, DesktopPaperManaging {
               quotes: [symbol: .init(bid: "100", ask: "100.05", last: "100", time: 79)],
               instruments: [symbol: .init(tick: "0.05", tradable: true, step: "0.001", minimum: "0.001")],
               policy: .init(slippageRate: "0.001", feeRate: "0.0005", riskFraction: "0.05",
-                            takeProfits: [["3", "0.6"], ["5", "0.4"]]), equity: "1000")
+                            takeProfits: [["3", "0.6"], ["5", "0.4"]]), equity: "1000", cooldownUntil: cooldownUntil)
     }
 
     func autoStop(account: String, ticket: Order.Ticket) async throws -> Order.AutoStop {
@@ -88,6 +89,29 @@ private final class OrderStub: DesktopOrderServing, DesktopPaperManaging {
 }
 
 final class DesktopOrderTests: XCTestCase {
+    func testScaleInRiskAndLotSizeCanBindBeforeExposure() async throws {
+        let stub = OrderStub()
+        stub.position = .init(id: "held", symbol: btc, side: "long", stop: "98")
+        var snapshot = try await stub.snapshot(account: Order.Account.paper.id, symbol: btc)
+        func capacity(_ draft: Order.Draft = .init()) throws -> Order.ScaleInCapacity? {
+            let market = try Order.Market(snapshot, account: Order.Account.paper.id, symbol: btc)
+            return Order.ScaleInCapacity(market, draft: draft)
+        }
+        XCTAssertNil(try capacity())
+        snapshot.scaleInRemainingBudget = "0.002"
+        let blocked = try XCTUnwrap(capacity())
+        XCTAssertTrue(blocked.blocked?.contains("最小加仓需") == true)
+        XCTAssertEqual(blocked.maximumNotional, 0)
+        snapshot.scaleInRemainingBudget = "1"
+        let allowed = try XCTUnwrap(capacity(.init(kind: "limit", price: "99")))
+        XCTAssertNil(allowed.blocked)
+        XCTAssertEqual(allowed.maximumNotional, Decimal(string: "82.467"))
+        XCTAssertEqual(allowed.notional(for: 1), Decimal(string: "0.99"))
+        XCTAssertEqual(allowed.quantity(for: 1.09) * allowed.reserveUnit, 1)
+        snapshot.scaleInRemainingBudget = nil
+        XCTAssertNil(try capacity())
+    }
+
     private func journal() -> DesktopOrderJournal {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
@@ -650,6 +674,40 @@ final class DesktopOrderTests: XCTestCase {
             XCTAssertFalse(s.showsChartDraft)
             XCTAssertEqual(api.submissions.count, 1)
         }
+    }
+
+    @MainActor func testCooldownInvalidatesReviewAndBlocksOnlyEntry() async throws {
+        for paper in [true, false] {
+            let api = OrderStub()
+            api.includePaper = paper
+            let order = await session(api, journal())
+            await order.calculate()
+            let prior = try XCTUnwrap(order.review)
+            api.cooldownUntil = 80 + 86400
+            await order.refresh()
+            let market = try XCTUnwrap(order.market)
+            XCTAssertNil(order.review)
+            XCTAssertEqual(market.cooldownText(at: market.receivedAt), "24:00:00")
+            XCTAssertEqual(market.cooldownText(at: market.receivedAt.addingTimeInterval(86399)), "00:00:01")
+            XCTAssertEqual(market.cooldownText(at: market.receivedAt.addingTimeInterval(86400)), "正在核对")
+            XCTAssertFalse(order.stageChartLimit(price: 98, side: "long"))
+            XCTAssertFalse(order.showsChartDraft)
+            await order.calculate()
+            await order.confirm(prior)
+            XCTAssertTrue(api.submissions.isEmpty)
+            XCTAssertEqual(api.previewed.count, 1)
+            api.cooldownUntil = 80
+            await order.refresh()
+            XCTAssertFalse(try XCTUnwrap(order.market).snapshot.coolingDown)
+            await order.calculate()
+            XCTAssertNotNil(order.review)
+        }
+    }
+
+    func testAccountMultipleUsesCashAndExistingExposureOnly() throws {
+        let active = try Order.Budget(limits(btc, "2342", "4563"), symbol: btc)
+        XCTAssertEqual(active.currentMultiple, Decimal(string: "4.563"))
+        XCTAssertNil(try Order.Budget(limits(cash: "0"), symbol: btc).currentMultiple)
     }
 
     func testMissingLiveTargetDoesNotHideProtectionStatusOrShiftStages() throws {

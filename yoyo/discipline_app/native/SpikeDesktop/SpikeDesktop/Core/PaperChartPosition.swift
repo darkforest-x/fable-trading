@@ -3,6 +3,55 @@ import Foundation
 protocol PaperChartServing {
     func paperSnapshot(symbol: String) async throws -> DesktopOrder.Snapshot
     func changePaperProtection(_ edit: PaperProtectionEdit) async throws
+    func amendPaperOrder(_ edit: PaperPendingEdit) async throws -> String
+}
+
+extension DesktopOrder.Pending {
+    func price(at level: PaperLevel) -> Decimal? {
+        switch level {
+        case .entry: return DesktopOrder.input(price)
+        case .stop: return stop.flatMap(DesktopOrder.input)
+        case .target(let index):
+            guard let takeProfitPrices, takeProfitPrices.indices.contains(index) else { return nil }
+            return DesktopOrder.input(takeProfitPrices[index])
+        }
+    }
+}
+
+/// The revision belongs to the exact order the user started dragging.
+struct PaperPendingEdit: Identifiable {
+    struct Body: Encodable {
+        let requestId = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        let symbol, revision, target: String
+        let tierIndex: Int?
+        let price: String
+        let confirmedLive = false
+    }
+    let order: DesktopOrder.Pending
+    let level: PaperLevel
+    let oldPrice, price: Decimal
+    let body: Body
+    var id: String { body.requestId }
+    var title: String { level == .entry ? "委托价" : level.title }
+
+    init(order: DesktopOrder.Pending, level: PaperLevel, price: Decimal) throws {
+        guard let revision = order.revision, !revision.isEmpty, price > 0,
+              let old = order.price(at: level), old != price else { throw DesktopOrder.Failure("挂单价格未变") }
+        let target: String
+        let index: Int?
+        switch level {
+        case .entry: (target, index) = ("entry", nil)
+        case .stop:
+            guard order.addTo == nil else { throw DesktopOrder.Failure("加仓沿用持仓止损") }
+            (target, index) = ("stop", nil)
+        case .target(let i): (target, index) = ("tier", i)
+        }
+        self.order = order
+        self.level = level
+        self.price = price
+        oldPrice = old
+        body = .init(symbol: order.symbol, revision: revision, target: target, tierIndex: index, price: price.description)
+    }
 }
 
 enum PaperLevel: Hashable {
@@ -21,11 +70,12 @@ struct PaperChartPosition: Equatable {
     let id, symbol, revision: String
     let long: Bool
     let entry, remaining, stop, tick, mark: Decimal
+    let closeQuote: Decimal?
     let targets: [Decimal]
     let completed: Set<Int>
     let quotedAt: Double
     private let basis: ProtectionEstimate.Basis?
-    private let original, entryFee: Decimal?
+    private let original, entryFee, feeRate, slippageRate: Decimal?
 
     init?(_ snapshot: DesktopOrder.Snapshot, symbol: String) {
         guard snapshot.accountId == DesktopOrder.Account.paper.id, snapshot.mode == "paper",
@@ -45,18 +95,23 @@ struct PaperChartPosition: Equatable {
         id = row.id
         self.symbol = symbol
         self.revision = revision
-        long = row.side == "long"
+        let isLong = row.side == "long"
+        long = isLong
         self.entry = entry
         remaining = quantity
         self.stop = stop
         self.tick = tick
         self.mark = mark
+        let close = DesktopOrder.number(isLong ? quote.bid : quote.ask)
+        closeQuote = close.flatMap { $0 > 0 ? $0 : nil }
         self.targets = targets
         completed = Set(stages)
         quotedAt = quote.time
         basis = ProtectionEstimate.Basis(row.policy, step: row.closeStep)
         original = DesktopOrder.number(row.quantity)
         entryFee = DesktopOrder.number(row.entryFee)
+        feeRate = DesktopOrder.number(row.policy?.feeRate)
+        slippageRate = DesktopOrder.number(row.policy?.slippageRate)
     }
 
     func estimate(moving level: PaperLevel? = nil, price: Decimal? = nil) -> ProtectionEstimate? {
@@ -83,6 +138,43 @@ struct PaperChartPosition: Equatable {
     // already belong to ledger cash and must not be counted a second time.
     func floatingPnL(at last: Decimal) -> Decimal {
         (long ? last - entry : entry - last) * remaining
+    }
+
+    func estimatedClosePnL(quantity: Decimal) -> Decimal? {
+        guard quantity > 0, quantity <= remaining, let closeQuote, let original, original >= remaining,
+              let entryFee, entryFee >= 0, let feeRate, let slippageRate,
+              feeRate >= 0, slippageRate >= 0, feeRate + slippageRate < 1 else { return nil }
+        let direction: Decimal = long ? 1 : -1
+        let fill = closeQuote * (1 - direction * slippageRate)
+        return ((fill - entry) * direction - entryFee / original - fill * feeRate) * quantity
+    }
+
+    var breakEvenPrice: Decimal? {
+        guard let feeRate, let slippageRate, let original, original >= remaining, original > 0,
+              let entryFee, entryFee >= 0, feeRate >= 0, slippageRate >= 0,
+              feeRate + slippageRate < 1 else { return nil }
+        let feePerOriginalUnit = entryFee / original
+        let denominator = long ? (1 - slippageRate) * (1 - feeRate)
+            : (1 + slippageRate) * (1 + feeRate)
+        guard denominator > 0 else { return nil }
+        let raw = long ? (entry + feePerOriginalUnit) / denominator
+            : (entry - feePerOriginalUnit) / denominator
+        guard raw > 0 else { return nil }
+        var units = raw / tick
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &units, 0, long ? .up : .down)
+        let price = rounded * tick
+        return price > 0 ? price : nil
+    }
+
+    var breakEvenSecured: Bool {
+        guard let breakEvenPrice else { return false }
+        return long ? stop >= breakEvenPrice : stop <= breakEvenPrice
+    }
+
+    var breakEvenEdit: PaperProtectionEdit? {
+        guard let breakEvenPrice, !breakEvenSecured else { return nil }
+        return PaperProtectionEdit(position: self, level: .stop, price: breakEvenPrice)
     }
 
     func rounded(_ raw: Double) -> Decimal? {

@@ -1,53 +1,136 @@
 import SwiftUI
 
-/// An edit targets exactly one original tier, just like a chart drag.
+struct PaperSheetHeader: View {
+    let symbol, side, title: String
+    let palette: TerminalPalette
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        HStack(spacing: 9) {
+            PaperContractLabel(symbol: symbol, side: side, palette: palette)
+            Spacer(minLength: 2)
+            Text(title).font(.system(size: 12)).foregroundStyle(palette.textSecondary)
+            Button { dismiss() } label: {
+                Image(systemName: "xmark").frame(width: 22, height: 22).contentShape(Rectangle())
+            }
+            .keyboardShortcut(.cancelAction).accessibilityLabel("关闭" + title)
+        }
+        .lineLimit(1).minimumScaleFactor(0.8)
+    }
+}
+
+extension PaperChartPosition {
+    var breakEvenHelp: String {
+        guard let price = breakEvenPrice else { return "等待模拟持仓成本" }
+        if breakEvenSecured { return "当前止损已覆盖预估成本，不会放宽" }
+        if breakEvenEdit == nil { return "最新价需\(long ? "高于" : "低于") \(price) USDT" }
+        return "将模拟止损移至 \(price) USDT，已估算手续费和滑点"
+    }
+}
+
+// Stitch 9c52bff5a0bb45d1be2ac532bcde422d. One immutable revision per edit.
 struct PaperProtectionForm: View {
     let position: PaperChartPosition
+    let book: PaperChartSession
     let palette: TerminalPalette
     let save: (PaperProtectionEdit, PaperLevel) -> Void
 
-    @Environment(\.dismiss) private var dismiss
-    @State private var level: PaperLevel = .stop
+    @State private var changed: PaperLevel?
     @State private var input = ""
-    @FocusState private var focused: Bool
+    @FocusState private var focus: PaperLevel?
+
+    private var current: PaperChartPosition? {
+        guard let p = book.position, p.id == position.id, p.revision == position.revision,
+              book.fresh(p), book.saving == nil, book.drag == nil else { return nil }
+        return p
+    }
 
     var body: some View {
-        let issue = position.inputIssue(level, text: input)
-        let edit = DesktopOrder.input(input).flatMap { PaperProtectionEdit(position: position, level: level, price: $0) }
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("\(PriceFormatter.shortSymbol(position.symbol))USDT · 模拟\(position.long ? "多" : "空")仓").font(.headline)
+        let p = current ?? position
+        let error = current == nil ? "等待最新仓位和行情" : changed.flatMap { p.inputIssue($0, text: input) }
+        let estimate = p.estimate(moving: changed, price: DesktopOrder.input(input))
+        VStack(spacing: 15) {
+            PaperSheetHeader(symbol: p.symbol, side: p.long ? "long" : "short", title: "模拟止盈止损", palette: palette)
+            HStack(spacing: 6) {
+                Text("开仓均价").foregroundStyle(palette.textSecondary)
+                Text(DesktopOrder.format(p.entry, digits: max(2, 2 - p.tick.exponent))).help(p.entry.description)
                 Spacer()
-                Text("止盈止损").foregroundStyle(.secondary)
+                Text("最新价").foregroundStyle(palette.textSecondary)
+                Text(p.mark.description)
+            }.lineLimit(1).minimumScaleFactor(0.75)
+            HStack(spacing: 7) {
+                Image(systemName: "shield.checkered").foregroundStyle(palette.accent)
+                Text("保本价").foregroundStyle(palette.textSecondary)
+                Text(p.breakEvenPrice?.description ?? "—").fontWeight(.semibold)
+                Spacer(minLength: 2)
+                Button {
+                    if changed == nil, let edit = current?.breakEvenEdit { save(edit, .stop) }
+                } label: {
+                    Text(p.breakEvenSecured ? "已保本" : "一键保本").fontWeight(.medium)
+                        .padding(.horizontal, 12).frame(height: 28)
+                        .background(palette.accentSoft, in: Capsule()).foregroundStyle(palette.accent)
+                }
+                .disabled(current?.breakEvenEdit == nil || changed != nil)
             }
-            Picker("保护价", selection: $level) {
-                ForEach(position.levels.filter { $0 != .entry }, id: \.self) { level in
-                    Text(level.title).tag(level)
+            .padding(.horizontal, 12).frame(height: 46)
+            .background(palette.cardElevatedBg, in: RoundedRectangle(cornerRadius: 10))
+            .help(p.breakEvenHelp)
+            VStack(spacing: 8) {
+                ForEach(p.levels.filter { $0 != .entry }, id: \.self) { level in
+                    row(level, p, estimate)
                 }
             }
-            .labelsHidden().pickerStyle(.segmented)
-            .onChange(of: level, initial: true) { _, next in
-                input = position.price(next).description
-                focused = true
+            if let error {
+                Text(error).font(.caption).foregroundStyle(palette.warn)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            HStack {
-                Text(level.title)
-                TextField("价格", text: $input)
-                    .multilineTextAlignment(.trailing).accessibilityLabel(level.title + "价格").focused($focused)
-                Text("USDT").foregroundStyle(.secondary)
-            }
-            Text(issue ?? (level == .stop ? "止损只能收紧" : "止盈档位不能交叉或重合"))
-                .font(.caption).foregroundStyle(issue == nil ? Color.secondary : palette.warn)
-            HStack {
-                Text("最新价 \(position.mark.description)").font(.caption).foregroundStyle(.secondary)
-                Spacer()
-                Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("保存") {
-                    if let edit, issue == nil { save(edit, level) }
+            if let changed {
+                HStack(spacing: 10) {
+                    Button("还原") {
+                        focus = nil
+                        self.changed = nil
+                    }.foregroundStyle(palette.textSecondary).frame(width: 60)
+                    Button {
+                        guard let p = current, p.inputIssue(changed, text: input) == nil,
+                              let price = DesktopOrder.input(input),
+                              let edit = PaperProtectionEdit(position: p, level: changed, price: price) else { return }
+                        save(edit, changed)
+                    } label: {
+                        Text("保存" + changed.title).fontWeight(.semibold)
+                            .foregroundStyle(palette.darkChrome ? Color.black : Color.white)
+                            .frame(maxWidth: .infinity).frame(height: 35).background(palette.accent, in: Capsule())
+                    }
+                    .disabled(error != nil || DesktopOrder.input(input) == p.price(changed))
                 }
-                .buttonStyle(.borderedProminent).disabled(edit == nil || issue != nil)
             }
         }
-        .padding(20).frame(width: 340).monospacedDigit()
+        .padding(18).frame(width: 368).background(palette.sidebarBg)
+        .foregroundStyle(palette.textPrimary).buttonStyle(.plain).monospacedDigit()
+    }
+
+    private func row(_ level: PaperLevel, _ p: PaperChartPosition, _ estimate: ProtectionEstimate?) -> some View {
+        let amount: Decimal?
+        if case .target(let i) = level { amount = estimate?.targets[i]?.amount }
+        else { amount = estimate?.stop?.amount }
+        let original = p.price(level).description
+        return HStack(spacing: 8) {
+            Circle().fill(level == .stop ? palette.bear : palette.bull).frame(width: 6, height: 6)
+            Text(level.title).frame(width: 45, alignment: .leading)
+            TextField("价格", text: Binding(get: { changed == level ? input : original }, set: { value in
+                guard changed == nil || changed == level, value != (changed == level ? input : original) else { return }
+                input = value
+                changed = value == original ? nil : level
+            }))
+            .textFieldStyle(.plain).focused($focus, equals: level)
+            .font(.system(size: 14, weight: .medium))
+            .padding(.horizontal, 10).frame(height: 33)
+            .background(palette.controlTrackBg, in: RoundedRectangle(cornerRadius: 7))
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(focus == level ? palette.accent : Color.clear))
+            .disabled(changed != nil && changed != level).accessibilityLabel(level.title + "价格")
+            Text(amount.map(ProtectionEstimate.amountText) ?? "—")
+                .foregroundStyle((amount ?? 0) > 0 ? palette.bull : (amount ?? 0) < 0 ? palette.bear : palette.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.72).frame(width: 98, alignment: .trailing)
+                .help("预计净盈亏，含手续费和滑点")
+        }
     }
 }
