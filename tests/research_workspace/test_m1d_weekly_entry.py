@@ -78,3 +78,19 @@ def test_clock_cut_and_matching_horizon_use_native_half():
     assert sum("clipped" in b for b in packets["current"]["batches"]) == 4
     for row in parsed["current"][2]:
         assert row["t"] + x.o.FIVE == row["entry_time"] < row["expires"]
+
+
+def test_membership_keeps_cohorts_disjoint():
+    import pytest
+
+    assert x.membership([], False) == []
+    assert x.membership(["prior20"], True) == ["orig", "combined", "prior20"]
+    assert x.membership(["prior20", "held20"], False) == [
+        "new",
+        "combined",
+        "prior20",
+        "held_new",
+        "held_combined",
+    ]
+    with pytest.raises(AssertionError):
+        x.membership(["held20"], True)
