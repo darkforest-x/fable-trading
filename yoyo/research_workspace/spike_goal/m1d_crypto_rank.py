@@ -64,7 +64,10 @@ def coin_input():
         "IP-USDT-SWAP",
         "ICX-USDT-SWAP",
     }
-    return {"totals": totals}
+    return {
+        "totals": totals,
+        "names": {k: v for k, v in source["names"].items() if labels[k] == "1"},
+    }
 
 
 def evidence(cfg, source):
