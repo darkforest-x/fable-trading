@@ -546,6 +546,56 @@ struct DesktopOrderPanel: View {
         }.buttonStyle(.plain).disabled(!enabled)
     }
 
+    private func outcomeRow(_ label: String, _ price: String, _ leg: ProtectionEstimate.Leg?) -> some View {
+        HStack(spacing: 7) {
+            Text(label).foregroundStyle(palette.textSecondary)
+            Text(price).fontWeight(.medium).textSelection(.enabled)
+            Spacer(minLength: 2)
+            if let leg {
+                outcomeAmount(leg.amount)
+                if let ratio = leg.ratio {
+                    Text(ProtectionEstimate.ratioText(ratio)).foregroundStyle(palette.textSecondary)
+                }
+            }
+        }
+        .lineLimit(1).minimumScaleFactor(0.76)
+    }
+
+    private func outcomeAmount(_ amount: Decimal) -> some View {
+        Text(ProtectionEstimate.amountText(amount))
+            .fontWeight(.semibold)
+            .foregroundStyle(amount > 0 ? palette.bull : amount < 0 ? palette.bear : palette.textSecondary)
+    }
+
+    @ViewBuilder private func protectionOutcomes(_ plan: Order.Plan) -> some View {
+        if let estimate = session.chartEstimate, let prices = plan.takeProfitPrices {
+            VStack(spacing: 10) {
+                outcomeRow("SL 止损", plan.stop, estimate.stop)
+                ForEach(prices.indices, id: \.self) { index in
+                    outcomeRow("TP\(index + 1) 止盈", prices[index], estimate.targets[index])
+                }
+                if let total = estimate.total {
+                    HStack(spacing: 6) {
+                        Text("止盈合计").foregroundStyle(palette.textSecondary)
+                        outcomeAmount(total)
+                        Spacer(minLength: 4)
+                        Text("盈亏比").foregroundStyle(palette.textSecondary)
+                        Text(ProtectionEstimate.ratioText(estimate.ratio)).fontWeight(.semibold)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.76)
+                }
+                Text((plan.addTo == nil ? "" : "按加仓后整仓估算 · ") + "预计净盈亏含手续费和滑点，未计资金费")
+                    .font(.caption).foregroundStyle(palette.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .help("每档金额按分批平仓估算，档位盈亏比按同等仓位计算。综合盈亏比为止盈合计除以预计止损亏损。")
+        } else {
+            metric("止损价", plan.stop)
+            if let prices = plan.takeProfitPrices { metric("止盈价", prices.joined(separator: "  /  ")) }
+            metric("预计净盈亏 / 盈亏比", "—")
+        }
+    }
+
     private func confirmation(_ review: Order.Review) -> some View {
         let plan = review.preview.plan
         let amount = Order.format(review.notional, digits: 4)
@@ -567,8 +617,7 @@ struct DesktopOrderPanel: View {
                     }
                     metric("名义金额", "\(amount) USDT")
                     metric(review.ticket.kind == "market" ? "预估成交价" : "委托价", plan.entry)
-                    metric("止损价", plan.stop)
-                    if let prices = plan.takeProfitPrices { metric("止盈价", prices.joined(separator: "  /  ")) }
+                    protectionOutcomes(plan)
                     metric("计划风险（含成本）", "\(Order.format(review.risk, digits: 4)) U")
                     rule
                     metric("保证金", "\(Order.format(review.margin, digits: 4)) U")

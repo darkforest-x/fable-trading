@@ -31,6 +31,7 @@ enum DesktopOrder {
     struct Instrument: Decodable {
         let tick: String
         let tradable: Bool?
+        var step, minimum: String?
     }
 
     struct Position: Decodable, Equatable {
@@ -40,6 +41,8 @@ enum DesktopOrder {
         var stages: [Int]?
         var protectionRevision: String?
         var closeStep, closeMinimum: String?
+        var quantity, entryFee: String?
+        var policy: Policy?
     }
 
     struct Pending: Decodable, Equatable {
@@ -84,9 +87,14 @@ enum DesktopOrder {
         let supported: Bool
         let reason, balanceBasis, balance, symbol: String?
         let symbolUsedNotional, accountUsedNotional, symbolCapMultiple, accountCapMultiple: String?
+        var feeAdjustedRoom, collateralNotional: String?
     }
 
-    struct Policy: Decodable { let slippageRate: String }
+    struct Policy: Decodable, Equatable {
+        let slippageRate: String
+        var feeRate, riskFraction: String?
+        var takeProfits: [[String]]?
+    }
 
     struct Snapshot: Decodable {
         let mode, accountId: String
@@ -118,6 +126,7 @@ enum DesktopOrder {
         let takeProfitPrices: [String]?
         let addTo, reservedNotional: String?
         let riskLimited: Bool?
+        var parentSnapshot: Position?
     }
 
     struct AutoStop: Decodable {

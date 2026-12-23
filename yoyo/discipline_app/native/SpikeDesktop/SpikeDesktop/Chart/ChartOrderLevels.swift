@@ -185,7 +185,13 @@ struct ChartOrderLayout {
             let isEntry = rows[i].id == .limit || rows[i].id == .market
             let extras = isEntry && available >= 156 ? missing : []
             let extraWidth = CGFloat(extras.count) * 39
-            let width = min(extras.isEmpty ? 188 : 157, available - extraWidth)
+            let badgeWidth: CGFloat
+            switch rows[i].id {
+            case .stop: badgeWidth = 363
+            case .target: badgeWidth = 302
+            default: badgeWidth = extras.isEmpty ? 188 : 157
+            }
+            let width = min(badgeWidth, available - extraWidth)
             let x = leftAligned ? plot.minX + 16 : plot.maxX - 26 - width - extraWidth
             let frame = CGRect(x: x, y: center - 11.5, width: width, height: 23)
             rows[i].frame = frame
@@ -232,6 +238,29 @@ extension DesktopOrderSession {
         if let plan = review?.preview.plan ?? automaticPlan { return DesktopOrder.number(plan.entry) }
         guard market.fresh, market.budget.room > 0, market.position == nil else { return nil }
         return DesktopOrder.number(draft.side == "long" ? market.quote.ask : market.quote.bid)
+    }
+
+    var chartEstimate: ProtectionEstimate? {
+        guard let market else { return nil }
+        if let review {
+            return ProtectionEstimate.reviewed(review.preview.plan, market: market, long: review.ticket.side == "long")
+        }
+        var moving = draft
+        var plan = automaticPlan
+        if let level = chartDrag?.preview {
+            switch level.id {
+            case .stop:
+                moving.stop = level.price.description
+                plan = nil
+            case .target(let index):
+                moving.targets[index] = level.price.description
+            case .limit:
+                moving.price = level.price.description
+                plan = nil
+            case .market, .pending: break
+            }
+        }
+        return ProtectionEstimate.draft(moving, market: market, automatic: plan)
     }
 
     func chartProtectionIssue(for level: ChartOrderLevel) -> String? {
@@ -305,12 +334,22 @@ struct ChartOrderOverlay: View {
         return order
     }
 
-    private var originalLevels: [ChartOrderLevel] {
+    private func originalLevels(estimate: ProtectionEstimate?) -> [ChartOrderLevel] {
         var result: [ChartOrderLevel] = []
         if let session {
             result = ChartOrderLevel.levels(draft: session.draft,
                 plan: session.review?.preview.plan ?? session.automaticPlan, adding: session.market?.position != nil,
                 reference: session.chartEntryPrice)
+            // During a drag keep visible automatic targets in sync with the
+            // projected amounts, without changing the user's draft or plan.
+            if session.automaticPlan != nil, let moving = session.chartDrag?.preview,
+               moving.id == .stop || moving.id == .limit {
+                result = result.compactMap { level in
+                    guard case .target(let index) = level.id, session.draft.targets[index].isEmpty else { return level }
+                    guard let price = estimate?.targets[index]?.price else { return nil }
+                    return ChartOrderLevel(id: level.id, price: price, long: level.long)
+                }
+            }
         }
         if let pending, let price = DesktopOrder.number(pending.price), price > 0 {
             result.append(.init(id: .pending, price: price, long: pending.side == "long"))
@@ -326,21 +365,22 @@ struct ChartOrderOverlay: View {
         allowEditing && session?.busy == false && session?.review == nil && !store.hasModalOverlayOpen
     }
 
-    private var layout: ChartOrderLayout {
-        ChartOrderLayout(levels: originalLevels, mapper: mapper, topInset: sharesChart ? max(90, topInset) : topInset,
+    private func layout(estimate: ProtectionEstimate?) -> ChartOrderLayout {
+        ChartOrderLayout(levels: originalLevels(estimate: estimate), mapper: mapper, topInset: sharesChart ? max(90, topInset) : topInset,
                          allowsProtection: editable && session?.market?.position == nil,
                          leftAligned: sharesChart, moving: session?.chartDrag?.preview)
     }
 
     func hit(_ point: CGPoint) -> ChartOrderLayout.Hit? {
-        guard editable, mapper.plot.width > 104, let session, let hit = layout.hit(point),
+        guard editable, mapper.plot.width > 104, let session, let hit = layout(estimate: nil).hit(point),
               hit.level.isEditable(adding: session.market?.position != nil) else { return nil }
         return hit
     }
 
     var body: some View {
         let plot = mapper.plot
-        let layout = self.layout
+        let estimate = session?.chartEstimate
+        let layout = layout(estimate: estimate)
         let rows = layout.rows
         if !rows.isEmpty && plot.width > 104 {
             ZStack(alignment: .topLeading) {
@@ -369,7 +409,7 @@ struct ChartOrderOverlay: View {
                 }
                 .allowsHitTesting(false)
                 ForEach(rows) { row in
-                    handle(row, width: row.frame.width)
+                    handle(row, width: row.frame.width, estimate: estimate)
                         .position(x: row.frame.midX, y: row.frame.midY)
                 }
                 ForEach(layout.handles) { control in
@@ -404,7 +444,7 @@ struct ChartOrderOverlay: View {
         }
     }
 
-    @ViewBuilder private func handle(_ row: ChartOrderLayout.Row, width: CGFloat) -> some View {
+    @ViewBuilder private func handle(_ row: ChartOrderLayout.Row, width: CGFloat, estimate: ProtectionEstimate?) -> some View {
         let level = row.level
         let warning = session?.chartDrag?.preview?.id == level.id ? session?.chartProtectionIssue(for: level) : nil
         let tint = warning == nil ? color(level) : palette.warn
@@ -420,6 +460,18 @@ struct ChartOrderOverlay: View {
             }
             Spacer(minLength: 1)
             Text(level.price.description).monospacedDigit()
+            if warning == nil, let estimate, width > 188 {
+                switch level.id {
+                case .stop:
+                    ProtectionLabel(leg: estimate.stop, ratio: estimate.ratio, aggregate: true, palette: palette,
+                                    total: width >= 325 ? estimate.total : nil)
+                case .target(let i):
+                    if let leg = estimate.targets[i], leg.price == level.price {
+                        ProtectionLabel(leg: leg, ratio: leg.ratio, aggregate: false, palette: palette)
+                    }
+                default: EmptyView()
+                }
+            }
         }
         .font(.system(size: 11.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.72)
         .foregroundStyle(tint).padding(.horizontal, 8).frame(width: width, height: 23)

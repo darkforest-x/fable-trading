@@ -32,7 +32,7 @@ struct PaperChartLayout {
             let price = drag.flatMap { $0.level == level ? $0.preview : nil } ?? position.price(level)
             let y = mapper.y(forPrice: NSDecimalNumber(decimal: price).doubleValue)
             let edge = y < plot.minY ? "↑" : y > plot.maxY ? "↓" : ""
-            let width = min(max(30, right - plot.minX - 4), level == .entry ? 230 : 134)
+            let width = min(max(30, right - plot.minX - 4), level == .entry ? 230 : level == .stop ? 332 : 264)
             let rect = CGRect(x: right - width, y: y - height / 2, width: width, height: height)
             return Row(id: level, price: price, y: y, rect: rect, edge: edge)
         }.sorted { $0.y < $1.y }
@@ -98,6 +98,9 @@ struct PaperPositionOverlay: View {
         let drag = session.drag
         let layout = PaperChartLayout(position, mapper: mapper, topInset: topInset, drag: drag)
         let fresh = session.fresh(position)
+        let error = drag.flatMap { $0.outside ? "已移出图表，松开取消" : position.reason($0.level, price: $0.preview) }
+        let estimate = fresh && error == nil
+            ? position.estimate(moving: drag?.level, price: drag?.preview) : nil
         let pnl = position.floatingPnL(at: latest ?? position.mark)
         ZStack(alignment: .topLeading) {
             Canvas { ctx, _ in
@@ -144,6 +147,16 @@ struct PaperPositionOverlay: View {
                             .foregroundStyle(active ? color : palette.canvasTextSecondary)
                         Text(row.id.title).foregroundStyle(color)
                         Text(row.price.description).foregroundStyle(palette.canvasTextPrimary)
+                        if drag?.level == row.id, let error, row.rect.minX - mapper.plot.minX < 178 {
+                            Text(error).foregroundStyle(palette.warn)
+                        } else if let estimate, row.rect.width > 174 {
+                            if row.id == .stop {
+                                ProtectionLabel(leg: estimate.stop, ratio: estimate.ratio, aggregate: true, palette: palette,
+                                                total: row.rect.width >= 300 ? estimate.total : nil)
+                            } else if case .target(let i) = row.id, let leg = estimate.targets[i] {
+                                ProtectionLabel(leg: leg, ratio: leg.ratio, aggregate: false, palette: palette)
+                            }
+                        }
                     }
                 }
                 .font(.system(size: 11, weight: .semibold)).monospacedDigit()
@@ -158,8 +171,8 @@ struct PaperPositionOverlay: View {
                 .accessibilityIdentifier("paper." + row.id.title)
                 .position(x: row.rect.midX, y: row.rect.midY)
             }
-            if let level = drag?.level ?? session.hover, let row = layout.rows.first(where: { $0.id == level }) {
-                let error = drag.map { $0.outside ? "已移出图表，松开取消" : position.reason(level, price: $0.preview) } ?? nil
+            if let level = drag?.level ?? session.hover, let row = layout.rows.first(where: { $0.id == level }),
+               row.rect.minX - mapper.plot.minX >= 178 {
                 let tip = level == .entry ? (session.showAll ? "恢复 K 线自动缩放" : "点击显示全部保护线")
                     : level == .stop ? "上下拖动 · 只能收紧止损" : "上下拖动调整止盈"
                 Text(error ?? (drag == nil ? tip : "松开保存 · Esc 取消"))

@@ -349,14 +349,31 @@ class DesktopPaperBook(Book):
 
     def desktop_snapshot(self, symbol):
         """Return the desktop projection for one selected market contract."""
+        def chart_policy(policy):
+            return dict(slippage_rate=policy.slippage_rate, fee_rate=policy.fee_rate,
+                        risk_fraction=policy.risk_fraction, take_profits=policy.take_profits)
+
         with self.read_transaction() as (_, state):
             quote = state.get('quotes', {}).get(symbol)
             instrument = state.get('instruments', {}).get(symbol)
             policy = self.policy(state)
+            limits = self._entry_limits_in(state, symbol)
+            # Read-only sizing inputs for mouse drags. No preview or order is
+            # created. A missing leverage tier must not hide existing positions.
+            if limits['supported']:
+                limits['fee_adjusted_room'] = str(self._desktop_capacity(state, symbol)[1])
+                try:
+                    leverage = policy.target_leverage(symbol, instrument)
+                except (KeyError, Rejected):
+                    pass
+                else:
+                    reserve = 1 / leverage + 2 * dec(policy.fee_rate) + dec(policy.slippage_rate)
+                    limits['collateral_notional'] = str(self.available_entry_funds(state) / reserve)
             positions = []
             for position in state.get('positions', []):
                 projected = {key: position[key]
-                    for key in ('id', 'symbol', 'side', 'stop', 'entry', 'remaining')}
+                    for key in ('id', 'symbol', 'side', 'stop', 'entry', 'remaining', 'quantity', 'entry_fee')}
+                projected['policy'] = chart_policy(Policy.parse(position['policy']))
                 position_instrument = state.get('instruments', {}).get(position['symbol'])
                 projected.update(take_profit_prices=self.protection_prices(state, position),
                     stages=list(position.get('stages') or []),
@@ -371,14 +388,14 @@ class DesktopPaperBook(Book):
             return dict(mode=self.mode, account_id=self.account_id,
                 policy_revision=state['policy_revision'], server_time=self.clock(),
                 private_error=state.get('quote_error'),
-                entry_limits=self._entry_limits_in(state, symbol),
+                entry_limits=limits,
                 positions=positions,
                 pending=[{key: order.get(key) for key in ('id', 'symbol', 'side', 'price')}
                          for order in state.get('pending', [])],
                 quotes=({symbol: {key: quote[key] for key in ('bid', 'ask', 'last', 'time')}} if quote else {}),
-                instruments=({symbol: {key: instrument[key] for key in ('tick', 'tradable') if key in instrument}}
+                instruments=({symbol: {key: instrument[key] for key in ('tick', 'tradable', 'step', 'minimum') if key in instrument}}
                              if instrument else {}),
-                policy={'slippage_rate': policy.slippage_rate},
+                policy=chart_policy(policy),
                 equity=str(self.equity(state)))
 
     def history(self, limit=100, offset=0):

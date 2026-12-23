@@ -321,6 +321,30 @@ def test_desktop_snapshot_exposes_only_swift_projection_and_selected_market(tmp_
     assert 'previews' not in snapshot and 'daily' not in snapshot
 
 
+def test_chart_estimate_snapshot_projects_policy_and_fee_reserved_capacity_without_preview(tmp_path):
+    book, _ = make_book(tmp_path)
+    with book.read_transaction() as (_, state):
+        before = dict(state['previews'])
+    snapshot = book.desktop_snapshot('BTC-USDT-SWAP')
+    assert snapshot['policy'] == dict(fee_rate='0.0005', slippage_rate='0.001',
+        risk_fraction='0.05', take_profits=[['3', '0.6'], ['5', '0.4']])
+    instrument = snapshot['instruments']['BTC-USDT-SWAP']
+    assert instrument['step'] == instrument['minimum'] == '.001'
+    limits = snapshot['entry_limits']
+    assert Decimal(limits['fee_adjusted_room']) == Decimal(20000) / Decimal('1.005')
+    assert Decimal(limits['collateral_notional']) == Decimal(2000) / Decimal('0.012')
+    with book.read_transaction() as (_, state):
+        assert before == state['previews']
+    for side, entry, stop, targets, quantity in [
+        ('long', '99', '97', ['103', '108'], '45.495'),
+        ('short', '101', '103', ['97', '92'], '45.413'),
+    ]:
+        result = book.preview(ticket(kind='limit', side=side, price=entry, stop=stop,
+            take_profits=targets, balance_multiple='10'))['plan']
+        assert result['risk_limited'] and result['quantity'] == quantity
+        assert result['take_profit_prices'] == targets
+
+
 def test_position_protection_projection_has_complete_ladder_and_stable_revision(tmp_path):
     book, _ = make_book(tmp_path)
     _, _, identity = preview_enter(book)
@@ -331,6 +355,9 @@ def test_position_protection_projection_has_complete_ladder_and_stable_revision(
     assert all(isinstance(value, str) for value in position['take_profit_prices'])
     assert position['close_step'] == '.001'
     assert position['close_minimum'] == '.001'
+    assert position['quantity'] == position['remaining']
+    assert Decimal(position['entry_fee']) > 0
+    assert position['policy']['take_profits'] == [['3', '0.6'], ['5', '0.4']]
     assert position['stages'] == []
     assert position['protection_revision'].startswith('paper-protection-v1:')
 

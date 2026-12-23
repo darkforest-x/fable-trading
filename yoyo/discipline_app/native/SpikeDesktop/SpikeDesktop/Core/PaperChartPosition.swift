@@ -24,6 +24,8 @@ struct PaperChartPosition: Equatable {
     let targets: [Decimal]
     let completed: Set<Int>
     let quotedAt: Double
+    private let basis: ProtectionEstimate.Basis?
+    private let original, entryFee: Decimal?
 
     init?(_ snapshot: DesktopOrder.Snapshot, symbol: String) {
         guard snapshot.accountId == DesktopOrder.Account.paper.id, snapshot.mode == "paper",
@@ -52,6 +54,17 @@ struct PaperChartPosition: Equatable {
         self.targets = targets
         completed = Set(stages)
         quotedAt = quote.time
+        basis = ProtectionEstimate.Basis(row.policy, step: row.closeStep)
+        original = DesktopOrder.number(row.quantity)
+        entryFee = DesktopOrder.number(row.entryFee)
+    }
+
+    func estimate(moving level: PaperLevel? = nil, price: Decimal? = nil) -> ProtectionEstimate? {
+        guard let basis, let original, let entryFee else { return nil }
+        let prices = targets.indices.map { level == .target($0) ? price : targets[$0] }
+        return ProtectionEstimate(basis: basis, long: long, entry: entry, entryFee: entryFee,
+            original: original, remaining: remaining, stop: level == .stop ? price : stop,
+            prices: prices, completed: completed)
     }
 
     var levels: [PaperLevel] {
