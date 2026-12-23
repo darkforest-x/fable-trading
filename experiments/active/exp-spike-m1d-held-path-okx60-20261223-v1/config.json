@@ -1,0 +1,42 @@
+{
+  "registered": "2026-12-23T07:43:40.345722+00:00",
+  "parents": {
+    "exp-spike-m1d-held-liquidity-okx60-20261223-v1": "66f2ba843f43bf26a92cc8adefb4a71ba95adf67e0d35b8d928bf67b64b55acc",
+    "exp-spike-m1d-m5-hold-okx60-20261223-v1": "1f265a1864fa6010291c03a225a2041a2e9b12310b1b89252ebde1d2b99ea273"
+  },
+  "question": "What is the continuous 42-month marked equity path of both already scored prior20 arms?",
+  "single_variable": "Identical contrast on the same pooled receipts. Preserve each paid event and both matched draws, join seven successive flat-ended intervals at their exact capital scale. No new gate, scoring, or strategy selection.",
+  "cuts": "Entirely retrospective. Only concatenate previously scored accounts. Report all seven half years and every rolling six-month window. Neither failing parent can be upgraded on this aggregate.",
+  "dates_utc_exclusive": [
+    "2023-06-01",
+    "2023-12-01",
+    "2024-06-01",
+    "2024-12-01",
+    "2025-06-01",
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_held_path",
+  "training_eligible": false,
+  "production_eligible": false,
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "arms": [
+    "prior20",
+    "held20"
+  ],
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219."
+}

@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-held-path-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: b2c5d397858b40e7e3c03ed63cac1a5afd23f00b
+    status: active
+    question: "What is the continuous 42-month marked equity path of both already scored prior20 arms?"
+    single_variable: "Identical contrast on the same pooled receipts. Preserve each paid event and both matched draws, join seven successive flat-ended intervals at their exact capital scale. No new gate, scoring, or strategy selection."
+    result: "Pending independent historical replay."
+    notes: "Entirely retrospective. Only concatenate previously scored accounts. Report all seven half years and every rolling six-month window. Neither failing parent can be upgraded on this aggregate."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-held-liquidity-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7035890b53088e4d52425d15ef07cd05b3c4823c
