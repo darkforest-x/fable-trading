@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-turnover-december-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_turnover_december
+    source_repo: darkforest-x/fable-trading
+    source_commit: 3b9df4e49c8d89dbc2a6ee98842026c3e1198ec1
+    generator_commit: 3b9df4e49c8d89dbc2a6ee98842026c3e1198ec1
+    source_path: experiments/active/exp-spike-m1d-turnover-december-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-turnover-december-okx60-20261223-v1/summary.json
+    sha256: 660fee07fac07bbca0c97502e483d0b671775cec7d6f3f743c1bd19012a71605
+    size_bytes: 55193
+    config_hash: d096882e3a4ac6a089a344ab4c9fefc6c995d15f7229034efb063d0d099c86ec
+    data_cutoff: "2026-12-23T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Short December extension. See m1d_turnover_december."
+
   - artifact_id: spike-m1d-turnover-removal-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_turnover_removal
