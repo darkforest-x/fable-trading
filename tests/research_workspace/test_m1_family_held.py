@@ -88,3 +88,21 @@ def test_archived_upper_edge_preserves_its_native_precision():
         f.edge({"model": "M1-D", "symbol": "SHIB-USDT-SWAP", "high": 0.000015714})
         == 0.000015714
     )
+
+
+def test_choice_only_beats_base_with_volume_and_return_and_annual_pass():
+    def result(net, count, good):
+        return {"all": {"net": net, "trades": count}, "pass": good}
+
+    cases = {
+        "D": result(2, 5, False),
+        "DA": result(1, 7, True),
+        "DB": result(4, 5, True),
+        "DC": result(3, 9, False),
+        "DABC": result(2, 7, True),
+    }
+    assert f.choose(cases) is None
+    cases["DC"]["pass"] = True
+    assert f.choose(cases) == "DC"
+    cases["DA"] = result(3, 8, True)
+    assert f.choose(cases) == "DA"

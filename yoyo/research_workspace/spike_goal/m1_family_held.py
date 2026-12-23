@@ -6,7 +6,17 @@ the locked research-only upper recovery. No new matching or account changes.
 
 from __future__ import annotations
 
+import csv
+import gzip
+import io
 import json
+import platform
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
 
 from . import m1_five_fifteen as direct
 from . import m1d_held_path as z
@@ -264,3 +274,291 @@ def screen(dataset, cache):
         },
     )
     return keys(dataset, selected) - set(cache)
+
+
+def improves(scores, tag):
+    candidate = scores[tag]
+    base = scores["D"]["all"]
+    return (
+        candidate["pass"]
+        and candidate["all"]["trades"] > base["trades"]
+        and candidate["all"]["net"] > base["net"]
+    )
+
+
+def choose(scores):
+    allowed = [k for k in CHOICES if improves(scores, k)]
+    return min(allowed, key=lambda k: (-scores[k]["all"]["net"], k), default=None)
+
+
+def restore(data, observed, cache):
+    rows, tickets, book, fees = data
+    keep = {r["event"]: r for r in rows if observed["gates"][r["event"]]}
+    active = [t for t in tickets if t["event"] in keep]
+    assert len(active) == len(keep) * 3 and all(t["matches"] == 2 for t in active)
+    marks, grid = m.rule.market(book, active, fees, cache)
+    for t in active:
+        if not t["draw"]:
+            row = keep[t["event"]]
+            assert (
+                path(row, cache[m.rule.window(t)][1]) == observed["paths"][row["event"]]
+            )
+    return (
+        (list(keep.values()), active),
+        marks,
+        grid,
+        {k: observed["paths"][k] for k in keep},
+    )
+
+
+def export(tag, groups, records, summary):
+    """Scale actual admissions including their own unrounded native charges."""
+
+    def utc(ms):
+        return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat()
+
+    buf = io.StringIO()
+    table = csv.writer(buf)
+    table.writerow(
+        [
+            "区间",
+            "纽约周",
+            "合约",
+            "模型",
+            "方向",
+            "恢复",
+            "确认时间UTC",
+            "确认价",
+            "近沿",
+            "中轴",
+            "远沿",
+            "止损",
+            "报价UTC",
+            "延迟报价",
+            "账户状态",
+            "入场盯市权益U",
+            "持仓数量",
+            "初始风险金额U",
+            "中轴腿退出UTC",
+            "远沿腿退出UTC",
+            "毛盈亏U",
+            "手续费U",
+            "滑点U",
+            "资金费成本U",
+            "净盈亏U",
+            "随机1净R",
+            "随机2净R",
+            "事件ID",
+        ]
+    )
+    net = 0.0
+    factor = 1.0
+    for n, (rows, tickets) in groups.items():
+        paid = records["accounts"][n][tag]["all"]
+        direct = {t["event"]: t for t in paid["accepted"]}
+        skipped = dict(paid["skips"])
+        orders = {(v["event"], v["draw"]): v for v in tickets}
+        pool = [x for x in rows if tag in records["gates"][x["event"]]]
+        assert {v["event"] for v in pool} == set(direct) | skipped.keys()
+        for v in sorted(pool, key=lambda v: (v["t"], -v["score"], v["event"])):
+            k = v["event"]
+            ticket = orders[k, 0]
+            line = [
+                n,
+                v["week"],
+                v["symbol"],
+                v["model"],
+                "多" if v["side"] == 1 else "空",
+                int(v["recovery"]),
+                utc(v["t"]),
+                v["close"],
+                edge(v),
+                v["mid"],
+                v["target"],
+                v["stop"],
+                utc(v["entry_time"]),
+                v["entry"],
+            ]
+            if k in direct:
+                adm = direct[k]
+                line += [
+                    "已成交",
+                    *[adm[f] * factor for f in ("equity", "units", "risk")],
+                ]
+                legs = sorted(ticket["legs"], key=lambda t: t["key"])
+                line.extend(utc(leg["exit_time"]) for leg in legs)
+                impact = [
+                    factor * adm["risk"] * sum(leg[f] for leg in legs) / 2
+                    for f in ("gross", "fees", "friction", "funding", "net")
+                ]
+                assert abs(impact[-1] - adm["net"] * factor) < 1e-8
+                line += impact
+                net += impact[-1]
+            else:
+                line += [skipped[k]] + [""] * 10
+            line += [orders[k, 1]["net_r"], orders[k, 2]["net_r"], k]
+            assert len(line) == 28
+            table.writerow(line)
+        factor *= paid["end"] / c.CAPITAL
+    assert abs(net - summary["all"]["net"]) < 1e-6
+    out = ROOT / ("okx60-" + tag + ".csv")
+    blob = buf.getvalue().encode("utf-8-sig")
+    if out.exists():
+        assert out.read_bytes() == blob
+    else:
+        out.write_bytes(blob)
+
+
+def evaluate(dataset, observed, cache):
+    base = w.feed.archived(z.a.ROOT, "okx60-accounts.json.gz")["record"]["accounts"]
+    calc = r.scoped(w.evaluate, LABELS=ARMS)
+    frames, curves, groups, periods, accounts = {}, {}, {}, {}, {}
+    lock = None
+    for phase, names in (
+        ("first_year", NAMES[:2]),
+        ("second_year", NAMES[2:4]),
+        ("last_half", NAMES[4:]),
+    ):
+        part = {n: restore(dataset[n], observed, cache) for n in names}
+        scores, stage, pack, nav = calc(
+            part, (observed["version"], observed["gates"], None)
+        )
+        for n in names:
+            assert stage["accounts"][n]["D"] == base[n]["held20"]
+        if phase == "first_year":
+            lock = choose(scores)
+            h.save(
+                ROOT / "okx60-selection.json.gz",
+                {
+                    "selected": lock,
+                    "config": o.sha(ROOT / "config.json"),
+                    "scores": scores,
+                },
+            )
+        elif phase == "last_half":
+            for data in scores.values():
+                data["pass"] = w.half_pass(data)
+        frames.update(part)
+        groups.update(pack)
+        accounts.update(stage["accounts"])
+        curves.update(nav)
+        periods[phase] = scores
+    record = {"accounts": accounts, "gates": observed["gates"]}
+    full = r.scoped(h.summarize, ARMS=ARMS)(NAMES, groups, accounts, curves)
+    for tag, v in full.items():
+        del v["pass"]
+        export(tag, groups, record, v)
+    assert (
+        json.loads(gzip.decompress(c.pack(full["D"])))
+        == json.loads((z.a.ROOT / "summary.json").read_text())["total"]["held20"]
+    )
+    stress = w.x.details(
+        full, frames, {n: {"book": group[2]} for n, group in dataset.items()}, record
+    )
+    passed = lock is not None and all(
+        improves(scores, lock) for scores in periods.values()
+    )
+    return {
+        "total": full,
+        "periods": periods,
+        "selected": lock,
+        "passed": passed,
+        "exit_audit": stress,
+    }, record
+
+
+def settle(payload):
+    import nautilus_trader
+    import pandas as pd
+
+    cfg = config()
+    data, meta = inputs()
+    assert meta["versions"] == [
+        platform.python_version(),
+        np.__version__,
+        pd.__version__,
+        nautilus_trader.__version__,
+    ]
+    marks = {(s, i, j): (src, np.asarray(bars)) for s, i, j, src, bars in payload}
+    obs = r.scoped(w.x.unpack, ROOT=ROOT)("okx60-observations.json.gz")
+    assert set(marks) == keys(data, obs["gates"])
+    assert {tuple(v) for v in obs["marks"] if tuple(v[:3]) in marks} <= set(
+        map(tuple, w.checks(marks))
+    )
+    result, record = evaluate(data, obs, marks)
+    h.save(
+        ROOT / "okx60-accounts.json.gz", {"record": record, "marks": w.checks(marks)}
+    )
+    out = {
+        **result,
+        "receipts": meta["sources"],
+        "checks": meta["checks"],
+        "versions": meta["versions"],
+        "vectorbt": obs["version"],
+        "parent": cfg["parent_hash"],
+        "risk": cfg["risk"],
+        "costs": cfg["costs"],
+        "files": {
+            p.name: o.sha(p)
+            for p in [ROOT / "config.json", *sorted(ROOT.glob("okx60-*"))]
+        },
+        "sources": {
+            p.name: o.sha(p)
+            for p in map(
+                Path,
+                [
+                    __file__,
+                    z.__file__,
+                    z.a.__file__,
+                    w.__file__,
+                    m.__file__,
+                    m.rule.__file__,
+                    c.__file__,
+                    h.__file__,
+                    w.x.__file__,
+                ],
+            )
+        },
+        "code": subprocess.check_output(["git", "rev-parse", "HEAD"]).decode().strip(),
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "training_eligible": False,
+        "production_eligible": False,
+    }
+    path0 = ROOT / "summary.json"
+    out = json.loads(gzip.decompress(c.pack(out)))
+    if path0.exists():
+        saved = json.loads(path0.read_text())
+        assert all(
+            saved[k] == v for k, v in out.items() if k not in ("code", "created_utc")
+        )
+    else:
+        path0.write_text(json.dumps(out, indent=2, allow_nan=False) + "\n")
+
+
+def pay(dataset, cache):
+    obs = r.scoped(w.x.unpack, ROOT=ROOT)("okx60-observations.json.gz")
+    selected = keys(dataset, obs["gates"])
+    payload = [
+        [s, int(i), int(j), src, v.tolist()]
+        for (s, i, j), (src, v) in sorted(cache.items())
+        if (s, i, j) in selected
+    ]
+    subprocess.run(
+        [str(Path.home() / ".local/bin/nautilus-python"), "-m", MODULE, "settle"],
+        input=c.pack(payload),
+        check=True,
+    )
+
+
+def run():
+    dataset, _ = inputs()
+    real = fetch(keys(dataset))
+    missing = screen(dataset, real)
+    pay(dataset, {**real, **fetch(missing)})
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["settle"]:
+        settle(json.loads(gzip.decompress(sys.stdin.buffer.read())))
+    else:
+        run()
