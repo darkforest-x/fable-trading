@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-relative-btc-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 862bbba2f97e8d2f89d39cfb655e03efa873cc7f
+    status: active
+    question: "Can a contract underperforming BTC on a completed candle confirm the unranked first M1-D short across fixed periods?"
+    single_variable: "Vary only the timeframe of relative weakness to BTC. Require the contract close/open to be strictly below BTC close/open for the same last completed UTC bar at the first M15 confirmation. M5, M15, H1, H4. BTC ties never qualify. Keep the same ranked references and unranked M15 base plus a non-BTC benchmark. No TP, funding-sign or liquidity gate on candidates. No changes to original costs, stop, delayed fill, 1R room or controls."
+    result: "Pending locked study."
+    notes: "Previously viewed historical OKX60, June 2022 through November 2026. Only first two years for selection. Inspect all later periods even if selection fails, no reselection. Audit BTC reference against existing alternate-contract hourly series. No forward claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-settled-sign-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 11f30ca9687792df7a122b8600e2efea4b19853f

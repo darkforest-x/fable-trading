@@ -1,0 +1,57 @@
+{
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "production_eligible": false,
+  "training_eligible": false,
+  "dates_utc_exclusive": [
+    "2022-06-01",
+    "2022-12-01",
+    "2023-06-01",
+    "2023-12-01",
+    "2024-06-01",
+    "2024-12-01",
+    "2025-06-01",
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "gate": "Net win rate strictly over 65 percent, positive PnL, at least 20 annual fills and 8 per half, both half nets positive, drawdown at most 35 percent, matched equity above the two-draw mean. Also report each half independently.",
+  "parent": "exp-spike-m1d-settled-sign-okx60-20261223-v1",
+  "summary": "ea377a1ecb2ef8a1d54703ba907eb91bcc1fe3bca1e35ee0931e453dd194179a",
+  "registered": "2026-12-23T09:24:52.916994+00:00",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_relative_btc",
+  "question": "Can a contract underperforming BTC on a completed candle confirm the unranked first M1-D short across fixed periods?",
+  "single_variable": "Vary only the timeframe of relative weakness to BTC. Require the contract close/open to be strictly below BTC close/open for the same last completed UTC bar at the first M15 confirmation. M5, M15, H1, H4. BTC ties never qualify. Keep the same ranked references and unranked M15 base plus a non-BTC benchmark. No TP, funding-sign or liquidity gate on candidates. No changes to original costs, stop, delayed fill, 1R room or controls.",
+  "cuts": "Previously viewed historical OKX60, June 2022 through November 2026. Only first two years for selection. Inspect all later periods even if selection fails, no reselection. Audit BTC reference against existing alternate-contract hourly series. No forward claim.",
+  "arms": [
+    "prior20",
+    "held20",
+    "unranked",
+    "ex_btc",
+    "vs05",
+    "vs15",
+    "vs60",
+    "vs240"
+  ],
+  "paths": [
+    "M5",
+    "M15",
+    "H1",
+    "H4"
+  ],
+  "selection": "Require both development years and first four halves to pass. Then most funded trades, best minimum half net, then M5, M15, H1, H4 in that order. No rescue from later outcomes.",
+  "validation": "Require all four annual and nine half gates unchanged, paired controls and prior diagnostics. No forward claim."
+}
