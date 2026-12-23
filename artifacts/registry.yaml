@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-anchor-sighting-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_anchor_sighting
+    source_repo: darkforest-x/fable-trading
+    source_commit: c004b8ff6403072702a5d389ba9c690a6d0d955e
+    generator_commit: f14df3d64d0002e0963717c0480ef2d993af07df
+    source_path: experiments/active/exp-spike-m1d-anchor-sighting-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-anchor-sighting-okx60-20261223-v1/summary.json
+    sha256: 62ba7b82133727004f947fae6417ca309e31f862beef06cb1517575a9c9c51de
+    size_bytes: 1124
+    config_hash: dce6991da898d4c82093ec69deef6e5638093867e73f3fe1b6bd6ac61aaa2c76
+    data_cutoff: "2026-12-23T09:45:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Single preregistered observation. No trade or P4 credit. See m1d_anchor_sighting."
+
   - artifact_id: spike-m1d-common-weeks-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_common_weeks

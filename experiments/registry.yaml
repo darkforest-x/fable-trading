@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-anchor-sighting-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 22d8f3ed3b42dc1c3623f218a11795fdc7578505
-    status: active
+    source_commit: c004b8ff6403072702a5d389ba9c690a6d0d955e
+    status: inconclusive
     question: "Can the preyear roster and original M1-D rejection paths produce a fresh prequote record at a single future UTC close?"
     single_variable: "One non-directional observation of the anchored roster at one registered cut. Use the first observed H1/M15 and M5 confirmations and original native deadlines. No backfill or repetition."
-    result: "Pending locked study."
+    result: "57 observed markets. No new event. Recorded 18.158 seconds after the registered close, before the next quote. No order or return evidence."
     notes: "One public read-only cut 2026-12-23 09:45 UTC with the November 2025 anchor. Only still listed members from the registered capture, no replacements. Record before next quote. No monitoring extension, PnL, forward verdict or trading."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-anchor-sighting-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1d-annual-roster-okx288-20261223-v1
     source_repo: darkforest-x/fable-trading
