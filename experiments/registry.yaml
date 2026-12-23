@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1-six-okx2-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 15add3e16bbdcdad91aee95af863be11b336bfa8
+    status: active
+    question: "How did the four locked M1 models fare in the six pre-signal states of each BTC and ETH perpetual?"
+    single_variable: "Break down the fixed two-asset book by the traded instrument market state. No model, cost, exit or sizing optimization."
+    result: "Pending locked study."
+    notes: "Use all available prices, separate unclassified warmup and incompletely funded spans. Preserve matched controls and the 1000 USDT shared portfolio. Descriptive attribution only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-regime-okx82-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: b0fe8e4058f94b13c03672c72b41adff8a919053

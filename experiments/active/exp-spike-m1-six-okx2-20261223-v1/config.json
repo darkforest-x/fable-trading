@@ -1,0 +1,68 @@
+{
+  "registered": "2026-12-23T12:22:52.923836+00:00",
+  "parents": {
+    "exp-spike-m1-four-exits-okx82-20261223-v1": "2f5bac5089a2e581060e8ca7666c13036afbacebacbdee06c2b6f7ec28672365",
+    "exp-spike-m1-four-backward-okx26-20261223-v1": "8725819663f9668ca17fe2526974f81b2e92ccda936c09edd2a998fccd825bdd",
+    "exp-spike-m1d-regime-okx82-20261223-v1": "f649cb4cc71f8cbb2b0e273120fc5dfc5f8c493487c20953ad055ae5b71ef559"
+  },
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1_six",
+  "symbols": [
+    "BTC-USDT-SWAP",
+    "ETH-USDT-SWAP"
+  ],
+  "dates": [
+    "2020-01-01",
+    "2026-12-23"
+  ],
+  "selection": "None. Retrospective only. No parameter search. Human hypothesis after viewing past results. No TP screen.",
+  "entries": {
+    "D": "top",
+    "A": "rejected_h4",
+    "B": "rejected_h4",
+    "C": "edge_top"
+  },
+  "plan": {
+    "A": [
+      0.1,
+      "stop",
+      1.0
+    ],
+    "B": [
+      0.1,
+      "stop",
+      1.0
+    ],
+    "C": [
+      0.1,
+      "stop",
+      1.0
+    ],
+    "D": [
+      0.1,
+      "stop",
+      1.0
+    ]
+  },
+  "fixed": "Frozen Swift V4.2 on NY Monday, first executable M15 event, quote at next M5 close. Weekly expiry or sample end, no artificial boundary at month or semester. Original 60/82 reference rank universe, trade BTC and ETH only.",
+  "single_variable": "Describe existing rules by instrument state at signal. No changes to signals or exits.",
+  "regime": "At each UTC month open preserve previous 200-day moving average/20-day slope rule, requiring 220 consecutive closes. Within each trend split continuation vs retracement by the sign of the last 20 completed daily return at signal. For transition use last close vs trailing 200-day high-low midpoint. Zero momentum assigned to retracement. Missing warmup unclassified.",
+  "funding_protocol": "OKX actual prints. Keep late timestamps. Separate any unverified funding span before reporting fully charged net. No invented fees. Primary book covers the longest continuous verified recent period. Earliest prices still scanned and settled natively. If any funding unavailable, only pre-funding diagnostics for entire history in a separate path.",
+  "account": "1000 USDT shared across assets. Secondary separate accounts for each coin with same initial capital. Phase PnL on actual funded sizes attributed to entry, 5m group drawdown from 1000 plus marked contribution. Maximum drawdown at portfolio level never summed. Matched timing controls compared in R for matched signals. Unmatched remain in book. Original NY time blocks, minute, volatility, same symbol, barriers, duration and costs.",
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "seed": 20261219,
+  "training_eligible": false,
+  "production_eligible": false
+}
