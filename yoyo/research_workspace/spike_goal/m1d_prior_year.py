@@ -7,8 +7,10 @@ Earlier market bars are never written to a local store.
 
 from __future__ import annotations
 
+import csv
 import gzip
 import hashlib
+import io
 import json
 import subprocess
 import sys
@@ -393,6 +395,124 @@ def summarize(names, groups, records, curves, continuous=True):
     return result
 
 
+def export(path, names, groups, records, total):
+    """Write a single audit row per selected signal with exact continuous ledger amounts."""
+
+    def utc(ms):
+        return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat()
+
+    header = [
+        "样本",
+        "纽约周",
+        "合约",
+        "扫高UTC",
+        "MSB时间UTC",
+        "确认时间UTC",
+        "确认价",
+        "原箱上沿",
+        "原箱中轴",
+        "原箱下沿",
+        "原止损",
+        "确认时下沿空间R",
+        "报价UTC",
+        "延迟报价",
+        "账户状态",
+        "入场盯市权益U",
+        "持仓数量",
+        "初始风险金额U",
+        "中轴腿平仓UTC",
+        "中轴腿平仓价",
+        "下沿腿平仓UTC",
+        "下沿腿平仓价",
+        "毛盈亏U",
+        "手续费U",
+        "滑点U",
+        "资金费成本U",
+        "净盈亏U",
+        "独立净R",
+        "随机1净R",
+        "随机2净R",
+        "事件ID",
+    ]
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(header)
+    scale = 1.0
+    values = []
+    for n in names:
+        phase = (
+            "选规"
+            if n in ("winter", "summer")
+            else "后段验证"
+            if n in ("preceding", "primary")
+            else "前段复核"
+        )
+        rows, ts = groups[n]
+        account0 = records[n]["far_room"]["all"]
+        fills = {x["event"]: x for x in account0["accepted"]}
+        skipped = dict(account0["skips"])
+        tickets = {(t["event"], t["draw"]): t for t in ts}
+        selected = sorted(
+            (r for r in rows if replay.accepts(r)),
+            key=lambda r: (r["t"], -r["score"], r["event"]),
+        )
+        assert {r["event"] for r in selected} == set(fills) | set(skipped)
+        for r in selected:
+            key = r["event"]
+            t = tickets[key, 0]
+            fields = [
+                phase,
+                r["week"],
+                r["symbol"],
+                utc(r["origin"]),
+                utc(r["msb"]),
+                utc(r["t"]),
+                r["close"],
+                r["high"],
+                r["mid"],
+                r["low"],
+                r["stop"],
+                (r["close"] - r["low"]) / (r["stop"] - r["close"]),
+                utc(t["time"]),
+                t["price"],
+            ]
+            if key in fills:
+                a = fills[key]
+                risk = scale * a["risk"]
+                fields.extend(["已成交", scale * a["equity"], scale * a["units"], risk])
+                for leg in sorted(t["legs"], key=lambda x: x["key"]):
+                    fields.extend([utc(leg["exit_time"]), leg["exit_price"]])
+                vector = [
+                    risk * sum(leg[k] for leg in t["legs"]) / 2
+                    for k in ("gross", "fees", "friction", "funding", "net")
+                ]
+                assert abs(vector[-1] - scale * a["net"]) < 1e-8
+                values.append(vector[-1])
+                fields.extend(vector)
+            else:
+                fields.extend([skipped[key]] + [""] * 12)
+            fields.extend(
+                [
+                    t["net_r"],
+                    *[
+                        tickets[key, d]["net_r"] if t["matches"] == 2 else ""
+                        for d in (1, 2)
+                    ],
+                    key,
+                ]
+            )
+            assert len(fields) == len(header)
+            writer.writerow(fields)
+        scale *= account0["end"] / c.CAPITAL
+    assert len(values) == total["trades"] and sum(x > 0 for x in values) == total["win"]
+    assert abs(total["net"] - sum(values)) < 1e-6
+    payload = out.getvalue().encode("utf-8-sig")
+    if path.exists():
+        assert path.read_bytes() == payload
+    else:
+        path.write_bytes(payload)
+
+
 def performance(fresh, older):
     conf = config()
     books, groups = old(conf)
@@ -438,6 +558,13 @@ def performance(fresh, older):
         ),
         "all": summarize(combined, groups, records, curves),
     }
+    export(
+        ROOT / "okx26-m1d-funded.csv",
+        combined,
+        groups,
+        records,
+        result["all"]["far_room"]["all"],
+    )
     return result
 
 
@@ -517,6 +644,7 @@ def settle(blob):
             f.name: o.sha(f)
             for f in (
                 ROOT / "config.json",
+                ROOT / "okx26-m1d-funded.csv",
                 *sorted(ROOT.glob("okx26-prior-year-*.json.gz")),
             )
         },

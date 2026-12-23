@@ -68,3 +68,59 @@ def test_half_years_are_contiguous_and_never_enter_the_selection_year():
             assert b["cutoff"] < q["windows"]["prior"][1]
             for s in set(q["symbols"]) - set(b["missing"]):
                 assert q["spans"][s]["first_week"] <= b["start"]
+
+
+def test_export_checks_funding_and_keeps_skips_out_of_account(tmp_path):
+    import csv
+
+    def event(i):
+        return {
+            "event": i,
+            "symbol": "X",
+            "origin": 1000,
+            "msb": 2000,
+            "t": 3000,
+            "score": 83,
+            "close": 10.0,
+            "week": "week",
+            "high": 11.0,
+            "mid": 9.0,
+            "low": 7.0,
+            "stop": 12.0,
+        }
+
+    def ticket(i):
+        leg = {
+            "gross": 0.5,
+            "fees": 0.1,
+            "friction": 0.1,
+            "funding": -0.1,
+            "net": 0.4,
+            "exit_price": 9.0,
+            "exit_time": 5000,
+        }
+        return {
+            "event": i,
+            "draw": 0,
+            "price": 10.0,
+            "time": 4000,
+            "net_r": 0.4,
+            "matches": 0,
+            "legs": [dict(leg, key=k) for k in ["1", "0"]],
+        }
+
+    groups = {"first": ([event("a"), event("b")], [ticket("a"), ticket("b")])}
+    row = {"event": "a", "risk": 10.0, "equity": 1000.0, "units": 5.0, "net": 4.0}
+    records = {
+        "first": {
+            "far_room": {
+                "all": {"accepted": [row], "skips": [["b", "capacity"]], "end": 1004.0}
+            }
+        }
+    }
+    path = tmp_path / "fills.csv"
+    m.export(path, ["first"], groups, records, {"trades": 1, "win": 1, "net": 4.0})
+    with path.open(encoding="utf-8-sig") as f:
+        a, b = csv.DictReader(f)
+    assert float(a["净盈亏U"]) == 4 and float(a["资金费成本U"]) == -1
+    assert b["账户状态"] == "capacity" and not b["净盈亏U"]
