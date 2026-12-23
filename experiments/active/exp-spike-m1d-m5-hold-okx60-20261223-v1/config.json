@@ -1,0 +1,83 @@
+{
+  "registered": "2026-12-23T07:30:06.412415+00:00",
+  "parent": "exp-spike-m1d-prior-turnover-okx60-20261223-v1",
+  "parent_hash": "6e8045682c68ea5be9353c3d26e1703092d1d9b543098c233ae64e758461f151",
+  "question": "Does a confirmed rejection already in place before the final M5 inside the same M15 improve M1-D across periods?",
+  "single_variable": "M5 hold. During the original M15, the first or second M5 high must reach the upper edge. Both the second and third M5 closes must be strictly below that edge. No quote bar or future outcome as input. No search over lengths or thresholds.",
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "primary": "Compare original upper rejection (all60) versus held rejection (held) on the same unranked pool. Report the same contrast on the prior20 subset as a diagnostic only, never switch to it after scoring. Base in the separate 34 is a room-only reconciliation.",
+  "cuts": "30 months already evaluated. Freeze before computing the M5 gate. June 2023 through May 2024 on the 34 additional names is separate, earlier historical validation with post-hoc name selection and listing warm-up. No live forward credit.",
+  "history_utc": [
+    "2024-06-01",
+    "2024-12-01",
+    "2025-06-01",
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "dates_utc_exclusive": [
+    "2023-06-01",
+    "2023-12-01",
+    "2024-06-01"
+  ],
+  "acceptance": "No change to parent annual and final half-year gates. Require held to pass in each annual period, the last half-year and the separate earlier year. At least 20 fills per full year, 8 per half, strict >65 percent net wins per evaluation, each half net positive, DD <=35 percent, above matched control mean. Also check vs the original rejection. No reselection.",
+  "arms": [
+    "base",
+    "all60",
+    "held"
+  ],
+  "symbols": [
+    "APE-USDT-SWAP",
+    "APT-USDT-SWAP",
+    "ARB-USDT-SWAP",
+    "ATOM-USDT-SWAP",
+    "BCH-USDT-SWAP",
+    "CFX-USDT-SWAP",
+    "CHZ-USDT-SWAP",
+    "CRV-USDT-SWAP",
+    "DOT-USDT-SWAP",
+    "EIGEN-USDT-SWAP",
+    "ETC-USDT-SWAP",
+    "ETHFI-USDT-SWAP",
+    "FIL-USDT-SWAP",
+    "GALA-USDT-SWAP",
+    "GRT-USDT-SWAP",
+    "HBAR-USDT-SWAP",
+    "ICP-USDT-SWAP",
+    "JTO-USDT-SWAP",
+    "NEAR-USDT-SWAP",
+    "OKB-USDT-SWAP",
+    "ONDO-USDT-SWAP",
+    "OP-USDT-SWAP",
+    "ORDI-USDT-SWAP",
+    "PENGU-USDT-SWAP",
+    "PI-USDT-SWAP",
+    "POL-USDT-SWAP",
+    "SAND-USDT-SWAP",
+    "SHIB-USDT-SWAP",
+    "TIA-USDT-SWAP",
+    "VIRTUAL-USDT-SWAP",
+    "WLD-USDT-SWAP",
+    "XLM-USDT-SWAP",
+    "ZK-USDT-SWAP",
+    "ZRO-USDT-SWAP"
+  ],
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "input": "Prior paid OKX60 receipts and marked windows, separate 34 original OKX confirmed archive with native 5m checks, full 15m parity, actual funding. Preserve gaps and failures, no other venue. BTC chart context only on 34.",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_m5_hold",
+  "training_eligible": false,
+  "production_eligible": false
+}
