@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import csv
 import gzip
+import hashlib
 import io
 import json
 import platform
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -228,7 +230,25 @@ def settle(prices):
         out.write_text(json.dumps(obj, indent=2, allow_nan=False) + "\n")
 
 
-def run(feed=None):
+def strip_benchmark(packets, tradable):
+    """Discard every BTC review before eligibility checks and random pairing."""
+    assert d.REFERENCE not in tradable
+    for item in packets.values():
+        assert item["symbols"] == [d.REFERENCE, *tradable]
+        item["symbols"] = list(tradable)
+        for b in item["batches"]:
+            n = len(tradable) - len(b["missing"]) + 1
+            clocks, extra = divmod(b["decisions"], n)
+            assert extra == 0
+            b["reference_decisions"] = clocks
+            b["decisions"] -= clocks
+            b["reference_rows"] = sum(row["symbol"] == d.REFERENCE for row in b["rows"])
+            b["rows"] = [row for row in b["rows"] if row["symbol"] != d.REFERENCE]
+            assert all(row["symbol"] in tradable for row in b["rows"])
+    return packets
+
+
+def run(feed=None, reference=None):
     cfg = d.config()
     build, desk, paper = o.load_adapter()
     if feed is None:
@@ -244,16 +264,39 @@ def run(feed=None):
         )
         h.stamp(r.memory(desk, markets[n]), q)
     h.save(ROOT / "okx34-inputs.json.gz", inputs)
+    if reference is None:
+        reference = d.benchmark(feed)
+    refinfo = {
+        k: {
+            "source": src,
+            "sha256": hashlib.sha256(x.astype("<f8").tobytes()).hexdigest(),
+            "count": len(x),
+        }
+        for (_, k), (x, src) in reference.items()
+    }
+    charts = deepcopy(feed.qs)
+    for n, q in charts.items():
+        markets[n].update(reference)
+        q["symbols"] = [d.REFERENCE, *cfg["symbols"]]
+        h.stamp(r.memory(desk, markets[n]), q)
+    h.save(
+        ROOT / "okx34-chart-reference.json.gz",
+        {
+            "benchmark": refinfo,
+            "schedules": {n: q["schedule"] for n, q in charts.items()},
+        },
+    )
     path = ROOT / "okx34-signals.json.gz"
     if path.exists():
         packets = unpack(path.name)
     else:
-        packets = h.scan(feed.qs, markets, build, desk)
+        packets = strip_benchmark(h.scan(charts, markets, build, desk), cfg["symbols"])
         h.save(path, packets)
-    for n, q in feed.qs.items():
+    for n, q in charts.items():
         assert [b["feed_sha"] for b in q["schedule"]] == [
             b["feed_sha"] for b in packets[n]["batches"]
         ]
+        assert packets[n]["symbols"] == cfg["symbols"]
     data = m.prices(markets, feed.qs, packets)
     subprocess.run(
         [str(Path.home() / ".local/bin/nautilus-python"), "-m", MODULE, "settle"],

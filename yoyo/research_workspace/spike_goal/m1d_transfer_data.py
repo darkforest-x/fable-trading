@@ -353,3 +353,29 @@ def build(feed):
         "price_files": dict(sorted((v[1], v[2]) for v in feed.chunks.values())),
     }
     return markets, details
+
+
+REFERENCE = "BTC-USDT-SWAP"
+
+
+def benchmark(feed):
+    """The original Swift chart always reads BTC, even when it is not tradable."""
+
+    def get(k):
+        a = min(
+            start for (_, period), (start, end) in feed.bounds.items() if period == k
+        )
+        b = max(end for (_, period), (start, end) in feed.bounds.items() if period == k)
+        if k != "5m":
+            z, src = hourly(feed.client, REFERENCE, k, a, b)
+        else:
+            split = o.millis("2026-02-01")
+            prev, old = data.local(REFERENCE, k, a, split)
+            following, new = data.local(REFERENCE, k, split - data.DAY, b)
+            assert np.array_equal(prev[-288:, :5], following[:288, :5])
+            z, src = np.vstack([prev, following[288:]]), old + " + " + new
+        data.check(z, a, b, data.STEPS[k])
+        return (REFERENCE, k), (z, src)
+
+    with ThreadPoolExecutor(3) as pool:
+        return dict(pool.map(get, data.STEPS))
