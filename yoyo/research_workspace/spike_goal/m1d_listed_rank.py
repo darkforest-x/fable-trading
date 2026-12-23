@@ -126,15 +126,27 @@ def combine(active, retired, base):
 def evidence(cfg, source):
     listed = read_input()
     retired = t.ranking()["totals"]
+    historical = w.feed.archived(w.ROOT, "okx60-prior-ranks.json.gz")["weekly"]
     base = set(j.roster(cfg))
     rows = []
     for key, v in events(cfg).items():
         s, k = v["symbol"], v["week"]
         amounts = listed["totals"][k]
         old = {sym: q for sym, q in amounts.items() if sym in base}
-        assert set(old) == base
+        assert (
+            set(old)
+            == set(historical[k])
+            == {
+                name
+                for name in base
+                if listed["names"][name] <= o.millis(k) - 7 * w.DAY
+            }
+        )
         assert Decimal(v["amount"]) == Decimal(old[s])
         original = sorted(old, key=lambda name: (-Decimal(old[name]), name))
+        for i, name in enumerate(original, 1):
+            rank0, volume0 = historical[k][name]
+            assert rank0 == i and Decimal(old[name]) == Decimal(volume0)
         assert original.index(s) + 1 == v["rank"]
         more = combine(amounts, retired[k], base)
         rank, names = t.displaced(v, more)
