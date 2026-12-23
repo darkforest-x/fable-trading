@@ -1,0 +1,33 @@
+{
+  "question": "Did the frozen M15 upper-edge rejection omit any actual events in the remaining three contiguous full months of OKX funding records?",
+  "single_variable": "Compare far_room with the identical rule plus its preselected edge rejection. No reselection or revised annual acceptance test. Report this quarter separately even when both arms issue exactly the same signals.",
+  "data_limit": "During the coverage audit all 12 eligible contracts had a missing 2022-02-25 08:00 UTC funding slot. The 2022-03-01 to 2022-06-01 UTC interval is the last continuous whole-month prefix not yet used. Do not impute or skip symbols.",
+  "window": [
+    "2022-03-01",
+    "2022-06-01"
+  ],
+  "arms": [
+    "base",
+    "m15_edge_reject"
+  ],
+  "parent": "exp-spike-m1d-clock-check-okx26-20261223-v1",
+  "parent_hash": "ffcd70290321afb18d44ebdf80c3d9e8eab901974b1e42f599cf855366885a22",
+  "source": "e12dbc78e5b50ff8cf73777a9386ad20a04ead7160ae2895b7459246a8225f1f",
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_edge_quarter",
+  "training_eligible": false,
+  "production_eligible": false
+}

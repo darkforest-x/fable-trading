@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-edge-quarter-okx26-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 222d3c36a2f7f98034700cb94162a4c66cfb140e
+    status: active
+    question: "Do the fixed M1-D gates admit different signals in the earliest contiguous complete June-adjacent quarter?"
+    single_variable: "Frozen upper edge rejection versus the same room-only parent. March through May 2022. Preserve all costs, symbols, barriers, capacity and paired random clocks."
+    result: "Pending independent historical replay."
+    notes: "Parent exp-spike-m1d-clock-check-okx26-20261223-v1. Descriptive prefix only, annual replication decision unchanged."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-clock-check-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 4ff7b3b9fb8086f30f167109221e333a0784b387
