@@ -60,3 +60,52 @@ def test_earlier_week_not_eligible_with_only_six_prior_days():
     assert u.w.ranked({"S": volume}, "2022-05-30") == {}
     volume[cutoff - 7 * u.w.DAY] = "11"
     assert u.w.ranked({"S": volume}, "2022-05-30") == {"S": [1, "611"]}
+
+
+def test_reconcile_new_difference_after_full_page_replacement(monkeypatch):
+    f = u.o.FIVE
+    x = np.array(
+        [[0, 10, 10, 10, 10, 1], [f, 10, 10, 10, 10, 1], [2 * f, 10, 10, 10, 10, 1]],
+        dtype=float,
+    )
+    market = x.copy()
+    market[2, 2] = 11
+    direct = u.d.traded_bars(x, 3)
+    monkeypatch.setattr(u.d, "read_file", lambda *args: (direct, "ref"))
+    feed = SimpleNamespace(
+        bounds={("A", "5m"): (0, 3 * f)},
+        checked={("A", 0, 3 * f): market},
+        months=[("A", "2022-12")],
+        chunks={("A", "2022-12"): (x, "source", "hash", np.array([]))},
+    )
+    bars, info = u.native_pages(feed, "A")
+    assert info["initial_m15_diffs"] == []
+    assert info["additional_quarters"] == info["residual_m15_diffs"] == [0]
+    assert info["price_changes"] == [2 * f]
+    assert np.array_equal(bars, market) and x[2, 2] == 10
+
+
+def test_validate_both_native_timeframes_separately(monkeypatch):
+    f = u.o.FIVE
+    x = np.array(
+        [[0, 10, 10, 10, 10, 1], [f, 10, 11, 10, 10, 1], [2 * f, 10, 10, 10, 10, 1]],
+        dtype=float,
+    )
+    direct = u.d.traded_bars(x, 3)
+    direct[0, 2] = 12
+    monkeypatch.setattr(u.d, "read_file", lambda *args: (direct, "ref"))
+    feed = SimpleNamespace(
+        bounds={("A", "5m"): (0, 3 * f)},
+        verified={"A": (x, {"residual_m15_diffs": [0]})},
+        client=object(),
+    )
+    native = x.copy()
+    monkeypatch.setattr(
+        u.d.data,
+        "api",
+        lambda client, s, k, lft, end: (direct if k == "15m" else native, "api"),
+    )
+    assert u.differences(feed)[0]["traded_vs_native"] == {"high": [11.0, 12.0]}
+    native[1, 2] = 12
+    with pytest.raises(AssertionError):
+        u.differences(feed)

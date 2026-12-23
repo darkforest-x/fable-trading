@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -153,6 +154,76 @@ def replace_invalid(feed):
     return audit
 
 
+def native_pages(feed, s):
+    """Recheck mixed archive/API quarters using the same complete native pages."""
+    import numpy as np
+
+    try:
+        return d.finish_five(feed, s)
+    except AssertionError as exc:
+        if not exc.args or not isinstance(exc.args[0], tuple) or exc.args[0][0] != s:
+            raise
+        count = exc.args[0][1]
+    chunks = {
+        k: (feed.chunks[k][0].copy(), *feed.chunks[k][1:])
+        for k in feed.months
+        if k[0] == s
+    }
+    lo, hi = feed.bounds[s, "5m"]
+    direct, _ = d.read_file(s, "15m")
+
+    def mismatch():
+        x = np.vstack([v[0] for v in chunks.values()])
+        return d.quarters(x[(x[:, 0] >= lo) & (x[:, 0] < hi)], direct)[1].tolist()
+
+    before = mismatch()
+    changed = []
+    pages = sorted((lft, end) for symbol, lft, end in list(feed.checked) if s == symbol)
+    for left, end in pages:
+        native = feed.checked[s, left, end]
+        d.data.check(native, left, end, o.FIVE)
+        read_count = 0
+        for x, *_ in chunks.values():
+            i, j = x[:, 0].searchsorted([left, end])
+            if i == j:
+                continue
+            grid = x[i:j, 0]
+            values = native[native[:, 0].searchsorted(grid)]
+            assert np.array_equal(values[:, 0], grid)
+            different = (values[:, :5] != x[i:j, :5]).any(axis=1)
+            changed.extend(grid[different].astype(int).tolist())
+            x[i:j] = values
+            read_count += j - i
+        assert read_count == len(native)
+    after = mismatch()
+    assert len(after) == count and set(after) - set(before)
+    # Replay identical pages on the fully verified inputs and demand idempotence.
+    shadow = SimpleNamespace(**dict(vars(feed), chunks=chunks))
+    x, info = r.scoped(d.finish_five, native_checks=lambda *args: pages)(shadow, s)
+    assert not info["price_changes"] and after == info["residual_m15_diffs"]
+    info.update(
+        price_changes=changed,
+        initial_m15_diffs=before,
+        additional_quarters=sorted(set(after) - set(before)),
+    )
+    return x, info
+
+
+def verify(feed):
+    if not hasattr(feed, "verified"):
+        feed.verified = {}
+
+    def one(s):
+        feed.verified[s] = native_pages(feed, s)
+
+    with ThreadPoolExecutor(5) as pool:
+        list(
+            pool.map(
+                one, [s for s, k in feed.bounds if k == "5m" and s not in feed.verified]
+            )
+        )
+
+
 def differences(feed):
     """Retain native M5 as the execution feed. Verify both official interval series."""
     import numpy as np
@@ -164,7 +235,8 @@ def differences(feed):
             continue
         direct, _ = d.read_file(s, "15m")
         for t in stamps:
-            assert o.millis("2022-12-18") <= t < o.millis("2022-12-19"), (s, t)
+            left, end = feed.bounds[s, "5m"]
+            assert left <= t and t + o.QUARTER <= end and t % o.QUARTER == 0
             i = x[:, 0].searchsorted(t)
             bars = x[i : i + 3]
             five, _ = d.data.api(feed.client, s, "5m", t, t + o.QUARTER)
@@ -175,13 +247,28 @@ def differences(feed):
             assert np.array_equal(
                 quarter[0, :5], direct[direct[:, 0].searchsorted(t), :5]
             )
+            collapsed = d.traded_bars(five, 3)[0]
+            differences = {
+                k: [float(a), float(b)]
+                for k, a, b in zip(
+                    ("open", "high", "low", "close", "volume"),
+                    collapsed[1:],
+                    quarter[0, 1:],
+                )
+                if a != b
+            }
+            assert differences.keys() - {"volume"}
             rows.append(
                 {
                     "symbol": s,
                     "stamp": t,
-                    "m5": five.tolist(),
-                    "m15": quarter[0].tolist(),
-                    "traded": d.traded_bars(five, 3)[0].tolist(),
+                    "m5_sha256": hashlib.sha256(
+                        five.astype("<f8").tobytes()
+                    ).hexdigest(),
+                    "m15_sha256": hashlib.sha256(
+                        quarter.astype("<f8").tobytes()
+                    ).hexdigest(),
+                    "traded_vs_native": differences,
                 }
             )
     return rows
@@ -260,10 +347,12 @@ def aggregate(payload):
         "funding_prints_34": len(funding_rows),
         "max_funding_delay_ms_34": max(t % h.funding.f.EIGHT for _, t in funding_rows),
     }
+    out["history_54_months"] = continuous(payload, pooled)
     out["files"] = {
         str(p.relative_to(ROOT)): o.sha(p)
         for p in [
             ROOT / "config.json",
+            *sorted(ROOT.glob("okx60-*.csv")),
             *sorted(POOLED.glob("*")),
             *sorted(EARLY.glob("*")),
         ]
@@ -273,6 +362,7 @@ def aggregate(payload):
         **early["sources"],
         **pooled["sources"],
         Path(__file__).name: o.sha(Path(__file__)),
+        Path(z.__file__).name: o.sha(Path(z.__file__)),
         Path(q.__file__).name: o.sha(Path(q.__file__)),
     }
     path = ROOT / "summary.json"
@@ -282,8 +372,105 @@ def aggregate(payload):
         path.write_text(json.dumps(out, indent=2, allow_nan=False) + "\n")
 
 
-def pay(raw, cache):
-    r.scoped(q.pay, MODULE=MODULE)(raw, cache)
+def continuous(payload, pooled):
+    """Descriptive extension only. Preserve every paid account and five-minute mark."""
+    import numpy as np
+
+    prior = json.loads((z.ROOT / "summary.json").read_text())
+    assert prior["versions"] == pooled["versions"]
+    scopes = (POOLED, q.ROOT, a.ROOT)
+    docs = [w.feed.archived(src, "okx60-accounts.json.gz") for src in scopes]
+    marks = {
+        (s, i, j): (src, np.asarray(x))
+        for s, i, j, src, x in payload["marks"] + payload["later"]
+    }
+    assert {(s, i, j): v for s, i, j, _, v in w.checks(marks)} == {
+        (s, i, j): v for part in docs for s, i, j, _, v in part["windows"]
+    }
+    windows = (earlier(), q.earlier(), a.existing())
+    dates = list(
+        map(
+            o.millis,
+            config()["dates_utc_exclusive"][:-1] + z.config()["dates_utc_exclusive"],
+        )
+    )
+    ledger = {"accounts": {}, "gates": {}}
+    groups, frames, receipts, curves, meta = {}, {}, {}, {}, {}
+    for i, (part, pairs) in enumerate(zip(docs, windows)):
+        saved = part["record"]
+        assert ledger["gates"].keys().isdisjoint(saved["gates"])
+        ledger["gates"].update(saved["gates"])
+        meta.update(
+            part["events"]
+            if i < 2
+            else w.feed.archived(w.ROOT, "okx60-accounts.json.gz")["events"]
+        )
+        for n, pair in pairs.items():
+            k = "early_" + n if i == 0 else n
+            left = len(frames)
+            assert k not in frames and all(
+                item[0]["window"] == dates[left : left + 2] for item in pair
+            )
+            ledger["accounts"][k] = saved["accounts"][n]
+            market = q.market if i < 2 else m.rule.market
+            frames[k] = w.combine(*(z.frame(item, marks, market) for item in pair))
+            groups[k] = frames[k][0]
+            curves[k] = z.reconcile(k, frames[k], ledger)
+            receipts[k] = {
+                "book": {
+                    "alternative": [t for item in pair for t in item[0]["alternative"]]
+                }
+            }
+    assert len(dates) == len(groups) + 1
+    total = r.scoped(h.summarize, ARMS=q.ARMS)(
+        tuple(groups), groups, ledger["accounts"], curves
+    )
+    added = set(config()["symbols"])
+    family = {s: "OKX34" if s in added else "OKX26" for s in w.feed.config()["symbols"]}
+    for tag, row in total.items():
+        del row["pass"]
+        for label in h.GROUPS:
+            x, y = (p["total"][tag][label] for p in (pooled, prior))
+            joined = row[label]
+            assert all(joined[k] == x[k] + y[k] for k in ("trades", "win"))
+            assert abs(joined["end"] - x["end"] * y["end"] / c.CAPITAL) < 1e-7
+            assert joined["max_dd"] + 1e-10 >= max(x["max_dd"], y["max_dd"])
+            assert joined["six_month_windows"] == 49 and len(joined["monthly"]) == 54
+            for k, value in x["components"].items():
+                assert (
+                    abs(
+                        joined["components"][k]
+                        - value
+                        - y["components"][k] * x["end"] / c.CAPITAL
+                    )
+                    < 1e-7
+                )
+        r.scoped(w.export, ROOT=ROOT)(ledger, groups, total, tag, meta, family)
+    record = {
+        "total": total,
+        "exit_audit": w.x.details(total, frames, receipts, ledger),
+        "checks": {
+            "marks": len(marks),
+            "accounts": len(groups) * len(q.ARMS) * len(h.GROUPS),
+        },
+    }
+    return json.loads(gzip.decompress(c.pack(record)))
+
+
+def pay(raw, cache, later):
+    import subprocess
+
+    def marks(data):
+        return [
+            [s, int(i), int(j), src, x.tolist()]
+            for (s, i, j), (src, x) in sorted(data.items())
+        ]
+
+    subprocess.run(
+        [str(Path.home() / ".local/bin/nautilus-python"), "-m", MODULE, "settle"],
+        input=c.pack({"daily": raw, "marks": marks(cache), "later": marks(later)}),
+        check=True,
+    )
 
 
 def run():
@@ -292,9 +479,10 @@ def run():
         list(pool.map(feed.collect, ("hours", "months", "fees")))
     coverage = repair22(feed)
     invalid = replace_invalid(feed)
-    d.verify_fives(feed)
+    verify(feed)
     transfer(feed, reference(feed), coverage, invalid, differences(feed))
-    pay(volumes(), w.feed.fetch_slices(earlier(), d.audit.base.History()))
+    later = w.feed.fetch_slices({**q.earlier(), **a.existing()}, d.audit.base.History())
+    pay(volumes(), w.feed.fetch_slices(earlier(), d.audit.base.History()), later)
 
 
 if __name__ == "__main__":
