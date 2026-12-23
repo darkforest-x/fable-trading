@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-transfer-okx34-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 32ee4a8caa7bf5033330b32631c149ca9a6dc5d4
+    status: active
+    question: "Does the locked M1-D setup transfer to all 34 contracts in the historical OKX54 roster absent from the development pool?"
+    single_variable: "Instrument population only, native setup and room baseline versus preselected edge rejection. Same year for both arms, June 2025 through May 2026."
+    result: "Pending independent historical replay."
+    notes: "Parent exp-spike-m1d-clock-check-okx26-20261223-v1. No gate selection. Disjoint instruments, overlapping dates, retrospective membership."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-edge-quarter-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: f29e617fb83455444989be500cd7704940b0d8a2
