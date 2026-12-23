@@ -33,3 +33,37 @@ def test_full_months_are_not_disjoint_observations():
     v = t.rolling_years(m)
     assert v["net"][0] == 0 and v["net"][1] == 12 and v["count"] == 43
     assert v["positive"] == 42
+
+
+def test_archived_contacts_are_redundant_on_this_roster():
+    import json
+
+    s = json.loads((t.ROOT / "summary.json").read_text())
+    obj = t.w.feed.archived(t.ROOT, "okx60-accounts.json.gz")
+    assert s["checks"] == {"marks": 905, "parent_accounts": 72, "room": 303}
+    count = first = second = held = 0
+    for key, values in obj["subbars"].items():
+        edge = values[6]
+        rank = obj["events"][key]["rank"]
+        raw = 1 <= rank <= 20 and max(values[:3]) >= edge > values[5]
+        gate = obj["record"]["gates"][key]
+        assert raw == ("prior20" in gate)
+        if not raw:
+            assert not gate
+            continue
+        count += 1
+        first += int(values[0] >= edge)
+        second += int(values[0] < edge <= values[1])
+        held += int(values[4] < edge)
+        assert ("held20" in gate) == (values[4] < edge)
+        assert "early20" in gate
+    assert (count, first, second, held) == (113, 112, 1, 71)
+    for account in obj["record"]["accounts"].values():
+        assert account["prior20"] == account["early20"]
+    assert s["total"]["prior20"] == s["total"]["early20"]
+    assert all(v["early20"]["pass"] for v in s["years"].values())
+    assert [n for n, v in s["periods"].items() if not v["early20"]["pass"]] == [
+        "early_second",
+        "primary",
+    ]
+    assert not any(s["passes"].values())
