@@ -48,6 +48,14 @@ def open_position(client, side='long'):
     return client.get(STATE).json()['positions'][0]
 
 
+def quantity_close_body(position, *, quantity='1.23', request_id=None, **changes):
+    body = dict(request_id=request_id or uuid4().hex, symbol=position['symbol'],
+        protection_revision=position['protection_revision'], quantity=quantity,
+        confirmed_live=False)
+    body.update(changes)
+    return body
+
+
 def test_no_live_or_anonymous_path_to_practice(client):
     assert client.get('/v1/state').status_code == 404
     assert client.post('/v1/order-requests', json={}).status_code == 404
@@ -108,6 +116,81 @@ def test_late_request_can_be_fenced_in_practice_only(client):
     assert result.status_code == 200
     assert result.json()['status'] == 'cancelled'
     assert client.get(path).json()['mode'] == 'paper'
+
+
+def test_exact_quantity_close_is_strict_idempotent_and_revision_checked(client):
+    position = open_position(client)
+    assert position['close_step'] == '.01'
+    assert position['close_minimum'] == '.01'
+    path = f'{URL}/positions/{position["id"]}/close-quantity'
+    legacy_path = f'{URL}/positions/{position["id"]}/close'
+    body = quantity_close_body(position)
+
+    # The legacy full-close route cannot consume a new quantity payload.
+    before = Decimal(position['remaining'])
+    assert client.post(legacy_path, json=body).status_code == 422
+    assert Decimal(client.get(STATE).json()['positions'][0]['remaining']) == before
+    assert client.post(path, json=dict(body, confirmed_live=True)).status_code == 409
+    assert client.post(path, json=dict(body, fraction='0.25')).status_code == 422
+    assert client.post(path, json=dict(body, quantity=1.23)).status_code == 422
+    assert client.post(path, json={key: value for key, value in body.items()
+        if key != 'confirmed_live'}).status_code == 422
+    assert client.post(path, json=dict(body, live=False)).status_code == 422
+
+    response = client.post(path, json=body)
+    assert response.status_code == 200, response.text
+    receipt = response.json()
+    assert receipt == dict(id=position['id'], status='reduced', quantity='1.23',
+        remaining=str(before - Decimal('1.23')), mode='paper')
+    assert client.post(path, json=body).json() == receipt
+    assert client.post(path, json=dict(body, quantity='2.00')).status_code == 409
+
+    after = client.get(STATE).json()['positions'][0]
+    assert after['protection_revision'] != position['protection_revision']
+    stale = quantity_close_body(after, protection_revision=position['protection_revision'])
+    assert client.post(path, json=stale).status_code == 409
+    assert Decimal(client.get(STATE).json()['positions'][0]['remaining']) == Decimal(receipt['remaining'])
+
+    protection_path = f'{URL}/positions/{position["id"]}/protection'
+    changed = client.post(protection_path, json=dict(request_id=uuid4().hex, symbol=SYMBOL,
+        protection_revision=after['protection_revision'], stop='99.50', confirmed_live=False))
+    assert changed.status_code == 200, changed.text
+    stale_after_protection = quantity_close_body(after, quantity='1.00')
+    assert client.post(path, json=stale_after_protection).status_code == 409
+
+    latest = client.get(STATE).json()['positions'][0]
+    full = client.post(path, json=quantity_close_body(latest, quantity=latest['remaining']))
+    assert full.status_code == 200, full.text
+    assert full.json()['status'] == 'closed'
+    assert Decimal(full.json()['quantity']) == Decimal(latest['remaining'])
+    assert Decimal(full.json()['remaining']) == 0
+
+
+def test_exact_quantity_close_rejects_overstep_dust_and_stale_market(client):
+    position = open_position(client)
+    path = f'{URL}/positions/{position["id"]}/close-quantity'
+    remaining = Decimal(position['remaining'])
+    for quantity in (str(remaining + Decimal('.01')), '1.235', str(remaining - Decimal('.005'))):
+        response = client.post(path, json=quantity_close_body(position, quantity=quantity))
+        assert response.status_code == 409
+    assert Decimal(client.get(STATE).json()['positions'][0]['remaining']) == remaining
+
+    book = client.app.state.paper_book
+    book.update_market({SYMBOL: dict(symbol=SYMBOL, tradable=True, max_leverage=100,
+            contract_value='.01', tick='.01', minimum='2', step='.01')},
+        {SYMBOL: dict(last='100', ask='100', bid='100', time=time.time())})
+    revised = client.get(STATE).json()['positions'][0]
+    assert client.post(path, json=quantity_close_body(revised, quantity='1.00')).status_code == 409
+    assert client.post(path, json=quantity_close_body(revised,
+        quantity=str(Decimal(revised['remaining']) - Decimal('1.00')))).status_code == 409
+
+    with book.transaction() as (_, state):
+        state['quotes'][SYMBOL]['time'] -= 1000
+    stale_quote = client.get(STATE).json()['positions'][0]
+    response = client.post(path, json=quantity_close_body(stale_quote, quantity='2.00'))
+    assert response.status_code == 409
+    assert '行情' in response.json()['detail']
+    assert Decimal(client.get(STATE).json()['positions'][0]['remaining']) == Decimal(stale_quote['remaining'])
 
 
 @pytest.mark.parametrize('side', ['long', 'short'])

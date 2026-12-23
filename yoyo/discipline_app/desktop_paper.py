@@ -12,7 +12,7 @@ import uuid
 from decimal import Decimal
 
 from .book import Book, encoded
-from .policy import Policy, Rejected, ceil_step, dec, floor_step, positive
+from .policy import Policy, Rejected, ceil_step, dec, floor_step, positive, price_on_step
 
 
 class DesktopPaperBook(Book):
@@ -357,8 +357,15 @@ class DesktopPaperBook(Book):
             for position in state.get('positions', []):
                 projected = {key: position[key]
                     for key in ('id', 'symbol', 'side', 'stop', 'entry', 'remaining')}
+                position_instrument = state.get('instruments', {}).get(position['symbol'])
                 projected.update(take_profit_prices=self.protection_prices(state, position),
                     stages=list(position.get('stages') or []),
+                    close_step=(str(position_instrument['step'])
+                        if isinstance(position_instrument, dict) and position_instrument.get('step') is not None
+                        else None),
+                    close_minimum=(str(position_instrument['minimum'])
+                        if isinstance(position_instrument, dict) and position_instrument.get('minimum') is not None
+                        else None),
                     protection_revision=self.protection_revision(state, position))
                 positions.append(projected)
             return dict(mode=self.mode, account_id=self.account_id,
@@ -373,3 +380,51 @@ class DesktopPaperBook(Book):
                              if instrument else {}),
                 policy={'slippage_rate': policy.slippage_rate},
                 equity=str(self.equity(state)))
+
+    def close_quantity(self, key, identity, symbol, protection_revision, quantity):
+        """Reduce one paper position by an exact, already-sized base quantity."""
+        request = dict(action='close_quantity', id=identity, symbol=symbol,
+            protection_revision=protection_revision, quantity=quantity)
+
+        def execute(db, state):
+            pos = next((item for item in state.get('positions', []) if item['id'] == identity), None)
+            if pos is None:
+                raise Rejected('持仓不存在')
+            if symbol != pos['symbol']:
+                raise Rejected('持仓币种已变化，请刷新后重试')
+            if protection_revision != self.protection_revision(state, pos):
+                raise Rejected('持仓保护已变化，请刷新后重试')
+
+            amount = positive(quantity, '平仓数量')
+            remaining = positive(pos['remaining'], '剩余仓位')
+            if amount > remaining:
+                raise Rejected('平仓数量超过当前剩余仓位')
+
+            # The legacy mobile full-close path closes the exact remainder,
+            # including a non-step tail left by historical fills. Keep that
+            # behavior only when the caller explicitly supplies the remainder.
+            full_close = amount == remaining
+            instrument = state.get('instruments', {}).get(pos['symbol'])
+            if not full_close:
+                if not isinstance(instrument, dict) or 'step' not in instrument or 'minimum' not in instrument:
+                    raise Rejected('合约数量规则缺失，暂不能部分平仓')
+                step = positive(instrument['step'], '最小数量单位')
+                minimum = positive(instrument['minimum'], '最小委托量')
+                if not price_on_step(amount, step, '平仓数量'):
+                    raise Rejected('平仓数量不符合最小数量单位')
+                left = remaining - amount
+                if amount < minimum:
+                    raise Rejected('本次平仓低于最小数量')
+                if left < minimum:
+                    raise Rejected('平仓后余仓低于最小数量')
+                if not price_on_step(left, step, '平仓后余仓'):
+                    raise Rejected('平仓后余仓不符合最小数量单位')
+
+            quote = self.quote(state, pos['symbol'])
+            self.reduce(db, state, pos, amount,
+                dec(quote['bid'] if pos['direction'] == 1 else quote['ask']), 'manual')
+            return dict(id=identity,
+                status='closed' if full_close else 'reduced',
+                quantity=str(amount), remaining=pos['remaining'], mode=self.mode)
+
+        return self.command(key, request, execute)

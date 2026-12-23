@@ -39,6 +39,7 @@ enum DesktopOrder {
         var takeProfitPrices: [String]?
         var stages: [Int]?
         var protectionRevision: String?
+        var closeStep, closeMinimum: String?
     }
 
     struct Pending: Decodable, Equatable {
@@ -46,15 +47,14 @@ enum DesktopOrder {
     }
 
     enum PaperAction: Equatable {
-        case close(Position)
+        case close(PaperClose)
         case cancel(Pending)
+
         var id: String {
-            switch self { case let .close(row): return row.id
-            case let .cancel(row): return row.id }
-        }
-        var title: String {
-            switch self { case .close: return "模拟平仓"
-            case .cancel: return "模拟撤单" }
+            switch self {
+            case let .close(close): return close.size.id
+            case let .cancel(row): return row.id
+            }
         }
     }
 
@@ -117,6 +117,7 @@ enum DesktopOrder {
     struct Receipt: Decodable {
         let id, status, mode: String
         let message: String?
+        var quantity, remaining: String?
         var resolved: Bool {
             ["pending", "partially_filled", "filled", "closed", "rejected", "cancelled", "interrupted"].contains(status)
         }
@@ -267,12 +268,15 @@ final class DesktopOrderService: NSObject, DesktopOrderServing, DesktopPaperMana
         guard action.id.range(of: #"^[a-f0-9]{32}$"#, options: .regularExpression) != nil else {
             throw DesktopOrder.Failure("模拟记录编号无效")
         }
-        let path: String
+        let account = DesktopOrder.Account.paper.id
         switch action {
-        case .close: path = "positions/\(action.id)/close"
-        case .cancel: path = "orders/\(action.id)/cancel"
+        case let .close(close):
+            // Older workers only support full close. Never fall back to that route.
+            return try await send("positions/\(action.id)/close-quantity", account: account,
+                                  body: Self.encode(close.body))
+        case .cancel:
+            return try await send("orders/\(action.id)/cancel", account: account, body: Self.encode(Command()))
         }
-        return try await send(path, account: DesktopOrder.Account.paper.id, body: Self.encode(Command()))
     }
 
     func status(account: String, id: String, fenceMissing: Bool) async throws -> DesktopOrder.Receipt {

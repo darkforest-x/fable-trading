@@ -19,7 +19,13 @@ private final class OrderStub: DesktopOrderServing, DesktopPaperManaging {
 
     func perform(_ action: Order.PaperAction) async throws -> Order.Receipt {
         paperActions.append(action)
-        return .init(id: action.id, status: "closed", mode: "paper", message: nil)
+        switch action {
+        case let .close(close):
+            return .init(id: action.id, status: close.remaining == 0 ? "closed" : "reduced",
+                         mode: "paper", message: nil, quantity: close.body.quantity,
+                         remaining: close.remaining.description)
+        case .cancel: return .init(id: action.id, status: "cancelled", mode: "paper", message: nil)
+        }
     }
 
     var capabilities: Order.Limits? = limits()
@@ -146,17 +152,27 @@ final class DesktopOrderTests: XCTestCase {
     @MainActor func testPaperManagementRequiresSelectedPaperAndMatchingPosition() async throws {
         let api = OrderStub()
         api.includePaper = true
-        let pos = Order.Position(id: "existing", symbol: btc, side: "long", stop: "99")
+        let pos = Order.Position(id: "existing", symbol: btc, side: "long", stop: "99", remaining: "8",
+                                 protectionRevision: "abc", closeStep: ".01", closeMinimum: ".01")
+        let size = try XCTUnwrap(PaperCloseSize(pos))
+        let close = try XCTUnwrap(PaperClose(size, quantity: 2))
         let s = await session(api, journal())
-        await s.managePaper(.close(pos))
+        await s.managePaper(.close(close))
         XCTAssertTrue(api.paperActions.isEmpty)
         api.position = pos
         await s.refresh()
-        await s.managePaper(.close(pos))
+        let reduced = await s.managePaper(.close(close))
+        XCTAssertTrue(reduced)
+        XCTAssertEqual(api.paperActions, [.close(close)])
+        api.position?.remaining = "6"
+        api.position?.protectionRevision = "new"
+        await s.refresh()
+        await s.managePaper(.close(close))
         XCTAssertEqual(api.paperActions.count, 1)
+        api.position = pos
         s.select(s.accounts[1])
         await s.refresh()
-        await s.managePaper(.close(pos))
+        await s.managePaper(.close(close))
         XCTAssertEqual(api.paperActions.count, 1)
     }
 

@@ -1,5 +1,6 @@
 """Local-only desktop paper ledger tests; no exchange or network fixture."""
 from datetime import datetime
+from decimal import Decimal
 import uuid
 from zoneinfo import ZoneInfo
 
@@ -206,6 +207,8 @@ def test_position_protection_projection_has_complete_ladder_and_stable_revision(
     assert position['id'] == identity
     assert len(position['take_profit_prices']) == 2
     assert all(isinstance(value, str) for value in position['take_profit_prices'])
+    assert position['close_step'] == '.001'
+    assert position['close_minimum'] == '.001'
     assert position['stages'] == []
     assert position['protection_revision'].startswith('paper-protection-v1:')
 
@@ -220,6 +223,69 @@ def test_position_protection_projection_has_complete_ladder_and_stable_revision(
     tightened = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
     assert tightened['stop'] == '96'
     assert tightened['protection_revision'] != position['protection_revision']
+
+
+def test_position_close_rules_are_nil_when_instrument_metadata_is_missing(tmp_path):
+    book, _ = make_book(tmp_path)
+    _, _, identity = preview_enter(book)
+    with book.transaction() as (_, state):
+        state['instruments'].pop('BTC-USDT-SWAP')
+
+    position = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    assert position['id'] == identity
+    assert position['close_step'] is None
+    assert position['close_minimum'] is None
+
+
+def test_exact_quantity_close_checks_step_remainder_and_revision(tmp_path):
+    book, _ = make_book(tmp_path)
+    _, _, identity = preview_enter(book, ticket(balance_multiple='.2'))
+    before = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    quantity = '1.23'
+
+    first = book.close_quantity('close-' + uuid.uuid4().hex, identity,
+        'BTC-USDT-SWAP', before['protection_revision'], quantity)
+    assert first == dict(id=identity, status='reduced', quantity='1.23',
+        remaining=str(Decimal(before['remaining']) - Decimal(quantity)), mode='paper')
+    after = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    assert after['protection_revision'] != before['protection_revision']
+
+    with pytest.raises(Rejected, match='保护已变化'):
+        book.close_quantity('stale-' + uuid.uuid4().hex, identity,
+            'BTC-USDT-SWAP', before['protection_revision'], '1.00')
+    with pytest.raises(Rejected, match='最小数量单位'):
+        book.close_quantity('step-' + uuid.uuid4().hex, identity,
+            'BTC-USDT-SWAP', after['protection_revision'], '1.0005')
+    with pytest.raises(Rejected, match='超过'):
+        book.close_quantity('large-' + uuid.uuid4().hex, identity,
+            'BTC-USDT-SWAP', after['protection_revision'], str(Decimal(after['remaining']) + Decimal('.01')))
+    assert book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]['remaining'] == after['remaining']
+
+
+def test_exact_quantity_close_rejects_untradeable_remainder_but_allows_exact_tail(tmp_path):
+    book, _ = make_book(tmp_path)
+    _, _, identity = preview_enter(book, ticket(balance_multiple='.2'))
+    with book.transaction() as (_, state):
+        state['instruments']['BTC-USDT-SWAP']['minimum'] = '2'
+    position = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    with pytest.raises(Rejected, match='低于最小数量'):
+        book.close_quantity('small-' + uuid.uuid4().hex, identity,
+            'BTC-USDT-SWAP', position['protection_revision'], '1.00')
+    tail = Decimal(position['remaining']) - Decimal('1.00')
+    with pytest.raises(Rejected, match='余仓低于最小数量'):
+        book.close_quantity('dust-' + uuid.uuid4().hex, identity,
+            'BTC-USDT-SWAP', position['protection_revision'], str(tail))
+
+    # Older fills may leave a non-step tail below minimum. An explicit exact
+    # remainder still follows the established mobile full-close semantics.
+    with book.transaction() as (_, state):
+        state['positions'][0]['remaining'] = '.015'
+    position = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    result = book.close_quantity('full-' + uuid.uuid4().hex, identity,
+        'BTC-USDT-SWAP', position['protection_revision'], position['remaining'])
+    assert result['status'] == 'closed'
+    assert Decimal(result['quantity']) == Decimal('.015')
+    assert Decimal(result['remaining']) == 0
 
 
 def test_protection_revision_invalidates_after_scale_in_changes_position_size(tmp_path):

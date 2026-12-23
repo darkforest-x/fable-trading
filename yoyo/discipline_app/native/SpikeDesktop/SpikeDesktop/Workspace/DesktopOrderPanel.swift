@@ -7,7 +7,7 @@ struct DesktopOrderPanel: View {
     let store: WorkspaceStore
     let palette: TerminalPalette
     @State private var showTargets = false
-    @State private var selectedSection: PaperBookSection?
+    @State private var selectedSection: PaperBookSection = .entry
     @State private var lastLiveID: String?
     @State private var escapeMonitor: Any?
     @FocusState private var focus: Field?
@@ -39,7 +39,7 @@ struct DesktopOrderPanel: View {
             } else if let review = session.review {
                 confirmation(review)
             } else if let market = session.market {
-                let section = paper ? selectedSection ?? PaperBookSection.initial(market) : .entry
+                let section = paper ? selectedSection : .entry
                 if paper {
                     PaperBookTabs(market: market, selection: section, palette: palette) { next in
                         focus = nil
@@ -53,7 +53,6 @@ struct DesktopOrderPanel: View {
                 } else {
                     PaperBookList(section: section, market: market, session: session, store: store, palette: palette)
                         .id(section)
-                        .onAppear { selectedSection = section }
                         .disabled(session.busy)
                     if let issue = session.issue { warning(issue) }
                 }
@@ -151,7 +150,7 @@ struct DesktopOrderPanel: View {
         guard account != session.account, !session.busy, session.intent == nil else { return }
         focus = nil
         showTargets = false
-        selectedSection = nil
+        selectedSection = .entry
         session.select(account)
         store.orderAccountID = session.account?.id
     }
@@ -173,124 +172,204 @@ struct DesktopOrderPanel: View {
         .disabled(account == nil)
     }
 
-    @ViewBuilder
+    /// Stitch 437571a5404d49cf8daad09c2172ceec. Keep preview inside the ticket,
+    /// so it never covers a position action as the user scrolls.
     private func entryForm(_ market: Order.Market) -> some View {
-        ScrollView {
-            editor(market)
-                .disabled(session.busy)
+        let problem = validation(market)
+        let direction = market.position == nil ? side : (long ? "加多" : "加空")
+        return ScrollView {
+            LazyVStack(spacing: 12) {
+                VStack(spacing: 9) {
+                    editor(market)
+                    if let issue = session.issue {
+                        warning(issue)
+                    } else if let problem, problem != "请输入有效的止损价", market.budget.room > 0 {
+                        warning(problem)
+                    }
+                    if market.budget.room == 0 {
+                        unavailable(market.budget)
+                    } else {
+                        action(session.busy ? "正在核算…" : "预览\(environmentLabel)\(direction)",
+                               enabled: problem == nil && !session.busy) {
+                            focus = nil
+                            Task { await session.calculate() }
+                        }
+                    }
+                }
+                .modifier(PaperCardSurface(palette: palette))
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("order.ticket")
+                if paper {
+                    let count = market.snapshot.positions.count
+                    HStack {
+                        Text("持仓 (\(count))").font(.system(size: 13, weight: .semibold))
+                        Spacer()
+                        if count == 0 {
+                            Text("暂无模拟持仓").font(.system(size: 12)).foregroundStyle(palette.textSecondary)
+                        }
+                    }
+                    .padding(.horizontal, 2)
+                    PaperPositionRows(market: market, session: session, store: store, palette: palette)
+                }
+            }
+            .disabled(session.busy)
         }
         .scrollIndicators(.hidden)
-        if let issue = session.issue ?? validation(market) {
-            if session.issue == nil && issue == "请输入有效的止损价" {
-                Text("填写止损价，或点「自动 1R」按风险预算计算。")
-                    .foregroundStyle(palette.textSecondary).font(.caption)
-            } else { warning(issue) }
-        }
-        action(session.busy ? "正在核算…" : "预览\(environmentLabel)\(market.position == nil ? side : (long ? "加多" : "加空"))") {
-            focus = nil
-            Task { await session.calculate() }
-        }
-        .disabled(session.busy || validation(market) != nil)
+    }
+
+    private func unavailable(_ budget: Order.Budget) -> some View {
+        let reason = budget.cash == 0 ? "USDT 现金余额为 0" :
+            (budget.totalUsed >= budget.totalCap * budget.cash ? "全账户已达 \(budget.totalCap)× 上限" :
+                "\(coin) 已达 \(budget.symbolCap)× 上限")
+        return Text(reason + (budget.cash == 0 ? "，暂无可开额度" : "，暂无可加额度"))
+            .font(.system(size: 12, weight: .medium)).foregroundStyle(palette.warn)
+            .lineLimit(1).minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity).frame(height: 34)
+            .background(palette.warn.opacity(0.09), in: Capsule())
     }
 
     private func editor(_ market: Order.Market) -> some View {
         let budget = market.budget
-        let multiple = Order.input(session.draft.multiple) ?? 0
+        let available = budget.room > 0
+        let multiple = available ? Order.input(session.draft.multiple) ?? 0 : 0
         let notional = multiple * budget.cash
-        return VStack(spacing: 12) {
+        return Group {
             HStack {
                 quote("买一", market.quote.bid, palette.bull)
                 Spacer()
                 quote("卖一", market.quote.ask, palette.bear)
             }
+            HStack(spacing: 7) {
+                sideButton("做多", "long", locked: market.position != nil)
+                sideButton("做空", "short", locked: market.position != nil)
+            }
             HStack(spacing: 3) {
-                sideButton("做多", "long")
-                sideButton("做空", "short")
+                kindButton("市价", "market")
+                kindButton("限价", "limit")
             }
-            .padding(3).background(palette.rowHoverBg, in: RoundedRectangle(cornerRadius: 8))
-            .disabled(market.position != nil)
-            Picker("委托类型", selection: $session.draft.kind) {
-                Text("市价").tag("market")
-                Text("限价").tag("limit")
-            }
-            .labelsHidden().pickerStyle(.segmented)
-            .onChange(of: session.draft.kind) { _, kind in
-                if kind == "limit", session.draft.price.isEmpty {
-                    session.draft.price = long ? market.quote.bid : market.quote.ask
-                }
-            }
+            .padding(3)
+            .background(palette.rowHoverBg, in: Capsule())
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("委托类型")
             if session.draft.kind == "limit" {
                 input("委托价", "输入限价", $session.draft.price, .price)
             }
-            HStack {
-                input(market.position == nil ? "止损" : "沿用止损", "输入价格", $session.draft.stop, .stop)
-                    .disabled(market.position != nil)
-                if market.position == nil {
-                    Button("自动 1R") {
-                        focus = nil
-                        Task { await session.calculate(automaticStop: true) }
-                    }
-                    .disabled(budget.room == 0)
-                    .help("按本单仓位与原 5% 风险预算计算一次止损，预览时再次核算")
-                }
-            }
-            if market.position == nil {
-                DisclosureGroup(isExpanded: $showTargets) {
-                    VStack(spacing: 8) {
-                        input("第一档", "自动 3R", $session.draft.targets[0], .first)
-                        input("第二档", "自动 5R", $session.draft.targets[1], .second)
-                    }.padding(.top, 6)
-                } label: {
-                    Text(session.draft.targets.allSatisfy(\.isEmpty) ? "止盈 · 自动 3R / 5R" : "止盈 · 已自定义")
-                        .font(.system(size: 12)).foregroundStyle(palette.textSecondary)
-                }
-            } else {
-                Text("同向加仓，沿用当前保护设置").foregroundStyle(palette.textSecondary)
-            }
+            protection(market)
             rule
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("本次余额杠杆").fontWeight(.medium)
-                    Text("还可加 " + Order.format(budget.maximum, digits: 4, rounding: .down) + "×")
-                        .font(.caption).foregroundStyle(palette.textSecondary)
-                }
-                Spacer()
-                TextField("倍数", text: $session.draft.multiple)
-                    .focused($focus, equals: .multiple)
-                    .multilineTextAlignment(.trailing).textFieldStyle(.plain)
-                    .font(.system(size: 19, weight: .semibold, design: .rounded))
-                    .frame(width: 97).padding(5)
-                    .background(palette.gutterBg, in: RoundedRectangle(cornerRadius: 6))
-                    .accessibilityLabel("本次余额杠杆")
-                Text("×").font(.headline)
-            }
-            VStack(spacing: 5) {
-                HStack(spacing: 6) {
-                    ForEach([1, 2, 3, 5], id: \.self) { value in
-                        preset("\(value)×", value: Decimal(value), active: multiple == Decimal(value))
-                            .disabled(Decimal(value) > budget.maximum)
-                    }
-                    preset("最大", value: budget.maximum, active: multiple == budget.maximum)
-                        .disabled(budget.room == 0)
-                }
-                let maxSize = NSDecimalNumber(decimal: budget.maximum).doubleValue
-                Slider(value: Binding(get: {
-                    min(maxSize, NSDecimalNumber(decimal: multiple).doubleValue)
-                }, set: { value in
-                    focus = nil
-                    session.draft.multiple = value >= maxSize ? Order.format(budget.maximum, digits: 6, rounding: .down)
-                        : Order.format(Decimal(value), digits: 2, rounding: .down)
-                }), in: 0...max(maxSize, 0.000001))
-                .controlSize(.small).disabled(maxSize == 0)
-                .accessibilityLabel("新增仓位倍数")
+            if available {
+                leverage(budget, multiple: multiple)
             }
             meters(budget, added: notional)
-            rule
-            metric("目标名义金额", "\(Order.format(notional, digits: 2)) USDT")
-            metric("预估数量", session.draft.estimatedQuantity(market).map { "≈ \(Order.format($0, digits: 8, rounding: .down)) \(coin)" } ?? "—")
-            Text(paper ? "使用公开行情模拟成交，挂单会预占额度。" : "已计入开仓挂单，实际数量以预览核算为准。")
-                .font(.caption).foregroundStyle(palette.textSecondary).frame(maxWidth: .infinity, alignment: .leading)
+            if available {
+                rule
+                HStack(alignment: .top, spacing: 8) {
+                    estimate("名义金额 (USDT)", Order.format(notional, digits: 2), alignment: .leading)
+                    estimate("预估数量 (\(coin))", session.draft.estimatedQuantity(market).map {
+                        "≈ " + Order.format($0, digits: 8, rounding: .down)
+                    } ?? "—", alignment: .trailing)
+                }
+                .help(paper ? "公开行情模拟成交，挂单预占额度。实际数量以预览为准。" : "已计入开仓挂单，实际数量以预览核算为准。")
+            }
         }
+    }
+
+    @ViewBuilder
+    private func protection(_ market: Order.Market) -> some View {
+        if let position = market.position {
+            HStack(spacing: 6) {
+                Image(systemName: "lock.fill").font(.caption2)
+                Text("同向加仓 · 沿用止损").fixedSize()
+                Spacer(minLength: 0)
+                Text("\(position.stop) USDT").fontWeight(.medium).foregroundStyle(palette.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.75)
+            }
+            .font(.system(size: 12)).foregroundStyle(palette.textSecondary)
+            .help("加仓沿用当前止盈止损设置")
+        } else {
+            HStack(spacing: 8) {
+                input("止损", "输入价格", $session.draft.stop, .stop)
+                Button {
+                    focus = nil
+                    Task { await session.calculate(automaticStop: true) }
+                } label: {
+                    Text("自动 1R").font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(palette.textPrimary)
+                        .frame(width: 68, height: 31)
+                        .background(palette.accentSoft, in: Capsule())
+                        .overlay(Capsule().strokeBorder(palette.accent.opacity(0.5)))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain).disabled(market.budget.room == 0)
+                .help("按本单仓位与原 5% 风险预算计算一次止损，预览时再次核算")
+            }
+            Button {
+                focus = nil
+                showTargets.toggle()
+            } label: {
+                HStack(spacing: 6) {
+                    Text("止盈")
+                    Spacer()
+                    Text(session.draft.targets.allSatisfy(\.isEmpty) ? "自动 3R / 5R" : "已自定义")
+                    Image(systemName: showTargets ? "chevron.up" : "chevron.down").font(.caption)
+                }
+                .font(.system(size: 12)).foregroundStyle(palette.textSecondary)
+                .frame(height: 18).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if showTargets {
+                input("第一档", "自动 3R", $session.draft.targets[0], .first)
+                input("第二档", "自动 5R", $session.draft.targets[1], .second)
+            }
+        }
+    }
+
+    private func leverage(_ budget: Order.Budget, multiple: Decimal) -> some View {
+        let maxSize = NSDecimalNumber(decimal: budget.maximum).doubleValue
+        return VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                Text("余额杠杆").fontWeight(.medium).fixedSize()
+                Text("可加 " + Order.format(budget.maximum, digits: 6, rounding: .down) + "×")
+                    .font(.caption).foregroundStyle(palette.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                HStack(spacing: 3) {
+                    TextField("倍数", text: $session.draft.multiple)
+                        .focused($focus, equals: .multiple)
+                        .multilineTextAlignment(.trailing).textFieldStyle(.plain)
+                        .font(.system(size: 15, weight: .semibold))
+                        .accessibilityLabel("本次余额杠杆")
+                    Text("×").foregroundStyle(palette.textSecondary)
+                }
+                .frame(width: 86, height: 27).padding(.horizontal, 8)
+                .background(palette.controlTrackBg, in: RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(focus == .multiple ? palette.accent : palette.hairline))
+            }
+            HStack(spacing: 6) {
+                ForEach([1, 2, 3, 5], id: \.self) { value in
+                    preset("\(value)×", value: Decimal(value), active: multiple == Decimal(value))
+                        .disabled(Decimal(value) > budget.maximum)
+                }
+                preset("最大", value: budget.maximum, active: multiple == budget.maximum && ![1, 2, 3, 5].contains(multiple))
+            }
+            Slider(value: Binding(get: {
+                min(maxSize, NSDecimalNumber(decimal: multiple).doubleValue)
+            }, set: { value in
+                focus = nil
+                session.draft.multiple = value >= maxSize ? Order.format(budget.maximum, digits: 6, rounding: .down)
+                    : Order.format(Decimal(value), digits: 2, rounding: .down)
+            }), in: 0...max(maxSize, 0.000001))
+            .controlSize(.small).tint(palette.accent)
+            .accessibilityLabel("新增仓位倍数")
+        }
+    }
+
+    private func estimate(_ label: String, _ value: String, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 3) {
+            Text(label).font(.system(size: 11.5)).foregroundStyle(palette.textSecondary)
+            Text(value).font(.system(size: 13, weight: .medium)).help(value)
+        }
+        .lineLimit(1).minimumScaleFactor(0.72)
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .top))
     }
 
     private func preset(_ label: String, value: Decimal, active: Bool) -> some View {
@@ -298,9 +377,9 @@ struct DesktopOrderPanel: View {
             focus = nil
             session.draft.multiple = Order.format(value, digits: 6, rounding: .down)
         } label: {
-            Text(label).fontWeight(.medium).frame(maxWidth: .infinity).frame(height: 26)
-                .background(active ? palette.accentSoft : palette.rowHoverBg, in: RoundedRectangle(cornerRadius: 5))
-                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(active ? palette.accent : palette.hairline))
+            Text(label).font(.system(size: 12, weight: .medium)).frame(maxWidth: .infinity).frame(height: 24)
+                .background(active ? palette.accentSoft : palette.controlTrackBg, in: Capsule())
+                .overlay(Capsule().strokeBorder(active ? palette.accent : palette.hairline))
                 .contentShape(Rectangle())
         }.buttonStyle(.plain)
     }
@@ -318,20 +397,42 @@ struct DesktopOrderPanel: View {
         }.buttonStyle(.plain).help("以\(label)填入限价")
     }
 
-    private func sideButton(_ title: String, _ value: String) -> some View {
+    private func sideButton(_ title: String, _ value: String, locked: Bool) -> some View {
         let selected = session.draft.side == value
         return Button {
-            if !selected {
-                session.draft.side = value
-                session.draft.stop = ""
-                session.draft.targets = ["", ""]
+            guard !selected, !locked else { return }
+            session.draft.side = value
+            session.draft.stop = ""
+            session.draft.targets = ["", ""]
+        } label: {
+            Text(title).font(.system(size: 13, weight: .semibold))
+                .frame(maxWidth: .infinity).frame(height: 31)
+                .foregroundStyle(selected ? tint : palette.textSecondary)
+                .background(selected ? (long ? palette.bullSoft : palette.bearSoft) : palette.controlTrackBg, in: Capsule())
+                .overlay(Capsule().strokeBorder(selected ? tint.opacity(0.5) : palette.hairline))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(locked && !selected)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func kindButton(_ title: String, _ value: String) -> some View {
+        let selected = session.draft.kind == value
+        return Button {
+            focus = nil
+            session.draft.kind = value
+            if value == "limit", session.draft.price.isEmpty, let quote = session.market?.quote {
+                session.draft.price = long ? quote.bid : quote.ask
             }
         } label: {
-            Text(title).fontWeight(.semibold).frame(maxWidth: .infinity).frame(height: 29)
-                .foregroundStyle(selected ? ink : palette.textSecondary)
-                .background(selected ? tint : .clear, in: RoundedRectangle(cornerRadius: 6))
-                .contentShape(Rectangle())
-        }.buttonStyle(.plain)
+            Text(title).font(.system(size: 12, weight: selected ? .semibold : .medium))
+                .foregroundStyle(selected ? palette.textPrimary : palette.textSecondary)
+                .frame(maxWidth: .infinity).frame(height: 23)
+                .background(selected ? palette.controlTrackBg : .clear, in: Capsule())
+                .overlay(Capsule().strokeBorder(selected ? palette.hairline : .clear))
+                .contentShape(Capsule())
+        }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func input(_ title: String, _ hint: String, _ text: Binding<String>, _ field: Field) -> some View {
@@ -342,8 +443,8 @@ struct DesktopOrderPanel: View {
                 .onSubmit { focus = field == .price ? .stop : field == .first ? .second : .multiple }
             Text("USDT").font(.caption).foregroundStyle(palette.textSecondary)
         }
-        .padding(.horizontal, 10).frame(height: 34)
-        .background(palette.gutterBg, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.horizontal, 10).frame(height: 31)
+        .background(palette.controlTrackBg, in: RoundedRectangle(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(focus == field ? palette.accent : palette.hairline))
     }
 
@@ -353,10 +454,10 @@ struct DesktopOrderPanel: View {
     }
 
     private func meters(_ budget: Order.Budget, added: Decimal) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 6) {
             if budget.cash > 0 {
                 meter(coin, budget.symbolUsed / budget.cash, added / budget.cash, budget.symbolCap, palette.accent)
-                meter("全账户", budget.totalUsed / budget.cash, added / budget.cash, budget.totalCap, .purple)
+                meter("全账户", budget.totalUsed / budget.cash, added / budget.cash, budget.totalCap, palette.accent)
             } else {
                 metric("\(coin) 上限", "\(budget.symbolCap)×")
                 metric("全账户上限", "\(budget.totalCap)×")
@@ -367,26 +468,31 @@ struct DesktopOrderPanel: View {
     private func meter(_ name: String, _ used: Decimal, _ added: Decimal, _ cap: Decimal, _ color: Color) -> some View {
         let after = used + added
         let over = after > cap
-        return VStack(spacing: 5) {
-            HStack(spacing: 5) {
-                Text(name).foregroundStyle(palette.textSecondary)
-                Spacer()
-                Text(Order.format(used))
-                Image(systemName: "arrow.right").font(.caption2).foregroundStyle(palette.textMuted)
-                Text(Order.format(after)).fontWeight(.semibold).foregroundStyle(over ? palette.bear : palette.textPrimary)
-                Text("/ \(cap.description)×").foregroundStyle(palette.textSecondary)
-            }
+        return HStack(spacing: 7) {
+            Text(name).foregroundStyle(palette.textSecondary)
+                .frame(width: 55, alignment: .leading)
             GeometryReader { geo in
                 let factor = geo.size.width / CGFloat(truncating: NSDecimalNumber(decimal: cap))
                 ZStack(alignment: .leading) {
-                    Capsule().fill(palette.rowHoverBg)
+                    Capsule().fill(palette.controlTrackBg)
                     Capsule().fill(over ? palette.bear : color.opacity(0.55))
                         .frame(width: factor * CGFloat(truncating: NSDecimalNumber(decimal: min(after, cap))))
-                    Capsule().fill(color)
+                    Capsule().fill(used > cap ? palette.bear : color)
                         .frame(width: factor * CGFloat(truncating: NSDecimalNumber(decimal: min(used, cap))))
                 }
-            }.frame(height: 4)
-        }.font(.system(size: 12))
+            }
+            .frame(height: 4)
+            HStack(spacing: 4) {
+                if added > 0 {
+                    Text(Order.format(used))
+                    Image(systemName: "arrow.right").font(.caption2).foregroundStyle(palette.textMuted)
+                }
+                Text(Order.format(after)).fontWeight(.semibold).foregroundStyle(over ? palette.bear : palette.textPrimary)
+                Text("/ \(cap.description)×").foregroundStyle(palette.textSecondary)
+            }
+            .frame(width: 146, alignment: .trailing)
+        }
+        .font(.system(size: 12)).lineLimit(1).minimumScaleFactor(0.72)
     }
 
     private func metric(_ label: String, _ value: String) -> some View {
@@ -402,13 +508,14 @@ struct DesktopOrderPanel: View {
             .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func action(_ title: String, perform: @escaping () -> Void) -> some View {
+    private func action(_ title: String, enabled: Bool = true, perform: @escaping () -> Void) -> some View {
         Button(action: perform) {
             Text(title).font(.system(size: 14, weight: .semibold))
-                .frame(maxWidth: .infinity).frame(height: 38).foregroundStyle(ink)
-                .background(tint, in: RoundedRectangle(cornerRadius: 8))
-                .contentShape(Rectangle())
-        }.buttonStyle(.plain)
+                .frame(maxWidth: .infinity).frame(height: 36)
+                .foregroundStyle(enabled ? ink : tint)
+                .background(enabled ? tint : tint.opacity(0.14), in: Capsule())
+                .contentShape(Capsule())
+        }.buttonStyle(.plain).disabled(!enabled)
     }
 
     private func confirmation(_ review: Order.Review) -> some View {
@@ -450,10 +557,11 @@ struct DesktopOrderPanel: View {
             if let issue = session.issue { warning(issue) }
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let remaining = max(0, Int(ceil(review.expires.timeIntervalSince(context.date))))
-                // Keep submission outside the previous preview button’s hit area.
+                // A scrolling preview can occupy the same screen coordinates as confirm.
                 VStack(spacing: 8) {
                     if remaining > 0 {
                         action("确认\(environmentLabel)\(side) · \(remaining)s") {
+                            if let event = NSApp.currentEvent, event.type == .leftMouseUp, event.clickCount > 1 { return }
                             guard store.orderSession === session, store.activeTab.id == session.tabID,
                                   store.activeTab.symbol == session.symbol, store.orderContext != nil else { return }
                             Task { await session.confirm(review) }

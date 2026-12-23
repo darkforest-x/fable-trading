@@ -3,11 +3,6 @@ import SwiftUI
 enum PaperBookSection: Hashable {
     case entry, positions, orders
 
-    static func initial(_ market: DesktopOrder.Market) -> Self {
-        if market.position != nil { return .positions }
-        return market.snapshot.pending?.contains { $0.symbol == market.symbol } == true ? .orders : .entry
-    }
-
     static func after(_ status: String?) -> Self {
         switch status {
         case "filled", "partially_filled": return .positions
@@ -63,7 +58,7 @@ struct PaperBookList: View {
     let session: DesktopOrderSession
     let store: WorkspaceStore
     let palette: TerminalPalette
-    @State private var pending: Order.PaperAction?
+    @State private var pending: Order.Pending?
 
     var body: some View {
         let state = market.snapshot
@@ -72,11 +67,7 @@ struct PaperBookList: View {
             LazyVStack(spacing: 12) {
                 if section == .positions {
                     if state.positions.isEmpty { empty("暂无模拟持仓", icon: "tray") }
-                    let rows = state.positions.sorted { $0.symbol == market.symbol && $1.symbol != market.symbol }
-                    ForEach(rows, id: \.id) { row in
-                        PaperPositionCard(row: row, cash: market.budget.cash, session: session,
-                                          store: store, palette: palette) { pending = .close(row) }
-                    }
+                    PaperPositionRows(market: market, session: session, store: store, palette: palette)
                 } else {
                     if orders.isEmpty { empty("暂无模拟挂单", icon: "clock") }
                     ForEach(orders, id: \.id) { row in orderCard(row) }
@@ -84,32 +75,19 @@ struct PaperBookList: View {
             }
         }
         .onChange(of: state.pending) { _, orders in
-            if case let .cancel(row) = pending, orders?.contains(row) != true { pending = nil }
+            if let pending, orders?.contains(pending) != true { self.pending = nil }
         }
-        .onChange(of: state.positions) { _, positions in
-            if case let .close(row) = pending, !positions.contains(row) { pending = nil }
-        }
-        .alert(pending?.title ?? "", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
-               presenting: pending) { action in
+        .alert("模拟撤单", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
+               presenting: pending) { order in
             Button("取消", role: .cancel) {}
-            Button("确认\(action.title)", role: .destructive) {
+            Button("确认模拟撤单", role: .destructive) {
                 Task {
                     guard store.orderSession === session, session.account?.isPaper == true else { return }
-                    await session.managePaper(action)
-                    if case let .close(row) = action, row.symbol == session.symbol,
-                       store.orderSession === session, session.account?.isPaper == true {
-                        await store.paperChart.refresh()
-                    }
+                    await session.managePaper(.cancel(order))
                 }
             }
-        } message: { action in
-            switch action {
-            case let .close(pos):
-                let coin = PriceFormatter.shortSymbol(pos.symbol)
-                Text("将按市价模拟平掉 \(coin)USDT 全部\(pos.side == "long" ? "多" : "空")仓，共 \(pos.remaining ?? "—") \(coin)。")
-            case let .cancel(order):
-                Text("撤销 \(PriceFormatter.shortSymbol(order.symbol))USDT \(order.side == "long" ? "买入" : "卖出")限价单，委托价 \(order.price) USDT。")
-            }
+        } message: { order in
+            Text("撤销 \(PriceFormatter.shortSymbol(order.symbol))USDT \(order.side == "long" ? "买入" : "卖出")限价单，委托价 \(order.price) USDT。")
         }
     }
 
@@ -132,10 +110,32 @@ struct PaperBookList: View {
                 Text("委托价").foregroundStyle(palette.textSecondary)
                 Text("\(row.price) USDT").fontWeight(.medium).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer()
-                Button("撤单") { pending = .cancel(row) }.buttonStyle(.bordered)
+                Button("撤单") { pending = row }.buttonStyle(.bordered)
             }
         }
         .modifier(PaperCardSurface(palette: palette))
+    }
+}
+
+extension DesktopOrder.Market {
+    var paperPositions: [DesktopOrder.Position] {
+        guard snapshot.mode == "paper", snapshot.accountId == DesktopOrder.Account.paper.id else { return [] }
+        return snapshot.positions.sorted { $0.symbol == symbol && $1.symbol != symbol }
+    }
+}
+
+/// Both surfaces share the same card, quote lifetime, and protection/close actions.
+/// The parent owns scrolling so the entry page never nests two scroll views.
+struct PaperPositionRows: View {
+    let market: DesktopOrder.Market
+    let session: DesktopOrderSession
+    let store: WorkspaceStore
+    let palette: TerminalPalette
+
+    var body: some View {
+        ForEach(market.paperPositions, id: \.id) { row in
+            PaperPositionCard(row: row, cash: market.budget.cash, session: session, store: store, palette: palette)
+        }
     }
 }
 

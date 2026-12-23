@@ -4,7 +4,8 @@ import XCTest
 final class PaperPositionCardTests: XCTestCase {
     private let symbol = "XLM-USDT-SWAP"
 
-    private func snapshot(short: Bool = true, partial: Bool = false, mode: String = "paper") -> DesktopOrder.Snapshot {
+    private func snapshot(short: Bool = true, partial: Bool = false, mode: String = "paper",
+                          otherPositions: [DesktopOrder.Position] = []) -> DesktopOrder.Snapshot {
         let pos = DesktopOrder.Position(id: "x", symbol: symbol, side: short ? "short" : "long",
             stop: short ? "0.121" : "0.119", entry: "0.12", remaining: partial ? "4000" : "10000",
             takeProfitPrices: short ? ["0.118", "0.116"] : ["0.122", "0.124"],
@@ -12,8 +13,8 @@ final class PaperPositionCardTests: XCTestCase {
         let limits = DesktopOrder.Limits(supported: true, reason: nil, balanceBasis: "cashBal", balance: "2000",
             symbol: symbol, symbolUsedNotional: "1800", accountUsedNotional: "2500",
             symbolCapMultiple: "5", accountCapMultiple: "37")
-        return .init(mode: mode, accountId: "desktop-paper", policyRevision: 1, serverTime: 80,
-                     privateError: nil, entryLimits: limits, positions: [pos],
+        return .init(mode: mode, accountId: mode == "paper" ? "desktop-paper" : "live", policyRevision: 1, serverTime: 80,
+                     privateError: nil, entryLimits: limits, positions: otherPositions + [pos],
                      quotes: [symbol: .init(bid: "0.1205", ask: "0.12051", last: "0.1205", time: 79)],
                      instruments: [symbol: .init(tick: "0.00001", tradable: true)])
     }
@@ -82,9 +83,17 @@ final class PaperPositionCardTests: XCTestCase {
         XCTAssertNotNil(p.inputIssue(.target(0), text: "0.116"))
     }
 
-    func testPositionsOpenFirstForCurrentHoldingAndReceiptOpensCorrectSection() throws {
-        let market = try DesktopOrder.Market(snapshot(), account: "desktop-paper", symbol: symbol)
-        XCTAssertEqual(PaperBookSection.initial(market), .positions)
+    func testInlineAndDedicatedCardsPrioritizeChartSymbolAndExcludeLiveRows() throws {
+        let rows = ["ETH", "BTC"].map {
+            DesktopOrder.Position(id: $0, symbol: "\($0)-USDT-SWAP", side: "long", stop: "100")
+        }
+        let market = try DesktopOrder.Market(snapshot(otherPositions: rows), account: "desktop-paper", symbol: symbol)
+        XCTAssertEqual(market.paperPositions.map(\.id), ["x", "ETH", "BTC"])
+        let live = try DesktopOrder.Market(snapshot(mode: "okx_live"), account: "live", symbol: symbol)
+        XCTAssertTrue(live.paperPositions.isEmpty)
+    }
+
+    func testReceiptOpensCorrectSection() {
         XCTAssertEqual(PaperBookSection.after("filled"), .positions)
         XCTAssertEqual(PaperBookSection.after("partially_filled"), .positions)
         XCTAssertEqual(PaperBookSection.after("pending"), .orders)

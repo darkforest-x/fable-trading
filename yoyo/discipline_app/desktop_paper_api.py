@@ -10,7 +10,7 @@ from typing import Annotated, Optional
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 
 from .api import Command, Entry, Ticket
 from .desktop_paper import DesktopPaperBook
@@ -32,6 +32,17 @@ class PaperProtectionChange(BaseModel):
     stop: Optional[ProtectionPrice] = None
     take_profits: Optional[list[Optional[ProtectionPrice]]] = Field(default=None, max_length=8)
     confirmed_live: StrictBool = False
+
+
+class PaperQuantityClose(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+    request_id: str = Field(min_length=16, max_length=80)
+    symbol: str = Field(pattern=r'^[A-Z0-9]{1,40}-USDT-SWAP$')
+    protection_revision: str = Field(min_length=1, max_length=100)
+    quantity: StrictStr = Field(min_length=1, max_length=32,
+        pattern=r'^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$')
+    confirmed_live: StrictBool
 
 
 def create_paper_app(book: DesktopPaperBook, token: str, market_enabled=True):
@@ -105,6 +116,13 @@ def create_paper_app(book: DesktopPaperBook, token: str, market_enabled=True):
         if body.confirmed_live:
             raise Rejected('模拟平仓不能携带实盘确认')
         return book.close(body.request_id, identity)
+
+    @router.post('/positions/{identity}/close-quantity')
+    def close_quantity(identity: str, body: PaperQuantityClose):
+        if body.confirmed_live:
+            raise Rejected('模拟平仓不能携带实盘确认')
+        return book.close_quantity(body.request_id, identity, body.symbol,
+            body.protection_revision, body.quantity)
 
     @router.post('/positions/{identity}/protection')
     def change_protection(identity: str, body: PaperProtectionChange):

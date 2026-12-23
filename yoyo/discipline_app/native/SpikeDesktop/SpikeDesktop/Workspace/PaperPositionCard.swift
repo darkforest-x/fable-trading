@@ -8,10 +8,10 @@ struct PaperPositionCard: View {
     let session: DesktopOrderSession
     let store: WorkspaceStore
     let palette: TerminalPalette
-    let close: () -> Void
 
     @State private var other = PaperChartSession()
     @State private var editing = false
+    @State private var closing: PaperCloseSize?
 
     private var current: Bool { session.symbol == row.symbol }
     private var book: PaperChartSession { current ? store.paperChart : other }
@@ -48,13 +48,22 @@ struct PaperPositionCard: View {
                             }.padding()
                         }
                     }
-                Button("平仓", action: close)
-                    .disabled(book.saving != nil)
-                    .help("模拟市价平掉全部剩余仓位")
+                Button("平仓") {
+                    if let size = PaperCloseSize(row) {
+                        closing = size
+                    } else {
+                        store.showToast("无法核对平仓数量规则，请检查模拟服务版本和行情")
+                    }
+                }
+                .disabled(book.saving != nil)
+                .help("按比例或数量模拟市价平仓")
             }
             .buttonStyle(PaperCardButton(palette: palette))
         }
         .modifier(PaperCardSurface(palette: palette))
+        .sheet(item: $closing) { size in
+            PaperCloseSheet(size: size, session: session, store: store, book: book, palette: palette)
+        }
         .onChange(of: row) { _, _ in editing = false }
         .task(id: source) {
             if !current { await other.follow(source) }

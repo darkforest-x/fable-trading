@@ -217,27 +217,42 @@ final class DesktopOrderSession {
         connectionIssue = nil
     }
 
-    func managePaper(_ action: Order.PaperAction) async {
+    @discardableResult
+    func managePaper(_ action: Order.PaperAction) async -> Bool {
         guard account?.isPaper == true, let api = api as? DesktopPaperManaging,
-              let snapshot = market?.snapshot, snapshot.mode == "paper", !busy,
-              review == nil, intent == nil else { return }
+              let snapshot = market?.snapshot, snapshot.mode == "paper",
+              snapshot.accountId == Order.Account.paper.id, !busy,
+              review == nil, intent == nil else { return false }
         switch action {
-        case let .close(row): guard snapshot.positions.contains(row) else { return }
-        case let .cancel(row): guard snapshot.pending?.contains(row) == true else { return }
+        case let .close(close):
+            guard snapshot.positions.contains(close.size.row) else {
+                issue = "模拟仓位已变化，请重新选择平仓数量"
+                return false
+            }
+        case let .cancel(row): guard snapshot.pending?.contains(row) == true else { return false }
         }
+        generation = UUID()
         busy = true
         issue = nil
+        let success: Bool
         do {
             let result = try await api.perform(action)
-            guard result.mode == "paper", result.id == action.id,
-                  ["closed", "cancelled"].contains(result.status) else {
-                throw Order.Failure("请核对模拟账户中的最新持仓与挂单")
+            switch action {
+            case let .close(close):
+                guard close.matches(result) else { throw Order.Failure("模拟平仓回执不一致，请核对剩余持仓") }
+            case .cancel:
+                guard result.mode == "paper", result.id == action.id, result.status == "cancelled" else {
+                    throw Order.Failure("请核对模拟账户中的最新挂单")
+                }
             }
+            success = true
         } catch {
-            issue = error.localizedDescription
+            issue = (error as? Order.Failure)?.message ?? "未能确认模拟操作结果，请核对最新持仓和挂单"
+            success = false
         }
         busy = false
         await refresh()
+        return success
     }
 
     func startNext() {
