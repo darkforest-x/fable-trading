@@ -1,0 +1,68 @@
+{
+  "entries": {
+    "locked": {
+      "D": "top",
+      "A": "rejected_h4",
+      "B": "rejected_h4",
+      "C": "edge_top"
+    },
+    "selective": {
+      "D": "original",
+      "A": "rejected_h4",
+      "B": "rejected_h4",
+      "C": "edge_top"
+    },
+    "retrospective": {
+      "D": "m5",
+      "A": "rejected_h4",
+      "B": "rejected_h4",
+      "C": "edge_top"
+    }
+  },
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "dates": [
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "training_eligible": false,
+  "production_eligible": false,
+  "seed": 20261219,
+  "bootstrap_draws": 5000,
+  "registered": "2026-12-23T11:41:47.507982+00:00",
+  "question": "How much hit rate can be retained by the first target share with fixed M1 receipts?",
+  "parent": "exp-spike-m1-four-exits-okx82-20261223-v1",
+  "parent_hash": "2f5bac5089a2e581060e8ca7666c13036afbacebacbdee06c2b6f7ec28672365",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1_four_capture",
+  "single_variable": "Starting from the prior common rule, first compare only survivor protection at the same common extension. Within each fixed settlement path, vary only the midpoint share. Include the original and prior family references. Same actual fills, clocks, controls and fixed funding terms.",
+  "shares": [
+    0.1,
+    0.2,
+    0.25,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.75,
+    0.8,
+    0.9
+  ],
+  "cover": "Additional dynamic split. Use the smallest listed share for which executing TP1 and the surviving stop together would cover fees and market slippage at the entry quote, ignoring unknown funding. Use 90% if impossible. Fee and raw entry stops use the corresponding precomputable price. Round to the native grid and respect deferred fee protection. Never observe future exit prices.",
+  "ceiling": "Only a diagnostic. Positive-weight mixture cannot win unless one net leg is positive. Verify identical funded IDs at each weight. Never use this diagnostic for admission or selecting a weight.",
+  "selection": "Select within each fixed book from the first six months only. Pick highest net positive >65 percent, otherwise highest net positive >=60 percent, otherwise highest hit rate among net positives. Report fallback. Max DD 35% and all four active. Keep profit-first winner separately. No holdout refit.",
+  "limitation": "Exploratory follow-up after inspecting both halves. Full-year high-frequency entry previously fitted. No new out-of-sample claim."
+}
