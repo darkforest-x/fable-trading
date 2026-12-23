@@ -106,3 +106,57 @@ def test_choice_only_beats_base_with_volume_and_return_and_annual_pass():
     assert f.choose(cases) == "DC"
     cases["DA"] = result(3, 8, True)
     assert f.choose(cases) == "DA"
+
+
+def test_each_family_reconciles_gates_capacity_and_both_draws():
+    import csv
+    import gzip
+    import json
+    from datetime import datetime
+
+    out = json.loads((f.ROOT / "summary.json").read_text())
+    locked = json.loads(
+        gzip.decompress((f.ROOT / "okx60-selection.json.gz").read_bytes())
+    )
+    assert locked["selected"] == f.choose(locked["scores"]) == out["selected"]
+    assert locked["scores"] == out["periods"]["first_year"]
+    book = json.loads(
+        gzip.decompress((f.ROOT / "okx60-accounts.json.gz").read_bytes())
+    )["record"]
+    evidence = json.loads(
+        gzip.decompress((f.ROOT / "okx60-observations.json.gz").read_bytes())
+    )
+    baseline = json.loads((f.z.a.ROOT / "summary.json").read_text())
+    assert out["total"]["D"] == baseline["total"]["held20"]
+    assert evidence["gates"] == book["gates"]
+    for key, v in evidence["paths"].items():
+        sign = key.split("/")[-2][-1]
+        inside = max(v[:2]) >= v[6] > max(v[4:6])
+        assert evidence["gates"][key] == [
+            tag for tag in f.ARMS if inside and sign in tag
+        ]
+    for tag, v in out["total"].items():
+        with (f.ROOT / ("okx60-" + tag + ".csv")).open(encoding="utf-8-sig") as stream:
+            rows = list(csv.DictReader(stream))
+        assert {v["事件ID"] for v in rows} == {
+            k for k, mask in evidence["gates"].items() if tag in mask
+        }
+        assert len(rows) == v["signals"] == v["paired_delta_r"]["n"]
+        net = []
+        for row in rows:
+            assert row["模型"][-1] in tag
+            assert (
+                datetime.fromisoformat(row["报价UTC"])
+                - datetime.fromisoformat(row["确认时间UTC"])
+            ).total_seconds() == 300
+            if row["账户状态"] != "已成交":
+                assert not row["净盈亏U"]
+                continue
+            pnl = float(row["净盈亏U"])
+            net.append(pnl)
+            assert float(row["毛盈亏U"]) - sum(
+                float(row[k]) for k in ("手续费U", "滑点U", "资金费成本U")
+            ) == pytest.approx(pnl)
+        assert len(net) == v["all"]["trades"]
+        assert sum(net) == pytest.approx(v["all"]["net"])
+        assert sum(x > 0 for x in net) == v["all"]["win"]

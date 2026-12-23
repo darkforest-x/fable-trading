@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1-family-held-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1_family_held
+    source_repo: darkforest-x/fable-trading
+    source_commit: 8b28fa7abda78b886227b7cba2ad8503d8feb714
+    generator_commit: 8b28fa7abda78b886227b7cba2ad8503d8feb714
+    source_path: experiments/active/exp-spike-m1-family-held-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1-family-held-okx60-20261223-v1/summary.json
+    sha256: d23a1111c1f9b9b3a545479689b52afc121e1595e8cbf73ba8d6a46bc40c59e4
+    size_bytes: 497771
+    config_hash: 6decfb731596a6b2b7c7af2b2353516fe052c44d4e095f9f4a14195ae84ebd3e
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Portfolio single-model extension with a sign-adjusted M5 rejection. See m1_family_held."
+
   - artifact_id: spike-m1d-held-path-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_held_path
