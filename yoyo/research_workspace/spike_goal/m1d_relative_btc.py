@@ -18,7 +18,6 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from . import m1_five_fifteen as direct
 from . import m1d_btc_hour as hour
 from . import m1d_settled_sign as parent
 
@@ -68,6 +67,8 @@ def request(t):
 
 
 def reference(tickets):
+    from . import m1_five_fifteen as direct
+
     wanted = sorted(set(map(request, tickets.values())))
     return direct.load(
         [(None, {"symbol": s, "origin": a, "t": b}, None, None) for s, a, b in wanted]
@@ -76,6 +77,8 @@ def reference(tickets):
 
 def closed(bars, when, steps):
     """M5 UTC opens and closes on [floor(when/width)*width-width, floor(when/width)*width)."""
+    from . import m1_five_fifteen as direct
+
     width = steps * o.FIVE
     end = when // width * width
     start = end - width
@@ -87,6 +90,8 @@ def closed(bars, when, steps):
 
 
 def features(tickets, cache, benchmark):
+    from . import m1_five_fifteen as direct
+
     doc = w.feed.archived(parent.ROOT, "okx60-accounts.json.gz")
     assert tickets.keys() == doc["events"].keys()
     proof = []
