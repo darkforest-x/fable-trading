@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-turnover-pool-okx82-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_turnover_pool
+    source_repo: darkforest-x/fable-trading
+    source_commit: fdc44bde784b4a3288145055b41234c7c247e828
+    generator_commit: fdc44bde784b4a3288145055b41234c7c247e828
+    source_path: experiments/active/exp-spike-m1d-turnover-pool-okx82-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-turnover-pool-okx82-20261223-v1/summary.json
+    sha256: c33c06fb209ccd0b10b90788d36e537b944d595f5a4925479dbc197f9d86fc9b
+    size_bytes: 130325
+    config_hash: eb97c47594f3df2bc650c00445e89cbd028a8b07feb49cb000d7a2ca3a391e06
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Shared capital across the two turnover rosters, no forward claim. See m1d_turnover_pool."
+
   - artifact_id: spike-m1d-profit-first-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_profit_first
