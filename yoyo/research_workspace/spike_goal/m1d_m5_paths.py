@@ -93,6 +93,15 @@ def choose(years, halves):
     return max(eligible, key=rank, default=None)
 
 
+def seal(dst, data):
+    payload = json.dumps(data, indent=2, allow_nan=False) + "\n"
+    if dst.exists():
+        assert json.loads(dst.read_text()) == data
+    else:
+        with dst.open("x") as file:
+            file.write(payload)
+
+
 def stages(frames, gating):
     keys = tuple(frames)
     assert len(keys) == 9
@@ -132,15 +141,11 @@ def stages(frames, gating):
                 "source": o.sha(e.Path(__file__)),
                 "input": o.sha(e.Path(e.__file__)),
                 "eligible": {
-                    k: [v[k]["pass"] for v in [*years, *halves]] for k in CANDIDATES
+                    k: [bool(v[k]["pass"]) for v in [*years, *halves]]
+                    for k in CANDIDATES
                 },
             }
-            dst = ROOT / "okx60-selection.json"
-            if dst.exists():
-                assert json.loads(dst.read_text()) == data
-            else:
-                with dst.open("x") as file:
-                    file.write(json.dumps(data, indent=2) + "\n")
+            seal(ROOT / "okx60-selection.json", data)
     assert record["facts"].keys() == gates.keys()
     h.save(ROOT / "okx60-phases.json.gz", results)
     return calc(keys, groups, record["accounts"], curves), record, groups, curves

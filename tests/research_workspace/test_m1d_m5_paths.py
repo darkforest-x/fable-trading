@@ -45,3 +45,14 @@ def test_selection_requires_every_gate_and_only_uses_development():
     assert v.choose(ys, hs) is None
     with pytest.raises(AssertionError):
         v.choose(ys, hs + [period()])
+
+
+def test_lock_prepares_valid_json_before_creating_any_file(tmp_path):
+    dst = tmp_path / "locked.json"
+    with pytest.raises(TypeError):
+        v.seal(dst, {"test": object()})
+    assert not dst.exists()
+    v.seal(dst, {"selected": "first"})
+    v.seal(dst, {"selected": "first"})
+    with pytest.raises(AssertionError):
+        v.seal(dst, {"selected": "change"})
