@@ -97,3 +97,67 @@ def test_all_five_scans_count_executable_before_room():
         assert len(q["bars"]) == len(q["funding"]) == counts[n]["executable"]
         assert q["risk"] == [1000, 2, 0.01, 0.75]
         assert q["costs"] == [0.0002, 0.0005, 0.0005]
+
+
+def test_annual_cash_and_both_controls_restore_all_parent_ledgers():
+    import json
+
+    summary = json.loads((a.ROOT / "summary.json").read_text())
+    assert all(a.o.sha(a.ROOT / k) == v for k, v in summary["files"].items())
+    assert not any(summary["passed"].values())
+    assert not summary["training_eligible"] and not summary["production_eligible"]
+    record = a.read("okx288-accounts.json.gz")["record"]
+    base = a.w.feed.archived(a.e.a.ROOT, "okx60-accounts.json.gz")["record"]
+    weekly = a.b.read("okx288-accounts.json.gz")["record"]
+    for n in a.HALVES:
+        for k in a.ARMS[:2]:
+            assert record["accounts"][n][k] == base["accounts"][n][k]
+    for k, v in zip(a.ARMS[2:4], ("combined", "held_combined")):
+        assert record["accounts"]["primary"][k] == weekly["accounts"]["primary"][v]
+    for arm in a.ARMS:
+        part = summary["total"][arm]
+        assert part["pass"] == a.h.rule.qualify(part)
+        halves = [summary["halves"][n][arm] for n in a.HALVES]
+        assert all(x["pass"] == a.w.half_pass(x) for x in halves)
+        for k in a.h.GROUPS:
+            assert (
+                abs(halves[0][k]["end"] * halves[1][k]["end"] / 1000 - part[k]["end"])
+                < 1e-7
+            )
+            assert part[k]["win"] == sum(x[k]["win"] for x in halves)
+            assert part[k]["trades"] == sum(x[k]["trades"] for x in halves)
+        assert summary["exit_audit"][arm]["all"]["ambiguous_legs"] == 0
+
+
+def test_native_annual_order_times_and_no_retroactive_shortlisting():
+    import csv
+    import json
+    from datetime import datetime
+
+    summary = json.loads((a.ROOT / "summary.json").read_text())
+    docs = a.read("okx288-accounts.json.gz")
+    for i, arm in enumerate(a.ARMS):
+        with (a.ROOT / f"okx288-{arm}.csv").open(
+            encoding="utf-8-sig", newline=""
+        ) as file:
+            rows = list(csv.reader(file))[1:]
+        selected = {k for k, labels in docs["record"]["gates"].items() if arm in labels}
+        assert selected == {v[30] for v in rows}
+        stats = summary["total"][arm]["all"]
+        assert len(rows) == stats["trades"] == len(selected)
+        assert abs(sum(float(v[26]) for v in rows) - stats["net"]) < 1e-7
+        assert sum(float(v[26]) > 0 for v in rows) == stats["win"]
+        for v in rows:
+            assert 1 <= int(v[33]) <= 20 and v[33] == v[36 + i // 2] and v[35] == "1"
+            assert a.o.millis(v[1]) <= datetime.fromisoformat(v[5]).timestamp() * 1000
+            assert (
+                datetime.fromisoformat(v[12]) - datetime.fromisoformat(v[5])
+            ).total_seconds() == 300
+            assert float(v[11]) >= 1 and 0 < float(v[17]) <= float(v[15]) * 0.01 + 1e-9
+            assert abs(float(v[22]) - sum(map(float, v[23:27]))) < 1e-7
+            key = v[30]
+            x = docs["subbars"][key]
+            assert max(x[:3]) >= x[6] > x[5]
+            if i % 2:
+                assert a.e.a.held(*(x[k] for k in (0, 1, 4, 5, 6)))
+            assert v[28] and v[29]
