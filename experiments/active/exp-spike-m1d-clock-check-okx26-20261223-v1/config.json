@@ -1,0 +1,18 @@
+{
+  "parent":"exp-spike-m1d-prior-year-okx26-20261223-v1",
+  "parent_hash":"575b0b6895c95df55e051ebbed762e3a44b4dad763c2964909d09f16aaccc55d",
+  "parent_module":"e3b2f3ba3cf6f9289521438b9d62fa30b13fdcd635e633b0bd91d6b7f58f05a7",
+  "question":"Can one additional closed timeframe confirmation protect M1-D from weak half-years without sacrificing most opportunities?",
+  "single_variable":"Only the categorical confirmation applied to locked far_room. All options inherited from the original 10-arm scan. No symbol exclusions or new price thresholds. Test independent earlier dates only after locking.",
+  "arms":["base","m5_bear","h1_bear","h4_bear","m5_h1_bear","m15_edge_reject"],
+  "selection":"Reused June 2023 to November 2026 only. Select among original far_room and its five one-gate variants, requiring >65% funded net wins, >=half the original funded count, positive end gain, max DD <=35% and matched end > mean random. Rank by number of positive half-years, then worst independent half-year net, then compound end. No positive half-year credit for a flat period. Always retain parent and report weak quarters.",
+  "validation":"Before observing any new outcomes, lock one choice. Check it and the far_room parent on June 2022 through May 2023. Same annual tests as initial study including >=8 fills per half and >=20 total, retain failures. Backward replication only. Final predeclared clock comparison on this history, no further reselection.",
+  "dates_utc_exclusive":["2022-06-01","2022-12-01","2023-06-01"],
+  "selection_hash":"59dd4ae94ea82066d59892bed98419bea3e54cc9424a0a46d0ea3d5a8dfb25af",
+  "controls":"Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "costs":{"tier":"OKX Lv1 on 2026-10-23","maker":0.0002,"taker":0.0005,"market_slippage":0.0005,"funding":"Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."},
+  "risk":[1000,2,0.01,0.75],
+  "run":".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_clock_check",
+  "training_eligible":false,
+  "production_eligible":false
+}
