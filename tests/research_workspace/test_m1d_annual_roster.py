@@ -19,3 +19,25 @@ def test_frozen_rank_does_not_admit_a_later_high_volume_name():
         "fast": [1, "2"],
         "slow": [2, "1"],
     }
+
+
+def test_universe_freeze_is_once_per_year_and_incremental_comparisons_are_disjoint():
+    ranks = a.read(a.RANKS)
+    old = set(a.b.j.roster(a.config()))
+    initial = ranks["weekly"][a.config()["freeze_utc"]]
+    assert len(ranks["weekly"]) == 54
+    assert len(set(ranks["anchor"]) & old) == 35
+    assert set(ranks["anchor"]) == {s for s, pair in initial.items() if pair[0] <= 60}
+    for n in a.HALVES:
+        q, archive = a.incremental(ranks, n)
+        assert set(q["symbols"]).isdisjoint(old)
+        for s, weeks in q["active_weeks"].items():
+            for k in weeks:
+                assert s not in archive[k]
+                assert any(
+                    ranks[label][k].get(s, [999])[0] <= 20
+                    for label in ("weekly", "fixed")
+                )
+                if n == "primary":
+                    assert ranks["weekly"][k][s][0] > 20
+        assert all(set(v) <= set(ranks["anchor"]) for v in ranks["fixed"].values())
