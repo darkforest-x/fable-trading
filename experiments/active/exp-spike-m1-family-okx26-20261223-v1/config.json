@@ -1,0 +1,16 @@
+{
+  "experiment_id": "exp-spike-m1-family-okx26-20261223-v1",
+  "question": "At the same New York Monday range, which V3 M1 waves does hourly structure miss? Describe the ETH-style third touch within the prior 320 charts and without the retrospective TP filter.",
+  "variable": "15m versus 1H structure at fixed 15m rejection observation, within each of the four pre-existing V3 subtypes. No parameter search.",
+  "parents": ["exp-spike-chart-quarter-okx26-20261219-v1", "exp-spike-m1-quarter-okx26-20261219-v1", "exp-spike-m1a-missed-okx26-20261223-v1"],
+  "utc_windows": ["2025-12-01", "2026-06-01", "2026-12-01"],
+  "universe": "25 OKX USDT perpetuals as available. BTC reference only. Existing non-overlapping halves, reused historical validation, no new holdout.",
+  "match": "By instrument, NY week, containing hour of sweep, side, exact sweep via unrounded stop and subtype. Count a later signal as matched. Also report matches under a different M1 subtype and no matching subtype all week.",
+  "pnl": "Reuse immutable NautilusTrader 1.231.0 equal half-leg receipts and their original controls. First eligible quote at t+5m. Original extreme buffer, minimum risk, mid and opposite targets, breakeven and expiry. OKX Lv1 2026-10-23 maker 2bp, taker 5bp, 5bp market friction per market fill, historical funding. Net positive parent is a win. Equal notional mean, independent R sum, no account compounding. Original OHLC and alternative order for ambiguous bars.",
+  "controls": "Up to two frozen same-symbol, same-half +/-30d controls matching local time bucket, minute, volatility bin, relative levels, duration and costs. Average by parent then compare matched pairs, bootstrap NY weeks for 95% intervals with 10000 draws and seed 20261223.",
+  "images": "Final native positive favorable excursion >3% before rounding (absolute down move for shorts). Week-end screenshot labels, which may occur after stop, never affect fills. Preserve previous 320 PNG files byte for byte. Render additional charts using the macOS chart at the actual structural timeframe.",
+  "touch": "The Monday low sets the edge. Sweep below it, then closed MSB, then a distinct 15m wick back to or below Monday low and strictly above the sweep low. Reverse inequalities for shorts. No artificial tolerance or repeated counts of adjacent bars. Separate final chart retest, first actionable retest, close back inside, and touch without holding the sweep. A TP-selected subset is descriptive only.",
+  "m1d": "Keep all native D triggers. Separate outside-consolidation review per existing m1d_weekly_npoc convention (>=2 consecutive prior closed H1 above MonH, peak at or below upper 1.618).",
+  "training_eligible": false,
+  "production_eligible": false
+}

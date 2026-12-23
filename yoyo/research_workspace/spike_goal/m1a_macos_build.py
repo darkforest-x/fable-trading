@@ -25,7 +25,7 @@ def replace_one(text, old, new):
     return text.replace(old, new)
 
 
-def build_module(directory: Path):
+def build_module(directory: Path, *, family=False):
     directory.mkdir(parents=True, exist_ok=True)
     sources = []
     for path in sorted(DESKTOP.rglob("*.swift")):
@@ -38,6 +38,10 @@ def build_module(directory: Path):
             body = replace_one(
                 path.read_text(), "m1.longConfirmed.suffix(3)", "m1.longConfirmed"
             )
+            if family:
+                body = replace_one(
+                    body, "m1.shortConfirmed.suffix(3)", "m1.shortConfirmed"
+                )
         elif path.name == "DesktopCandleCanvas.swift":
             # AppKit events are not drawable in ImageRenderer. Leave both
             # production Canvas layers, axes, legend and HUD in their own view.
@@ -97,7 +101,7 @@ def build_module(directory: Path):
         shutil.copytree(DESKTOP.parents[2] / "mobile/src/assets/coins", icons)
 
 
-def build_client(directory: Path):
+def build_client(directory: Path, *, family=False):
     exe = directory / "export"
     subprocess.run(
         [
@@ -115,7 +119,7 @@ def build_client(directory: Path):
             "-rpath",
             "-Xlinker",
             "@executable_path",
-            CLIENT,
+            CLIENT.parent.parent / "m1_all/main.swift" if family else CLIENT,
             "-o",
             exe,
         ],
@@ -127,6 +131,8 @@ def build_client(directory: Path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    dest = parser.parse_args().directory.resolve()
-    build_module(dest)
-    print(build_client(dest))
+    parser.add_argument("--family", action="store_true")
+    args = parser.parse_args()
+    dest = args.directory.resolve()
+    build_module(dest, family=args.family)
+    print(build_client(dest, family=args.family))

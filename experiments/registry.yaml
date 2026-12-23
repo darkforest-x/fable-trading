@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1-family-okx26-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 947ed5c3f9c7cd50871cb2c32094b89cf804fa42
+    status: active
+    question: "Which of the four 15m M1 subtypes does H1 miss and how did the ETH-style three-touch setups perform?"
+    single_variable: "Change V3 structure from H1 to 15m at fixed NY Monday box and 15m retest clock. Same 25 tradables, 2025-12 to 2026-11. Frozen native plans and executions."
+    result: "Pending paired attribution and native chart verification."
+    notes: "exp-spike-chart-quarter-okx26-20261219-v1 versus exp-spike-m1-quarter-okx26-20261219-v1. Compare the same sweep in each subtype. Separate final retest in prior 320 images from first-observable retest. TP is retrospective."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1a-missed-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7b86c2ea1d8a69d2c09db473615ea7b95c5fcd5c
