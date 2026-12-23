@@ -1,0 +1,17 @@
+{
+  "experiment_id": "exp-spike-m1-five-fifteen-okx26-20261223-v1",
+  "parent": "exp-spike-m1-family-okx26-20261223-v1",
+  "manifest_sha256": "d9eb5a3ff4765dd60208c223ae55ceeebc2d89c41885a9a0417e28039e5560f6",
+  "m5": "exp-spike-week-five-okx26-20261219-v1",
+  "feed_sha256": "5aefeb50877ae62a58567a1dfbd1a448a35fa93b2d3fac9ef7ccb5ab40ebda2e",
+  "capital_sha256": "0a80810a546149524c13425350884f2a8bfcea967290b71a553603f35949bfdb",
+  "variable": "Use the native direct 5m weekly evaluation in place of the H1 confirmation partner. Keep the original 15m first-touch classification. Both charts share the NY Monday box. No app changes or TP selection.",
+  "periods_utc": ["2025-12-01","2026-06-01","2026-12-01"],
+  "universe": "25 OKX USDT swaps where covered, BTC reference only. Previously reviewed, no fresh holdout or optimization.",
+  "match": "First visible V3 M1-A or M1-B on both clocks. Exact same instrument, NY week, side, subtype, sweep at the same extreme in the same quarter-hour of origin. No cross-type matches. The first alert is evidence until original expiry, not an order. Use the last confirmation, 15m on ties, then the original 5m quote lag and admission tests.",
+  "groups": "Primary: at first M15 signal after the MSB, price retested Monday edge without reaching the sweep extreme. Include all matches and first-visible M5 triple as overlapping descriptive groups to show the lower-clock interpretation. Only pre-decision wicks. No switching of payout rules across groups.",
+  "execution": "Exact native same-order NautilusTrader 1.231.0 receipts. Original 0.2% minimum, stop, mid, opposite target, two halves, protection and expiry. Maker 2bp, taker 5bp, market friction 5bp, recorded funding. Return by starting notional and independent R, no compounding.",
+  "controls": "Up to two original same-instrument, same-time bucket, volatility, scaled barriers, duration and cost matched draws averaged per executed order. Bootstrap NY weeks 10000 times with seed 20261223. Report overlapping groups separately.",
+  "training_eligible": false,
+  "production_eligible": false
+}

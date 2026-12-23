@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1-five-fifteen-okx26-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 21b71896fa01d1223d7f8ae9ef253febe224498c
+    status: active
+    question: "Do independently evaluated 5m and 15m M1 signals coincide on the same sweep, and what is the net outcome after both confirm?"
+    single_variable: "Replace H1 with native standalone M5 as the partner for M15. Keep the NY Monday box, same exact origin within its M15 bar, first-visible signals, next quote, risk, fees and exits fixed."
+    result: "Pending paired audit of later-clock fills."
+    notes: "Independent weekly M5 fallback and native M15. Do not count duplicated desktop labels. M1-A/B direction and the initial 15m or 5m wick are overlapping descriptive groups on one order set. No TP selection or new parameters."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1b-confirm-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 9d8e990d5b2de1b7d4d839999b82bec74a988fc6
