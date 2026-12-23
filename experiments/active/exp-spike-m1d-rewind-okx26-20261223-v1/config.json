@@ -1,0 +1,17 @@
+{
+  "parent": "exp-spike-m1d-confluence-okx26-20261223-v1",
+  "previous_summary_sha256": "9c02da88a4834146450847ffff6a0bc8186ed5aadbe16b2e3a258b7fed48e95a",
+  "selection_sha256": "59dd4ae94ea82066d59892bed98419bea3e54cc9424a0a46d0ea3d5a8dfb25af",
+  "rules_sha256": "b8c66eae1cec1ae64de4ea84733230d532c21c4095a8121c9a3b59aac974d62f",
+  "question": "Can the frozen far_room M1-D upper recovery retain >65% funded net wins and positive USDT on the independent prior half-year?",
+  "single_variable": "calendar only, 2024-06-01 to 2024-12-01 UTC exclusive. Historical backward replication, never used to rerank. Fixed no-gate parent control.",
+  "source": "exp-spike-mac-backward-inputs-okx26-20261219-v1 and exp-spike-mac-backward-native-okx26-20261219-v1. Require all available markets, exact 5m OHLC and Swift packet hashes, original Monday omissions, native clips and costs.",
+  "criteria": "At least 8 admitted trades, strictly >65% net wins, positive account net, <=35% max drawdown, paired net above the mean of two original-protocol random accounts. Small samples exploratory.",
+  "rule": "far_room",
+  "costs": {"tier": "OKX Lv1 2026-10-23", "maker":0.0002,"taker":0.0005,"market_slippage":0.0005,"funding":"archived historical OKX ticks"},
+  "risk": [1000,2,0.01,0.75],
+  "controls": "Match within the original period by symbol, minute, NY 6h, realized volatility bin, horizon, barriers and costs, seed 20261219.",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_rewind",
+  "training_eligible":false,
+  "production_eligible":false
+}
