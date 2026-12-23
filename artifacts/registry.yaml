@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1b-confirm-okx26-20261223-v1
+    artifact_type: manifest
+    role: native_m1b_confirmation
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9d8e990d5b2de1b7d4d839999b82bec74a988fc6
+    generator_commit: 9d8e990d5b2de1b7d4d839999b82bec74a988fc6
+    source_path: experiments/active/exp-spike-m1b-confirm-okx26-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1b-confirm-okx26-20261223-v1/summary.json
+    sha256: 038fbe602baa9c8eaa40bde6d51118d6cb10078a402ee4b140671a916197151b
+    size_bytes: 170737
+    config_hash: e8b815db873e56610d8669ed737b2866cdb39f011280bfe1d9b4e29b57ab3069
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Later-clock NT receipts with matched controls and paired timing audit. See m1b_confirm module and config."
+
   - artifact_id: spike-m1-family-okx26-20261223-v1
     artifact_type: manifest
     role: native_m1_family_clocks

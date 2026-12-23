@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1b-confirm-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 75bf36d7231024a0d76d2684191d9a3472f705c6
-    status: active
+    source_commit: 9d8e990d5b2de1b7d4d839999b82bec74a988fc6
+    status: inconclusive
     question: "After waiting for both clocks on a first-seen 15m M1-B three-touch, what are the net outcomes overall and for H1-late signals?"
     single_variable: "Order clock moves from 15m first visibility to max(15m, H1) on the same sweep. Freeze geometry, eligibility, costs, exits, matching protocol and original OKX26 dates."
-    result: "Pending paired audit of later-clock fills."
+    result: "67 signals, 66 fills, 36 wins, +0.43686% mean net vs -0.22700% matched random. H1 late: 36 signals, 35 fills, 21 wins, +0.74979% vs -0.68624%. Full cohort second half -0.23400%. Both full-period control difference intervals cross zero."
     notes: "Parent exp-spike-m1-family-okx26-20261223-v1. Only 15m requires a three-touch. Later confirmation is the decision, not a filter on earlier trades. No TP or outcome selection. Earlier entries are a retrospective diagnostic."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1b-confirm-okx26-20261223-v1]
 
   - experiment_id: exp-spike-m1-family-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
