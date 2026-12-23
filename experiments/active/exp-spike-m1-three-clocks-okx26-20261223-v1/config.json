@@ -1,0 +1,16 @@
+{
+  "experiment_id": "exp-spike-m1-three-clocks-okx26-20261223-v1",
+  "parent": "exp-spike-m1-family-okx26-20261223-v1",
+  "manifest_sha256": "d9eb5a3ff4765dd60208c223ae55ceeebc2d89c41885a9a0417e28039e5560f6",
+  "direct": "exp-spike-m1-five-fifteen-okx26-20261223-v1",
+  "direct_sha256": "93341207459bf733c2118ddb4f492f945b2bb5ed3a5af28b95dc752eda1ae146",
+  "scope": "25 OKX USDT perpetuals where covered, BTC reference. UTC [2025-12-01,2026-06-01), [2026-06-01,2026-12-01). Previously reviewed, no fresh holdout or tuning.",
+  "variable": "Add H1 confirmation to direct M5 and M15 on the same sweep. M1-A and M1-B separate. Preserve the NY Monday box and native plan.",
+  "triple": "Only M15 requires a first-visible retest after MSB: sweep low < wick <= Monday low for A, Monday high <= wick < sweep high for B. Ignore later labels and all TP outcomes.",
+  "join": "First reports of same V3 subtype, instrument, NY week and exact extreme. M5 sweep within the M15 origin candle, M15 sweep within the H1 origin candle. Earlier observations retained to the common expiry. No extra time tolerance or fresh simultaneous stage requirement.",
+  "entry": "Max(t5,t15,tH) then one 5m quote. Recheck admission of the final signal including room and expiry. No earlier order fallback. On ties require identical orders and use M15, H1, M5 priority for the corresponding native controls.",
+  "economics": "Exact native NautilusTrader 1.231.0 tickets. Original stop, 0.2% minimum distance, two equal legs, midpoint, opposite side, protection and expiry. Maker/taker 2/5bp, market friction 5bp, historical funding. Net positive filled parent is a win. Equal notional mean and independent R sum, not a funded portfolio.",
+  "controls": "Triggering order's frozen same-contract random draws matching time bucket, volatility, scaled price levels, horizon and costs. Average by parent then pair. Resample NY weeks 10000 times, seed 20261223.",
+  "training_eligible": false,
+  "production_eligible": false
+}
