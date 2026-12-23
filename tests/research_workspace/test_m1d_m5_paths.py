@@ -1,0 +1,47 @@
+"""Chronological gate selection and M5 information boundaries."""
+
+import pytest
+
+from yoyo.research_workspace.spike_goal import m1d_m5_paths as v
+
+
+def test_locked_universe_and_cut():
+    cfg = v.config()
+    assert cfg["dates_utc_exclusive"][4] == "2024-06-01"
+    assert cfg["arms"][:2] == ["prior20", "held20"]
+
+
+@pytest.mark.parametrize(
+    "row,flags",
+    [
+        ((101, 100, 99, 98, 100, 99, 100, 1), (True, False, True)),
+        ((99, 101, 103, 98, 100, 99, 100, 20), (False, False, False)),
+        ((99, 101, 100, 99, 99, 98, 100, 20), (True, True, True)),
+        ((101, 101, 100, 100, 99, 100, 100, 20), (False, False, False)),
+        ((101, 101, 100, 100, 99, 98, 100, 21), (False, False, False)),
+        ((101, 101, 100, 100, 99, 98, 100, 0), (False, False, False)),
+        ((99, 99, 101, 98, 97, 96, 100, 17), (False, True, False)),
+    ],
+)
+def test_path_decisions(row, flags):
+    assert tuple(v.path_gate(*row, i) for i in range(3)) == flags
+
+
+def test_selection_requires_every_gate_and_only_uses_development():
+    def period():
+        return {
+            k: {"pass": True, "all": {"trades": 10, "net": 5.0}} for k in v.CANDIDATES
+        }
+
+    ys, hs = [period(), period()], [period() for _ in range(4)]
+    a, b, c = v.CANDIDATES
+    assert v.choose(ys, hs) == a
+    hs[0][c]["all"]["trades"] = 11
+    assert v.choose(ys, hs) == c
+    hs[1][c]["pass"] = False
+    hs[3][a]["all"]["net"] = 4.9
+    assert v.choose(ys, hs) == b
+    ys[0][b]["pass"] = ys[0][a]["pass"] = False
+    assert v.choose(ys, hs) is None
+    with pytest.raises(AssertionError):
+        v.choose(ys, hs + [period()])
