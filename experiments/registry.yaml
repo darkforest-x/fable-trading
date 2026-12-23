@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-lot-audit-okx288-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: e9a5eff8e1bec6d2450074f282112f9a81420d11
+    status: active
+    question: "At 1000 USDT, can the archived M1-D orders fit two equal contract legs under the original risk and nominal caps?"
+    single_variable: "Diagnostic only. Audit contract granularity against the unmodified continuous-unit bookings. Report each available earlier snapshot separately from one static latest public terms stress. No price rounding, PnL recomputation, size policy changes, signals, or trading."
+    result: "Pending locked study."
+    notes: "Check funded paths and both matched random clocks. Both original ranked variants and all three within-contract turnover paths from June 2022 through November 2026 and all six December 2025 to November 2026 variants, each compounded from 1000. Verify that the minimum pair fits below the original quantity and separately flag off-grid entry quote, target and stop levels. Missing or stale historical metadata cannot certify fills. No outcome selection."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-turnover-transfer-okx22-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 0b3414456e99d079c6aa0ea9ab3823d9bb494279

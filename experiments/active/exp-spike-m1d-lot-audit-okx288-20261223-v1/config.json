@@ -1,0 +1,79 @@
+{
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "gate": "Net win rate strictly over 65 percent, positive PnL, at least 20 annual fills and 8 per half, both half nets positive, drawdown at most 35 percent, matched equity above the two-draw mean. Also report each half independently.",
+  "production_eligible": false,
+  "training_eligible": false,
+  "registered": "2026-12-23T10:09:05.503048+00:00",
+  "parents": {
+    "exp-spike-m1d-relative-btc-okx60-20261223-v1": "f11e92eb7be3acb1ccd7552904640d84cbab9b525e5f2dd09612b5c7cf6da847",
+    "exp-spike-m1d-annual-roster-okx288-20261223-v1": "270aff341175f3f580ad1c65eff22604c7450814d5cfb41596deb6d5952b4b86",
+    "exp-spike-m1d-held-2022-okx60-20261223-v1": "07a96f2186f27c4c7b0d3e5329a34c1401992068102737cae15f9b7098e494c6",
+    "exp-spike-m1d-own-turnover-okx60-20261223-v1": "f2271b7c8a80bb6ade53d19f26c04d5f7b78ff6f549d1c5fb143ebb25b995933"
+  },
+  "question": "At 1000 USDT, can the archived M1-D orders fit two equal contract legs under the original risk and nominal caps?",
+  "single_variable": "Diagnostic only. Audit contract granularity against the unmodified continuous-unit bookings. Report each available earlier snapshot separately from one static latest public terms stress. No price rounding, PnL recomputation, size policy changes, signals, or trading.",
+  "cuts": "Check funded paths and both matched random clocks. Both original ranked variants and all three within-contract turnover paths from June 2022 through November 2026 and all six December 2025 to November 2026 variants, each compounded from 1000. Verify that the minimum pair fits below the original quantity and separately flag off-grid entry quote, target and stop levels. Missing or stale historical metadata cannot certify fills. No outcome selection.",
+  "dates_utc_exclusive": [
+    "2022-06-01",
+    "2022-12-01",
+    "2023-06-01",
+    "2023-12-01",
+    "2024-06-01",
+    "2024-12-01",
+    "2025-06-01",
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "long_arms": [
+    "prior20",
+    "held20",
+    "unranked",
+    "rising",
+    "falling"
+  ],
+  "annual_arms": [
+    "prior20",
+    "held20",
+    "weekly",
+    "held_weekly",
+    "fixed",
+    "held_fixed"
+  ],
+  "official_url": "https://app.okx.com/docs-v5/en/#public-data-rest-api-get-instruments",
+  "endpoint": "https://www.okx.com/api/v5/public/instruments",
+  "snapshot_rule": "Only a table from a strictly earlier UTC date can be used as a conditional historical reference. Never backfill dates or skip a missing listing. One frozen contemporary public table is a separate mechanical sensitivity check for its own contract settings. Reject non-linear, non-unit multiplier, prelisting and unsupported terms. Allow no upward quantity rounding, and require equal exit legs at least minSz each and multiples of lotSz. Check maxMktSz on entry. Do not adjust historical prices, exits or booked net amounts.",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_lot_audit",
+  "snapshots": {
+    "2026-09-22": [
+      "exp-ma-morphology-top20-20260922-v1/inputs/raw/instruments.json",
+      "741d09cd9ceb0fbb827801c1873ce5eaa3487c2c6305c44f19d8c352377b385a"
+    ],
+    "2026-10-21": [
+      "exp-eth-h1-gainers-mfe16-20261021-v1/inputs/instruments_swap_20261021.json",
+      "c1afbba2443c1b33a89c5712fe4018af4bed741d879d0c4be59f921054521486"
+    ],
+    "2026-10-31": [
+      "exp-top20-1618-short-marks-20261031-v1/instruments.json",
+      "4b315cd1de2b43cdbe79515ea484d38081924f1d58304cce80b590a4db5f7538"
+    ],
+    "2026-11-08": [
+      "exp-cloud-allmarket-screen-20261108-v1/instruments_snapshot.json.gz",
+      "33c303cc4764dbd33c5132ba6535ef9e7325325d6cdfce2915d7464d39a8074e"
+    ]
+  }
+}
