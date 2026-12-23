@@ -23,9 +23,9 @@ extension DesktopCandleCanvas {
     }
 
     private func paperHit(_ point: CGPoint, mapper: ChartCoordinateMapper) -> PaperChartLayout.Row? {
-        guard activeTool == .select, let session = activePaperChart,
+        guard tradeWorkspace?.showTradeLevels == true, activeTool == .select, let session = activePaperChart,
               let position = session.position, session.saving == nil, session.fresh(position) else { return nil }
-        let layout = PaperChartLayout(position, mapper: mapper, topInset: paperTopInset)
+        let layout = PaperChartLayout(position, mapper: mapper, topInset: paperTopInset, pointer: point)
         if session.showAll || layout.rows.contains(where: { !$0.inRange }),
            let cost = layout.rows.first(where: { $0.id == .entry && $0.rect.contains(point) }) {
             return cost
@@ -65,7 +65,7 @@ extension DesktopCandleCanvas {
     func finishPaperDrag(at point: CGPoint, metrics: ChartLayoutMetrics) {
         guard let store = tradeWorkspace, let session = activePaperChart, var drag = session.drag else { return }
         session.cancelDrag()
-        guard let source = session.context, let position = session.position,
+        guard store.showTradeLevels, let source = session.context, let position = session.position,
               position.id == drag.id, position.revision == drag.revision, activeTool == .select,
               let mapper = buildMapper(metrics: metrics, rightOffset: controller.rightOffsetBars) else { return }
         drag.update(point, mapper: mapper, position: position)

@@ -65,14 +65,25 @@ final class DesktopOrderSession {
     private(set) var chartLimitID: UUID?
     private(set) var automaticPlan: Order.Plan?
     var chartDrag: ChartOrderDrag?
-    var selectedSection: PaperBookSection = .entry
+    var selectedSection: PaperBookSection = .entry {
+        didSet {
+            if selectedSection != .entry {
+                chartDrag = nil
+                pendingChartLimit = nil
+            }
+        }
+    }
     var issue: String?
     private var pendingChartLimit: PendingChartLimit?
-    private var calculatedStop = false
+    private(set) var calculatedStop = false
+    private(set) var draftCleared = false
+    var showsChartDraft: Bool {
+        selectedSection == .entry && intent == nil && market != nil && (!draftCleared || review != nil)
+    }
     var draft = Order.Draft() {
         didSet {
             chartDrag = nil
-            if draft != oldValue { review = nil; issue = nil }
+            if draft != oldValue { review = nil; issue = nil; draftCleared = false }
             if draft.stop != oldValue.stop || draft.side != oldValue.side || draft.price != oldValue.price
                 || draft.kind != oldValue.kind || draft.multiple != oldValue.multiple {
                 automaticPlan = nil
@@ -89,6 +100,27 @@ final class DesktopOrderSession {
     private var missingReads = 0
     private var sending = false
     var refreshID = UUID()
+
+    /// Discard only the local ticket. The paper book and a submitted intent
+    /// are independent of both the input fields and chart visibility.
+    func clearDraft() {
+        guard !busy, intent == nil else { return }
+        generation = UUID()
+        chartLimitID = nil
+        pendingChartLimit = nil
+        review = nil
+        automaticPlan = nil
+        calculatedStop = false
+        issue = nil
+        var empty = Order.Draft()
+        if let position = market?.position {
+            empty.side = position.side
+            empty.stop = position.stop
+        }
+        draft = empty
+        draftCleared = true
+        refreshID = UUID()
+    }
 
     init(symbol: String, tabID: UUID, api: DesktopOrderServing? = nil, journal: DesktopOrderJournal = .local,
          preferredAccount: String? = nil) {
@@ -110,6 +142,7 @@ final class DesktopOrderSession {
         automaticPlan = nil
         selectedSection = .entry
         draft = .init()
+        draftCleared = false
         issue = nil
         connectionIssue = nil
         refreshID = UUID()
@@ -239,26 +272,53 @@ final class DesktopOrderSession {
         guard !busy, review == nil, intent == nil, let account, let api, let market else { return }
         let previous = draft
         let current = generation
+        let suggest = market.position == nil && (automaticStop || calculatedStop || previous.needsStopSuggestion(market))
+        guard !automaticStop || suggest else { return }
+        var working = previous
         busy = true
         issue = nil
         defer { busy = false }
         do {
-            let ticket = try draft.ticket(market, automaticStop: automaticStop)
-            if automaticStop {
+            if suggest {
+                let ticket = try previous.ticket(market, automaticStop: true)
                 let result = try await api.autoStop(account: account.id, ticket: ticket)
                 guard current == generation, previous == draft, !Task.isCancelled else { return }
-                guard let stop = Order.number(result.stop), stop > 0 else { throw Order.Failure("未取得有效止损价") }
-                draft.stop = stop.description
-                calculatedStop = true
-                if let plan = result.plan, Order.number(plan.stop) == stop {
-                    automaticPlan = plan
-                } else {
-                    automaticPlan = nil
+                let long = ticket.side == "long"
+                let reference = ticket.kind == "limit" ? ticket.price : (long ? market.quote.ask : market.quote.bid)
+                guard let oneR = Order.number(result.stop),
+                      let entry = Order.number(result.plan?.entry ?? reference) else {
+                    throw Order.Failure("未取得有效止损价")
                 }
-            } else {
+                let stop = try Order.suggestedStop(oneR: oneR, entry: entry, long: long, tick: market.tick)
+                working.stop = stop.description
+                if automaticStop {
+                    draft = working
+                    calculatedStop = true
+                    // Widening changes both sizing and targets. Never reuse the tighter plan.
+                    automaticPlan = Order.number(result.plan?.stop) == stop && stop == oneR ? result.plan : nil
+                    return
+                }
+            }
+            // A market quote can move between the stop suggestion and preview.
+            // Reprice once against the returned entry, never submit from this path.
+            for attempt in 0...1 {
+                let ticket = try working.ticket(market)
                 let result = try await api.preview(account: account.id, ticket: ticket)
                 guard current == generation, previous == draft, !Task.isCancelled else { return }
-                review = try .init(account: account, market: market, ticket: ticket, preview: result)
+                let checked = try Order.Review(account: account, market: market, ticket: ticket, preview: result)
+                if suggest, let entry = Order.number(result.plan.entry), let stop = Order.number(ticket.stop) {
+                    let updated = try Order.suggestedStop(oneR: stop, entry: entry, long: ticket.side == "long", tick: market.tick)
+                    if updated != stop {
+                        guard attempt == 0 else { throw Order.Failure("行情变化，自动止损距离不足 2%，请重新预览") }
+                        working.stop = updated.description
+                        continue
+                    }
+                    draft = working
+                    calculatedStop = true
+                    automaticPlan = ticket.takeProfits == nil ? result.plan : nil
+                }
+                review = checked
+                return
             }
         } catch {
             if current == generation, previous == draft { issue = error.localizedDescription }

@@ -202,7 +202,7 @@ struct DesktopOrderPanel: View {
                     editor(market)
                     if let issue = session.issue {
                         warning(issue)
-                    } else if let problem, problem != "请输入有效的止损价", market.budget.room > 0 {
+                    } else if let problem, market.budget.room > 0 {
                         warning(problem)
                     }
                     if market.budget.room == 0 {
@@ -254,6 +254,10 @@ struct DesktopOrderPanel: View {
             HStack {
                 quote("买一", market.quote.bid, palette.bull)
                 Spacer()
+                if !session.draftCleared {
+                    clearDraftButton
+                    Spacer()
+                }
                 quote("卖一", market.quote.ask, palette.bear)
             }
             HStack(spacing: 3) {
@@ -300,20 +304,20 @@ struct DesktopOrderPanel: View {
             .help("加仓沿用当前止盈止损设置")
         } else {
             HStack(spacing: 8) {
-                input("止损", "输入价格", $session.draft.stop, .stop)
+                input("止损", "留空自动", $session.draft.stop, .stop)
                 Button {
                     focus = nil
                     Task { await session.calculate(automaticStop: true) }
                 } label: {
-                    Text("自动 1R").font(.system(size: 12, weight: .medium))
+                    Text("自动 ≥2%").font(.system(size: 12, weight: .medium))
                         .foregroundStyle(palette.textPrimary)
-                        .frame(width: 68, height: 31)
+                        .frame(width: 82, height: 31)
                         .background(palette.accentSoft, in: Capsule())
                         .overlay(Capsule().strokeBorder(palette.accent.opacity(0.5)))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain).disabled(market.budget.room == 0)
-                .help("按本单仓位与 5% 风险预算计算，在 K 线上显示入场、止损和止盈草稿。可拖动标签修改，预览时再次核算。")
+                .help("留空预览时自动计算。取 1R 与入场价 2% 中较远的止损，超过 5% 风险时缩小仓位。手填或拖动可自定。")
             }
             Button {
                 focus = nil
@@ -401,8 +405,19 @@ struct DesktopOrderPanel: View {
         }.buttonStyle(.plain).help("以\(label)填入限价")
     }
 
-    /// Stitch 98a4d4b3d2794075be158d5e34d9439d. A missing stop disables only
-    /// preview, so direction can be chosen before calculating 1R.
+    private var clearDraftButton: some View {
+        Button("清除草稿") {
+            focus = nil
+            showTargets = false
+            session.clearDraft()
+        }
+        .font(.system(size: 11, weight: .medium))
+        .foregroundStyle(palette.textSecondary)
+        .buttonStyle(.plain)
+        .disabled(session.busy)
+        .help("只清除未提交的下单信息，保留挂单和持仓")
+    }
+
     private func previewButton(direction: String, enabled: Bool, canChangeSide: Bool) -> some View {
         let foreground = enabled ? ink : tint
         return HStack(spacing: 0) {
@@ -477,7 +492,11 @@ struct DesktopOrderPanel: View {
     }
 
     private func validation(_ market: Order.Market) -> String? {
-        do { _ = try session.draft.ticket(market); return nil }
+        do {
+            let automatic = session.calculatedStop || session.draft.needsStopSuggestion(market)
+            _ = try session.draft.ticket(market, automaticStop: automatic)
+            return nil
+        }
         catch { return error.localizedDescription }
     }
 
@@ -648,10 +667,11 @@ struct DesktopOrderPanel: View {
                             Task { await session.refresh(); await session.calculate() }
                         }
                     }
-                    Button { session.edit() } label: {
-                        Text("返回修改").frame(maxWidth: .infinity).frame(height: 32).contentShape(Rectangle())
+                    HStack(spacing: 28) {
+                        Button("返回修改") { session.edit() }.buttonStyle(.plain)
+                        clearDraftButton
                     }
-                    .buttonStyle(.plain)
+                    .frame(height: 32)
                 }
             }
         }

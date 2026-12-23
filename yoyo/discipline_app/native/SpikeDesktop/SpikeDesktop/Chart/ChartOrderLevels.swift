@@ -152,7 +152,8 @@ struct ChartOrderLayout {
     let handles: [Handle]
 
     init(levels: [ChartOrderLevel], mapper: ChartCoordinateMapper, topInset: CGFloat,
-         allowsProtection: Bool = false, leftAligned: Bool = false, moving: ChartOrderLevel? = nil) {
+         allowsProtection: Bool = false, leftAligned: Bool = false, moving: ChartOrderLevel? = nil,
+         pointer: CGPoint? = nil) {
         // Base handle availability on the original draft. A temporary line
         // must not consume its own handle or replace the entry during a drag.
         var missing: [Kind] = []
@@ -176,7 +177,8 @@ struct ChartOrderLayout {
         let bottom = plot.maxY - gap * 0.5
         var next = min(plot.minY + topInset + gap * 0.5, bottom - gap * CGFloat(max(0, rows.count - 1)))
         var handles: [Handle] = []
-        let available = max(0, plot.width - 44)
+        let right = plot.maxX - TradeReferenceBox.axisInset
+        let available = max(0, right - plot.minX - 16)
         let hasStop = visible.contains { $0.id == .stop }
         for i in rows.indices {
             let last = bottom - gap * CGFloat(rows.count - i - 1)
@@ -186,15 +188,20 @@ struct ChartOrderLayout {
             let isEntry = rows[i].id == .limit || rows[i].id == .market
             let extras = isEntry && available >= 156 ? missing : []
             let extraWidth = CGFloat(extras.count) * 39
+            let compactWidth: CGFloat = rows[i].id == .pending ? 136 : isEntry ? 115 : 100
+            let anchor = leftAligned ? plot.minX + 16 : right - extraWidth
+            let compact = CGRect(x: leftAligned ? anchor : anchor - compactWidth, y: center - 11.5,
+                                 width: compactWidth, height: 23)
+            let details = moving != nil || pointer.map(compact.contains) == true
             let badgeWidth: CGFloat
             switch rows[i].id {
-            case .stop: badgeWidth = 175
-            case .target: badgeWidth = 224
-            case .limit, .market: badgeWidth = hasStop ? 246 : 136
-            case .pending: badgeWidth = 146
+            case .stop: badgeWidth = details ? 175 : compactWidth
+            case .target: badgeWidth = details ? 224 : compactWidth
+            case .limit, .market: badgeWidth = details && hasStop ? 246 : compactWidth
+            case .pending: badgeWidth = compactWidth
             }
             let width = min(badgeWidth, available - extraWidth)
-            let x = leftAligned ? plot.minX + 16 : plot.maxX - 26 - width - extraWidth
+            let x = leftAligned ? anchor : anchor - width
             let frame = CGRect(x: x, y: center - 11.5, width: width, height: 23)
             rows[i].frame = frame
             for (index, kind) in extras.enumerated() {
@@ -239,7 +246,31 @@ extension DesktopOrderSession {
         if draft.kind == "limit" { return DesktopOrder.input(draft.price) }
         if let plan = review?.preview.plan ?? automaticPlan { return DesktopOrder.number(plan.entry) }
         guard market.fresh, market.budget.room > 0, market.position == nil else { return nil }
-        return DesktopOrder.number(draft.side == "long" ? market.quote.ask : market.quote.bid)
+        let long = draft.side == "long"
+        guard let best = DesktopOrder.number(long ? market.quote.ask : market.quote.bid) else { return nil }
+        let slip = calculatedStop ? DesktopOrder.number(market.snapshot.policy?.slippageRate) ?? 0 : 0
+        return best * (1 + (long ? slip : -slip))
+    }
+
+    /// Fit only complete, calculated levels. Ignore transient cursor prices
+    /// and partial text input so dragging never moves its own price scale.
+    var chartFitPrices: [Double] {
+        guard showsChartDraft, let market else { return [] }
+        if let plan = review?.preview.plan ?? automaticPlan {
+            var prices = [plan.entry, plan.stop]
+            for (index, target) in (plan.takeProfitPrices ?? []).enumerated()
+                where review != nil || (draft.targets.indices.contains(index) && draft.targets[index].isEmpty) {
+                prices.append(target)
+            }
+            return prices.compactMap { Double($0) }.filter { $0.isFinite && $0 > 0 }
+        }
+        guard calculatedStop, let entry = chartEntryPrice, let stop = DesktopOrder.input(draft.stop) else { return [] }
+        let estimate = ProtectionEstimate.draft(draft, market: market, automatic: nil)
+        var prices = [entry, stop]
+        for index in draft.targets.indices where draft.targets[index].isEmpty {
+            if let price = estimate?.targets[index]?.price { prices.append(price) }
+        }
+        return prices.map { NSDecimalNumber(decimal: $0).doubleValue }
     }
 
     var chartEstimate: ProtectionEstimate? {
@@ -274,9 +305,11 @@ extension DesktopOrderSession {
 
 extension DesktopCandleCanvas {
     func orderOverlay(_ mapper: ChartCoordinateMapper) -> ChartOrderOverlay? {
-        guard let store = orderStore, store.orderSession != nil || activePaperChart?.pending != nil else { return nil }
+        guard let store = orderStore, store.showTradeLevels,
+              store.orderSession?.showsChartDraft == true || activePaperChart?.pending != nil else { return nil }
         return ChartOrderOverlay(store: store, mapper: mapper, pending: activePaperChart?.pending,
-                                 palette: palette, topInset: paperTopInset, allowEditing: activeTool == .select)
+                                 palette: palette, topInset: paperTopInset, allowEditing: activeTool == .select,
+                                 pointer: controller.hoverPoint)
     }
 
     func beginOrderDrag(at point: CGPoint, mapper: ChartCoordinateMapper) -> Bool {
@@ -291,7 +324,7 @@ extension DesktopCandleCanvas {
     func finishOrderDrag(at point: CGPoint, metrics: ChartLayoutMetrics) {
         guard let order = tradeWorkspace?.orderSession, var drag = order.chartDrag else { return }
         order.chartDrag = nil
-        guard let store = orderStore, store.orderSession === order, order.symbol == symbol,
+        guard let store = orderStore, store.showTradeLevels, store.orderSession === order, order.symbol == symbol,
               order.tabID == store.activeTab.id, drag.period == period, !store.hasModalOverlayOpen,
               order.intent == nil, order.review == nil, !order.busy, order.selectedSection == .entry,
               activeTool == .select, let market = order.market, market.tick == drag.tick,
@@ -328,11 +361,11 @@ struct ChartOrderOverlay: View {
     let palette: TerminalPalette
     let topInset: CGFloat
     let allowEditing: Bool
+    let pointer: CGPoint?
 
     private var session: DesktopOrderSession? {
         guard let order = store.orderSession, order.tabID == store.activeTab.id,
-              order.symbol == store.activeTab.symbol, order.market != nil,
-              order.intent == nil, order.selectedSection == .entry else { return nil }
+              order.symbol == store.activeTab.symbol, order.showsChartDraft else { return nil }
         return order
     }
 
@@ -342,6 +375,15 @@ struct ChartOrderOverlay: View {
             result = ChartOrderLevel.levels(draft: session.draft,
                 plan: session.review?.preview.plan ?? session.automaticPlan, adding: session.market?.position != nil,
                 reference: session.chartEntryPrice)
+            // A widened suggestion has no reusable server sizing plan. Show
+            // its own projected tiers instead of the old 1R targets.
+            if session.calculatedStop, session.automaticPlan == nil, session.review == nil {
+                for i in session.draft.targets.indices where session.draft.targets[i].isEmpty {
+                    if let price = estimate?.targets[i]?.price {
+                        result.append(.init(id: .target(i), price: price, long: session.draft.side == "long"))
+                    }
+                }
+            }
             // During a drag keep visible automatic targets in sync with the
             // projected amounts, without changing the user's draft or plan.
             if session.automaticPlan != nil, let moving = session.chartDrag?.preview,
@@ -370,11 +412,12 @@ struct ChartOrderOverlay: View {
     private func layout(estimate: ProtectionEstimate?) -> ChartOrderLayout {
         ChartOrderLayout(levels: originalLevels(estimate: estimate), mapper: mapper, topInset: sharesChart ? max(90, topInset) : topInset,
                          allowsProtection: editable && session?.market?.position == nil,
-                         leftAligned: sharesChart, moving: session?.chartDrag?.preview)
+                         leftAligned: sharesChart, moving: session?.chartDrag?.preview, pointer: pointer)
     }
 
     func hit(_ point: CGPoint) -> ChartOrderLayout.Hit? {
-        guard editable, mapper.plot.width > 104, let session, let hit = layout(estimate: nil).hit(point),
+        guard editable, mapper.plot.width > 104, let session,
+              let hit = layout(estimate: session.calculatedStop && session.automaticPlan == nil ? session.chartEstimate : nil).hit(point),
               hit.level.isEditable(adding: session.market?.position != nil) else { return nil }
         return hit
     }
@@ -384,7 +427,7 @@ struct ChartOrderOverlay: View {
         let estimate = session?.chartEstimate
         let layout = layout(estimate: estimate)
         let rows = layout.rows
-        let box = layout.referenceBox(mapper: mapper, automaticTarget: estimate?.targets[0]?.price)
+        let box = store.showTradeBox ? layout.referenceBox(mapper: mapper, automaticTarget: estimate?.targets[0]?.price) : nil
         if !rows.isEmpty && plot.width > 104 {
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
@@ -396,7 +439,7 @@ struct ChartOrderOverlay: View {
                             var line = Path()
                             line.move(to: CGPoint(x: plot.minX, y: row.y))
                             line.addLine(to: CGPoint(x: plot.maxX, y: row.y))
-                            context.stroke(line, with: .color(tint.opacity(0.55)),
+                            context.stroke(line, with: .color(tint.opacity(session?.chartDrag?.original.id == row.id ? 0.9 : 0.42)),
                                            style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
                         }
                         if abs(row.y - row.center) > 1 {
@@ -458,7 +501,14 @@ struct ChartOrderOverlay: View {
             if let warning {
                 Image(systemName: "exclamationmark.triangle").accessibilityLabel(warning)
             } else {
-                if editable { Image(systemName: "arrow.up.and.down").font(.system(size: 9, weight: .medium)) }
+                if level.id == .pending {
+                    Image(systemName: "clock").font(.system(size: 10))
+                } else if level.id == .limit || level.id == .market {
+                    Image(systemName: session?.review == nil ? "pencil" : "doc.text.magnifyingglass")
+                        .font(.system(size: 10))
+                } else if editable && (width > 145 || session?.chartDrag?.original.id == level.id) {
+                    Image(systemName: "arrow.up.and.down").font(.system(size: 9, weight: .medium))
+                }
             }
             Text(arrow + level.caption)
             Text(level.price.description).foregroundStyle(palette.canvasTextPrimary)

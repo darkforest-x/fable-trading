@@ -119,6 +119,26 @@ final class PaperChartTests: XCTestCase {
         }
     }
 
+    func testPositionAndDraftDockAtSameEdgeAndDetailsNeverMoveBand() throws {
+        let position = try XCTUnwrap(PaperChartPosition(chartSnapshot(), symbol: symbol))
+        let m = mapper()
+        let idle = PaperChartLayout(position, mapper: m)
+        let band = try XCTUnwrap(idle.referenceBox(long: true)?.reward)
+        XCTAssertEqual(band.maxX, m.plot.maxX - 26)
+        XCTAssertLessThanOrEqual(band.width, 100)
+        for row in idle.rows {
+            XCTAssertFalse(row.detailed)
+            XCTAssertLessThanOrEqual(row.rect.width, 122)
+            let point = CGPoint(x: row.rect.midX, y: row.rect.midY)
+            let hover = PaperChartLayout(position, mapper: m, pointer: point)
+            XCTAssertEqual(hover.rows.filter(\.detailed).map(\.id), [row.id])
+            XCTAssertEqual(hover.referenceBox(long: true)?.reward, band)
+            let detail = try XCTUnwrap(hover.rows.first(where: \.detailed))
+            XCTAssertEqual(detail.rect.maxX, band.maxX)
+            XCTAssertGreaterThan(detail.rect.width, row.rect.width)
+        }
+    }
+
     func testBoxUsesFirstUnfilledTierAndTracksPaperDrag() throws {
         let m = mapper(log: true)
         for long in [true, false] {

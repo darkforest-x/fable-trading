@@ -441,6 +441,24 @@ final class WorkspaceStore {
 
     let paperChart = PaperChartSession()
 
+    // Presentation only. Keep the book connected for direction checks even
+    // with all annotations hidden, and discard unfinished pointer gestures.
+    var showTradeLevels = UserDefaults.standard.object(forKey: "spike.desktop.tradeLevels") as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(showTradeLevels, forKey: "spike.desktop.tradeLevels")
+            if !showTradeLevels {
+                orderSession?.chartDrag = nil
+                paperChart.cancelDrag()
+                paperChart.hover = nil
+                paperChart.showAll = false
+                activeTab.controller.hoveringOrderLevel = false
+            }
+        }
+    }
+    var showTradeBox = UserDefaults.standard.object(forKey: "spike.desktop.tradeBox") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showTradeBox, forKey: "spike.desktop.tradeBox") }
+    }
+
     var paperChartContext: PaperChartSession.Context? {
         let tab = activeTab
         let selected = orderSession?.account?.id ?? orderAccountID ?? DesktopOrder.Account.paper.id

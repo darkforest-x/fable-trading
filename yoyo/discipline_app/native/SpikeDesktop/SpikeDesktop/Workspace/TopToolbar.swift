@@ -12,6 +12,7 @@ struct TopToolbar: View {
     @AppStorage(RangeExtensionInk.storageKey) private var unified1618 = true
     @State private var showIndicatorsPopover = false
     @State private var showAppearancePopover = false
+    @State private var showTradingPopover = false
     @State private var hoveredId: String?
     @Namespace private var periodNS
 
@@ -37,6 +38,7 @@ struct TopToolbar: View {
                 WindowDragArea()
                     .frame(minWidth: 24, maxWidth: .infinity, maxHeight: .infinity)
 
+                tradingVisibilityButton
                 Button {
                     store.toggleOrderPanel()
                 } label: {
@@ -585,6 +587,32 @@ struct TopToolbar: View {
         .onHover { hoveredId = $0 ? "replay" : (hoveredId == "replay" ? nil : hoveredId) }
         .buttonStyle(.plain)
         .fastTooltip("K 线回放 (TradingView 同款复盘)", edge: .bottom, darkChrome: palette.darkChrome)
+    }
+
+    /// Stitch 298a828fcfb54f0c9bb46bcc19b005f0. Keep visibility accessible even
+    /// after closing the ticket, without putting more controls on the plot.
+    private var tradingVisibilityButton: some View {
+        @Bindable var state = store
+        return Button { showTradingPopover.toggle() } label: {
+            Image(systemName: store.showTradeLevels ? "eye" : "eye.slash")
+                .font(.system(size: 14))
+                .foregroundStyle(showTradingPopover ? palette.accent : palette.textSecondary)
+                .frame(width: 26, height: 26).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("显示或隐藏图表交易信息")
+        .accessibilityLabel("图表交易显示")
+        .popover(isPresented: $showTradingPopover, arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: 11) {
+                Toggle("交易标记", isOn: $state.showTradeLevels)
+                    .help("显示或隐藏草稿、持仓、挂单和保护线。不会撤单或平仓。")
+                Toggle("交易参考框", isOn: $state.showTradeBox)
+                    .disabled(!store.showTradeLevels)
+                    .help("隐藏红绿区域，保留可拖动的价格线")
+            }
+            .toggleStyle(.switch).controlSize(.small).font(.system(size: 13))
+            .frame(width: 154).padding(14)
+        }
     }
 
     private var screenshotButton: some View {

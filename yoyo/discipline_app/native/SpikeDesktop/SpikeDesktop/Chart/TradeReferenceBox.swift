@@ -3,11 +3,13 @@ import SwiftUI
 /// Stitch 14b07ebfc59e4a378017a479beca3ab8. A visual projection of order
 /// levels only. It has no drawing identity, hit region or price-scale inputs.
 struct TradeReferenceBox {
+    // Reserve the narrow alert button strip along the price axis.
+    static let axisInset: CGFloat = 26
     let reward: CGRect?
     let risk: CGRect?
 
     init(plot: CGRect, right: CGFloat, long: Bool, entryY: CGFloat, stopY: CGFloat?, targetY: CGFloat?) {
-        let width = min(168, max(56, plot.width * 0.17), max(0, plot.width - 12))
+        let width = min(100, max(56, plot.width * 0.14), max(0, plot.width - Self.axisInset - 6))
         let end = min(plot.maxX - 6, max(plot.minX + 6 + width, right))
         func region(to y: CGFloat?, profitable: Bool) -> CGRect? {
             guard let y, y.isFinite, entryY.isFinite, width > 0 else { return nil }
@@ -45,7 +47,7 @@ extension ChartOrderLayout {
         // An implicit target still has a projected trigger while the entry's
         // TP handle is available. The second target keeps its own dashed line.
         let targetY = target?.y ?? automaticTarget.map { mapper.y(forPrice: NSDecimalNumber(decimal: $0).doubleValue) }
-        let right = mapper.plot.maxX - min(116, mapper.plot.width * 0.12)
+        let right = mapper.plot.maxX - TradeReferenceBox.axisInset
         return .init(plot: mapper.plot, right: right, long: entry.level.long,
                      entryY: entry.y, stopY: stop?.y, targetY: targetY)
     }
@@ -60,7 +62,7 @@ extension PaperChartLayout {
             guard case .target(let index) = row.id else { return nil }
             return (index, row.y)
         }.min { $0.0 < $1.0 }
-        return .init(plot: plot, right: entry.rect.maxX - 24, long: long,
+        return .init(plot: plot, right: plot.maxX - TradeReferenceBox.axisInset, long: long,
                      entryY: entry.y, stopY: stop?.y, targetY: next?.1)
     }
 }

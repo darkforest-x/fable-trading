@@ -1,6 +1,20 @@
 import Foundation
 
 extension DesktopOrder {
+    /// The percentage is a floor for suggested stops only. The service
+    /// still sizes the final ticket from its own risk budget and costs.
+    static func suggestedStop(oneR: Decimal, entry: Decimal, long: Bool, tick: Decimal) throws -> Decimal {
+        guard entry > 0, tick > 0, oneR > 0, long ? oneR < entry : oneR > entry else {
+            throw Failure("自动止损方向无效，请刷新报价或手动输入止损")
+        }
+        var units = (entry * (long ? 98 : 102) / 100) / tick
+        var ticks = Decimal()
+        NSDecimalRound(&ticks, &units, 0, long ? .down : .up)
+        let limit = ticks * tick
+        guard !limit.isNaN, limit > 0 else { throw Failure("当前合约无法设置 2% 自动止损，请手动输入") }
+        return long ? min(oneR, limit) : max(oneR, limit)
+    }
+
     static func chartLimitPrice(_ price: Double, tick: Decimal) -> String? {
         guard price.isFinite, price > 0, !tick.isNaN, tick > 0,
               let value = Decimal(string: String(price), locale: Locale(identifier: "en_US_POSIX")),
@@ -119,6 +133,10 @@ extension DesktopOrder {
         var stop = ""
         var targets = ["", ""]
 
+        func needsStopSuggestion(_ market: Market) -> Bool {
+            market.position == nil && stop.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+
         /// Estimate before risk limits, lot rounding and collateral. Low limit prices
         /// reserve the higher live mark, just as they do in the service preview.
         func estimatedQuantity(_ market: Market) -> Decimal? {
@@ -158,14 +176,14 @@ extension DesktopOrder {
                 stopValue = value.description
             }
             var custom: [String?]?
-            if market.position == nil, !automaticStop, targets.contains(where: { !$0.isEmpty }) {
+            if market.position == nil, targets.contains(where: { !$0.isEmpty }) {
                 custom = try targets.map { raw -> String? in
                     guard !raw.isEmpty else { return nil }
                     return try priceValue(raw, field: "止盈价").description
                 }
             }
             return Ticket(symbol: market.symbol, side: direction, kind: kind, price: limit?.description ?? "",
-                          stop: stopValue, balanceMultiple: size.description, takeProfits: custom)
+                          stop: stopValue, balanceMultiple: size.description, takeProfits: automaticStop ? nil : custom)
         }
     }
 

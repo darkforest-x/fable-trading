@@ -9,13 +9,15 @@ struct PaperChartLayout {
         let y: CGFloat
         var rect: CGRect
         let edge: String
+        var detailed: Bool
         var inRange: Bool { edge.isEmpty }
     }
 
     var rows: [Row]
     let plot: CGRect
 
-    init(_ position: PaperChartPosition, mapper: ChartCoordinateMapper, topInset: CGFloat = 48, drag: PaperChartDrag? = nil) {
+    init(_ position: PaperChartPosition, mapper: ChartCoordinateMapper, topInset: CGFloat = 48,
+         drag: PaperChartDrag? = nil, pointer: CGPoint? = nil) {
         let plot = mapper.plot
         self.plot = plot
         let levels = position.levels
@@ -24,23 +26,30 @@ struct PaperChartLayout {
         let spare = max(0, plot.height - gap * CGFloat(levels.count))
         let top = plot.minY + min(spare * 0.86, topInset) + height / 2
         let bottom = plot.maxY - min(spare * 0.14, 12) - height / 2
-        // Leave the forming candle and the axis alert button unobstructed.
-        let lastX = mapper.bars.last.map { mapper.x(atTime: $0.time) } ?? plot.maxX
-        let right = max(plot.minX + min(245, plot.width - 36),
-                        min(plot.maxX - 32, max(plot.maxX - 155, lastX - 15)))
+        let right = plot.maxX - TradeReferenceBox.axisInset
+        let available = max(0, right - plot.minX - 4)
         var sorted = levels.map { level -> Row in
             let price = drag.flatMap { $0.level == level ? $0.preview : nil } ?? position.price(level)
             let y = mapper.y(forPrice: NSDecimalNumber(decimal: price).doubleValue)
             let edge = y < plot.minY ? "↑" : y > plot.maxY ? "↓" : ""
-            let width = min(max(30, right - plot.minX - 4), level == .entry ? 304 : level == .stop ? 175 : 224)
+            let width = min(available, level == .entry ? 122 : 100)
             let rect = CGRect(x: right - width, y: y - height / 2, width: width, height: height)
-            return Row(id: level, price: price, y: y, rect: rect, edge: edge)
+            return Row(id: level, price: price, y: y, rect: rect, edge: edge, detailed: false)
         }.sorted { $0.y < $1.y }
         var next = top
         for i in sorted.indices {
             let last = bottom - CGFloat(sorted.count - i - 1) * gap
             let center = min(last, max(next, sorted[i].y))
-            sorted[i].rect.origin.y = center - height / 2
+            var row = sorted[i]
+            row.rect.origin.y = center - height / 2
+            // Expand toward the left, leaving the axis edge and drag anchor fixed.
+            if drag != nil || pointer.map(row.rect.contains) == true {
+                let width = min(available, row.id == .entry ? 304 : row.id == .stop ? 175 : 224)
+                row.rect.origin.x = right - width
+                row.rect.size.width = width
+                row.detailed = true
+            }
+            sorted[i] = row
             next = center + gap
         }
         rows = sorted
@@ -93,15 +102,17 @@ struct PaperPositionOverlay: View {
     let palette: TerminalPalette
     let latest: Decimal?
     let topInset: CGFloat
+    let showBox: Bool
+    let pointer: CGPoint?
 
     var body: some View {
         let drag = session.drag
-        let layout = PaperChartLayout(position, mapper: mapper, topInset: topInset, drag: drag)
+        let layout = PaperChartLayout(position, mapper: mapper, topInset: topInset, drag: drag, pointer: pointer)
         let fresh = session.fresh(position)
         let error = drag.flatMap { $0.outside ? "已移出图表，松开取消" : position.reason($0.level, price: $0.preview) }
-        let estimate = fresh && error == nil
+        let estimate = fresh && error == nil && layout.rows.contains(where: \.detailed)
             ? position.estimate(moving: drag?.level, price: drag?.preview) : nil
-        let box = error == nil ? layout.referenceBox(long: position.long) : nil
+        let box = showBox && error == nil ? layout.referenceBox(long: position.long) : nil
         let pnl = position.floatingPnL(at: latest ?? position.mark)
         ZStack(alignment: .topLeading) {
             Canvas { ctx, _ in
@@ -114,7 +125,7 @@ struct PaperPositionOverlay: View {
                     let y = floor(row.y) + 0.5
                     path.move(to: CGPoint(x: mapper.plot.minX, y: y))
                     path.addLine(to: CGPoint(x: mapper.plot.maxX, y: y))
-                    ctx.stroke(path, with: .color(color.opacity(active ? 1 : 0.58)),
+                    ctx.stroke(path, with: .color(color.opacity(active ? 1 : 0.4)),
                                style: StrokeStyle(lineWidth: active ? 1.6 : 1, dash: row.id == .entry ? [] : [5, 4]))
                     if abs(row.rect.midY - y) > 1 {
                         var link = Path()
@@ -135,8 +146,10 @@ struct PaperPositionOverlay: View {
                                 .font(.system(size: 10)).foregroundStyle(color)
                         }
                         Text(position.long ? "SIM ▲" : "SIM ▼").foregroundStyle(color)
-                        Text(DesktopOrder.format(row.price, digits: max(2, -position.tick.exponent + 2)))
-                            .foregroundStyle(palette.canvasTextPrimary)
+                        if row.detailed || !fresh || !row.inRange {
+                            Text(DesktopOrder.format(row.price, digits: max(2, -position.tick.exponent + 2)))
+                                .foregroundStyle(palette.canvasTextPrimary)
+                        }
                         if fresh {
                             Text(pnl.formatted(.number.precision(.fractionLength(2)).sign(strategy: .always())) + " U")
                                 .foregroundStyle(pnl > 0 ? palette.bull : pnl < 0 ? palette.bear : palette.canvasTextSecondary)
@@ -148,9 +161,11 @@ struct PaperPositionOverlay: View {
                             Image(systemName: "clock").foregroundStyle(palette.warn).accessibilityLabel("待同步")
                         }
                     } else {
-                        Image(systemName: session.saving == row.id ? "clock" : "arrow.up.and.down")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(active ? color : palette.canvasTextSecondary)
+                        if row.detailed || session.saving == row.id {
+                            Image(systemName: session.saving == row.id ? "clock" : "arrow.up.and.down")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(active ? color : palette.canvasTextSecondary)
+                        }
                         if case .target(let i) = row.id {
                             Text("TP\(i + 1)").foregroundStyle(color)
                         } else {

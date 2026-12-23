@@ -75,6 +75,27 @@ final class TradeReferenceBoxTests: XCTestCase {
                                       entryY: 100, stopY: 120, targetY: 150).risk)
     }
 
+    func testCompactBadgesExpandToLeftAndKeepRightEdgeWhenDragged() throws {
+        let m = mapper()
+        let inputs = levels(long: true)
+        let idle = ChartOrderLayout(levels: inputs, mapper: m, topInset: 10)
+        let band = try XCTUnwrap(idle.referenceBox(mapper: m)?.risk)
+        XCTAssertEqual(band.width, 100)
+        XCTAssertEqual(m.plot.maxX - band.maxX, 26)
+        for row in idle.rows {
+            XCTAssertLessThanOrEqual(row.frame.width, 115)
+            let point = CGPoint(x: row.frame.midX, y: row.frame.midY)
+            let hover = ChartOrderLayout(levels: inputs, mapper: m, topInset: 10, pointer: point)
+            XCTAssertEqual(hover.hit(point)?.level.id, row.id)
+            let expanded = try XCTUnwrap(hover.rows.first { $0.id == row.id })
+            XCTAssertGreaterThan(expanded.frame.width, row.frame.width)
+            XCTAssertEqual(expanded.frame.maxX, band.maxX)
+            XCTAssertEqual(hover.referenceBox(mapper: m)?.risk, band)
+        }
+        let moving = ChartOrderLayout(levels: inputs, mapper: m, topInset: 10, moving: inputs[1])
+        XCTAssertTrue(moving.rows.allSatisfy { $0.frame.width >= 175 })
+    }
+
     func testChartCaptionsStayCompactInBothDirections() {
         for long in [true, false] {
             let captions = levels(long: long).map(\.caption)

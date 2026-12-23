@@ -613,8 +613,9 @@ struct DesktopCandleCanvas: View {
                 AppKitChartEventBridge(
                     isDrawingToolActive: activeTool != .select,
                     isHoveringDrawing: controller.hoveredDrawingId != nil || controller.hoveredAlertId != nil,
-                    isHoveringProtection: tradeWorkspace?.paperChart.hover != nil ||
-                        (controller.hoveringOrderLevel && orderStore?.orderSession?.selectedSection == .entry),
+                    isHoveringProtection: tradeWorkspace?.showTradeLevels == true &&
+                        (tradeWorkspace?.paperChart.hover != nil ||
+                         (controller.hoveringOrderLevel && orderStore?.orderSession?.showsChartDraft == true)),
                     isReplayMode: replayPayload != nil,
                     isReplayPicking: isReplayPicking,
                     isBarReplayActive: isBarReplayActive,
@@ -1010,9 +1011,11 @@ struct DesktopCandleCanvas: View {
                 drawCrosshairAndMagnet(ctx: &ctx, mapper: mapper, metrics: metrics)
                 drawRayPriceTags(ctx: &ctx, tags: rayTags, axis: metrics.priceAxisRect, occupiedBands: occupiedBands)
             }
-            if let mapper, let session = activePaperChart, let position = session.position {
+            if let mapper, let store = tradeWorkspace, store.showTradeLevels,
+               let session = activePaperChart, let position = session.position {
                 PaperPositionOverlay(position: position, session: session, mapper: mapper, palette: palette,
-                                     latest: tradeWorkspace?.latestPaperMark(position), topInset: paperTopInset)
+                                     latest: store.latestPaperMark(position), topInset: paperTopInset,
+                                     showBox: store.showTradeBox, pointer: controller.hoverPoint)
             }
         }
     }
@@ -1060,20 +1063,12 @@ struct DesktopCandleCanvas: View {
             extra += [box.low, box.high]
             if indicatorSettings.structureRange.showExtensions { extra += [box.lower, box.upper] }
         }
-        if let chart = activePaperChart, chart.showAll, let position = chart.position {
+        if tradeWorkspace?.showTradeLevels == true, let chart = activePaperChart, chart.showAll, let position = chart.position {
             extra += position.levels.map { NSDecimalNumber(decimal: position.price($0)).doubleValue }
         }
-        // Only service-calculated prices extend autoscale. An incomplete price
-        // typed by the user must not collapse or move candles under the pointer.
-        if controller.autoScale, let order = orderStore?.orderSession, order.symbol == symbol,
-           order.selectedSection == .entry, order.intent == nil, order.market != nil,
-           let plan = order.review?.preview.plan ?? order.automaticPlan {
-            var prices = [plan.entry, plan.stop]
-            for (index, target) in (plan.takeProfitPrices ?? []).enumerated()
-                where order.review != nil || (order.draft.targets.indices.contains(index) && order.draft.targets[index].isEmpty) {
-                prices.append(target)
-            }
-            extra += prices.compactMap { Double($0) }.filter { $0.isFinite && $0 > 0 }
+        if controller.autoScale, let store = orderStore, store.showTradeLevels,
+           let order = store.orderSession, order.symbol == symbol, order.tabID == store.activeTab.id {
+            extra += order.chartFitPrices
         }
         let domain = ChartScaleCalculator.priceDomain(
             bars: curBars,

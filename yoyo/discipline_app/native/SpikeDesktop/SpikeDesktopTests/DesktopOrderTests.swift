@@ -39,6 +39,9 @@ private final class OrderStub: DesktopOrderServing, DesktopPaperManaging {
     var planValue = "990"
     var autoStopPrice = "99"
     var autoStopPlan: Order.Plan?
+    var suggestions = 0
+    var previewed: [Order.Ticket] = []
+    var previewEntries = [String]()
 
     func accounts() async throws -> Order.Accounts {
         .init(items: (includePaper ? [.paper] : []) + [.init(id: "primary", name: "A", environment: "okx_live"),
@@ -49,17 +52,22 @@ private final class OrderStub: DesktopOrderServing, DesktopPaperManaging {
         .init(mode: responseMode ?? Order.Account.mode(for: account), accountId: responseAccount ?? account, policyRevision: 4, serverTime: 80,
               privateError: nil, entryLimits: capabilities, positions: position.map { [$0] } ?? [],
               quotes: [symbol: .init(bid: "100", ask: "100.05", last: "100", time: 79)],
-              instruments: [symbol: .init(tick: "0.05", tradable: true)])
+              instruments: [symbol: .init(tick: "0.05", tradable: true, step: "0.001", minimum: "0.001")],
+              policy: .init(slippageRate: "0.001", feeRate: "0.0005", riskFraction: "0.05",
+                            takeProfits: [["3", "0.6"], ["5", "0.4"]]), equity: "1000")
     }
 
     func autoStop(account: String, ticket: Order.Ticket) async throws -> Order.AutoStop {
-        .init(stop: autoStopPrice, plan: autoStopPlan)
+        suggestions += 1
+        return .init(stop: autoStopPrice, plan: autoStopPlan)
     }
 
     func preview(account: String, ticket: Order.Ticket) async throws -> Order.Preview {
+        previewed.append(ticket)
+        let entry = previewEntries.isEmpty ? "100" : previewEntries.removeFirst()
         while holdPreview { await Task.yield() }
         return .init(mode: responseMode ?? Order.Account.mode(for: account), previewId: "serverPreview", plan: .init(
-            quantity: "9.9", notional: planValue, margin: "9.9", risk: "10", entry: "100", stop: ticket.stop,
+            quantity: "9.9", notional: planValue, margin: "9.9", risk: "10", entry: entry, stop: ticket.stop,
             leverage: 100, takeProfitPrices: ["103", "105"], addTo: nil, reservedNotional: planValue,
             riskLimited: false), policyRevision: 4, entryLimits: limits())
     }
@@ -316,28 +324,156 @@ final class DesktopOrderTests: XCTestCase {
         XCTAssertEqual(s.draft.side, "long")
     }
 
+    func testSuggestedStopRoundsOutwardAndNeverNarrowsWiderOneR() throws {
+        for long in [true, false] {
+            let tick = Decimal(string: "0.05")!
+            let entry = Decimal(string: "100.05")!
+            let stop = try Order.suggestedStop(oneR: long ? 99 : 101, entry: entry, long: long, tick: tick)
+            XCTAssertEqual(stop.description, long ? "98" : "102.1")
+            XCTAssertGreaterThanOrEqual(abs(stop - entry) * 100, entry * 2)
+            let wider: Decimal = long ? 96 : 104
+            XCTAssertEqual(try Order.suggestedStop(oneR: wider, entry: entry, long: long, tick: tick), wider)
+            XCTAssertThrowsError(try Order.suggestedStop(oneR: entry, entry: entry, long: long, tick: tick))
+        }
+    }
+
+    @MainActor func testBlankStopPreviewsProtectedTicketAndPreservesManualTargets() async throws {
+        for paper in [false, true] {
+            let api = OrderStub()
+            api.includePaper = paper
+            api.autoStopPlan = plan(stop: "99")
+            let s = await session(api, journal())
+            s.draft.stop = ""
+            s.draft.targets = ["108", ""]
+            XCTAssertThrowsError(try s.draft.ticket(XCTUnwrap(s.market)))
+            await s.calculate()
+            let review = try XCTUnwrap(s.review)
+            XCTAssertEqual(review.ticket.stop, "98")
+            XCTAssertEqual(review.ticket.takeProfits, ["108", nil])
+            XCTAssertEqual(api.previewed, [review.ticket])
+            XCTAssertTrue(s.calculatedStop)
+            XCTAssertTrue(api.submissions.isEmpty)
+            s.edit()
+            s.draft.stop = "99.5"
+            await s.calculate()
+            XCTAssertEqual(s.review?.ticket.stop, "99.5")
+            XCTAssertEqual(api.suggestions, 1)
+        }
+    }
+
+    @MainActor func testStopFloorRepricesOnceAndRejectsRepeatedAdverseDrift() async {
+        let api = OrderStub()
+        let s = await session(api, journal())
+        api.autoStopPlan = plan(stop: "99")
+        s.draft.stop = ""
+        api.previewEntries = ["99", "99"]
+        await s.calculate()
+        XCTAssertEqual(api.previewed.map(\.stop), ["98", "97"])
+        XCTAssertEqual(s.review?.ticket.stop, "97")
+        s.clearDraft()
+        api.previewEntries = ["99", "98"]
+        await s.calculate()
+        XCTAssertNil(s.review)
+        XCTAssertNotNil(s.issue)
+        XCTAssertTrue(api.submissions.isEmpty)
+    }
+
+    @MainActor func testLimitShortUsesItsOwnEntryAndDiscardsTightPlan() async {
+        let api = OrderStub()
+        let s = await session(api, journal())
+        XCTAssertTrue(s.stageChartLimit(price: 100, side: "short"))
+        api.autoStopPrice = "101"
+        api.autoStopPlan = plan(stop: "101")
+        await s.calculate(automaticStop: true)
+        XCTAssertEqual(s.draft.stop, "102")
+        XCTAssertNil(s.automaticPlan)
+        XCTAssertEqual(s.chartFitPrices.count, 4)
+        XCTAssertTrue(s.chartFitPrices.contains(102))
+        XCTAssertLessThan(s.chartFitPrices.min() ?? 100, 90)
+        s.selectedSection = .positions
+        XCTAssertTrue(s.chartFitPrices.isEmpty)
+        s.selectedSection = .entry
+        XCTAssertTrue(api.previewed.isEmpty)
+        await s.calculate()
+        XCTAssertEqual(s.review?.ticket.side, "short")
+        XCTAssertEqual(s.review?.ticket.stop, "102")
+        XCTAssertTrue(api.submissions.isEmpty)
+    }
+
+    @MainActor func testLeavingEntryAndClearingCannotRecreateDraftOrTouchBook() async {
+        let api = OrderStub()
+        api.includePaper = true
+        let s = await session(api, journal())
+        XCTAssertTrue(s.stageChartLimit(price: 100, side: "long"))
+        XCTAssertTrue(s.showsChartDraft)
+        s.chartDrag = .init(original: .init(id: .stop, price: 99, long: true), start: .zero, period: .m15, tick: 1)
+        for section in [PaperBookSection.positions, .orders, .history] {
+            s.selectedSection = section
+            XCTAssertFalse(s.showsChartDraft)
+            XCTAssertNil(s.chartDrag)
+        }
+        s.selectedSection = .entry
+        await s.calculate()
+        XCTAssertNotNil(s.review)
+        s.clearDraft()
+        await s.refresh()
+        XCTAssertNil(s.review)
+        XCTAssertNil(s.chartLimitID)
+        XCTAssertEqual(s.draft, .init())
+        XCTAssertFalse(s.showsChartDraft)
+        XCTAssertTrue(s.chartFitPrices.isEmpty)
+        XCTAssertTrue(s.stageChartLimit(price: 98, side: "long"))
+        XCTAssertTrue(s.showsChartDraft)
+        XCTAssertTrue(api.submissions.isEmpty && api.paperActions.isEmpty)
+        api.position = .init(id: "old", symbol: btc, side: "short", stop: "101")
+        await s.refresh()
+        s.clearDraft()
+        XCTAssertEqual(s.draft.stop, "101")
+        XCTAssertEqual(s.draft.side, "short")
+        XCTAssertFalse(s.draft.needsStopSuggestion(s.market!))
+    }
+
+    @MainActor func testClearDoesNotDiscardSubmittedIntentOrReapplyDeferredChartPrice() async throws {
+        let api = OrderStub()
+        let memory = journal()
+        let s = DesktopOrderSession(symbol: btc, tabID: UUID(), api: api, journal: memory)
+        XCTAssertTrue(s.stageChartLimit(price: 95, side: "long"))
+        s.clearDraft()
+        await s.refresh()
+        XCTAssertEqual(s.draft, .init())
+        XCTAssertFalse(s.showsChartDraft)
+        await s.calculate()
+        let review = try XCTUnwrap(s.review)
+        await s.confirm(review)
+        s.clearDraft()
+        XCTAssertEqual(s.intent?.id, review.id)
+        XCTAssertEqual(try memory.pending()?.id, review.id)
+        XCTAssertEqual(api.submissions.count, 1)
+    }
+
     @MainActor func testAutomaticPlanIsStoredOnlyForMatchingStopAndClearsWithOrderInputs() async {
         let api = OrderStub()
-        api.autoStopPlan = plan(stop: "99", targets: ["103", "105"])
+        api.autoStopPrice = "97"
+        api.autoStopPlan = plan(stop: "97", targets: ["103", "105"])
         let s = await session(api, journal())
         await s.calculate(automaticStop: true)
-        XCTAssertEqual(s.automaticPlan?.stop, "99")
-        XCTAssertEqual(s.draft.stop, "99")
+        XCTAssertEqual(s.automaticPlan?.stop, "97")
+        XCTAssertEqual(s.draft.stop, "97")
 
         s.draft.targets = ["104", "106"]
         XCTAssertEqual(s.automaticPlan?.takeProfitPrices, ["103", "105"])
 
-        api.autoStopPrice = "98.5"
-        api.autoStopPlan = plan(stop: "98.5", targets: ["102", "104"])
+        api.autoStopPrice = "96.5"
+        api.autoStopPlan = plan(stop: "96.5", targets: ["102", "104"])
         await s.calculate(automaticStop: true)
-        XCTAssertEqual(s.automaticPlan?.stop, "98.5")
-        XCTAssertEqual(s.draft.stop, "98.5")
+        XCTAssertEqual(s.automaticPlan?.stop, "96.5")
+        XCTAssertEqual(s.draft.stop, "96.5")
 
         s.draft.multiple = "2"
         XCTAssertNil(s.automaticPlan)
 
-        api.autoStopPrice = "99"
-        api.autoStopPlan = plan(stop: "98.5")
+        api.autoStopPrice = "97"
+        api.autoStopPlan = plan(stop: "96.5")
         await s.calculate(automaticStop: true)
         XCTAssertNil(s.automaticPlan)
     }
@@ -452,7 +588,7 @@ final class DesktopOrderTests: XCTestCase {
         let memory = journal()
         let s = await session(api, memory)
         await s.calculate(automaticStop: true)
-        XCTAssertEqual(s.draft.stop, "99")
+        XCTAssertEqual(s.draft.stop, "98")
         XCTAssertTrue(api.submissions.isEmpty)
         await s.calculate()
         let review = try XCTUnwrap(s.review)
