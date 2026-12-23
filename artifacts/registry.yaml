@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-btc-hour-okx34-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_btc_hour
+    source_repo: darkforest-x/fable-trading
+    source_commit: 164c69e928d1f1f3bb3e336648dcecfc93003b13
+    generator_commit: 164c69e928d1f1f3bb3e336648dcecfc93003b13
+    source_path: experiments/active/exp-spike-m1d-btc-hour-okx34-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-btc-hour-okx34-20261223-v1/summary.json
+    sha256: bd3179097c7f5ea00c8eb329afcbc2eab8ebc412f68a384706c036e0ae31e832
+    size_bytes: 123784
+    config_hash: 33844211dc91081d22b9c33c6b36ba90d9446bab0fd381ee54cf9bb6b7912528
+    data_cutoff: "2026-06-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "OKX 34 disjoint instrument transfer, identical capital and matched clocks. BTC H1 confirmation, see m1d_btc_hour."
+
   - artifact_id: spike-m1d-transfer-okx34-20261223-v1
     artifact_type: manifest
     role: native_m1d_transfer

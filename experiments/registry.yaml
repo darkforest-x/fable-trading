@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-btc-hour-okx34-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: daa90468ef58dfea7713cff6c60a899c67508557
-    status: active
+    source_commit: 164c69e928d1f1f3bb3e336648dcecfc93003b13
+    status: rejected
     question: "Can one completed BTC H1 bearish candle improve M1-D rejection on the 34 separate contracts?"
     single_variable: "One additional BTC H1 close below open as of M15 confirmation. No additional fitting. Separate June-May years."
-    result: "Pending independent historical replay."
+    result: "Failed both years. June 2024 start 18/31, -38.17 U vs -22.32 U rejection alone. June 2025 start 15/28, -42.36 U vs -38.58 U. No positive rolling six-month window in either year."
     notes: "Parent exp-spike-m1d-transfer-okx34-20261223-v1. Later year examined previously, earlier year on this pool first scored here. No forward credit."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-btc-hour-okx34-20261223-v1]
 
   - experiment_id: exp-spike-m1d-first-seen-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
