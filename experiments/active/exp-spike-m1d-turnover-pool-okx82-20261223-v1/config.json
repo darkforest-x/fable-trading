@@ -1,0 +1,75 @@
+{
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "gate": "Net win rate strictly over 65 percent, positive PnL, at least 20 annual fills and 8 per half, both half nets positive, drawdown at most 35 percent, matched equity above the two-draw mean. Also report each half independently.",
+  "production_eligible": false,
+  "training_eligible": false,
+  "dates_utc_exclusive": [
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "freeze_utc": "2025-11-24",
+  "registered": "2026-12-23T10:44:08.015471+00:00",
+  "parents": {
+    "exp-spike-m1d-profit-first-okx60-20261223-v1": "02469b37ae52924ad8df53e6217d1e3c899ed405cdd56bcfe8dd53a808aaf300",
+    "exp-spike-m1d-turnover-transfer-okx22-20261223-v1": "dd81d08c51a9bef17ee1c81dd437abb883db1263e438ccefe6de3b4310e0274f",
+    "exp-spike-m1d-annual-roster-okx288-20261223-v1": "270aff341175f3f580ad1c65eff22604c7450814d5cfb41596deb6d5952b4b86"
+  },
+  "question": "Do additional instrument opportunities improve net PnL, realized payoff and trade count within the same two positions and 1000 USDT?",
+  "single_variable": "Only change eligible universe for the return-first winner. Freeze its original 60-name ranking and add the other 22 for the self-turnover arm. Then measure complete expansion including top-20 ranking on the same 82. Preserve the single turnover flag on 60, 22 and 82 as controls. Same native tickets, no new threshold or stop, no TP lookahead.",
+  "cuts": "Same 12 months ending December 1, 2026 UTC, 22 previously tested other symbols with all warmup exclusions retained. Rebuild one shared equity path after sorting and resolving concurrent signals, not a sum of accounts. No in-period reselection. Compare funded net, payoff, wins, activity and drawdown. No all-months-positive requirement.",
+  "symbols": [
+    "0G-USDT-SWAP",
+    "ALLO-USDT-SWAP",
+    "ASTER-USDT-SWAP",
+    "BEAT-USDT-SWAP",
+    "FARTCOIN-USDT-SWAP",
+    "GIGGLE-USDT-SWAP",
+    "GRASS-USDT-SWAP",
+    "JELLYJELLY-USDT-SWAP",
+    "LAYER-USDT-SWAP",
+    "MMT-USDT-SWAP",
+    "NMR-USDT-SWAP",
+    "PARTI-USDT-SWAP",
+    "PIEVERSE-USDT-SWAP",
+    "PUMP-USDT-SWAP",
+    "RESOLV-USDT-SWAP",
+    "SOON-USDT-SWAP",
+    "STRK-USDT-SWAP",
+    "TRUST-USDT-SWAP",
+    "WCT-USDT-SWAP",
+    "WLFI-USDT-SWAP",
+    "XPL-USDT-SWAP",
+    "ZEN-USDT-SWAP"
+  ],
+  "unsupported": [
+    "IP-USDT-SWAP",
+    "XAN-USDT-SWAP",
+    "XAUT-USDT-SWAP"
+  ],
+  "arms": [
+    "original",
+    "add_rising",
+    "rank82",
+    "rising60",
+    "rising22",
+    "rising82"
+  ],
+  "priority": "Compare the original admission logic and the two steps of expansion. Main test is add_rising. No forward claim. Old phase gates are descriptive.",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_turnover_pool",
+  "selection": "Use the winner already locked on 2022-06 to 2024-05. No new fitting, no monthly or half-year veto. Retain all results and both original matched controls."
+}

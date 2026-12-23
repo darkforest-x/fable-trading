@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-turnover-pool-okx82-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 65612a7a58be94b22eb6196ceb9868dda0a0f89e
+    status: active
+    question: "Do additional instrument opportunities improve net PnL, realized payoff and trade count within the same two positions and 1000 USDT?"
+    single_variable: "Only change eligible universe for the return-first winner. Freeze its original 60-name ranking and add the other 22 for the self-turnover arm. Then measure complete expansion including top-20 ranking on the same 82. Preserve the single turnover flag on 60, 22 and 82 as controls. Same native tickets, no new threshold or stop, no TP lookahead."
+    result: "Pending locked study."
+    notes: "Same 12 months ending December 1, 2026 UTC, 22 previously tested other symbols with all warmup exclusions retained. Rebuild one shared equity path after sorting and resolving concurrent signals, not a sum of accounts. No in-period reselection. Compare funded net, payoff, wins, activity and drawdown. No all-months-positive requirement."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-profit-first-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: d62e7190d79d39c51373152d949942ac5c7b20bc
