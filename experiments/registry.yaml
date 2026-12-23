@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-rank-sighting-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: ed0198c2c91cd4b3afc926337c4b88adaa972b94
+    status: active
+    question: "Can both ranked M1-D gates be observed strictly before the delayed quote on the full 60-name universe?"
+    single_variable: "One new first-sighting cut, validated against a pre-close truncated native prefix. Same closed H1 box, M15 and M5 path as the historical ledgers. No stored future bars."
+    result: "Pending locked study."
+    notes: "One read-only observation on 2026-12-23 at 08:30 UTC. No backfilling if missed. Include only first signals at the observed close, record before any following quote. Stop after that close or a single delayed quote per qualified event. No daemon, balance, or performance claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-early-touch-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c3dc900f165c2ad57446e101a6fb641f3572e004
