@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-lot-audit-okx288-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_lot_audit
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6b057566130cf0f8cce8a2000a52132681fe78c0
+    generator_commit: 6b057566130cf0f8cce8a2000a52132681fe78c0
+    source_path: experiments/active/exp-spike-m1d-lot-audit-okx288-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-lot-audit-okx288-20261223-v1/summary.json
+    sha256: 64e120317d20c507686050944920c1ceca33de7a7a662c091e198f95cc88d690
+    size_bytes: 125192
+    config_hash: 8f54506431dc8c7f29a71ff2b524e47eb83c5a810477d294cd3e056ed21df3ee
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Contract feasibility diagnostics on immutable research orders. See m1d_lot_audit."
+
   - artifact_id: spike-m1d-own-turnover-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_own_turnover

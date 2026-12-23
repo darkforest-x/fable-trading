@@ -1,0 +1,4046 @@
+{
+  "code": "6b057566130cf0f8cce8a2000a52132681fe78c0",
+  "sources": {
+    "m1d_lot_audit.py": "2de72ee1400179f31ddbb553762ea73be44acdd8498adab104549090fbfaaa88",
+    "mac_v6_contract_units.py": "4593daf50118313c51bab1fbca56c90d8627a523a2852b1451cae50f034199eb",
+    "m1d_own_turnover.py": "d6a8288f31a177ea5313cc6f40b1349b7add21cc6c99fc8fd86b0eb6bf66f46f",
+    "m1d_annual_roster.py": "f89080e1aa0f4f52c558d43289f875199d03a5e378a8f2a52ead7ce8865684f5"
+  },
+  "observed": "2026-12-23T10:10:01.329888+00:00",
+  "files": {
+    "config.json": "8f54506431dc8c7f29a71ff2b524e47eb83c5a810477d294cd3e056ed21df3ee",
+    "okx288-contracts.json.gz": "92399c34199bdcbf3b22d6e098d2143b06afe47940e87244cb48b8c955f1ffb9",
+    "okx288-contract-checks.csv": "fc6c447c12e85d9051649de04712c5079916955c3a3a9cd6d4afda828e2632b8"
+  },
+  "training_eligible": false,
+  "production_eligible": false,
+  "bookings": 3452,
+  "total": {
+    "54m": {
+      "prior20": {
+        "all": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 108,
+              "checked": 4
+            },
+            "trades": 112,
+            "fits": 4,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 4,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9994875556167191,
+            "min_retained": 0.9989929682768,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9993774721286762,
+                "min_retained": 0.9989929682768
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9998178060808477,
+                "min_retained": 0.9998178060808477
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 112
+            },
+            "trades": 112,
+            "fits": 112,
+            "exact": 0,
+            "quote_conflict": 4,
+            "stop_conflict": 101,
+            "tp_conflict": 39,
+            "fits_and_prices": 10,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9918862770950228,
+            "min_retained": 0.9374015890994679
+          }
+        },
+        "matched": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 108,
+              "checked": 4
+            },
+            "trades": 112,
+            "fits": 4,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 4,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9994875556167191,
+            "min_retained": 0.9989929682768,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9993774721286762,
+                "min_retained": 0.9989929682768
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9998178060808477,
+                "min_retained": 0.9998178060808477
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 112
+            },
+            "trades": 112,
+            "fits": 112,
+            "exact": 0,
+            "quote_conflict": 4,
+            "stop_conflict": 101,
+            "tp_conflict": 39,
+            "fits_and_prices": 10,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9918862770950228,
+            "min_retained": 0.9374015890994679
+          }
+        },
+        "random1": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 110,
+              "checked": 3
+            },
+            "trades": 113,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 3,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9997028890599874,
+            "min_retained": 0.9995241951287093,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9997028890599874,
+                "min_retained": 0.9995241951287093
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 113
+            },
+            "trades": 113,
+            "fits": 113,
+            "exact": 0,
+            "quote_conflict": 2,
+            "stop_conflict": 105,
+            "tp_conflict": 106,
+            "fits_and_prices": 7,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9899588604715939,
+            "min_retained": 0.9344437771165521
+          }
+        },
+        "random2": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 110,
+              "checked": 3
+            },
+            "trades": 113,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 3,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9984621193940774,
+            "min_retained": 0.9964006048391396,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9979815817413606,
+                "min_retained": 0.9964006048391396
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9994231946995107,
+                "min_retained": 0.9994231946995107
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 113
+            },
+            "trades": 113,
+            "fits": 113,
+            "exact": 0,
+            "quote_conflict": 4,
+            "stop_conflict": 106,
+            "tp_conflict": 106,
+            "fits_and_prices": 7,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9885771440570601,
+            "min_retained": 0.8937399589017128
+          }
+        }
+      },
+      "held20": {
+        "all": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 68,
+              "checked": 3
+            },
+            "trades": 71,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9996949863048236,
+            "min_retained": 0.9995388183307174,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9996161280807381,
+                "min_retained": 0.9995388183307174
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9998527027529948,
+                "min_retained": 0.9998527027529948
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 71
+            },
+            "trades": 71,
+            "fits": 71,
+            "exact": 0,
+            "quote_conflict": 1,
+            "stop_conflict": 64,
+            "tp_conflict": 26,
+            "fits_and_prices": 6,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9911971656144372,
+            "min_retained": 0.9353915775095419
+          }
+        },
+        "matched": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 68,
+              "checked": 3
+            },
+            "trades": 71,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9996949863048236,
+            "min_retained": 0.9995388183307174,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9996161280807381,
+                "min_retained": 0.9995388183307174
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9998527027529948,
+                "min_retained": 0.9998527027529948
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 71
+            },
+            "trades": 71,
+            "fits": 71,
+            "exact": 0,
+            "quote_conflict": 1,
+            "stop_conflict": 64,
+            "tp_conflict": 26,
+            "fits_and_prices": 6,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9911971656144372,
+            "min_retained": 0.9353915775095419
+          }
+        },
+        "random1": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 68,
+              "checked": 3
+            },
+            "trades": 71,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 3,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9995128429951824,
+            "min_retained": 0.9994769654399427,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9995128429951824,
+                "min_retained": 0.9994769654399427
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 71
+            },
+            "trades": 71,
+            "fits": 71,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 68,
+            "tp_conflict": 68,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9888864954663251,
+            "min_retained": 0.945529117284455
+          }
+        },
+        "random2": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 70,
+              "checked": 1
+            },
+            "trades": 71,
+            "fits": 1,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 1,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9999405373109851,
+            "min_retained": 0.9999405373109851,
+            "by_date": {
+              "2026-09-22": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9999405373109851,
+                "min_retained": 0.9999405373109851
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 71
+            },
+            "trades": 71,
+            "fits": 71,
+            "exact": 0,
+            "quote_conflict": 1,
+            "stop_conflict": 68,
+            "tp_conflict": 68,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9900528648294413,
+            "min_retained": 0.9363586817475059
+          }
+        }
+      },
+      "unranked": {
+        "all": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 262,
+              "checked": 13
+            },
+            "trades": 275,
+            "fits": 13,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 13,
+            "tp_conflict": 6,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9991967356289817,
+            "min_retained": 0.9969639176946502,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 7
+                },
+                "trades": 7,
+                "fits": 7,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 7,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.998811101714183,
+                "min_retained": 0.9969639176946502
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9991610812520666,
+                "min_retained": 0.9989158251198891
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9999063923718342,
+                "min_retained": 0.9998292768980969
+              },
+              "2026-11-08": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9998385115578441,
+                "min_retained": 0.9998385115578441
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 275
+            },
+            "trades": 275,
+            "fits": 275,
+            "exact": 0,
+            "quote_conflict": 8,
+            "stop_conflict": 260,
+            "tp_conflict": 83,
+            "fits_and_prices": 13,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9924321045599056,
+            "min_retained": 0.9065694324584324
+          }
+        },
+        "matched": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 262,
+              "checked": 13
+            },
+            "trades": 275,
+            "fits": 13,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 13,
+            "tp_conflict": 6,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9984163362633283,
+            "min_retained": 0.9925524039502912,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 7
+                },
+                "trades": 7,
+                "fits": 7,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 7,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9975959593725353,
+                "min_retained": 0.9925524039502912
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.998692263345019,
+                "min_retained": 0.9984767376861319
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9997463132745067,
+                "min_retained": 0.9995770589103962
+              },
+              "2026-11-08": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9996171893019637,
+                "min_retained": 0.9996171893019637
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 275
+            },
+            "trades": 275,
+            "fits": 275,
+            "exact": 0,
+            "quote_conflict": 8,
+            "stop_conflict": 260,
+            "tp_conflict": 82,
+            "fits_and_prices": 13,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9925970227171518,
+            "min_retained": 0.9087487754781362
+          }
+        },
+        "random1": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 273,
+              "checked": 11
+            },
+            "trades": 284,
+            "fits": 11,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 11,
+            "tp_conflict": 11,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9983507723276905,
+            "min_retained": 0.9904897072487955,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 8
+                },
+                "trades": 8,
+                "fits": 8,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 8,
+                "tp_conflict": 8,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9980297783933649,
+                "min_retained": 0.9904897072487955
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.999345816207914,
+                "min_retained": 0.999345816207914
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9991372261248823,
+                "min_retained": 0.9983003238747696
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 284
+            },
+            "trades": 284,
+            "fits": 284,
+            "exact": 0,
+            "quote_conflict": 6,
+            "stop_conflict": 271,
+            "tp_conflict": 275,
+            "fits_and_prices": 8,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9902931137530158,
+            "min_retained": 0.8084096291116692
+          }
+        },
+        "random2": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 263,
+              "checked": 19
+            },
+            "trades": 282,
+            "fits": 19,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 19,
+            "tp_conflict": 19,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9977378310715753,
+            "min_retained": 0.9800295610358573,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 10
+                },
+                "trades": 10,
+                "fits": 10,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 10,
+                "tp_conflict": 10,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9962980080010821,
+                "min_retained": 0.9800295610358573
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9992367887704487,
+                "min_retained": 0.9979227590828246
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9989731510268614,
+                "min_retained": 0.9983174320331414
+              },
+              "2026-11-08": {
+                "states": {
+                  "checked": 4
+                },
+                "trades": 4,
+                "fits": 4,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 4,
+                "tp_conflict": 4,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9995955104960101,
+                "min_retained": 0.9991183090839794
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 282
+            },
+            "trades": 282,
+            "fits": 282,
+            "exact": 0,
+            "quote_conflict": 7,
+            "stop_conflict": 273,
+            "tp_conflict": 274,
+            "fits_and_prices": 8,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9900058846001056,
+            "min_retained": 0.8026841950232272
+          }
+        }
+      },
+      "rising": {
+        "all": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 114,
+              "checked": 8
+            },
+            "trades": 122,
+            "fits": 8,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 8,
+            "tp_conflict": 4,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9978477926148454,
+            "min_retained": 0.9935298457237445,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 5
+                },
+                "trades": 5,
+                "fits": 5,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 5,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9966462300371625,
+                "min_retained": 0.9935298457237445
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9998503969109834,
+                "min_retained": 0.9996411787025268
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 122
+            },
+            "trades": 122,
+            "fits": 122,
+            "exact": 0,
+            "quote_conflict": 5,
+            "stop_conflict": 116,
+            "tp_conflict": 38,
+            "fits_and_prices": 5,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9904912971667182,
+            "min_retained": 0.8991999008640817
+          }
+        },
+        "matched": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 114,
+              "checked": 8
+            },
+            "trades": 122,
+            "fits": 8,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 8,
+            "tp_conflict": 4,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9978477926148454,
+            "min_retained": 0.9935298457237445,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 5
+                },
+                "trades": 5,
+                "fits": 5,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 5,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9966462300371625,
+                "min_retained": 0.9935298457237445
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9998503969109834,
+                "min_retained": 0.9996411787025268
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 122
+            },
+            "trades": 122,
+            "fits": 122,
+            "exact": 0,
+            "quote_conflict": 5,
+            "stop_conflict": 116,
+            "tp_conflict": 38,
+            "fits_and_prices": 5,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9904912971667182,
+            "min_retained": 0.8991999008640817
+          }
+        },
+        "random1": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 123,
+              "checked": 6
+            },
+            "trades": 129,
+            "fits": 6,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 6,
+            "tp_conflict": 6,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9991186842844716,
+            "min_retained": 0.9969184831486224,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 5
+                },
+                "trades": 5,
+                "fits": 5,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 5,
+                "tp_conflict": 5,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9989648343073242,
+                "min_retained": 0.9969184831486224
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9998879341702089,
+                "min_retained": 0.9998879341702089
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 129
+            },
+            "trades": 129,
+            "fits": 129,
+            "exact": 0,
+            "quote_conflict": 4,
+            "stop_conflict": 124,
+            "tp_conflict": 126,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9871888213224677,
+            "min_retained": 0.8021766916596106
+          }
+        },
+        "random2": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 121,
+              "checked": 8
+            },
+            "trades": 129,
+            "fits": 8,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 8,
+            "tp_conflict": 8,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9974050879551546,
+            "min_retained": 0.9919257645729977,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 5
+                },
+                "trades": 5,
+                "fits": 5,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 5,
+                "tp_conflict": 5,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9959718083472604,
+                "min_retained": 0.9919257645729977
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9999533213714964,
+                "min_retained": 0.9999533213714964
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9997141702667193,
+                "min_retained": 0.9995104053514358
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 129
+            },
+            "trades": 129,
+            "fits": 129,
+            "exact": 0,
+            "quote_conflict": 4,
+            "stop_conflict": 125,
+            "tp_conflict": 126,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9909537873262358,
+            "min_retained": 0.8799517415598719
+          }
+        }
+      },
+      "falling": {
+        "all": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 151,
+              "checked": 7
+            },
+            "trades": 158,
+            "fits": 7,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 7,
+            "tp_conflict": 3,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9988730891207281,
+            "min_retained": 0.9965821652550706,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9982778350349261,
+                "min_retained": 0.9965821652550706
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9989380116494679,
+                "min_retained": 0.9988571144315945
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9998191620325878,
+                "min_retained": 0.9998191620325878
+              },
+              "2026-11-08": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.999582933408795,
+                "min_retained": 0.999582933408795
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 158
+            },
+            "trades": 158,
+            "fits": 158,
+            "exact": 0,
+            "quote_conflict": 3,
+            "stop_conflict": 149,
+            "tp_conflict": 48,
+            "fits_and_prices": 8,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9924216589247179,
+            "min_retained": 0.9053689741743971
+          }
+        },
+        "matched": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 151,
+              "checked": 7
+            },
+            "trades": 158,
+            "fits": 7,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 7,
+            "tp_conflict": 3,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9991842436780639,
+            "min_retained": 0.9979356106652164,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9992201320073685,
+                "min_retained": 0.9987468068003834
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9987062714014582,
+                "min_retained": 0.9979356106652164
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9995915204158587,
+                "min_retained": 0.9995915204158587
+              },
+              "2026-11-08": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9996252465055671,
+                "min_retained": 0.9996252465055671
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 158
+            },
+            "trades": 158,
+            "fits": 158,
+            "exact": 0,
+            "quote_conflict": 3,
+            "stop_conflict": 149,
+            "tp_conflict": 47,
+            "fits_and_prices": 8,
+            "exact_and_prices": 0,
+            "mean_retained": 0.992691716657931,
+            "min_retained": 0.9075666994572716
+          }
+        },
+        "random1": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 153,
+              "checked": 5
+            },
+            "trades": 158,
+            "fits": 5,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 5,
+            "tp_conflict": 5,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9992281276821169,
+            "min_retained": 0.9988238032318907,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.999228645038925,
+                "min_retained": 0.9988238032318907
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9995165621009606,
+                "min_retained": 0.9995165621009606
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9989381411928492,
+                "min_retained": 0.9989381411928492
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 158
+            },
+            "trades": 158,
+            "fits": 158,
+            "exact": 0,
+            "quote_conflict": 2,
+            "stop_conflict": 150,
+            "tp_conflict": 152,
+            "fits_and_prices": 5,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9929010179613601,
+            "min_retained": 0.9518886068515834
+          }
+        },
+        "random2": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 147,
+              "checked": 11
+            },
+            "trades": 158,
+            "fits": 11,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 11,
+            "tp_conflict": 11,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9972929464542815,
+            "min_retained": 0.9817189746231032,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 5
+                },
+                "trades": 5,
+                "fits": 5,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 5,
+                "tp_conflict": 5,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9949185418607243,
+                "min_retained": 0.9817189746231032
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9992186023268048,
+                "min_retained": 0.9985880971886999
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9997182832441629,
+                "min_retained": 0.9996290845084048
+              },
+              "2026-11-08": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9988779652757699,
+                "min_retained": 0.9981875100779443
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 158
+            },
+            "trades": 158,
+            "fits": 158,
+            "exact": 0,
+            "quote_conflict": 3,
+            "stop_conflict": 153,
+            "tp_conflict": 153,
+            "fits_and_prices": 5,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9925510468311834,
+            "min_retained": 0.9358246448025235
+          }
+        }
+      }
+    },
+    "12m": {
+      "prior20": {
+        "all": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 20,
+              "checked": 4
+            },
+            "trades": 24,
+            "fits": 4,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 4,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9995323354995458,
+            "min_retained": 0.9991419118472509,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.999382215661651,
+                "min_retained": 0.9991419118472509
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.99998269501323,
+                "min_retained": 0.99998269501323
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 20,
+            "tp_conflict": 10,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9948045859550231,
+            "min_retained": 0.9805526277184469
+          }
+        },
+        "matched": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 20,
+              "checked": 4
+            },
+            "trades": 24,
+            "fits": 4,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 4,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9995323354995458,
+            "min_retained": 0.9991419118472509,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.999382215661651,
+                "min_retained": 0.9991419118472509
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.99998269501323,
+                "min_retained": 0.99998269501323
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 20,
+            "tp_conflict": 10,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9948045859550231,
+            "min_retained": 0.9805526277184469
+          }
+        },
+        "random1": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 21,
+              "checked": 3
+            },
+            "trades": 24,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 3,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9996246640068808,
+            "min_retained": 0.9994662582482072,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9996246640068808,
+                "min_retained": 0.9994662582482072
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 21,
+            "tp_conflict": 21,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9945307057696099,
+            "min_retained": 0.9814284242680585
+          }
+        },
+        "random2": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 21,
+              "checked": 3
+            },
+            "trades": 24,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 3,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9959960338421294,
+            "min_retained": 0.9887256918417867,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9940319469278516,
+                "min_retained": 0.9887256918417867
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9999242076706852,
+                "min_retained": 0.9999242076706852
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 21,
+            "tp_conflict": 21,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9934814277009524,
+            "min_retained": 0.9756870595994116
+          }
+        }
+      },
+      "held20": {
+        "all": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 11,
+              "checked": 3
+            },
+            "trades": 14,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9992044872626941,
+            "min_retained": 0.9986736571325348,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9989429165055757,
+                "min_retained": 0.9986736571325348
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.999727628776931,
+                "min_retained": 0.999727628776931
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 14
+            },
+            "trades": 14,
+            "fits": 14,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 13,
+            "tp_conflict": 8,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.992904175082585,
+            "min_retained": 0.9675100633850776
+          }
+        },
+        "matched": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 11,
+              "checked": 3
+            },
+            "trades": 14,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9992044872626941,
+            "min_retained": 0.9986736571325348,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9989429165055757,
+                "min_retained": 0.9986736571325348
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.999727628776931,
+                "min_retained": 0.999727628776931
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 14
+            },
+            "trades": 14,
+            "fits": 14,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 13,
+            "tp_conflict": 8,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.992904175082585,
+            "min_retained": 0.9675100633850776
+          }
+        },
+        "random1": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 11,
+              "checked": 3
+            },
+            "trades": 14,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 3,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9995951649574311,
+            "min_retained": 0.999412046466464,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9995951649574311,
+                "min_retained": 0.999412046466464
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 14
+            },
+            "trades": 14,
+            "fits": 14,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 14,
+            "tp_conflict": 14,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.990748226025124,
+            "min_retained": 0.969468144
+          }
+        },
+        "random2": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 13,
+              "checked": 1
+            },
+            "trades": 14,
+            "fits": 1,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 1,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9996729990151461,
+            "min_retained": 0.9996729990151461,
+            "by_date": {
+              "2026-09-22": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9996729990151461,
+                "min_retained": 0.9996729990151461
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 14
+            },
+            "trades": 14,
+            "fits": 14,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 14,
+            "tp_conflict": 14,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9945337367113891,
+            "min_retained": 0.983570653497196
+          }
+        }
+      },
+      "weekly": {
+        "all": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 22,
+              "checked": 2
+            },
+            "trades": 24,
+            "fits": 2,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 2,
+            "tp_conflict": 0,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9994685250549219,
+            "min_retained": 0.9993590543196881,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9994685250549219,
+                "min_retained": 0.9993590543196881
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 20,
+            "tp_conflict": 8,
+            "fits_and_prices": 4,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9914359959139657,
+            "min_retained": 0.9487394313044714
+          }
+        },
+        "matched": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 22,
+              "checked": 2
+            },
+            "trades": 24,
+            "fits": 2,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 2,
+            "tp_conflict": 0,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9994685250549219,
+            "min_retained": 0.9993590543196881,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9994685250549219,
+                "min_retained": 0.9993590543196881
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 20,
+            "tp_conflict": 8,
+            "fits_and_prices": 4,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9914359959139657,
+            "min_retained": 0.9487394313044714
+          }
+        },
+        "random1": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 21,
+              "checked": 3
+            },
+            "trades": 24,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 3,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9885676319211694,
+            "min_retained": 0.9661760004164204,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9885676319211694,
+                "min_retained": 0.9661760004164204
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 21,
+            "tp_conflict": 21,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.992622210426391,
+            "min_retained": 0.9661760004164204
+          }
+        },
+        "random2": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 22,
+              "checked": 2
+            },
+            "trades": 24,
+            "fits": 2,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 2,
+            "tp_conflict": 2,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9794688415900963,
+            "min_retained": 0.9788914542060045,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9794688415900963,
+                "min_retained": 0.9788914542060045
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 21,
+            "tp_conflict": 21,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9934172802308643,
+            "min_retained": 0.9756870595994116
+          }
+        }
+      },
+      "held_weekly": {
+        "all": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 14,
+              "checked": 2
+            },
+            "trades": 16,
+            "fits": 2,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 2,
+            "tp_conflict": 0,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9991501322944032,
+            "min_retained": 0.9991071154975568,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9991501322944032,
+                "min_retained": 0.9991071154975568
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 16
+            },
+            "trades": 16,
+            "fits": 16,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 15,
+            "tp_conflict": 8,
+            "fits_and_prices": 1,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9878543100411111,
+            "min_retained": 0.9501628994048426
+          }
+        },
+        "matched": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 14,
+              "checked": 2
+            },
+            "trades": 16,
+            "fits": 2,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 2,
+            "tp_conflict": 0,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9991501322944032,
+            "min_retained": 0.9991071154975568,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9991501322944032,
+                "min_retained": 0.9991071154975568
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 16
+            },
+            "trades": 16,
+            "fits": 16,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 15,
+            "tp_conflict": 8,
+            "fits_and_prices": 1,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9878543100411111,
+            "min_retained": 0.9501628994048426
+          }
+        },
+        "random1": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 13,
+              "checked": 3
+            },
+            "trades": 16,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 3,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9902538041709112,
+            "min_retained": 0.9725178667009916,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 3,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9902538041709112,
+                "min_retained": 0.9725178667009916
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 16
+            },
+            "trades": 16,
+            "fits": 16,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 16,
+            "tp_conflict": 16,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.991351434650196,
+            "min_retained": 0.969468144
+          }
+        },
+        "random2": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 15,
+              "checked": 1
+            },
+            "trades": 16,
+            "fits": 1,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 1,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9825552487610457,
+            "min_retained": 0.9825552487610457,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9825552487610457,
+                "min_retained": 0.9825552487610457
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 16
+            },
+            "trades": 16,
+            "fits": 16,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 16,
+            "tp_conflict": 16,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9941742248756007,
+            "min_retained": 0.9825552487610457
+          }
+        }
+      },
+      "fixed": {
+        "all": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 19,
+              "checked": 5
+            },
+            "trades": 24,
+            "fits": 5,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 5,
+            "tp_conflict": 2,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9977950509570184,
+            "min_retained": 0.9916162996847486,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 4
+                },
+                "trades": 4,
+                "fits": 4,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 4,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9973480415336313,
+                "min_retained": 0.9916162996847486
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9995830886505663,
+                "min_retained": 0.9995830886505663
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 21,
+            "tp_conflict": 9,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9950791211340917,
+            "min_retained": 0.9805526277184469
+          }
+        },
+        "matched": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 19,
+              "checked": 5
+            },
+            "trades": 24,
+            "fits": 5,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 5,
+            "tp_conflict": 2,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9977950509570184,
+            "min_retained": 0.9916162996847486,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 4
+                },
+                "trades": 4,
+                "fits": 4,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 4,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9973480415336313,
+                "min_retained": 0.9916162996847486
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9995830886505663,
+                "min_retained": 0.9995830886505663
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 21,
+            "tp_conflict": 9,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9950791211340917,
+            "min_retained": 0.9805526277184469
+          }
+        },
+        "random1": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 20,
+              "checked": 4
+            },
+            "trades": 24,
+            "fits": 4,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 4,
+            "tp_conflict": 4,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9975144714862345,
+            "min_retained": 0.9913862715170791,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 4
+                },
+                "trades": 4,
+                "fits": 4,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 4,
+                "tp_conflict": 4,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9975144714862345,
+                "min_retained": 0.9913862715170791
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 21,
+            "tp_conflict": 21,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9944412274921796,
+            "min_retained": 0.9814284242680585
+          }
+        },
+        "random2": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 21,
+              "checked": 3
+            },
+            "trades": 24,
+            "fits": 3,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 3,
+            "tp_conflict": 3,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9976459014231619,
+            "min_retained": 0.9939282706976155,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 2
+                },
+                "trades": 2,
+                "fits": 2,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 2,
+                "tp_conflict": 2,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9965375011525015,
+                "min_retained": 0.9939282706976155
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9998627019644827,
+                "min_retained": 0.9998627019644827
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 24
+            },
+            "trades": 24,
+            "fits": 24,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 21,
+            "tp_conflict": 21,
+            "fits_and_prices": 3,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9935006641676445,
+            "min_retained": 0.9756870595994116
+          }
+        }
+      },
+      "held_fixed": {
+        "all": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 11,
+              "checked": 4
+            },
+            "trades": 15,
+            "fits": 4,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 4,
+            "tp_conflict": 2,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9991815042301002,
+            "min_retained": 0.9981224325197336,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9989845310818669,
+                "min_retained": 0.9981224325197336
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9997724236748005,
+                "min_retained": 0.9997724236748005
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 15
+            },
+            "trades": 15,
+            "fits": 15,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 15,
+            "tp_conflict": 8,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9943359071944393,
+            "min_retained": 0.9675100633850776
+          }
+        },
+        "matched": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 11,
+              "checked": 4
+            },
+            "trades": 15,
+            "fits": 4,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 4,
+            "tp_conflict": 2,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9991815042301002,
+            "min_retained": 0.9981224325197336,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 3
+                },
+                "trades": 3,
+                "fits": 3,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 3,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9989845310818669,
+                "min_retained": 0.9981224325197336
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9997724236748005,
+                "min_retained": 0.9997724236748005
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 15
+            },
+            "trades": 15,
+            "fits": 15,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 15,
+            "tp_conflict": 8,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9943359071944393,
+            "min_retained": 0.9675100633850776
+          }
+        },
+        "random1": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 11,
+              "checked": 4
+            },
+            "trades": 15,
+            "fits": 4,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 4,
+            "tp_conflict": 4,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9994033650044228,
+            "min_retained": 0.9992042760341123,
+            "by_date": {
+              "2026-09-22": {
+                "states": {
+                  "checked": 4
+                },
+                "trades": 4,
+                "fits": 4,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 4,
+                "tp_conflict": 4,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9994033650044228,
+                "min_retained": 0.9992042760341123
+              },
+              "2026-10-21": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 15
+            },
+            "trades": 15,
+            "fits": 15,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 15,
+            "tp_conflict": 15,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9934089112813267,
+            "min_retained": 0.969468144
+          }
+        },
+        "random2": {
+          "earlier": {
+            "states": {
+              "no_prior_date": 14,
+              "checked": 1
+            },
+            "trades": 15,
+            "fits": 1,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 1,
+            "tp_conflict": 1,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9996213074146951,
+            "min_retained": 0.9996213074146951,
+            "by_date": {
+              "2026-09-22": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-10-21": {
+                "states": {
+                  "checked": 1
+                },
+                "trades": 1,
+                "fits": 1,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 1,
+                "tp_conflict": 1,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": 0.9996213074146951,
+                "min_retained": 0.9996213074146951
+              },
+              "2026-10-31": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              },
+              "2026-11-08": {
+                "states": {},
+                "trades": 0,
+                "fits": 0,
+                "exact": 0,
+                "quote_conflict": 0,
+                "stop_conflict": 0,
+                "tp_conflict": 0,
+                "fits_and_prices": 0,
+                "exact_and_prices": 0,
+                "mean_retained": null,
+                "min_retained": null
+              }
+            }
+          },
+          "contemporary": {
+            "states": {
+              "checked": 15
+            },
+            "trades": 15,
+            "fits": 15,
+            "exact": 0,
+            "quote_conflict": 0,
+            "stop_conflict": 15,
+            "tp_conflict": 15,
+            "fits_and_prices": 0,
+            "exact_and_prices": 0,
+            "mean_retained": 0.9948900535983596,
+            "min_retained": 0.9787355329043058
+          }
+        }
+      }
+    }
+  }
+}

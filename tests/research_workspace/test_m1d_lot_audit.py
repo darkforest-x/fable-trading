@@ -35,3 +35,33 @@ def test_no_same_day_and_no_backfill_or_substitution():
         "snapshot": "2026-06-02",
     }
     assert q.stats([{"state": "absent"}])["mean_retained"] is None
+
+
+def test_ledger_reports_coverage_separately_from_static_terms():
+    import csv
+    import json
+
+    if not (q.ROOT / "summary.json").exists():
+        pytest.skip("Ledger evidence not generated yet")
+    summary = json.loads((q.ROOT / "summary.json").read_text())
+    with (q.ROOT / "okx288-contract-checks.csv").open(encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == summary["bookings"] * 2 == 6904
+    assert len(
+        {
+            tuple(row[k] for k in ("scope", "label", "ledger", "event", "mode"))
+            for row in rows
+        }
+    ) == len(rows)
+    for row in rows:
+        if row["state"] == "checked":
+            assert q.D(row["fits_units"]) <= q.D(row["units"])
+            if row["mode"] == "earlier":
+                assert q.o.millis(row["snapshot"]) + q.w.DAY <= int(row["time"])
+    ref = summary["total"]["54m"]["rising"]["all"]
+    assert ref["earlier"]["states"] == {"checked": 8, "no_prior_date": 114}
+    assert (
+        ref["contemporary"]["fits"] == 122
+        and ref["contemporary"]["stop_conflict"] == 116
+    )
+    assert q.run() == summary
