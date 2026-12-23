@@ -72,3 +72,33 @@ def test_three_months_do_not_have_a_six_month_minimum():
     assert (
         result["positive_months"] == result["loss_months"] == result["flat_months"] == 1
     )
+
+
+def test_linked_account_retains_all_losses_and_uses_only_one_deposit():
+    import csv
+    import json
+
+    full = json.loads((q.ROOT / "linked.json").read_text())
+    early = json.loads((q.ROOT / "summary.json").read_text())["quarter"]
+    later = json.loads((q.m.ROOT / "summary.json").read_text())
+    path = q.ROOT / "linked-fills.csv"
+    assert full["csv_sha256"] == q.o.sha(path)
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len({r["事件ID"] for r in rows}) == len(rows)
+    for key, period in (("all", "all"), ("outside_selection", "replication")):
+        for tag in ("base", q.NAME):
+            for group in q.h.GROUPS:
+                a = early[tag][group]
+                b = later[period][tag][group]
+                z = full[key][tag][group]
+                assert z["end"] == pytest.approx(a["end"] * b["end"] / 1000, abs=1e-7)
+                assert z["win"] == a["win"] + b["win"]
+                assert z["trades"] == a["trades"] + b["trades"]
+                assert z["max_dd"] + 1e-10 >= max(a["max_dd"], b["max_dd"])
+        values = [
+            float(v["净盈亏U"])
+            for v in rows
+            if v["账户状态"] == "已成交" and (key == "all" or v["样本"] != "七段比较")
+        ]
+        assert sum(values) == pytest.approx(full[key][q.NAME]["all"]["net"], abs=1e-7)
