@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-leave-one-out-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_leave_one_out
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6645c51dfdbbd78e858aa13366179c16cbffcda0
+    generator_commit: 6645c51dfdbbd78e858aa13366179c16cbffcda0
+    source_path: experiments/active/exp-spike-m1d-leave-one-out-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-leave-one-out-okx60-20261223-v1/summary.json
+    sha256: 17c79ee6154e3b3ab4512470be3437a9481ba95a46d8d52b81921a9e6ef48e35
+    size_bytes: 126755
+    config_hash: 9c4b96263bb89ebeaa08d4e79929700eeebca5a83c7eee91791e2a0aa502ddea
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen-rank leave-one-out diagnostic. No re-ranking or replacements. See m1d_leave_one_out."
+
   - artifact_id: spike-m1d-roster-transfer-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_roster_transfer

@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-leave-one-out-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1d8bd1aa81ed5dc674da3cbe54a7b63ab1894dcf
-    status: active
+    source_commit: 6645c51dfdbbd78e858aa13366179c16cbffcda0
+    status: inconclusive
     question: "How sensitive are both locked M1-D account paths to any single contract?"
     single_variable: "Omit one contract at a time after frozen 60-name ranks. No replacement or re-ranking. Independently restore 1000 U equity, slots, drawdown and controls from the same native tickets for each stress."
-    result: "Pending locked study."
+    result: "All 120 single-name deletions retained positive 54-month net and above 65 percent wins, but zero beat their paired mean in June-November 2026. Held without FIL fell to 4/7 and -5.48 U, vs +42.02/-7.86."
     notes: "All 60 deletions per arm plus intact baselines. No tuning or shortlist. Report continuous 54-month and stand-alone latest half, losses and paired margins. Reuse unchanged halves only after full ledger checks. Viewed history, no forward claim."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-leave-one-out-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1d-roster-transfer-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading

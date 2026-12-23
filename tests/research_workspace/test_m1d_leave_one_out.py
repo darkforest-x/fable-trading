@@ -25,3 +25,53 @@ def test_omit_before_capital_allocation_including_previously_skipped(monkeypatch
     monkeypatch.setattr(jk.c, "allocate", observe)
     paid, _ = jk.without(orders, "A", ([], {}, [], {}), {"trades": 1}, None)
     assert paid == {"trades": 2}
+
+
+def test_all_names_reprice_both_timeframes_including_inactive_names():
+    import json
+
+    report = json.loads((jk.ROOT / "summary.json").read_text())
+    assert report["reconciled_accounts"] == 72
+    for tag in jk.e.q.ARMS:
+        details = jk.w.feed.archived(jk.ROOT, "okx60-" + tag + ".json.gz")
+        assert len(details) == 1 + report["names_with_signals"][tag]
+        for period in ("full", "latest"):
+            rows = [
+                v
+                for v in report["results"]
+                if v["arm"] == tag and v["period"] == period
+            ]
+            assert len(rows) == 61
+            assert {v["omitted"] for v in rows} == set(jk.roster(jk.config())) | {
+                "intact"
+            }
+            for row in rows:
+                key = row["omitted"]
+                source = details.get(key, details["intact"])[period]
+                assert all(row[k] == v for k, v in jk.summarize(source).items())
+                if key != "intact":
+                    assert (row["removed_signals_54m"] > 0) == (key in details)
+                    for group in jk.h.GROUPS:
+                        assert key not in source[group]["symbol_net"]
+            assert (
+                all(v["vs_mean"] < 0 for v in rows)
+                if period == "latest"
+                else all(v["vs_mean"] > 0 for v in rows)
+            )
+
+
+def test_released_slot_and_fil_losses_are_in_native_audit():
+    prior = jk.w.feed.archived(jk.ROOT, "okx60-prior20.json.gz")
+    held = jk.w.feed.archived(jk.ROOT, "okx60-held20.json.gz")
+    released = {
+        k
+        for k, d in prior.items()
+        if any(x["added"] for x in d["changed_accounts"]["all"].values())
+    }
+    assert released == {"ADA-USDT-SWAP", "SOL-USDT-SWAP"}
+    assert (
+        held["intact"]["latest"]["all"]["win"],
+        held["intact"]["latest"]["all"]["trades"],
+    ) == (6, 9)
+    loss = held["FIL-USDT-SWAP"]["latest"]["all"]
+    assert loss["win"] == 4 and loss["trades"] == 7 and round(loss["net"], 2) == -5.48
