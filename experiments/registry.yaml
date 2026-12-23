@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-turnover-transfer-okx22-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 0b3414456e99d079c6aa0ea9ab3823d9bb494279
+    status: active
+    question: "Does higher prior-week turnover on the same contract transfer to different symbols without a weekly ranking gate?"
+    single_variable: "Only replace the original 60 with the 22 supported names from the frozen 2025-11-24 roster outside that list. No change to original H1/M15 rejection, ticket timing, lower room, actual costs, random controls, risk or exit logic. No TP filter. Confirm both directions and the unscreened benchmark. Primary is rising. No post hoc selection."
+    result: "Pending locked study."
+    notes: "December 2025 to November 2026 UTC. Same dates, different symbols. Also score only previously unexamined symbol weeks as a sensitivity. Preserve all missing history and avoid double charging prior evidence. This is a stress test of a failed development rule. Require annual and both half-year gates unchanged. No forward claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-own-turnover-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 7489fa7fa4d6aa66d179ebfaecdb83fe864e6617

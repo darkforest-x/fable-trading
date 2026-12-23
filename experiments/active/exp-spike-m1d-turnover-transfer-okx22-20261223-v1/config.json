@@ -1,0 +1,74 @@
+{
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "gate": "Net win rate strictly over 65 percent, positive PnL, at least 20 annual fills and 8 per half, both half nets positive, drawdown at most 35 percent, matched equity above the two-draw mean. Also report each half independently.",
+  "production_eligible": false,
+  "training_eligible": false,
+  "dates_utc_exclusive": [
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "freeze_utc": "2025-11-24",
+  "registered": "2026-12-23T10:08:39.764764+00:00",
+  "parents": {
+    "exp-spike-m1d-annual-roster-okx288-20261223-v1": "270aff341175f3f580ad1c65eff22604c7450814d5cfb41596deb6d5952b4b86",
+    "exp-spike-m1d-own-turnover-okx60-20261223-v1": "f2271b7c8a80bb6ade53d19f26c04d5f7b78ff6f549d1c5fb143ebb25b995933",
+    "exp-spike-m1d-weekly-entry-okx288-20261223-v1": "90a81e456ef96ef161d8014311e0f989116a62fe199760c67476f60f79f4d06f"
+  },
+  "question": "Does higher prior-week turnover on the same contract transfer to different symbols without a weekly ranking gate?",
+  "single_variable": "Only replace the original 60 with the 22 supported names from the frozen 2025-11-24 roster outside that list. No change to original H1/M15 rejection, ticket timing, lower room, actual costs, random controls, risk or exit logic. No TP filter. Confirm both directions and the unscreened benchmark. Primary is rising. No post hoc selection.",
+  "cuts": "December 2025 to November 2026 UTC. Same dates, different symbols. Also score only previously unexamined symbol weeks as a sensitivity. Preserve all missing history and avoid double charging prior evidence. This is a stress test of a failed development rule. Require annual and both half-year gates unchanged. No forward claim.",
+  "symbols": [
+    "0G-USDT-SWAP",
+    "ALLO-USDT-SWAP",
+    "ASTER-USDT-SWAP",
+    "BEAT-USDT-SWAP",
+    "FARTCOIN-USDT-SWAP",
+    "GIGGLE-USDT-SWAP",
+    "GRASS-USDT-SWAP",
+    "JELLYJELLY-USDT-SWAP",
+    "LAYER-USDT-SWAP",
+    "MMT-USDT-SWAP",
+    "NMR-USDT-SWAP",
+    "PARTI-USDT-SWAP",
+    "PIEVERSE-USDT-SWAP",
+    "PUMP-USDT-SWAP",
+    "RESOLV-USDT-SWAP",
+    "SOON-USDT-SWAP",
+    "STRK-USDT-SWAP",
+    "TRUST-USDT-SWAP",
+    "WCT-USDT-SWAP",
+    "WLFI-USDT-SWAP",
+    "XPL-USDT-SWAP",
+    "ZEN-USDT-SWAP"
+  ],
+  "unsupported": [
+    "IP-USDT-SWAP",
+    "XAN-USDT-SWAP",
+    "XAUT-USDT-SWAP"
+  ],
+  "arms": [
+    "unranked",
+    "rising",
+    "falling",
+    "new_base",
+    "new_rising",
+    "new_falling"
+  ],
+  "priority": "Reconcile old and new schedules including the boundary week. Hold all 22 fixed regardless of later rank. Reuse existing weekly orders for covered slots, use only first signals and original matching protocol for new slots. No substitutions for cold or incomplete history. Verify two closed turnover periods against archived full weeks. A common missing first volume week must be resolved before comparing.",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_turnover_transfer"
+}
