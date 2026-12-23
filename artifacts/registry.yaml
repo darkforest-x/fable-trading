@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-settled-sign-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_settled_sign
+    source_repo: darkforest-x/fable-trading
+    source_commit: 11f30ca9687792df7a122b8600e2efea4b19853f
+    generator_commit: 11f30ca9687792df7a122b8600e2efea4b19853f
+    source_path: experiments/active/exp-spike-m1d-settled-sign-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-settled-sign-okx60-20261223-v1/summary.json
+    sha256: ea377a1ecb2ef8a1d54703ba907eb91bcc1fe3bca1e35ee0931e453dd194179a
+    size_bytes: 845555
+    config_hash: a076136e18a7300910b440d193818aec36bb1b59a62d408d4a17a44ebeb0c654
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Viewed history with realized funding sign, no rank filter. See m1d_settled_sign."
+
   - artifact_id: spike-m1d-weekly-entry-okx288-20261223-v1
     artifact_type: manifest
     role: native_m1d_weekly_entry
