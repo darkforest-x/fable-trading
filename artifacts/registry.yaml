@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-regime-okx82-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_regime
+    source_repo: darkforest-x/fable-trading
+    source_commit: b0fe8e4058f94b13c03672c72b41adff8a919053
+    generator_commit: b0fe8e4058f94b13c03672c72b41adff8a919053
+    source_path: experiments/active/exp-spike-m1d-regime-okx82-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-regime-okx82-20261223-v1/summary.json
+    sha256: f649cb4cc71f8cbb2b0e273120fc5dfc5f8c493487c20953ad055ae5b71ef559
+    size_bytes: 17270
+    config_hash: 81731a6fb66308278c772f33f995636198a01dfc39d7cb095f240675b847bcdf
+    data_cutoff: "2026-12-23T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "BTC and ETH market regimes, no forward claim. See m1d_regime."
+
   - artifact_id: spike-m1-four-backward-okx26-20261223-v1
     artifact_type: manifest
     role: native_m1_four_backward

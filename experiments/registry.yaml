@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-regime-okx82-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 71c87fa73cff484aeab07072badcbe66129ed065
-    status: active
+    source_commit: b0fe8e4058f94b13c03672c72b41adff8a919053
+    status: inconclusive
     question: "Does the locked M1-D short result depend on broad market declines, and when did BTC and ETH trends diverge?"
     single_variable: "Attribute frozen native receipts by market regime without changes to entry, allocation or exits. Compare within-month matched shorts on identical events."
-    result: "Pending locked study."
+    result: "Locked common M1-D Dec25-Nov26 net +442.46 U on 107 fills. BTC and ETH trades together -13.97 U. Joint up months +272.10 U, down months +170.36 U. Prior own downtrend +408.83 U. Same-month matched n=79, mean delta +0.406 R, week interval [-0.057,0.914]. No stable timing edge established."
     notes: "Earlier 26 and recent 82 cohorts separate. Ex-post monthly returns are diagnostic labels only. Primary locked, other two paths descriptive."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-regime-okx82-20261223-v1]
 
   - experiment_id: exp-spike-m1-four-backward-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
