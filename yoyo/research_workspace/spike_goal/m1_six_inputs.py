@@ -249,3 +249,31 @@ def admissions(rows, cache, daily, weeks):
     return selected, {
         s: dict(Counter(v[t] for t in v if t < END)) for s, v in states.items()
     }
+
+
+def recoveries(cache):
+    """The parent book also uses the separate upper-box recovery detector for D."""
+    build, desk, paper = o.load_adapter()
+    fw = f.r.memory(desk, cache)
+    first = {s: {k: LEFT for k in d.data.STEPS} for s in CORE}
+    windows = {"prior": [LEFT, END]}
+    calendar = f.r.scoped(mk.h.earlier.schedule, WINDOWS=windows)
+    jobs = [job for job in calendar(fw, first) if not job["missing"]]
+    q = {
+        "windows": windows,
+        "symbols": list(CORE),
+        "first": first,
+        "minimum_stop": paper.MIN_STOP_FRACTION,
+        "schedule": jobs,
+    }
+    f.h.stamp(fw, q)
+    packet = f.h.scan({"both": q}, {"both": cache}, build, desk)["both"]
+    trade, excluded = f.family.m.rule.parent.upper.quote.lb.executable(packet)
+    rows = f.family.m.rule.parent.sample("prior", trade["batches"], -1)
+    assert len(rows) == len({v["event"] for v in rows})
+    return rows, {
+        "native": packet["native"],
+        "excluded": excluded,
+        "count": len(rows),
+        "prefix_tests": sum("prefix_check" in a for a in jobs),
+    }
