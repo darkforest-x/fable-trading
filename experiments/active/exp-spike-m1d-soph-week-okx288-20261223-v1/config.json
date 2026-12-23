@@ -1,0 +1,46 @@
+{
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "gate": "Net win rate strictly over 65 percent, positive PnL, at least 20 annual fills and 8 per half, both half nets positive, drawdown at most 35 percent, matched equity above the two-draw mean. Also report each half independently.",
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "dates_utc_exclusive": [
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "freeze_utc": "2025-11-24",
+  "training_eligible": false,
+  "production_eligible": false,
+  "arms": [
+    "prior20",
+    "held20",
+    "weekly",
+    "held_weekly",
+    "fixed",
+    "held_fixed"
+  ],
+  "source": "https://static.okx.com/cdn/okex/traderecords/candlesticks/monthly",
+  "earlier": "exp-cloud-allmarket-screen-20261108-v1",
+  "registered": "2026-12-23T09:55:16.559005+00:00",
+  "parent": "exp-spike-m1d-coverage-check-okx288-20261223-v1",
+  "summary": "4918488ffb38a8fd873b0117d4bcd4a3e2e939ba906ea6514eecb4aa383fad9e",
+  "question": "Does the recovered weekly top 20 entry for SOPH change an eligible native M1-D signal or remove a paid RAY trade?",
+  "single_variable": "Reconcile the sole proven weekly constituent switch for both registered weekly variants. Only recover the SOPH window with its archived OKX minutes and the exact original BTC benchmark. No new settings, no new clocks, no TP screening.",
+  "cuts": "New York week 2026-09-14 only. Compare each native scan prefix and the displaced funded event IDs. No PnL rerun if identical. If a gate changes, require new native account settlement with the same two matched clocks before any directional claim. Preserve RVN uncertainty in the other week.",
+  "week": "2026-09-14",
+  "symbol": "SOPH-USDT-SWAP",
+  "out": "RAY-USDT-SWAP",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_soph_week"
+}
