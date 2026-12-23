@@ -1,0 +1,13 @@
+{
+  "experiment_id": "exp-spike-m1b-confirm-okx26-20261223-v1",
+  "parent": "exp-spike-m1-family-okx26-20261223-v1",
+  "manifest_sha256": "d9eb5a3ff4765dd60208c223ae55ceeebc2d89c41885a9a0417e28039e5560f6",
+  "change": "Move the order decision from first 15m confirmation to the later first confirmation in each matched pair. No other strategy change. One comparison. No TP selection.",
+  "universe": "25 tradable OKX swaps as covered, BTC reference. UTC [2025-12-01,2026-06-01), [2026-06-01,2026-12-01). Both are reused historical periods.",
+  "setup": "NY Monday high, later sweep above it, closed bearish MSB, and Monday high <= first 15m retest high < sweep high. H1 only needs first M1-B on the same symbol, NY week, hour of origin and exact extreme. No need for a second triple.",
+  "order": "Observe each event at its own native first timestamp, preserving it as evidence of the same sweep until expiry. At max(t15,tH), apply native freshness and room to the triggering plan. First quote at decision + 5m. Use 15m on ties. No backdating or carrying over earlier fills.",
+  "execution": "Use hash-verified NautilusTrader 1.231.0 receipts only for identical later-time orders, including skip checks, unchanged buffered stop, 0.2% minimum risk, midpoint and opposite target, equal half exits, protection and original expiry. 2bp maker, 5bp taker, 5bp market friction and recorded funding. Do not reprice orders that already ran.",
+  "evaluation": "Positive net per filled parent. Mean percent of entry notional, independent R sum. Matched controls from the executing clock, same instrument, time bucket, volatility, scaled barriers, duration and costs. Average draws per signal. Paired timing comparison on common fills only. NY-week bootstrap 10000 draws, seed 20261223. No account simulation.",
+  "training_eligible": false,
+  "production_eligible": false
+}
