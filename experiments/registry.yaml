@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1-four-capture-okx82-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: d7a9880a0ce49a76b3aea2281f036631ecdf8246
-    status: active
+    source_commit: 4eea1cb0f21b89ead3edc69fbb1965bef96867a2
+    status: inconclusive
     question: "Can paying more at the midpoint preserve 65 percent wins while retaining higher net returns?"
     single_variable: "Compare only protection against the pooled longer target. Within fixed paths change the midpoint share alone. Preserve audited native receipts and use matched capital controls. Bound wins for each fixed funded set."
-    result: "Pending locked study."
+    result: "540 rows including period breakdown. No annual path reaches 65 pct. Primary common adaptive share: 109 of 180, +292.85, payoff 0.88, later -16.36. Its any-leg positive ceiling is 110 of 180. Retrospective D highest hit 194/310, +339.31. Maximum theoretical annual rate across these fixed paths 63.23 pct. No prospective credit."
     notes: "Reuse the chronological and original D entries. Isolate the retrospective high-volume path. Earlier half chooses, later half checks. Shared 1000 USDT, matched clocks, no TP filter. Same already viewed year."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1-four-capture-okx82-20261223-v1]
 
   - experiment_id: exp-spike-m1-four-exits-okx82-20261223-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1-four-capture-okx82-20261223-v1
+    artifact_type: manifest
+    role: native_m1_four_capture
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4eea1cb0f21b89ead3edc69fbb1965bef96867a2
+    generator_commit: dd82dd39926cdbc0e5bea06a1dfdb07b253662d7
+    source_path: experiments/active/exp-spike-m1-four-capture-okx82-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1-four-capture-okx82-20261223-v1/summary.json
+    sha256: 2a1987c14d9bc2e60317022b76f12abfea7f5c96f8a95033e20579c785cc7341
+    size_bytes: 22135
+    config_hash: 40b37f240fdf040f8d4894c5106ee2ee9eeb1117d787ed3ba21de0951fd9938d
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Four M1 families with frozen entry rules and staged exits, no forward claim. See m1_four_capture."
+
   - artifact_id: spike-m1-four-exits-okx82-20261223-v1
     artifact_type: manifest
     role: native_m1_four_exits
