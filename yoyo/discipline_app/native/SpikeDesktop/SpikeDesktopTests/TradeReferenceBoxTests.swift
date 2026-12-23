@@ -101,7 +101,7 @@ final class TradeReferenceBoxTests: XCTestCase {
             let captions = levels(long: long).map(\.caption)
             XCTAssertEqual(captions, [long ? "LMT ▲" : "LMT ▼", "SL", "TP1", "TP2"])
             XCTAssertEqual(ChartOrderLevel(id: .market, price: 100, long: long).caption, long ? "MKT ▲" : "MKT ▼")
-            XCTAssertEqual(ChartOrderLevel(id: .pending, price: 100, long: long).caption, long ? "SIM LMT ▲" : "SIM LMT ▼")
+            XCTAssertEqual(ChartOrderLevel(id: .pending, price: 100, long: long).caption, long ? "LMT ▲" : "LMT ▼")
         }
     }
 }

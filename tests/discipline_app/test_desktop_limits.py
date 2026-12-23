@@ -165,6 +165,35 @@ def test_desktop_commit_rechecks_external_exposure_after_preview(tmp_path):
     assert exchange.writes == []
 
 
+def test_desktop_scale_preview_rejects_after_fake_parent_close_without_exchange_write(tmp_path):
+    book, exchange, _ = desktop_live(tmp_path)
+    initial_request = desktop_ticket(balance_multiple='0.01')
+    initial_preview = book.preview(initial_request)
+    initial = book.enter(uuid.uuid4().hex, initial_request, initial_preview['policy_revision'],
+                         initial_preview['preview_id'], True)
+    assert initial['status'] == 'filled'
+    parent = book.snapshot()['positions'][0]
+    add_request = desktop_ticket(stop=parent['stop'], balance_multiple='0.01')
+    reviewed = book.preview(add_request)
+    assert reviewed['plan']['add_to'] == parent['id']
+
+    # Simulate the local fake account observing the original position close.
+    with book.transaction() as (_, state):
+        state['positions'] = []
+        state['intents'][parent['id']]['phase'] = 'closed'
+    exchange.positions = []
+    exchange.algos.clear()
+    writes_before_confirmation = len(exchange.writes)
+    request_id = uuid.uuid4().hex
+
+    for _ in range(2):
+        with pytest.raises(Rejected, match='加仓目标持仓已变化'):
+            book.enter(request_id, add_request, reviewed['policy_revision'], reviewed['preview_id'], True)
+        assert len(exchange.writes) == writes_before_confirmation
+        with book.read_transaction() as (_, state):
+            assert not state['positions'] and request_id not in state['intents']
+
+
 def test_desktop_async_request_requires_a_single_use_preview(tmp_path):
     book, exchange, _ = desktop_live(tmp_path)
     requests = OrderRequests()

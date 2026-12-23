@@ -207,6 +207,76 @@ def test_preview_is_persisted_single_use_and_entry_retry_is_idempotent(tmp_path)
         book.enter(uuid.uuid4().hex, request, reviewed['policy_revision'], reviewed['preview_id'])
 
 
+def test_stale_scale_preview_cannot_reopen_after_parent_closes_and_retries_are_safe(tmp_path):
+    book, _ = make_book(tmp_path)
+    _, _, position_id = preview_enter(book, ticket(balance_multiple='.05'))
+    parent = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    request = ticket(stop=parent['stop'], balance_multiple='.05')
+    reviewed = book.preview(request)
+    request_id = uuid.uuid4().hex
+
+    assert reviewed['plan']['add_to'] == position_id
+    with book.read_transaction() as (_, state):
+        saved_parent = next(position for position in state['positions'] if position['id'] == position_id)
+        assert reviewed['plan']['parent_snapshot'] == book.scale_parent_snapshot(saved_parent)
+    assert book.close('close-' + uuid.uuid4().hex, position_id)['status'] == 'closed'
+
+    for _ in range(2):
+        with pytest.raises(Rejected, match='加仓目标持仓已变化'):
+            book.enter(request_id, request, reviewed['policy_revision'], reviewed['preview_id'])
+        with book.read_transaction() as (db, state):
+            assert not state['positions'] and not state['pending']
+            assert db.execute('SELECT 1 FROM receipts WHERE key=?', (request_id,)).fetchone() is None
+            assert state['previews'][reviewed['preview_id']].get('consumed_by') is None
+
+
+def test_desktop_preview_rejects_a_new_or_replaced_scale_target(tmp_path):
+    book, _ = make_book(tmp_path)
+    first_request = ticket(balance_multiple='.05')
+    initial_review = book.preview(first_request)
+    first_receipt, _, first_id = preview_enter(book, first_request)
+
+    with pytest.raises(Rejected, match='加仓目标持仓已变化'):
+        book.enter(uuid.uuid4().hex, first_request, initial_review['policy_revision'],
+                   initial_review['preview_id'])
+    assert first_receipt['status'] == 'filled'
+    assert [position['id'] for position in book.desktop_snapshot('BTC-USDT-SWAP')['positions']] == [first_id]
+
+    first = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    add_request = ticket(stop=first['stop'], balance_multiple='.05')
+    add_review = book.preview(add_request)
+    assert add_review['plan']['add_to'] == first_id
+    assert book.close('close-' + uuid.uuid4().hex, first_id)['status'] == 'closed'
+    replacement, _, replacement_id = preview_enter(book, first_request)
+    assert replacement['status'] == 'filled' and replacement_id != first_id
+
+    request_id = uuid.uuid4().hex
+    with pytest.raises(Rejected, match='加仓目标持仓已变化'):
+        book.enter(request_id, add_request, add_review['policy_revision'], add_review['preview_id'])
+    with book.read_transaction() as (db, state):
+        assert [position['id'] for position in state['positions']] == [replacement_id]
+        assert db.execute('SELECT 1 FROM receipts WHERE key=?', (request_id,)).fetchone() is None
+
+
+def test_scale_preview_still_requires_its_original_parent_snapshot(tmp_path):
+    book, _ = make_book(tmp_path)
+    _, _, position_id = preview_enter(book, ticket(balance_multiple='.05'))
+    parent = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    request = ticket(stop=parent['stop'], balance_multiple='.05')
+    reviewed = book.preview(request)
+
+    with book.transaction() as (_, state):
+        current = next(position for position in state['positions'] if position['id'] == position_id)
+        current['breakeven'] = not current['breakeven']
+
+    request_id = uuid.uuid4().hex
+    with pytest.raises(Rejected, match='加仓目标持仓已变化'):
+        book.enter(request_id, request, reviewed['policy_revision'], reviewed['preview_id'])
+    with book.read_transaction() as (db, state):
+        assert [position['id'] for position in state['positions']] == [position_id]
+        assert db.execute('SELECT 1 FROM receipts WHERE key=?', (request_id,)).fetchone() is None
+
+
 def test_manual_close_and_limit_cancel_are_paper_only_and_status_tracks_them(tmp_path):
     book, _ = make_book(tmp_path)
     request = ticket(balance_multiple='.05')
@@ -315,7 +385,10 @@ def test_desktop_snapshot_exposes_only_swift_projection_and_selected_market(tmp_
     snapshot = book.desktop_snapshot('BTC-USDT-SWAP')
 
     assert set(snapshot) == {'mode', 'account_id', 'policy_revision', 'server_time', 'private_error',
-        'entry_limits', 'positions', 'pending', 'quotes', 'instruments', 'policy', 'equity'}
+        'entry_limits', 'positions', 'pending', 'pending_ttl_seconds', 'recent_cancellations',
+        'quotes', 'instruments', 'policy', 'equity'}
+    assert snapshot['recent_cancellations'] == []
+    assert snapshot['pending_ttl_seconds'] == 900
     assert set(snapshot['quotes']) == {'BTC-USDT-SWAP'}
     assert set(snapshot['instruments']) == {'BTC-USDT-SWAP'}
     assert 'previews' not in snapshot and 'daily' not in snapshot

@@ -92,6 +92,32 @@ def normalize_take_profit_overrides(overrides, policy, entry, side, tick):
     return result
 
 
+def desktop_auto_stop(policy, equity, entry, quantity, tick, request):
+    """Suggest a viable stop before sizing. Only new Mac entries use the 2% floor."""
+    direction = 1 if request['side'] == 'long' else -1
+    fee = dec(policy.fee_rate)
+    cost = entry * (2 * fee + dec(policy.slippage_rate))
+    distance = positive(equity) * dec(policy.risk_fraction) / positive(quantity) - cost
+    tick = positive(tick)
+    minimum = entry * Decimal('0.02')
+    stop = (ceil_step if direction == 1 else floor_step)(entry - direction * distance, tick)
+    # At small notionals the full risk budget can imply a non-positive
+    # long stop or short automatic target. Keep explicit TP overrides intact.
+    if stop > 0 and (entry - stop) * direction >= minimum:
+        if direction == 1:
+            return stop
+        overrides = normalize_take_profit_overrides(request.get('take_profits'), policy, entry, 'short', tick)
+        unit_risk = stop - entry + cost
+        if all(overrides[i] is not None or
+               entry * (1 - fee) - dec(multiple) * unit_risk >= tick * (1 + fee)
+               for i, (multiple, _) in enumerate(policy.take_profits)):
+            return stop
+    stop = (floor_step if direction == 1 else ceil_step)(entry - direction * minimum, tick)
+    if stop <= 0:
+        raise Rejected('最小价格单位无法设置自动止损，请手动填写')
+    return stop
+
+
 def take_profit_targets(entry, quantity, risk, entry_fee, policy, side, tick,
                         overrides=None):
     """Resolve active TP prices from net-R policy targets and ticket overrides.

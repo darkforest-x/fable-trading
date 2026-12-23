@@ -482,6 +482,12 @@ class Book:
                          enforce_position_limit=not desktop_balance)
         target = self.scale_target(state, request)
         add_to = target['id'] if target else None
+        if reviewed_plan is not None:
+            reviewed_add_to = reviewed_plan.get('add_to')
+            if reviewed_add_to != add_to:
+                raise Rejected('加仓目标持仓已变化，请重新预览')
+            if target and reviewed_plan.get('parent_snapshot') != self.scale_parent_snapshot(target):
+                raise Rejected('加仓目标持仓已变化，请重新预览')
         if target and (dec(request['stop']) != dec(target['stop']) or
                        (p.entry_sizing == 'margin' and dec(request['leverage']) != dec(target['leverage']))):
             raise Rejected('加仓的止损和杠杆必须与现有持仓一致，请更新计划')
@@ -527,10 +533,6 @@ class Book:
             remaining_quantity_limit = remaining_budget / budget_per_unit
             limit = min(remaining_quantity_limit, limit) if limit is not None else remaining_quantity_limit
         if reviewed_plan is not None:
-            if target:
-                snapshot = self.scale_parent_snapshot(target)
-                if reviewed_plan.get('add_to') != target['id'] or reviewed_plan.get('parent_snapshot') != snapshot:
-                    raise Rejected('加仓目标持仓已变化，请重新预览')
             distance = (entry - stop) * direction
             unit_risk = distance + unit_cost
             if distance <= 0:

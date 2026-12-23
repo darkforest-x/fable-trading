@@ -86,7 +86,7 @@ class OrderRequests:
         with book.read_transaction() as (db, state):
             intent = state['intents'].get(key)
             if intent:
-                return book.receipt(intent)
+                return book.receipt(intent, state, db)
             row = db.execute('SELECT owner,status,result FROM mobile_requests WHERE id=?', (key,)).fetchone()
         if not row:
             return dict(id=key, status='not_found', mode='okx_live')

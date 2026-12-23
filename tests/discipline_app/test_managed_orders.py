@@ -13,6 +13,13 @@ class ManagedExchange(Exchange):
     def __init__(self, clock):
         super().__init__(clock)
         self.algo_timeout=False
+        self.amend_timeout_sizes=set()
+        self.fills=[]
+        self.next_bill=1
+    def get(self,path,**params):
+        if path.endswith('/fills-history'):
+            return copy.deepcopy([row for row in self.fills if row['ordId']==params.get('ordId')])
+        return super().get(path,**params)
     def post(self,path,payload):
         if path.endswith('/order') and payload.get('attachAlgoOrds'):
             previous=copy.deepcopy(self.positions)
@@ -36,6 +43,15 @@ class ManagedExchange(Exchange):
                 self.algo_timeout=False
                 raise ExchangeUncertain('fixture timeout after stop accepted')
             return [dict(sCode='0',algoId=row['algoId'])]
+        if path.endswith('/amend-algos'):
+            result=super().post(path,payload)
+            if 'newSz' in payload:
+                row=next(x for x in self.algos.values() if x['algoId']==payload['algoId'])
+                row['sz']=payload['newSz']
+                if payload['newSz'] in self.amend_timeout_sizes:
+                    self.amend_timeout_sizes.remove(payload['newSz'])
+                    raise ExchangeUncertain('fixture timeout after stop size accepted')
+            return result
         if path.endswith('/cancel-order'):
             self.writes.append((path,copy.deepcopy(payload)))
             row=self.orders[payload['clOrdId']]
@@ -44,8 +60,15 @@ class ManagedExchange(Exchange):
         return super().post(path,payload)
     def fill(self,cl_id,size,price='100'):
         row=self.orders[cl_id];previous=D(row['accFillSz']);size=D(size);px=D(price)
+        increment=size-previous
         average=(previous*D(row['avgPx'] or '0')+(size-previous)*px)/size
-        row.update(accFillSz=str(size),avgPx=str(average),fee=str(-size*D('.01')*px*D('.0005')),state='filled' if size==D(row['sz']) else 'partially_filled')
+        fill_fee=-increment*D('.01')*px*D('.0005')
+        self.fills.append(dict(instId=row['instId'],ordId=row['ordId'],posSide=row['posSide'],side=row['side'],
+            fillSz=str(increment),fillPx=str(px),fee=str(fill_fee),feeCcy='USDT',
+            fillTime=str(int(self.clock()*1000)),tradeId=str(self.next_bill),billId=str(self.next_bill)))
+        self.next_bill+=1
+        total_fee=sum((D(fill['fee']) for fill in self.fills if fill['ordId']==row['ordId']),D(0))
+        row.update(accFillSz=str(size),avgPx=str(average),fee=str(total_fee),state='filled' if size==D(row['sz']) else 'partially_filled')
         if self.positions:
             pos=self.positions[0];total=D(pos['pos'])+(size-previous)
             pos['avgPx']=str((D(pos['avgPx'])*D(pos['pos'])+px*(size-previous))/total);pos['pos']=str(total)
@@ -451,6 +474,143 @@ def test_partial_fill_stop_covers_remaining_limit_quantity(managed):
     assert D(stop['sz'])==D(order['sz'])
     pending=book.snapshot()['pending'][0]
     assert D(pending['plan']['quantity'])==(D(order['sz'])-10)*D('.01')
+
+
+def test_terminal_partial_cancel_resizes_stop_and_records_filled_notional(managed):
+    book,ex,_=managed
+    _,key,_=enter(book,ticket(kind='limit',price='100'))
+    order=next(iter(ex.orders.values()))
+    filled=D(order['sz'])/2
+    ex.fill(order['clOrdId'],str(filled))
+    order['state']='canceled'
+
+    assert book.reconcile(),book.snapshot()['private_error']
+
+    stop=next(row for row in ex.algos.values() if row.get('slTriggerPx'))
+    assert D(stop['sz'])==filled
+    assert not book.snapshot()['pending']
+    assert book.snapshot()['positions'][0]['protection']=='exchange-verified'
+    with book.read_transaction() as (_,state):
+        intent=state['intents'][key]
+    assert intent['phase']=='filled'
+    assert intent['partial_cancelled'] is True
+    assert D(intent['filled_notional'])==D(order['avgPx'])*filled*D('.01')
+    assert '部分成交' in intent['error'] and '余单已撤' in intent['error']
+    amendments=[payload for path,payload in ex.writes if path.endswith('amend-algos') and 'newSz' in payload]
+    assert len(amendments)==1 and D(amendments[0]['newSz'])==filled
+    count=len(ex.writes)
+    assert book.reconcile() and len(ex.writes)==count
+
+
+def test_cancel_after_observed_partial_fill_resizes_stop(managed):
+    book,ex,_=managed
+    _,key,_=enter(book,ticket(kind='limit',price='100'))
+    order=next(iter(ex.orders.values()))
+    filled=D(order['sz'])/2
+    ex.fill(order['clOrdId'],str(filled))
+    assert book.reconcile(),book.snapshot()['private_error']
+    initial_stop=next(row for row in ex.algos.values() if row.get('slTriggerPx'))
+    assert D(initial_stop['sz'])==D(order['sz'])
+
+    result=book.cancel(uuid.uuid4().hex,key)
+
+    assert result['status']=='filled'
+    stop=next(row for row in ex.algos.values() if row.get('slTriggerPx') and row['state']=='live')
+    assert D(stop['sz'])==filled
+    assert book.snapshot()['positions'][0]['protection']=='exchange-verified'
+    assert not book.snapshot()['pending']
+    assert book.snapshot()['daily']['entries']==1
+
+
+def test_ambiguous_partial_cancel_stop_amend_survives_restart_without_resend(managed):
+    book,ex,now=managed
+    _,key,_=enter(book,ticket(kind='limit',price='100'))
+    order=next(iter(ex.orders.values()))
+    filled=D(order['sz'])/2
+    ex.fill(order['clOrdId'],str(filled))
+    order['state']='canceled'
+    ex.amend_timeout_sizes.add(str(filled))
+
+    assert not book.reconcile()
+    assert book.snapshot()['positions'][0]['protection']=='awaiting-exchange'
+    assert book.snapshot()['pending'][0]['id']==key
+    with book.read_transaction() as (_,state):
+        intent=state['intents'][key]
+        assert intent['phase']=='filled' and intent['partial_cancelled'] is True
+        assert intent['partial_cancel_sync']=='pending'
+    attempts=[payload for path,payload in ex.writes if path.endswith('amend-algos') and 'newSz' in payload]
+    assert len(attempts)==1
+
+    reopened=LiveBook(book.path,ex,lambda:now[0])
+    assert reopened.reconcile(),reopened.snapshot()['private_error']
+    assert not reopened.snapshot()['pending']
+    assert reopened.snapshot()['positions'][0]['protection']=='exchange-verified'
+    attempts=[payload for path,payload in ex.writes if path.endswith('amend-algos') and 'newSz' in payload]
+    assert len(attempts)==1
+
+
+def test_verified_partial_cancel_does_not_shrink_later_scale_in_protection(managed):
+    book,ex,_=managed
+    _,root,_=enter(book,ticket(kind='limit',price='100'))
+    order=next(iter(ex.orders.values()))
+    filled=D(order['sz'])/2
+    ex.fill(order['clOrdId'],str(filled))
+    assert book.reconcile(),book.snapshot()['private_error']
+    book.cancel(uuid.uuid4().hex,root)
+    before=book.snapshot()['positions'][0]
+    stop=next(row for row in ex.algos.values() if row.get('slTriggerPx') and row['state']=='live')
+    assert D(stop['sz'])==filled
+
+    _,child,_=enter(book)
+    after=book.snapshot()['positions'][0]
+    active_stop=next(row for row in ex.algos.values() if row.get('slTriggerPx') and row['state']=='live')
+    assert D(after['remaining'])>D(before['remaining'])
+    assert D(active_stop['sz'])==D(after['remaining'])/D('.01')
+    count=len(ex.writes)
+    assert book.reconcile() and len(ex.writes)==count
+    with book.read_transaction() as (_,state):
+        assert state['intents'][root]['partial_cancel_sync']=='verified'
+        assert state['intents'][child]['add_to']==root
+
+
+def test_partial_cancel_shared_position_resizes_only_owned_stop(managed):
+    book,ex,_=managed
+    _,key,_=enter(book,ticket(kind='limit',price='100'))
+    # This fixture begins with the exchange position already co-owned, so the
+    # app must use its fill ledger instead of attributing the whole hedge lot.
+    with book.transaction() as (_,state):
+        state['intents'][key]['owned_accounting']=True
+    order=next(iter(ex.orders.values()))
+    filled=D(order['sz'])/2
+    ex.fill(order['clOrdId'],str(filled))
+    ex.positions[0]['pos']=str(D(ex.positions[0]['pos'])+D('40'))
+    order['state']='canceled'
+
+    assert book.reconcile(),book.snapshot()['private_error']
+
+    stop=next(row for row in ex.algos.values() if row.get('slTriggerPx') and row['state']=='live')
+    assert D(stop['sz'])==filled
+    assert D(ex.positions[0]['pos'])==filled+D('40')
+    with book.read_transaction() as (_,state):
+        assert state['intents'][key]['owned_accounting'] is True
+        assert state['intents'][key]['partial_cancel_sync']=='verified'
+
+
+def test_shared_partial_cancel_still_blocks_when_replacement_tp_is_missing(managed):
+    book,ex,_=managed
+    _,key,_=enter(book,ticket(kind='limit',price='100'))
+    order=next(iter(ex.orders.values()))
+    filled=D(order['sz'])/2
+    ex.fill(order['clOrdId'],str(filled))
+    assert book.reconcile(),book.snapshot()['private_error']
+    tp=next(row for row in ex.algos.values() if row.get('tpTriggerPx'))
+    ex.algos.pop(tp['algoClOrdId'])
+    ex.positions[0]['pos']=str(D(ex.positions[0]['pos'])+D('40'))
+    order['state']='canceled'
+
+    assert not book.reconcile()
+    assert book.snapshot()['pending'][0]['id']==key
+    assert book.snapshot()['positions'][0]['protection']=='awaiting-exchange'
 
 
 def test_fill_closed_before_first_sync_recovers_from_history_once(managed):

@@ -32,6 +32,7 @@ private final class OrderStub: DesktopOrderServing, DesktopPaperManaging {
     var responseAccount: String?
     var position: Order.Position?
     var statusValue = "processing"
+    var protection: String?
     var lost = false
     var submissions: [Order.Entry] = []
     var lookups: [Bool] = []
@@ -81,7 +82,8 @@ private final class OrderStub: DesktopOrderServing, DesktopPaperManaging {
 
     func status(account: String, id: String, fenceMissing: Bool) async throws -> Order.Receipt {
         lookups.append(fenceMissing)
-        return .init(id: id, status: fenceMissing ? "cancelled" : statusValue, mode: responseMode ?? Order.Account.mode(for: account), message: nil)
+        return .init(id: id, status: fenceMissing ? "cancelled" : statusValue,
+                     mode: responseMode ?? Order.Account.mode(for: account), message: nil, protection: protection)
     }
 }
 
@@ -602,9 +604,93 @@ final class DesktopOrderTests: XCTestCase {
         XCTAssertNil(reopened.market)
         api.statusValue = "filled"
         await reopened.refresh()
+        XCTAssertTrue(try XCTUnwrap(reopened.receipt).needsProtectionCheck)
+        XCTAssertFalse(reopened.returnAfterSuccess(review.id))
+        XCTAssertEqual(try memory.pending()?.id, review.id)
+        api.protection = "emergency-submitted"
+        await reopened.refresh()
+        XCTAssertFalse(try XCTUnwrap(reopened.receipt).resolved)
+        XCTAssertEqual(try memory.pending()?.id, review.id)
+        api.protection = "exchange-verified"
+        await reopened.refresh()
         XCTAssertTrue(try XCTUnwrap(reopened.receipt).resolved)
         XCTAssertNil(try memory.pending())
+        XCTAssertTrue(reopened.returnAfterSuccess(review.id))
+        XCTAssertEqual(reopened.selectedSection, .entry)
         XCTAssertEqual(api.submissions.count, 1)
+    }
+
+    @MainActor func testPristineMarketIsSilentAndOrdinaryReceiptsReturnOnlyOnce() async throws {
+        for status in ["filled", "pending"] {
+            let api = OrderStub()
+            api.includePaper = true
+            api.statusValue = status
+            let s = DesktopOrderSession(symbol: btc, tabID: UUID(), api: api, journal: journal())
+            await s.refresh()
+            XCTAssertFalse(s.showsChartDraft)
+            XCTAssertTrue(s.chartFitPrices.isEmpty)
+            s.marketHandlesRequested = true
+            XCTAssertTrue(s.showsChartDraft)
+            s.clearDraft()
+            XCTAssertFalse(s.showsChartDraft)
+            if status == "pending" { XCTAssertTrue(s.stageChartLimit(price: 100, side: "long")) }
+            await s.calculate()
+            let review = try XCTUnwrap(s.review, s.issue ?? status)
+            await s.confirm(review)
+            XCTAssertFalse(s.returnAfterSuccess(review.id))
+            await s.refresh()
+            XCTAssertFalse(s.returnAfterSuccess("other"))
+            XCTAssertTrue(s.returnAfterSuccess(review.id))
+            XCTAssertFalse(s.returnAfterSuccess(review.id))
+            XCTAssertEqual(s.selectedSection, status == "filled" ? .positions : .orders)
+            XCTAssertNil(s.intent)
+            XCTAssertNil(s.receipt)
+            await s.refresh()
+            s.selectedSection = .entry
+            XCTAssertFalse(s.showsChartDraft)
+            XCTAssertEqual(api.submissions.count, 1)
+        }
+    }
+
+    func testMissingLiveTargetDoesNotHideProtectionStatusOrShiftStages() throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let data = Data(#"""
+        {"mode":"okx_live","account_id":"primary","policy_revision":1,"server_time":100,
+         "account_synced":true,"private_at":99,"quotes":{},"instruments":{},
+         "positions":[{"id":"a","symbol":"BTC-USDT-SWAP","side":"long","stop":"90",
+           "protection":"exchange-verified","protection_editable":true,"take_profit_prices":[null,"120"]}]}
+        """#.utf8)
+        var state = try decoder.decode(Order.Snapshot.self, from: data)
+        var row = try XCTUnwrap(state.positions.first)
+        XCTAssertEqual(row.takeProfitPrices, [nil, "120"])
+        XCTAssertEqual(row.openTargets.map { $0.index }, [1])
+        XCTAssertFalse(state.hasVerifiedProtection(row))
+        row.takeProfitPrices = ["110", "120"]
+        XCTAssertTrue(state.hasVerifiedProtection(row))
+        state.accountSynced = false
+        XCTAssertFalse(state.hasVerifiedProtection(row))
+        state.accountSynced = true
+        state.privateAt = 84
+        XCTAssertFalse(state.hasVerifiedProtection(row))
+    }
+
+    func testPartialCancellationAndWarningReceiptsStayVisible() throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let data = Data(#"{"id":"id","mode":"okx_live","status":"partial_cancelled","partial_cancelled":true,"filled_notional":"400","protection":"awaiting-exchange"}"#.utf8)
+        var r = try decoder.decode(Order.Receipt.self, from: data)
+        XCTAssertTrue(r.needsProtectionCheck)
+        XCTAssertEqual(r.filledNotional, "400")
+        XCTAssertEqual(r.title, "部分成交，余单已撤")
+        XCTAssertFalse(r.resolved)
+        XCTAssertNil(r.automaticReturnID)
+        r.protection = "exchange-verified"
+        XCTAssertTrue(r.resolved)
+        XCTAssertNil(r.automaticReturnID)
+        for status in ["partially_filled", "cancelled", "rejected", "interrupted", "processing"] {
+            XCTAssertNil(Order.Receipt(id: "id", status: status, mode: "paper", message: nil).automaticReturnID)
+        }
     }
 
     @MainActor func testOnlyFenceAfterSixAbsentReads() async throws {

@@ -328,7 +328,7 @@ struct MainTerminalView: View {
                        session.symbol == tab.symbol, store.orderContext != nil {
                         DesktopOrderPanel(session: session, store: store, palette: palette)
                             .id(ObjectIdentifier(session))
-                            .frame(width: min(400, max(335, workspaceWidth - 610)))
+                            .frame(width: min(368, max(335, workspaceWidth - 610)))
                             .layoutPriority(1)
                     } else {
                         if radar.visible && !tab.blocksMarketRadar {

@@ -64,8 +64,34 @@ struct PaperBookList: View {
                     if state.positions.isEmpty { empty("暂无模拟持仓", icon: "tray") }
                     PaperPositionRows(market: market, session: session, store: store, palette: palette)
                 } else {
-                    if orders.isEmpty { empty("暂无模拟挂单", icon: "clock") }
+                    let recent = state.recentCancellations ?? []
+                    if orders.isEmpty {
+                        if recent.isEmpty {
+                            empty("暂无模拟挂单", icon: "clock")
+                        } else {
+                            Text("暂无有效挂单").foregroundStyle(palette.textSecondary).padding(.vertical, 10)
+                        }
+                    }
                     ForEach(orders, id: \.id) { row in orderCard(row) }
+                    if !recent.isEmpty {
+                        Text("最近撤单").fontWeight(.semibold).frame(maxWidth: .infinity, alignment: .leading)
+                        ForEach(recent) { row in
+                            VStack(alignment: .leading, spacing: 8) {
+                                HStack {
+                                    PaperContractLink(symbol: row.symbol, side: row.side, session: session, store: store, palette: palette)
+                                    Spacer()
+                                    Text(row.price).fontWeight(.medium)
+                                }
+                                HStack {
+                                    Text(row.reason).foregroundStyle(palette.textSecondary)
+                                    Spacer()
+                                    Text(Date(timeIntervalSince1970: row.time), format: .dateTime.month().day().hour().minute())
+                                        .foregroundStyle(palette.textSecondary).font(.caption)
+                                }
+                            }
+                            .modifier(PaperCardSurface(palette: palette))
+                        }
+                    }
                 }
             }
         }
@@ -97,7 +123,7 @@ struct PaperBookList: View {
     private func orderCard(_ row: Order.Pending) -> some View {
         VStack(spacing: 12) {
             HStack {
-                PaperContractLabel(symbol: row.symbol, side: row.side, palette: palette)
+                PaperContractLink(symbol: row.symbol, side: row.side, session: session, store: store, palette: palette)
                 Spacer()
                 Text("限价委托").font(.caption).foregroundStyle(palette.textSecondary)
             }
@@ -106,6 +132,13 @@ struct PaperBookList: View {
                 Text("\(row.price) USDT").fontWeight(.medium).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer()
                 Button("撤单") { pending = row }.buttonStyle(.bordered)
+            }
+            if let expires = row.expires {
+                HStack {
+                    Text("到期自动撤单")
+                    Spacer()
+                    Text(Date(timeIntervalSince1970: expires), format: .dateTime.month().day().hour().minute().second())
+                }.font(.caption).foregroundStyle(palette.textSecondary)
             }
         }
         .modifier(PaperCardSurface(palette: palette))

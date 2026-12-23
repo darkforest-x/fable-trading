@@ -25,7 +25,8 @@ extension DesktopOrder.Position {
     var openTargets: [(index: Int, price: String)] {
         let completed = Set(stages ?? [])
         return (takeProfitPrices ?? []).enumerated().compactMap { index, price in
-            completed.contains(index) ? nil : (index, price)
+            guard !completed.contains(index), let price else { return nil }
+            return (index, price)
         }
     }
 }

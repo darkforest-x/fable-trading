@@ -12,7 +12,7 @@ import uuid
 from decimal import Decimal
 
 from .book import Book, encoded
-from .policy import Policy, Rejected, ceil_step, dec, floor_step, positive, price_on_step
+from .policy import Policy, Rejected, desktop_auto_stop, dec, floor_step, positive, price_on_step
 
 
 class DesktopPaperBook(Book):
@@ -231,7 +231,7 @@ class DesktopPaperBook(Book):
     def auto_stop(self, request):
         """Calculate a cost-aware 1R stop using the requested paper exposure."""
         with self.read_transaction() as (_, state):
-            direction, entry, _, _, requested_at_entry = self._sizing_inputs(state, request)
+            _, entry, _, _, requested_at_entry = self._sizing_inputs(state, request)
             symbol = request['symbol']
             limits = self._entry_limits_in(state, symbol)
             existing = next((pos for pos in state['positions'] if pos['symbol'] == symbol), None)
@@ -246,21 +246,15 @@ class DesktopPaperBook(Book):
             quantity = floor_step(min(requested_at_entry / entry, collateral_limit), positive(instrument['step']))
             if quantity < positive(instrument['minimum']):
                 raise Rejected('剩余仓位额度低于最小委托量')
-            equity = positive(self.equity(state))
-            distance = equity * dec(self.policy(state).risk_fraction) / quantity - unit_cost
-            stop = (ceil_step if direction == 1 else floor_step)(entry - direction * distance,
-                positive(instrument['tick']))
-            if distance <= 0 or stop <= 0 or (entry - stop) * direction <= 0:
-                raise Rejected('此余额倍数无法设置有效的 1R 止损，请降低倍数或检查价格')
-            ticket = dict(request, stop=str(stop))
-            plan = self._size_desktop(state, ticket)
+            def suggestion(size):
+                return desktop_auto_stop(self.policy(state), self.equity(state), entry, size,
+                                         instrument['tick'], request)
+            stop = suggestion(quantity)
+            plan = self._size_desktop(state, dict(request, stop=str(stop)))
             if dec(plan['quantity']) < quantity:
-                distance = equity * dec(self.policy(state).risk_fraction) / dec(plan['quantity']) - unit_cost
-                stop = (ceil_step if direction == 1 else floor_step)(entry - direction * distance,
-                    positive(instrument['tick']))
-                if distance <= 0 or stop <= 0 or (entry - stop) * direction <= 0:
-                    raise Rejected('最终委托数量无法设置有效的 1R 止损')
-                plan = self._size_desktop(state, dict(request, stop=str(stop)))
+                adjusted = suggestion(plan['quantity'])
+                if adjusted != stop:
+                    plan = self._size_desktop(state, dict(request, stop=str(adjusted)))
             return dict(stop=plan['stop'], plan=plan,
                 policy_revision=state['policy_revision'], entry_limits=limits)
 
@@ -323,8 +317,9 @@ class DesktopPaperBook(Book):
             result['status'] = 'closed'
         elif result.get('status') == 'pending':
             for (body,) in db.execute("SELECT body FROM journal WHERE kind IN ('pending_cancelled','pending_cancelled_by_guard')"):
-                if json.loads(body).get('id') == key:
-                    result['status'] = 'cancelled'
+                event = json.loads(body)
+                if event.get('id') == key:
+                    result.update(status='cancelled', message=event.get('reason') or '已手动撤单')
                     break
             else:
                 for (body,) in db.execute("SELECT body FROM journal WHERE kind='paper_scale_in'"):
@@ -347,13 +342,39 @@ class DesktopPaperBook(Book):
                     message='请求未送达，已停止等待；本次没有发送开仓委托')
             return result
 
+    @staticmethod
+    def _recent_cancellations(db):
+        """Join cancellations to their original tickets, including pre-upgrade orders."""
+        rows = db.execute("""SELECT time, body FROM journal
+            WHERE kind IN ('pending_cancelled', 'pending_cancelled_by_guard')
+            ORDER BY seq DESC LIMIT 5""").fetchall()
+        if not rows:
+            return []
+        cancellations = [(at, json.loads(body)) for at, body in rows]
+        missing = {event['id'] for _, event in cancellations}
+        tickets = {}
+        for (body,) in db.execute("SELECT body FROM journal WHERE kind='desktop_paper_entry_accepted' ORDER BY seq DESC"):
+            event = json.loads(body)
+            if event.get('id') in missing and event.get('status') == 'pending':
+                tickets[event['id']] = event['request']
+                missing.remove(event['id'])
+                if not missing:
+                    break
+        result = []
+        for at, event in cancellations:
+            ticket = tickets.get(event['id'])
+            if ticket:
+                result.append(dict(id=event['id'], symbol=ticket['symbol'], side=ticket['side'],
+                    price=ticket['price'], time=at, reason=event.get('reason') or '已手动撤单'))
+        return result
+
     def desktop_snapshot(self, symbol):
         """Return the desktop projection for one selected market contract."""
         def chart_policy(policy):
             return dict(slippage_rate=policy.slippage_rate, fee_rate=policy.fee_rate,
                         risk_fraction=policy.risk_fraction, take_profits=policy.take_profits)
 
-        with self.read_transaction() as (_, state):
+        with self.read_transaction() as (db, state):
             quote = state.get('quotes', {}).get(symbol)
             instrument = state.get('instruments', {}).get(symbol)
             policy = self.policy(state)
@@ -390,7 +411,9 @@ class DesktopPaperBook(Book):
                 private_error=state.get('quote_error'),
                 entry_limits=limits,
                 positions=positions,
-                pending=[{key: order.get(key) for key in ('id', 'symbol', 'side', 'price')}
+                pending_ttl_seconds=policy.pending_ttl_seconds,
+                recent_cancellations=self._recent_cancellations(db),
+                pending=[{key: order.get(key) for key in ('id', 'symbol', 'side', 'price', 'expires')}
                          for order in state.get('pending', [])],
                 quotes=({symbol: {key: quote[key] for key in ('bid', 'ask', 'last', 'time')}} if quote else {}),
                 instruments=({symbol: {key: instrument[key] for key in ('tick', 'tradable', 'step', 'minimum') if key in instrument}}

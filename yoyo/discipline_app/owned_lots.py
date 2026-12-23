@@ -168,8 +168,17 @@ class OwnedLots:
             except ExchangeRejected as exc:
                 if exc.code == '51603':
                     # An attached protection is absent before its parent fully fills.
+                    # The same is true after a GTC order was canceled with a
+                    # partial fill: OKX never activates that order's attached
+                    # children, while the replacement generation is tracked
+                    # separately in protection_specs. Do not treat missing
+                    # standalone protection algos as attached children here.
                     attached_pending = any(identity in {s['attachAlgoClOrdId'] for s in i['payload'].get('attachAlgoOrds', [])}
-                        and i['phase'] in ('accepted','pending','partially_filled') for i in entries)
+                        and (i['phase'] in ('accepted','pending','partially_filled')
+                            or (i.get('partial_cancelled') is True
+                                and i.get('observed_fill', {}).get('state') == 'canceled'
+                                and 0 < dec(i.get('observed_fill', {}).get('accFillSz') or '0')
+                                < dec(i['payload']['sz']))) for i in entries)
                     if attached_pending:
                         continue
                 raise

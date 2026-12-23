@@ -90,6 +90,137 @@ class ManagedOrders:
                 target['protection'] = 'awaiting-exchange'
         self._commit_merge(key, root, merging)
 
+    @staticmethod
+    def _decimal_text(value):
+        """Serialize money and contract quantities without exponent notation."""
+        return format(dec(value).normalize(), 'f')
+
+    def _record_partial_cancel(self, key, order, filled):
+        """Persist a terminal partial cancellation before resizing its stop."""
+        with self.read_transaction() as (_, state):
+            instrument = state['instruments'][order['instId']]
+        average = positive(order.get('avgPx'), '成交均价')
+        notional = average * filled * dec(instrument['contract_value'])
+        filled_text = self._decimal_text(filled)
+        with self.transaction() as (_, state):
+            current = state['intents'][key]
+            needs_sync = (current.get('partial_cancel_sync') != 'verified'
+                or current.get('partial_cancel_filled_contracts') != filled_text)
+            current.update(partial_cancelled=True,
+                filled_notional=self._decimal_text(notional),
+                partial_cancel_filled_contracts=filled_text,
+                observed_fill={field: order[field] for field in
+                    ('ordId', 'accFillSz', 'avgPx', 'fee', 'feeCcy', 'state', 'cTime')},
+                error='订单部分成交，余单已撤；止损数量等待交易所回读确认')
+            if needs_sync:
+                current['partial_cancel_sync'] = 'pending'
+                root = current.get('add_to') or key
+                position = next((row for row in state['positions'] if row['id'] == root), None)
+                if position is not None:
+                    position['protection'] = 'awaiting-exchange'
+        return needs_sync
+
+    def _sync_partial_cancel_stop(self, intent, order):
+        """Resize the active owned stop to the latest owned lot after GTC cancel.
+
+        The durable amend ID is keyed by the active algo and target size. A
+        second target is held while any size amend for that algo is ambiguous.
+        """
+        key = intent['id']
+        root = intent.get('add_to') or key
+        rows = self.client.get('/api/v5/account/positions')
+        with self.read_transaction() as (_, state):
+            current = copy.deepcopy(state['intents'][key])
+            owner = copy.deepcopy(state['intents'][root])
+            position = copy.deepcopy(next((row for row in state['positions'] if row['id'] == root), None))
+            instrument = copy.deepcopy(state['instruments'][order['instId']])
+        if position is None:
+            raise Rejected('部分成交余单已撤，持仓保护归属等待核对')
+        if position.get('protection_edit_pending') or any(
+                update.get('status') == 'pending'
+                for update in owner.get('protection_updates', {}).values()):
+            raise ExchangeUncertain('持仓保护修改仍在核对，等待后再同步撤单余量')
+
+        # This read resolves co-owned accounts to the App's own remaining lot.
+        owned = self._owned_view(current, rows, instrument)
+        if owned is None:
+            # The App lot is already flat. The following aggregate pass settles
+            # it and retires its existing algos through the normal cleanup path.
+            with self.transaction() as (_, state):
+                target = next((row for row in state['positions'] if row['id'] == root), None)
+                if target is not None:
+                    target['remaining'] = '0'
+                    target['protection'] = 'awaiting-exchange'
+                state['intents'][key]['partial_cancel_sync'] = 'verified'
+            return
+        if owned.get('mgnMode') != 'cross' or owned.get('instId') != position['symbol'] or owned.get('posSide') != position['side']:
+            raise Rejected('部分成交后的自有持仓与止损保护归属不一致')
+        if position.get('pos_id') and owned.get('posId') != position['pos_id']:
+            raise Rejected('部分成交后的自有持仓编号变化，等待核对')
+        remaining = dec(owned['pos']) * dec(instrument['contract_value'])
+        contract_value = dec(instrument['contract_value'])
+        target_size = remaining / contract_value
+        contract_step = dec(instrument['step']) / contract_value
+        if remaining <= 0 or floor_step(target_size, contract_step) != target_size:
+            raise Rejected('部分成交后的自有剩余数量不能安全映射为止损数量')
+        target_text = self._decimal_text(target_size)
+
+        specs = (owner.get('protection_specs') or owner.get('owned_active_specs')
+            or owner.get('payload', {}).get('attachAlgoOrds') or [])
+        stops = [spec for spec in specs if spec.get('slTriggerPx')]
+        if len(stops) != 1:
+            raise Rejected('部分成交后的止损标识无法核对')
+        stop_spec = stops[0]
+        latest_position = dict(position, remaining=str(remaining), pos_id=owned.get('posId'))
+        protected = copy.deepcopy(owner)
+        if protected.get('aggregate'):
+            protected['protection_specs'] = copy.deepcopy(specs)
+            active_stop_id = protected['protection_specs'][0].get('attachAlgoClOrdId')
+        else:
+            protected['payload'] = copy.deepcopy(protected.get('payload') or {})
+            protected['payload']['attachAlgoOrds'] = copy.deepcopy(specs)
+            active_stop_id = protected['payload']['attachAlgoOrds'][0].get('attachAlgoClOrdId')
+        if active_stop_id != stop_spec['attachAlgoClOrdId']:
+            raise Rejected('部分成交后的当前止损代次无法核对')
+        stop = self._preflight_protection_stop(protected, latest_position, [], instrument)
+        current_size = dec(stop.get('sz') or '0')
+        if current_size != target_size:
+            amend_id = stable_id(stop['algoClOrdId'], 'partial-cancel-size-' + target_text)
+            for pending in self.outbox.unresolved():
+                payload = pending['payload']
+                if (pending['endpoint'] == '/api/v5/trade/amend-algos'
+                        and str(payload.get('algoId')) == str(stop['algoId'])
+                        and 'newSz' in payload):
+                    if pending['id'] != amend_id or dec(payload['newSz']) != target_size:
+                        raise ExchangeUncertain('止损数量修改仍在核对，等待原修改回读后再更新')
+            with self.transaction() as (_, state):
+                state['intents'][key]['partial_cancel_sync'] = 'pending'
+                target = next(row for row in state['positions'] if row['id'] == root)
+                target.update(remaining=str(remaining), pnl=owned['realizedPnl'],
+                    pos_id=owned['posId'], protection='awaiting-exchange')
+            stop = self._amend(amend_id, stop, dict(newSz=target_text))
+        stop = self._preflight_protection_stop(protected, latest_position, [stop], instrument)
+        if dec(stop.get('sz') or '0') != target_size:
+            raise Rejected('部分成交后的止损数量等待交易所回读确认')
+
+        with self.transaction() as (_, state):
+            owner = state['intents'][root]
+            stored = owner.get('protection_specs')
+            field = 'protection_specs' if stored else 'owned_active_specs'
+            active_specs = copy.deepcopy(owner.get(field) or owner.get('payload', {}).get('attachAlgoOrds') or [])
+            active = next((spec for spec in active_specs
+                if spec.get('attachAlgoClOrdId') == stop['algoClOrdId']), None)
+            if active is None:
+                raise Rejected('已回读的止损不属于当前保护代次')
+            active['sz'] = target_text
+            owner[field] = active_specs
+            target = next((row for row in state['positions'] if row['id'] == root), None)
+            if target is None:
+                raise Rejected('部分成交后的持仓已结束，等待结算核对')
+            target.update(remaining=str(remaining), pnl=owned['realizedPnl'],
+                pos_id=owned['posId'], protection='awaiting-exchange')
+            state['intents'][key]['partial_cancel_sync'] = 'verified'
+
     def _managed_order(self, intent):
         key = intent['id']
         record = self.outbox.inspect(key)
@@ -117,14 +248,28 @@ class ManagedOrders:
         terminal = order['state'] in ('filled', 'canceled')
         if filled > 0 and order.get('feeCcy') != 'USDT':
             raise Rejected('成交费用币种不匹配，暂停开仓')
+        partial_cancelled = order['state'] == 'canceled' and filled > 0
+        partial_cancel_needs_sync = False
+        if partial_cancelled:
+            partial_cancel_needs_sync = self._record_partial_cancel(key, order, filled)
         if filled > dec(intent.get('applied_size', '0')) or intent.get('merging'):
             self._merge_fill(intent, order)
+        if partial_cancelled:
+            with self.transaction() as (_, state):
+                current = state['intents'][key]
+                current['phase'] = 'filled'
+                current['partial_cancelled'] = True
+                if partial_cancel_needs_sync:
+                    current['error'] = '订单部分成交，余单已撤；止损数量等待交易所回读确认'
+            if partial_cancel_needs_sync:
+                self._sync_partial_cancel_stop(intent, order)
         with self.transaction() as (db, state):
             current = state['intents'][key]
             if terminal:
                 state['pending'] = [x for x in state['pending'] if x['id'] != key]
                 current['phase'] = 'filled' if filled else 'cancelled'
-                current['error'] = None if filled else '订单未成交，已取消；本次不消耗开仓次数'
+                current['error'] = ('订单部分成交，余单已撤' if partial_cancelled else
+                    None if filled else '订单未成交，已取消；本次不消耗开仓次数')
                 if not filled:
                     self.refund_entry(db, state, current)
             else:

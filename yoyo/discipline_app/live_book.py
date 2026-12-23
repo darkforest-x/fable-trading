@@ -17,7 +17,7 @@ from decimal import Decimal
 from .book import Book, encoded
 from .execution_journal import ExecutionJournal
 from .okx_execution import ExchangeRejected, ExchangeUncertain, entry_payload, protective_prices, stable_id
-from .policy import (Policy, Rejected, dec, positive, ceil_step, floor_step, json_number,
+from .policy import (Policy, Rejected, dec, positive, desktop_auto_stop, ceil_step, floor_step, json_number,
                      normalize_take_profit_overrides, take_profit_targets,
                      resolve_take_profit_targets, price_on_step)
 from .leverage_tiers import fit_order
@@ -631,28 +631,15 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                     raise Rejected('本次余额倍数低于交易所最小委托量')
                 # Adding to a managed lot keeps its already approved stop and
                 # remaining single-ticket risk budget.
-                if existing:
-                    stop = existing['stop']
-                else:
-                    distance = self.equity(state) * dec(policy.risk_fraction) / quantity - entry * (
-                        2 * dec(policy.fee_rate) + dec(policy.slippage_rate))
-                    stop = (ceil_step if side == 'long' else floor_step)(
-                        entry - direction * distance, positive(instrument['tick']))
-                    if distance <= 0 or stop <= 0 or (entry - stop) * direction <= 0:
-                        raise Rejected('此余额倍数无法设置有效的 1R 止损，请降低倍数或检查价格')
-                ticket = dict(request, stop=str(stop))
-                sized = self.preview_in(state, ticket)
+                def suggestion(size):
+                    return desktop_auto_stop(policy, self.equity(state), entry, size, instrument['tick'], request)
+                stop = existing['stop'] if existing else suggestion(quantity)
+                sized = self.preview_in(state, dict(request, stop=str(stop)))
                 if not existing and dec(sized['quantity']) < quantity:
-                    # Preserve a one-R stop for the final server-authorized
-                    # size after tier, collateral and cost rounding.
-                    distance = self.equity(state) * dec(policy.risk_fraction) / dec(sized['quantity']) - entry * (
-                        2 * dec(policy.fee_rate) + dec(policy.slippage_rate))
-                    stop = (ceil_step if side == 'long' else floor_step)(
-                        entry - direction * distance, positive(instrument['tick']))
-                    if distance <= 0 or stop <= 0 or (entry - stop) * direction <= 0:
-                        raise Rejected('最终委托数量无法设置有效的 1R 止损')
-                    ticket['stop'] = str(stop)
-                    sized = self.preview_in(state, ticket)
+                    adjusted = suggestion(sized['quantity'])
+                    if adjusted != stop:
+                        stop = adjusted
+                        sized = self.preview_in(state, dict(request, stop=str(stop)))
                 return dict(stop=str(stop), plan=sized, policy_revision=state['policy_revision'],
                             entry_limits=self._entry_limits_in(state, symbol))
 
@@ -701,7 +688,7 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                 if intent:
                     if intent['fingerprint'] != fingerprint:
                         raise Rejected('同一请求编号不能用于不同指令')
-                    return self.receipt(intent)
+                    return self.receipt(intent, state, db)
                 saved = state['previews'].get(preview_id)
                 if not saved or saved.get('consumed_by') or saved['expires'] < self.clock() or saved['request'] != request or saved['revision'] != revision or revision != state['policy_revision']:
                     raise Rejected('实盘预览已过期或参数变化，请重新确认')
@@ -769,13 +756,50 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
             except (ExchangeUncertain, Rejected) as exc:
                 self._intent_error(key, str(exc))
             self.reconcile()
-            with self.transaction() as (_, state):
-                return self.receipt(state['intents'][key])
+            with self.read_transaction() as (db, state):
+                return self.receipt(state['intents'][key], state, db)
 
-    @staticmethod
-    def receipt(intent):
-        return dict(id=intent['id'], status=intent['phase'], mode='okx_live',
-                    plan=intent['plan'], message=intent.get('error'))
+    def receipt(self, intent, state, db):
+        """Project execution and protection separately from one ledger snapshot."""
+        result = dict(id=intent['id'], status=intent['phase'], mode='okx_live',
+                      plan=intent['plan'], message=intent.get('error'))
+        if intent['request'].get('client_surface') != 'desktop':
+            return result
+        if intent['phase'] in ('closed', 'rejected', 'cancelled'):
+            return result
+        observed = intent.get('observed_fill') or {}
+        # A merge can fail after a fill was observed but before the new stop
+        # was confirmed. The previous phase can still be "pending" then.
+        merging_fill = dec(observed.get('accFillSz') or '0') > dec(intent.get('applied_size') or '0')
+        if intent.get('partial_cancelled'):
+            result.update(status='partial_cancelled', partial_cancelled=True,
+                          filled_notional=intent.get('filled_notional'))
+        elif merging_fill:
+            result['status'] = 'filled' if observed.get('state') == 'filled' else 'partially_filled'
+        elif intent['phase'] not in ('filled', 'partially_filled'):
+            return result
+        root = intent.get('add_to') or intent['id']
+        position = next((p for p in state['positions'] if p['id'] == root), None)
+        # Emergency exits can be keyed by either the position or a merge generation.
+        ids = {stable_id(root, 'missing-protection-close')}
+        ids.update(k for k, owner in state.get('owned_exit_commands', {}).items() if owner == root)
+        for command in ids:
+            row = db.execute("SELECT phase FROM exchange_commands WHERE id=? AND endpoint='/api/v5/trade/order'",
+                             (command,)).fetchone()
+            if row and row[0] == 'acknowledged':
+                result.update(protection='emergency-submitted',
+                              message='已提交紧急减仓，成交尚未核实。请立即到 OKX 核对持仓和止损。')
+                return result
+        if (not merging_fill and intent.get('partial_cancel_sync') != 'pending'
+                and position and position.get('protection') == 'exchange-verified'
+                and not position.get('protection_edit_pending') and not position.get('take_profit_error')
+                and not intent.get('merging') and not state.get('private_error')
+                and state.get('account_synced') and 0 <= self.clock() - state['private_at'] <= 15):
+            result['protection'] = 'exchange-verified'
+        else:
+            result.update(protection='awaiting-exchange',
+                          message='成交已确认，保护单尚未核实。请立即到 OKX 核对持仓和止损。')
+        return result
 
     def _intent_error(self, identity, error):
         with self.transaction() as (_, state):
@@ -915,7 +939,6 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                     state['available'] = str(max(Decimal(0), dec(usdt['availEq'])))
                     state['private_at'] = self.clock()
                     state['private_error'] = None
-                    state['account_synced'] = True
                     intents = copy.deepcopy(state['intents'])
                     self.day(state)
                 failed_roots=set()
@@ -991,6 +1014,9 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                     records = observed_records(state, raw_positions, raw_orders, algos, commands)
                     persist_observations(db, state, records, self.clock(), self.event)
                     self.day(state)
+                    # Read-only status requests run concurrently with reconciliation.
+                    # Publish the account and its protection checks together.
+                    state['account_synced'] = True
                     if errors:
                         state['private_error']=errors[0]
                 if errors:

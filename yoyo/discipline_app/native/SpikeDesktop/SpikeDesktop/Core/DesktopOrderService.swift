@@ -37,16 +37,25 @@ enum DesktopOrder {
     struct Position: Decodable, Equatable {
         let id, symbol, side, stop: String
         var entry, remaining: String?
-        var takeProfitPrices: [String]?
+        // Live snapshots retain a slot for each target while protection is pending.
+        var takeProfitPrices: [String?]?
         var stages: [Int]?
         var protectionRevision: String?
         var closeStep, closeMinimum: String?
         var quantity, entryFee: String?
         var policy: Policy?
+        var protection: String?
+        var protectionEditable: Bool?
     }
 
     struct Pending: Decodable, Equatable {
         let id, symbol, side, price: String
+        var expires: Double?
+    }
+
+    struct Cancellation: Decodable, Identifiable {
+        let id, symbol, side, price, reason: String
+        let time: Double
     }
 
     struct PaperHistoryPage: Decodable {
@@ -108,6 +117,18 @@ enum DesktopOrder {
         var policy: Policy? = nil
         var pending: [Pending]? = nil
         var equity: String? = nil
+        var pendingTtlSeconds: Int?
+        var recentCancellations: [Cancellation]?
+        var accountSynced: Bool?
+        var privateAt: Double?
+
+        func hasVerifiedProtection(_ position: Position) -> Bool {
+            guard mode == "okx_live", accountSynced == true, let privateAt,
+                  (0...15).contains(serverTime - privateAt), privateError?.isEmpty != false,
+                  position.protection == "exchange-verified", position.protectionEditable == true,
+                  let prices = position.takeProfitPrices, !prices.isEmpty else { return false }
+            return prices.allSatisfy { (DesktopOrder.number($0) ?? 0) > 0 }
+        }
     }
 
     struct Ticket: Encodable, Equatable {
@@ -152,12 +173,27 @@ enum DesktopOrder {
         let id, status, mode: String
         let message: String?
         var quantity, remaining: String?
+        var protection, filledNotional: String?
+        var partialCancelled: Bool?
+        var remainderCancelled: Bool { status == "partial_cancelled" || partialCancelled == true }
+        var needsProtectionCheck: Bool {
+            mode == "okx_live" && (remainderCancelled || status == "filled" || status == "partially_filled")
+                && protection != "exchange-verified"
+        }
         var resolved: Bool {
-            ["pending", "partially_filled", "filled", "closed", "rejected", "cancelled", "interrupted"].contains(status)
+            !needsProtectionCheck && (remainderCancelled ||
+                ["pending", "partially_filled", "filled", "closed", "rejected", "cancelled", "interrupted"].contains(status))
+        }
+
+        var automaticReturnID: String? {
+            guard resolved, !remainderCancelled, message?.isEmpty != false,
+                  status == "pending" || status == "filled" else { return nil }
+            return id
         }
 
         var title: String {
-            switch status {
+            if remainderCancelled { return "部分成交，余单已撤" }
+            return switch status {
             case "pending": "限价委托已挂出"
             case "partially_filled": "部分成交，剩余委托等待成交"
             case "filled": "开仓已成交"

@@ -76,14 +76,22 @@ final class DesktopOrderSession {
     var issue: String?
     private var pendingChartLimit: PendingChartLimit?
     private(set) var calculatedStop = false
-    private(set) var draftCleared = false
+    var marketHandlesRequested = false
+    var hasDraft: Bool {
+        var initial = Order.Draft()
+        if let position = market?.position {
+            initial.side = position.side
+            initial.stop = position.stop
+        }
+        return draft != initial || marketHandlesRequested || review != nil
+    }
     var showsChartDraft: Bool {
-        selectedSection == .entry && intent == nil && market != nil && (!draftCleared || review != nil)
+        selectedSection == .entry && intent == nil && market != nil && hasDraft
     }
     var draft = Order.Draft() {
         didSet {
             chartDrag = nil
-            if draft != oldValue { review = nil; issue = nil; draftCleared = false }
+            if draft != oldValue { review = nil; issue = nil }
             if draft.stop != oldValue.stop || draft.side != oldValue.side || draft.price != oldValue.price
                 || draft.kind != oldValue.kind || draft.multiple != oldValue.multiple {
                 automaticPlan = nil
@@ -118,7 +126,7 @@ final class DesktopOrderSession {
             empty.stop = position.stop
         }
         draft = empty
-        draftCleared = true
+        marketHandlesRequested = false
         refreshID = UUID()
     }
 
@@ -142,7 +150,7 @@ final class DesktopOrderSession {
         automaticPlan = nil
         selectedSection = .entry
         draft = .init()
-        draftCleared = false
+        marketHandlesRequested = false
         issue = nil
         connectionIssue = nil
         refreshID = UUID()
@@ -180,7 +188,7 @@ final class DesktopOrderSession {
             }
             guard let account else { return }
             if let intent {
-                if !sending, receipt?.resolved != true {
+                if !sending, receipt?.resolved != true || receipt?.status == "partially_filled" {
                     let status = try await api.status(account: intent.account, id: intent.id, fenceMissing: missingReads >= 6)
                     guard !Task.isCancelled, self.intent == intent else { return }
                     try accept(status, for: intent)
@@ -193,6 +201,7 @@ final class DesktopOrderSession {
             let next = try Order.Market(state, account: account.id, symbol: symbol)
             if next.position != market?.position {
                 automaticPlan = nil
+                marketHandlesRequested = false
                 draft = .init()
                 if let position = next.position { draft.side = position.side; draft.stop = position.stop }
             }
@@ -407,12 +416,24 @@ final class DesktopOrderSession {
         return success
     }
 
+    @discardableResult
+    func returnAfterSuccess(_ id: String) -> Bool {
+        guard receipt?.automaticReturnID == id, intent?.id == id else { return false }
+        selectedSection = account?.isPaper == true ? PaperBookSection.after(receipt?.status) : .entry
+        startNext()
+        return true
+    }
+
     func startNext() {
         guard receipt?.resolved == true else { return }
         generation = UUID()
         receipt = nil
         intent = nil
         missingReads = 0
+        marketHandlesRequested = false
+        automaticPlan = nil
+        calculatedStop = false
+        issue = nil
         draft = .init()
         refreshID = UUID()
     }

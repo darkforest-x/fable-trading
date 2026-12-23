@@ -92,6 +92,13 @@ struct DesktopOrderPanel: View {
             if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
             escapeMonitor = nil
         }
+        .onChange(of: session.receipt?.automaticReturnID, initial: true) { _, id in
+            guard let id, let result = session.receipt, let intent = session.intent,
+                  store.orderSession === session, session.returnAfterSuccess(id) else { return }
+            focus = nil
+            showTargets = false
+            store.showToast("\(environmentLabel) · \(PriceFormatter.shortSymbol(intent.symbol)) \(result.title)")
+        }
         .onChange(of: session.account) { _, account in
             if let account, !account.isPaper { lastLiveID = account.id }
         }
@@ -226,6 +233,8 @@ struct DesktopOrderPanel: View {
                     }
                     .padding(.horizontal, 2)
                     PaperPositionRows(market: market, session: session, store: store, palette: palette)
+                } else {
+                    managedOrders(market)
                 }
             }
             .disabled(session.busy)
@@ -254,7 +263,7 @@ struct DesktopOrderPanel: View {
             HStack {
                 quote("买一", market.quote.bid, palette.bull)
                 Spacer()
-                if !session.draftCleared {
+                if session.hasDraft {
                     clearDraftButton
                     Spacer()
                 }
@@ -465,6 +474,7 @@ struct DesktopOrderPanel: View {
         return Button {
             focus = nil
             session.draft.kind = value
+            session.marketHandlesRequested = value == "market"
             if value == "limit", session.draft.price.isEmpty, let quote = session.market?.quote {
                 session.draft.price = long ? quote.bid : quote.ask
             }
@@ -617,6 +627,7 @@ struct DesktopOrderPanel: View {
 
     private func confirmation(_ review: Order.Review) -> some View {
         let plan = review.preview.plan
+        let operation = plan.addTo == nil ? side : (long ? "加多" : "加空")
         let amount = Order.format(review.notional, digits: 4)
         let actual = Order.format(review.notional / review.budget.cash, digits: 6, rounding: .down)
         return Group {
@@ -636,6 +647,9 @@ struct DesktopOrderPanel: View {
                     }
                     metric("名义金额", "\(amount) USDT")
                     metric(review.ticket.kind == "market" ? "预估成交价" : "委托价", plan.entry)
+                    if paper, review.ticket.kind == "limit", let ttl = session.market?.snapshot.pendingTtlSeconds {
+                        metric("挂单有效期", ttl % 60 == 0 ? "\(ttl / 60) 分钟" : "\(ttl) 秒")
+                    }
                     protectionOutcomes(plan)
                     metric("计划风险（含成本）", "\(Order.format(review.risk, digits: 4)) U")
                     rule
@@ -655,7 +669,7 @@ struct DesktopOrderPanel: View {
                 // A scrolling preview can occupy the same screen coordinates as confirm.
                 VStack(spacing: 8) {
                     if remaining > 0 {
-                        action("确认\(environmentLabel)\(side) · \(remaining)s") {
+                        action("确认\(environmentLabel)\(operation) · \(remaining)s") {
                             if let event = NSApp.currentEvent, event.type == .leftMouseUp, event.clickCount > 1 { return }
                             guard store.orderSession === session, store.activeTab.id == session.tabID,
                                   store.activeTab.symbol == session.symbol, store.orderContext != nil else { return }
@@ -677,18 +691,87 @@ struct DesktopOrderPanel: View {
         }
     }
 
+    // Stitch de02576646644e638e8ffaf6087f12ae. Only show Spike-managed orders.
+    @ViewBuilder private func managedOrders(_ market: Order.Market) -> some View {
+        let state = market.snapshot
+        let pending = state.pending ?? []
+        if !state.positions.isEmpty || !pending.isEmpty {
+            HStack {
+                Text("Spike 托管").fontWeight(.semibold)
+                Spacer()
+                Text("只读 · 在 OKX 管理").font(.caption).foregroundStyle(palette.textSecondary)
+            }
+            ForEach(state.positions, id: \.id) { row in
+                VStack(spacing: 9) {
+                    HStack {
+                        PaperContractLabel(symbol: row.symbol, side: row.side, palette: palette)
+                        Spacer(minLength: 3)
+                        let checked = state.hasVerifiedProtection(row)
+                        Text(checked ? "保护已核实" : "保护待核实")
+                            .font(.caption).foregroundStyle(checked ? palette.bull : palette.warn)
+                    }
+                    if let entry = row.entry {
+                        metric("开仓均价", entry)
+                        if let units = Order.number(row.remaining), let quote = state.quotes[row.symbol],
+                           (0...15).contains(state.serverTime - quote.time), let price = Order.number(quote.last) {
+                            metric("持仓金额", "\(Order.format(units * price, digits: 2)) U")
+                        }
+                    }
+                    metric("止损", row.stop)
+                    if let prices = row.takeProfitPrices, !prices.isEmpty {
+                        metric("止盈", prices.map { $0 ?? "—" }.joined(separator: "  /  "))
+                    }
+                }
+                .modifier(PaperCardSurface(palette: palette))
+            }
+            ForEach(pending, id: \.id) { row in
+                HStack {
+                    PaperContractLabel(symbol: row.symbol, side: row.side, palette: palette)
+                    Spacer()
+                    Text(row.price.isEmpty ? "委托核对中" : "委托价 \(row.price)").foregroundStyle(palette.warn)
+                }
+                .modifier(PaperCardSurface(palette: palette))
+            }
+        }
+    }
+
     private func progress(_ intent: DesktopOrderJournal.Intent) -> some View {
         let result = session.receipt
-        return VStack(spacing: 15) {
+        let unverified = result?.needsProtectionCheck == true
+        return VStack(spacing: 12) {
             Spacer()
-            if result?.resolved == true {
-                Image(systemName: ["rejected", "cancelled", "interrupted"].contains(result?.status ?? "") ? "info.circle" : "checkmark.circle")
-                    .font(.largeTitle)
-            } else { ProgressView().controlSize(.small) }
-            Text("\(environmentLabel) · \(result?.title ?? "正在核对委托")").font(.headline)
-            Text("\(PriceFormatter.shortSymbol(intent.symbol)) · \(intent.side == "long" ? "做多" : "做空")")
-            if let message = result?.message ?? session.connectionIssue { warning(message) }
-            Text("请求编号  \(intent.id)").font(.caption).foregroundStyle(palette.textSecondary).textSelection(.enabled)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    if unverified {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(palette.warn)
+                    } else if result?.resolved == true {
+                        Image(systemName: "info.circle").foregroundStyle(palette.textSecondary)
+                    } else { ProgressView().controlSize(.small) }
+                    Text("\(environmentLabel) · \(result?.title ?? "正在核对委托")").font(.headline)
+                }
+                HStack {
+                    PaperContractLabel(symbol: intent.symbol, side: intent.side, palette: palette)
+                    Spacer()
+                    if unverified {
+                        Text(result?.protection == "emergency-submitted" ? "减仓待确认" : "保护待核实")
+                            .foregroundStyle(palette.warn).fontWeight(.semibold)
+                    } else if result?.protection == "exchange-verified" {
+                        Text("保护已核实").foregroundStyle(palette.bull)
+                    }
+                }
+                if let amount = Order.number(result?.filledNotional) {
+                    metric("已成交金额", "\(Order.format(amount, digits: 2)) U")
+                }
+                if let message = result?.message, !message.isEmpty, message != result?.title {
+                    warning(message)
+                } else if unverified {
+                    warning("请立即到 OKX 核对持仓和止损，系统将继续核对原订单。")
+                }
+                if let issue = session.connectionIssue { warning(issue) }
+                Text("请求编号  \(intent.id)").font(.caption).foregroundStyle(palette.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.75).textSelection(.enabled)
+            }
+            .modifier(PaperCardSurface(palette: palette))
             Spacer()
             if result?.resolved == true {
                 let next = paper ? PaperBookSection.after(result?.status) : .entry
@@ -697,7 +780,8 @@ struct DesktopOrderPanel: View {
                     session.startNext()
                 }
             } else {
-                Text("可关闭面板，再次打开时会继续核对。").font(.caption)
+                Button("重新核对") { session.refreshID = UUID() }.buttonStyle(.bordered)
+                Text("关闭后再打开会继续核对，不会重复下单。").font(.caption).foregroundStyle(palette.textSecondary)
             }
         }
     }

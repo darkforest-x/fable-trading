@@ -53,11 +53,10 @@ struct ChartOrderLevel: Identifiable, Equatable {
 
     var caption: String {
         switch id {
-        case .limit: return long ? "LMT ▲" : "LMT ▼"
+        case .limit, .pending: return long ? "LMT ▲" : "LMT ▼"
         case .market: return long ? "MKT ▲" : "MKT ▼"
         case .stop: return "SL"
         case .target(let index): return "TP\(index + 1)"
-        case .pending: return long ? "SIM LMT ▲" : "SIM LMT ▼"
         }
     }
 
@@ -478,7 +477,6 @@ struct ChartOrderOverlay: View {
             .frame(width: control.frame.width, height: control.frame.height)
             .background(tint.opacity(active ? 0.25 : 0.09), in: shape)
             .background(palette.canvasBg, in: shape)
-            .overlay(shape.strokeBorder(tint.opacity(active ? 1 : 0.8)))
             .accessibilityLabel(control.kind == .stop ? "拖动设置止损 SL" : "拖动设置止盈 \(control.title)")
     }
 
@@ -531,10 +529,10 @@ struct ChartOrderOverlay: View {
             }
         }
         .font(.system(size: 11.5, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.72)
-        .foregroundStyle(tint).padding(.horizontal, 6).frame(width: width, height: 22)
-        .background(tint.opacity(0.055), in: RoundedRectangle(cornerRadius: 3))
+        .foregroundStyle(tint).padding(.horizontal, 6).frame(height: 22)
+        .background(tint.opacity(session?.chartDrag?.original.id == level.id ? 0.15 : 0), in: RoundedRectangle(cornerRadius: 3))
         .background(palette.canvasBg, in: RoundedRectangle(cornerRadius: 3))
-        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(tint.opacity(0.65)))
+        .frame(width: width, alignment: .trailing)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint(level.id == .pending ? "模拟挂单" : session?.review == nil ? "下单草稿" : "下单预览")
