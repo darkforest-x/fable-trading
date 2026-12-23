@@ -1,0 +1,278 @@
+{
+  "code": "c59dabfb1ab2a5691912dcdec921c8a7365f97d0",
+  "created": "2026-12-23T12:36:45.116397+00:00",
+  "engine": [
+    "3.12.12",
+    "2.5.3",
+    "3.0.5",
+    "1.231.0"
+  ],
+  "parents": {
+    "exp-spike-m1-four-exits-okx82-20261223-v1": "2f5bac5089a2e581060e8ca7666c13036afbacebacbdee06c2b6f7ec28672365",
+    "exp-spike-m1-four-backward-okx26-20261223-v1": "8725819663f9668ca17fe2526974f81b2e92ccda936c09edd2a998fccd825bdd",
+    "exp-spike-m1d-regime-okx82-20261223-v1": "f649cb4cc71f8cbb2b0e273120fc5dfc5f8c493487c20953ad055ae5b71ef559"
+  },
+  "charged_from": "2022-01-16T16:00:00+00:00",
+  "unpriced_slots": {
+    "BTC-USDT-SWAP": [
+      1645776000000
+    ],
+    "ETH-USDT-SWAP": [
+      1645776000000
+    ]
+  },
+  "excluded_control_clocks": [],
+  "through_exclusive": "2026-12-23T00:00:00+00:00",
+  "labels": "All timestamps UTC except NY week labels. The paid slice has all actual prints. Before-funding results never estimate missing payments. Per-state denominators use the full book starting capital. P/L and drawdowns use marked admission sizes. Single coin runs are separate capital paths.",
+  "files": {
+    "config.json": "d2f8b9680c2aee7d5300439160f3aa51a2c87f35d099f3eedea2b207dbfc265a",
+    "okx2-signal-audit.json.gz": "9c3e80239e29aded869bea947849d4b18e11ae2077a202dcc1880c3fca88a20c",
+    "okx2-execution.json.gz": "04d49197c41e585117307e3265d5cac83c9eaef5edad8fdbe1e81407629ea91f",
+    "okx2-groups.csv": "dcdec27c5594e0b680dcd51530c204415cf096fd1664794b93ef297cf80e8510",
+    "okx2-trades.csv": "bb70330c66cdfe3a5039742bb6cbb1060754df6976f0863454f3e7705acb704b",
+    "okx2-signals.csv": "9341edc2fbbbe685a2a4ec5f09ebac1889a8261f593fec23c9bf376d17655432",
+    "okx2-net.csv": "604642def7d51ac179e098821586d770120bd13eb3035cec63ab155c6af390b6",
+    "okx2-before-funding.csv": "32dd524297f336cf9983474b1fe95391b7f1d3c4e0b950e07fbfa18862091ad4"
+  },
+  "sources": {
+    "m1_six.py": "f6dbc5d9180e7ac3c44b0b5d4957c3f1b76159f79a7cf8c0553fe7577dd76185",
+    "m1_six_inputs.py": "cfefe5a096746cadcad5e11214a443160f9e06a7bc652d0111f6065efdd0afa4",
+    "m1_six_ranks.py": "758fe4b5aa280a9675026463dd60e3d21f39a833de2c5f580f88040b6b985097",
+    "m1_four_exits.py": "22cfde5d790d9cdc721e9092ba6844006d2b1f65a03f601fe08681d26ddc399d",
+    "m1_exit_native.py": "47fdd73e46268ed37867258745aef44cfe90a1cc062d60400a39a8f83f79e249",
+    "m1_exit_allocation.py": "96a21e691ea740b7b0ecf63419f365856769cc19fe0b247a5210c99c0eee2fa7",
+    "capital.py": "0a035a89f71bc239968f28d480d6290636d24155fa9aac2dad518667ecc3451c",
+    "m1_four_book.py": "44971201ad1a28d466ec864f9c809ec0f362f1df1e7d8ce4d5d88a26bb767c29",
+    "m1d_transfer_data.py": "8e1aced16ee194ed2f328b5489af73bfdac68c5341a42f2cc111d3f4b27ae84b",
+    "m1d_regime.py": "d5a50ef184b6f4cc632546508b9937867f3e18efe559b87fa16171bb6bdc3c37",
+    "m1d_rewind.py": "1cb029bcc92544ccbc7efcffeeb9ec47a56692b984913a8d5bab7361a6cff8e4",
+    "m1d_prior_year.py": "e3b2f3ba3cf6f9289521438b9d62fa30b13fdcd635e633b0bd91d6b7f58f05a7",
+    "radar_capital.py": "ba7b275648a0f4d88c808bfcfd44ebec9efb41a4ab23052f5df7a1817f68e3e3"
+  },
+  "training_eligible": false,
+  "production_eligible": false,
+  "alignment": {
+    "overlap": 55,
+    "fields": [
+      "t",
+      "entry_time",
+      "entry",
+      "levels",
+      "score",
+      "side",
+      "model"
+    ],
+    "administrative_expiry_diffs": [
+      "V4.2/BTC-USDT-SWAP/1779688800.0/1779631200.0/M1-D/1779721200"
+    ]
+  },
+  "cross_checks": {
+    "BTC-USDT-SWAP": {
+      "day_ohlc": [],
+      "1H_close": [
+        "2022-12-18T08:00:00+00:00"
+      ],
+      "4H_close": [
+        "2022-12-18T00:00:00+00:00",
+        "2022-12-18T08:00:00+00:00"
+      ]
+    },
+    "ETH-USDT-SWAP": {
+      "day_ohlc": [
+        "2022-12-18T00:00:00+00:00"
+      ],
+      "1H_close": [],
+      "4H_close": [
+        "2022-12-18T00:00:00+00:00"
+      ]
+    }
+  },
+  "days": {
+    "BTC-USDT-SWAP": {
+      "unknown": 243,
+      "strong_up": 674,
+      "pullback": 603,
+      "low_range": 186,
+      "high_range": 146,
+      "strong_down": 364,
+      "bounce": 331
+    },
+    "ETH-USDT-SWAP": {
+      "unknown": 243,
+      "strong_up": 615,
+      "pullback": 601,
+      "low_range": 242,
+      "bounce": 350,
+      "strong_down": 376,
+      "high_range": 120
+    }
+  },
+  "counts": {
+    "BTC-USDT-SWAP": 733824,
+    "ETH-USDT-SWAP": 733824
+  },
+  "overall": [
+    {
+      "path": "fully_charged",
+      "account": "shared",
+      "model": "all",
+      "stage": "all",
+      "signals": 96,
+      "trades": 95,
+      "wins": 29,
+      "win_rate": 0.30526315789473685,
+      "payoff": 1.52010415979102,
+      "gross": -62.255533389981025,
+      "fees": 48.826675480032485,
+      "friction": 47.17575897546651,
+      "funding": -5.308511636573192,
+      "net": -152.94945620890667,
+      "max_dd": 0.2437072147737651,
+      "peak": "2022-08-04T19:50:00+00:00",
+      "trough": "2026-02-24T23:10:00+00:00",
+      "control_n": 95,
+      "control_real_r": -0.1714651984761903,
+      "control_null_r": 0.008098606106144433,
+      "control_diff_r": -0.1795638045823348,
+      "same_stage_n": 67,
+      "same_stage_real_r": -0.21021441257483062,
+      "same_stage_null_r": 0.13008467009243702,
+      "same_stage_diff_r": -0.3402990826672676
+    },
+    {
+      "path": "fully_charged",
+      "account": "BTC-USDT-SWAP",
+      "model": "all",
+      "stage": "all",
+      "signals": 43,
+      "trades": 43,
+      "wins": 18,
+      "win_rate": 0.4186046511627907,
+      "payoff": 1.4642304491006206,
+      "gross": 58.11743711423175,
+      "fees": 25.847455903869278,
+      "friction": 24.627033426719258,
+      "funding": -2.4298393691711153,
+      "net": 10.072787152814325,
+      "max_dd": 0.10618504317775956,
+      "peak": "2022-08-04T19:50:00+00:00",
+      "trough": "2025-06-30T05:15:00+00:00",
+      "control_n": 43,
+      "control_real_r": -0.01090511830846584,
+      "control_null_r": 0.007557940842156348,
+      "control_diff_r": -0.01846305915062216,
+      "same_stage_n": 31,
+      "same_stage_real_r": 0.020752552820168257,
+      "same_stage_null_r": 0.2272358891064658,
+      "same_stage_diff_r": -0.20648333628629753
+    },
+    {
+      "path": "fully_charged",
+      "account": "ETH-USDT-SWAP",
+      "model": "all",
+      "stage": "all",
+      "signals": 53,
+      "trades": 52,
+      "wins": 11,
+      "win_rate": 0.21153846153846154,
+      "payoff": 1.7019567396805682,
+      "gross": -113.63741342530925,
+      "fees": 25.784871427532945,
+      "friction": 25.18970146996203,
+      "funding": -3.154725072455326,
+      "net": -161.45726125034892,
+      "max_dd": 0.20751419652606007,
+      "peak": "2022-05-19T02:15:00+00:00",
+      "trough": "2026-12-02T08:05:00+00:00",
+      "control_n": 52,
+      "control_real_r": -0.304236033999501,
+      "control_null_r": 0.008545694689826949,
+      "control_diff_r": -0.31278172868932785,
+      "same_stage_n": 36,
+      "same_stage_real_r": -0.4091026327760796,
+      "same_stage_null_r": 0.04642667594146783,
+      "same_stage_diff_r": -0.4555293087175473
+    },
+    {
+      "path": "before_funding",
+      "account": "shared",
+      "model": "all",
+      "stage": "all",
+      "signals": 136,
+      "trades": 132,
+      "wins": 41,
+      "win_rate": 0.3106060606060606,
+      "payoff": 1.4634087047690785,
+      "gross": -95.15346058436552,
+      "fees": 62.90256161707996,
+      "friction": 60.891248944127135,
+      "funding": 0.0,
+      "net": -218.94727114557267,
+      "max_dd": 0.3067838108817791,
+      "peak": "2020-09-23T20:55:00+00:00",
+      "trough": "2026-02-24T23:10:00+00:00",
+      "control_n": 132,
+      "control_real_r": -0.21026442314272434,
+      "control_null_r": -0.13496375600419402,
+      "control_diff_r": -0.07530066713853034,
+      "same_stage_n": 99,
+      "same_stage_real_r": -0.2236746911374921,
+      "same_stage_null_r": -0.04653836676031347,
+      "same_stage_diff_r": -0.17713632437717858
+    },
+    {
+      "path": "before_funding",
+      "account": "BTC-USDT-SWAP",
+      "model": "all",
+      "stage": "all",
+      "signals": 64,
+      "trades": 63,
+      "wins": 22,
+      "win_rate": 0.3492063492063492,
+      "payoff": 1.3989761157662854,
+      "gross": -7.580428222226896,
+      "fees": 35.01311908104596,
+      "friction": 33.62314078085099,
+      "funding": 0.0,
+      "net": -76.21668808412387,
+      "max_dd": 0.18057750000496964,
+      "peak": "2020-09-23T20:55:00+00:00",
+      "trough": "2025-06-30T05:15:00+00:00",
+      "control_n": 63,
+      "control_real_r": -0.19413768947508644,
+      "control_null_r": -0.13331050987097776,
+      "control_diff_r": -0.06082717960410876,
+      "same_stage_n": 46,
+      "same_stage_real_r": -0.171496246893279,
+      "same_stage_null_r": 0.03376626423494204,
+      "same_stage_diff_r": -0.2052625111282211
+    },
+    {
+      "path": "before_funding",
+      "account": "ETH-USDT-SWAP",
+      "model": "all",
+      "stage": "all",
+      "signals": 72,
+      "trades": 69,
+      "wins": 19,
+      "win_rate": 0.2753623188405797,
+      "payoff": 1.572093552036112,
+      "gross": -89.98767554609815,
+      "fees": 32.62428091038838,
+      "friction": 31.806156079266323,
+      "funding": 0.0,
+      "net": -154.41811253575275,
+      "max_dd": 0.23158864463002704,
+      "peak": "2021-02-25T13:10:00+00:00",
+      "trough": "2026-12-02T08:05:00+00:00",
+      "control_n": 69,
+      "control_real_r": -0.22498883214361112,
+      "control_null_r": -0.13647324160408714,
+      "control_diff_r": -0.08851559053952394,
+      "same_stage_n": 53,
+      "same_stage_real_r": -0.268961642745677,
+      "same_stage_null_r": -0.11623672573732773,
+      "same_stage_diff_r": -0.15272491700834928
+    }
+  ]
+}
