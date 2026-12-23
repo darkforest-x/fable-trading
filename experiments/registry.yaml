@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-december-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 1956a02f35c9cf0bd1bce766f2aeea0f6da2bc47
-    status: active
+    source_commit: eacdf5b94b3b79314ece83abb9c08e1c73b77f95
+    status: inconclusive
     question: "How did the two original ranked M1-D gates behave after the 54-month cutoff on the last 22 completed UTC days?"
     single_variable: "Only advance the calendar. Same 60 retrospectively chosen names, two original groups, ranked before each NY week. Same M15 quote logic, held20 and prior20, original costs, controls and funding. No replacement from three failed candidates."
-    result: "Pending locked study."
+    result: "December 1 to 22 UTC prior20 2/2 +14.54 U vs +12.36/+14.52. Held20 1/1 +2.55 vs +8.48/+2.54. One NY week only, both trades already present in the original rolling receipts. No new independent fills."
     notes: "Short December 2026 check on complete UTC days. Earlier 26-name work partly overlaps. Separate new 34-name receipts. Truncate the incomplete final NY week at the stated cutoff. Do not annualize, optimize, promote or count forward decisions."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-december-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1d-m5-paths-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading

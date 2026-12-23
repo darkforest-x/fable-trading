@@ -50,3 +50,52 @@ def test_partial_records_are_not_full_rolling_intervals():
     assert callable(x.partial_evaluation())
     with pytest.raises(AssertionError):
         x.partial_metrics({"2026-11": 2.0, "2026-12": 1.0})
+
+
+def test_original_recent_trades_and_independent_short_market_control():
+    import csv
+    import json
+
+    summary = json.loads((x.ROOT / "summary.json").read_text())
+    before = x.m.rule.inputs(json.loads((x.m.rule.ROOT / "config.json").read_text()))[
+        -1
+    ]["recent"][1]
+
+    def original(rows):
+        return {
+            r["event"]: (r["time"], r["price"], r["net_r"])
+            for r in rows
+            if not r["draw"]
+        }
+
+    tickets = x.read("okx60-December-first-orders.json.gz")["book"]["tickets"]
+    assert original(tickets) == original(before)
+    source = x.read("okx60-December-inputs.json.gz")["rank"]
+    assert (
+        len(source["rates"]) == 60 and sum(map(len, source["rates"].values())) == 5340
+    )
+    positions = x.read("okx60-December-accounts.json.gz")
+    for tag in x.ARMS:
+        with (x.ROOT / f"okx60-{tag}.csv").open(encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        account = summary["total"][tag]
+        assert len(rows) == account["all"]["trades"] == account["signals"]
+        assert sum(float(r["净盈亏U"]) for r in rows) == pytest.approx(
+            account["all"]["net"]
+        )
+        assert len({row["纽约周"] for row in rows}) == 1
+        for row in rows:
+            sym = row["合约"]
+            event = row["事件ID"]
+            assert event in original(before)
+            assert source["weekly"][row["纽约周"]][sym][0] == int(row["上周排名"]) <= 20
+            assert tag in positions["record"]["gates"][event]
+            linked = sorted(
+                [v for v in tickets if v["event"] == event], key=lambda t: t["draw"]
+            )
+            assert [t["draw"] for t in linked] == [0, 1, 2]
+            assert len({t["time"] for t in linked}) == 3
+            assert len({t["end_i"] - t["i"] for t in linked}) == 1
+            assert all(
+                abs(t["i"] - linked[0]["i"]) > t["end_i"] - t["i"] for t in linked[1:]
+            )
