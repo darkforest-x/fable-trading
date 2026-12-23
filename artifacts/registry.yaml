@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1-four-subsets-okx82-20261223-v1
+    artifact_type: manifest
+    role: native_m1_four_subsets
+    source_repo: darkforest-x/fable-trading
+    source_commit: 9a8a2549b8809d71f74dc7568ae8c32b94fbe329
+    generator_commit: 9a8a2549b8809d71f74dc7568ae8c32b94fbe329
+    source_path: experiments/active/exp-spike-m1-four-subsets-okx82-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1-four-subsets-okx82-20261223-v1/summary.json
+    sha256: 8e77af525f8ab529b4d2faf743add6bc7684d9ef6bc517e2c9a945433f8b7e18
+    size_bytes: 132060
+    config_hash: 4075f095e41f9329c80e5cfe84df759b1b18bb1bc7ca0f91fc19a627d1d1fbb3
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Four M1 families on one book, no forward claim. See m1_four_subsets."
+
   - artifact_id: spike-m1-four-joint-okx82-20261223-v1
     artifact_type: manifest
     role: native_m1_four_joint
