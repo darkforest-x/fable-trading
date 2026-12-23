@@ -13,6 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from datetime import datetime, timezone
 
+import numpy as np
+
 from . import m1d_weekly_entry as base
 
 w, h, r, o = base.w, base.h, base.r, base.o
