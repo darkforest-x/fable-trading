@@ -1,0 +1,30 @@
+{
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "fixed": "V4.2 H1 single-side structure, first executable M15, t+5 quote. A and C long, B and D short. D includes standard and independent upper recovery tickets. Do not backfill a later signal, use previous complete weeks, no TP filter. Two half exits at original mid and far edge, five-minute mark, previously settled matched clocks. Keep original recovery-only D reference.",
+  "dates": [
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "production_eligible": false,
+  "training_eligible": false,
+  "registered": "2026-12-23T11:13:21.549576+00:00",
+  "parent": "exp-spike-m1-four-joint-okx82-20261223-v1",
+  "parent_hash": "4d0fda87694c697257aac02d83e201e5476d4b68821b346069aaddf8917c0c6a",
+  "question": "Which standalone and pooled contributions survive freeing up the same two slots?",
+  "single_variable": "Subset only on each frozen policy. All 15. Keep D reference. Net-first early selection for the chronological rule, also identify the qualifying early >65% choice. Retain all outcomes, already viewed dates. Isolate the hindsight policy separately.",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1_four_subsets"
+}

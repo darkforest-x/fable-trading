@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1-four-subsets-okx82-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7213890bc6de1c7152aa27fe342cb430b87548d5
+    status: active
+    question: "Which M1 families add net profit when the shared positions and wallet are actually reallocated?"
+    single_variable: "Eligible model subset only. Freeze the prior four funded rules. Enumerate 15 nonempty subsets without refitting or changing priority, barriers, fees, risk or marks."
+    result: "Pending locked study."
+    notes: "Descriptive attribution, results already viewed. Also isolate the all-year hindsight D rule for diagnosis. Prior-half ordering shown separately."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1-four-joint-okx82-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: d17f6ba82e12fbcac814a613d265421123622e1b
