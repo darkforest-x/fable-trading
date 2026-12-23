@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-rejection-width-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: a939bd975f7f6cdc6689f6ca014423abea8e8554
+    status: active
+    question: "Does the lookback of an upper-edge rejection at the first M1-D decision improve temporal stability?"
+    single_variable: "Only change the backward high window from 15 minutes to 5, 30 or 60 minutes using completed M5 candles. Keep final close below the identical H1 high, prior top 20, native first signal, room, funding, delayed entry, stop and targets unchanged. No TP filter."
+    result: "Pending locked study."
+    notes: "All 54 months were viewed for other rules. Lock one of three gates using June 2022 through May 2024 alone. Then keep all results for two subsequent fixed years and final half. Treat every outcome as historical only. Do not switch after selection."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-leave-one-out-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6645c51dfdbbd78e858aa13366179c16cbffcda0
