@@ -34,3 +34,55 @@ def test_cash_payoff_uses_compounded_admissions():
         {"all": {"accepted": [{"event": "b", "net": -50}], "end": 950}},
     ]
     assert round(p.amounts(parts)[1][1], 5) == -55
+
+
+def test_recreate_cash_summary_across_labels_and_dates():
+    import csv
+    import json
+
+    import pytest
+
+    record = p.w.feed.archived(p.ROOT, "okx60-accounts.json.gz")["record"]
+    checkpoint = json.loads((p.ROOT / "okx60-returns.json").read_text())
+    choice = json.loads((p.ROOT / "okx60-selection.json").read_text())
+    table = checkpoint["metrics"]
+    assert (
+        p.best(table["development"])
+        == checkpoint["development_choice"]
+        == choice["selected"]
+    )
+    assert table["development"] == choice["development"]
+    assert p.best(table["full"]) == checkpoint["full_hindsight"]
+    accounts = list(record["accounts"].values())
+    for group, subset in (
+        ("development", accounts[:4]),
+        ("later", accounts[4:]),
+        ("last_year", accounts[-2:]),
+        ("last_half", accounts[-1:]),
+        ("full", accounts),
+    ):
+        for tag, metric in table[group].items():
+            cash = []
+            factor = 1.0
+            for row in subset:
+                paid = row[tag]["all"]
+                cash.extend(factor * v["net"] for v in paid["accepted"])
+                factor *= paid["end"] / 1000
+            assert sum(cash) == pytest.approx(metric["net"])
+            assert len(cash) == metric["trades"]
+            pos = [v for v in cash if v > 0]
+            neg = [-v for v in cash if v < 0]
+            assert len(pos) == metric["wins"]
+            assert len(cash) / (len(subset) * 6) == metric["per_month"]
+            if pos and neg:
+                assert (sum(pos) / len(pos)) / (sum(neg) / len(neg)) == pytest.approx(
+                    metric["payoff"]
+                )
+                assert sum(pos) / sum(neg) == pytest.approx(metric["profit_factor"])
+    for k in p.EXTRA:
+        with (p.ROOT / f"okx60-{k}.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.reader(f))[1:]
+        assert len(rows) == table["full"][k]["signals"]
+        assert sum(float(v[26]) for v in rows if v[26]) == pytest.approx(
+            table["full"][k]["net"]
+        )

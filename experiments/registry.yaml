@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-profit-first-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 011a90393c562284daac4b209251f03dadee999c
-    status: active
+    source_commit: d62e7190d79d39c51373152d949942ac5c7b20bc
+    status: inconclusive
     question: "Can the planned average price of the two original equal exits improve realized payoff or allow more profitable M1-D opportunities?"
     single_variable: "Use the same 1R comparison at first M15 confirmation with the known average of the two native exit levels. Screen alone, require it alongside the prior union or allow it to complement that union. Keep the base far-room condition. No new stop or exit, timing, risk, fee, TP outcome or rank change."
-    result: "Pending locked study."
+    result: "Initial 24 months chose either up-volume or prior top 20 by funded net. Later 82 of 111 +206.36 vs +4.12 and +55.44. Full 130 of 173 +360.22, payoff 0.58, PF 1.75. Broader split geometry added 14 trades but cut net to +301.59. No forward inference."
     notes: "Owner clarified the objective: maximize funded net, with over 65 percent net wins and useful frequency. Compare payoff, profit factor, frequency, matched net and drawdown. Losses in individual months and halves are disclosed risks, not automatic vetoes. All history already inspected. No retuning."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-profit-first-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1d-turnover-december-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading

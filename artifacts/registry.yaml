@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-profit-first-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_profit_first
+    source_repo: darkforest-x/fable-trading
+    source_commit: d62e7190d79d39c51373152d949942ac5c7b20bc
+    generator_commit: 330e8690cd0f13893c52ff92326dd789b078b0e9
+    source_path: experiments/active/exp-spike-m1d-profit-first-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-profit-first-okx60-20261223-v1/summary.json
+    sha256: 02469b37ae52924ad8df53e6217d1e3c899ed405cdd56bcfe8dd53a808aaf300
+    size_bytes: 4875482
+    config_hash: 147a7c65a4477a9555ed39c157cf045c05d441674d659625b6feab18b824a7ac
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Net-first comparisons with original barriers. Historical only. See m1d_profit_first."
+
   - artifact_id: spike-m1d-turnover-transfer-okx22-20261223-v1
     artifact_type: manifest
     role: native_m1d_turnover_transfer
