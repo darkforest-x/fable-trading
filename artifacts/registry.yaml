@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-first-seen-okx26-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_first_seen
+    source_repo: darkforest-x/fable-trading
+    source_commit: 5c6be04b1810838f428ca8fdc96c2a7d93df26fe
+    generator_commit: f71ccd8faa710f93f2539db0477588db3de617f8
+    source_path: experiments/active/exp-spike-m1d-first-seen-okx26-20261223-v1/receipt.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-first-seen-okx26-20261223-v1/receipt.json
+    sha256: 0731a162c8fae682ff116e3a83662b0c9597b539a91e834de8529260f67e6b27
+    size_bytes: 794
+    config_hash: 8739ef8d6ef1978a8f121d5027d53f867cde08a8a872072cdd72717ec8dccc50
+    data_cutoff: "2026-12-23T07:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Read-only one-close observation, no money, historical signal backfill or production changes."
+
   - artifact_id: spike-m1d-btc-hour-okx34-20261223-v1
     artifact_type: manifest
     role: native_m1d_btc_hour
