@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-annual-roster-okx288-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 34f3a48da27cf2bdfb3d4077299abc596da1f74d
+    status: active
+    question: "Can fixing the liquid roster before the year preserve the M1-D first rejection when new weekly listings changed the last half?"
+    single_variable: "Roster construction only. Freeze top 60 by the seven UTC days before the first NY week from the recoverable OKX crypto roster. Keep weekly top 20 inside this list, compared to original 60 and unrestricted weekly top 20. Run both previously locked standard and M5 confirmations, no outcome or TP screen. Never replace missing names."
+    result: "Pending locked study."
+    notes: "December 2025 through November 2026 UTC, two flat native half-year books and one compounded year. No selection. Reproduce original 60 both halves and latest dynamic ledger. Require both halves and the year to pass existing gates. Known survivor bias, historical only."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-common-weeks-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 2c56ff78ad2eb881dfeeb2525e8e54f4b8a411ce
