@@ -1,0 +1,13 @@
+{
+  "experiment_id": "exp-spike-m1a-missed-okx26-20261223-v1",
+  "variable": "V3 structure clock 15m versus H1. Same NY Monday box, 15m rejection observation, native first active M1-A per wave, no score filter. BTC reference only. Same 25 tradables as available in both parent feeds.",
+  "parents": ["exp-spike-chart-quarter-okx26-20261219-v1", "exp-spike-m1-quarter-okx26-20261219-v1"],
+  "periods_utc": ["2025-12-01", "2026-06-01", "2026-12-01"],
+  "selection": "Non-overlapping preceding and primary periods. Reused historical validation, no fresh holdout. Exclude out-of-period events, overlapping rolling window and current illustrative ETH week. No grid.",
+  "match": "Same symbol, NY week and same swept low in the containing hour (before execution filters). Secondary strict view: no H1 M1-A at all that coin-week. Also tag H1 M1-C at the same low. Absence is retrospective, never a trading filter.",
+  "pnl": "Reuse original independent equal half-leg NautilusTrader 1.231.0 receipts, next 5m close, minimum risk distance 0.2%, original stop at sweep low x0.9985. Mid and MonH limits, sibling breakeven policy, original expiry and OHLC order, alternative OLHC on ambiguity. OKX Lv1 2026-10-23 maker 2bp taker 5bp, market friction 5bp per market fill, historical funding. Net-positive parent = win. Equal notional % per trade and independent R. No portfolio compounding.",
+  "controls": "Frozen up to two nonoverlapping-with-source random clocks per parent, same symbol, half, +/-30 days, NY 6h bucket and minute, trailing 24h volatility bucket, relative levels, span and costs. Average per parent. Paired subset and all trades separately, NY week cluster bootstrap 10000 draws, seed 20261223.",
+  "images": "All archived M1-A activations including ineligible plans. Native V3 historical chart TP > 3% unrounded. Use final chart rejection and highest wick from its 15m bar through NY week end, including post-stop. Retain first signal separately. Render OHLC, never substitute secondary retests for first actionable prices. Same venue OKX in-memory 15m with 5m cross-check if necessary. No candle files written.",
+  "training_eligible": false,
+  "production_eligible": false
+}
