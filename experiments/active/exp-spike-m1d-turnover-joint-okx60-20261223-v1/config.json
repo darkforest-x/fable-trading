@@ -1,0 +1,79 @@
+{
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "gate": "Net win rate strictly over 65 percent, positive PnL, at least 20 annual fills and 8 per half, both half nets positive, drawdown at most 35 percent, matched equity above the two-draw mean. Also report each half independently.",
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "dates_utc_exclusive": [
+    "2022-06-01",
+    "2022-12-01",
+    "2023-06-01",
+    "2023-12-01",
+    "2024-06-01",
+    "2024-12-01",
+    "2025-06-01",
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "production_eligible": false,
+  "training_eligible": false,
+  "registered": "2026-12-23T10:19:39.572716+00:00",
+  "parents": {
+    "exp-spike-m1d-early-touch-okx60-20261223-v1": "543c56be1a66e8cb16d5b98857ded369803381c8f88cbcc393fdc793ede0a547",
+    "exp-spike-m1d-m5-paths-okx60-20261223-v1": "d71b38f7c14bcca4912d0e7458cdd35a3f0c6b0ddf52784d7c7cba076b4c6b19",
+    "exp-spike-m1d-rejection-width-okx60-20261223-v1": "f557520ac18267c557381c877e2efdab722cafbe09cf5626f159ce3319954cad",
+    "exp-spike-m1d-settled-sign-okx60-20261223-v1": "ea377a1ecb2ef8a1d54703ba907eb91bcc1fe3bca1e35ee0931e453dd194179a",
+    "exp-spike-m1d-relative-btc-okx60-20261223-v1": "f11e92eb7be3acb1ccd7552904640d84cbab9b525e5f2dd09612b5c7cf6da847",
+    "exp-spike-m1d-own-turnover-okx60-20261223-v1": "f2271b7c8a80bb6ade53d19f26c04d5f7b78ff6f549d1c5fb143ebb25b995933"
+  },
+  "question": "After appending the two turnover signs to all sixteen earlier OKX60 M1-D labels on the same 54 months, do historical win rate and paired net R clear their reference levels after accounting for multiple comparisons?",
+  "single_variable": "Only change uncertainty accounting on frozen trades. Use common NY calendar weeks, with all rules and both endpoints resampled together. Include every label of the six registered sources. Never retune, rescore or choose a strategy. No new trade PnL.",
+  "cuts": "Same OKX60 retrospective 54 months. Use original funded wins and original independent net R versus the mean of both matched timings on paired events only. Include empty weeks. Four consecutive week circular block bootstrap, single-week sensitivity, one-sided approximate 95 percent simultaneous lower limits from the max standardized centered error. Confirm each previous win and paired estimate. Original stability gates unchanged.",
+  "estimands": [
+    "funded_win",
+    "paired_delta_r"
+  ],
+  "arms": [
+    "prior20",
+    "held20",
+    "early20",
+    "lower_high",
+    "lower_close",
+    "two_inside",
+    "last05",
+    "last30",
+    "last60",
+    "unranked",
+    "positive",
+    "ex_btc",
+    "vs05",
+    "vs15",
+    "vs60",
+    "vs240",
+    "rising",
+    "falling"
+  ],
+  "start_week": "2022-05-30",
+  "end_week_inclusive": "2026-11-30",
+  "blocks": [
+    4,
+    1
+  ],
+  "seed": 20261223,
+  "draws": 10000,
+  "level": 0.95,
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_turnover_joint",
+  "baseline": "d5e1d2ff37c1d689d842de40822c10c4da5813e4ef7a0649926270eff24d69d4"
+}
