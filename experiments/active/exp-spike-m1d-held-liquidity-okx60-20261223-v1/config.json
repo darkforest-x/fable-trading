@@ -1,0 +1,38 @@
+{
+  "registered": "2026-12-23T07:35:05.149974+00:00",
+  "parent": "exp-spike-m1d-m5-hold-okx60-20261223-v1",
+  "parent_config": "f1f7ab1badf61039e55b9365c3552d646b6877aec68f8c8ef99a2fb63a1cf0a8",
+  "inspected_30m": "ad360eaafdeccae20f08962e718a2d82559c9fc7af7fc307b4ec2ca95211fa7c",
+  "question": "Does the prior-week liquidity slice of the held rejection survive a separate earlier pooled year using only prior turnover?",
+  "single_variable": "Same M5 hold versus no hold among prior20. Fixed parent edge, original 60 roster, first event, weekly ranks, slippage, funding, two slots, exits, and controls. No other gate or rank.",
+  "cuts": "Earlier June 2023 through May 2024. Registered before new 34 earlier year scoring. Selection follows 30 viewed months. Existing earlier 26 performance already examined for other rules. Roster survival and re-use preclude forward claims. Parent primary not replaced.",
+  "dates_utc_exclusive": [
+    "2023-06-01",
+    "2023-12-01",
+    "2024-06-01"
+  ],
+  "arms": [
+    "prior20",
+    "held20"
+  ],
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "acceptance": "Same annual and half-year gates on earlier year. Also compare to prior20 and original matched controls. No new candidate selection. Prior viewed 30 months already missed sample and random requirements, regardless of earlier score.",
+  "input": "Same 60 prior full UTC week OKX volCcyQuote as parent, original native paid tickets. Validate sparse marks against both source accounts with actual delayed payments. No replacement deposits.",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_held_liquidity",
+  "training_eligible": false,
+  "production_eligible": false
+}

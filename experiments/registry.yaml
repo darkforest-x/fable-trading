@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-held-liquidity-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 85b4999b609b3fe9f41cfecbdef71521e0c22da9
+    status: active
+    question: "Does the prior-week liquidity slice of the held rejection survive a separate earlier pooled year using only prior turnover?"
+    single_variable: "Same M5 hold versus no hold among prior20. Fixed parent edge, original 60 roster, first event, weekly ranks, slippage, funding, two slots, exits, and controls. No other gate or rank."
+    result: "Pending independent historical replay."
+    notes: "Earlier June 2023 through May 2024. Registered before new 34 earlier year scoring. Selection follows 30 viewed months. Existing earlier 26 performance already examined for other rules. Roster survival and re-use preclude forward claims. Parent primary not replaced."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-m5-hold-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 8abb1541127f1548bc739c562df49a9911883e47
