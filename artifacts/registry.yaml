@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-turnover-removal-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_turnover_removal
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1dba33a4325a183dae982d51c25108151b0d4f03
+    generator_commit: 1dba33a4325a183dae982d51c25108151b0d4f03
+    source_path: experiments/active/exp-spike-m1d-turnover-removal-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-turnover-removal-okx60-20261223-v1/summary.json
+    sha256: 68770e3aeabfac0940965d8e1312f13271599776e1144ef46b5f670d6c7ee033
+    size_bytes: 126476
+    config_hash: e7593524af3d67fa982c8f7dcee972ac12351792be4aef71edab079262e62652
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Frozen turnover confirmations deletion diagnostic. No re-ranking or replacements. See m1d_turnover_removal."
+
   - artifact_id: spike-m1d-turnover-pair-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_turnover_pair
