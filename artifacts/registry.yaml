@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-turnover-transfer-okx22-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_turnover_transfer
+    source_repo: darkforest-x/fable-trading
+    source_commit: 330e8690cd0f13893c52ff92326dd789b078b0e9
+    generator_commit: 330e8690cd0f13893c52ff92326dd789b078b0e9
+    source_path: experiments/active/exp-spike-m1d-turnover-transfer-okx22-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-turnover-transfer-okx22-20261223-v1/summary.json
+    sha256: dd81d08c51a9bef17ee1c81dd437abb883db1263e438ccefe6de3b4310e0274f
+    size_bytes: 209017
+    config_hash: 6390b2f8b4ab696cc0a2e235c2c438b860809c930669aa008e62330ac090be05
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Turnover transfer on a disjoint supported roster, no forward claim. See m1d_turnover_transfer."
+
   - artifact_id: spike-m1d-turnover-december-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_turnover_december
