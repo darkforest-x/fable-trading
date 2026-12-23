@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-crypto-rank-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_crypto_rank
+    source_repo: darkforest-x/fable-trading
+    source_commit: 71c554dae547ad8af03f681d81a3ddce7cba61b2
+    generator_commit: 71c554dae547ad8af03f681d81a3ddce7cba61b2
+    source_path: experiments/active/exp-spike-m1d-crypto-rank-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-crypto-rank-okx60-20261223-v1/summary.json
+    sha256: 377fb2ec549804854c3bb8ac7bbbb14721e2b9309ba341a143df330ba21c4ef3
+    size_bytes: 34894
+    config_hash: f91924e7221e48906b1acb1b091e0b839ccc0bd745a571f535346cff91471760
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Same ranks, restrict listed competition to crypto. See m1d_crypto_rank."
+
   - artifact_id: spike-m1d-listed-rank-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_listed_rank

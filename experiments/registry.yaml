@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-crypto-rank-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: dca279ce6c0328751b216700c21452855b14829a
-    status: active
+    source_commit: 71c554dae547ad8af03f681d81a3ddce7cba61b2
+    status: inconclusive
     question: "Does the recent M1-D ranking sensitivity persist when current rank competition is restricted to crypto?"
     single_variable: "Change only the asset category of listed competition to OKX instCategory 1. Keep the same complete retired crypto weeks, 60 trade origins, timing, native receipts, portfolio and matched controls."
-    result: "Pending locked study."
+    result: "Same latest half after limiting current ranking to 288 crypto contracts. Base 3/7 -12.62 U vs +27.63/-3.88. Held 3/6 -1.80 U vs +25.49/-11.22. Only ONDO restored. Same 60 signal names, partial competition."
     notes: "Same observed June to November 2026 half and exact same weekly amounts. Exclude current stocks and commodities from the competition. Report partial ranks and all losses. Do not add any instruments to the trade ledger."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-crypto-rank-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1d-listed-rank-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
