@@ -19,6 +19,40 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1-five-fifteen-okx26-20261223-v1
+    artifact_type: manifest
+    role: native_m1_five_fifteen
+    source_repo: darkforest-x/fable-trading
+    source_commit: 97e4ed6279ec15fab1211f9d7365b6db3ed1b066
+    generator_commit: dbb4a24035c4eeeafc56da1f66a59f5ecb8c707e
+    source_path: experiments/active/exp-spike-m1-five-fifteen-okx26-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1-five-fifteen-okx26-20261223-v1/summary.json
+    sha256: 93341207459bf733c2118ddb4f492f945b2bb5ed3a5af28b95dc752eda1ae146
+    size_bytes: 11873
+    config_hash: e1d23ed945e010590ac6ce2eaf5d5758516f5882e0a9f95bb05b7583d4610d9a
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Later-clock NT receipts with matched controls and paired timing audit. See m1_five_fifteen module and config."
+
+  - artifact_id: spike-m1-five-fifteen-okx26-20261223-v1-eth
+    artifact_type: manifest
+    role: eth_screen_native_clocks
+    source_repo: darkforest-x/fable-trading
+    source_commit: 97e4ed6279ec15fab1211f9d7365b6db3ed1b066
+    generator_commit: 97e4ed6279ec15fab1211f9d7365b6db3ed1b066
+    source_path: experiments/active/exp-spike-m1-five-fifteen-okx26-20261223-v1/eth_case.json
+    storage_uri: repo://experiments/active/exp-spike-m1-five-fifteen-okx26-20261223-v1/eth_case.json
+    sha256: ec4023b43182b563c44a35107e54a908c87919219c9b2eb989234df91c19cee8
+    size_bytes: 1683
+    config_hash: e1d23ed945e010590ac6ce2eaf5d5758516f5882e0a9f95bb05b7583d4610d9a
+    data_cutoff: "2026-12-23T04:40:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "ETH screenshot verification only. Excluded from returns. See m1_five_example. Post-hoc chronological subset eth_like.csv SHA256 ec6e0eeb5a71fd5bee53c67cad87017ae7398be10d2056c46583fd458fb081be."
+
   - artifact_id: spike-m1b-confirm-okx26-20261223-v1
     artifact_type: manifest
     role: native_m1b_confirmation
