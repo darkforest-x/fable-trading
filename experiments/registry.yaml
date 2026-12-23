@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1-raw-six-okx2-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6e670430576dcbe53a77ed98308488e864a599e5
-    status: active
+    source_commit: c7b29e5d080b392698254bf81877563f5b3d2f1e
+    status: rejected
     question: "How do all raw M1-A/B/C/D executable signals perform on BTC and ETH across the same six phases?"
     single_variable: "Remove the four-model optimized admission policy. Keep original detector validity, first quote, Monday range, exits, data, matched control protocol, costs and shared capital frozen."
-    result: "Pending locked study."
+    result: "BTC ETH shared 1000 USDT, no optimized gates. Fully charged from 2022-01-16 16 UTC to 2026-12-23 UTC exclusive: 291 signals, 266 fills, 68 wins, 25.56% win rate, 1.95 payoff, -437.30 U, 46.27% maximum DD versus 95 fills and -152.95 U filtered. 262 matches, mean gap -0.098 R. From 2020 before funding: 408 signals, 367 fills, 181 A/B fills, -473.85 U, 55.09% DD. No stable edge established."
     notes: "Use all available prices, separate unclassified warmup and incompletely funded spans. Preserve matched controls and the 1000 USDT shared portfolio. Descriptive attribution only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1-raw-six-okx2-20261223-v1]
 
   - experiment_id: exp-spike-m1-six-okx2-20261223-v1
     source_repo: darkforest-x/fable-trading

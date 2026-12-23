@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1-raw-six-okx2-20261223-v1
+    artifact_type: manifest
+    role: native_m1_raw_six
+    source_repo: darkforest-x/fable-trading
+    source_commit: c7b29e5d080b392698254bf81877563f5b3d2f1e
+    generator_commit: c7b29e5d080b392698254bf81877563f5b3d2f1e
+    source_path: experiments/active/exp-spike-m1-raw-six-okx2-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1-raw-six-okx2-20261223-v1/summary.json
+    sha256: e985b4fd9e0a410e273f7a966c521a398460d922c6acc0a55be3d85d34d96178
+    size_bytes: 9726
+    config_hash: 9d012426c9f5da4fe6e3acc0e7107e1e8d2010d76906130429f310709456309d
+    data_cutoff: "2026-12-23T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "BTC and ETH raw M1 six regime ablation, no forward claim. See m1_raw_six."
+
   - artifact_id: spike-m1-six-okx2-20261223-v1
     artifact_type: manifest
     role: native_m1_six
