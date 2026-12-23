@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-held-2022-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 5789597ce421dcb4660f5ae822d9e687af193ca8
-    status: active
+    source_commit: c6b83a21062896b9f24970ce3e6a961475d55965
+    status: rejected
     question: "Does the fixed M1-D held20 rule survive June 2022 through May 2023 on the same retrospective OKX60 roster?"
     single_variable: "Move the calendar back one year. Keep pre-week seven-day UTC quote volume ranks, all filters, execution and two controls fixed. Compare prior20, never switch. Pool the original 26 plus 34 before allocating 1000 USDT."
-    result: "Pending independent historical replay."
+    result: "June 2022 to May 2023 held20 11/15 +26.19 U vs -46.64 and -3.96, insufficient counts 8 and 7. Linked 54 months 56/71 +172.37 U, DD 3.02%, controls -51.69 and -97.32, 41 of 43 rolling years positive. Prior20 86/112 +237.72 U but latest half negative."
     notes: "Historical only. The 26-name history was inspected earlier. The separate 34-name unranked base, rejection and held arms are diagnostics on an earlier transfer. Primary pooled held20 must pass the unchanged annual and both half tests. No reselection."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-held-2022-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1-family-held-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading

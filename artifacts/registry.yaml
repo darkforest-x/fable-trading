@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-held-2022-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_held_2022
+    source_repo: darkforest-x/fable-trading
+    source_commit: c6b83a21062896b9f24970ce3e6a961475d55965
+    generator_commit: c6b83a21062896b9f24970ce3e6a961475d55965
+    source_path: experiments/active/exp-spike-m1d-held-2022-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-held-2022-okx60-20261223-v1/summary.json
+    sha256: 07a96f2186f27c4c7b0d3e5329a34c1401992068102737cae15f9b7098e494c6
+    size_bytes: 176747
+    config_hash: 2858d8ff16cacab7a29163c3f3a6abb23f44b551c1eca63bddf515368e1ff6a8
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Earlier calendar check through May 2023, plus linked history through November 2026. See m1d_held_2022."
+
   - artifact_id: spike-m1-family-held-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1_family_held

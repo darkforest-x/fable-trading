@@ -109,3 +109,83 @@ def test_validate_both_native_timeframes_separately(monkeypatch):
     native[1, 2] = 12
     with pytest.raises(AssertionError):
         u.differences(feed)
+
+
+def test_archived_replicate_and_extend_without_reselection():
+    import csv
+    import json
+    from datetime import datetime, timedelta
+    from decimal import Decimal
+
+    s = json.loads((u.ROOT / "summary.json").read_text())
+    assert s["checks"]["parent_accounts"] == 16
+    obj = u.w.feed.archived(u.POOLED, "okx60-accounts.json.gz")
+    ranks = u.w.feed.archived(u.POOLED, "okx60-ranks.json.gz")
+    assert len(ranks["daily"]) == 60
+    for week, values in ranks["weekly"].items():
+        end = u.o.millis(week)
+        raw = {
+            symbol: [
+                Decimal(v) for k, v in bars.items() if end - 7 * u.w.DAY <= int(k) < end
+            ]
+            for symbol, bars in ranks["daily"].items()
+        }
+        counts = {symbol: sum(nums) for symbol, nums in raw.items() if len(nums) == 7}
+        assert sorted(counts, key=lambda sym: (-counts[sym], sym)) == sorted(
+            values, key=lambda sym: values[sym][0]
+        )
+        assert all(
+            values[sym] == [i + 1, str(counts[sym])]
+            for i, sym in enumerate(sorted(counts, key=lambda sym: (-counts[sym], sym)))
+        )
+    issues = u.read("okx34-disputes.json.gz")
+    assert len(issues["disputes"]) == s["checks"]["disputes"]
+    assert (
+        u.overlap(obj["windows"], issues["disputes"]) == s["checks"]["dispute_overlaps"]
+    )
+
+    def table(loc, tag):
+        with (loc / ("okx60-" + tag + ".csv")).open(encoding="utf-8-sig") as handle:
+            return list(csv.DictReader(handle))
+
+    for tag in u.q.ARMS:
+        first = table(u.POOLED, tag)
+        second = table(u.z.ROOT, tag)
+        allrows = table(u.ROOT, tag)
+        expected = set()
+        for key, entry in obj["events"].items():
+            rank, amount = ranks["weekly"][entry["week"]].get(
+                entry["symbol"], [0, None]
+            )
+            assert [rank, amount] == [entry["rank"], entry["amount"]]
+            v = obj["subbars"][key]
+            if (
+                1 <= rank <= 20
+                and max(v[:3]) >= v[6] > v[5]
+                and (tag == "prior20" or max(v[:2]) >= v[6] > max(v[4:6]))
+            ):
+                expected.add(key)
+        assert {r["事件ID"] for r in first} == expected
+        assert [(r["事件ID"], r["账户状态"]) for r in allrows] == [
+            (r["事件ID"], r["账户状态"]) for r in first + second
+        ]
+        for row in allrows:
+            t, quote = [
+                datetime.fromisoformat(row[k].replace("Z", "+00:00"))
+                for k in ("确认时间UTC", "报价UTC")
+            ]
+            assert quote - t == timedelta(minutes=5)
+            assert (
+                datetime.fromisoformat(row["上周截止UTC"].replace("Z", "+00:00")) <= t
+            )
+        for rows, report in ((first, s), (allrows, s["history_54_months"])):
+            acc = report["total"][tag]
+            assert len(rows) == acc["signals"]
+            net = [float(x["净盈亏U"]) for x in rows if x["账户状态"] == "已成交"]
+            assert len(net) == acc["all"]["trades"]
+            assert sum(v > 0 for v in net) == acc["all"]["win"]
+            assert sum(net) == pytest.approx(acc["all"]["net"], abs=1e-5)
+            assert sum(acc["all"]["monthly"].values()) == pytest.approx(
+                sum(net), abs=1e-5
+            )
+        assert s["history_54_months"]["checks"]["accounts"] == 72
