@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-prior-year-okx26-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_prior_year
+    source_repo: darkforest-x/fable-trading
+    source_commit: b99413feae63d705c77424176ce4ac72f80d1c24
+    generator_commit: b99413feae63d705c77424176ce4ac72f80d1c24
+    source_path: experiments/active/exp-spike-m1d-prior-year-okx26-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-prior-year-okx26-20261223-v1/summary.json
+    sha256: 575b0b6895c95df55e051ebbed762e3a44b4dad763c2964909d09f16aaccc55d
+    size_bytes: 128755
+    config_hash: b04689ffb9173b102bf2a64a11264ffc1b2ee36af445e2bf1ebf250934b46261
+    data_cutoff: "2024-06-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Prior calendar, pinned Swift signals, native orders and matched accounts. See m1d_prior_year and config."
+
   - artifact_id: spike-m1d-rewind-okx26-20261223-v1
     artifact_type: manifest
     role: native_m1d_rewind

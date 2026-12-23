@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-prior-year-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 62a161fb7fdb8d25dded6ca6cccc771c32f97977
-    status: active
+    source_commit: b99413feae63d705c77424176ce4ac72f80d1c24
+    status: rejected
     question: "Does frozen M1-D far-room exceed 65 percent after costs with two positive half-years on a full earlier year?"
     single_variable: "Only the calendar moves, from June 2023 through May 2024. Fixed gate, baseline, native fills, costs, capacity, matching and assessment criteria."
-    result: "Pending independent historical replay."
+    result: "Earlier year 18/24 +26.02 USDT vs paired -9.24 and -4.76, but first half 7/12 -20.85. Failed both-positive criterion. Across all 7 halves 68/89 +193.99 DD 4.11 percent, outside selection 45/62. No deployment."
     notes: "Parent exp-spike-m1d-rewind-okx26-20261223-v1. One earlier year specified after a four-trade replication. Always retain that weakly powered result. No new search."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-prior-year-okx26-20261223-v1]
 
   - experiment_id: exp-spike-m1d-rewind-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
