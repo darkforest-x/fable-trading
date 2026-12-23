@@ -39,6 +39,13 @@ def build_module(directory: Path, *, family=False):
                 path.read_text(), "m1.longConfirmed.suffix(3)", "m1.longConfirmed"
             )
             if family:
+                # As in radar.retest_clock for the original H1 parent, the
+                # structure stays closed on the hour while 15m wicks advance.
+                body = replace_one(
+                    body,
+                    "return closeSec <= lastClosedCloseTime + 1.0",
+                    "return closeSec <= (cutoffTime ?? lastClosedCloseTime) + 1.0",
+                )
                 body = replace_one(
                     body, "m1.shortConfirmed.suffix(3)", "m1.shortConfirmed"
                 )

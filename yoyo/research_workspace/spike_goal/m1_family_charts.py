@@ -20,6 +20,7 @@ from PIL import Image
 
 from . import m1a_missed as prior
 from . import m1a_replay as replay
+from .m1_family_context import contexts, native_context
 from .m1a_check import table
 from .observe import PERIODS, QUARTER, ROOT, sha
 
@@ -243,7 +244,13 @@ def annotate(p, bars, r, a, source, lookup, root):
             and (Decimal(str(a["sweep_price"])) - Decimal(str(low))) * 1000
             <= (Decimal(str(high)) - Decimal(str(low))) * 1618
         )
+    if a.get("first_score") != r["score"]:
+        raise ValueError(
+            ("initial score mismatch", r["event"], a.get("first_score"), r["score"])
+        )
     hit = qualifies(side, a["signal_price"], a["peak"])
+    if hit and a["peak_ms"] < a["signal_ms"] - QUARTER:
+        raise ValueError(("target before entry bar", r["event"]))
     prefix = Path(CLOCKS[r["clock"]]) / r["model"]
     if r["clock"] == "15m" and r["model"] == "M1-A":
         old = lookup[r["event"]]
@@ -276,7 +283,7 @@ def annotate(p, bars, r, a, source, lookup, root):
     return a
 
 
-def render(exe, root, cache=None, workers=3):
+def render(exe, root, cache=None, workers=3, hourly=None):
     root = root.resolve()
     for clock in CLOCKS.values():
         for m in MODELS:
@@ -287,6 +294,8 @@ def render(exe, root, cache=None, workers=3):
     client = replay.audit.base.History()
     if cache is None:
         cache = load(work, client)
+    if hourly is None:
+        hourly = contexts(cache, client)
     logs = root / ".labels"
     logs.mkdir(exist_ok=True)
 
@@ -310,6 +319,7 @@ def render(exe, root, cache=None, workers=3):
                             )
                         source, bars = cache[key]
                         p = packet(key, work[key], bars, root)
+                        p.update(native_context(hourly[sym], l + WARM, h))
                         proc.stdin.write(json.dumps(p, allow_nan=False) + "\n")
                         proc.stdin.flush()
                         line = proc.stdout.readline()
