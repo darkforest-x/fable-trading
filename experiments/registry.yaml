@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-turnover-removal-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4068a4d176033b9d96c0363bf6b6228457c92a1d
+    status: active
+    question: "Does the net performance of either of the two higher-count M1-D confirmations, rising turnover or its union with prior top 20, depend on a single contract?"
+    single_variable: "Omit one contract at a time after frozen 60-name turnover flags. No replacement or re-ranking. Independently restore 1000 U equity, slots, drawdown and controls from the same native tickets for each stress."
+    result: "Pending locked study."
+    notes: "All 60 deletions per arm plus intact baselines. No tuning or shortlist. Report continuous 54-month and stand-alone latest half, losses and paired margins. Reuse unchanged halves only after full ledger checks. Viewed history, no forward claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-turnover-pair-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: bb481cdd058d009226eec713d70e196e18a8aa1f
