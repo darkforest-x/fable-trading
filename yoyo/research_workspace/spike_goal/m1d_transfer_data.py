@@ -90,6 +90,19 @@ def bin_bars(x, n):
     )
 
 
+def traded_bars(x, n):
+    """A zero-volume prefix carries the previous close, never an opening trade."""
+    z = x.reshape(-1, n, 6)
+    active = z[:, :, 5] > 0
+    out = bin_bars(x, n)
+    first = active.argmax(axis=1)
+    traded = active.any(axis=1)
+    out[traded, 1] = z[np.arange(len(z)), first, 1][traded]
+    for col, fill, fn in ((2, -np.inf, np.max), (3, np.inf, np.min)):
+        out[traded, col] = fn(np.where(active, z[:, :, col], fill), axis=1)[traded]
+    return out
+
+
 def zip_five(client, s, month):
     url = f"{data.MONTH}/{month.replace('-', '')}/{s}-candlesticks-{month}.zip?v=999"
     blob = data.fetch(client, url)
@@ -109,7 +122,10 @@ def zip_five(client, s, month):
     end = int(x[-1, 0]) + 60000
     assert left % o.FIVE == end % o.FIVE == 0
     data.check(x, left, end, 60000)
-    return bin_bars(x, 5), url, hashlib.sha256(blob).hexdigest()
+    direct = bin_bars(x, 5)
+    actual = traded_bars(x, 5)
+    disputed = actual[(actual != direct).any(axis=1), 0].astype(np.int64)
+    return actual, url, hashlib.sha256(blob).hexdigest(), disputed
 
 
 def read_file(s, k):
@@ -207,3 +223,133 @@ class Feed:
         with ThreadPoolExecutor(5) as pool:
             list(pool.map(work, todo))
         return len(dest), len(todo)
+
+
+def funding(feed):
+    """Keep actual OKX archive timestamps. Check hourly alignment and all joins."""
+    rates = {}
+    assert set(feed.rates) == set(feed.fees)
+    for (s, _), (rows, _, _) in sorted(feed.rates.items()):
+        for stamp, value in rows:
+            h.funding.f.merge(rates.setdefault(s, {}), stamp, value)
+    last = {}
+    for q in feed.qs.values():
+        q["funding"] = {}
+        for s, span in q["spans"].items():
+            official = h.funding.checked(rates[s], span["left"], span["end"])
+            assert all(t % 3600000 == 0 for t, _ in official)
+            if s in last:
+                assert last[s] == official[0]
+            last[s] = official[-1]
+            q["funding"][s] = {"ticks": official, "prints": official}
+    return {url: digest for _, url, digest in feed.rates.values()}
+
+
+def native_checks(a, b, stamps):
+    """Cover every disputed bar and both boundary pages with nonoverlapping reads."""
+    horizon = 300 * o.FIVE
+    stop = a
+    for t in sorted({a, max(a, b - horizon), *map(int, stamps)}):
+        if t >= b:
+            break
+        if t >= stop:
+            stop = min(b, t + horizon)
+            yield t, stop
+
+
+def quarters(five, ref):
+    """Compare native M15 to M5 over fully present UTC quarters only."""
+    a, b = int(five[0, 0]), int(five[-1, 0]) + o.FIVE
+    a = (a + o.QUARTER - 1) // o.QUARTER * o.QUARTER
+    b = b // o.QUARTER * o.QUARTER
+    i, j = five[:, 0].searchsorted([a, b])
+    l, u = ref[:, 0].searchsorted([a, b])
+    data.check(ref[l:u], a, b, o.QUARTER)
+    agg = traded_bars(five[i:j], 3)
+    diffs = (agg[:, :5] != ref[l:u, :5]).any(axis=1)
+    return len(agg), agg[diffs, 0].astype(np.int64)
+
+
+def finish_five(feed, s):
+    a, b = feed.bounds[s, "5m"]
+    archives = [feed.chunks[k] for k in feed.months if k[0] == s]
+    rows = np.vstack([v[0] for v in archives])
+    changed = np.concatenate([v[3] for v in archives])
+    x = rows[(rows[:, 0] >= a) & (rows[:, 0] < b)].copy()
+    data.check(x, a, b, o.FIVE)
+    direct, source = read_file(s, "15m")
+    count, mismatch = quarters(x, direct)
+    disputed = {int(t) for t in changed if a <= t < b}
+    for stamp in mismatch:
+        disputed.update(int(stamp) + i * o.FIVE for i in range(3))
+    pages = list(native_checks(a, b, disputed))
+    replaced = []
+    checked = 0
+    different_volume = 0
+    for start, end in pages:
+        key = (s, start, end)
+        if key not in feed.checked:
+            result, _ = data.api(feed.client, s, "5m", start, end)
+            data.check(result, start, end, o.FIVE)
+            feed.checked[key] = result
+        actual = feed.checked[key]
+        left, right = x[:, 0].searchsorted([start, end])
+        orig = x[left:right]
+        diff = (orig[:, :5] != actual[:, :5]).any(axis=1)
+        replaced.extend(actual[diff, 0].astype(int).tolist())
+        different_volume += int((np.abs(orig[:, 5] - actual[:, 5]) > 1e-6).sum())
+        orig[:] = actual
+        checked += len(actual)
+    data.check(x, a, b, o.FIVE)
+    _, residual = quarters(x, direct)
+    assert set(residual) <= set(mismatch), (s, len(residual))
+    return x, {
+        "native_15m": source,
+        "quarters": count,
+        "disputed_5m": len(disputed),
+        "native_pages": pages,
+        "native_bars": checked,
+        "volume_changes": different_volume,
+        "price_changes": replaced,
+        "initial_m15_diffs": mismatch.tolist(),
+        "residual_m15_diffs": residual.tolist(),
+    }
+
+
+def verify_fives(feed):
+    if not hasattr(feed, "verified"):
+        feed.verified = {}
+    missing = [s for s, k in feed.bounds if k == "5m" and s not in feed.verified]
+
+    def job(s):
+        feed.verified[s] = finish_five(feed, s)
+
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(job, missing))
+    return len(feed.verified)
+
+
+def build(feed):
+    assert set(feed.chunks) == set(feed.months)
+    assert set(feed.hourly) == set(feed.hours)
+    fees = funding(feed)
+    verify_fives(feed)
+    checks = {s: feed.verified[s][1] for s in sorted(feed.verified)}
+    cache = {}
+    for key in h.limits(feed.qs):
+        _, s, k, a, b = key
+        if k == "5m":
+            x = feed.verified[s][0]
+            src = "OKX confirmed minute archives and verified five-minute pages"
+        else:
+            x, src = feed.hourly[s, k]
+        i, j = x[:, 0].searchsorted([a, b])
+        cache[key] = x[i:j], src
+    markets = h.provenance(feed.qs, cache)
+    details = {
+        "periods": feed.qs,
+        "checks": checks,
+        "fee_files": dict(sorted(fees.items())),
+        "price_files": dict(sorted((v[1], v[2]) for v in feed.chunks.values())),
+    }
+    return markets, details
