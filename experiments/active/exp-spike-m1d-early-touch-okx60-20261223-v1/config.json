@@ -1,0 +1,45 @@
+{
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "production_eligible": false,
+  "training_eligible": false,
+  "registered": "2026-12-23T08:15:31.012144+00:00",
+  "parent": "exp-spike-m1d-held-2022-okx60-20261223-v1",
+  "summary": "07a96f2186f27c4c7b0d3e5329a34c1401992068102737cae15f9b7098e494c6",
+  "dates_utc_exclusive": [
+    "2022-06-01",
+    "2022-12-01",
+    "2023-06-01",
+    "2023-12-01",
+    "2024-06-01",
+    "2024-12-01",
+    "2025-06-01",
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "question": "Does early contact alone preserve stability without requiring an M5 close below the edge at minute ten?",
+  "single_variable": "Relax only the second M5 close requirement of held20. Still require contact during minutes 1 through 10, a final M15 close below the edge and prior20 membership. Compare both archived arms. No score changes or new timing draws.",
+  "cuts": "All nine halves have been inspected. Fixed early20 diagnostic only. Use unchanged tests for four consecutive non-overlapping years and each of nine halves independently. Retain failures and report rolling six- and twelve-month net. No promotion or reselection.",
+  "arms": [
+    "prior20",
+    "held20",
+    "early20"
+  ],
+  "primary": "early20",
+  "gate": "Net win rate strictly over 65 percent, positive PnL, at least 20 annual fills and 8 per half, both half nets positive, drawdown at most 35 percent, matched equity above the two-draw mean. Also report each half independently.",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_early_touch"
+}

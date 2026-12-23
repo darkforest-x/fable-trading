@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-early-touch-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: aecfedecedd98f4875fbd1e2021cdc9327fece1e
+    status: active
+    question: "Does early contact alone preserve stability without requiring an M5 close below the edge at minute ten?"
+    single_variable: "Relax only the second M5 close requirement of held20. Still require contact during minutes 1 through 10, a final M15 close below the edge and prior20 membership. Compare both archived arms. No score changes or new timing draws."
+    result: "Pending retrospective decomposition."
+    notes: "All nine halves have been inspected. Fixed early20 diagnostic only. Use unchanged tests for four consecutive non-overlapping years and each of nine halves independently. Retain failures and report rolling six- and twelve-month net. No promotion or reselection."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-held-2022-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: c6b83a21062896b9f24970ce3e6a961475d55965
