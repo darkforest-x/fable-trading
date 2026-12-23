@@ -394,3 +394,97 @@ def executable(packets):
             )
         output[n] = (live, excluded, rows)
     return output
+
+
+def restore_rates(market, sym, first, end):
+    """Use published settlements, including variable intervals and the UTC+8 tail."""
+    from collections import Counter
+
+    from .m1d_december import paid_rates
+
+    raw = {}
+    digests = {}
+    for month in months(first, end):
+        if month > "2026-11":
+            continue
+        values, url, digest = market.done["fees", sym, month]
+        digests[url] = digest
+        lower, upper = boundary(month)
+        for t, value in values:
+            if not lower <= t < upper or t in raw or not np.isfinite(value):
+                raise ValueError((sym, t, month))
+            raw[t] = value
+    cutoff = max(first, o.millis("2026-10-01"))
+    direct = dict(paid_rates(market.rest, sym, cutoff, end))
+    overlap = {k: v for k, v in raw.items() if cutoff <= k <= end}
+    upto = boundary("2026-11")[1]
+    assert overlap.keys() == {k for k in direct if k < upto}
+    assert all(abs(v - direct[k]) < 1e-14 for k, v in overlap.items())
+    raw.update({k: v for k, v in direct.items() if k >= upto})
+    ticks = h.funding.checked(raw, first, end)
+    step = 3600000
+    rates = Counter(int(gap) // step for gap in np.diff([row[0] for row in ticks]))
+    assert all(t % step == 0 and np.isfinite(v) for t, v in ticks)
+    assert set(rates) <= {1, 2, 4, 6, 8}
+    return {"ticks": ticks, "prints": ticks}, {
+        "intervals": dict(rates),
+        "archive": digests,
+        "overlap": len(overlap),
+        "tail": len(direct) - len(overlap),
+        "source": w.feed.FUND,
+    }
+
+
+def needed(market, packets):
+    q = market.q
+    rows = executable(packets)["current"][2]
+    syms = sorted({v["symbol"] for v in rows})
+    return [
+        (s, q["spans"][s]["left"] - 289 * o.FIVE, q["spans"][s]["end"]) for s in syms
+    ]
+
+
+def rates(market, spans):
+    def load(item):
+        s, a, b = item
+        return s, restore_rates(market, s, a + 289 * o.FIVE, b)
+
+    with ThreadPoolExecutor(4) as pool:
+        return dict(pool.map(load, spans))
+
+
+def settlement(market, packets, fees, cache):
+    import hashlib
+
+    part = deepcopy(market.q)
+    spans = needed(market, packets)
+    prices = {}
+    proof = {}
+    for s, a, b in spans:
+        x, audit = market.done["checked", s, a, b]
+        for lo, hi in market.windows[s, "5m"]:
+            prior = market.done["checked", s, lo, hi][0]
+            left, right = max(lo, a), min(hi, b)
+            assert left < right
+            i, z = prior[:, 0].searchsorted([left, right])
+            lft, end = x[:, 0].searchsorted([left, right])
+            assert np.array_equal(x[lft:end, :5], prior[i:z, :5]), (s, lo, hi)
+        raw = x[:, :5]
+        digest = hashlib.sha256(raw.astype("<f8").tobytes()).hexdigest()
+        part.setdefault("bars", {})[s] = {"ohlc_sha256": digest}
+        part.setdefault("funding", {})[s] = fees[s][0]
+        proof[s] = {"checks": audit, "payments": fees[s][1]}
+        prices[s] = raw.tolist()
+    old = w.feed.archived(base.coin.ROOT, "okx60-accounts.json.gz")
+    assert w.checks(cache) == old["windows"]
+    h.save(
+        base.ROOT / "okx288-execution-inputs.json.gz",
+        {"period": part, "proof": proof, "previous_windows": old["windows"]},
+    )
+    return {
+        "prices": prices,
+        "old": [
+            [s, int(i), int(j), src, v.tolist()]
+            for (s, i, j), (src, v) in sorted(cache.items())
+        ],
+    }

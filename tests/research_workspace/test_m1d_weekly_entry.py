@@ -63,3 +63,18 @@ def test_eligibility_excludes_short_history_without_changing_the_original_ranks(
         if v.get("TON-USDT-SWAP", [99])[0] <= 20
     ] == ["2026-05-25", "2026-06-01"]
     assert all(m.REF not in b["missing"] for b in q["schedule"])
+
+
+def test_clock_cut_and_matching_horizon_use_native_half():
+    from yoyo.research_workspace.spike_goal import m1d_weekly_market as m
+
+    doc = x.read("okx288-scan.json.gz")
+    packets = doc["packets"]
+    parsed = m.executable(packets)
+    assert not parsed["retired"][2]
+    assert len(parsed["current"][2]) == 6
+    assert sum(x.r.accepts(r) for r in parsed["current"][2]) == 5
+    assert sum(v["decisions"] for v in packets["current"]["batches"]) == 95868
+    assert sum("clipped" in b for b in packets["current"]["batches"]) == 4
+    for row in parsed["current"][2]:
+        assert row["t"] + x.o.FIVE == row["entry_time"] < row["expires"]
