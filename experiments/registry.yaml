@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-roster-transfer-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ff9b7ea8eb2d0b6f7e2e0f8765d8b71c0400d74f
-    status: active
+    source_commit: 03faa4cacfa13c947f36363da59e8392a50542f7
+    status: inconclusive
     question: "Does the pooled advantage persist on contracts outside the original 26, with ranks held constant?"
     single_variable: "Change only roster membership after the original common prior-week ranks and both M1-D screens. Reallocate 1000 U independently for old 26 and additional 34. Preserve each native clock, admission order, fees and both original paired draws."
-    result: "Pending locked study."
+    result: "Ranked transfer disjoint 34 held20 24/31 +51.18 U vs +38.23/-33.71. Latest 3/3 +32.09 from ONDO and FIL vs +25.16/+2.55, original 26 latest 3/6 -16.67 vs +30.30/+2.72. Sample too small for stable profitability."
     notes: "Viewed 54-month diagnostic only. No reassignment or within-pool reranking. Include zero-activity halves. Report the recent 30 months separately, compare matched controls, and do not consider membership a tradable selector."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-roster-transfer-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1d-december-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading

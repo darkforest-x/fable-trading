@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-roster-transfer-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_roster_transfer
+    source_repo: darkforest-x/fable-trading
+    source_commit: 03faa4cacfa13c947f36363da59e8392a50542f7
+    generator_commit: eacdf5b94b3b79314ece83abb9c08e1c73b77f95
+    source_path: experiments/active/exp-spike-m1d-roster-transfer-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-roster-transfer-okx60-20261223-v1/summary.json
+    sha256: dfb57c5513aeacc6b2f130143e0736cecfba1bc214164b6fdd074fdd99ca6aaf
+    size_bytes: 907300
+    config_hash: f5cfc1f4fa4ddfcc88adcf32cdeb539e7d3b96968deed56494c12f9925a985db
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Membership attribution after common ranking. No new selector. See m1d_roster_transfer."
+
   - artifact_id: spike-m1d-december-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_december
