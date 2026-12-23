@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-leave-one-out-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1d8bd1aa81ed5dc674da3cbe54a7b63ab1894dcf
+    status: active
+    question: "How sensitive are both locked M1-D account paths to any single contract?"
+    single_variable: "Omit one contract at a time after frozen 60-name ranks. No replacement or re-ranking. Independently restore 1000 U equity, slots, drawdown and controls from the same native tickets for each stress."
+    result: "Pending locked study."
+    notes: "All 60 deletions per arm plus intact baselines. No tuning or shortlist. Report continuous 54-month and stand-alone latest half, losses and paired margins. Reuse unchanged halves only after full ledger checks. Viewed history, no forward claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-roster-transfer-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 03faa4cacfa13c947f36363da59e8392a50542f7
