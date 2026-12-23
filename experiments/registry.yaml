@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-turnover-december-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 56884e7f79eac92b12cadeac81ee19eb20b6cc11
+    status: active
+    question: "What happens to all already frozen turnover comparisons in the first twenty-two complete UTC days after the long ledger?"
+    single_variable: "Only advance the calendar. Use pre-existing December signals, prices, costs, funding and both controls. Keep every label and all failed selections. No TP filter or new grouping."
+    result: "Pending locked study."
+    notes: "Original 60, Dec 1 to 22 2026 UTC, final week truncated. Reconcile the two existing ranked accounts. Use only closed weeks. This tape has been seen and is short, no annualization, selection or claim of fresh evidence."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-turnover-removal-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 1dba33a4325a183dae982d51c25108151b0d4f03
