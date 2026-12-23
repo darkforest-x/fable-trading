@@ -1,0 +1,73 @@
+{
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "dates": [
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "training_eligible": false,
+  "production_eligible": false,
+  "registered": "2026-12-23T11:32:37.411634+00:00",
+  "question": "Can changing one exit term at a time improve net payoff in the existing funded book?",
+  "parent": "exp-spike-m1-four-joint-okx82-20261223-v1",
+  "parent_hash": "4d0fda87694c697257aac02d83e201e5476d4b68821b346069aaddf8917c0c6a",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1_four_exits",
+  "entries": {
+    "locked": {
+      "D": "top",
+      "A": "rejected_h4",
+      "B": "rejected_h4",
+      "C": "edge_top"
+    },
+    "selective": {
+      "D": "original",
+      "A": "rejected_h4",
+      "B": "rejected_h4",
+      "C": "edge_top"
+    },
+    "retrospective": {
+      "D": "m5",
+      "A": "rejected_h4",
+      "B": "rejected_h4",
+      "C": "edge_top"
+    }
+  },
+  "fixed": "V4.2 first executable event, no TP gate. Exact delayed M5 price, unmodified initial stop, expiry and score. Two strictly positive legs. 5m OHLC monotone, lower whole-parent net across native paths as sensitivity on ambiguous parents. Keep prior NY-week matching, fees and clocks. Mark to market, no cash top-ups.",
+  "fractions": [
+    0.5,
+    0.1,
+    0.25,
+    0.75,
+    0.9
+  ],
+  "protect": [
+    "fee",
+    "entry",
+    "stop"
+  ],
+  "extensions": [
+    0,
+    0.272,
+    0.618,
+    1.0
+  ],
+  "terms": "First leg at midpoint. Protection after actual first fill: move survivor to fee-covered stop if executable, to entry price, or leave original stop. Extend the far leg by the stated multiple of full box width based on the two original targets. Mirror shorts. No later revisions.",
+  "single_variable": "Freeze all other fields. Optimize midpoint share, protection, extension, then revisit share. At each stage change one family at a time in ABCD order. Also test one shared exit setting across all four to reduce estimation noise. Retain all candidates and tie in favor of the incumbent.",
+  "selection": "Rank by realized net, fills then payoff. Four families funded, same 35% drawdown ceiling and at least 80% of baseline fills in selection. Also run a family path preferring >65% wins if positive then net. Fall back to net when absent. Selection never sees later payoffs. No monthly gate, no entry search.",
+  "validation": "Choose exits on Dec 2025 through May 2026, freeze, then check June through Nov 2026 on the same 82 contracts. Standalone halves start at 1000, annual series linked at a flat boundary. All dates already viewed. Locked primary. Selective reuses previous D recovery reference. Retrospective uses a D rule informed by the full year and never qualifies as validation. No forward inference.",
+  "seed": 20261219,
+  "bootstrap_draws": 5000
+}
