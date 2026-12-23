@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-relative-btc-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_relative_btc
+    source_repo: darkforest-x/fable-trading
+    source_commit: a1151345af8743c6141de81c028f5d1c35af538d
+    generator_commit: a1151345af8743c6141de81c028f5d1c35af538d
+    source_path: experiments/active/exp-spike-m1d-relative-btc-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-relative-btc-okx60-20261223-v1/summary.json
+    sha256: f11e92eb7be3acb1ccd7552904640d84cbab9b525e5f2dd09612b5c7cf6da847
+    size_bytes: 1804737
+    config_hash: 69f2400f550f55b537458e87c8aa1d284d0b9c8e8d0c55ce3ae27cb8413de8b4
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Relative moves against closed BTC candles. Previously viewed sample. See m1d_relative_btc."
+
   - artifact_id: spike-m1d-settled-sign-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_settled_sign
