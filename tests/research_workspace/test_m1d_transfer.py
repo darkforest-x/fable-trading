@@ -143,3 +143,26 @@ def test_benchmark_can_supply_context_but_never_a_trade():
     assert b["decisions"] == 3 and b["reference_decisions"] == 3
     assert b["rows"] == [{"symbol": "X"}] and b["reference_rows"] == 1
     assert payload["first"]["symbols"] == ["X"]
+
+
+def test_btc_reference_never_enters_the_disjoint_population():
+    from yoyo.research_workspace.spike_goal import m1d_transfer as u
+
+    cfg = d.config()
+    packets = u.unpack("okx34-signals.json.gz")
+    recorded = u.unpack("okx34-chart-reference.json.gz")
+    for n, f in packets.items():
+        assert f["symbols"] == cfg["symbols"]
+        for raw, expected in zip(f["batches"], recorded["schedules"][n]):
+            assert raw["feed_sha"] == expected["feed_sha"]
+            assert (
+                raw["decisions"]
+                == (len(f["symbols"]) - len(raw["missing"]))
+                * raw["reference_decisions"]
+            )
+            assert all(row["symbol"] in f["symbols"] for row in raw["rows"])
+        receipts = u.unpack(f"okx34-{n}-orders.json.gz")["book"]
+        assert all(
+            ticket["symbol"] in f["symbols"]
+            for ticket in receipts["tickets"] + receipts["alternative"]
+        )

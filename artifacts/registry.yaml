@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-transfer-okx34-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_transfer
+    source_repo: darkforest-x/fable-trading
+    source_commit: cc55e1c705a9003437070a9a6725233ded8e4bed
+    generator_commit: cc55e1c705a9003437070a9a6725233ded8e4bed
+    source_path: experiments/active/exp-spike-m1d-transfer-okx34-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-transfer-okx34-20261223-v1/summary.json
+    sha256: 380b6cdde21a6c92ad831d8507655c6ae47b0cd7e4113afab371a55ab02d2240
+    size_bytes: 39216
+    config_hash: 37961d912b1481b0fb05e2531a09b4a481d86cbf6c431520b207b1708abfa3c7
+    data_cutoff: "2026-06-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "OKX 34 disjoint instrument transfer, identical capital and matched clocks. See m1d_transfer and m1d_transfer_data."
+
   - artifact_id: spike-m1d-edge-quarter-okx26-20261223-v1
     artifact_type: manifest
     role: native_m1d_edge_quarter
