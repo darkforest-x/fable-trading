@@ -56,3 +56,42 @@ def test_future_move_does_not_rewrite_first_closed_features():
     bars[bars[:, 0] >= t, 1:] = 3000
     assert f.causal_features(r, bars) == v
     assert f.causal_features(r, bars[:108]) == v
+
+
+def test_recorded_cut_has_a_prior_prefix_and_no_simulated_orders():
+    import json
+
+    cfg, cut = f.config()
+    doc = json.loads((f.ROOT / "receipt.json").read_text())
+    obs = json.loads(f.SIGNAL.read_text())
+    assert set(obs["reads"]) == set(cfg["symbols"])
+    assert obs["prepared"] < cut <= obs["observed"] <= doc["recorded"] < cut + f.o.FIVE
+    assert obs["prior_prefix"] == obs["truncated"]
+    assert doc["orders"] == doc["forward_adjudications"] == 0
+    assert doc["files"][f.SIGNAL.name] == f.o.sha(f.SIGNAL)
+    assert doc["source"] == f.o.sha(
+        f.ROOT.parents[2] / "yoyo/research_workspace/spike_goal/m1d_first_seen.py"
+    )
+    for started, received in obs["reads"].values():
+        f.validate_clock(cut, started, received, obs["observed"], cut + f.o.FIVE)
+    assert all(v["review"]["t"] == cut for v in obs["new"])
+    assert (
+        doc["qualified"]
+        == len(doc["next_closed_quotes"])
+        == sum(v["passes"] for v in obs["new"])
+    )
+    for quote in doc["next_closed_quotes"]:
+        assert doc["recorded"] < cut + f.o.FIVE <= quote["started"] <= quote["received"]
+
+
+def test_late_confirmation_retries_without_treating_empty_as_zero(monkeypatch):
+    cut = 2 * f.o.FIVE
+    bars = np.array([[cut - f.o.FIVE, 10, 11, 8, 9, 1]])
+    replies = iter([np.asarray([]), bars])
+    monkeypatch.setattr(f.h.data, "api", lambda *args: (next(replies), "OKX"))
+    monkeypatch.setattr(f, "now", lambda: cut + 1)
+    monkeypatch.setattr(f.time, "sleep", lambda t: None)
+    assert f.closed_update(None, "S", cut - f.o.FIVE, cut)[1] is bars
+    monkeypatch.setattr(f, "now", lambda: cut + f.o.FIVE)
+    with pytest.raises(ValueError, match="not confirmed"):
+        f.closed_update(None, "S", cut - f.o.FIVE, cut)

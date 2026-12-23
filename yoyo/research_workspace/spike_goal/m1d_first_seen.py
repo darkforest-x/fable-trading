@@ -39,7 +39,16 @@ def config():
     cfg = json.loads((ROOT / "config.json").read_text())
     assert cfg["parent_hash"] == o.sha(m.ROOT / "summary.json")
     assert cfg["symbols"] == m.prior("inputs")["periods"]["first"]["symbols"]
+    retry = json.loads((ROOT / "next-cut.json").read_text())
+    assert retry["config"] == o.sha(ROOT / "config.json")
+    assert retry["failure"] == o.sha(ROOT / "failed-cut.json")
+    previous = ms(cfg["observed_close_utc"])
+    failed = json.loads((ROOT / "failed-cut.json").read_text())
+    assert ms(failed["close"]) == previous and failed["status"] == "missing_observation"
+    assert previous < ms(retry["registered_utc"]) < ms(retry["observed_close_utc"])
+    cfg.update(retry)
     cut = ms(cfg["observed_close_utc"])
+    assert cut == previous + o.QUARTER
     assert cut % o.QUARTER == 0 and ms(cfg["registered_utc"]) < cut
     return cfg, cut
 
@@ -64,6 +73,8 @@ def validate_clock(cut, start, received, decision, deadline):
 
 def historical(client, s, k, a, b):
     x, source = h.data.api(client, s, k, a, b)
+    if x.size == 0:
+        raise ValueError("No confirmed bars yet")
     h.data.check(x, a, b, h.data.STEPS[k])
     return x, source
 
@@ -72,7 +83,7 @@ def closed_update(client, s, a, b):
     if now() < b:
         raise ValueError("Attempted to consume an unclosed bar")
     started = now()
-    while True:
+    while now() < b + o.FIVE:
         try:
             x, _ = historical(client, s, "5m", a, b)
             return s, x, started, now()
@@ -80,6 +91,7 @@ def closed_update(client, s, a, b):
             if now() >= b + o.FIVE:
                 raise
             time.sleep(1)
+    raise ValueError("Closed bar was not confirmed before the next quote")
 
 
 def warm(client, pool, symbols, desk, cut):
@@ -295,7 +307,15 @@ def run():
         "next_closed_quotes": quotes,
         "markets": len(times),
         "qualified": sum(v["passes"] for v in seen["new"]),
-        "files": {p.name: o.sha(p) for p in (ROOT / "config.json", SIGNAL)},
+        "files": {
+            p.name: o.sha(p)
+            for p in (
+                ROOT / "config.json",
+                ROOT / "failed-cut.json",
+                ROOT / "next-cut.json",
+                SIGNAL,
+            )
+        },
         "orders": 0,
         "forward_adjudications": 0,
         "training_eligible": False,
