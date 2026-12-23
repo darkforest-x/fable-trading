@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-retired-rank-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 994a636703d943c93ce219c9c31de6e864fcfcfd
-    status: active
+    source_commit: 6b5cbfeae1eceeca80963fb018981d2aab7b5aec
+    status: inconclusive
     question: "Can verified prior-week turnover of archived retired contracts displace existing first M1-D events from top 20?"
     single_variable: "Only add completely observed prior UTC seven-day turnover of retired names to rank competition. No new trading signals or substitutes. Reprice unchanged native orders and controls after filtering, without using realized profits or later prices for rank."
-    result: "Pending locked study."
+    result: "Five signals certainly displaced including four wins. With partial historical competition 82/107 +228.29 U vs -43.47/-55.47 and held 52/66 +163.45 U vs -58.56/-82.47. 84 of 152 weeks have any comparison. Not point-in-time validation."
     notes: "Known historical lower bound on rank displacement, not point-in-time market coverage. Retain all uncertain names and weeks as unknown. Same two arms and standalone final half, no model selection."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-retired-rank-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1d-rejection-width-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading

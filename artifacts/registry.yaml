@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-retired-rank-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_retired_rank
+    source_repo: darkforest-x/fable-trading
+    source_commit: 6b5cbfeae1eceeca80963fb018981d2aab7b5aec
+    generator_commit: 6b5cbfeae1eceeca80963fb018981d2aab7b5aec
+    source_path: experiments/active/exp-spike-m1d-retired-rank-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-retired-rank-okx60-20261223-v1/summary.json
+    sha256: 870d59b2800782ab3f4bfa10124a9c68f7e21d6309254e5c4345275f0619c941
+    size_bytes: 698629
+    config_hash: d76db64e02849d4652b5da00d3964452c832d9045b7457a7ebcded73f3d35bfa
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Partial retired-contract rank displacement. No new tradable symbols. See m1d_retired_rank."
+
   - artifact_id: spike-m1d-rejection-width-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_rejection_width
