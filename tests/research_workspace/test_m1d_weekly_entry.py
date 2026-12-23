@@ -16,3 +16,23 @@ def test_parent_terms_do_not_change():
     assert x.config()["risk"] == [1000, 2, 0.01, 0.75]
     assert x.config()["dates_utc_exclusive"] == ["2026-06-01", "2026-12-01"]
     assert len({b["week"] for b in x.template()["schedule"]}) == 28
+
+
+def test_weekly_roster_precedes_signal_and_never_backfills():
+    from yoyo.research_workspace.spike_goal import m1d_weekly_market as m
+
+    book = x.read(x.RANKS)
+    q = m.jobs(book)
+    assert (len(book["new"]), len(q["symbols"])) == (56, 50)
+    assert sum(map(len, q["active_weeks"].values())) == 148
+    for b in q["schedule"]:
+        for sym in set(q["symbols"]) - set(b["missing"]):
+            assert book["weekly"][b["week"]][sym][0] <= 20
+            assert (
+                book["names"][sym] <= x.h.earlier.capacity.warm_starts(b["start"])["4H"]
+            )
+    assert m.merged([(1, 3), (3, 5), (9, 20), (12, 22)]) == [[1, 5], [9, 22]]
+    assert m.months(x.o.millis("2026-11-01"), x.o.millis("2026-12-01")) == [
+        "2026-11",
+        "2026-12",
+    ]
