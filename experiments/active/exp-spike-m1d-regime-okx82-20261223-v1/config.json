@@ -1,0 +1,41 @@
+{
+  "registered": "2026-12-23T12:06:58.008872+00:00",
+  "parents": {
+    "exp-spike-m1-four-exits-okx82-20261223-v1": "2f5bac5089a2e581060e8ca7666c13036afbacebacbdee06c2b6f7ec28672365",
+    "exp-spike-m1-four-backward-okx26-20261223-v1": "8725819663f9668ca17fe2526974f81b2e92ccda936c09edd2a998fccd825bdd"
+  },
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_regime",
+  "question": "Is M1-D profit concentrated in down markets or different from other short clocks in those markets?",
+  "single_variable": "Descriptive stratification of existing common-exit fills by market regime only. No changes to accounts, trading rules or parameter search.",
+  "source": "OKX USDT perpetual history-candles 1Dutc, completed rows. No raw candle persistence.",
+  "market_dates": [
+    "2015-01-01",
+    "2026-12-23"
+  ],
+  "other_dates": [
+    "2023-09-01",
+    "2026-12-01"
+  ],
+  "trend": "At UTC month open, prior daily close above 200-day simple average and average rising over 20 days = up. Both below and falling = down. Otherwise transition. Under 220 consecutive closes = unknown. Independent for each asset. Frozen all month.",
+  "outcome_only": "UTC full calendar month return sign by quote month. Joint BTC/ETH sign and own instrument. No use for any decision. Incomplete months excluded from sign.",
+  "groups": "BTC and ETH independently. Market state of each and of both together, own underlying, month and subperiod. Earlier 26 names Jun24-Nov25 and newer 82 Dec25-Nov26 separate. Independent eligible events in R, newer funded account attribution in U. Locked primary, selective and retrospective context only. Selection used historical outcomes. No forward test.",
+  "contrast": "Original matched controls restricted to same UTC month as event. Mean within matched event, unpaired counts retained separately. Paired mean net R difference interval by resampling NY signal weeks within group, descriptive only.",
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "seed": 20261219,
+  "bootstrap_draws": 5000,
+  "training_eligible": false,
+  "production_eligible": false
+}
