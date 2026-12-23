@@ -94,3 +94,46 @@ def test_membership_keeps_cohorts_disjoint():
     ]
     with pytest.raises(AssertionError):
         x.membership(["held20"], True)
+
+
+def test_native_cash_and_signals_match_every_funded_row():
+    import csv
+    import json
+
+    import pytest
+
+    summary = json.loads((x.ROOT / "summary.json").read_text())
+    prior = json.loads((x.coin.ROOT / "summary.json").read_text())
+    assert all(x.o.sha(x.ROOT / f) == digest for f, digest in summary["files"].items())
+    doc = x.read("okx288-accounts.json.gz")
+    old = x.w.feed.archived(x.coin.ROOT, "okx60-accounts.json.gz")
+    record = doc["record"]["accounts"]["primary"]
+    for prefix in ("", "held_"):
+        base = "held_listed" if prefix else "prior_listed"
+        assert record[prefix + "orig"] == old["record"]["accounts"]["primary"][base]
+        assert summary["total"][prefix + "orig"] == prior["total"][base]
+    assert summary["checks"]["funding_prints"] == 6766
+    assert summary["checks"]["overlap"] == 2055
+    counts = [(3, 7), (3, 6), (2, 4), (2, 4), (5, 11), (5, 10)]
+    for tag, (wins, n) in zip(x.ARMS, counts):
+        total = summary["total"][tag]
+        assert not total["pass"]
+        assert total["signals"] == n
+        with (x.ROOT / f"okx60-{tag}.csv").open(encoding="utf-8-sig") as f:
+            rows = list(csv.reader(f))[1:]
+        ids = {row[30]: float(row[26]) for row in rows}
+        assert ids == {a["event"]: a["net"] for a in record[tag]["all"]["accepted"]}
+        assert len(ids) == n and sum(v > 0 for v in ids.values()) == wins
+        assert all(row[35] == "1" and 1 <= int(row[33]) <= 20 for row in rows)
+        assert sum(ids.values()) == pytest.approx(total["all"]["net"])
+        for group in ("all", "matched", "random1", "random2"):
+            result = total[group]
+            c = result["components"]
+            assert c["gross"] - c["fees"] - c["friction"] - c[
+                "funding"
+            ] == pytest.approx(result["net"])
+            assert result["end"] == pytest.approx(1000 + result["net"])
+            assert sum(
+                summary["exit_audit"][tag][group]["contribution"].values()
+            ) == pytest.approx(result["net"])
+    assert record["new"] == record["held_new"]

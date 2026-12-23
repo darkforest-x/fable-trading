@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-weekly-entry-okx288-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: ee2aa76be956ac539974cf00e7370de24ee0a5a6
-    status: active
+    source_commit: 5a366dd66bd65912aaf6f20356f8ac3c2897f988
+    status: inconclusive
     question: "Can newly admitted crypto contracts in the prior-week top 20 rescue the same first M1-D rejection filters on the latest half?"
     single_variable: "Only expand signal eligibility outside the original 60 on identical weekly ranks. Keep both locked M15 and M5-held variants, same native timing, original risk, costs, stop and exits. Include all outcomes. No TP screen."
-    result: "Pending locked study."
+    result: "Fresh extension 2/4 net -9.27. Pooled 5/11 net -21.77, random +21.97/+2.13. Pooled M5 hold 5/10 net -11.05, random +19.84/-5.26. Both failed on the latest half. Current list with partial retired coverage only."
     notes: "June-November 2026 UTC. Rank each NY label by seven completed UTC days before Monday. Use all previously identified 288 crypto listings plus complete retired competitor weeks. Retired-only listings affect ranks but receive no invented fills. Freeze roster before scoring. Compare existing-only, new-only and pooled accounts to paired timing controls. No retuning or forward claim."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-weekly-entry-okx288-20261223-v1]
 
   - experiment_id: exp-spike-m1d-crypto-rank-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
