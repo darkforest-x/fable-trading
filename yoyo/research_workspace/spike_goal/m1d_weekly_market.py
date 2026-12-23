@@ -248,3 +248,149 @@ def scan_windows(market):
         if k == "5m"
         for a, b in intervals
     ]
+
+
+def historical_ton(q, roster):
+    """Audit only the two ranked weeks of TON, under the archived membership rule."""
+    import io
+
+    sym = "TON-USDT-SWAP"
+    assert roster["retired_top"] == [sym]
+    files = base.t.inventory(base.t.config())[sym]
+    selected = sorted(
+        (month, f, size) for month, f, size in files if month >= "2026-04"
+    )
+    assert [m for m, _, _ in selected] == ["2026-04", "2026-05", "2026-06"]
+    pieces = []
+    for _, f, size in selected:
+        assert f.stat().st_size == size
+        with zipfile.ZipFile(f) as z:
+            (member,) = z.namelist()
+            body = z.read(member)
+            assert all(
+                row.startswith(sym.encode() + b",") and row.endswith(b",1")
+                for row in body.splitlines()[1:]
+            )
+            pieces.append(
+                np.loadtxt(
+                    io.BytesIO(body),
+                    delimiter=",",
+                    skiprows=1,
+                    usecols=[8, 1, 2, 3, 4, 5],
+                )
+            )
+    rows = np.vstack(pieces)
+    left = int(rows[0, 0])
+    end = int(rows[-1, 0]) + 60000
+    DATA.check(rows, left, end, 60000)
+    context = deepcopy(q)
+    context.update(
+        symbols=[sym],
+        first={sym: {k: left for k in DATA.STEPS}},
+        schedule=[
+            b
+            for b in context["schedule"]
+            if roster["weekly"][b["week"]].get(sym, [99])[0] <= 20
+        ],
+    )
+    for b in context["schedule"]:
+        assert b["cutoff"] + o.FIVE <= end
+        assert left <= h.earlier.capacity.warm_starts(b["start"])["4H"]
+        b["missing"] = []
+    assert len(context["schedule"]) == 3
+    bars = {}
+    for k, step in DATA.STEPS.items():
+        assert left % step == 0
+        size = step // 60000
+        bars[sym, k] = (
+            w.d.traded_bars(rows[: len(rows) // size * size], size),
+            "OKX retired minute archive",
+        )
+    return context, bars
+
+
+def pack_charts(market):
+    import hashlib
+
+    checks = []
+    book = {}
+    for (sym, k), periods in sorted(market.windows.items()):
+        parts = []
+        for a, b in periods:
+            key = ("checked", sym, a, b) if k == "5m" else ("warm", sym, k, a, b)
+            data, audit = market.done[key]
+            DATA.check(data, a, b, DATA.STEPS[k])
+            checks.append(
+                [
+                    sym,
+                    k,
+                    a,
+                    b,
+                    audit,
+                    hashlib.sha256(data.astype("<f8").tobytes()).hexdigest(),
+                ]
+            )
+            parts.append(data)
+        x = np.vstack(parts)
+        assert (np.diff(x[:, 0]) > 0).all()
+        book[sym, k] = x, "Verified OKX"
+    return book, checks
+
+
+def replay(market):
+    build, desk, paper = o.load_adapter()
+    q = market.q
+    assert q["minimum_stop"] == paper.MIN_STOP_FRACTION
+    roster = base.read(base.RANKS)
+    book, checks = pack_charts(market)
+    audit, retired = historical_ton(q, roster)
+    context = {"current": deepcopy(q), "retired": audit}
+    books = {
+        "current": book,
+        "retired": {**{k: v for k, v in book.items() if k[0] == REF}, **retired},
+    }
+    names = {}
+    for n, part in context.items():
+        names[n] = list(part["symbols"])
+        part["symbols"] = [REF, *part["symbols"]]
+        h.stamp(r.memory(desk, books[n]), part)
+    file = "okx288-scan.json.gz"
+    if (base.ROOT / file).exists():
+        packets = base.read(file)["packets"]
+    else:
+        packets = h.scan(context, books, build, desk)
+        for n, packet in packets.items():
+            w.x.strip_benchmark({n: packet}, names[n])
+    for n, item in packets.items():
+        assert names[n] == item["symbols"]
+        for b, job in zip(item["batches"], context[n]["schedule"]):
+            assert b["feed_sha"] == job["feed_sha"]
+            assert all(
+                roster["weekly"][b["week"]][row["symbol"]][0] <= 20 for row in b["rows"]
+            )
+    h.save(
+        base.ROOT / file,
+        {
+            "packets": packets,
+            "checks": checks,
+            "inputs": q,
+            "unusable_archives": [
+                [s, month]
+                for kind, s, month in [k for k in market.errors if k[0] == "months"]
+            ],
+        },
+    )
+    return packets
+
+
+def executable(packets):
+    output = {}
+    for n, packet in packets.items():
+        live, excluded = base.e.m.rule.parent.upper.quote.lb.executable(packet)
+        rows = base.e.m.rule.parent.sample("prior", live["batches"], -1)
+        for row in rows:
+            base.e.m.rule.parent.upper.verify(
+                row, *live["windows"]["prior"], live["minimum_stop"]
+            )
+        output[n] = (live, excluded, rows)
+    return output

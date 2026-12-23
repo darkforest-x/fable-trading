@@ -47,3 +47,19 @@ def test_local_midnight_archive_boundaries_leave_no_gap():
         == x.o.millis("2026-12-01") - 8 * 3600000
     )
     assert m.boundary("2026-12")[1] == m.boundary("2027-01")[0]
+
+
+def test_eligibility_excludes_short_history_without_changing_the_original_ranks():
+    from yoyo.research_workspace.spike_goal import m1d_weekly_market as m
+
+    saved = x.read(x.RANKS)
+    q = m.jobs(saved)
+    assert sum(map(len, q["warmup_exclusions"].values())) + 148 == sum(
+        saved["slots"][s] for s in saved["new"]
+    )
+    assert [
+        week
+        for week, v in saved["weekly"].items()
+        if v.get("TON-USDT-SWAP", [99])[0] <= 20
+    ] == ["2026-05-25", "2026-06-01"]
+    assert all(m.REF not in b["missing"] for b in q["schedule"])
