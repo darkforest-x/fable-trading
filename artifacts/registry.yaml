@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-prior-turnover-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_prior_turnover
+    source_repo: darkforest-x/fable-trading
+    source_commit: d7f96792944410031a43f44cf257597579ad1975
+    generator_commit: d7f96792944410031a43f44cf257597579ad1975
+    source_path: experiments/active/exp-spike-m1d-prior-turnover-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-prior-turnover-okx60-20261223-v1/summary.json
+    sha256: 6e8045682c68ea5be9353c3d26e1703092d1d9b543098c233ae64e758461f151
+    size_bytes: 189079
+    config_hash: 9736ffdd92290d0fc403c5e96ace775902cd5e65e2bab3c2abf1e1148b976918
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "One weekly liquidity condition on the combined OKX60. See m1d_prior_turnover."
+
   - artifact_id: spike-m1d-first-seen-okx26-20261223-v1
     artifact_type: manifest
     role: native_m1d_first_seen

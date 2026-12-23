@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-prior-turnover-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e0b568f84d3a7e78480c8cb65f85089fefcba077
-    status: active
+    source_commit: d7f96792944410031a43f44cf257597579ad1975
+    status: rejected
     question: "Can an ex-ante liquidity screen replace reliance on the retrospectively fixed OKX26 roster for the M1-D short?"
     single_variable: "Prior full UTC week top 20 by OKX quote turnover versus all 60, same instruments, M1-D confirmation, capacity and costs."
-    result: "Pending independent historical replay."
+    result: "Rejected stability. Prior 20 at 49/66, +105.20 U and 3.67% DD, all 60 at 122/186 and +72.78 U. Latest half 7/12, -4.86 U versus controls +35.58/+12.99 U. New members alone 4/5 and +23.08 U, below minimum 8."
     notes: "Same 60 named contracts. Prior two years viewed. June-Nov 2026 newly scored for 34 only. No forward credit."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-prior-turnover-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1d-btc-hour-okx34-20261223-v1
     source_repo: darkforest-x/fable-trading
