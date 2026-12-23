@@ -116,6 +116,10 @@ struct DesktopOrderPanel: View {
         }
         .onChange(of: session.review?.id) { _, _ in showDetails = false }
         .onChange(of: session.account) { _, account in
+            if let account {
+                store.chartAccount = account
+                store.orderAccountID = account.id
+            }
             if let account, !account.isPaper { lastLiveID = account.id }
         }
         .onChange(of: session.chartLimitID) { _, id in
@@ -205,6 +209,7 @@ struct DesktopOrderPanel: View {
         focus = nil
         showTargets = false
         session.select(account)
+        if let active = session.account { store.chartAccount = active }
         store.orderAccountID = session.account?.id
     }
 
@@ -275,7 +280,7 @@ struct DesktopOrderPanel: View {
                     managedOrders(market)
                 }
             }
-            .disabled(session.busy)
+            .disabled(session.busy || store.paperChart.sendingLive || store.paperChart.liveReview != nil)
         }
         .scrollIndicators(.hidden)
         .id(session.chartLimitID)
@@ -762,12 +767,14 @@ struct DesktopOrderPanel: View {
             HStack {
                 Text("Spike 托管").fontWeight(.semibold)
                 Spacer()
-                Text("只读 · 在 OKX 管理").font(.caption).foregroundStyle(palette.textSecondary)
+                let editable = store.paperChart.liveWritable && store.paperChart.context == store.paperChartContext &&
+                    (store.paperChart.canAmend || store.paperChart.position != nil)
+                Text(editable ? "图表拖动 · 确认后生效" : "当前图表只读").font(.caption).foregroundStyle(palette.textSecondary)
             }
             ForEach(state.positions, id: \.id) { row in
                 VStack(spacing: 9) {
                     HStack {
-                        PaperContractLabel(symbol: row.symbol, side: row.side, palette: palette)
+                        PaperContractLink(symbol: row.symbol, side: row.side, session: session, store: store, palette: palette)
                         Spacer(minLength: 3)
                         let checked = state.hasVerifiedProtection(row)
                         Text(checked ? "保护已核实" : "保护待核实")
@@ -788,10 +795,17 @@ struct DesktopOrderPanel: View {
                 .modifier(PaperCardSurface(palette: palette))
             }
             ForEach(pending, id: \.id) { row in
-                HStack {
-                    PaperContractLabel(symbol: row.symbol, side: row.side, palette: palette)
-                    Spacer()
-                    Text(row.price.isEmpty ? "委托核对中" : "委托价 \(row.price)").foregroundStyle(palette.warn)
+                VStack(spacing: 9) {
+                    HStack {
+                        PaperContractLink(symbol: row.symbol, side: row.side, session: session, store: store, palette: palette)
+                        Spacer()
+                        Text(row.price.isEmpty ? "委托核对中" : "LMT \(row.price)").foregroundStyle(palette.warn)
+                    }
+                    if let stop = row.stop { metric("SL", stop) }
+                    if let targets = row.takeProfitPrices, !targets.isEmpty {
+                        metric("TP", targets.joined(separator: "  /  "))
+                    }
+                    if row.revision == nil { Text("只读 · 请在 OKX 核对").font(.caption).foregroundStyle(palette.textSecondary) }
                 }
                 .modifier(PaperCardSurface(palette: palette))
             }

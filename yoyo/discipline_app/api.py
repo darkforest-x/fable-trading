@@ -77,6 +77,17 @@ class ProtectionChange(Command):
     take_profits: Optional[list[Optional[ProtectionPrice]]] = Field(default=None, max_length=8)
 
 
+class ChartChange(Command):
+    """A single chart gesture, bound to the account shown in the prompt."""
+    request_id: str = Field(pattern=r'^[A-Za-z0-9]{16,80}$')
+    account_id: str = Field(pattern=r'^(?:primary|a[0-9a-f]{16})$')
+    symbol: str = Field(pattern=r'^[A-Z0-9]{1,40}-USDT-SWAP$')
+    revision: str = Field(min_length=1, max_length=160)
+    target: Literal['entry', 'stop', 'tier']
+    price: str = Field(max_length=32, pattern=r'^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$')
+    tier_index: Optional[StrictInt] = Field(default=None, ge=0, le=7)
+
+
 class Close(Command):
     fraction: str = Field(default='1', max_length=20)
 
@@ -473,6 +484,73 @@ def create_app(book: Book, token: str, market_enabled=True, origins=(), web_dire
             else:
                 result['entry_limits'] = dict(supported=False, reason='桌面余额额度仅适用于实盘服务')
         return JSONResponse(result)
+
+    def chart_account(request, current):
+        require_local_desktop(request)
+        account = request.headers.get('x-spike-account')
+        if (not live or getattr(current, 'mode', None) != 'okx_live'
+                or not account or len(request.headers.getlist('x-spike-account')) != 1):
+            raise Rejected('图表实盘修改需要明确选择实盘账户')
+        return account
+
+    @app.get('/v1/chart-state', dependencies=[Depends(auth)])
+    def chart_state(request: Request, current=Depends(selected),
+                    entry_symbol: str = Query(pattern=r'^[A-Z0-9]{1,40}-USDT-SWAP$')):
+        account = chart_account(request, current)
+        # A reconcile temporarily marks the account unsynchronised while
+        # combining fills and protection. Publish only the completed read.
+        with current.lock:
+            state = current.snapshot()
+        # Poll only the selected market. Exclude historical orders and account data.
+        result = {k: state.get(k) for k in ('mode', 'policy_revision', 'policy', 'server_time',
+            'account_synced', 'private_at', 'private_error', 'cooldown_until')}
+        result.update(account_id=account, chart_writable=bool(current.client.write_enabled))
+        for name in ('quotes', 'instruments'):
+            values = state.get(name) or {}
+            result[name] = {entry_symbol: values[entry_symbol]} if entry_symbol in values else {}
+        for name in ('positions', 'pending'):
+            result[name] = [row for row in state[name] if row.get('symbol') == entry_symbol]
+        return JSONResponse(result)
+
+    def confirmed_chart_change(request, current, identity, body):
+        account = chart_account(request, current)
+        if not body.confirmed_live or account != body.account_id:
+            raise Rejected('请核对账户并确认本次实盘修改')
+        if not current.client.write_enabled:
+            raise Rejected('实盘账户只读')
+        if not (16 <= len(identity) <= 80 and identity.isascii() and identity.isalnum()):
+            raise Rejected('实盘委托编号无效')
+        if (body.target == 'tier') != (body.tier_index is not None):
+            raise Rejected('请只修改一个有效价位')
+        return account
+
+    @app.post('/v1/orders/{identity}/amend', dependencies=[Depends(auth)])
+    def amend_chart_order(request: Request, identity: str, body: ChartChange, current=Depends(selected)):
+        account = confirmed_chart_change(request, current, identity, body)
+        result = current.amend_pending(body.request_id, identity, body.symbol, body.revision,
+                                       body.target, body.price, body.tier_index, confirmed_live=True)
+        return dict(result, account_id=account, request_id=body.request_id)
+
+    @app.post('/v1/positions/{identity}/chart-protection', dependencies=[Depends(auth)])
+    def amend_chart_protection(request: Request, identity: str, body: ChartChange, current=Depends(selected)):
+        account = confirmed_chart_change(request, current, identity, body)
+        if body.target == 'entry':
+            raise Rejected('持仓均价不能修改')
+        targets = None
+        if body.target == 'tier':
+            # Only the vector length is taken here. The locked write path
+            # reconciles and checks the caller's revision again before use.
+            row = next((p for p in current.snapshot()['positions']
+                        if p['id'] == identity and p['symbol'] == body.symbol), None)
+            count = len(row.get('take_profit_prices') or []) if row else 0
+            if body.tier_index >= count:
+                raise Rejected('实盘止盈档位已变化，请重新核对')
+            targets = [None] * count
+            targets[body.tier_index] = body.price
+        result = current.change_protection(body.request_id, identity,
+            body.price if body.target == 'stop' else None, targets,
+            protection_revision=body.revision, symbol=body.symbol)
+        return dict(result, mode=current.mode, account_id=account, request_id=body.request_id)
 
     @app.get('/v1/events', dependencies=[Depends(auth)])
     def events(current=Depends(selected)):

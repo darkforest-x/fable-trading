@@ -106,7 +106,8 @@ struct PaperPositionOverlay: View {
     let pointer: CGPoint?
 
     var body: some View {
-        let drag = session.drag
+        let drag = session.drag ?? session.liveReview?.positionDrag
+        let live = session.context?.account.isPaper == false
         let layout = PaperChartLayout(position, mapper: mapper, topInset: topInset, drag: drag, pointer: pointer)
         let fresh = session.fresh(position)
         let error = drag.flatMap { $0.outside ? "已移出图表，松开取消" : position.reason($0.level, price: $0.preview) }
@@ -145,8 +146,8 @@ struct PaperPositionOverlay: View {
                             Image(systemName: session.showAll ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
                                 .font(.system(size: 10)).foregroundStyle(color)
                         }
-                        Text(position.long ? "▲" : "▼").foregroundStyle(color)
-                            .accessibilityLabel(position.long ? "模拟多仓" : "模拟空仓")
+                        Text((live ? "LIVE " : "") + (position.long ? "▲" : "▼")).foregroundStyle(color)
+                            .accessibilityLabel((live ? "实盘" : "模拟") + (position.long ? "多仓" : "空仓"))
                         if row.detailed || !fresh || !row.inRange {
                             Text(DesktopOrder.format(row.price, digits: max(2, -position.tick.exponent + 2)))
                                 .foregroundStyle(palette.canvasTextPrimary)
@@ -195,7 +196,8 @@ struct PaperPositionOverlay: View {
                 .frame(width: row.rect.width, alignment: .trailing)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("paper." + row.id.title)
-                .accessibilityHint(row.id == .entry ? "查看全部保护价" : "上下拖动，松开保存，Esc 取消")
+                .accessibilityHint(row.id == .entry ? "查看全部保护价" :
+                    live ? "上下拖动，松开后确认实盘修改" : "上下拖动，松开保存，Esc 取消")
                 .position(x: row.rect.midX, y: row.rect.midY)
             }
         }

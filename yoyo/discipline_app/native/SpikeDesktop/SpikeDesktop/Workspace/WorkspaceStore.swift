@@ -437,6 +437,7 @@ final class WorkspaceStore {
     var signalSearch: String = ""
     // Keep the user's explicit choice across chart changes, within this launch only.
     var orderAccountID: String?
+    var chartAccount: DesktopOrder.Account = .paper
     var orderSession: DesktopOrderSession?
 
     let paperChart = PaperChartSession()
@@ -461,9 +462,11 @@ final class WorkspaceStore {
 
     var paperChartContext: PaperChartSession.Context? {
         let tab = activeTab
-        let selected = orderSession?.account?.id ?? orderAccountID ?? DesktopOrder.Account.paper.id
-        guard selected == DesktopOrder.Account.paper.id, orderContext != nil else { return nil }
-        return .init(tab: tab.id, symbol: tab.symbol, period: tab.effectivePeriod)
+        let selected = orderSession?.account ?? chartAccount
+        guard orderContext != nil, selected.isPaper ||
+            (selected.environment == "okx_live" && selected.id != DesktopOrder.Account.paper.id &&
+             !selected.id.isEmpty && (orderSession?.account != nil || orderAccountID == selected.id)) else { return nil }
+        return .init(tab: tab.id, symbol: tab.symbol, period: tab.effectivePeriod, account: selected)
     }
 
     var orderContext: String? {

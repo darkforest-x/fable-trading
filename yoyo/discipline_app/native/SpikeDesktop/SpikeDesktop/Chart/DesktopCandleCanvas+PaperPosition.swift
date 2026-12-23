@@ -24,13 +24,18 @@ extension DesktopCandleCanvas {
 
     private func paperHit(_ point: CGPoint, mapper: ChartCoordinateMapper) -> PaperChartLayout.Row? {
         guard tradeWorkspace?.showTradeLevels == true, activeTool == .select, let session = activePaperChart,
+              !session.amending, !session.sendingLive, session.liveReview == nil, session.amendment == nil,
+              tradeWorkspace?.hasModalOverlayOpen == false,
+              tradeWorkspace?.orderSession?.busy != true, tradeWorkspace?.orderSession?.review == nil,
+              tradeWorkspace?.orderSession?.intent == nil,
               let position = session.position, session.saving == nil, session.fresh(position) else { return nil }
         let layout = PaperChartLayout(position, mapper: mapper, topInset: paperTopInset, pointer: point)
         if session.showAll || layout.rows.contains(where: { !$0.inRange }),
            let cost = layout.rows.first(where: { $0.id == .entry && $0.rect.contains(point) }) {
             return cost
         }
-        guard let row = layout.hit(point) else { return nil }
+        guard session.context?.account.isPaper == true || session.liveWritable,
+              let row = layout.hit(point) else { return nil }
         // Labels have their own hit area. Elsewhere preserve existing alerts
         // and drawing handles where they coincide with a dashed price line.
         if !row.rect.contains(point) {
@@ -72,6 +77,10 @@ extension DesktopCandleCanvas {
         guard !drag.outside, drag.preview != position.price(drag.level) else { return }
         if let reason = position.reason(drag.level, price: drag.preview) {
             store.showToast(reason)
+            return
+        }
+        if !source.account.isPaper {
+            do { try session.stageLive(drag) } catch { store.showToast(error.localizedDescription) }
             return
         }
         guard let edit = PaperProtectionEdit(position: position, level: drag.level, price: drag.preview) else { return }

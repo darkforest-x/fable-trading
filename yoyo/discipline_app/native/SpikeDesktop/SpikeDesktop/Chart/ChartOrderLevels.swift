@@ -18,7 +18,8 @@ extension DesktopCandleCanvas {
     func chartLimitChoice(at point: CGPoint, mapper: ChartCoordinateMapper) -> ChartLimitChoice? {
         guard let store = orderStore, mapper.plot.contains(point), !store.hasModalOverlayOpen else { return nil }
         let selected = store.orderSession
-        guard selected?.busy != true, selected?.review == nil, selected?.intent == nil else { return nil }
+        guard selected?.busy != true, selected?.review == nil, selected?.intent == nil,
+              store.paperChart.liveReview == nil, !store.paperChart.sendingLive else { return nil }
         let price = mapper.price(forY: point.y)
         guard price.isFinite, price > 0 else { return nil }
         let context = store.orderContext
@@ -396,7 +397,9 @@ extension DesktopCandleCanvas {
             guard let next = drag.preview, let level = next.pendingLevel,
                   next.price != order.price(at: level) else { return }
             do {
-                chart.amendment = try PaperPendingEdit(order: order, level: level, price: next.price)
+                let edit = try PaperPendingEdit(order: order, level: level, price: next.price)
+                if chart.context?.account.isPaper == true { chart.amendment = edit }
+                else { try chart.stageLive(edit) }
             } catch { store.showToast(error.localizedDescription) }
             return
         }
@@ -495,7 +498,7 @@ struct ChartOrderOverlay: View {
     private var pendingPreview: ChartOrderLevel? {
         guard let pending else { return nil }
         if let moving = drag?.preview { return moving }
-        guard let edit = store.paperChart.amendment, edit.order == pending,
+        guard let edit = store.paperChart.amendment ?? store.paperChart.liveReview?.pendingEdit, edit.order == pending,
               let level = ChartOrderLevel.pendingLevels(pending).first(where: { $0.pendingLevel == edit.level })
         else { return nil }
         return .init(id: level.id, price: edit.price, long: level.long)
@@ -503,7 +506,7 @@ struct ChartOrderOverlay: View {
 
     private var editable: Bool {
         guard allowEditing, !store.hasModalOverlayOpen, store.paperChart.amendment == nil,
-              !store.paperChart.amending else { return false }
+              !store.paperChart.amending, !store.paperChart.sendingLive, store.paperChart.liveReview == nil else { return false }
         if let pending {
             let order = store.orderSession
             return store.paperChart.canAmend && store.paperChart.pending == pending &&
@@ -536,7 +539,8 @@ struct ChartOrderOverlay: View {
     }
 
     private var estimate: ProtectionEstimate? {
-        guard let pending else { return session?.chartEstimate }
+        guard var pending else { return session?.chartEstimate }
+        if store.paperChart.context?.account.isPaper == false { pending.takeProfitOverrides = nil }
         guard let basis = store.paperChart.pendingBasis, let tick = store.paperChart.pendingTick else { return nil }
         return ChartOrderLevel.pendingEstimate(pending, basis: basis, tick: tick, moving: pendingPreview)
     }
@@ -653,7 +657,9 @@ struct ChartOrderOverlay: View {
                 Image(systemName: "exclamationmark.triangle").accessibilityLabel(warning)
             } else {
                 if level.id == .pending {
-                    Image(systemName: "clock").font(.system(size: 10))
+                    if store.paperChart.context?.account.isPaper == false {
+                        Text("LIVE").font(.system(size: 9, weight: .bold))
+                    } else { Image(systemName: "clock").font(.system(size: 10)) }
                 } else if level.id == .limit || level.id == .market {
                     Image(systemName: session?.review == nil ? "pencil" : "doc.text.magnifyingglass")
                         .font(.system(size: 10))
@@ -688,7 +694,7 @@ struct ChartOrderOverlay: View {
         .frame(width: width, alignment: .trailing)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint(pending != nil ? (editable ? "拖动修改模拟挂单" : "模拟挂单") : session?.review == nil ? "下单草稿" : "下单预览")
+        .accessibilityHint(pending != nil ? (editable ? "拖动后确认修改挂单" : "挂单只读") : session?.review == nil ? "下单草稿" : "下单预览")
         badge
     }
 }

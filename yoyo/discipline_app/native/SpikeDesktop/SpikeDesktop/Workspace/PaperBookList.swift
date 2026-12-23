@@ -216,8 +216,11 @@ struct PaperContractLink: View {
 
     var body: some View {
         Button {
-            guard store.orderSession === session, session.account?.isPaper == true, !session.busy else { return }
-            store.orderAccountID = DesktopOrder.Account.paper.id
+            guard store.orderSession === session, let account = session.account, !session.busy,
+                  !store.paperChart.sendingLive else { return }
+            store.paperChart.cancelDrag()
+            store.chartAccount = account
+            store.orderAccountID = account.id
             store.orderSession = nil
             if session.symbol == symbol {
                 store.paperChart.showAll = true

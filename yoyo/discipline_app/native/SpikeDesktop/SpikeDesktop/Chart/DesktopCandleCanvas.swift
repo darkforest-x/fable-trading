@@ -631,6 +631,13 @@ struct DesktopCandleCanvas: View {
                         resting
                         resting.amendmentPrompt
                     }
+                    if let store = orderStore, store.showTradeLevels, let chart = activePaperChart,
+                       chart.liveReview != nil || chart.sendingLive {
+                        LiveChartPrompt(store: store, chart: chart, palette: palette)
+                            .padding(.trailing, TradeReferenceBox.axisInset).padding(.bottom, 14)
+                            .frame(width: mapper.plot.width, height: mapper.plot.height, alignment: .bottomTrailing)
+                            .offset(x: mapper.plot.minX, y: mapper.plot.minY)
+                    }
                 }
 
                 topLeftOverlayLegend(mapper: legendMapper)

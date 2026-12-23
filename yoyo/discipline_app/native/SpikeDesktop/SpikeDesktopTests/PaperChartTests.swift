@@ -13,20 +13,31 @@ private func chartSnapshot(long: Bool = true, stage: Bool = false, revision: Str
                            closeStep: String? = "0.01", mark: String = "100",
                            bid: String = "100", ask: String = "100.05") -> DesktopOrder.Snapshot {
     let now = Date().timeIntervalSince1970
-    let row = DesktopOrder.Position(id: identity, symbol: symbol, side: long ? "long" : "short",
+    var row = DesktopOrder.Position(id: identity, symbol: symbol, side: long ? "long" : "short",
         stop: stop ?? (long ? "98" : "102"), entry: "100", remaining: remaining ?? (stage ? "1.2" : "2"),
         takeProfitPrices: long ? ["103", "105"] : ["97", "95"], stages: stage ? [0] : [],
         protectionRevision: revision, closeStep: closeStep, quantity: quantity, entryFee: entryFee, policy: policy)
+    if mode == "okx_live" { row.protection = "exchange-verified"; row.protectionEditable = true }
     return .init(mode: mode, accountId: account, policyRevision: 1, serverTime: now,
                  privateError: nil, entryLimits: nil, positions: withPosition ? [row] : [],
                  quotes: [symbol: .init(bid: bid, ask: ask, last: mark, time: now - age)],
-                 instruments: [symbol: .init(tick: "0.05", tradable: true)])
+                 instruments: [symbol: .init(tick: "0.05", tradable: true)],
+                 accountSynced: true, privateAt: now, chartWritable: true)
 }
 
 private final class ChartStub: PaperChartServing {
     var next = chartSnapshot(long: true)
     var changes: [PaperProtectionEdit] = []
     var amendments: [PaperPendingEdit] = []
+    var liveCommands: [LiveChartCommand] = []
+    var liveNext: DesktopOrder.Snapshot?
+    func liveChartSnapshot(account: String, symbol: String) async throws -> DesktopOrder.Snapshot { next }
+    func submitLiveChartChange(_ command: LiveChartCommand) async throws -> String {
+        liveCommands.append(command)
+        if reject { throw DesktopOrder.Failure("实盘委托已变化") }
+        if let liveNext { next = liveNext }
+        return "v2"
+    }
     func amendPaperOrder(_ edit: PaperPendingEdit) async throws -> String {
         amendments.append(edit)
         if reject { throw DesktopOrder.Failure("挂单已变化") }
@@ -350,5 +361,121 @@ final class PaperChartTests: XCTestCase {
         api.next = chartSnapshot(withPosition: false)
         await session.refresh()
         XCTAssertNil(session.position)
+    }
+}
+
+extension PaperChartTests {
+    private var liveContext: PaperChartSession.Context {
+        .init(tab: UUID(), symbol: symbol, period: .m15,
+              account: .init(id: "primary", name: "QA", environment: "okx_live"))
+    }
+
+    private func liveSnapshot(pending: Bool, revision: String = "v1", price: String = "99",
+                              stop: String? = nil, tp: String = "105") -> DesktopOrder.Snapshot {
+        var snapshot = chartSnapshot(revision: revision, mode: "okx_live", account: "primary",
+                                     withPosition: !pending, stop: stop)
+        if pending {
+            snapshot.pending = [.init(id: identity, symbol: symbol, side: "long", price: price,
+                stop: stop ?? "97", revision: revision, quantity: "2", takeProfitPrices: ["103", tp])]
+        }
+        return snapshot
+    }
+
+    @MainActor func testLiveLimitAndAttachedTriggerDragsNeedOneExplicitConfirmationEach() async throws {
+        for (level, price) in [(PaperLevel.entry, "98"), (.stop, "98"), (.target(1), "106")] {
+            let api = ChartStub()
+            let chart = PaperChartSession(api: api)
+            let source = liveContext
+            chart.activate(source)
+            api.next = liveSnapshot(pending: true)
+            await chart.refresh()
+            XCTAssertTrue(chart.canAmend)
+            let edit = try PaperPendingEdit(order: XCTUnwrap(chart.pending), level: level,
+                                            price: XCTUnwrap(Decimal(string: price)))
+            try chart.stageLive(edit)
+            let review = try XCTUnwrap(chart.liveReview)
+            XCTAssertTrue(api.liveCommands.isEmpty)
+            _ = await chart.amend(edit, in: source)
+            XCTAssertTrue(api.amendments.isEmpty)
+            api.liveNext = liveSnapshot(pending: true, revision: "v2", price: level == .entry ? price : "99",
+                stop: level == .stop ? price : "97", tp: level == .target(1) ? price : "105")
+            let notice = await chart.confirmLive(review.id, in: source)
+            XCTAssertTrue(notice?.contains("已更新") == true)
+            _ = await chart.confirmLive(review.id, in: source)
+            XCTAssertEqual(api.liveCommands.count, 1)
+            let command = try XCTUnwrap(api.liveCommands.first)
+            XCTAssertFalse(command.position)
+            let data = try DesktopOrderService.encode(command.body)
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            XCTAssertEqual(json["confirmed_live"] as? Bool, true)
+            XCTAssertEqual(json["account_id"] as? String, "primary")
+            XCTAssertEqual(json["request_id"] as? String, review.id)
+            XCTAssertEqual(json["target"] as? String, edit.body.target)
+            XCTAssertEqual(json["tier_index"] as? Int, edit.body.tierIndex)
+            XCTAssertEqual(json["price"] as? String, price)
+            XCTAssertEqual(command.body.revision, "v1")
+        }
+    }
+
+    @MainActor func testLiveDragCancelledByEscapeSwitchReadOnlyOrStaleState() async throws {
+        let api = ChartStub()
+        let chart = PaperChartSession(api: api)
+        let source = liveContext
+        for action in 0...7 {
+            chart.activate(source)
+            api.next = liveSnapshot(pending: true)
+            await chart.refresh()
+            let order = try XCTUnwrap(chart.pending)
+            XCTAssertThrowsError(try chart.stageLive(PaperPendingEdit(order: order, level: .stop, price: 96)))
+            XCTAssertThrowsError(try chart.stageLive(PaperPendingEdit(order: order, level: .entry, price: 96)))
+            XCTAssertThrowsError(try chart.stageLive(PaperPendingEdit(order: order, level: .target(0), price: 106)))
+            try chart.stageLive(PaperPendingEdit(order: order, level: .stop, price: 98))
+            let id = try XCTUnwrap(chart.liveReview?.id)
+            switch action {
+            case 0: XCTAssertTrue(chart.cancelDrag())
+            case 1: chart.activate(.init(tab: source.tab, symbol: symbol, period: source.period))
+            case 2: api.next = liveSnapshot(pending: true, revision: "changed")
+            case 3: api.next.accountSynced = false
+            case 4: api.next.privateAt = Date().timeIntervalSince1970 - 17
+            case 5: api.next.chartWritable = false
+            case 6: api.next = liveSnapshot(pending: false)
+            default: api.next.cooldownUntil = Date().timeIntervalSince1970 + 3600
+            }
+            await chart.refresh()
+            XCTAssertNil(chart.liveReview)
+            _ = await chart.confirmLive(id, in: source)
+            XCTAssertTrue(api.liveCommands.isEmpty)
+        }
+    }
+
+    @MainActor func testLivePositionStopAndTierRequireMatchingRevisionAndReadback() async throws {
+        let api = ChartStub()
+        let chart = PaperChartSession(api: api)
+        let source = liveContext
+        chart.activate(source)
+        for (level, price) in [(PaperLevel.stop, Decimal(99)), (.target(0), Decimal(104))] {
+            api.next = liveSnapshot(pending: false)
+            await chart.refresh()
+            let p = try XCTUnwrap(chart.position)
+            let row = PaperChartLayout.Row(id: level, price: p.price(level), y: 10, rect: .zero, edge: "", detailed: false)
+            var drag = PaperChartDrag(row: row, point: .zero, position: p)
+            drag.preview = price
+            let before = api.liveCommands.count
+            try chart.stageLive(drag)
+            let id = try XCTUnwrap(chart.liveReview?.id)
+            let edit = try XCTUnwrap(PaperProtectionEdit(position: p, level: level, price: price))
+            _ = await chart.apply(edit, level: level, in: source)
+            XCTAssertTrue(api.changes.isEmpty)
+            XCTAssertEqual(api.liveCommands.count, before)
+            api.liveNext = liveSnapshot(pending: false, revision: "v2", stop: "99")
+            let result = await chart.confirmLive(id, in: source)
+            // The synthetic second response changes the revision but not the requested tier.
+            XCTAssertEqual(result?.contains("已更新"), level == .stop)
+            XCTAssertEqual(api.liveCommands.count, before + 1)
+            let command = try XCTUnwrap(api.liveCommands.last)
+            XCTAssertTrue(command.position)
+            XCTAssertEqual(command.body.target, level == .stop ? "stop" : "tier")
+            XCTAssertEqual(command.body.tierIndex, level == .stop ? nil : 0)
+        }
     }
 }

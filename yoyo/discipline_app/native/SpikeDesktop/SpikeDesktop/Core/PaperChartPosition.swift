@@ -1,6 +1,8 @@
 import Foundation
 
 protocol PaperChartServing {
+    func liveChartSnapshot(account: String, symbol: String) async throws -> DesktopOrder.Snapshot
+    func submitLiveChartChange(_ command: LiveChartCommand) async throws -> String
     func paperSnapshot(symbol: String) async throws -> DesktopOrder.Snapshot
     func changePaperProtection(_ edit: PaperProtectionEdit) async throws
     func amendPaperOrder(_ edit: PaperPendingEdit) async throws -> String
@@ -77,9 +79,12 @@ struct PaperChartPosition: Equatable {
     private let basis: ProtectionEstimate.Basis?
     private let original, entryFee, feeRate, slippageRate: Decimal?
 
-    init?(_ snapshot: DesktopOrder.Snapshot, symbol: String) {
-        guard snapshot.accountId == DesktopOrder.Account.paper.id, snapshot.mode == "paper",
+    init?(_ snapshot: DesktopOrder.Snapshot, symbol: String, account: DesktopOrder.Account = .paper) {
+        guard snapshot.accountId == account.id, snapshot.mode == account.environment,
+              account.isPaper || (account.environment == "okx_live" && account.id != DesktopOrder.Account.paper.id),
+              snapshot.positions.filter({ $0.symbol == symbol }).count == 1,
               let row = snapshot.positions.first(where: { $0.symbol == symbol }),
+              account.isPaper || snapshot.hasVerifiedProtection(row),
               let revision = row.protectionRevision, !revision.isEmpty,
               let prices = row.takeProfitPrices, let stages = row.stages,
               ["long", "short"].contains(row.side),
@@ -107,7 +112,7 @@ struct PaperChartPosition: Equatable {
         self.targets = targets
         completed = Set(stages)
         quotedAt = quote.time
-        basis = ProtectionEstimate.Basis(row.policy, step: row.closeStep)
+        basis = ProtectionEstimate.Basis(row.policy, step: row.closeStep ?? snapshot.instruments[symbol]?.step)
         original = DesktopOrder.number(row.quantity)
         entryFee = DesktopOrder.number(row.entryFee)
         feeRate = DesktopOrder.number(row.policy?.feeRate)

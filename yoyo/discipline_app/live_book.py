@@ -17,6 +17,7 @@ from decimal import Decimal
 from .book import Book, encoded
 from .execution_journal import ExecutionJournal
 from .okx_execution import ExchangeRejected, ExchangeUncertain, entry_payload, protective_prices, stable_id
+from .live_pending_amend import LivePendingAmendments
 from .policy import (Policy, Rejected, dec, positive, desktop_auto_stop, ceil_step, floor_step, json_number,
                      normalize_take_profit_overrides, take_profit_targets,
                      resolve_take_profit_targets, price_on_step)
@@ -34,7 +35,7 @@ class _Failed:
         self.error = error
 
 
-class LiveBook(OwnedLots, ManagedOrders, Book):
+class LiveBook(LivePendingAmendments, OwnedLots, ManagedOrders, Book):
     mode = 'okx_live'
 
     def __init__(self, path, client, clock=time.time, initial_policy=None):
@@ -497,7 +498,54 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                     # reserved() prorates by remaining/quantity exactly once.
                     pos['margin']=str(dec(pos['quantity'])*dec(pos['entry'])/dec(pos['leverage']))
 
-    def preview_in(self, state, request, reviewed_plan=None):
+    def _preview_limit_amendment(self, state, intent, request, reviewed, exposure):
+        """Reprice one existing reservation, without changing the live ledger.
+
+        The two OKX order lists originate in different reads. Only discount
+        a reservation from the exact read that actually contained that order.
+        Keep every other managed and external reservation in the preview.
+        """
+        symbol, side = request['symbol'], request['side']
+        payload = intent['payload']
+        quantity = positive(intent['plan']['quantity'])
+        contract = positive(state['instruments'][symbol]['contract_value'])
+        exchange_id = self._entry_order_id(intent)
+        if not exchange_id:
+            raise Rejected('无法核对交易所原委托编号')
+        if quantity != positive(payload['sz']) * contract:
+            raise Rejected('原挂单数量与合约面值不符，请核对')
+
+        def own_order(rows):
+            matches = [r for r in rows if r.get('clOrdId') == payload['clOrdId']]
+            if not matches:
+                return None
+            row = matches[0]
+            if (len(matches) != 1 or row.get('instId') != symbol or row.get('posSide') != side
+                    or row.get('side') != payload['side'] or not self._order_is_opening(row)
+                    or row.get('tdMode') != payload['tdMode']
+                    or dec(row.get('sz')) != dec(payload['sz']) or dec(row.get('accFillSz')) != 0
+                    or row.get('ordId') != exchange_id):
+                raise Rejected('原挂单已变化，请重新核对')
+            return row
+
+        working = dict(state, pending=[p for p in state['pending'] if p['id'] != intent['id']])
+        if own_order(exposure['tier_orders']) is not None:
+            holdings = copy.deepcopy(state.get('shared_quantities', {}))
+            held = dec(holdings.get(symbol, {}).get(side, '0'))
+            if held < quantity:
+                raise Rejected('交易所挂单与档位数量不一致')
+            holdings[symbol][side] = str(held - quantity)
+            working['shared_quantities'] = holdings
+        if request.get('client_surface') == 'desktop':
+            own = own_order(exposure['orders'])
+            working['desktop_entry_usage'] = self._desktop_usage(working, exposure['positions'],
+                [row for row in exposure['orders'] if row is not own], exposure['algos'], state['cash'])
+            # The ledger stores resolved exchange leverage. Desktop tickets
+            # always use the wire hint 1; preview_in resolves leverage anew.
+            request = dict(request, leverage=1)
+        return self.preview_in(working, request, reviewed, amendment_quantity=quantity)
+
+    def preview_in(self, state, request, reviewed_plan=None, *, amendment_quantity=None):
         desktop = request.get('client_surface') == 'desktop'
         multiple = self._desktop_ticket(request) if desktop else None
         if desktop:
@@ -508,6 +556,9 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                 raise Rejected('当前账户未启用 exposure/cross 策略，桌面开仓已停用')
             balance = positive(limits['balance'], 'USDT 现金余额')
             requested_input = balance * multiple
+            if amendment_quantity is not None:
+                mark = positive(self.quote(state, request['symbol'])['last'])
+                requested_input = amendment_quantity * max(mark, positive(request['price']))
             raw_remaining, fee_remaining = self._desktop_capacity(state, limits)
             if requested_input > raw_remaining:
                 raise Rejected('本次余额倍数超过该币或全账户剩余额度，请降低倍数后重新预览')
@@ -576,7 +627,7 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                 raise Rejected('委托计限名义价值超过本次余额倍数，请重新预览')
             result['reserved_notional'] = str(reserved)
             result['reserved_fee'] = str(reserved * dec(policy.fee_rate))
-            result['requested_reserved_notional'] = str(balance * multiple)
+            result['requested_reserved_notional'] = str(requested_input)
         # Compile before accepting an intent, including minimum split sizes.
         entry_payload('preflight', normalized, result, state['instruments'][symbol], policy, 'long_short_mode')
         return result
@@ -920,12 +971,14 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                                              'algoId', ordType=kind))
         return usdt, positions, orders, algos
 
-    def reconcile(self):
+    def reconcile(self, *, amend_exposure=None):
         with self.lock:
             with self.transaction() as (_,state):
                 state['account_synced']=False
             try:
                 config, usdt, raw_positions, raw_orders, algos = self._fetch()
+                if amend_exposure is not None:
+                    amend_exposure['tier_orders'] = raw_orders
                 errors = self._resolve_commands()
                 self._recover_protection_updates()
                 self._shared_leverage(raw_positions, raw_orders, algos)
@@ -1001,6 +1054,8 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                 # original single snapshot per reconcile cycle.
                 if managed_open or active_intents or account_open:
                     usdt, raw_positions, raw_orders, algos = self._refetch_entry_exposure()
+                if amend_exposure is not None:
+                    amend_exposure.update(positions=raw_positions, orders=raw_orders, algos=algos)
                 with self.transaction() as (db, state):
                     if managed_open or active_intents or account_open:
                         state['account_equity'] = str(dec(usdt['eq']))
@@ -1140,9 +1195,8 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                         status = ('partial' if rejected_fields and verified_fields else
                             'rejected' if rejected_fields else 'verified')
                         live_update['status'] = status
-                        live_update['result'] = dict(id=position_id, status=status, stop=position['stop'],
-                            take_profit_prices=position.get('take_profit_prices'),
-                            updated=verified_fields, rejected=rejected_fields, mode=self.mode)
+                        live_update['result'] = self._protection_result(state, position, status,
+                            updated=verified_fields, rejected=rejected_fields)
                         self.event(db, 'protection_change_resolved', dict(id=position_id,
                             request_id=request_id, status=live_update['status']))
 
@@ -1654,7 +1708,67 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                         abandoned.append(key)
         return self.close_status(key)
 
-    def change_protection(self, key, identity, stop=None, take_profits=None):
+    @classmethod
+    def protection_revision(cls, state, pos):
+        """Return an opaque version for one fully verified, owned position."""
+        if (pos.get('protection') != 'exchange-verified'
+                or pos.get('protection_edit_pending') or pos.get('take_profit_error')):
+            return None
+        owner = state.get('intents', {}).get(pos.get('id'))
+        if not isinstance(owner, dict) or owner.get('id') != pos.get('id'):
+            return None
+        try:
+            policy = Policy.parse(pos['policy'])
+            count = len(policy.take_profits)
+            prices = pos.get('take_profit_prices')
+            if (not isinstance(prices, list) or len(prices) != count
+                    or any(value in (None, '') for value in prices)):
+                return None
+            specs = (owner.get('protection_specs') if owner.get('aggregate') else
+                owner.get('owned_active_specs') or owner.get('payload', {}).get('attachAlgoOrds'))
+            if not isinstance(specs, list) or len(specs) != count + 1:
+                return None
+            client_ids = [spec.get('attachAlgoClOrdId') for spec in specs]
+            if (any(not isinstance(value, str) or not value for value in client_ids)
+                    or len(set(client_ids)) != len(client_ids)):
+                return None
+            owner_specs = [{key: spec.get(key) for key in (
+                'attachAlgoClOrdId', 'slTriggerPx', 'tpTriggerPx', 'sz', 'disabled')
+                if key in spec} for spec in specs]
+            values = dict(
+                id=pos.get('id'), symbol=pos.get('symbol'), side=pos.get('side'),
+                direction=pos.get('direction'), opened=pos.get('opened'),
+                quantity=pos.get('quantity'), remaining=pos.get('remaining'),
+                entry=pos.get('entry'), entry_fee=pos.get('entry_fee'),
+                original_stop=pos.get('original_stop'), stop=pos.get('stop'),
+                risk=pos.get('risk'), policy=pos.get('policy'),
+                stages=pos.get('stages') or [],
+                take_profit_prices=prices,
+                take_profit_overrides=pos.get('take_profit_overrides'),
+                take_profit_frozen=pos.get('take_profit_frozen') or [False] * count,
+                protection=pos.get('protection'), protection_owner=owner.get('id'),
+                protection_generation=owner.get('protection_generation'),
+                protection_specs=owner_specs)
+            digest = hashlib.sha256(encoded(values).encode()).hexdigest()
+            return 'live-protection-v1:' + digest
+        except (KeyError, TypeError, ValueError, Rejected):
+            return None
+
+    @classmethod
+    def _protection_result(cls, state, pos, status, *, updated=None, rejected=None):
+        revision = cls.protection_revision(state, pos)
+        result = dict(id=pos['id'], status=status, stop=pos['stop'],
+            take_profit_prices=pos.get('take_profit_prices'), mode=cls.mode,
+            protection=pos.get('protection'),
+            protection_revision=revision, protection_editable=revision is not None)
+        if updated is not None:
+            result['updated'] = updated
+        if rejected is not None:
+            result['rejected'] = rejected
+        return result
+
+    def change_protection(self, key, identity, stop=None, take_profits=None,
+                          *, protection_revision=None, symbol=None):
         """Amend this position's existing exchange-owned SL/TP algos only.
 
         Each algo amendment has its own durable id. Ambiguous requests remain
@@ -1663,13 +1777,47 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
         """
         if not isinstance(key, str) or not 16 <= len(key) <= 80 or not key.isalnum():
             raise Rejected('请求编号无效')
-        if stop is None and (take_profits is None or not any(value is not None for value in take_profits)):
-            raise Rejected('请至少填写一项要修改的保护价格')
         if take_profits is not None and not isinstance(take_profits, (list, tuple)):
             raise Rejected('止盈价格需要按原档序填写')
-        fingerprint = hashlib.sha256(encoded([identity, stop, take_profits]).encode()).hexdigest()
+        if protection_revision is not None:
+            if (not isinstance(protection_revision, str) or not protection_revision
+                    or len(protection_revision) > 100):
+                raise Rejected('持仓保护版本无效，请刷新后重试')
+            if not isinstance(symbol, str) or not symbol:
+                raise Rejected('缺少持仓合约，请刷新后重试')
+        if symbol is not None and not isinstance(symbol, str):
+            raise Rejected('持仓合约无效，请刷新后重试')
+        changes_count = int(stop is not None) + sum(value is not None for value in take_profits or ())
+        if changes_count == 0:
+            raise Rejected('请至少填写一项要修改的保护价格')
+        if protection_revision is not None and changes_count != 1:
+            raise Rejected('图表每次只能修改一项保护价格')
+        request_values = ([identity, stop, take_profits]
+            if protection_revision is None and symbol is None
+            else [identity, stop, take_profits, protection_revision, symbol])
+        fingerprint = hashlib.sha256(encoded(request_values).encode()).hexdigest()
 
         with self.lock:
+            if protection_revision is not None:
+                with self.read_transaction() as (_, state):
+                    owner = state.get('intents', {}).get(identity)
+                    prior = owner.get('protection_updates', {}).get(key) if owner else None
+                    position = next((row for row in state.get('positions', [])
+                        if row.get('id') == identity), None)
+                    if prior:
+                        if prior.get('fingerprint') != fingerprint:
+                            raise Rejected('同一请求编号不能用于不同保护修改')
+                        if prior.get('status') in ('verified', 'partial'):
+                            return copy.deepcopy(prior['result'])
+                        if prior.get('status') == 'rejected':
+                            raise Rejected('该保护修改已被交易所拒绝，请重新提交')
+                    elif position is None:
+                        raise Rejected('持仓不存在或已平仓')
+                    if position is not None and symbol != position['symbol']:
+                        raise Rejected('持仓币种已变化，请刷新后重试')
+                    if not prior and (position is None
+                            or self.protection_revision(state, position) != protection_revision):
+                        raise Rejected('持仓保护已变化，请刷新后重试')
             if not self.reconcile():
                 raise Rejected('账户或持仓保护尚未完成核对，请稍后再试')
             with self.read_transaction() as (_, state):
@@ -1692,6 +1840,12 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                     resume = True
                 else:
                     resume = False
+                if symbol is not None and symbol != pos['symbol']:
+                    raise Rejected('持仓币种已变化，请刷新后重试')
+                if protection_revision is not None:
+                    current_revision = self.protection_revision(state, pos)
+                    if (current_revision is None or protection_revision != current_revision):
+                        raise Rejected('持仓保护已变化，请刷新后重试')
                 unresolved = [row for row in owner.get('protection_updates', {}).values()
                     if row.get('status') == 'pending']
                 if unresolved and not resume:
@@ -1793,6 +1947,7 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                             dispatch_order.append(f'tp{index}')
                     update = dict(fingerprint=fingerprint, status='pending', fields=changes,
                         dispatch_order=dispatch_order, desired_overrides=overrides,
+                        protection_revision=protection_revision, symbol=pos['symbol'],
                         created=self.clock())
 
             if not resume:
@@ -1810,8 +1965,7 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
                         self.outbox.prepare(command_id, '/api/v5/trade/amend-algos', body, db=db)
                     if not update['fields']:
                         update['status'] = 'verified'
-                        update['result'] = dict(id=identity, status='verified', stop=target['stop'],
-                            take_profit_prices=target.get('take_profit_prices'), mode=self.mode)
+                        update['result'] = self._protection_result(state, target, 'verified')
                     self.event(db, 'protection_change_requested', dict(id=identity, request_id=key,
                         fields=list(update['fields'])))
                 if not update['fields']:
@@ -1989,11 +2143,26 @@ class LiveBook(OwnedLots, ManagedOrders, Book):
             result['fees']=str(sum((dec(fee) for fee in fees),Decimal(0)))
             return result
 
+    @classmethod
+    def _project_live_position_versions(cls, result, state):
+        """Expose a version only for positions whose exchange protection is verified."""
+        for projected in result.get('positions', []):
+            position = next((row for row in state.get('positions', [])
+                if row.get('id') == projected.get('id')), None)
+            revision = cls.protection_revision(state, position) if position is not None else None
+            projected['protection_revision'] = revision
+            if revision is None:
+                projected['protection_editable'] = False
+                projected['take_profit_editable'] = [False] * len(
+                    projected.get('take_profit_prices') or [])
+
     def snapshot(self):
         # The worker persists daily gates. Display reads must not contend for
         # its write lock or create a new ledger revision on every phone poll.
         with self.read_transaction() as (db, state):
             result=self.render_snapshot(state)
+            result['pending']=self.project_live_pending(state)
+            self._project_live_position_versions(result, state)
             from .statistics_reset import display_state, history_epoch
             result['closed']=display_state(state)['closed'][-30:]
             # Acknowledgement proves who submitted the emergency order, even on older ledgers.

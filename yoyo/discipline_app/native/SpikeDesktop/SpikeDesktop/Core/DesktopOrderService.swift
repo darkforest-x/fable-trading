@@ -127,6 +127,7 @@ enum DesktopOrder {
         var cooldownUntil: Double?
         var lossStreak: Int?
         var scaleInRemainingBudget: String?
+        var chartWritable: Bool?
 
         var coolingDown: Bool { (cooldownUntil ?? 0) > serverTime }
 
@@ -373,6 +374,34 @@ final class DesktopOrderService: NSObject, DesktopOrderServing, DesktopPaperMana
 }
 
 extension DesktopOrderService: PaperChartServing {
+    func liveChartSnapshot(account: String, symbol: String) async throws -> DesktopOrder.Snapshot {
+        guard account != DesktopOrder.Account.paper.id, !account.isEmpty else { throw DesktopOrder.Failure("实盘账户无效") }
+        return try await send("chart-state", account: account, symbol: symbol)
+    }
+
+    func submitLiveChartChange(_ command: LiveChartCommand) async throws -> String {
+        struct Reply: Decodable {
+            let id, mode, status, requestId, accountId: String
+            var revision, protectionRevision, protection: String?
+        }
+        let account = command.body.accountId
+        guard command.body.confirmedLive, account != DesktopOrder.Account.paper.id,
+              command.id.range(of: #"^[A-Za-z0-9]{16,80}$"#, options: .regularExpression) != nil else {
+            throw DesktopOrder.Failure("实盘修改编号无效")
+        }
+        let path = command.position ? "positions/\(command.id)/chart-protection" : "orders/\(command.id)/amend"
+        let reply: Reply = try await send(path, account: account, body: Self.encode(command.body))
+        guard reply.id == command.id, reply.mode == "okx_live", reply.accountId == account,
+              reply.requestId == command.body.requestId,
+              reply.status == (command.position ? "verified" : "amended"),
+              !command.position || reply.protection == "exchange-verified",
+              let revised = command.position ? reply.protectionRevision : reply.revision,
+              !revised.isEmpty, revised != command.body.revision else {
+            throw DesktopOrder.Failure("实盘修改尚未核实，请核对 OKX 订单")
+        }
+        return revised
+    }
+
     func amendPaperOrder(_ edit: PaperPendingEdit) async throws -> String {
         struct Reply: Decodable {
             let id, mode, status, revision: String

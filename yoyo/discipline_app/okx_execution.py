@@ -36,7 +36,8 @@ class OkxExecutionClient:
         '/api/v5/trade/orders-algo-pending', '/api/v5/trade/orders-algo-history',
         '/api/v5/trade/order-algo', '/api/v5/trade/fills', '/api/v5/trade/fills-history'))
     WRITE = frozenset(('/api/v5/account/set-leverage', '/api/v5/trade/order',
-        '/api/v5/trade/cancel-order', '/api/v5/trade/order-algo', '/api/v5/trade/amend-algos', '/api/v5/trade/cancel-algos'))
+        '/api/v5/trade/cancel-order', '/api/v5/trade/order-algo', '/api/v5/trade/amend-algos',
+        '/api/v5/trade/amend-order', '/api/v5/trade/cancel-algos'))
 
     def __init__(self, credentials: Credentials, *, environment, write_enabled=False, transport=None):
         if environment not in ('okx_live', 'okx_demo'):
