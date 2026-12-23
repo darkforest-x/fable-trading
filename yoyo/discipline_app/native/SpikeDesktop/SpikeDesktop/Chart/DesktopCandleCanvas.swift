@@ -573,7 +573,7 @@ struct DesktopCandleCanvas: View {
     var onBarReplayTogglePlay: () -> Void
     var onBarReplayStepForward: () -> Void
     var hudTrailingInset: CGFloat = 0
-    var paperWorkspace: WorkspaceStore?
+    var tradeWorkspace: WorkspaceStore?
     @State private var paperHUDHeight: CGFloat = 0
 
     var paperTopInset: CGFloat {
@@ -612,7 +612,7 @@ struct DesktopCandleCanvas: View {
                 AppKitChartEventBridge(
                     isDrawingToolActive: activeTool != .select,
                     isHoveringDrawing: controller.hoveredDrawingId != nil || controller.hoveredAlertId != nil,
-                    isHoveringProtection: paperWorkspace?.paperChart.hover != nil,
+                    isHoveringProtection: tradeWorkspace?.paperChart.hover != nil,
                     isReplayMode: replayPayload != nil,
                     isReplayPicking: isReplayPicking,
                     isBarReplayActive: isBarReplayActive,
@@ -621,6 +621,8 @@ struct DesktopCandleCanvas: View {
                     subPaneSpecs: subSpecs,
                     callbacks: makeCallbacks(metrics: metrics)
                 )
+
+                if let mapper = legendMapper { orderOverlay(mapper) }
 
                 topLeftOverlayLegend(mapper: legendMapper)
 
@@ -1008,7 +1010,7 @@ struct DesktopCandleCanvas: View {
             }
             if let mapper, let session = activePaperChart, let position = session.position {
                 PaperPositionOverlay(position: position, session: session, mapper: mapper, palette: palette,
-                                     latest: paperWorkspace?.latestPaperMark(position), topInset: paperTopInset)
+                                     latest: tradeWorkspace?.latestPaperMark(position), topInset: paperTopInset)
             }
         }
     }
@@ -1058,6 +1060,18 @@ struct DesktopCandleCanvas: View {
         }
         if let chart = activePaperChart, chart.showAll, let position = chart.position {
             extra += position.levels.map { NSDecimalNumber(decimal: position.price($0)).doubleValue }
+        }
+        // Only service-calculated prices extend autoscale. An incomplete price
+        // typed by the user must not collapse or move candles under the pointer.
+        if controller.autoScale, let order = orderStore?.orderSession, order.symbol == symbol,
+           order.selectedSection == .entry, order.intent == nil, order.market != nil,
+           let plan = order.review?.preview.plan ?? order.automaticPlan {
+            var prices = [plan.entry, plan.stop]
+            for (index, target) in (plan.takeProfitPrices ?? []).enumerated()
+                where order.review != nil || (order.draft.targets.indices.contains(index) && order.draft.targets[index].isEmpty) {
+                prices.append(target)
+            }
+            extra += prices.compactMap { Double($0) }.filter { $0.isFinite && $0 > 0 }
         }
         let domain = ChartScaleCalculator.priceDomain(
             bars: curBars,

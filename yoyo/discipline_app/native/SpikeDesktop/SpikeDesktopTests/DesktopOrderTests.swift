@@ -37,6 +37,8 @@ private final class OrderStub: DesktopOrderServing, DesktopPaperManaging {
     var lookups: [Bool] = []
     var holdPreview = false
     var planValue = "990"
+    var autoStopPrice = "99"
+    var autoStopPlan: Order.Plan?
 
     func accounts() async throws -> Order.Accounts {
         .init(items: (includePaper ? [.paper] : []) + [.init(id: "primary", name: "A", environment: "okx_live"),
@@ -50,7 +52,9 @@ private final class OrderStub: DesktopOrderServing, DesktopPaperManaging {
               instruments: [symbol: .init(tick: "0.05", tradable: true)])
     }
 
-    func autoStop(account: String, ticket: Order.Ticket) async throws -> Order.AutoStop { .init(stop: "99") }
+    func autoStop(account: String, ticket: Order.Ticket) async throws -> Order.AutoStop {
+        .init(stop: autoStopPrice, plan: autoStopPlan)
+    }
 
     func preview(account: String, ticket: Order.Ticket) async throws -> Order.Preview {
         while holdPreview { await Task.yield() }
@@ -78,6 +82,11 @@ final class DesktopOrderTests: XCTestCase {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
         return DesktopOrderJournal(url: dir.appendingPathComponent("pending.json"))
+    }
+
+    private func plan(stop: String, targets: [String] = ["103", "105"]) -> Order.Plan {
+        .init(quantity: "1", notional: "100", margin: "10", risk: "2", entry: "100", stop: stop,
+              leverage: 1, takeProfitPrices: targets, addTo: nil, reservedNotional: "100", riskLimited: false)
     }
 
     @MainActor private func session(_ api: OrderStub, _ memory: DesktopOrderJournal) async -> DesktopOrderSession {
@@ -191,6 +200,146 @@ final class DesktopOrderTests: XCTestCase {
         XCTAssertThrowsError(try Order.Budget(limits(btc), symbol: sol))
         XCTAssertThrowsError(try Order.Budget(limits(btc, "200", "100"), symbol: btc))
         XCTAssertThrowsError(try Order.Budget(nil, symbol: btc))
+    }
+
+    func testChartLimitPriceRoundsOnDecimalAndNonDecimalTicks() {
+        let nickel = Decimal(string: "0.05")!
+        let eighth = Decimal(string: "0.125")!
+        XCTAssertEqual(Order.chartLimitPrice(100.074, tick: nickel), "100.05")
+        XCTAssertEqual(Order.chartLimitPrice(100.075, tick: nickel), "100.1")
+        XCTAssertEqual(Order.chartLimitPrice(100.07, tick: eighth), "100.125")
+        XCTAssertEqual(Order.chartLimitPrice(1234.5, tick: Decimal(string: "0.25")!), "1234.5")
+        XCTAssertEqual(Order.chartLimitPrice(1e-20, tick: Decimal(string: "1e-20")!), "0.00000000000000000001")
+        XCTAssertNil(Order.chartLimitPrice(0, tick: nickel))
+        XCTAssertNil(Order.chartLimitPrice(-1, tick: nickel))
+        XCTAssertNil(Order.chartLimitPrice(.nan, tick: nickel))
+        XCTAssertNil(Order.chartLimitPrice(.infinity, tick: nickel))
+        XCTAssertNil(Order.chartLimitPrice(100, tick: 0))
+        XCTAssertNil(Order.chartLimitPrice(100, tick: -nickel))
+        XCTAssertNil(Order.chartLimitPrice(100, tick: .nan))
+    }
+
+    @MainActor func testChartLimitCanStageBeforeFirstRefreshAndAppliesAfterPositionInitialization() async throws {
+        let api = OrderStub()
+        let s = DesktopOrderSession(symbol: btc, tabID: UUID(), api: api, journal: journal())
+        s.selectedSection = .positions
+        XCTAssertTrue(s.stageChartLimit(price: 100.07, side: "long"))
+        let stagedID = try XCTUnwrap(s.chartLimitID)
+        XCTAssertEqual(s.draft.kind, "market")
+        XCTAssertEqual(s.draft.price, "")
+        XCTAssertEqual(s.selectedSection, .positions)
+
+        await s.refresh()
+        XCTAssertEqual(s.chartLimitID, stagedID)
+        XCTAssertEqual(s.draft.side, "long")
+        XCTAssertEqual(s.draft.kind, "limit")
+        XCTAssertEqual(s.draft.price, "100.05")
+        XCTAssertEqual(s.selectedSection, .entry)
+
+        XCTAssertTrue(s.stageChartLimit(price: 101.02, side: "short"))
+        XCTAssertEqual(s.draft.side, "short")
+        XCTAssertEqual(s.draft.price, "101")
+        XCTAssertNotEqual(s.chartLimitID, stagedID)
+    }
+
+    @MainActor func testChartLimitOnExistingPositionAllowsOnlyMatchingDirection() async throws {
+        let api = OrderStub()
+        api.position = .init(id: "existing", symbol: btc, side: "long", stop: "99")
+        let s = await session(api, journal())
+        XCTAssertTrue(s.stageChartLimit(price: 100.07, side: "long"))
+        let id = try XCTUnwrap(s.chartLimitID)
+        XCTAssertEqual(s.draft.side, "long")
+        XCTAssertEqual(s.draft.stop, "99")
+
+        XCTAssertFalse(s.stageChartLimit(price: 101, side: "short"))
+        XCTAssertEqual(s.draft.side, "long")
+        XCTAssertEqual(s.draft.price, "100.05")
+        XCTAssertEqual(s.chartLimitID, id)
+        XCTAssertNotNil(s.issue)
+        s.changeSide("short")
+        XCTAssertEqual(s.draft.side, "long")
+    }
+
+    @MainActor func testChangeSideKeepsSizingAndLimitButClearsOldProtection() async {
+        let s = await session(OrderStub(), journal())
+        s.draft.kind = "limit"
+        s.draft.price = "100.05"
+        s.draft.multiple = "2.5"
+        s.draft.stop = "99"
+        s.draft.targets = ["102", "104"]
+
+        s.changeSide("short")
+        XCTAssertEqual(s.draft.side, "short")
+        XCTAssertEqual(s.draft.kind, "limit")
+        XCTAssertEqual(s.draft.price, "100.05")
+        XCTAssertEqual(s.draft.multiple, "2.5")
+        XCTAssertEqual(s.draft.stop, "")
+        XCTAssertEqual(s.draft.targets, ["", ""])
+
+        s.draft.stop = "101"
+        s.draft.targets = ["99", "98"]
+        s.changeSide("short")
+        XCTAssertEqual(s.draft.stop, "101")
+        XCTAssertEqual(s.draft.targets, ["99", "98"])
+    }
+
+    @MainActor func testAccountChangeDropsUnusedStagedChartLimit() async throws {
+        let s = await session(OrderStub(), journal())
+        s.selectedSection = .positions
+        s.select(s.accounts[1])
+        XCTAssertNil(s.market)
+        XCTAssertTrue(s.stageChartLimit(price: 100.07, side: "long"))
+        XCTAssertNotNil(s.chartLimitID)
+        s.select(s.accounts[0])
+        XCTAssertNil(s.chartLimitID)
+        XCTAssertEqual(s.selectedSection, .entry)
+
+        await s.refresh()
+        XCTAssertEqual(s.draft.kind, "market")
+        XCTAssertEqual(s.draft.price, "")
+        XCTAssertNil(s.chartLimitID)
+    }
+
+    @MainActor func testJournalRecoveryCannotApplyAStagedChartLimit() async throws {
+        let memory = journal()
+        try memory.save(.init(id: String(repeating: "a", count: 32), account: "primary", symbol: btc, side: "long"))
+        let s = DesktopOrderSession(symbol: btc, tabID: UUID(), api: OrderStub(), journal: memory)
+        XCTAssertTrue(s.stageChartLimit(price: 100.07, side: "long"))
+        await s.refresh()
+        XCTAssertNotNil(s.intent)
+        XCTAssertNil(s.market)
+        XCTAssertNil(s.chartLimitID)
+        XCTAssertEqual(s.draft.kind, "market")
+        XCTAssertEqual(s.draft.price, "")
+        XCTAssertFalse(s.stageChartLimit(price: 101, side: "long"))
+        s.changeSide("short")
+        XCTAssertEqual(s.draft.side, "long")
+    }
+
+    @MainActor func testAutomaticPlanIsStoredOnlyForMatchingStopAndClearsWithOrderInputs() async {
+        let api = OrderStub()
+        api.autoStopPlan = plan(stop: "99", targets: ["103", "105"])
+        let s = await session(api, journal())
+        await s.calculate(automaticStop: true)
+        XCTAssertEqual(s.automaticPlan?.stop, "99")
+        XCTAssertEqual(s.draft.stop, "99")
+
+        s.draft.targets = ["104", "106"]
+        XCTAssertEqual(s.automaticPlan?.takeProfitPrices, ["103", "105"])
+
+        api.autoStopPrice = "98.5"
+        api.autoStopPlan = plan(stop: "98.5", targets: ["102", "104"])
+        await s.calculate(automaticStop: true)
+        XCTAssertEqual(s.automaticPlan?.stop, "98.5")
+        XCTAssertEqual(s.draft.stop, "98.5")
+
+        s.draft.multiple = "2"
+        XCTAssertNil(s.automaticPlan)
+
+        api.autoStopPrice = "99"
+        api.autoStopPlan = plan(stop: "98.5")
+        await s.calculate(automaticStop: true)
+        XCTAssertNil(s.automaticPlan)
     }
 
     @MainActor func testZeroCashStillShowsTheQuoteAndRecoversWithoutReopening() async throws {

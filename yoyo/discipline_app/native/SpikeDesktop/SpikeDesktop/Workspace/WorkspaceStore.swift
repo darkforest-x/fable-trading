@@ -456,6 +456,7 @@ final class WorkspaceStore {
     }
 
     func dismissOrderStep() {
+        if orderSession?.chartDrag != nil { orderSession?.chartDrag = nil; return }
         if paperChart.cancelDrag() { return }
         if let session = orderSession, session.review != nil {
             session.edit()

@@ -23,9 +23,10 @@ struct ChartContextMenuActions {
     let onToggleHitExtendRight: (String) -> Void
     let onOpenChartSettings: () -> Void
     var structureAction: (title: String, perform: () -> Void)?
+    var chartLimit: ChartLimitChoice?
 }
 
-/// Shared geometry for the TradingView-style `+` add-alert pill hugging the left edge of the price axis.
+/// Geometry for the chart's price action menu.
 enum ChartAxisPlusButton {
     static let width: CGFloat = 18
     static let height: CGFloat = 20
@@ -82,7 +83,6 @@ struct ChartEventCallbacks {
     var onPickReplayCutPoint: (_ point: CGPoint) -> Void
     var onBarReplayTogglePlay: () -> Void
     var onBarReplayStepForward: () -> Void
-    var onClickAxisPlus: (_ y: CGFloat) -> Void
     var onDeleteSelectedDrawing: () -> Void
     var onEscapeTool: () -> Void
     var onBuildContextMenu: (_ point: CGPoint) -> ChartContextMenuActions?
@@ -291,11 +291,21 @@ final class ChartEventNSView: NSView {
             return
         }
 
-        // Direct click on the canvas-rendered '+' price-axis alert button (zero hover-flicker)
+        // Direct click on the canvas-rendered '+' price-axis action button
         if !isReplayMode && metrics.plotRect.contains(p) {
             let plusRect = ChartAxisPlusButton.rect(forHoverY: p.y, metrics: metrics).insetBy(dx: -3, dy: -3)
             if plusRect.contains(p) {
-                callbacks?.onClickAxisPlus(p.y)
+                if let actions = callbacks?.onBuildContextMenu(p) {
+                    if actions.chartLimit != nil {
+                        let menu = NSMenu(title: "价位操作")
+                        activeMenuActions = actions
+                        addLimitItems(to: menu, actions: actions)
+                        addAlertItem(to: menu, actions: actions)
+                        NSMenu.popUpContextMenu(menu, with: event, for: self)
+                    } else {
+                        actions.onAddAlertAtCursor()
+                    }
+                }
                 return
             }
         }
@@ -512,13 +522,8 @@ final class ChartEventNSView: NSView {
                 menu.addItem(.separator())
             }
 
-            let addAlert = NSMenuItem(
-                title: "在此价位添加价格报警 (\(PriceFormatter.format(actions.cursorPrice)))",
-                action: #selector(handleAddAlert),
-                keyEquivalent: ""
-            )
-            addAlert.target = self
-            menu.addItem(addAlert)
+            addLimitItems(to: menu, actions: actions)
+            addAlertItem(to: menu, actions: actions)
 
             let addCondAlert = NSMenuItem(
                 title: "添加条件信号报警（勾叉 ✓× / 趋势线）…",
@@ -579,6 +584,32 @@ final class ChartEventNSView: NSView {
         menu.addItem(settingsItem)
 
         return menu
+    }
+
+    private func addLimitItems(to menu: NSMenu, actions: ChartContextMenuActions) {
+        guard let choice = actions.chartLimit else { return }
+        for side in ["long", "short"] where choice.side == nil || choice.side == side {
+            let long = side == "long"
+            let direction = choice.side == nil ? (long ? "做多" : "做空") : (long ? "加多" : "加空")
+            let item = NSMenuItem(title: "限价\(direction)  \(choice.label)", action: #selector(handleLimit(_:)), keyEquivalent: "")
+            item.image = NSImage(systemSymbolName: long ? "arrow.up.right" : "arrow.down.right", accessibilityDescription: nil)
+            item.target = self
+            item.representedObject = side
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+    }
+
+    private func addAlertItem(to menu: NSMenu, actions: ChartContextMenuActions) {
+        let item = NSMenuItem(title: "在此价位添加价格报警 (\(PriceFormatter.format(actions.cursorPrice)))",
+                              action: #selector(handleAddAlert), keyEquivalent: "")
+        item.target = self
+        menu.addItem(item)
+    }
+
+    @objc private func handleLimit(_ sender: NSMenuItem) {
+        guard let side = sender.representedObject as? String else { return }
+        activeMenuActions?.chartLimit?.select(side)
     }
 
     @objc private func handleOpenChartSettings() { activeMenuActions?.onOpenChartSettings() }

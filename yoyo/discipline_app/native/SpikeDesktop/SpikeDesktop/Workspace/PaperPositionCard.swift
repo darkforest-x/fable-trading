@@ -15,7 +15,6 @@ struct PaperPositionCard: View {
 
     private var current: Bool { session.symbol == row.symbol }
     private var book: PaperChartSession { current ? store.paperChart : other }
-    private var coin: String { PriceFormatter.shortSymbol(row.symbol) }
     private var source: PaperChartSession.Context {
         .init(tab: session.tabID, symbol: row.symbol, period: store.activeTab.effectivePeriod)
     }
@@ -32,8 +31,6 @@ struct PaperPositionCard: View {
             Rectangle().fill(palette.hairline).frame(height: 1)
             details(values, tick: position?.tick)
             HStack(spacing: 8) {
-                Button("K 线", action: showChart)
-                    .help("在主图查看 \(coin)USDT")
                 Button("止盈止损") { editing = true }
                     .disabled(values == nil || book.saving != nil)
                     .sheet(isPresented: $editing) {
@@ -74,14 +71,7 @@ struct PaperPositionCard: View {
 
     private func contract(_ values: PaperPositionValues?) -> some View {
         HStack(spacing: 6) {
-            Button(action: showChart) {
-                HStack(spacing: 6) {
-                    PaperContractLabel(symbol: row.symbol, side: row.side, palette: palette)
-                    Image(systemName: "chart.xyaxis.line").font(.caption).foregroundStyle(palette.textSecondary)
-                }
-            }
-            .buttonStyle(.plain)
-            .help("查看 \(coin)USDT K 线")
+            PaperContractLink(symbol: row.symbol, side: row.side, session: session, store: store, palette: palette)
             Spacer(minLength: 0)
             if let exposure = values?.exposure {
                 Text("余额杠杆 \(DesktopOrder.format(exposure))×")
@@ -124,17 +114,20 @@ struct PaperPositionCard: View {
         }
         return VStack(spacing: 10) {
             HStack(alignment: .top, spacing: 5) {
-                metric("持仓量 (\(coin))", DesktopOrder.number(row.remaining).map {
-                    $0.formatted(.number.precision(.fractionLength(0...max(0, -$0.exponent))))
-                }, alignment: .leading)
-                metric("仓位价值 (USDT)", values?.notional.formatted(.number.precision(.fractionLength(2))))
+                metric("持仓金额 (USDT)", values?.notional.formatted(.number.precision(.fractionLength(2))),
+                       alignment: .leading)
+                metric("开仓均价", entry).help(row.entry ?? "—")
                 metric("最新价", values.map { DesktopOrder.format($0.last, digits: -(tick?.exponent ?? -8)) },
                        alignment: .trailing)
             }
             HStack(alignment: .top, spacing: 5) {
-                metric("开仓均价", entry, alignment: .leading).help(row.entry ?? "—")
-                metric(targets.count == 1 ? "止盈 \(targets[0].index + 1)" : "止盈",
-                       targets.isEmpty ? nil : targets.map(\.price).joined(separator: "\n"))
+                if targets.count == 2 {
+                    metric("止盈 1", targets.first?.price, alignment: .leading)
+                    metric("止盈 2", targets.last?.price)
+                } else {
+                    metric(targets.count == 1 ? "止盈 \(targets[0].index + 1)" : "止盈",
+                           targets.isEmpty ? nil : targets.map(\.price).joined(separator: " / "), alignment: .leading)
+                }
                 metric("止损", row.stop, alignment: .trailing)
             }
         }
@@ -161,17 +154,6 @@ struct PaperPositionCard: View {
         value.formatted(.number.precision(.fractionLength(2)).sign(strategy: .always()))
     }
 
-    private func showChart() {
-        guard store.orderSession === session, session.account?.isPaper == true, !session.busy else { return }
-        store.orderAccountID = DesktopOrder.Account.paper.id
-        store.orderSession = nil
-        if current {
-            store.paperChart.showAll = true
-            store.activeTab.controller.resetAutoScale()
-        } else {
-            store.activeTab.setSymbol(row.symbol)
-        }
-    }
 
     private func save(_ edit: PaperProtectionEdit, level: PaperLevel) {
         let context = source

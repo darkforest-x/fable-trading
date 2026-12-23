@@ -1,6 +1,7 @@
 """Local-only desktop paper ledger tests; no exchange or network fixture."""
 from datetime import datetime
 from decimal import Decimal
+import json
 import uuid
 from zoneinfo import ZoneInfo
 
@@ -67,6 +68,127 @@ def test_initial_capital_policy_persistence_and_account_isolation(tmp_path):
     isolated = DesktopPaperBook(tmp_path / 'another-paper.sqlite3', book.clock)
     assert isolated.desktop_snapshot('BTC-USDT-SWAP')['equity'] == '2000'
     assert not isolated.desktop_snapshot('BTC-USDT-SWAP')['positions']
+
+
+def test_history_paginates_actual_fills_and_ignores_unfilled_orders(tmp_path):
+    book, _ = make_book(tmp_path)
+    pending_request = ticket(symbol='DOGE-USDT-SWAP', kind='limit', price='90', stop='85',
+        balance_multiple='.05')
+    pending, _, pending_id = preview_enter(book, pending_request)
+    assert pending['status'] == 'pending'
+
+    opened_ids = []
+    for symbol in ('BTC-USDT-SWAP', 'ETH-USDT-SWAP', 'SOL-USDT-SWAP'):
+        opened, _, identity = preview_enter(book, ticket(symbol=symbol, balance_multiple='.05'))
+        assert opened['status'] == 'filled'
+        opened_ids.append(identity)
+
+    all_rows = book.history()
+    assert all_rows['mode'] == 'paper' and all_rows['account_id'] == 'desktop-paper'
+    assert all_rows['total'] == 3
+    assert [row['id'] for row in all_rows['items']] == list(reversed(opened_ids))
+    assert all(row['status'] == 'open' and row['closed'] is None for row in all_rows['items'])
+    assert all(row['realized_pnl'] is None and row['exit'] is None for row in all_rows['items'])
+    assert all(isinstance(row['entry'], str) and isinstance(row['notional'], str)
+        for row in all_rows['items'])
+    assert len({row['opened'] for row in all_rows['items']}) == 1
+    assert all(isinstance(row['entry_fee'], str) for row in all_rows['items'])
+
+    first_page = book.history(limit=1, offset=0)
+    second_page = book.history(limit=1, offset=1)
+    last_page = book.history(limit=1, offset=2)
+    assert first_page['total'] == second_page['total'] == last_page['total'] == 3
+    assert [first_page['items'][0]['id'], second_page['items'][0]['id'],
+        last_page['items'][0]['id']] == list(reversed(opened_ids))
+    assert all(pending_id != row['id'] for row in all_rows['items'])
+
+
+def test_history_merges_scale_ins_and_reports_realized_partial_pnl_once(tmp_path):
+    book, now = make_book(tmp_path)
+    pending, _, pending_id = preview_enter(book, ticket(symbol='DOGE-USDT-SWAP',
+        kind='limit', price='90', stop='85', balance_multiple='.05'))
+    assert pending['status'] == 'pending'
+
+    initial_receipt, _, position_id = preview_enter(book,
+        ticket(balance_multiple='.05'))
+    initial_quantity = Decimal(initial_receipt['plan']['quantity'])
+    initial_entry = Decimal(initial_receipt['plan']['entry'])
+    initial_notional = initial_quantity * initial_entry
+
+    now[0] += 1
+    quotes(book, price='101')
+    current = book.desktop_snapshot('BTC-USDT-SWAP')['positions'][0]
+    partial_quantity = Decimal('.2')
+    book.close_quantity('partial-' + uuid.uuid4().hex, position_id, 'BTC-USDT-SWAP',
+        current['protection_revision'], str(partial_quantity))
+    with book.read_transaction() as (db, _):
+        reduced = db.execute("SELECT time, body FROM journal WHERE kind='paper_reduce'").fetchone()
+        initial_fill = db.execute("SELECT body FROM journal WHERE kind='paper_fill'").fetchone()[0]
+    reduce_event = json.loads(reduced[1])
+    fill_event = json.loads(initial_fill)
+    expected_partial_pnl = (Decimal(reduce_event['pnl'])
+        - Decimal(fill_event['entry_fee']) * partial_quantity / initial_quantity)
+
+    partial = book.history()['items']
+    assert len(partial) == 1 and partial[0]['id'] == position_id
+    assert partial[0]['status'] == 'partial' and partial[0]['closed'] is None
+    assert Decimal(partial[0]['realized_pnl']) == expected_partial_pnl
+    assert Decimal(partial[0]['exit']) == Decimal(reduce_event['price'])
+    assert Decimal(partial[0]['entry_fee']) == Decimal(fill_event['entry_fee'])
+
+    now[0] += 1
+    quotes(book, price='100.20')
+    scale_receipt, _, scale_id = preview_enter(book, ticket(balance_multiple='.05'))
+    assert scale_receipt['status'] == 'filled' and scale_id != position_id
+    with book.read_transaction() as (db, _):
+        scale_event = json.loads(db.execute(
+            "SELECT body FROM journal WHERE kind='paper_scale_in'").fetchone()[0])
+    scaled = book.history()['items']
+    assert len(scaled) == 1 and scaled[0]['id'] == position_id
+    scale_quantity = Decimal(scale_receipt['plan']['quantity'])
+    scale_entry = Decimal(scale_receipt['plan']['entry'])
+    assert Decimal(scaled[0]['notional']) == initial_notional + scale_quantity * scale_entry
+    assert Decimal(scaled[0]['entry_fee']) == (
+        Decimal(fill_event['entry_fee']) + Decimal(scale_event['fee']))
+    assert Decimal(scaled[0]['realized_pnl']) == expected_partial_pnl
+
+    now[0] += 1
+    quotes(book, price='101')
+    book.close('full-' + uuid.uuid4().hex, position_id)
+    with book.read_transaction() as (db, state):
+        closed_position = next(position for position in state['closed'] if position['id'] == position_id)
+        reductions = [json.loads(body) for (body,) in db.execute(
+            "SELECT body FROM journal WHERE kind='paper_reduce' ORDER BY seq")]
+    closed_rows = book.history()['items']
+    assert len(closed_rows) == 1 and closed_rows[0]['id'] == position_id
+    assert closed_rows[0]['status'] == 'closed'
+    assert closed_rows[0]['closed'] == int(closed_position['closed'])
+    assert Decimal(closed_rows[0]['realized_pnl']) == Decimal(closed_position['pnl'])
+    expected_exit = (sum((Decimal(event['quantity']) * Decimal(event['price'])
+        for event in reductions), Decimal(0))
+        / sum((Decimal(event['quantity']) for event in reductions), Decimal(0)))
+    assert Decimal(closed_rows[0]['exit']) == expected_exit
+    reopened = DesktopPaperBook(book.path, book.clock).history()
+    assert reopened['items'] == closed_rows
+    assert all(row['id'] != pending_id for row in reopened['items'])
+
+
+def test_history_keeps_closed_trades_beyond_snapshot_window(tmp_path):
+    book, _ = make_book(tmp_path)
+    identities = []
+    for _ in range(31):
+        quotes(book, price='100')
+        opened, _, identity = preview_enter(book, ticket(balance_multiple='.01'))
+        assert opened['status'] == 'filled'
+        identities.append(identity)
+        quotes(book, price='101')
+        book.close('close-' + uuid.uuid4().hex, identity)
+
+    assert len(book.snapshot()['closed']) == 30
+    history = book.history(limit=500)
+    assert history['total'] == 31
+    assert [item['id'] for item in history['items']] == list(reversed(identities))
+    assert all(item['status'] == 'closed' and item['closed'] is not None for item in history['items'])
 
 
 def test_preview_is_persisted_single_use_and_entry_retry_is_idempotent(tmp_path):

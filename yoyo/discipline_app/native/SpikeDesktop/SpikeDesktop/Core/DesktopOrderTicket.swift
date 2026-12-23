@@ -1,6 +1,33 @@
 import Foundation
 
 extension DesktopOrder {
+    static func chartLimitPrice(_ price: Double, tick: Decimal) -> String? {
+        guard price.isFinite, price > 0, !tick.isNaN, tick > 0,
+              let value = Decimal(string: String(price), locale: Locale(identifier: "en_US_POSIX")),
+              !value.isNaN, value > 0 else { return nil }
+
+        var units = Decimal()
+        var valueCopy = value
+        var tickCopy = tick
+        let division = NSDecimalDivide(&units, &valueCopy, &tickCopy, .plain)
+        guard division == .noError || division == .lossOfPrecision else { return nil }
+
+        var roundedUnits = Decimal()
+        NSDecimalRound(&roundedUnits, &units, 0, .plain)
+        guard !roundedUnits.isNaN, roundedUnits > 0 else { return nil }
+
+        var roundedPrice = Decimal()
+        var roundedUnitsCopy = roundedUnits
+        var tickCopyForProduct = tick
+        let multiplication = NSDecimalMultiply(&roundedPrice, &roundedUnitsCopy, &tickCopyForProduct, .plain)
+        guard multiplication == .noError || multiplication == .lossOfPrecision,
+              !roundedPrice.isNaN, roundedPrice > 0 else { return nil }
+
+        let formatted = NSDecimalNumber(decimal: roundedPrice).stringValue
+        guard let parsed = number(formatted), parsed > 0 else { return nil }
+        return formatted
+    }
+
     static func number(_ string: String?) -> Decimal? {
         guard let string, !string.isEmpty, string.count <= 48,
               string.range(of: #"^(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$"#,

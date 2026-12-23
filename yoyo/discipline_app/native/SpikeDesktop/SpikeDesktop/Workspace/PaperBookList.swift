@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum PaperBookSection: Hashable {
-    case entry, positions, orders
+    case entry, positions, orders, history
 
     static func after(_ status: String?) -> Self {
         switch status {
@@ -24,13 +24,8 @@ struct PaperBookTabs: View {
             tab(.entry, "下单")
             tab(.positions, "持仓 (\(market.snapshot.positions.count))")
             tab(.orders, "挂单 (\(market.snapshot.pending?.count ?? 0))")
+            tab(.history, "历史开仓")
             Spacer(minLength: 0)
-            if let raw = market.snapshot.equity, let value = Decimal(string: raw) {
-                Text("权益 \(value.formatted(.number.precision(.fractionLength(2)))) U")
-                    .font(.system(size: 11)).foregroundStyle(palette.textSecondary)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                    .help("模拟账户权益，包含持仓浮动盈亏")
-            }
         }
         .background(alignment: .bottom) { Rectangle().fill(palette.hairline).frame(height: 1) }
     }
@@ -163,5 +158,33 @@ struct PaperCardSurface: ViewModifier {
         content.padding(13)
             .background(palette.cardElevatedBg, in: RoundedRectangle(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(palette.hairline))
+    }
+}
+
+struct PaperContractLink: View {
+    let symbol, side: String
+    let session: DesktopOrderSession
+    let store: WorkspaceStore
+    let palette: TerminalPalette
+
+    var body: some View {
+        Button {
+            guard store.orderSession === session, session.account?.isPaper == true, !session.busy else { return }
+            store.orderAccountID = DesktopOrder.Account.paper.id
+            store.orderSession = nil
+            if session.symbol == symbol {
+                store.paperChart.showAll = true
+                store.activeTab.controller.resetAutoScale()
+            } else {
+                store.activeTab.setSymbol(symbol)
+            }
+        } label: {
+            HStack(spacing: 6) {
+                PaperContractLabel(symbol: symbol, side: side, palette: palette)
+                Image(systemName: "chart.xyaxis.line").font(.caption).foregroundStyle(palette.textSecondary)
+            }
+        }
+        .buttonStyle(.plain)
+        .help("查看 \(PriceFormatter.shortSymbol(symbol))USDT K 线")
     }
 }

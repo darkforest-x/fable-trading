@@ -60,12 +60,47 @@ def test_no_live_or_anonymous_path_to_practice(client):
     assert client.get('/v1/state').status_code == 404
     assert client.post('/v1/order-requests', json={}).status_code == 404
     assert client.get(STATE, headers={'Authorization': 'Bearer other'}).status_code == 401
+    assert client.get(URL + '/history', headers={'Authorization': 'Bearer other'}).status_code == 401
     assert client.get(STATE, headers={'X-Spike-Account': 'primary'}).status_code == 403
+    assert client.get(URL + '/history', headers={'X-Spike-Account': 'primary'}).status_code == 403
     assert client.get(STATE, headers={'Forwarded': 'for=192.0.2.1'}).status_code == 403
     assert client.get(STATE, headers={'Origin': 'https://example.test'}).status_code == 403
+    assert client.get(URL + '/history', headers={'Origin': 'https://example.test'}).status_code == 403
     assert client.get(STATE).json()['account_id'] == ACCOUNT
     assert client.get(STATE).json()['mode'] == 'paper'
     assert Decimal(client.get(STATE).json()['entry_limits']['balance']) == 2000
+
+
+def test_history_route_is_authorized_and_supports_stable_pages(client):
+    path = URL + '/history'
+    empty = client.get(path)
+    assert empty.status_code == 200
+    assert empty.json() == dict(mode='paper', account_id=ACCOUNT, total=0, items=[])
+    assert client.get(path + '?limit=0').status_code == 422
+    assert client.get(path + '?limit=501').status_code == 422
+    assert client.get(path + '?offset=-1').status_code == 422
+
+    position = open_position(client)
+    book = client.app.state.paper_book
+    with book.read_transaction() as (_, state):
+        version_before_history = state['version']
+    response = client.get(path + '?limit=1&offset=0')
+    assert response.status_code == 200
+    with book.read_transaction() as (_, state):
+        assert state['version'] == version_before_history
+    result = response.json()
+    assert result['mode'] == 'paper' and result['account_id'] == ACCOUNT
+    assert result['total'] == 1 and len(result['items']) == 1
+    item = result['items'][0]
+    assert item['id'] == position['id']
+    assert item['symbol'] == SYMBOL and item['side'] == 'long'
+    assert item['status'] == 'open' and item['closed'] is None
+    assert item['realized_pnl'] is None and item['exit'] is None
+    assert isinstance(item['opened'], int)
+    assert isinstance(item['entry'], str) and isinstance(item['notional'], str)
+    assert isinstance(item['entry_fee'], str)
+    assert client.get(path + '?limit=1&offset=1').json() == dict(
+        mode='paper', account_id=ACCOUNT, total=1, items=[])
 
 
 @pytest.mark.parametrize('kind,group,action,expected', [

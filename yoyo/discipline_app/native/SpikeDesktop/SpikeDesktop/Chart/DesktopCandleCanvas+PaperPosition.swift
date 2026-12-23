@@ -16,7 +16,7 @@ extension WorkspaceStore {
 
 extension DesktopCandleCanvas {
     var activePaperChart: PaperChartSession? {
-        guard let store = paperWorkspace, let context = store.paperChartContext,
+        guard let store = tradeWorkspace, let context = store.paperChartContext,
               context == store.paperChart.context, context.symbol == symbol, period == context.period,
               replayPayload == nil, !isBarReplayActive, !isReplayPicking, replayCutoffTime == nil else { return nil }
         return store.paperChart
@@ -63,7 +63,7 @@ extension DesktopCandleCanvas {
     }
 
     func finishPaperDrag(at point: CGPoint, metrics: ChartLayoutMetrics) {
-        guard let store = paperWorkspace, let session = activePaperChart, var drag = session.drag else { return }
+        guard let store = tradeWorkspace, let session = activePaperChart, var drag = session.drag else { return }
         session.cancelDrag()
         guard let source = session.context, let position = session.position,
               position.id == drag.id, position.revision == drag.revision, activeTool == .select,

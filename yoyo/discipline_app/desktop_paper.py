@@ -381,6 +381,129 @@ class DesktopPaperBook(Book):
                 policy={'slippage_rate': policy.slippage_rate},
                 equity=str(self.equity(state)))
 
+    def history(self, limit=100, offset=0):
+        """Return persisted desktop-paper opening lifecycles in reverse time order.
+
+        A position keeps one ID across same-symbol scale-ins. Rebuild the
+        lifetime opening notional and partial-close realized PnL from the fill
+        journal, which remains complete even though the state snapshot exposes
+        only a short recent-closed window. A read transaction keeps that replay
+        and the current open/closed projection on one committed ledger revision.
+        """
+        if type(limit) is not int or not 1 <= limit <= 500:
+            raise Rejected('历史分页数量无效')
+        if type(offset) is not int or offset < 0:
+            raise Rejected('历史分页位置无效')
+
+        with self.read_transaction() as (db, state):
+            records = {}
+            rows = db.execute("""SELECT seq, time, kind, body FROM journal
+                WHERE kind IN ('paper_fill', 'paper_scale_in', 'paper_reduce')
+                ORDER BY seq ASC""").fetchall()
+            for sequence, timestamp, kind, raw_body in rows:
+                event = json.loads(raw_body)
+                if kind == 'paper_fill':
+                    identity = event.get('id')
+                    if not isinstance(identity, str) or not identity or identity in records:
+                        continue
+                    quantity = dec(event['quantity'])
+                    entry = dec(event['entry'])
+                    records[identity] = dict(
+                        id=identity,
+                        symbol=event['symbol'],
+                        side=event['side'],
+                        opened=int(event.get('opened', timestamp)),
+                        opened_sequence=sequence,
+                        quantity=quantity,
+                        notional=quantity * entry,
+                        entry_fee=dec(event.get('entry_fee', '0')),
+                        remaining=quantity,
+                        baseline_quantity=quantity,
+                        baseline_entry_fee=dec(event.get('entry_fee', '0')),
+                        realized_pnl=Decimal(0),
+                        exit_quantity=Decimal(0),
+                        exit_notional=Decimal(0),
+                        had_reduction=False,
+                        close_time=None,
+                    )
+                    continue
+
+                identity = event.get('position_id') if kind == 'paper_scale_in' else event.get('id')
+                record = records.get(identity)
+                if record is None:
+                    continue
+
+                if kind == 'paper_scale_in':
+                    quantity = dec(event['quantity'])
+                    price = dec(event['price'])
+                    position = event['position']
+                    record['quantity'] += quantity
+                    record['notional'] += quantity * price
+                    record['entry_fee'] += dec(event.get('fee', '0'))
+                    record['remaining'] = dec(position['remaining'])
+                    record['baseline_quantity'] = dec(position['quantity'])
+                    record['baseline_entry_fee'] = dec(position.get('entry_fee', '0'))
+                    continue
+
+                quantity = dec(event['quantity'])
+                if quantity > record['remaining'] or quantity > record['baseline_quantity']:
+                    continue
+                allocated_entry_fee = (record['baseline_entry_fee'] * quantity
+                    / record['baseline_quantity'])
+                record['realized_pnl'] += dec(event['pnl']) - allocated_entry_fee
+                record['exit_quantity'] += quantity
+                record['exit_notional'] += quantity * dec(event['price'])
+                record['remaining'] -= quantity
+                record['had_reduction'] = True
+                if record['remaining'] == 0:
+                    record['close_time'] = int(timestamp)
+
+            active = {position['id']: position for position in state.get('positions', [])}
+            closed = {position['id']: position for position in state.get('closed', [])}
+            items = []
+            for identity, record in records.items():
+                closed_position = closed.get(identity)
+                active_position = active.get(identity)
+                if closed_position is not None:
+                    status = 'closed'
+                    closed_at = int(closed_position['closed'])
+                    realized_pnl = dec(closed_position['pnl'])
+                elif active_position is not None:
+                    status = 'partial' if record['had_reduction'] else 'open'
+                    closed_at = None
+                    realized_pnl = record['realized_pnl'] if record['had_reduction'] else None
+                elif record['remaining'] == 0:
+                    status = 'closed'
+                    closed_at = record['close_time']
+                    realized_pnl = record['realized_pnl']
+                else:
+                    status = 'partial' if record['had_reduction'] else 'open'
+                    closed_at = None
+                    realized_pnl = record['realized_pnl'] if record['had_reduction'] else None
+
+                entry = record['notional'] / record['quantity']
+                exit_price = (record['exit_notional'] / record['exit_quantity']
+                    if record['exit_quantity'] else None)
+                items.append(dict(
+                    id=identity,
+                    symbol=record['symbol'],
+                    side=record['side'],
+                    opened=record['opened'],
+                    closed=closed_at,
+                    entry=format(entry, 'f'),
+                    notional=format(record['notional'], 'f'),
+                    entry_fee=format(record['entry_fee'], 'f'),
+                    realized_pnl=(format(realized_pnl, 'f') if realized_pnl is not None else None),
+                    exit=format(exit_price, 'f') if exit_price is not None else None,
+                    status=status,
+                ))
+
+            items.sort(key=lambda item: (item['opened'], records[item['id']]['opened_sequence']),
+                reverse=True)
+            total = len(items)
+            return dict(mode=self.mode, account_id=self.account_id, total=total,
+                items=items[offset:offset + limit])
+
     def close_quantity(self, key, identity, symbol, protection_revision, quantity):
         """Reduce one paper position by an exact, already-sized base quantity."""
         request = dict(action='close_quantity', id=identity, symbol=symbol,

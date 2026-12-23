@@ -26,6 +26,7 @@ final class PaperChartSession {
     private let api: PaperChartServing
     private(set) var context: Context?
     private(set) var position: PaperChartPosition?
+    private(set) var pending: DesktopOrder.Pending?
     private(set) var unavailable = false
     private(set) var saving: PaperLevel?
     @ObservationIgnored private var epoch = UUID()
@@ -51,6 +52,7 @@ final class PaperChartSession {
         showAll = false
         context = next
         position = nil
+        pending = nil
         unavailable = false
         saving = nil
     }
@@ -64,12 +66,16 @@ final class PaperChartSession {
             guard snapshot.accountId == DesktopOrder.Account.paper.id, snapshot.mode == "paper" else {
                 cancelDrag()
                 position = nil
+                pending = nil
                 return
             }
             let next = PaperChartPosition(snapshot, symbol: context.symbol)
             unavailable = snapshot.privateError?.isEmpty == false || next.map {
                 !(0...15).contains(snapshot.serverTime - $0.quotedAt)
             } == true
+            // The paper book allows only one pending entry per contract.
+            let order = snapshot.pending?.first { $0.symbol == context.symbol }
+            if order != pending { pending = order }
             if next?.revision != position?.revision || unavailable {
                 drag = nil
                 hover = nil
@@ -77,7 +83,7 @@ final class PaperChartSession {
             if next?.id != position?.id { showAll = false }
             if next != position { position = next }
         } catch {
-            if epoch == current, !Task.isCancelled { unavailable = true; cancelDrag() }
+            if epoch == current, !Task.isCancelled { unavailable = true; pending = nil; cancelDrag() }
         }
     }
 

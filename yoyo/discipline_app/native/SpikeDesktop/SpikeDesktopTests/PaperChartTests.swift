@@ -35,6 +35,32 @@ final class PaperChartTests: XCTestCase {
               spacing: 6, rightBarPos: 0, priceLow: low, priceHigh: high, isLogScale: log)
     }
 
+    @MainActor func testPendingLineFollowsThePaperContractUntilItFillsOrContextChanges() async {
+        let api = ChartStub()
+        let chart = PaperChartSession(api: api)
+        let eth = DesktopOrder.Pending(id: "test", symbol: symbol, side: "short", price: "105")
+        let btc = DesktopOrder.Pending(id: "other", symbol: "BTC-USDT-SWAP", side: "long", price: "110")
+        chart.activate(.init(tab: UUID(), symbol: symbol, period: .m15))
+        api.next = chartSnapshot(withPosition: false)
+        api.next.pending = [btc, eth]
+        await chart.refresh()
+        XCTAssertEqual(chart.pending, eth)
+        XCTAssertNil(chart.position)
+        api.next = chartSnapshot()
+        await chart.refresh()
+        XCTAssertNil(chart.pending)
+        XCTAssertNotNil(chart.position)
+        api.next.pending = [eth]
+        await chart.refresh()
+        chart.activate(nil)
+        XCTAssertNil(chart.pending)
+        chart.activate(.init(tab: UUID(), symbol: symbol, period: .m15))
+        api.next = chartSnapshot(mode: "okx_live", account: "primary")
+        api.next.pending = [eth]
+        await chart.refresh()
+        XCTAssertNil(chart.pending)
+    }
+
     func testExposureUsesRemainingQuantityAndSideAndHidesCompletedTiers() throws {
         let buy = try XCTUnwrap(PaperChartPosition(chartSnapshot(stage: true), symbol: symbol))
         let sell = try XCTUnwrap(PaperChartPosition(chartSnapshot(long: false), symbol: symbol))

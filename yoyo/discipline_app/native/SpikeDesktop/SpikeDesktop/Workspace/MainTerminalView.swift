@@ -235,7 +235,7 @@ struct MainTerminalView: View {
                                         tab.stepBarReplay(by: 1)
                                     },
                                     hudTrailingInset: showRadarButton ? MarketRadarToggle.size + 7 : 0,
-                                    paperWorkspace: paperContext == nil ? nil : store
+                                    tradeWorkspace: store.orderContext == nil ? nil : store
                                 )
                                 .overlay(alignment: .topTrailing) {
                                     if showRadarButton {

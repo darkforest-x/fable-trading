@@ -7,7 +7,6 @@ struct DesktopOrderPanel: View {
     let store: WorkspaceStore
     let palette: TerminalPalette
     @State private var showTargets = false
-    @State private var selectedSection: PaperBookSection = .entry
     @State private var lastLiveID: String?
     @State private var escapeMonitor: Any?
     @FocusState private var focus: Field?
@@ -39,17 +38,19 @@ struct DesktopOrderPanel: View {
             } else if let review = session.review {
                 confirmation(review)
             } else if let market = session.market {
-                let section = paper ? selectedSection : .entry
+                let section = paper ? session.selectedSection : .entry
                 if paper {
                     PaperBookTabs(market: market, selection: section, palette: palette) { next in
                         focus = nil
                         session.issue = nil
-                        selectedSection = next
+                        session.selectedSection = next
                     }
                     .disabled(session.busy)
                 }
                 if section == .entry {
                     entryForm(market)
+                } else if section == .history {
+                    PaperHistoryList(session: session, store: store, palette: palette)
                 } else {
                     PaperBookList(section: section, market: market, session: session, store: store, palette: palette)
                         .id(section)
@@ -94,6 +95,9 @@ struct DesktopOrderPanel: View {
         .onChange(of: session.account) { _, account in
             if let account, !account.isPaper { lastLiveID = account.id }
         }
+        .onChange(of: session.chartLimitID) { _, id in
+            if id != nil { focus = nil }
+        }
         .task(id: session.refreshID) { await session.follow() }
     }
 
@@ -101,16 +105,14 @@ struct DesktopOrderPanel: View {
         VStack(spacing: 10) {
             HStack(spacing: 7) {
                 CoinAvatarView(symbol: session.symbol, size: 22)
-                Text("\(coin) / USDT 永续").font(.system(size: 16, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                Text("OKX").font(.caption).foregroundStyle(palette.textSecondary)
-                Spacer()
-                Button { store.orderSession = nil } label: {
-                    Image(systemName: "xmark").frame(width: 24, height: 24).contentShape(Rectangle())
+                Text("\(coin) / USDT 永续").font(.system(size: 15, weight: .semibold))
+                    .lineLimit(1).minimumScaleFactor(0.75).layoutPriority(1)
+                ViewThatFits(in: .horizontal) {
+                    Text("OKX").font(.caption).foregroundStyle(palette.textSecondary).fixedSize()
+                    Color.clear.frame(width: 0, height: 0)
                 }
-                .buttonStyle(.plain).help("关闭下单面板")
-            }
-            HStack(spacing: 8) {
-                if let account = session.account {
+                Spacer(minLength: 0)
+                if session.account != nil {
                     HStack(spacing: 2) {
                         environmentButton("模拟", selected: paper, color: palette.accent, account: .paper)
                         environmentButton(fixture ? "测试" : "实盘", selected: !paper, color: palette.warn,
@@ -119,28 +121,43 @@ struct DesktopOrderPanel: View {
                     .padding(3).background(palette.gutterBg, in: RoundedRectangle(cornerRadius: 7))
                     .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(palette.hairline))
                     .disabled(session.intent != nil || session.busy)
-                    if !paper {
-                        if liveAccounts.count > 1 && session.intent == nil {
-                            Menu {
-                                ForEach(liveAccounts) { next in
-                                    Button { select(next) } label: {
-                                        if next == account { Label(next.name, systemImage: "checkmark") }
-                                        else { Text(next.name) }
-                                    }
-                                }
-                            } label: { Text(account.name).lineLimit(1) }
-                            .frame(maxWidth: 110).disabled(session.busy)
-                        } else {
-                            Text(account.name).font(.caption).lineLimit(1).help(account.name)
-                        }
-                    }
                 }
-                Spacer(minLength: 0)
+                Button { store.orderSession = nil } label: {
+                    Image(systemName: "xmark").frame(width: 24, height: 24).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).help("关闭下单面板")
+            }
+            HStack(spacing: 8) {
+                if let account = session.account, !paper {
+                    if liveAccounts.count > 1 && session.intent == nil {
+                        Menu {
+                            ForEach(liveAccounts) { next in
+                                Button { select(next) } label: {
+                                    if next == account { Label(next.name, systemImage: "checkmark") }
+                                    else { Text(next.name) }
+                                }
+                            }
+                        } label: { Text(account.name).lineLimit(1) }
+                        .frame(maxWidth: 110).disabled(session.busy)
+                    } else {
+                        Text(account.name).font(.caption).lineLimit(1).help(account.name)
+                    }
+                    Spacer(minLength: 0)
+                }
                 if let cash = session.review?.budget.cash ?? session.market?.budget.cash {
                     Text("余额 \(cash.formatted(.number.precision(.fractionLength(0...2)))) U")
                         .lineLimit(1).minimumScaleFactor(0.75).layoutPriority(1)
                         .foregroundStyle(palette.textSecondary).font(.system(size: 12))
                         .help("USDT 现金余额，不含未实现盈亏")
+                }
+                if paper {
+                    Spacer(minLength: 0)
+                    if let raw = session.market?.snapshot.equity, let equity = Decimal(string: raw) {
+                        Text("权益 \(equity.formatted(.number.precision(.fractionLength(2)))) U")
+                            .font(.system(size: 12)).foregroundStyle(palette.textSecondary)
+                            .lineLimit(1).minimumScaleFactor(0.75)
+                            .help("模拟账户权益，包含持仓浮动盈亏")
+                    }
                 }
             }
         }
@@ -150,7 +167,6 @@ struct DesktopOrderPanel: View {
         guard account != session.account, !session.busy, session.intent == nil else { return }
         focus = nil
         showTargets = false
-        selectedSection = .entry
         session.select(account)
         store.orderAccountID = session.account?.id
     }
@@ -161,7 +177,7 @@ struct DesktopOrderPanel: View {
         } label: {
             Text(name).font(.system(size: 12, weight: selected ? .semibold : .medium))
                 .foregroundStyle(selected ? color : palette.textSecondary)
-                .frame(width: 48, height: 24)
+                .frame(width: 40, height: 22)
                 .background(selected ? color.opacity(0.15) : .clear, in: RoundedRectangle(cornerRadius: 5))
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(selected ? color.opacity(0.5) : .clear))
                 .contentShape(Rectangle())
@@ -189,11 +205,8 @@ struct DesktopOrderPanel: View {
                     if market.budget.room == 0 {
                         unavailable(market.budget)
                     } else {
-                        action(session.busy ? "正在核算…" : "预览\(environmentLabel)\(direction)",
-                               enabled: problem == nil && !session.busy) {
-                            focus = nil
-                            Task { await session.calculate() }
-                        }
+                        previewButton(direction: direction, enabled: problem == nil && !session.busy,
+                                      canChangeSide: market.position == nil)
                     }
                 }
                 .modifier(PaperCardSurface(palette: palette))
@@ -215,6 +228,7 @@ struct DesktopOrderPanel: View {
             .disabled(session.busy)
         }
         .scrollIndicators(.hidden)
+        .id(session.chartLimitID)
     }
 
     private func unavailable(_ budget: Order.Budget) -> some View {
@@ -239,10 +253,6 @@ struct DesktopOrderPanel: View {
                 Spacer()
                 quote("卖一", market.quote.ask, palette.bear)
             }
-            HStack(spacing: 7) {
-                sideButton("做多", "long", locked: market.position != nil)
-                sideButton("做空", "short", locked: market.position != nil)
-            }
             HStack(spacing: 3) {
                 kindButton("市价", "market")
                 kindButton("限价", "limit")
@@ -262,13 +272,13 @@ struct DesktopOrderPanel: View {
             meters(budget, added: notional)
             if available {
                 rule
-                HStack(alignment: .top, spacing: 8) {
-                    estimate("名义金额 (USDT)", Order.format(notional, digits: 2), alignment: .leading)
-                    estimate("预估数量 (\(coin))", session.draft.estimatedQuantity(market).map {
-                        "≈ " + Order.format($0, digits: 8, rounding: .down)
-                    } ?? "—", alignment: .trailing)
+                HStack(alignment: .firstTextBaseline) {
+                    Text("名义金额 (USDT)").font(.system(size: 12)).foregroundStyle(palette.textSecondary)
+                    Spacer(minLength: 4)
+                    Text(notional.formatted(.number.precision(.fractionLength(2))))
+                        .font(.system(size: 16, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
                 }
-                .help(paper ? "公开行情模拟成交，挂单预占额度。实际数量以预览为准。" : "已计入开仓挂单，实际数量以预览核算为准。")
+                .help(paper ? "公开行情模拟成交，挂单预占额度。实际金额以预览为准。" : "已计入开仓挂单，实际金额以预览为准。")
             }
         }
     }
@@ -300,7 +310,7 @@ struct DesktopOrderPanel: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain).disabled(market.budget.room == 0)
-                .help("按本单仓位与原 5% 风险预算计算一次止损，预览时再次核算")
+                .help("按本单仓位与 5% 风险预算计算，在 K 线上显示入场、止损和止盈草稿。可拖动标签修改，预览时再次核算。")
             }
             Button {
                 focus = nil
@@ -363,15 +373,6 @@ struct DesktopOrderPanel: View {
         }
     }
 
-    private func estimate(_ label: String, _ value: String, alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 3) {
-            Text(label).font(.system(size: 11.5)).foregroundStyle(palette.textSecondary)
-            Text(value).font(.system(size: 13, weight: .medium)).help(value)
-        }
-        .lineLimit(1).minimumScaleFactor(0.72)
-        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .top))
-    }
-
     private func preset(_ label: String, value: Decimal, active: Bool) -> some View {
         Button {
             focus = nil
@@ -397,24 +398,48 @@ struct DesktopOrderPanel: View {
         }.buttonStyle(.plain).help("以\(label)填入限价")
     }
 
-    private func sideButton(_ title: String, _ value: String, locked: Bool) -> some View {
-        let selected = session.draft.side == value
-        return Button {
-            guard !selected, !locked else { return }
-            session.draft.side = value
-            session.draft.stop = ""
-            session.draft.targets = ["", ""]
-        } label: {
-            Text(title).font(.system(size: 13, weight: .semibold))
-                .frame(maxWidth: .infinity).frame(height: 31)
-                .foregroundStyle(selected ? tint : palette.textSecondary)
-                .background(selected ? (long ? palette.bullSoft : palette.bearSoft) : palette.controlTrackBg, in: Capsule())
-                .overlay(Capsule().strokeBorder(selected ? tint.opacity(0.5) : palette.hairline))
-                .contentShape(Capsule())
+    /// Stitch 98a4d4b3d2794075be158d5e34d9439d. A missing stop disables only
+    /// preview, so direction can be chosen before calculating 1R.
+    private func previewButton(direction: String, enabled: Bool, canChangeSide: Bool) -> some View {
+        let foreground = enabled ? ink : tint
+        return HStack(spacing: 0) {
+            Button {
+                focus = nil
+                Task { await session.calculate() }
+            } label: {
+                Text(session.busy ? "正在核算…" : "预览\(environmentLabel)\(direction)")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(foreground)
+                    .padding(.leading, canChangeSide ? 43 : 0)
+                    .frame(maxWidth: .infinity).frame(height: 36).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).disabled(!enabled)
+            if canChangeSide {
+                Rectangle().fill(foreground.opacity(0.35)).frame(width: 1, height: 18)
+                Menu {
+                    directionItem("做多", side: "long")
+                    directionItem("做空", side: "short")
+                } label: {
+                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(foreground)
+                        .frame(width: 42, height: 36).contentShape(Rectangle())
+                }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width: 42, height: 36)
+                .accessibilityLabel("切换做多或做空").help("切换做多或做空")
+            }
         }
-        .buttonStyle(.plain)
-        .disabled(locked && !selected)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .background(enabled ? tint : tint.opacity(0.14), in: Capsule())
+        .clipShape(Capsule())
+    }
+
+    private func directionItem(_ title: String, side: String) -> some View {
+        Button {
+            focus = nil
+            session.changeSide(side)
+        } label: {
+            if session.draft.side == side { Label(title, systemImage: "checkmark") }
+            else { Text(title) }
+        }
     }
 
     private func kindButton(_ title: String, _ value: String) -> some View {
@@ -538,7 +563,6 @@ struct DesktopOrderPanel: View {
                         warning("申请 \(review.ticket.balanceMultiple)×，核定 \(actual)×。\(detail)")
                     }
                     metric("名义金额", "\(amount) USDT")
-                    metric("委托数量", "\(Order.number(plan.quantity)?.description ?? plan.quantity) \(coin)")
                     metric(review.ticket.kind == "market" ? "预估成交价" : "委托价", plan.entry)
                     metric("止损价", plan.stop)
                     if let prices = plan.takeProfitPrices { metric("止盈价", prices.joined(separator: "  /  ")) }
@@ -597,7 +621,7 @@ struct DesktopOrderPanel: View {
             if result?.resolved == true {
                 let next = paper ? PaperBookSection.after(result?.status) : .entry
                 Button(next == .positions ? "查看持仓" : next == .orders ? "查看挂单" : "返回下单") {
-                    selectedSection = next
+                    session.selectedSection = next
                     session.startNext()
                 }
             } else {

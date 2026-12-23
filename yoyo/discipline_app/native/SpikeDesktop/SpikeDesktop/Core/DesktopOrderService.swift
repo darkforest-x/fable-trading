@@ -46,6 +46,28 @@ enum DesktopOrder {
         let id, symbol, side, price: String
     }
 
+    struct PaperHistoryPage: Decodable {
+        let mode, accountId: String
+        let total: Int
+        let items: [PaperOpening]
+
+        func validated() throws -> Self {
+            guard mode == "paper", accountId == Account.paper.id, total >= items.count,
+                  Set(items.map(\.id)).count == items.count else { throw Failure("无法核对模拟开仓记录") }
+            return self
+        }
+    }
+
+    struct PaperOpening: Decodable, Identifiable {
+        enum Status: String, Decodable { case open, partial, closed }
+        let id, symbol, side, entry, notional, entryFee: String
+        let status: Status
+        let opened: Double
+        let closed: Double?
+        let realizedPnl, exit: String?
+        var net: Decimal? { realizedPnl.flatMap { Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) } }
+    }
+
     enum PaperAction: Equatable {
         case close(PaperClose)
         case cancel(Pending)
@@ -98,7 +120,10 @@ enum DesktopOrder {
         let riskLimited: Bool?
     }
 
-    struct AutoStop: Decodable { let stop: String }
+    struct AutoStop: Decodable {
+        let stop: String
+        var plan: Plan? = nil
+    }
 
     struct Preview: Decodable {
         let mode, previewId: String
@@ -198,10 +223,10 @@ final class DesktopOrderService: NSObject, DesktopOrderServing, DesktopPaperMana
     }()
 
     private func send<T: Decodable>(_ path: String, account: String, symbol: String? = nil,
-                                    body: Data? = nil) async throws -> T {
+                                    query: [URLQueryItem]? = nil, body: Data? = nil) async throws -> T {
         let route = try endpoint(account: account)
         var components = URLComponents(url: route.base.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
-        if let symbol { components.queryItems = [URLQueryItem(name: "entry_symbol", value: symbol)] }
+        components.queryItems = symbol.map { [URLQueryItem(name: "entry_symbol", value: $0)] } ?? query
         var request = URLRequest(url: components.url!)
         request.timeoutInterval = path == "preview" ? 45 : 12
         request.setValue("Bearer \(route.token)", forHTTPHeaderField: "Authorization")
@@ -241,6 +266,12 @@ final class DesktopOrderService: NSObject, DesktopOrderServing, DesktopPaperMana
 
     func snapshot(account: String, symbol: String) async throws -> DesktopOrder.Snapshot {
         try await send("state", account: account, symbol: symbol)
+    }
+
+    func paperHistory(offset: Int, limit: Int) async throws -> DesktopOrder.PaperHistoryPage {
+        let page: DesktopOrder.PaperHistoryPage = try await send("history", account: DesktopOrder.Account.paper.id,
+            query: [.init(name: "offset", value: String(offset)), .init(name: "limit", value: String(limit))])
+        return try page.validated()
     }
 
     func autoStop(account: String, ticket: DesktopOrder.Ticket) async throws -> DesktopOrder.AutoStop {

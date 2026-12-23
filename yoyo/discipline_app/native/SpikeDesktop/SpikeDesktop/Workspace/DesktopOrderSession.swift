@@ -44,6 +44,11 @@ final class DesktopOrderSession {
     typealias Order = DesktopOrder
     typealias Intent = DesktopOrderJournal.Intent
 
+    private struct PendingChartLimit {
+        let price: Double
+        let side: String
+    }
+
     let symbol: String
     let tabID: UUID
     private let journal: DesktopOrderJournal
@@ -57,11 +62,21 @@ final class DesktopOrderSession {
     private(set) var receipt: Order.Receipt?
     private(set) var busy = false
     private(set) var connectionIssue: String?
+    private(set) var chartLimitID: UUID?
+    private(set) var automaticPlan: Order.Plan?
+    var chartDrag: ChartOrderDrag?
+    var selectedSection: PaperBookSection = .entry
     var issue: String?
+    private var pendingChartLimit: PendingChartLimit?
     private var calculatedStop = false
     var draft = Order.Draft() {
         didSet {
+            chartDrag = nil
             if draft != oldValue { review = nil; issue = nil }
+            if draft.stop != oldValue.stop || draft.side != oldValue.side || draft.price != oldValue.price
+                || draft.kind != oldValue.kind || draft.multiple != oldValue.multiple {
+                automaticPlan = nil
+            }
             if draft.stop != oldValue.stop { calculatedStop = false }
             if calculatedStop, draft.multiple != oldValue.multiple || draft.price != oldValue.price
                 || draft.kind != oldValue.kind || draft.side != oldValue.side {
@@ -90,6 +105,10 @@ final class DesktopOrderSession {
         account = next
         market = nil
         review = nil
+        pendingChartLimit = nil
+        chartLimitID = nil
+        automaticPlan = nil
+        selectedSection = .entry
         draft = .init()
         issue = nil
         connectionIssue = nil
@@ -121,6 +140,10 @@ final class DesktopOrderSession {
                 accounts = allowed
                 account = match
                 intent = saved
+                if saved != nil {
+                    pendingChartLimit = nil
+                    chartLimitID = nil
+                }
             }
             guard let account else { return }
             if let intent {
@@ -136,16 +159,80 @@ final class DesktopOrderSession {
             guard current == generation, !Task.isCancelled, review == nil, !busy, intent == nil else { return }
             let next = try Order.Market(state, account: account.id, symbol: symbol)
             if next.position != market?.position {
+                automaticPlan = nil
                 draft = .init()
                 if let position = next.position { draft.side = position.side; draft.stop = position.stop }
             }
             market = next
+            if let pendingChartLimit {
+                self.pendingChartLimit = nil
+                _ = applyChartLimit(pendingChartLimit.price, side: pendingChartLimit.side, market: next, updatesID: false)
+            }
             connectionIssue = nil
         } catch {
             guard current == generation, !Task.isCancelled, review == nil, !busy else { return }
             market = nil
             connectionIssue = error.localizedDescription
         }
+    }
+
+    @discardableResult
+    func stageChartLimit(price: Double, side: String) -> Bool {
+        guard !busy, review == nil, intent == nil else { return false }
+        guard price.isFinite, price > 0, side == "long" || side == "short" else {
+            issue = "图表选价或方向无效"
+            return false
+        }
+        if let market {
+            return applyChartLimit(price, side: side, market: market, updatesID: true)
+        }
+        pendingChartLimit = .init(price: price, side: side)
+        issue = nil
+        chartLimitID = UUID()
+        return true
+    }
+
+    func changeSide(_ side: String) {
+        guard !busy, review == nil, intent == nil else { return }
+        guard side == "long" || side == "short" else {
+            issue = "委托方向无效"
+            return
+        }
+        if let position = market?.position, position.side != side {
+            issue = positionDirectionIssue(position.side)
+            return
+        }
+        guard draft.side != side else { return }
+
+        draft.side = side
+        draft.stop = ""
+        draft.targets = ["", ""]
+        issue = nil
+    }
+
+    private func applyChartLimit(_ price: Double, side: String, market: Order.Market, updatesID: Bool) -> Bool {
+        guard !busy, review == nil, intent == nil else { return false }
+        guard let formatted = Order.chartLimitPrice(price, tick: market.tick) else {
+            issue = "图表选价无法按合约最小单位取整"
+            return false
+        }
+        if let position = market.position, position.side != side {
+            issue = positionDirectionIssue(position.side)
+            return false
+        }
+        changeSide(side)
+        guard draft.side == side else { return false }
+        draft.kind = "limit"
+        draft.price = formatted
+        issue = nil
+        selectedSection = .entry
+        if updatesID { chartLimitID = UUID() }
+        return true
+    }
+
+    private func positionDirectionIssue(_ side: String) -> String {
+        let direction = side == "long" ? "做多" : side == "short" ? "做空" : "当前"
+        return "已有\(direction)仓位，只能同向加仓"
     }
 
     func calculate(automaticStop: Bool = false) async {
@@ -163,6 +250,11 @@ final class DesktopOrderSession {
                 guard let stop = Order.number(result.stop), stop > 0 else { throw Order.Failure("未取得有效止损价") }
                 draft.stop = stop.description
                 calculatedStop = true
+                if let plan = result.plan, Order.number(plan.stop) == stop {
+                    automaticPlan = plan
+                } else {
+                    automaticPlan = nil
+                }
             } else {
                 let result = try await api.preview(account: account.id, ticket: ticket)
                 guard current == generation, previous == draft, !Task.isCancelled else { return }

@@ -89,6 +89,10 @@ def create_paper_app(book: DesktopPaperBook, token: str, market_enabled=True):
     def state(entry_symbol: str = Query(pattern=r'^[A-Z0-9]{1,40}-USDT-SWAP$')):
         return book.desktop_snapshot(entry_symbol)
 
+    @router.get('/history')
+    def history(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)):
+        return book.history(limit=limit, offset=offset)
+
     @router.post('/auto-stop')
     def auto_stop(body: Ticket):
         return book.auto_stop(body.model_dump())
