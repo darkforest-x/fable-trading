@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-rejection-width-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_rejection_width
+    source_repo: darkforest-x/fable-trading
+    source_commit: d40d62ce8052403fa63dabbfedf681f2107dcd30
+    generator_commit: d40d62ce8052403fa63dabbfedf681f2107dcd30
+    source_path: experiments/active/exp-spike-m1d-rejection-width-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-rejection-width-okx60-20261223-v1/summary.json
+    sha256: f557520ac18267c557381c877e2efdab722cafbe09cf5626f159ce3319954cad
+    size_bytes: 899583
+    config_hash: 579cf62753e9165609c439ac7b8f1beb68cb920d2fc08a0b1b233a35ec38ab4a
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Viewed historical rejection horizons. See m1d_rejection_width."
+
   - artifact_id: spike-m1d-leave-one-out-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_leave_one_out
