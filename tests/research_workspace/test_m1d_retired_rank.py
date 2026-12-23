@@ -26,3 +26,17 @@ def test_week_uses_seven_complete_days_and_excludes_monday():
     assert rt.weekly(values, end) == Decimal("8.75")
     del values[end - rt.DAY]
     assert rt.weekly(values, end) is None
+
+
+def test_only_complete_higher_amounts_change_original_rank():
+    import pytest
+
+    event = {"symbol": "BBB", "amount": "11.5000", "rank": 19}
+    assert rt.displaced(event, {}) == (19, [])
+    assert rt.displaced(
+        event, {"AAA": "11.5", "CCC": "11.5", "DDD": "999", "EEE": "4.3"}
+    ) == (21, ["AAA", "DDD"])
+    with pytest.raises(ValueError):
+        rt.displaced(event, {"BBB": "12"})
+    with pytest.raises(ValueError):
+        rt.displaced(event, {"ZZZ": "NaN"})

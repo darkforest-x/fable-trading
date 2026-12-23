@@ -6,13 +6,17 @@ retired contracts, no presumption that missing or partial weeks traded zero.
 
 from __future__ import annotations
 
+import csv
+import gzip
 import io
 import json
+import sys
 import zipfile
 from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal, localcontext
 from pathlib import Path
+from types import SimpleNamespace
 
 from . import m1d_leave_one_out as j
 
@@ -303,3 +307,119 @@ def ingest():
             "policy": o.sha(ROOT / "coverage-lock.json"),
         },
     )
+
+
+def displaced(entry, others):
+    """Rank changes only by verified outrankers at the same previous-week cutoff."""
+    if entry["symbol"] in others:
+        raise ValueError("Retired overlap with frozen universe")
+    price = Decimal(entry["amount"])
+    if not price.is_finite() or price < 0:
+        raise ValueError("Unknown reference amount")
+    above = []
+    for symbol, value in sorted(others.items()):
+        amount = Decimal(value)
+        if not amount.is_finite() or amount < 0:
+            raise ValueError("Unknown competitor amount")
+        if amount > price or (amount == price and symbol < entry["symbol"]):
+            above.append(symbol)
+    return entry["rank"] + len(above), above
+
+
+def ranking():
+    loc = ROOT / "okx60-rank-input.json.gz"
+    if (ROOT / "summary.json").exists():
+        return w.feed.archived(ROOT, loc.name)
+    return json.loads(gzip.decompress(loc.read_bytes()))
+
+
+def masks(paths, events, saved):
+    raw = ranking()
+    assert raw["policy"] == o.sha(ROOT / "coverage-lock.json")
+    parent = records()
+    assert parent["events"] == events and parent["subbars"] == paths
+    assert set(raw["status"]).isdisjoint(j.roster(config()))
+    assert set(raw["totals"]) == {v["week"] for v in events.values()}
+    tags = {}
+    text = io.StringIO()
+    writer = csv.writer(text, lineterminator="\n")
+    writer.writerow(
+        [
+            "week",
+            "symbol",
+            "amount",
+            "rank60",
+            "complete_extra",
+            "rank_lower_bound",
+            "outrankers",
+            "prior20",
+            "held20",
+            "certainly_displaced",
+            "event",
+        ]
+    )
+    for key, v in sorted(events.items(), key=lambda x: x[1]["t"]):
+        original = [k for k in e.q.ARMS if k in saved[key]]
+        assert original == [k for k in e.q.ARMS if k in parent["record"]["gates"][key]]
+        if not original:
+            tags[key] = []
+            continue
+        assert original[0] == "prior20" and v["rank"] <= 20
+        values = raw["totals"][v["week"]]
+        rank, extra = displaced(v, values)
+        tags[key] = original + (
+            [k[:-2] + "_partial" for k in original] if rank <= 20 else []
+        )
+        writer.writerow(
+            [
+                v["week"],
+                v["symbol"],
+                v["amount"],
+                v["rank"],
+                len(values),
+                rank,
+                " ".join(extra),
+                1,
+                int("held20" in original),
+                int(rank > 20),
+                key,
+            ]
+        )
+    target = ROOT / "okx60-displacements.csv"
+    body = text.getvalue().encode("utf-8-sig")
+    if target.exists():
+        assert target.read_bytes() == body
+    else:
+        target.write_bytes(body)
+    return parent["record"]["version"], tags, paths
+
+
+def settle(payload):
+    def export(records, groups, results, tag, info, family):
+        for name in ARMS[2:]:
+            r.scoped(w.export, ROOT=ROOT)(records, groups, results, name, info, family)
+
+    proxy = SimpleNamespace(**dict(vars(w), export=export))
+    r.scoped(
+        e.settle,
+        ROOT=ROOT,
+        config=config,
+        masks=masks,
+        w=proxy,
+        ARMS=ARMS,
+        __file__=__file__,
+    )(payload)
+
+
+def pay(cache):
+    r.scoped(e.z.pay, MODULE=MODULE)(cache)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["settle"]:
+        settle(json.loads(gzip.decompress(sys.stdin.buffer.read())))
+    else:
+        config()
+        if not (ROOT / "okx60-rank-input.json.gz").exists():
+            ingest()
+        pay(w.feed.fetch_slices(j.pairs(), w.d.audit.base.History()))
