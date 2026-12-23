@@ -462,13 +462,14 @@ def calculate(cache, root=ROOT):
     output = root / "okx26-m1d-confluence.json.gz"
     if output.exists():
         assert output.read_bytes() == content
-        assert (
-            json.loads((root / "summary.json").read_text())["combined"]
-            == summary["combined"]
-        )
+    else:
+        output.write_bytes(content)
+    summary = json.loads(gzip.decompress(c.pack(summary)))
+    if (root / "summary.json").exists():
+        stored = json.loads((root / "summary.json").read_text())
+        assert all(stored[k] == v for k, v in summary.items())
         print("Reproduced", o.sha(output))
         return
-    output.write_bytes(content)
     summary.update(
         files={p.name: o.sha(p) for p in (root / "config.json", lock_file, output)},
         code=subprocess.check_output(["git", "rev-parse", "HEAD"]).decode().strip(),
