@@ -1,0 +1,272 @@
+{
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "seed": 20261219,
+  "bootstrap_draws": 5000,
+  "training_eligible": false,
+  "production_eligible": false,
+  "entries": {
+    "locked": {
+      "D": "top",
+      "A": "rejected_h4",
+      "B": "rejected_h4",
+      "C": "edge_top"
+    },
+    "selective": {
+      "D": "original",
+      "A": "rejected_h4",
+      "B": "rejected_h4",
+      "C": "edge_top"
+    },
+    "retrospective": {
+      "D": "m5",
+      "A": "rejected_h4",
+      "B": "rejected_h4",
+      "C": "edge_top"
+    }
+  },
+  "registered": "2026-12-23T11:46:28.104706+00:00",
+  "parent": "exp-spike-m1-four-exits-okx82-20261223-v1",
+  "parent_hash": "2f5bac5089a2e581060e8ca7666c13036afbacebacbdee06c2b6f7ec28672365",
+  "dates": [
+    "2024-06-01",
+    "2024-12-01",
+    "2025-06-01",
+    "2025-12-01"
+  ],
+  "single_variable": "Apply only previously frozen exits to the original 26 contracts. Compare paired original versus common and family rules. No fitting or arm selection.",
+  "fixed": "Existing 60-name ranks, listings, time bounds, prices, entry clocks, costs, active seat limits and random clocks. Primary and two reference paths remain separate. The same calendar was previously used for entry development. Raw older results never pooled with the later 82-name universe.",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1_four_backward",
+  "plans": {
+    "locked": {
+      "baseline": {
+        "A": [
+          0.5,
+          "fee",
+          0
+        ],
+        "B": [
+          0.5,
+          "fee",
+          0
+        ],
+        "C": [
+          0.5,
+          "fee",
+          0
+        ],
+        "D": [
+          0.5,
+          "fee",
+          0
+        ]
+      },
+      "family": {
+        "A": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "B": [
+          0.1,
+          "fee",
+          1.0
+        ],
+        "C": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "D": [
+          0.1,
+          "entry",
+          0.618
+        ]
+      },
+      "common": {
+        "A": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "B": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "C": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "D": [
+          0.1,
+          "stop",
+          1.0
+        ]
+      }
+    },
+    "selective": {
+      "baseline": {
+        "A": [
+          0.5,
+          "fee",
+          0
+        ],
+        "B": [
+          0.5,
+          "fee",
+          0
+        ],
+        "C": [
+          0.5,
+          "fee",
+          0
+        ],
+        "D": [
+          0.5,
+          "fee",
+          0
+        ]
+      },
+      "family": {
+        "A": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "B": [
+          0.1,
+          "fee",
+          1.0
+        ],
+        "C": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "D": [
+          0.1,
+          "stop",
+          0.618
+        ]
+      },
+      "common": {
+        "A": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "B": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "C": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "D": [
+          0.1,
+          "stop",
+          1.0
+        ]
+      }
+    },
+    "retrospective": {
+      "baseline": {
+        "A": [
+          0.5,
+          "fee",
+          0
+        ],
+        "B": [
+          0.5,
+          "fee",
+          0
+        ],
+        "C": [
+          0.5,
+          "fee",
+          0
+        ],
+        "D": [
+          0.5,
+          "fee",
+          0
+        ]
+      },
+      "family": {
+        "A": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "B": [
+          0.1,
+          "fee",
+          1.0
+        ],
+        "C": [
+          0.1,
+          "stop",
+          1.0
+        ],
+        "D": [
+          0.1,
+          "stop",
+          0.618
+        ]
+      },
+      "common": {
+        "A": [
+          0.1,
+          "stop",
+          0.618
+        ],
+        "B": [
+          0.1,
+          "stop",
+          0.618
+        ],
+        "C": [
+          0.1,
+          "stop",
+          0.618
+        ],
+        "D": [
+          0.1,
+          "stop",
+          0.618
+        ]
+      }
+    }
+  },
+  "fractions": [
+    0.5,
+    0.1
+  ],
+  "protect": [
+    "fee",
+    "entry",
+    "stop"
+  ],
+  "extensions": [
+    0,
+    0.618,
+    1.0
+  ]
+}
