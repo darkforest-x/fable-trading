@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-m1-four-book-okx82-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 5ede875b8164a0a8cc415c06668f1e190e488027
-    status: active
+    source_commit: 2ba61d6feca3449d0230d8b1c2d67e82d129d276
+    status: rejected
     question: "Can all four signed V4.2 M1 families increase net profit and trading frequency in the same 1000 USDT account?"
     single_variable: "One categorical admission rule per family. Change only one family at a time. Frozen first clocks, two slots, costs, risk and split exits. Preserve the original D recovery, and also test the distinct ordinary D branch. No outcome or TP gate."
-    result: "Pending locked study."
+    result: "Original 26 development +289.82 but later -229.10. Independent screens transferred to 82 yielded 192 wins of 364, -324.52 net, 0.65 payoff, 32.99% DD. Paired -296.23 versus -309.25 and -380.53. Old D 59 trades exactly reproduced."
     notes: "Choose rules by 18 months on the original 26. Replay the following twelve months on 26 and then 82, including the unchanged D-only reference and matched draws. No calendar profitability veto, no forward claim."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1-four-book-okx82-20261223-v1]
 
   - experiment_id: exp-spike-m1d-turnover-pool-okx82-20261223-v1
     source_repo: darkforest-x/fable-trading
