@@ -1,0 +1,51 @@
+{
+  "registered": "2026-12-23T07:50:53.744935+00:00",
+  "parent": "exp-spike-m1d-held-path-okx60-20261223-v1",
+  "parent_hash": "9d8c69f6c4473d86fbf2df4a5654641e78eb4e36fdced1b389a4e60afc5bf60b",
+  "question": "Can the same signed M5 rejection on V4.2 M1-A, B or C fill the gaps in the M1-D recovery without sacrificing cost-adjusted reliability?",
+  "single_variable": "Additional model identity only. D versus D+A, D+B, D+C or D+ABC. Standalone A, B, C for attribution only. Use a single joint 1000 USDT account in score then event order under the original constraints.",
+  "cuts": "First 12 months historical selection. Next year and final 6 months chronological checks. All periods inspected for related work, not fresh validation. 60 named instruments for unchanged D and ranks. Added A/B/C only available in original 26 over these five halves. Do not extrapolate those models to all 60.",
+  "fixed": "Frozen V4.2 single-side H1 structure on M15. Original M1-D upper recovery unchanged. A/B/C original plan including original lower C recoveries. Prior seven UTC days top 20 among 60 before Monday, at least 1R to opposite edge on confirmation. First executable M15 only. By the second M5 touch the near edge, both second and third closes strictly inside that edge. Reflect by direction. Use the native order precision (PEPE 10 places, others 7) for the derived near edge. Keep t+5 quote, score, stops, original split midpoint and opposite-edge, flat period boundaries. No future TP filter.",
+  "acceptance": "Select only a combination passing the original annual gates, beating D net, with more fills than D, on the first year. Select by net then lexical tag. Check once on next year and final half with same constraints and original final half gate. No fallback or promotion. Also show every failed candidate and both matched clocks.",
+  "dates_utc_exclusive": [
+    "2024-06-01",
+    "2024-12-01",
+    "2025-06-01",
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "arms": [
+    "D",
+    "DA",
+    "DB",
+    "DC",
+    "DABC",
+    "A",
+    "B",
+    "C"
+  ],
+  "selection": [
+    "DA",
+    "DB",
+    "DC",
+    "DABC"
+  ],
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1_family_held",
+  "training_eligible": false,
+  "production_eligible": false,
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219."
+}

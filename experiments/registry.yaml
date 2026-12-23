@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1-family-held-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 595f8e5909fd1f288083cd8779984aab98df07cd
+    status: active
+    question: "Can the same signed M5 rejection on V4.2 M1-A, B or C fill the gaps in the M1-D recovery without sacrificing cost-adjusted reliability?"
+    single_variable: "Additional model identity only. D versus D+A, D+B, D+C or D+ABC. Standalone A, B, C for attribution only. Use a single joint 1000 USDT account in score then event order under the original constraints."
+    result: "Pending independent historical replay."
+    notes: "First 12 months historical selection. Next year and final 6 months chronological checks. All periods inspected for related work, not fresh validation. 60 named instruments for unchanged D and ranks. Added A/B/C only available in original 26 over these five halves. Do not extrapolate those models to all 60."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-held-path-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 1e0cb9851669d2cf0adf645fd5f883ecb123b0a1
