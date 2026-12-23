@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-held-path-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_held_path
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1e0cb9851669d2cf0adf645fd5f883ecb123b0a1
+    generator_commit: 1e0cb9851669d2cf0adf645fd5f883ecb123b0a1
+    source_path: experiments/active/exp-spike-m1d-held-path-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-held-path-okx60-20261223-v1/summary.json
+    sha256: 9d8c69f6c4473d86fbf2df4a5654641e78eb4e36fdced1b389a4e60afc5bf60b
+    size_bytes: 61172
+    config_hash: 64fb4c12e574c8ff9867b9daab181b2af2f5b714276e9e704fe0281f27305e04
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Retrospective account reconciliation only. See m1d_held_path."
+
   - artifact_id: spike-m1d-held-liquidity-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_held_liquidity
