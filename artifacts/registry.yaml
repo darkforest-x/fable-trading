@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-turnover-joint-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_turnover_joint
+    source_repo: darkforest-x/fable-trading
+    source_commit: 1e3ba1b35005e350d57a60aa44bb35fa6bbd7a05
+    generator_commit: 1e3ba1b35005e350d57a60aa44bb35fa6bbd7a05
+    source_path: experiments/active/exp-spike-m1d-turnover-joint-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-turnover-joint-okx60-20261223-v1/summary.json
+    sha256: 2c1e1ffda10452e5dcc4ddc4091b7ae6dd4dadd368a7b8b74237e502f0a6662a
+    size_bytes: 17772
+    config_hash: 2afcf351ff2a55ae70f99930854b6f56479509399a33289a1825f623c39bf8e7
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Joint inference on archived native ledgers, no additional trades. See m1d_turnover_joint."
+
   - artifact_id: spike-m1d-lot-audit-okx288-20261223-v1
     artifact_type: manifest
     role: native_m1d_lot_audit
