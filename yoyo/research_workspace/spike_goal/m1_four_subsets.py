@@ -98,10 +98,17 @@ def run(old, extra):
                 ]
                 assert scores["ABCD"] == check["stats"]
                 for name in b.MODELS:
-                    assert (
-                        reduced(scores[b.MODELS.replace(name, "")])
-                        == check["without"][name]
-                    )
+                    observed = scores[b.MODELS.replace(name, "")]
+                    original = check["without"][name]
+                    assert observed.keys() - original.keys() == {
+                        "peak",
+                        "trough",
+                        "maximum_exposure",
+                        "matched_trades",
+                        "monthly",
+                        "skips",
+                    }
+                    assert {k: observed[k] for k in original} == original
         if period == "first":
             picks = {
                 mode: b.select(result[period]["locked"], mode == "win65")
