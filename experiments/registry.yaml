@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-clock-check-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: e03580deae7e6a13f1de1ee36800011396baf6d1
-    status: active
+    source_commit: 4ff7b3b9fb8086f30f167109221e333a0784b387
+    status: rejected
     question: "Can one inherited clock gate stabilize the frozen M1-D room strategy in a separate earlier year?"
     single_variable: "Only the extra closed-clock gate. Reuse seven half-years to lock once. Independently verify in June 2022 through May 2023, retaining the original parent, costs and matched clocks."
-    result: "Pending independent historical replay."
+    result: "Locked M15 edge rejection plus room. Both arms admitted the same 11/15 net wins in the earlier year, +41.85 USDT vs -53.40/-18.70. Too few trades, 9 and 6 per half. Nine halves 77/99 and +281.12 vs -96.51/-18.78, 4.05% drawdown. Latest half 9/15 and -0.16. No forward confirmation."
     notes: "Parent exp-spike-m1d-prior-year-okx26-20261223-v1. Disclose all failed variants. Historical backward verification only."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-clock-check-okx26-20261223-v1]
 
   - experiment_id: exp-spike-m1d-prior-year-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading

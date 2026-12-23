@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-clock-check-okx26-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_clock_check
+    source_repo: darkforest-x/fable-trading
+    source_commit: 4ff7b3b9fb8086f30f167109221e333a0784b387
+    generator_commit: 4ff7b3b9fb8086f30f167109221e333a0784b387
+    source_path: experiments/active/exp-spike-m1d-clock-check-okx26-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-clock-check-okx26-20261223-v1/summary.json
+    sha256: ffcd70290321afb18d44ebdf80c3d9e8eab901974b1e42f599cf855366885a22
+    size_bytes: 88706
+    config_hash: ccffac9036664e13e98b8999c6ad05b59f25078e0a4a059ce91ab0b3a4648ab5
+    data_cutoff: "2023-06-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Prior calendar, pinned Swift signals, native orders and matched accounts. See m1d_clock_check and config."
+
   - artifact_id: spike-m1d-prior-year-okx26-20261223-v1
     artifact_type: manifest
     role: native_m1d_prior_year
