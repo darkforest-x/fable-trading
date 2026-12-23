@@ -36,3 +36,14 @@ def test_weekly_roster_precedes_signal_and_never_backfills():
         "2026-11",
         "2026-12",
     ]
+
+
+def test_local_midnight_archive_boundaries_leave_no_gap():
+    from yoyo.research_workspace.spike_goal import m1d_weekly_market as m
+
+    assert (
+        m.boundary("2026-11")[1]
+        == m.boundary("2026-12")[0]
+        == x.o.millis("2026-12-01") - 8 * 3600000
+    )
+    assert m.boundary("2026-12")[1] == m.boundary("2027-01")[0]

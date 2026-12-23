@@ -177,3 +177,72 @@ class Market:
         with ThreadPoolExecutor(workers) as pool:
             list(pool.map(get, todo))
         return sum((kind, *k) in self.done for k in todo), len(todo)
+
+
+def piece(market, sym, a, b):
+    """Resolve missing partial archive months by the same native M5 endpoint."""
+    labels = months(a, b)
+    chunks = {}
+    for label in labels:
+        key = "months", sym, label
+        if key in market.done:
+            chunks[(sym, label)] = market.done[key]
+        else:
+            lo, hi = boundary(label)
+            x, src = local_or_native(market.rest, sym, "5m", max(a, lo), min(b, hi))
+            chunks[(sym, label)] = (x, src, "native", np.asarray([], dtype=np.int64))
+    return chunks
+
+
+def verify(market, s, a, b):
+    """Native M15 coverage plus direct M5 pages on both ends and every disputed bar."""
+    from types import SimpleNamespace
+
+    chunks = piece(market, s, a, b)
+    end = b // o.QUARTER * o.QUARTER
+    start = (a + o.QUARTER - 1) // o.QUARTER * o.QUARTER
+    quotes = DATA.api(market.rest, s, "15m", start, end)
+    DATA.check(quotes[0], start, end, o.QUARTER)
+
+    def direct(name, period):
+        assert name == s and period == "15m"
+        return quotes
+
+    proxy = SimpleNamespace(
+        bounds={(s, "5m"): (a, b)},
+        chunks=chunks,
+        months=sorted(chunks),
+        client=market.rest,
+        checked={},
+    )
+    x, audit = r.scoped(w.d.finish_five, read_file=direct)(proxy, s)
+    assert not audit["residual_m15_diffs"], (s, a, b, audit["residual_m15_diffs"][:4])
+    audit["archives"] = [
+        [key[1], chunk[1], chunk[2]] for key, chunk in sorted(chunks.items())
+    ]
+    return x, audit
+
+
+def checked(market, periods):
+    def do(bounds):
+        s, a, b = bounds
+        key = "checked", s, a, b
+        if key not in market.done:
+            try:
+                market.done[key] = verify(market, s, a, b)
+                market.errors.pop(key, None)
+            except (AssertionError, KeyError, ValueError, OSError, IndexError) as exc:
+                market.errors[key] = repr(exc)[:300]
+
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(do, periods))
+    return sum(("checked", *p) in market.done for p in periods), len(periods)
+
+
+def scan_windows(market):
+    return [
+        (s, a, b)
+        for (s, k), intervals in market.windows.items()
+        if k == "5m"
+        for a, b in intervals
+    ]
