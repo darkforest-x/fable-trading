@@ -66,6 +66,19 @@ def audit(prior, extra):
     return sorted(a - b)
 
 
+def quarter_months(months):
+    """A three-month prefix has no six-month minimum."""
+    assert list(months) == ["2022-03", "2022-04", "2022-05"]
+    return {
+        "positive_months": sum(v > 0 for v in months.values()),
+        "loss_months": sum(v < 0 for v in months.values()),
+        "flat_months": sum(v == 0 for v in months.values()),
+        "six_month_windows": 0,
+        "six_month_positive": 0,
+        "six_month_min": None,
+    }
+
+
 def settle(blob):
     import nautilus_trader
     import pandas as pd
@@ -104,7 +117,9 @@ def settle(blob):
         {"book": book, "corrections": changes, "excluded": removed, "reference": ref},
     )
     frame = m.prepare_year(q, feed, book, arrays)
-    stats, record, groups, _ = m.portfolio({"quarter": frame}, tuple(cfg["arms"]))
+    proxy = SimpleNamespace(summarize=r.scoped(h.summarize, rolling=quarter_months))
+    portfolio = r.scoped(m.portfolio, h=proxy)
+    stats, record, groups, _ = portfolio({"quarter": frame}, tuple(cfg["arms"]))
     acc = record["accounts"]["quarter"]
     absent = audit(acc["base"], acc[NAME])
     for group in h.GROUPS:
