@@ -1,0 +1,53 @@
+{
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "production_eligible": false,
+  "training_eligible": false,
+  "dates_utc_exclusive": [
+    "2022-06-01",
+    "2022-12-01",
+    "2023-06-01",
+    "2023-12-01",
+    "2024-06-01",
+    "2024-12-01",
+    "2025-06-01",
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "gate": "Net win rate strictly over 65 percent, positive PnL, at least 20 annual fills and 8 per half, both half nets positive, drawdown at most 35 percent, matched equity above the two-draw mean. Also report each half independently.",
+  "parent": "exp-spike-m1d-early-touch-okx60-20261223-v1",
+  "summary": "543c56be1a66e8cb16d5b98857ded369803381c8f88cbcc393fdc793ede0a547",
+  "registered": "2026-12-23T08:21:20.204538+00:00",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_m5_paths",
+  "question": "Can one causal M5 confirmation rule retain enough prior20 trades to pass time-split stability checks?",
+  "single_variable": "Only vary the path of the three completed M5 candles inside the first M15 rejection. Reuse both paid controls and compare prior20 and held20. Use no delayed price or resulting TP to select.",
+  "cuts": "All 54 months were viewed for other rules. Lock one of three gates using June 2022 through May 2024 alone. Then keep all results for two subsequent fixed years and final half. Treat every outcome as historical only. Do not switch after selection.",
+  "arms": [
+    "prior20",
+    "held20",
+    "lower_high",
+    "lower_close",
+    "two_inside"
+  ],
+  "paths": [
+    "Final high strictly below maximum of first two highs",
+    "Final close strictly below first close",
+    "At least one earlier M5 closed inside after contact, plus the final close inside."
+  ],
+  "selection": "Require both development years and all four halves to pass. Prefer the greatest number of net funded observations, then the highest minimum standalone half net, then listed order. If none qualifies, no winner. No threshold tuning.",
+  "validation": "Require selected path to pass all four annual and nine half tests. No additional winner from later outcomes. Verify two archived comparators."
+}
