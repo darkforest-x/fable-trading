@@ -13,28 +13,21 @@ extension ProtectionEstimate {
     }
 }
 
-/// Same inline readout for a draft, the frozen review and open paper positions.
+/// Keep the sum on the entry line, away from the SL loss and individual exits.
 struct ProtectionLabel: View {
-    let leg: ProtectionEstimate.Leg?
+    let amount: Decimal
     let ratio: Decimal?
-    let aggregate: Bool
     let palette: TerminalPalette
-    var total: Decimal?
+    var aggregate = false
 
     var body: some View {
-        if let leg {
-            Text("≈" + ProtectionEstimate.amountText(leg.amount))
-                .foregroundStyle(leg.amount > 0 ? palette.bull : leg.amount < 0 ? palette.bear : palette.canvasTextSecondary)
-            if let total {
-                Text("止盈 " + ProtectionEstimate.amountText(total))
-                    .foregroundStyle(total > 0 ? palette.bull : total < 0 ? palette.bear : palette.canvasTextSecondary)
-                    .accessibilityLabel("止盈合计 " + ProtectionEstimate.amountText(total))
-            }
-            if let ratio {
-                Text((aggregate && total == nil ? "综合 " : "") + ProtectionEstimate.ratioText(ratio))
-                    .foregroundStyle(palette.canvasTextPrimary)
-                    .accessibilityLabel((aggregate ? "综合盈亏比 " : "盈亏比 ") + ProtectionEstimate.ratioText(ratio))
-            }
+        Text((aggregate ? "Σ " : "") + ProtectionEstimate.amountText(amount))
+            .foregroundStyle(amount > 0 ? palette.bull : amount < 0 ? palette.bear : palette.canvasTextSecondary)
+            .accessibilityLabel((aggregate ? "止盈合计 " : "预计净盈亏 ") + ProtectionEstimate.amountText(amount))
+        if let ratio {
+            Text(ProtectionEstimate.ratioText(ratio))
+                .foregroundStyle(palette.canvasTextPrimary)
+                .accessibilityLabel((aggregate ? "综合盈亏比 " : "盈亏比 ") + ProtectionEstimate.ratioText(ratio))
         }
     }
 }

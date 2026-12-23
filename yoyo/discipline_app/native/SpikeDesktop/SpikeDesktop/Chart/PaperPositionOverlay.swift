@@ -32,7 +32,7 @@ struct PaperChartLayout {
             let price = drag.flatMap { $0.level == level ? $0.preview : nil } ?? position.price(level)
             let y = mapper.y(forPrice: NSDecimalNumber(decimal: price).doubleValue)
             let edge = y < plot.minY ? "↑" : y > plot.maxY ? "↓" : ""
-            let width = min(max(30, right - plot.minX - 4), level == .entry ? 230 : level == .stop ? 332 : 264)
+            let width = min(max(30, right - plot.minX - 4), level == .entry ? 304 : level == .stop ? 175 : 224)
             let rect = CGRect(x: right - width, y: y - height / 2, width: width, height: height)
             return Row(id: level, price: price, y: y, rect: rect, edge: edge)
         }.sorted { $0.y < $1.y }
@@ -101,10 +101,12 @@ struct PaperPositionOverlay: View {
         let error = drag.flatMap { $0.outside ? "已移出图表，松开取消" : position.reason($0.level, price: $0.preview) }
         let estimate = fresh && error == nil
             ? position.estimate(moving: drag?.level, price: drag?.preview) : nil
+        let box = error == nil ? layout.referenceBox(long: position.long) : nil
         let pnl = position.floatingPnL(at: latest ?? position.mark)
         ZStack(alignment: .topLeading) {
             Canvas { ctx, _ in
                 ctx.clip(to: Path(mapper.plot))
+                box?.draw(in: &ctx, palette: palette)
                 for row in layout.rows where row.inRange {
                     let active = row.id == drag?.level || row.id == session.hover
                     let color = tint(row.id)
@@ -112,7 +114,7 @@ struct PaperPositionOverlay: View {
                     let y = floor(row.y) + 0.5
                     path.move(to: CGPoint(x: mapper.plot.minX, y: y))
                     path.addLine(to: CGPoint(x: mapper.plot.maxX, y: y))
-                    ctx.stroke(path, with: .color(color.opacity(active ? 1 : 0.78)),
+                    ctx.stroke(path, with: .color(color.opacity(active ? 1 : 0.58)),
                                style: StrokeStyle(lineWidth: active ? 1.6 : 1, dash: row.id == .entry ? [] : [5, 4]))
                     if abs(row.rect.midY - y) > 1 {
                         var link = Path()
@@ -125,36 +127,44 @@ struct PaperPositionOverlay: View {
             ForEach(layout.rows) { row in
                 let color = tint(row.id)
                 let active = drag?.level == row.id || session.hover == row.id
-                HStack(spacing: 6) {
+                HStack(spacing: 5) {
                     if !row.edge.isEmpty { Text(row.edge).foregroundStyle(color) }
                     if row.id == .entry {
                         if session.showAll || layout.rows.contains(where: { !$0.inRange }) {
                             Image(systemName: session.showAll ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
                                 .font(.system(size: 10)).foregroundStyle(color)
                         }
-                        Text(position.long ? "模拟多" : "模拟空").foregroundStyle(color)
-                        Text("成本 " + DesktopOrder.format(row.price, digits: max(2, -position.tick.exponent + 2)))
+                        Text(position.long ? "SIM ▲" : "SIM ▼").foregroundStyle(color)
+                        Text(DesktopOrder.format(row.price, digits: max(2, -position.tick.exponent + 2)))
                             .foregroundStyle(palette.canvasTextPrimary)
                         if fresh {
                             Text(pnl.formatted(.number.precision(.fractionLength(2)).sign(strategy: .always())) + " U")
                                 .foregroundStyle(pnl > 0 ? palette.bull : pnl < 0 ? palette.bear : palette.canvasTextSecondary)
+                            if let estimate, let total = estimate.total, row.rect.width > 235 {
+                                Rectangle().fill(palette.canvasHairline).frame(width: 1, height: 12)
+                                ProtectionLabel(amount: total, ratio: estimate.ratio, palette: palette, aggregate: true)
+                            }
                         } else {
-                            Text("待同步").foregroundStyle(palette.warn)
+                            Image(systemName: "clock").foregroundStyle(palette.warn).accessibilityLabel("待同步")
                         }
                     } else {
                         Image(systemName: session.saving == row.id ? "clock" : "arrow.up.and.down")
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(active ? color : palette.canvasTextSecondary)
-                        Text(row.id.title).foregroundStyle(color)
+                        if case .target(let i) = row.id {
+                            Text("TP\(i + 1)").foregroundStyle(color)
+                        } else {
+                            Text("SL").foregroundStyle(color)
+                        }
                         Text(row.price.description).foregroundStyle(palette.canvasTextPrimary)
-                        if drag?.level == row.id, let error, row.rect.minX - mapper.plot.minX < 178 {
-                            Text(error).foregroundStyle(palette.warn)
-                        } else if let estimate, row.rect.width > 174 {
-                            if row.id == .stop {
-                                ProtectionLabel(leg: estimate.stop, ratio: estimate.ratio, aggregate: true, palette: palette,
-                                                total: row.rect.width >= 300 ? estimate.total : nil)
+                        if drag?.level == row.id, let error {
+                            Image(systemName: "exclamationmark.triangle").foregroundStyle(palette.warn)
+                                .accessibilityLabel(error)
+                        } else if let estimate, row.rect.width > 145 {
+                            if row.id == .stop, let stop = estimate.stop {
+                                ProtectionLabel(amount: stop.amount, ratio: nil, palette: palette)
                             } else if case .target(let i) = row.id, let leg = estimate.targets[i] {
-                                ProtectionLabel(leg: leg, ratio: leg.ratio, aggregate: false, palette: palette)
+                                ProtectionLabel(amount: leg.amount, ratio: leg.ratio, palette: palette)
                             }
                         }
                     }
@@ -169,19 +179,8 @@ struct PaperPositionOverlay: View {
                 .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(color.opacity(active ? 1 : 0.75), lineWidth: active ? 1.5 : 1))
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("paper." + row.id.title)
+                .accessibilityHint(row.id == .entry ? "查看全部保护价" : "上下拖动，松开保存，Esc 取消")
                 .position(x: row.rect.midX, y: row.rect.midY)
-            }
-            if let level = drag?.level ?? session.hover, let row = layout.rows.first(where: { $0.id == level }),
-               row.rect.minX - mapper.plot.minX >= 178 {
-                let tip = level == .entry ? (session.showAll ? "恢复 K 线自动缩放" : "点击显示全部保护线")
-                    : level == .stop ? "上下拖动 · 只能收紧止损" : "上下拖动调整止盈"
-                Text(error ?? (drag == nil ? tip : "松开保存 · Esc 取消"))
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(error == nil ? palette.canvasTextPrimary : palette.warn)
-                    .padding(.horizontal, 8).frame(height: 22)
-                    .background(palette.canvasBg, in: RoundedRectangle(cornerRadius: 4))
-                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(palette.canvasHairline))
-                    .position(x: max(86, row.rect.minX - 92), y: row.rect.midY)
             }
         }
         .allowsHitTesting(false)

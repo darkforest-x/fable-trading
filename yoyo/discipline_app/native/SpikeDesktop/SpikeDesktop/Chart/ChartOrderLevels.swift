@@ -53,11 +53,11 @@ struct ChartOrderLevel: Identifiable, Equatable {
 
     var caption: String {
         switch id {
-        case .limit: return long ? "限多" : "限空"
-        case .market: return long ? "预估开多" : "预估开空"
-        case .stop: return "SL 止损"
-        case .target(let index): return "TP\(index + 1) 止盈"
-        case .pending: return long ? "模拟挂单 · 多" : "模拟挂单 · 空"
+        case .limit: return long ? "LMT ▲" : "LMT ▼"
+        case .market: return long ? "MKT ▲" : "MKT ▼"
+        case .stop: return "SL"
+        case .target(let index): return "TP\(index + 1)"
+        case .pending: return long ? "SIM LMT ▲" : "SIM LMT ▼"
         }
     }
 
@@ -177,6 +177,7 @@ struct ChartOrderLayout {
         var next = min(plot.minY + topInset + gap * 0.5, bottom - gap * CGFloat(max(0, rows.count - 1)))
         var handles: [Handle] = []
         let available = max(0, plot.width - 44)
+        let hasStop = visible.contains { $0.id == .stop }
         for i in rows.indices {
             let last = bottom - gap * CGFloat(rows.count - i - 1)
             let center = min(last, max(next, rows[i].y))
@@ -187,9 +188,10 @@ struct ChartOrderLayout {
             let extraWidth = CGFloat(extras.count) * 39
             let badgeWidth: CGFloat
             switch rows[i].id {
-            case .stop: badgeWidth = 363
-            case .target: badgeWidth = 302
-            default: badgeWidth = extras.isEmpty ? 188 : 157
+            case .stop: badgeWidth = 175
+            case .target: badgeWidth = 224
+            case .limit, .market: badgeWidth = hasStop ? 246 : 136
+            case .pending: badgeWidth = 146
             }
             let width = min(badgeWidth, available - extraWidth)
             let x = leftAligned ? plot.minX + 16 : plot.maxX - 26 - width - extraWidth
@@ -382,17 +384,19 @@ struct ChartOrderOverlay: View {
         let estimate = session?.chartEstimate
         let layout = layout(estimate: estimate)
         let rows = layout.rows
+        let box = layout.referenceBox(mapper: mapper, automaticTarget: estimate?.targets[0]?.price)
         if !rows.isEmpty && plot.width > 104 {
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     context.clip(to: Path(plot))
+                    box?.draw(in: &context, palette: palette)
                     for row in rows {
                         let tint = color(row.level)
                         if (plot.minY...plot.maxY).contains(row.y) {
                             var line = Path()
                             line.move(to: CGPoint(x: plot.minX, y: row.y))
                             line.addLine(to: CGPoint(x: plot.maxX, y: row.y))
-                            context.stroke(line, with: .color(tint.opacity(0.76)),
+                            context.stroke(line, with: .color(tint.opacity(0.55)),
                                            style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
                         }
                         if abs(row.y - row.center) > 1 {
@@ -449,36 +453,41 @@ struct ChartOrderOverlay: View {
         let warning = session?.chartDrag?.preview?.id == level.id ? session?.chartProtectionIssue(for: level) : nil
         let tint = warning == nil ? color(level) : palette.warn
         let editable = self.editable && level.isEditable(adding: session?.market?.position != nil)
-        let prefix = level.id == .pending ? "" : (session?.review == nil ? "草稿 " : "预览 ")
         let arrow = row.y < mapper.plot.minY ? "↑ " : row.y > mapper.plot.maxY ? "↓ " : ""
         let badge = HStack(spacing: 5) {
             if let warning {
-                Text(warning)
+                Image(systemName: "exclamationmark.triangle").accessibilityLabel(warning)
             } else {
-                if editable { Image(systemName: "arrow.up.and.down").font(.system(size: 10, weight: .medium)) }
-                Text(arrow + prefix + level.caption)
+                if editable { Image(systemName: "arrow.up.and.down").font(.system(size: 9, weight: .medium)) }
             }
-            Spacer(minLength: 1)
-            Text(level.price.description).monospacedDigit()
-            if warning == nil, let estimate, width > 188 {
+            Text(arrow + level.caption)
+            Text(level.price.description).foregroundStyle(palette.canvasTextPrimary)
+            if warning == nil, let estimate, width > 145 {
                 switch level.id {
                 case .stop:
-                    ProtectionLabel(leg: estimate.stop, ratio: estimate.ratio, aggregate: true, palette: palette,
-                                    total: width >= 325 ? estimate.total : nil)
+                    if let stop = estimate.stop {
+                        ProtectionLabel(amount: stop.amount, ratio: nil, palette: palette)
+                    }
                 case .target(let i):
                     if let leg = estimate.targets[i], leg.price == level.price {
-                        ProtectionLabel(leg: leg, ratio: leg.ratio, aggregate: false, palette: palette)
+                        ProtectionLabel(amount: leg.amount, ratio: leg.ratio, palette: palette)
                     }
-                default: EmptyView()
+                case .limit, .market:
+                    if let total = estimate.total, estimate.stop != nil, width > 175 {
+                        ProtectionLabel(amount: total, ratio: estimate.ratio, palette: palette, aggregate: true)
+                    }
+                case .pending: EmptyView()
                 }
             }
         }
-        .font(.system(size: 11.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.72)
-        .foregroundStyle(tint).padding(.horizontal, 8).frame(width: width, height: 23)
-        .background(tint.opacity(0.065), in: RoundedRectangle(cornerRadius: 5))
-        .background(palette.canvasBg, in: RoundedRectangle(cornerRadius: 5))
-        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(tint.opacity(0.8)))
+        .font(.system(size: 11.5, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.72)
+        .foregroundStyle(tint).padding(.horizontal, 6).frame(width: width, height: 22)
+        .background(tint.opacity(0.055), in: RoundedRectangle(cornerRadius: 3))
+        .background(palette.canvasBg, in: RoundedRectangle(cornerRadius: 3))
+        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(tint.opacity(0.65)))
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(level.id == .pending ? "模拟挂单" : session?.review == nil ? "下单草稿" : "下单预览")
         badge
     }
 }

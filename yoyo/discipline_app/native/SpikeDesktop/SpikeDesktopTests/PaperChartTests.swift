@@ -119,6 +119,25 @@ final class PaperChartTests: XCTestCase {
         }
     }
 
+    func testBoxUsesFirstUnfilledTierAndTracksPaperDrag() throws {
+        let m = mapper(log: true)
+        for long in [true, false] {
+            for stage in [true, false] {
+                let position = try XCTUnwrap(PaperChartPosition(chartSnapshot(long: long, stage: stage), symbol: symbol))
+                let layout = PaperChartLayout(position, mapper: m, topInset: 290)
+                let reward = try XCTUnwrap(layout.referenceBox(long: long)?.reward)
+                let target = long ? (stage ? 105.0 : 103.0) : (stage ? 95.0 : 97.0)
+                XCTAssertEqual(long ? reward.minY : reward.maxY, m.y(forPrice: target), accuracy: 0.001)
+                let row = try XCTUnwrap(layout.rows.first { $0.id == .stop })
+                var drag = PaperChartDrag(row: row, point: .zero, position: position)
+                drag.preview = long ? 99 : 101
+                let changed = PaperChartLayout(position, mapper: m, drag: drag)
+                let risk = try XCTUnwrap(changed.referenceBox(long: long)?.risk)
+                XCTAssertEqual(long ? risk.maxY : risk.minY, m.y(forPrice: long ? 99 : 101), accuracy: 0.001)
+            }
+        }
+    }
+
     func testBadgesRemainDistinctAtZoomExtremes() throws {
         let pos = try XCTUnwrap(PaperChartPosition(chartSnapshot(), symbol: symbol))
         for m in [mapper(99, 101), mapper(1, 1000)] {
