@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1a-missed-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 503db53a3fae8fcc2061f4d475b7274e97c61743
-    status: active
+    source_commit: 7b86c2ea1d8a69d2c09db473615ea7b95c5fcd5c
+    status: inconclusive
     question: "How many 15m M1-A sweeps were absent on H1 and how did these independent trades compare to their matched clocks?"
     single_variable: "Change V3 structure from H1 to 15m at fixed NY Monday box and 15m retest clock. Same 25 tradables, 2025-12 to 2026-11. Frozen native plans and executions."
-    result: "Pending paired attribution and native chart verification."
+    result: "582 M15 signals, 281 H1, 180 shared lows. 402 missing, 154 wins in 395 eligible, gross -0.309%, net -0.487% or -0.329R per trade. Matched 393 net -0.468% vs random -0.340%, paired 95% CI -0.416 to +0.184 pp. Of 320 native chart TP above 3%, 220 were missed and 100 of those lost money."
     notes: "exp-spike-chart-quarter-okx26-20261219-v1 versus exp-spike-m1-quarter-okx26-20261219-v1. Match low in the same hour and report whole coin-week absences separately. TP labels are retrospective."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1a-missed-okx26-20261223-v1]
 
   - experiment_id: exp-m1d-break-tpo-okx26-um632-20261222-v1
     source_repo: darkforest-x/fable-trading

@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1a-missed-okx26-20261223-v1
+    artifact_type: manifest
+    role: native_m1a_missed_summary
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7b86c2ea1d8a69d2c09db473615ea7b95c5fcd5c
+    generator_commit: ff40722759192b04f81a991b71815ca0846df114
+    source_path: experiments/active/exp-spike-m1a-missed-okx26-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1a-missed-okx26-20261223-v1/summary.json
+    sha256: a00f1ad4066227227c44bb7821ac9e2bb1ac93064addfed5da4e098f6c8acd8f
+    size_bytes: 72854
+    config_hash: c6036580997ba4c7c18a55165fb872ba9f0671f5669f9c8aa80660d671934744
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Native receipts, paired random controls and exported chart index. Run .venv/bin/python -m yoyo.research_workspace.spike_goal.m1a_missed OUTDIR CHARTDIR then .venv/bin/python -m yoyo.research_workspace.spike_goal.m1a_check OUTDIR CHARTDIR."
+
   - artifact_id: m1d-break-tpo-okx26-um632-20261222-v1
     artifact_type: manifest
     role: native_m1d_post_breach_tpo
