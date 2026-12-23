@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1-four-exits-okx82-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 3e649f3bbf900b4bdafbfc046f96790060cc18a7
-    status: active
+    source_commit: f93a143f9b7342718ef4c7c55db56fcfcfa03c58
+    status: inconclusive
     question: "Can fixed four-family M1 entries capture more net PnL and realized payoff by changing how they exit?"
     single_variable: "One exit parameter per comparison on fixed parent signals. Freeze after each step. Midpoint share, sibling protection, extension and midpoint share recheck. No change to initial stops, risk, clock, data, costs or deployment."
-    result: "Pending locked study."
+    result: "Historical only. Locked entries 206 fills +13.24, 59.22 pct and 0.70 payoff. Pooled 10 pct mid, original stop and plus one box: 180 fills +740.92, 39.44 pct, 2.31 payoff, DD 11.98 pct, later +51.95. Family exits +374.49 but later -153.21. Retrospective 5m path +1471.30 on 313. No 65 pct. Matched 751.06 vs -500.34 and -109.25."
     notes: "Reuse the chronological and original D entries. Isolate the retrospective high-volume path. Earlier half chooses, later half checks. Shared 1000 USDT, matched clocks, no TP filter. Same already viewed year."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1-four-exits-okx82-20261223-v1]
 
   - experiment_id: exp-spike-m1-four-subsets-okx82-20261223-v1
     source_repo: darkforest-x/fable-trading
