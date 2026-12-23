@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-turnover-pair-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 6554833eb8bc86d222209a39244344aef5fd0ce6
-    status: active
+    source_commit: bb481cdd058d009226eec713d70e196e18a8aa1f
+    status: rejected
     question: "Do the top-20 and rising-turnover confirmations contribute complementary M1-D trades beyond their shared signals?"
     single_variable: "Only the Boolean admission rule on the two previously fixed prior-week flags. Compare either and both. Attribute to the two disjoint exclusive groups without selecting them. Reuse both original main arms and random clocks. No new price, threshold, TP, sizing or risk choice."
-    result: "Pending locked study."
+    result: "Neither gate qualified in development. Either: 130 of 173, net +360.22, matched +360.22 vs -113.62 and +0.75. Both: 50 of 59, net +214.80 vs -83.08 and +15.07 but last half 3 of 6 net -9.76. No reselection."
     notes: "OKX60, June 2022 to November 2026, 54 historical months already inspected under other definitions. Select only on the first two years. Always retain all later results without reselection. No new positions, no forward claim."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-turnover-pair-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1d-turnover-joint-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading

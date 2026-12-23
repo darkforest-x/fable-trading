@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-turnover-pair-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_turnover_pair
+    source_repo: darkforest-x/fable-trading
+    source_commit: bb481cdd058d009226eec713d70e196e18a8aa1f
+    generator_commit: bb481cdd058d009226eec713d70e196e18a8aa1f
+    source_path: experiments/active/exp-spike-m1d-turnover-pair-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-turnover-pair-okx60-20261223-v1/summary.json
+    sha256: 870a188d6b3b4262df60ad7db1e88ca0f2be58994c3a92246ae635c59c86624f
+    size_bytes: 1691993
+    config_hash: 02679b853882b6a0d512a654eb0fc23f977c05a818dad74a38e27a1ae0310436
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Turnover overlap with prior ranks. Historical only. See m1d_turnover_pair."
+
   - artifact_id: spike-m1d-turnover-joint-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_turnover_joint
