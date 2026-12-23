@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-m5-paths-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_m5_paths
+    source_repo: darkforest-x/fable-trading
+    source_commit: bd4162508e9955470141d1fa4502934a8a42bda7
+    generator_commit: bd4162508e9955470141d1fa4502934a8a42bda7
+    source_path: experiments/active/exp-spike-m1d-m5-paths-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-m5-paths-okx60-20261223-v1/summary.json
+    sha256: d71b38f7c14bcca4912d0e7458cdd35a3f0c6b0ddf52784d7c7cba076b4c6b19
+    size_bytes: 885998
+    config_hash: 776b3aa5e9fe040733f92ff8ea7a4e79e988b30a0f3153548346e0e4457d6d77
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Viewed historical path comparison. See m1d_m5_paths."
+
   - artifact_id: spike-m1d-early-touch-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_early_touch

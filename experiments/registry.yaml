@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-m5-paths-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 9c85ec1ebd6dd7bbe2950db411fe152613b9be2e
-    status: active
+    source_commit: bd4162508e9955470141d1fa4502934a8a42bda7
+    status: rejected
     question: "Can one causal M5 confirmation rule retain enough prior20 trades to pass time-split stability checks?"
     single_variable: "Only vary the path of the three completed M5 candles inside the first M15 rejection. Reuse both paid controls and compare prior20 and held20. Use no delayed price or resulting TP to select."
-    result: "Pending locked study."
+    result: "No gate qualified in development. Lower last high 82/108 +216.28, lower close 75/97 +201.21, any two inside closes after contact 58/74 +167.97 U. All failed the latest half. Matched and full controls retained."
     notes: "All 54 months were viewed for other rules. Lock one of three gates using June 2022 through May 2024 alone. Then keep all results for two subsequent fixed years and final half. Treat every outcome as historical only. Do not switch after selection."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-m5-paths-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1d-rank-sighting-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading

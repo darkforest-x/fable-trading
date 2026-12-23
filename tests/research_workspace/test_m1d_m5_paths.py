@@ -56,3 +56,42 @@ def test_lock_prepares_valid_json_before_creating_any_file(tmp_path):
     v.seal(dst, {"selected": "first"})
     with pytest.raises(AssertionError):
         v.seal(dst, {"selected": "change"})
+
+
+def test_archive_and_locked_development_decision():
+    import csv
+    import json
+
+    summary = json.loads((v.ROOT / "summary.json").read_text())
+    lock = json.loads((v.ROOT / "okx60-selection.json").read_text())
+    assert lock["cutoff"] == v.o.millis("2024-06-01")
+    assert lock["source"] == v.o.sha(v.e.Path(v.__file__))
+    periods = list(summary["periods"].values())
+    years = list(summary["years"].values())
+    assert v.choose(years[:2], periods[:4]) == lock["selected"] is None
+    assert not any(summary["passes"].values())
+    source = v.w.feed.archived(v.ROOT, "okx60-accounts.json.gz")
+    phases = v.w.feed.archived(v.ROOT, "okx60-phases.json.gz")
+    for idx, tag in enumerate(v.CANDIDATES):
+        expected = {
+            k
+            for k, p in source["subbars"].items()
+            if v.path_gate(*p, source["events"][k]["rank"], idx)
+        }
+        with (v.ROOT / ("okx60-" + tag + ".csv")).open(encoding="utf-8-sig") as src:
+            rows = list(csv.DictReader(src))
+        trades = [float(row["净盈亏U"]) for row in rows if row["账户状态"] == "已成交"]
+        assert {row["事件ID"] for row in rows} == expected
+        result = summary["total"][tag]["all"]
+        assert (
+            len(trades) == result["trades"]
+            and sum(x > 0 for x in trades) == result["win"]
+        )
+        assert sum(trades) == pytest.approx(result["net"])
+        for group in v.h.GROUPS:
+            first, last = [
+                phases[name][tag][group] for name in ("development", "later")
+            ]
+            assert first["end"] * last["end"] / v.c.CAPITAL == pytest.approx(
+                summary["total"][tag][group]["end"]
+            )
