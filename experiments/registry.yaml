@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-soph-week-okx288-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 93495035242895e499aa1cc7b6710c749223da39
-    status: active
+    source_commit: 624f219a025092c69e85b5e573054461bdcda3b5
+    status: inconclusive
     question: "Does the recovered weekly top 20 entry for SOPH change an eligible native M1-D signal or remove a paid RAY trade?"
     single_variable: "Reconcile the sole proven weekly constituent switch for both registered weekly variants. Only recover the SOPH window with its archived OKX minutes and the exact original BTC benchmark. No new settings, no new clocks, no TP screening."
-    result: "Pending locked study."
+    result: "No change to either signal set. 671 SOPH decisions, two prefix checks, no native event and no RAY admission. No new trades or independent return evidence. RVN coverage remains incomplete."
     notes: "New York week 2026-09-14 only. Compare each native scan prefix and the displaced funded event IDs. No PnL rerun if identical. If a gate changes, require new native account settlement with the same two matched clocks before any directional claim. Preserve RVN uncertainty in the other week."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-soph-week-okx288-20261223-v1]
 
   - experiment_id: exp-spike-m1d-coverage-check-okx288-20261223-v1
     source_repo: darkforest-x/fable-trading

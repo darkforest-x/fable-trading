@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-soph-week-okx288-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_soph_week
+    source_repo: darkforest-x/fable-trading
+    source_commit: 624f219a025092c69e85b5e573054461bdcda3b5
+    generator_commit: 624f219a025092c69e85b5e573054461bdcda3b5
+    source_path: experiments/active/exp-spike-m1d-soph-week-okx288-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-soph-week-okx288-20261223-v1/summary.json
+    sha256: 5bdd42d7f5dee536587fc791da23264f4d2bbdce5bb9d05ec7c194aa98351357
+    size_bytes: 809
+    config_hash: 11a1928fa35de42dcbe7eabcf3c6055dbf77586c58566cdccc81b95967935bf7
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "One constituent change and native signal reconciliation. See m1d_soph_week."
+
   - artifact_id: spike-m1d-coverage-check-okx288-20261223-v1
     artifact_type: manifest
     role: native_m1d_coverage_check

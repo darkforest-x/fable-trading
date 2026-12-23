@@ -33,3 +33,25 @@ def test_only_use_subbars_visible_at_the_first_decision():
     x[1, 0] += 1
     with pytest.raises(AssertionError):
         sw.gate(row, x)
+
+
+def test_native_recovery_changes_neither_prior_signal_set():
+    import json
+
+    result = json.loads((sw.ROOT / "summary.json").read_text())
+    doc = sw.w.feed.archived(sw.ROOT, sw.FILE)
+    original = sw.b.read("okx288-scan.json.gz")
+    assert [x[-1] for x in doc["benchmark"]] == [
+        x[-1] for x in original["checks"] if x[0] == sw.mk.REF
+    ]
+    assert (
+        not result["settlement_required"] and not doc["removed"] and not doc["review"]
+    )
+    assert all(not v for change in result["changes"].values() for v in change.values())
+    assert (
+        result["scan"]
+        == sw.a.scan_counts(doc["packets"])["one"]
+        == {"decisions": 671, "clips": 2, "emitted": 0, "executable": 0, "room": 0}
+    )
+    for batch in doc["packets"]["one"]["batches"]:
+        assert batch["week"] == "2026-09-14" and "clipped" in batch
