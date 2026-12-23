@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-coverage-check-okx288-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 0031d2c65b8bb2affbcef3ff419dfe2408e8f1d8
-    status: active
+    source_commit: 69675ff0fd4bed3baa65396abc8411572573cfdc
+    status: inconclusive
     question: "Could missing perpetual IDs and partial delisting archives in the provider directory change the preyear or weekly top membership?"
     single_variable: "Membership coverage audit only. Restore OKX native quoted volume for all three provider-only IDs PNUT RVN SOPH and incomplete ICX LRC monthly chains. Compare top 60 at the preyear cut and every weekly top 20 including the fixed roster. Preserve existing ranks and cash books."
-    result: "Pending locked study."
+    result: "231 additional complete weekly amounts. Fixed roster and all its weekly top 20 unchanged. SOPH displaces RAY on Sep 14 only. The RVN week of Oct 5 remains missing. No return test."
     notes: "No new trade returns. Reconcile exact decimal days and shared weeks before adding any competitor. If any membership changes, isolate the affected slots before a new replay. Missing data stay unknown. Use an earlier OKX roster as an independent identity check. Historical directory limits remain."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-coverage-check-okx288-20261223-v1]
 
   - experiment_id: exp-spike-m1d-anchor-sighting-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading

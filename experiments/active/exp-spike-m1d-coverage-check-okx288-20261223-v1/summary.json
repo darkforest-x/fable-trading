@@ -1,0 +1,101 @@
+{
+  "code": "69675ff0fd4bed3baa65396abc8411572573cfdc",
+  "created_utc": "2026-12-23T09:53:54.726287+00:00",
+  "parent": "270aff341175f3f580ad1c65eff22604c7450814d5cfb41596deb6d5952b4b86",
+  "scope": {
+    "records": 557,
+    "gaps": [
+      "PNUT-USDT-SWAP",
+      "RVN-USDT-SWAP",
+      "SOPH-USDT-SWAP"
+    ],
+    "partial": [
+      "ICX-USDT-SWAP",
+      "LRC-USDT-SWAP"
+    ],
+    "directory_dates": {
+      "ICX-USDT-SWAP": [
+        "2024-02-23T00:00:00.000Z",
+        "2026-09-18T00:00:00.000Z"
+      ],
+      "LRC-USDT-SWAP": [
+        "2020-09-09T00:00:00.000Z",
+        "2026-07-21T00:00:00.000Z"
+      ],
+      "PNUT-USDT-SWAP": [
+        "2024-11-12T00:00:00.000Z",
+        "2026-11-09T00:00:00.000Z"
+      ],
+      "RVN-USDT-SWAP": [
+        "2021-04-23T00:00:00.000Z",
+        "2026-11-09T00:00:00.000Z"
+      ],
+      "SOPH-USDT-SWAP": [
+        "2025-05-28T00:00:00.000Z",
+        "2026-11-09T00:00:00.000Z"
+      ]
+    }
+  },
+  "stats": {
+    "union": 54,
+    "overlap": 6,
+    "added": 231,
+    "counts": {
+      "ICX-USDT-SWAP": 43,
+      "LRC-USDT-SWAP": 35,
+      "PNUT-USDT-SWAP": 54,
+      "RVN-USDT-SWAP": 51,
+      "SOPH-USDT-SWAP": 54
+    },
+    "internal_gaps": [
+      [
+        "2026-10-05",
+        "RVN-USDT-SWAP"
+      ]
+    ],
+    "changes": {
+      "anchor": {
+        "out": [],
+        "in": []
+      },
+      "weekly": {
+        "2026-09-14": {
+          "out": [
+            "RAY-USDT-SWAP"
+          ],
+          "in": [
+            "SOPH-USDT-SWAP"
+          ]
+        }
+      }
+    },
+    "best": {
+      "ICX-USDT-SWAP": 79,
+      "LRC-USDT-SWAP": 31,
+      "PNUT-USDT-SWAP": 32,
+      "RVN-USDT-SWAP": 104,
+      "SOPH-USDT-SWAP": 14
+    }
+  },
+  "invalid": [
+    [
+      "RVN-USDT-SWAP",
+      "2026-10",
+      "2026-10-01"
+    ]
+  ],
+  "gap": {
+    "missing": 1790851620000,
+    "daily": {
+      "https://static.okx.com/cdn/okex/traderecords/candlesticks/daily/20261001/RVN-USDT-SWAP-candlesticks-2026-10-01.zip?v=999": "c83a20c3caae6d00f0fc44e702ad822b0c96fef954e1ed75dee0c523bbb2a3fa",
+      "https://static.okx.com/cdn/okex/traderecords/candlesticks/daily/20261002/RVN-USDT-SWAP-candlesticks-2026-10-02.zip?v=999": "48f4a552285439c49d4404dc5ca1aa5d8939014e6b2fefcb6ef79c4ece7b9aeb"
+    }
+  },
+  "training_eligible": false,
+  "production_eligible": false,
+  "files": {
+    "config.json": "32d2eb4a9a11662a3a0f6dda603946a1dad08ff9a91ab1a5b3f97172f163f425",
+    "okx288-quote-audit.json.gz": "868c5498ebe954d5164f2cf8dec14797c7730beff61f60e8f1aa031eec0322f3"
+  },
+  "source": "6c080cd269f0ba00713a6edb178017d1feed6c656d8742b1dfbbac5e9aea4b44"
+}

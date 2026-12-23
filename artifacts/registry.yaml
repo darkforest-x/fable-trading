@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-coverage-check-okx288-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_coverage_check
+    source_repo: darkforest-x/fable-trading
+    source_commit: 69675ff0fd4bed3baa65396abc8411572573cfdc
+    generator_commit: 69675ff0fd4bed3baa65396abc8411572573cfdc
+    source_path: experiments/active/exp-spike-m1d-coverage-check-okx288-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-coverage-check-okx288-20261223-v1/summary.json
+    sha256: 4918488ffb38a8fd873b0117d4bcd4a3e2e939ba906ea6514eecb4aa383fad9e
+    size_bytes: 2591
+    config_hash: 32d2eb4a9a11662a3a0f6dda603946a1dad08ff9a91ab1a5b3f97172f163f425
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Preyear and weekly constituent coverage audit. See m1d_coverage_check."
+
   - artifact_id: spike-m1d-annual-roster-okx288-20261223-v1
     artifact_type: manifest
     role: native_m1d_annual_roster
