@@ -1,0 +1,52 @@
+{
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "production_eligible": false,
+  "training_eligible": false,
+  "dates_utc_exclusive": [
+    "2022-06-01",
+    "2022-12-01",
+    "2023-06-01",
+    "2023-12-01",
+    "2024-06-01",
+    "2024-12-01",
+    "2025-06-01",
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "gate": "Net win rate strictly over 65 percent, positive PnL, at least 20 annual fills and 8 per half, both half nets positive, drawdown at most 35 percent, matched equity above the two-draw mean. Also report each half independently.",
+  "parent": "exp-spike-m1d-relative-btc-okx60-20261223-v1",
+  "summary": "f11e92eb7be3acb1ccd7552904640d84cbab9b525e5f2dd09612b5c7cf6da847",
+  "registered": "2026-12-23T10:01:14.922326+00:00",
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_own_turnover",
+  "question": "Can the change in a contract's own quote turnover confirm the M1-D upper rejection without depending on its cross-sectional rank?",
+  "single_variable": "Sign of the change between two consecutive fully closed seven-day UTC turnover periods immediately before the NY decision week. Expansion versus contraction on the existing unranked M15 recovery, equal or incomplete weeks excluded from both. No ranking, TP, M5 confirmation or future bar on the two candidates. Preserve first decision, H1 structure, room, original native tickets and both random clocks.",
+  "cuts": "OKX60, June 2022 to November 2026, 54 historical months already inspected under other definitions. Select only on the first two years. Always retain all later results without reselection. No new positions, no forward claim.",
+  "arms": [
+    "prior20",
+    "held20",
+    "unranked",
+    "rising",
+    "falling"
+  ],
+  "paths": [
+    "rising",
+    "falling"
+  ],
+  "selection": "All four initial half-years and both initial years must qualify. Prefer more funded trades, larger minimum half net, then expansion. No later reselection. Use existing gates on all nine halves and four fixed years.",
+  "validation": "Require all four annual and nine half gates unchanged, paired controls and prior diagnostics. No forward claim."
+}

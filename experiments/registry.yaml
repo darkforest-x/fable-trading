@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-own-turnover-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: da9415d28a6fae3f9e2a9cebd5f3da9187cd3780
+    status: active
+    question: "Can the change in a contract's own quote turnover confirm the M1-D upper rejection without depending on its cross-sectional rank?"
+    single_variable: "Sign of the change between two consecutive fully closed seven-day UTC turnover periods immediately before the NY decision week. Expansion versus contraction on the existing unranked M15 recovery, equal or incomplete weeks excluded from both. No ranking, TP, M5 confirmation or future bar on the two candidates. Preserve first decision, H1 structure, room, original native tickets and both random clocks."
+    result: "Pending locked study."
+    notes: "OKX60, June 2022 to November 2026, 54 historical months already inspected under other definitions. Select only on the first two years. Always retain all later results without reselection. No new positions, no forward claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-soph-week-okx288-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 624f219a025092c69e85b5e573054461bdcda3b5
