@@ -309,7 +309,7 @@ final class WorkspaceStore {
         }
     }
     var v7DirectionFilter: PlaybookV7DirectionFilter = .all
-    var v7ShowFinishedHits: Bool = false
+    var v7ShowFinishedHits: Bool = true
     var v7ScanLimit: PlaybookV7ScanLimit = .top60 {
         didSet {
             if v7ScanLimit != oldValue {
@@ -323,14 +323,25 @@ final class WorkspaceStore {
         }
     }
     var v7HitsByMode: [PlaybookV7ScanMode: [PlaybookV7ScanHit]] = [:]
-    var v7Scanning: Bool = false
-    var v7ScanningMode: PlaybookV7ScanMode? = nil
-    var v7ScanCompleted: Int = 0
-    var v7ScanTotal: Int = 0
+    private struct V7ScanProgress {
+        let limit: Int
+        let scheduledClose: Double?
+        var total: Int
+        var completed = 0
+        var unavailable = 0
+    }
+    private var v7Progress: [PlaybookV7ScanMode: V7ScanProgress] = [:]
+    var v7Scanning: Bool { !v7Progress.isEmpty }
+    var v7ScanningMode: PlaybookV7ScanMode? { v7Progress[v7ScanMode] != nil ? v7ScanMode : nil }
+    var v7ScanCompleted: Int { v7Progress[v7ScanMode]?.completed ?? 0 }
+    var v7ScanTotal: Int { v7Progress[v7ScanMode]?.total ?? 0 }
+    var v7UnavailableCount: [PlaybookV7ScanMode: Int] = [:]
     var v7LastScannedAt: [PlaybookV7ScanMode: Date] = [:]
     var v7LastUniverseCount: [PlaybookV7ScanMode: Int] = [:]
     var v7SelectedHitId: String? = nil
-    @ObservationIgnored private var v7ScanTask: Task<Void, Never>?
+    @ObservationIgnored private var v7ScanTasks: [PlaybookV7ScanMode: Task<Void, Never>] = [:]
+    @ObservationIgnored private var v7CloseTask: Task<Void, Never>?
+    @ObservationIgnored private var v7PowerObservers: [NSObjectProtocol] = []
     var screenerAsOf: Date?
     var lastLocalSampleAt: Date?
     var tickerFailure: String?
@@ -803,6 +814,7 @@ final class WorkspaceStore {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         isAppActive = NSApp?.isActive ?? true
         installAppLifecycleObservers()
+        startV7CloseScans()
 
         Task {
             await MonitorAPI.shared.setPreference(endpointPreference)
@@ -876,6 +888,17 @@ final class WorkspaceStore {
             }
         }
         appLifecycleObservers = [activeObs, resignObs, terminateObs]
+
+        let power = NSWorkspace.shared.notificationCenter
+        for token in v7PowerObservers { power.removeObserver(token) }
+        v7PowerObservers = [
+            power.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.stopV7CloseScans() }
+            },
+            power.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.startV7CloseScans() }
+            }
+        ]
     }
 
     private func resumeClientAlertSampling() {
@@ -1144,7 +1167,7 @@ final class WorkspaceStore {
 
     func refreshV7MarketScanIfStale(mode: PlaybookV7ScanMode? = nil) {
         let targetMode = mode ?? v7ScanMode
-        if v7Scanning && v7ScanningMode == targetMode { return }
+        if v7Progress[targetMode] != nil { return }
         if let last = v7LastScannedAt[targetMode], Date().timeIntervalSince(last) < 300.0, v7HitsByMode[targetMode] != nil {
             return
         }
@@ -1182,6 +1205,11 @@ final class WorkspaceStore {
     }
 
     func clearV7RadarHistory() {
+        for task in v7ScanTasks.values { task.cancel() }
+        v7ScanTasks.removeAll()
+        v7Progress.removeAll()
+        v7UnavailableCount.removeAll()
+        v7LastUniverseCount.removeAll()
         v7HitsByMode = [:]
         v7LastScannedAt = [:]
         v7SelectedHitId = nil
@@ -1191,15 +1219,45 @@ final class WorkspaceStore {
         showToast("已清空 V7 精选雷达历史记录")
     }
 
-    func refreshV7MarketScan(mode: PlaybookV7ScanMode? = nil, force: Bool = true) {
+    // This clock belongs to the workspace, independent of the visible sidebar or chart.
+    private func startV7CloseScans() {
+        guard v7CloseTask == nil else { return }
+        refreshV7MarketScan(mode: .sniper5m, force: false)
+        v7CloseTask = Task { [weak self] in
+            while !Task.isCancelled, self != nil {
+                let now = Date().timeIntervalSince1970
+                let close = PlaybookV7ScanClock.nextClose(after: now)
+                // Give the exchange a moment to publish the confirmed bar, then re-align every cycle.
+                do { try await Task.sleep(for: .seconds(close + 2 - now)) } catch { return }
+                let firedAt = Date().timeIntervalSince1970
+                guard !Task.isCancelled, firedAt >= close else { continue }
+                let scheduled = firedAt < close + PlaybookV7ScanClock.step ? close : nil
+                self?.refreshV7MarketScan(mode: .sniper5m, scheduledClose: scheduled)
+            }
+        }
+    }
+
+    private func stopV7CloseScans() {
+        v7CloseTask?.cancel()
+        v7CloseTask = nil
+        v7ScanTasks.removeValue(forKey: .sniper5m)?.cancel()
+        v7Progress[.sniper5m] = nil
+    }
+
+    func refreshV7MarketScan(
+        mode: PlaybookV7ScanMode? = nil, force: Bool = true, scheduledClose: Double? = nil
+    ) {
         let targetMode = mode ?? v7ScanMode
         let targetLimit = v7ScanLimit.rawValue
-        if !force, v7Scanning, v7ScanningMode == targetMode { return }
-        v7ScanTask?.cancel()
-        v7Scanning = true
-        v7ScanningMode = targetMode
-        v7ScanCompleted = 0
-        v7ScanTotal = targetLimit
+        if let running = v7Progress[targetMode] {
+            // Keep a running close sweep intact on sidebar entry or repeated manual refresh.
+            if !force || (running.limit == targetLimit && (scheduledClose == nil || scheduledClose == running.scheduledClose)) {
+                return
+            }
+            v7ScanTasks[targetMode]?.cancel()
+        }
+        v7Progress[targetMode] = V7ScanProgress(limit: targetLimit, scheduledClose: scheduledClose, total: targetLimit)
+        let scanNow = scheduledClose ?? Date().timeIntervalSince1970
 
         let settingsSnapshot = indicatorSettings.playbookV7
         let flaggedSnapshot = flaggedOrder
@@ -1207,28 +1265,22 @@ final class WorkspaceStore {
         let existingTickers = okxTickers
         let existingBtcH1 = btcBenchmarkH1
         let existingBtcH4 = btcBenchmarkH4
-        let existingHitsSnapshot = v7HitsByMode[targetMode] ?? []
 
-        v7ScanTask = Task { [weak self] in
-            guard let self else { return }
+        v7ScanTasks[targetMode] = Task { [weak self] in
+            guard let self, !Task.isCancelled else { return }
             var tickers = existingTickers
             if tickers.isEmpty {
                 let fetched = await MonitorAPI.shared.fetchOkxSwapTickers()
-                if !fetched.isEmpty {
+                if !Task.isCancelled, !fetched.isEmpty {
                     tickers = fetched
-                    await MainActor.run {
-                        if self.okxTickers.isEmpty { self.okxTickers = fetched }
-                    }
+                    if self.okxTickers.isEmpty { self.okxTickers = fetched }
                 }
             }
             if Task.isCancelled { return }
 
-            let stockSet: Set<String> = await MainActor.run {
-                var s: Set<String> = []
-                for sym in tickers.keys where self.isStockSymbol(sym) { s.insert(sym.uppercased()) }
-                for sym in watchlistFallback where self.isStockSymbol(sym) { s.insert(sym.uppercased()) }
-                return s
-            }
+            let stockSet = Set((Array(tickers.keys) + watchlistFallback)
+                .filter { self.isStockSymbol($0) }
+                .map { $0.uppercased() })
             var universe = PlaybookV7MarketScanner.selectUniverse(
                 tickers: tickers,
                 stockSymbols: stockSet,
@@ -1238,55 +1290,49 @@ final class WorkspaceStore {
             if universe.isEmpty {
                 universe = Array(watchlistFallback.filter { !stockSet.contains($0.uppercased()) }.prefix(targetLimit))
             }
-            let universeSet = Set(universe.map { $0.uppercased() })
-            let scanNow = Date().timeIntervalSince1970
-
-            await MainActor.run {
-                self.v7ScanTotal = universe.count
-                self.v7LastUniverseCount[targetMode] = universe.count
-            }
-
-            let freshHits = await PlaybookV7MarketScanner.scanUniverse(
+            self.v7Progress[targetMode]?.total = universe.count
+            await PlaybookV7MarketScanner.scanUniverse(
                 symbols: universe,
                 mode: targetMode,
                 tickers: tickers,
                 btcH1Bars: existingBtcH1,
                 btcH4Bars: existingBtcH4,
                 settings: settingsSnapshot,
-                nowSec: scanNow,
-                onProgress: { [weak self] done, total, partial in
-                    guard let self, self.v7ScanningMode == targetMode else { return }
-                    self.v7ScanCompleted = done
-                    self.v7ScanTotal = total
-                    let partialSymbols = Set(partial.map { $0.symbol.uppercased() })
-                    self.v7HitsByMode[targetMode] = PlaybookV7MarketScanner.mergeHistoricalHits(
-                        existing: existingHitsSnapshot,
-                        fresh: partial,
-                        scannedSymbols: partialSymbols,
-                        mode: targetMode,
-                        nowSec: scanNow
-                    )
-                }
-            )
-            guard !Task.isCancelled else { return }
-            let mergedFinal = PlaybookV7MarketScanner.mergeHistoricalHits(
-                existing: existingHitsSnapshot,
-                fresh: freshHits,
-                scannedSymbols: universeSet,
-                mode: targetMode,
                 nowSec: scanNow
-            )
-            await MainActor.run {
-                self.v7HitsByMode[targetMode] = mergedFinal
-                self.v7LastScannedAt[targetMode] = Date()
-                self.v7ScanCompleted = universe.count
-                self.v7ScanTotal = universe.count
-                if self.v7ScanningMode == targetMode {
-                    self.v7Scanning = false
-                    self.v7ScanningMode = nil
+            ) { [weak self] done, symbol, hits in
+                guard let self, !Task.isCancelled else { return }
+                self.v7Progress[targetMode]?.completed = done
+                guard let hits else {
+                    self.v7Progress[targetMode]?.unavailable += 1
+                    return
                 }
-                self.persistV7RadarHistory()
+                self.acceptV7Symbol(symbol, hits: hits, mode: targetMode, seenAt: Date().timeIntervalSince1970)
             }
+            guard !Task.isCancelled else { return }
+            self.v7HitsByMode[targetMode] = PlaybookV7MarketScanner.mergeHistoricalHits(
+                existing: self.v7HitsByMode[targetMode] ?? [], fresh: [], scannedSymbols: [],
+                mode: targetMode, nowSec: Date().timeIntervalSince1970
+            )
+            self.v7LastScannedAt[targetMode] = Date()
+            self.v7LastUniverseCount[targetMode] = universe.count
+            self.v7UnavailableCount[targetMode] = self.v7Progress[targetMode]?.unavailable ?? 0
+            self.v7Progress[targetMode] = nil
+            self.v7ScanTasks[targetMode] = nil
+            self.persistV7RadarHistory()
+        }
+    }
+
+    private func acceptV7Symbol(_ symbol: String, hits: [PlaybookV7ScanHit], mode: PlaybookV7ScanMode, seenAt: Double) {
+        let existing = v7HitsByMode[mode] ?? []
+        guard !hits.isEmpty || existing.contains(where: { $0.symbol == symbol && $0.status == .watching }) else { return }
+        let merged = PlaybookV7MarketScanner.mergeHistoricalHits(
+            existing: existing, fresh: hits, scannedSymbols: [symbol.uppercased()], mode: mode,
+            nowSec: seenAt, scheduledClose: v7Progress[mode]?.scheduledClose
+        )
+        v7HitsByMode[mode] = merged
+        // Save a new discovery before a later symbol, cancellation or shutdown can erase its time.
+        if merged.contains(where: { $0.firstSeenAt == seenAt }) {
+            persistV7RadarHistory()
         }
     }
 

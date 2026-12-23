@@ -196,7 +196,7 @@ struct PlaybookV7RadarPanel: View {
                             )
                     }
                     .buttonStyle(.plain)
-                    .help("默认只看未止损且未走完的活跃机会；点击可展开复盘 7 天内已止损/已达目标的历史信号（重启不丢）")
+                    .help("默认包含活跃与已结束机会；点击可隐藏或展开 7 天内已止损/已达目标的历史信号（重启不丢）")
                 } else {
                     Text(statusCounterText)
                         .font(.system(size: 10, weight: .medium, design: .monospaced))
@@ -326,10 +326,15 @@ struct PlaybookV7RadarPanel: View {
 
     private var readOnlyDisclaimerStrip: some View {
         let universeN = store.v7LastUniverseCount[store.v7ScanMode] ?? store.v7ScanLimit.rawValue
+        let unavailableN = store.v7UnavailableCount[store.v7ScanMode] ?? 0
         return HStack(spacing: 6) {
             Text(isScanningCurrent
                  ? "扫描中 \(store.v7ScanCompleted)/\(max(1, store.v7ScanTotal))…"
-                 : "已扫 \(universeN) 币 · 7天历史留存 · 点击切图")
+                 : (unavailableN > 0
+                    ? "已扫 \(universeN) 币 · \(unavailableN) 币数据缺失"
+                    : (store.v7ScanMode == .sniper5m
+                       ? "已扫 \(universeN) 币 · 5m 收盘自动扫 · 留存7天"
+                       : "已扫 \(universeN) 币 · 7天历史留存 · 点击切图")))
                 .font(.system(size: 10, weight: .regular))
                 .foregroundStyle(palette.textSecondary)
                 .lineLimit(1)
@@ -394,12 +399,38 @@ private struct PlaybookV7RadarRow: View {
         }
     }
 
-    private var relativeTimeText: String {
-        let delta = max(0, Date().timeIntervalSince1970 - hit.eventTime)
-        if delta < 600 { return "刚刚" }
-        if delta < 3600 { return "\(Int(delta / 60))m前" }
-        if delta < 48 * 3600 { return "\(Int(delta / 3600))h前" }
-        return "\(Int(delta / 86_400))天前"
+    private var discoveryLabel: String {
+        switch hit.discovery {
+        case .live: return "实时"
+        case .backfill: return "补扫"
+        case nil: return hit.firstSeenAt == nil ? "旧记录" : "观察"
+        }
+    }
+
+    private var discoveryTint: Color {
+        switch hit.discovery {
+        case .live: return Color(hex: 0x22D3EE)
+        case .backfill: return Color(hex: 0xF59E0B)
+        case nil: return palette.textMuted
+        }
+    }
+
+    private var discoveryTimeText: String {
+        guard let firstSeenAt = hit.firstSeenAt, firstSeenAt.isFinite, firstSeenAt > 0 else {
+            return "首次发现 未记录"
+        }
+        let seconds = String(format: "%02d", Int(firstSeenAt.truncatingRemainder(dividingBy: 60)))
+        return "首次发现 \(PriceFormatter.shanghaiShort(epochSeconds: firstSeenAt)):\(seconds)"
+    }
+
+    private var triggerCloseTimeText: String {
+        guard hit.status != .watching else { return "尚未触发" }
+        guard let triggerCloseTime = hit.triggerCloseTime,
+              triggerCloseTime.isFinite,
+              triggerCloseTime > 0 else {
+            return "触发收盘 未记录"
+        }
+        return "触发收盘 \(PriceFormatter.shanghaiShort(epochSeconds: triggerCloseTime))"
     }
 
     var body: some View {
@@ -426,7 +457,7 @@ private struct PlaybookV7RadarRow: View {
                         .lineLimit(1)
                 }
 
-                // Line 2: Semantic Opportunity Pill + Live Status Badge + Recency
+                // Line 2: Semantic Opportunity Pill + Live Status + Discovery Source
                 HStack(spacing: 5) {
                     Text(hit.badgeText)
                         .font(.system(size: 10.5, weight: .semibold))
@@ -452,16 +483,32 @@ private struct PlaybookV7RadarRow: View {
                         .background(statusTint.opacity(palette.darkChrome ? 0.14 : 0.10), in: RoundedRectangle(cornerRadius: 3))
                         .lineLimit(1)
 
-                    if hit.status != .watching {
-                        Text(relativeTimeText)
-                            .font(.system(size: 10, weight: .regular, design: .monospaced))
-                            .monospacedDigit()
-                            .foregroundStyle(palette.textMuted)
-                            .lineLimit(1)
-                    }
+                    Text(discoveryLabel)
+                        .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                        .monospacedDigit()
+                        .foregroundStyle(discoveryTint)
+                        .padding(.horizontal, 4.5)
+                        .padding(.vertical, 1.5)
+                        .background(discoveryTint.opacity(palette.darkChrome ? 0.14 : 0.10), in: RoundedRectangle(cornerRadius: 3))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .help("实时表示 5m 收盘自动扫描首次发现本根信号。手动、启动或后续扫描补回的信号标记为补扫。旧记录缺少首次发现时间。")
                 }
 
-                // Line 3: Compact Risk/Reward Ruler Summary
+                // Line 3: Confirmation close and first observation in Shanghai time.
+                HStack(spacing: 7) {
+                    Text(triggerCloseTimeText)
+                    Spacer(minLength: 0)
+                    Text(discoveryTimeText)
+                }
+                .font(.system(size: 9.5, weight: .regular, design: .monospaced))
+                .monospacedDigit()
+                .foregroundStyle(palette.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .help("北京时间 · \(triggerCloseTimeText) · \(discoveryTimeText)")
+
+                // Line 4: Compact Risk/Reward Ruler Summary
                 if !hit.summaryNote.isEmpty {
                     Text(hit.summaryNote)
                         .font(.system(size: 10.5, weight: .regular, design: .monospaced))

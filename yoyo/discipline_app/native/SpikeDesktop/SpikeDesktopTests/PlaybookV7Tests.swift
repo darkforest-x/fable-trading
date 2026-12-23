@@ -969,7 +969,7 @@ final class PlaybookV7Tests: XCTestCase {
         // Flagged pure-crypto symbol PEPE comes first, followed by top-turnover pure-crypto BTC & ETH (USDC & AAPL excluded).
         XCTAssertEqual(universe, ["PEPE-USDT-SWAP", "BTC-USDT-SWAP", "ETH-USDT-SWAP"])
 
-        // Verify sorting: freshEntry > watching > running > hitTarget > stoppedOut
+        // The most recent event is first, regardless of lifecycle state.
         let now = Date().timeIntervalSince1970
         let hWatch = PlaybookV7ScanHit(
             id: "w1", symbol: "BTC-USDT-SWAP", period: .h1, kind: .m1c, isLong: true, stage: .watching,
@@ -996,7 +996,7 @@ final class PlaybookV7Tests: XCTestCase {
             summaryNote: "SL -2.3% · 2R 157.0 · 3R 160.5", tags: []
         )
         let sorted = PlaybookV7MarketScanner.sortHits([hStopped, hWatch, hFresh])
-        XCTAssertEqual(sorted.map(\.id), ["f1", "w1", "s1"])
+        XCTAssertEqual(sorted.map(\.id), ["w1", "f1", "s1"])
         XCTAssertTrue(hStopped.isFinished)
         XCTAssertFalse(hFresh.isFinished)
 
@@ -1046,6 +1046,156 @@ final class PlaybookV7Tests: XCTestCase {
             riskPct: 2.5, lastPrice: 24.5, change24hPct: 3.0, turnover24hUsdt: 200_000_000, summaryNote: "", tags: []
         )
         XCTAssertNotNil(PlaybookV7MarketScanner.crowdingWarning(for: [c1, c2, c3]))
+    }
+
+    private func sniperHit(_ name: String, close: Double, status: PlaybookV7HitStatus) -> PlaybookV7ScanHit {
+        let labels: [PlaybookV7HitStatus: String] = [
+            .watching: "待破 MSB", .stoppedOut: "先达1R·已损", .hitTarget: "已达 3R",
+            .running: "已过1R (+0.0R)", .freshEntry: "可入场"
+        ]
+        return PlaybookV7ScanHit(
+            id: name, symbol: name + "-USDT-SWAP", period: .m5, kind: .htfSniper, isLong: false,
+            stage: status == .watching ? .watching : .active, status: status,
+            statusLabel: labels[status] ?? "", badgeText: "狙击空·MonH", eventTime: close - 300,
+            entryPrice: 100, stopLossPrice: 101, target1RPrice: 99, target2RPrice: 98, target3RPrice: 97,
+            riskPct: 1, lastPrice: 99.5, change24hPct: -1.2, turnover24hUsdt: 100_000,
+            summaryNote: "SL -1.0% · 2R 98.00 · 3R 97.00", tags: []
+        )
+    }
+
+    func testV7CloseClockAndConfirmedCandleRetry() async {
+        let close = 1_798_002_000.0
+        XCTAssertEqual(PlaybookV7ScanClock.nextClose(after: close - 0.1), close)
+        XCTAssertEqual(PlaybookV7ScanClock.nextClose(after: close), close + 300)
+        XCTAssertEqual(PlaybookV7ScanClock.nextClose(after: close + 47), close + 300)
+        XCTAssertEqual(PlaybookV7ScanClock.nextClose(after: close + 973), close + 1200)
+        let pending = Candle(time: close - 300, open: 10, high: 11, low: 9, close: 10, confirmed: false)
+        let previous = Candle(time: close - 600, open: 10, high: 11, low: 9, close: 10)
+        let missing = await PlaybookV7MarketScanner.confirmedFiveMinuteBars(
+            closingAt: close, fetch: { [previous, pending] }, retryDelay: .zero
+        )
+        XCTAssertNil(missing)
+        actor Source {
+            var count = 0
+            func fetch(_ bar: Candle) -> [Candle] {
+                count += 1
+                var b = bar
+                b.confirmed = count > 1
+                return [b]
+            }
+        }
+        let source = Source()
+        let ready = await PlaybookV7MarketScanner.confirmedFiveMinuteBars(
+            closingAt: close, fetch: { await source.fetch(pending) }, retryDelay: .zero
+        )
+        XCTAssertEqual(ready?.first?.confirmed, true)
+        let calls = await source.count
+        XCTAssertEqual(calls, 2)
+    }
+
+    func testV7FirstDiscoverySurvivesRefreshRestartAndArchiving() throws {
+        let close = 1_798_002_000.0
+        let fresh = sniperHit("XLM", close: close, status: .freshEntry)
+        let older = sniperHit("DATA", close: close - 300, status: .hitTarget)
+        let stopped = sniperHit("XLM", close: close, status: .stoppedOut)
+        let watch = sniperHit("XRP", close: close, status: .watching)
+        let legacy = sniperHit("OLD", close: close - 600, status: .running)
+        let manual = sniperHit("DOGE", close: close, status: .running)
+        let symbols = Set([fresh, older, watch, legacy, manual].map(\.symbol))
+        func merge(_ old: [PlaybookV7ScanHit], _ new: [PlaybookV7ScanHit], _ now: Double, _ scheduled: Double?) -> [PlaybookV7ScanHit] {
+            PlaybookV7MarketScanner.mergeHistoricalHits(
+                existing: old, fresh: new, scannedSymbols: symbols, mode: .sniper5m,
+                nowSec: now, scheduledClose: scheduled
+            )
+        }
+        let initial = merge([legacy], [older, fresh, watch, legacy], close + 8.25, close)
+        XCTAssertEqual(initial.first { $0.id == "XLM" }?.triggerCloseTime, close)
+        XCTAssertEqual(initial.first { $0.id == "XLM" }?.discovery, .live)
+        XCTAssertEqual(initial.first { $0.id == "DATA" }?.discovery, .backfill)
+        XCTAssertNil(initial.first { $0.id == "XRP" }?.triggerCloseTime)
+        XCTAssertNil(initial.first { $0.id == "XRP" }?.discovery)
+        XCTAssertNil(initial.first { $0.id == "OLD" }?.firstSeenAt)
+        XCTAssertEqual(merge([], [fresh], close + 300, close).first?.discovery, .backfill)
+        XCTAssertEqual(merge([], [fresh], close - 1, close).first?.discovery, .backfill)
+        let updated = merge(initial, [stopped, manual, older, legacy], close + 70, nil)
+        XCTAssertEqual(updated.map(\.id), ["DOGE", "XLM", "DATA", "OLD"])
+        XCTAssertEqual(updated.first?.discovery, .backfill)
+        XCTAssertEqual(updated[1].status, .stoppedOut)
+        XCTAssertEqual(updated[1].firstSeenAt, close + 8.25)
+        XCTAssertEqual(updated[1].discovery, .live)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { PlaybookV7RadarHistoryStore.clear(at: file) }
+        PlaybookV7RadarHistoryStore.save(.init(hitsByMode: ["5m": updated.reversed()]), to: file)
+        let reloaded = PlaybookV7RadarHistoryStore.load(from: file, nowSec: close + 75)
+        XCTAssertEqual(reloaded.hitsByMode["5m"], updated)
+        let resumed = merge(try XCTUnwrap(reloaded.hitsByMode["5m"]), [manual, legacy], close + 95, close)
+        XCTAssertEqual(resumed.first?.discovery, .backfill)
+        XCTAssertNil(resumed.last?.firstSeenAt)
+        XCTAssertNil(resumed.last?.discovery)
+        let archived = merge(resumed, [], close + 86_400, nil)
+        XCTAssertEqual(archived.first?.status, .archived)
+        XCTAssertEqual(archived.first?.firstSeenAt, close + 70)
+        XCTAssertEqual(archived.first?.discovery, .backfill)
+    }
+
+    @MainActor
+    func testV7SwitchingModesDoesNotCancelCloseSweep() {
+        let store = WorkspaceStore()
+        store.workspacePersistenceReady = false
+        let close = 1_798_002_000.0
+        store.refreshV7MarketScan(mode: .sniper5m, scheduledClose: close)
+        store.refreshV7MarketScan(mode: .swing1H)
+        store.v7ScanMode = .swing1H
+        XCTAssertEqual(store.v7ScanningMode, .swing1H)
+        store.v7ScanMode = .sniper5m
+        XCTAssertEqual(store.v7ScanningMode, .sniper5m)
+        store.clearV7RadarHistory()
+        XCTAssertFalse(store.v7Scanning)
+        XCTAssertTrue(store.v7HitsByMode.isEmpty)
+    }
+
+    @MainActor
+    func testV7SniperSidebarChronologicalDiscoveryLabels() throws {
+        let close = 1_798_002_000.0
+        let store = WorkspaceStore()
+        store.workspacePersistenceReady = false
+        store.v7ScanMode = .sniper5m
+        store.v7LastScannedAt[.sniper5m] = Date()
+        store.v7LastUniverseCount[.sniper5m] = 100
+        let legacy = sniperHit("ETH", close: close - 900, status: .hitTarget)
+        let hits = [
+            sniperHit("DATA", close: close - 600, status: .hitTarget),
+            sniperHit("TRUMP", close: close - 300, status: .stoppedOut),
+            sniperHit("XLM", close: close, status: .running)
+        ]
+        store.v7HitsByMode[.sniper5m] = PlaybookV7MarketScanner.mergeHistoricalHits(
+            existing: [legacy], fresh: hits, scannedSymbols: Set(hits.map(\.symbol)), mode: .sniper5m,
+            nowSec: close + 9, scheduledClose: close
+        )
+        XCTAssertEqual(store.filteredV7ScanHits.map(\.id), ["XLM", "TRUMP", "DATA", "ETH"])
+        store.v7ShowFinishedHits = false
+        XCTAssertEqual(store.filteredV7ScanHits.map(\.id), ["XLM"])
+        store.v7ShowFinishedHits = true
+        let frame = NSRect(x: 0, y: 0, width: 264, height: 560)
+        let host = NSHostingView(rootView: PlaybookV7RadarPanel(store: store, palette: .dark)
+            .background(TerminalPalette.dark.sidebarBg)
+            .environment(\.colorScheme, .dark).frame(width: frame.width, height: frame.height))
+        let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        window.contentView = host
+        host.frame = frame
+        host.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: frame))
+        host.cacheDisplay(in: frame, to: bitmap)
+        let png = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+        XCTAssertGreaterThan(png.count, 5_000)
+        let image = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+        image.name = "V7-Sniper-264"
+        image.lifetime = .keepAlways
+        add(image)
     }
 
     func testV7RadarHistoryMergeAndDiskPersistence() throws {

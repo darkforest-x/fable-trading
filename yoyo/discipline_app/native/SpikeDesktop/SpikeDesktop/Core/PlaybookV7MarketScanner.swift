@@ -69,16 +69,26 @@ enum PlaybookV7HitStatus: String, Codable, Equatable, Sendable {
     var isFinished: Bool {
         self == .stoppedOut || self == .hitTarget || self == .archived
     }
+}
 
-    var sortRank: Int {
-        switch self {
-        case .freshEntry: return 0
-        case .watching: return 1
-        case .running: return 2
-        case .hitTarget: return 3
-        case .stoppedOut: return 4
-        case .archived: return 5
+// Only a scheduled sweep of the just-closed candle can establish a live discovery.
+enum PlaybookV7Discovery: String, Codable, Sendable {
+    case live
+    case backfill
+}
+
+enum PlaybookV7ScanClock {
+    static let step = CandlePeriod.m5.seconds
+
+    static func nextClose(after now: Double) -> Double {
+        (floor(now / step) + 1) * step
+    }
+
+    static func discovery(triggerClose: Double, scheduledClose: Double?, seenAt: Double) -> PlaybookV7Discovery {
+        guard triggerClose == scheduledClose, seenAt >= triggerClose, seenAt < triggerClose + step else {
+            return .backfill
         }
+        return .live
     }
 }
 
@@ -89,8 +99,8 @@ struct PlaybookV7ScanHit: Identifiable, Codable, Equatable, Sendable {
     let kind: PlaybookV7ModelKind
     let isLong: Bool
     let stage: PlaybookV7Stage
-    let status: PlaybookV7HitStatus
-    let statusLabel: String
+    var status: PlaybookV7HitStatus
+    var statusLabel: String
     let badgeText: String
     let eventTime: Double
     let entryPrice: Double?
@@ -104,6 +114,14 @@ struct PlaybookV7ScanHit: Identifiable, Codable, Equatable, Sendable {
     let turnover24hUsdt: Double
     let summaryNote: String
     let tags: [String]
+
+    // V1 rows predating discovery tracking must retain unknown provenance, even after a rescan.
+    var firstSeenAt: Double?
+    var discovery: PlaybookV7Discovery?
+
+    var triggerCloseTime: Double? {
+        isTriggered ? eventTime + period.seconds : nil
+    }
 
     var isTriggered: Bool {
         stage == .active || stage == .confirmed
@@ -172,7 +190,11 @@ private actor V7HourlyCandleCache {
 
     func get(symbol: String, nowSec: Double) -> [Candle]? {
         let key = symbol.uppercased()
-        guard let e = entries[key], nowSec - e.fetchedAt <= ttlSeconds, e.bars.count >= 180 else { return nil }
+        let hour = CandlePeriod.h1.seconds
+        let latestClosedHour = floor(nowSec / hour) * hour
+        guard let e = entries[key], nowSec - e.fetchedAt <= ttlSeconds, e.bars.count >= 180,
+              e.bars.contains(where: { $0.confirmed && $0.time + hour == latestClosedHour })
+        else { return nil }
         return e.bars
     }
 
@@ -247,6 +269,7 @@ enum PlaybookV7MarketScanner {
         scannedSymbols: Set<String>,
         mode: PlaybookV7ScanMode,
         nowSec: Double,
+        scheduledClose: Double? = nil,
         retentionSeconds: Double = PlaybookV7RadarHistoryStore.retentionSeconds
     ) -> [PlaybookV7ScanHit] {
         let cutoff = nowSec - retentionSeconds
@@ -255,7 +278,7 @@ enum PlaybookV7MarketScanner {
         let lookbackCapSec: Double = (mode == .sniper5m) ? (24.0 * 3600.0) : (72.0 * 3600.0)
         var byId: [String: PlaybookV7ScanHit] = [:]
 
-        for old in existing where old.eventTime >= cutoff {
+        for var old in existing where old.eventTime >= cutoff {
             let age = nowSec - old.eventTime
             if old.status == .watching {
                 if (scannedSymbols.contains(old.symbol.uppercased()) && !freshIds.contains(old.id)) || age > lookbackCapSec {
@@ -265,28 +288,24 @@ enum PlaybookV7MarketScanner {
             // Once a previously-active hit ages past the live bar-fetch lookback window and wasn't refreshed,
             // archive it honestly into the finished review drawer so it never lingers as a stale live entry.
             if !old.isFinished && !freshIds.contains(old.id) && age > lookbackCapSec {
-                byId[old.id] = PlaybookV7ScanHit(
-                    id: old.id, symbol: old.symbol, period: old.period, kind: old.kind, isLong: old.isLong,
-                    stage: old.stage, status: .archived, statusLabel: "历史归档", badgeText: old.badgeText,
-                    eventTime: old.eventTime, entryPrice: old.entryPrice, stopLossPrice: old.stopLossPrice,
-                    target1RPrice: old.target1RPrice, target2RPrice: old.target2RPrice, target3RPrice: old.target3RPrice,
-                    riskPct: old.riskPct, lastPrice: old.lastPrice, change24hPct: old.change24hPct,
-                    turnover24hUsdt: old.turnover24hUsdt, summaryNote: old.summaryNote, tags: old.tags
-                )
+                old.status = .archived
+                old.statusLabel = "历史归档"
             } else if old.status == .freshEntry && age > freshEntryCapSec {
-                byId[old.id] = PlaybookV7ScanHit(
-                    id: old.id, symbol: old.symbol, period: old.period, kind: old.kind, isLong: old.isLong,
-                    stage: old.stage, status: .running, statusLabel: "运行中", badgeText: old.badgeText,
-                    eventTime: old.eventTime, entryPrice: old.entryPrice, stopLossPrice: old.stopLossPrice,
-                    target1RPrice: old.target1RPrice, target2RPrice: old.target2RPrice, target3RPrice: old.target3RPrice,
-                    riskPct: old.riskPct, lastPrice: old.lastPrice, change24hPct: old.change24hPct,
-                    turnover24hUsdt: old.turnover24hUsdt, summaryNote: old.summaryNote, tags: old.tags
-                )
-            } else {
-                byId[old.id] = old
+                old.status = .running
+                old.statusLabel = "运行中"
             }
+            byId[old.id] = old
         }
-        for hit in fresh where hit.eventTime >= cutoff {
+        for var hit in fresh where hit.eventTime >= cutoff {
+            if let old = byId[hit.id], old.isTriggered == hit.isTriggered {
+                hit.firstSeenAt = old.firstSeenAt
+                hit.discovery = old.discovery
+            } else if hit.firstSeenAt == nil {
+                hit.firstSeenAt = nowSec
+                hit.discovery = hit.triggerCloseTime.map {
+                    PlaybookV7ScanClock.discovery(triggerClose: $0, scheduledClose: scheduledClose, seenAt: nowSec)
+                }
+            }
             byId[hit.id] = hit
         }
 
@@ -593,15 +612,9 @@ enum PlaybookV7MarketScanner {
 
     static func sortHits(_ hits: [PlaybookV7ScanHit]) -> [PlaybookV7ScanHit] {
         hits.sorted { lhs, rhs in
-            if lhs.status.sortRank != rhs.status.sortRank {
-                return lhs.status.sortRank < rhs.status.sortRank
-            }
-            if lhs.status != .watching {
-                let bucketL = Int64(lhs.eventTime / 300.0)
-                let bucketR = Int64(rhs.eventTime / 300.0)
-                if bucketL != bucketR { return lhs.eventTime > rhs.eventTime }
-            }
-            return lhs.turnover24hUsdt > rhs.turnover24hUsdt
+            // Watch candidates have no trigger yet. Use their origin within the same timeline.
+            if lhs.eventTime != rhs.eventTime { return lhs.eventTime > rhs.eventTime }
+            return lhs.id < rhs.id
         }
     }
 
@@ -626,6 +639,25 @@ enum PlaybookV7MarketScanner {
         return parts.joined(separator: " · ")
     }
 
+    /// OKX can briefly serve the previous snapshot just after the boundary.
+    static func confirmedFiveMinuteBars(
+        closingAt close: Double,
+        fetch: @Sendable () async -> [Candle],
+        retryDelay: Duration = .seconds(2)
+    ) async -> [Candle]? {
+        for attempt in 0...1 {
+            if attempt > 0 {
+                do { try await Task.sleep(for: retryDelay) } catch { return nil }
+            }
+            guard !Task.isCancelled else { return nil }
+            let bars = await fetch()
+            if bars.contains(where: { $0.isValid && $0.confirmed && $0.time + CandlePeriod.m5.seconds == close }) {
+                return bars
+            }
+        }
+        return nil
+    }
+
     /// Runs a concurrent read-only market scan across the target universe with bounded concurrency,
     /// reusing short-TTL 1H candle cache to halve API calls when switching between 1H & 5m modes.
     static func scanUniverse(
@@ -637,9 +669,9 @@ enum PlaybookV7MarketScanner {
         settings: PlaybookV7Settings,
         nowSec: Double = Date().timeIntervalSince1970,
         maxConcurrency: Int = 6,
-        onProgress: @MainActor @Sendable (Int, Int, [PlaybookV7ScanHit]) -> Void
-    ) async -> [PlaybookV7ScanHit] {
-        guard !symbols.isEmpty else { return [] }
+        onSymbol: @MainActor @Sendable (Int, String, [PlaybookV7ScanHit]?) -> Void
+    ) async {
+        guard !symbols.isEmpty else { return }
 
         var resolvedBtcH4 = btcH4Bars
         if resolvedBtcH4.count < 60 {
@@ -652,13 +684,13 @@ enum PlaybookV7MarketScanner {
 
         let total = symbols.count
         var completed = 0
-        var collected: [PlaybookV7ScanHit] = []
         // Gentle rate pacing for large 100-symbol sweeps so OKX public endpoints never throttle with HTTP 429.
         let effectiveConc = total >= 80 ? min(5, maxConcurrency) : maxConcurrency
         let paceNs: UInt64 = total >= 80 ? 35_000_000 : 0
         let limit = max(1, min(effectiveConc, total))
 
-        await withTaskGroup(of: [PlaybookV7ScanHit].self) { group in
+        let close = floor(nowSec / CandlePeriod.m5.seconds) * CandlePeriod.m5.seconds
+        await withTaskGroup(of: (String, [PlaybookV7ScanHit]?).self) { group in
             var nextIdx = 0
 
             func enqueueOne() {
@@ -669,61 +701,55 @@ enum PlaybookV7MarketScanner {
                 let btc1 = resolvedBtcH1
                 let btc4 = resolvedBtcH4
                 group.addTask {
-                    if Task.isCancelled { return [] }
                     if paceNs > 0 { try? await Task.sleep(nanoseconds: paceNs) }
+                    guard !Task.isCancelled else { return (sym, nil) }
+                    let h1Bars: [Candle]
+                    let h4Bars: [Candle]
+                    let m5Bars: [Candle]
                     switch mode {
                     case .swing1H:
                         async let h1 = MonitorAPI.shared.fetchOkxDirectCandles(instId: sym, period: .h1, limit: 300)
                         async let h4 = MonitorAPI.shared.fetchOkxDirectCandles(instId: sym, period: .h4, limit: 240)
-                        let (h1Bars, h4Bars) = await (h1, h4)
-                        if Task.isCancelled { return [] }
+                        (h1Bars, h4Bars) = await (h1, h4)
+                        m5Bars = []
                         await V7HourlyCandleCache.shared.set(symbol: sym, bars: h1Bars, nowSec: nowSec)
-                        return evaluateSymbol(
-                            symbol: sym, mode: .swing1H,
-                            h1Bars: h1Bars, h4Bars: h4Bars, m5Bars: [],
-                            btcH1Bars: btc1, btcH4Bars: btc4,
-                            ticker: ticker, settings: settings, nowSec: nowSec
-                        )
                     case .sniper5m:
-                        let cachedH1 = await V7HourlyCandleCache.shared.get(symbol: sym, nowSec: nowSec)
-                        let m5Bars: [Candle]
-                        let h1Bars: [Candle]
-                        if let cachedH1 {
-                            m5Bars = await MonitorAPI.shared.fetchOkxDirectCandles(instId: sym, period: .m5, limit: 300)
-                            h1Bars = cachedH1
+                        async let m5 = confirmedFiveMinuteBars(closingAt: close, fetch: {
+                            await MonitorAPI.shared.fetchOkxDirectCandles(instId: sym, period: .m5, limit: 300)
+                        })
+                        if let cached = await V7HourlyCandleCache.shared.get(symbol: sym, nowSec: nowSec) {
+                            h1Bars = cached
                         } else {
-                            async let m5 = MonitorAPI.shared.fetchOkxDirectCandles(instId: sym, period: .m5, limit: 300)
-                            async let h1 = MonitorAPI.shared.fetchOkxDirectCandles(instId: sym, period: .h1, limit: 240)
-                            (m5Bars, h1Bars) = await (m5, h1)
+                            h1Bars = await MonitorAPI.shared.fetchOkxDirectCandles(instId: sym, period: .h1, limit: 240)
                             await V7HourlyCandleCache.shared.set(symbol: sym, bars: h1Bars, nowSec: nowSec)
                         }
-                        if Task.isCancelled { return [] }
-                        return evaluateSymbol(
-                            symbol: sym, mode: .sniper5m,
-                            h1Bars: h1Bars, h4Bars: [], m5Bars: m5Bars,
-                            btcH1Bars: btc1, btcH4Bars: btc4,
-                            ticker: ticker, settings: settings, nowSec: nowSec
-                        )
+                        guard let confirmed = await m5 else { return (sym, nil) }
+                        m5Bars = confirmed
+                        h4Bars = []
                     }
+                    guard !Task.isCancelled, h1Bars.lazy.filter({ $0.confirmed }).count >= 60,
+                          mode != .sniper5m || m5Bars.lazy.filter({ $0.confirmed }).count >= 40
+                    else { return (sym, nil) }
+                    return (sym, evaluateSymbol(
+                        symbol: sym, mode: mode,
+                        h1Bars: h1Bars, h4Bars: h4Bars, m5Bars: m5Bars,
+                        btcH1Bars: btc1, btcH4Bars: btc4,
+                        ticker: ticker, settings: settings, nowSec: nowSec
+                    ))
                 }
             }
 
             for _ in 0..<limit { enqueueOne() }
 
-            for await symbolHits in group {
+            for await (symbol, symbolHits) in group {
                 if Task.isCancelled {
                     group.cancelAll()
                     break
                 }
                 completed += 1
-                if !symbolHits.isEmpty {
-                    collected.append(contentsOf: symbolHits)
-                }
-                let sortedSnapshot = sortHits(collected)
-                await onProgress(completed, total, sortedSnapshot)
+                await onSymbol(completed, symbol, symbolHits)
                 enqueueOne()
             }
         }
-        return sortHits(collected)
     }
 }
