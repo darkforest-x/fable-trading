@@ -41,3 +41,44 @@ def test_universe_freeze_is_once_per_year_and_incremental_comparisons_are_disjoi
                 if n == "primary":
                     assert ranks["weekly"][k][s][0] > 20
         assert all(set(v) <= set(ranks["anchor"]) for v in ranks["fixed"].values())
+
+
+def test_native_replay_retires_at_the_last_verifiable_bar():
+    from yoyo.research_workspace.spike_goal import m1d_annual_scan as sc
+
+    data = a.read(sc.SCAN)
+    executed = a.mk.executable(data["packets"])
+    for n, count, eligible in zip(
+        executed, [106189, 10640, 2013, 1997, 4230], [10, 1, 0, 0, 0]
+    ):
+        batches = data["packets"][n]["batches"]
+        assert sum(b["decisions"] for b in batches) == count
+        assert sum("clipped" in b for b in batches) == 4
+        assert len(executed[n][2]) == eligible
+    ((_, planned, last, end),) = data["retired"]["XAUT-USDT-SWAP"]["truncation"]
+    assert last + a.o.FIVE <= end < planned
+
+
+def test_month_crossing_preserves_actual_mixed_prints():
+    from types import SimpleNamespace
+
+    import pytest
+
+    from yoyo.research_workspace.spike_goal import m1d_annual_inputs as ai
+
+    end = a.o.millis("2026-06-01")
+    step = 3600000
+    start = end - 16 * step
+    v = {
+        ("fees", "X", "2026-05"): ([[start, -0.001]], "may", "a"),
+        ("fees", "X", "2026-06"): (
+            [[end - 8 * step, 0], [end - 4 * step, 0.002], [end, 0]],
+            "jun",
+            "b",
+        ),
+    }
+    result, proof = ai.stamps(SimpleNamespace(done=v), "X", start, end)
+    assert len(result["prints"]) == 4 and proof["intervals"] == {8: 1, 4: 2}
+    v["fees", "X", "2026-06"][0].pop(0)
+    with pytest.raises(AssertionError):
+        ai.stamps(SimpleNamespace(done=v), "X", start, end)
