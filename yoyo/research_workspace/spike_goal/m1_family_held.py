@@ -18,7 +18,6 @@ from pathlib import Path
 
 import numpy as np
 
-from . import m1_five_fifteen as direct
 from . import m1d_held_path as z
 from . import mac_backward_payer as payer
 from . import mac_backward_receipts as receipts
@@ -208,7 +207,12 @@ def path(row, arr):
     seq = arr[i:j]
     if (
         t % o.QUARTER
-        or not direct.valid(seq, t - o.QUARTER, t)
+        or seq.shape != (3, 5)
+        or not np.array_equal(seq[:, 0], np.arange(t - o.QUARTER, t, o.FIVE))
+        or not np.isfinite(seq).all()
+        or (seq[:, 3] <= 0).any()
+        or (seq[:, 3] > np.minimum(seq[:, 1], seq[:, 4])).any()
+        or (seq[:, 2] < np.maximum(seq[:, 1], seq[:, 4])).any()
         or seq[-1, 4] != row["close"]
     ):
         raise ValueError("Unconfirmed M15 input")
@@ -252,6 +256,8 @@ def keys(dataset, selected=None):
 
 
 def fetch(windows):
+    from . import m1_five_fifteen as direct
+
     out = direct.load(
         [
             (None, {"symbol": s, "origin": a, "t": b}, None, None)
