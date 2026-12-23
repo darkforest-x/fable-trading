@@ -55,13 +55,14 @@ struct ChartOrderLevel: Identifiable, Equatable {
         switch id {
         case .limit: return long ? "限多" : "限空"
         case .market: return long ? "预估开多" : "预估开空"
-        case .stop: return "止损"
-        case .target(let index): return "止盈 \(index + 1)"
+        case .stop: return "SL 止损"
+        case .target(let index): return "TP\(index + 1) 止盈"
         case .pending: return long ? "模拟挂单 · 多" : "模拟挂单 · 空"
         }
     }
 
-    static func levels(draft: DesktopOrder.Draft, plan: DesktopOrder.Plan?, adding: Bool) -> [Self] {
+    static func levels(draft: DesktopOrder.Draft, plan: DesktopOrder.Plan?, adding: Bool,
+                       reference: Decimal? = nil) -> [Self] {
         var levels = [Self]()
         let long = draft.side == "long"
         func add(_ kind: Kind, _ value: Decimal?) {
@@ -69,6 +70,7 @@ struct ChartOrderLevel: Identifiable, Equatable {
         }
         if draft.kind == "limit" { add(.limit, DesktopOrder.input(draft.price)) }
         else if let plan { add(.market, DesktopOrder.number(plan.entry)) }
+        else if !adding { add(.market, reference) }
         guard !adding else { return levels }
         add(.stop, DesktopOrder.input(draft.stop))
         for (index, custom) in draft.targets.enumerated() {
@@ -90,6 +92,30 @@ struct ChartOrderLevel: Identifiable, Equatable {
         return DesktopOrder.chartLimitPrice(mapper.price(forY: end), tick: tick)
     }
 
+    func protectionIssue(entry: Decimal, targets: [String]) -> String? {
+        let side = long ? "做多" : "做空"
+        switch id {
+        case .stop:
+            guard long ? price < entry : price > entry else {
+                return side + (long ? "止损应低于入场价" : "止损应高于入场价")
+            }
+        case .target(let index):
+            guard long ? price > entry : price < entry else {
+                return side + (long ? "止盈应高于入场价" : "止盈应低于入场价")
+            }
+            let other = index == 0 ? 1 : 0
+            if targets.indices.contains(other), let sibling = DesktopOrder.input(targets[other]) {
+                let first = index == 0 ? price : sibling
+                let second = index == 0 ? sibling : price
+                guard long ? second > first : second < first else {
+                    return side + (long ? " TP2 应高于 TP1" : " TP2 应低于 TP1")
+                }
+            }
+        default: break
+        }
+        return nil
+    }
+
     func isEditable(adding: Bool) -> Bool {
         switch id {
         case .limit: return true
@@ -100,16 +126,48 @@ struct ChartOrderLevel: Identifiable, Equatable {
 }
 
 struct ChartOrderLayout {
+    typealias Kind = ChartOrderLevel.Kind
+
     struct Row: Identifiable {
         let level: ChartOrderLevel
         let y: CGFloat
         var center: CGFloat
-        var id: ChartOrderLevel.Kind { level.id }
+        var frame = CGRect.zero
+        var id: Kind { level.id }
     }
-    let rows: [Row]
 
-    init(levels: [ChartOrderLevel], mapper: ChartCoordinateMapper, topInset: CGFloat) {
-        var rows = levels.map { level in
+    struct Handle: Identifiable {
+        let kind: Kind
+        let frame: CGRect
+        let title: String
+        var id: Kind { kind }
+    }
+
+    struct Hit {
+        let level: ChartOrderLevel
+        let creating: Bool
+    }
+
+    let rows: [Row]
+    let handles: [Handle]
+
+    init(levels: [ChartOrderLevel], mapper: ChartCoordinateMapper, topInset: CGFloat,
+         allowsProtection: Bool = false, leftAligned: Bool = false, moving: ChartOrderLevel? = nil) {
+        // Base handle availability on the original draft. A temporary line
+        // must not consume its own handle or replace the entry during a drag.
+        var missing: [Kind] = []
+        if allowsProtection {
+            let ids = Set(levels.map(\.id))
+            if !ids.contains(.stop) { missing.append(.stop) }
+            if !ids.contains(.target(0)) { missing.append(.target(0)) }
+            else if !ids.contains(.target(1)) { missing.append(.target(1)) }
+        }
+        var visible = levels
+        if let moving {
+            if let index = visible.firstIndex(where: { $0.id == moving.id }) { visible[index] = moving }
+            else { visible.append(moving) }
+        }
+        var rows = visible.map { level in
             let y = mapper.y(forPrice: NSDecimalNumber(decimal: level.price).doubleValue)
             return Row(level: level, y: y, center: y)
         }.sorted { $0.y < $1.y }
@@ -117,12 +175,37 @@ struct ChartOrderLayout {
         let gap = min(27, plot.height / CGFloat(max(1, rows.count)))
         let bottom = plot.maxY - gap * 0.5
         var next = min(plot.minY + topInset + gap * 0.5, bottom - gap * CGFloat(max(0, rows.count - 1)))
+        var handles: [Handle] = []
+        let available = max(0, plot.width - 44)
         for i in rows.indices {
             let last = bottom - gap * CGFloat(rows.count - i - 1)
-            rows[i].center = min(last, max(next, rows[i].y))
-            next = rows[i].center + gap
+            let center = min(last, max(next, rows[i].y))
+            rows[i].center = center
+            next = center + gap
+            let isEntry = rows[i].id == .limit || rows[i].id == .market
+            let extras = isEntry && available >= 156 ? missing : []
+            let extraWidth = CGFloat(extras.count) * 39
+            let width = min(extras.isEmpty ? 188 : 157, available - extraWidth)
+            let x = leftAligned ? plot.minX + 16 : plot.maxX - 26 - width - extraWidth
+            let frame = CGRect(x: x, y: center - 11.5, width: width, height: 23)
+            rows[i].frame = frame
+            for (index, kind) in extras.enumerated() {
+                let rect = CGRect(x: frame.maxX + 4 + CGFloat(index) * 39, y: frame.minY, width: 35, height: frame.height)
+                let name = kind == .stop ? "SL" : kind == .target(1) ? "TP2" : "TP"
+                handles.append(.init(kind: kind, frame: rect, title: name))
+            }
         }
         self.rows = rows
+        self.handles = handles
+    }
+
+    func hit(_ point: CGPoint) -> Hit? {
+        if let handle = handles.first(where: { $0.frame.insetBy(dx: -1, dy: -1).contains(point) }),
+           let entry = rows.first(where: { $0.id == .limit || $0.id == .market })?.level {
+            return Hit(level: .init(id: handle.kind, price: entry.price, long: entry.long), creating: true)
+        }
+        guard let row = rows.first(where: { $0.frame.insetBy(dx: 0, dy: -1).contains(point) }) else { return nil }
+        return Hit(level: row.level, creating: false)
     }
 }
 
@@ -131,13 +214,30 @@ struct ChartOrderDrag {
     let start: CGPoint
     let period: CandlePeriod
     let tick: Decimal
+    var creating = false
     var preview: ChartOrderLevel?
 
     mutating func update(_ point: CGPoint, mapper: ChartCoordinateMapper) {
         guard abs(point.y - start.y) >= 2,
-              let raw = original.adjustedPrice(point, from: start, in: mapper, tick: tick),
+              let raw = original.adjustedPrice(point, from: creating ? nil : start, in: mapper, tick: tick),
               let price = DesktopOrder.input(raw) else { preview = nil; return }
         preview = .init(id: original.id, price: price, long: original.long)
+    }
+}
+
+extension DesktopOrderSession {
+    var chartEntryPrice: Decimal? {
+        guard let market else { return nil }
+        if draft.kind == "limit" { return DesktopOrder.input(draft.price) }
+        if let plan = review?.preview.plan ?? automaticPlan { return DesktopOrder.number(plan.entry) }
+        guard market.fresh, market.budget.room > 0, market.position == nil else { return nil }
+        return DesktopOrder.number(draft.side == "long" ? market.quote.ask : market.quote.bid)
+    }
+
+    func chartProtectionIssue(for level: ChartOrderLevel) -> String? {
+        guard level.id != .limit else { return nil }
+        guard let entry = chartEntryPrice else { return "请先确认入场价" }
+        return level.protectionIssue(entry: entry, targets: draft.targets)
     }
 }
 
@@ -150,9 +250,10 @@ extension DesktopCandleCanvas {
 
     func beginOrderDrag(at point: CGPoint, mapper: ChartCoordinateMapper) -> Bool {
         guard let order = orderStore?.orderSession, let market = order.market,
-              let level = orderOverlay(mapper)?.hit(point) else { return false }
+              let hit = orderOverlay(mapper)?.hit(point) else { return false }
         controller.glide = nil
-        order.chartDrag = .init(original: level, start: point, period: period, tick: market.tick)
+        order.chartDrag = .init(original: hit.level, start: point, period: period, tick: market.tick,
+                                creating: hit.creating)
         return true
     }
 
@@ -166,7 +267,18 @@ extension DesktopCandleCanvas {
               drag.original.isEditable(adding: market.position != nil),
               let mapper = buildMapper(metrics: metrics, rightOffset: controller.rightOffsetBars) else { return }
         drag.update(point, mapper: mapper)
-        guard let price = drag.preview?.price.description else { return }
+        guard let level = drag.preview else {
+            if drag.creating, abs(point.y - drag.start.y) < 2, abs(point.x - drag.start.x) < 2 {
+                let above = (drag.original.id == .stop) != drag.original.long
+                store.showToast("按住" + (above ? "向上" : "向下") + "拖动设置" + drag.original.caption)
+            }
+            return
+        }
+        if let issue = order.chartProtectionIssue(for: level) {
+            store.showToast(issue)
+            return
+        }
+        let price = level.price.description
         switch drag.original.id {
         case .limit: order.draft.price = price
         case .stop: order.draft.stop = price
@@ -186,7 +298,6 @@ struct ChartOrderOverlay: View {
     let topInset: CGFloat
     let allowEditing: Bool
 
-
     private var session: DesktopOrderSession? {
         guard let order = store.orderSession, order.tabID == store.activeTab.id,
               order.symbol == store.activeTab.symbol, order.market != nil,
@@ -198,7 +309,8 @@ struct ChartOrderOverlay: View {
         var result: [ChartOrderLevel] = []
         if let session {
             result = ChartOrderLevel.levels(draft: session.draft,
-                plan: session.review?.preview.plan ?? session.automaticPlan, adding: session.market?.position != nil)
+                plan: session.review?.preview.plan ?? session.automaticPlan, adding: session.market?.position != nil,
+                reference: session.chartEntryPrice)
         }
         if let pending, let price = DesktopOrder.number(pending.price), price > 0 {
             result.append(.init(id: .pending, price: price, long: pending.side == "long"))
@@ -210,27 +322,27 @@ struct ChartOrderOverlay: View {
         store.paperChartContext != nil && store.paperChart.position != nil
     }
 
-    private var width: CGFloat { min(188, max(0, mapper.plot.width - 44)) }
-    private var x: CGFloat { sharesChart ? mapper.plot.minX + 16 + width / 2 : mapper.plot.maxX - 26 - width / 2 }
-    private var layout: ChartOrderLayout {
-        let moving = session?.chartDrag?.preview
-        let levels = originalLevels.map { $0.id == moving?.id ? moving ?? $0 : $0 }
-        return ChartOrderLayout(levels: levels, mapper: mapper, topInset: sharesChart ? max(90, topInset) : topInset)
+    private var editable: Bool {
+        allowEditing && session?.busy == false && session?.review == nil && !store.hasModalOverlayOpen
     }
 
-    func hit(_ point: CGPoint) -> ChartOrderLevel? {
-        guard allowEditing, width > 60, let session, !session.busy, session.review == nil,
-              abs(point.x - x) <= width / 2 else { return nil }
-        return layout.rows.first { abs(point.y - $0.center) <= 12 &&
-            $0.level.isEditable(adding: session.market?.position != nil) }?.level
+    private var layout: ChartOrderLayout {
+        ChartOrderLayout(levels: originalLevels, mapper: mapper, topInset: sharesChart ? max(90, topInset) : topInset,
+                         allowsProtection: editable && session?.market?.position == nil,
+                         leftAligned: sharesChart, moving: session?.chartDrag?.preview)
+    }
+
+    func hit(_ point: CGPoint) -> ChartOrderLayout.Hit? {
+        guard editable, mapper.plot.width > 104, let session, let hit = layout.hit(point),
+              hit.level.isEditable(adding: session.market?.position != nil) else { return nil }
+        return hit
     }
 
     var body: some View {
         let plot = mapper.plot
+        let layout = self.layout
         let rows = layout.rows
-        let x = self.x
-        let width = self.width
-        if !rows.isEmpty && width > 60 {
+        if !rows.isEmpty && plot.width > 104 {
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     context.clip(to: Path(plot))
@@ -245,7 +357,9 @@ struct ChartOrderOverlay: View {
                         }
                         if abs(row.y - row.center) > 1 {
                             var leader = Path()
-                            let edge = sharesChart ? x - width / 2 : x + width / 2
+                            let isEntry = row.id == .market || row.id == .limit
+                            let right = isEntry ? layout.handles.last?.frame.maxX ?? row.frame.maxX : row.frame.maxX
+                            let edge = sharesChart ? row.frame.minX : right
                             leader.move(to: CGPoint(x: edge, y: row.center))
                             leader.addLine(to: CGPoint(x: sharesChart ? plot.minX : plot.maxX,
                                                        y: min(plot.maxY, max(plot.minY, row.y))))
@@ -255,13 +369,30 @@ struct ChartOrderOverlay: View {
                 }
                 .allowsHitTesting(false)
                 ForEach(rows) { row in
-                    handle(row, width: width)
-                        .position(x: x, y: row.center)
+                    handle(row, width: row.frame.width)
+                        .position(x: row.frame.midX, y: row.frame.midY)
+                }
+                ForEach(layout.handles) { control in
+                    protectionHandle(control)
+                        .position(x: control.frame.midX, y: control.frame.midY)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .allowsHitTesting(false)
         }
+    }
+
+    private func protectionHandle(_ control: ChartOrderLayout.Handle) -> some View {
+        let tint = control.kind == .stop ? palette.bear : palette.bull
+        let active = session?.chartDrag?.original.id == control.kind
+        let shape = RoundedRectangle(cornerRadius: 5)
+        return Text(control.title)
+            .font(.system(size: 11.5, weight: .bold)).foregroundStyle(tint)
+            .frame(width: control.frame.width, height: control.frame.height)
+            .background(tint.opacity(active ? 0.25 : 0.09), in: shape)
+            .background(palette.canvasBg, in: shape)
+            .overlay(shape.strokeBorder(tint.opacity(active ? 1 : 0.8)))
+            .accessibilityLabel(control.kind == .stop ? "拖动设置止损 SL" : "拖动设置止盈 \(control.title)")
     }
 
     private func color(_ level: ChartOrderLevel) -> Color {
@@ -275,14 +406,18 @@ struct ChartOrderOverlay: View {
 
     @ViewBuilder private func handle(_ row: ChartOrderLayout.Row, width: CGFloat) -> some View {
         let level = row.level
-        let tint = color(level)
-        let editable = allowEditing && session?.busy == false && session?.review == nil &&
-            level.isEditable(adding: session?.market?.position != nil)
+        let warning = session?.chartDrag?.preview?.id == level.id ? session?.chartProtectionIssue(for: level) : nil
+        let tint = warning == nil ? color(level) : palette.warn
+        let editable = self.editable && level.isEditable(adding: session?.market?.position != nil)
         let prefix = level.id == .pending ? "" : (session?.review == nil ? "草稿 " : "预览 ")
         let arrow = row.y < mapper.plot.minY ? "↑ " : row.y > mapper.plot.maxY ? "↓ " : ""
         let badge = HStack(spacing: 5) {
-            if editable { Image(systemName: "arrow.up.and.down").font(.system(size: 10, weight: .medium)) }
-            Text(arrow + prefix + level.caption)
+            if let warning {
+                Text(warning)
+            } else {
+                if editable { Image(systemName: "arrow.up.and.down").font(.system(size: 10, weight: .medium)) }
+                Text(arrow + prefix + level.caption)
+            }
             Spacer(minLength: 1)
             Text(level.price.description).monospacedDigit()
         }

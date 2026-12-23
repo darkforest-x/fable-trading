@@ -369,11 +369,13 @@ extension DesktopCandleCanvas {
                 guard let pt, metrics.plotRect.contains(pt),
                       let mapper = buildMapper(metrics: metrics, rightOffset: controller.rightOffsetBars) else {
                     tradeWorkspace?.paperChart.hover = nil
+                    controller.hoveringOrderLevel = false
                     controller.hoveredDrawingId = nil
                     controller.magnetIndicator = nil
                     return
                 }
                 updatePaperHover(at: pt, mapper: mapper)
+                controller.hoveringOrderLevel = orderOverlay(mapper)?.hit(pt) != nil
                 if replayPayload == nil && activeTool == .select {
                     controller.hoveredAlertId = DrawingHitTest.hitTestPriceAlert(point: pt, alerts: priceAlerts, mapper: mapper)?.id
                     if controller.hoveredAlertId == nil && config.wrappedValue.showDrawings && !drawingsLocked {

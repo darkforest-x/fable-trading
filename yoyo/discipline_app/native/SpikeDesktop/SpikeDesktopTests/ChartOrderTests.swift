@@ -32,6 +32,120 @@ final class ChartOrderTests: XCTestCase {
         XCTAssertEqual(ChartOrderLevel.levels(draft: draft, plan: nil, adding: false).map(\.id), [.limit, .stop, .target(0)])
     }
 
+    func testEmptyDraftProvidesIndependentProtectionHandlesWithoutCalculating1R() throws {
+        var draft = DesktopOrder.Draft()
+        draft.kind = "limit"
+        draft.price = "100"
+        let m = mapper()
+        func layout(adding: Bool = false, editable: Bool = true) -> ChartOrderLayout {
+            let levels = ChartOrderLevel.levels(draft: draft, plan: nil, adding: adding)
+            return ChartOrderLayout(levels: levels, mapper: m, topInset: 40, allowsProtection: editable && !adding)
+        }
+        let empty = layout()
+        XCTAssertEqual(empty.handles.map(\.kind), [.stop, .target(0)])
+        XCTAssertEqual(empty.handles.map(\.title), ["SL", "TP"])
+        let row = try XCTUnwrap(empty.rows.first)
+        for handle in empty.handles {
+            XCTAssertTrue(m.plot.contains(handle.frame))
+            XCTAssertFalse(handle.frame.intersects(row.frame))
+            let point = CGPoint(x: handle.frame.midX, y: handle.frame.midY)
+            let hit = try XCTUnwrap(empty.hit(point))
+            XCTAssertEqual(hit.level.id, handle.kind)
+            XCTAssertTrue(hit.creating)
+        }
+        let entryHit = try XCTUnwrap(empty.hit(CGPoint(x: row.frame.midX, y: row.frame.midY)))
+        XCTAssertEqual(entryHit.level.id, .limit)
+        XCTAssertFalse(entryHit.creating)
+        XCTAssertTrue(layout(adding: true).handles.isEmpty)
+        XCTAssertTrue(layout(editable: false).handles.isEmpty)
+        draft.targets[0] = "104"
+        XCTAssertEqual(layout().handles.map(\.title), ["SL", "TP2"])
+        draft.stop = "99"
+        XCTAssertEqual(layout().handles.map(\.kind), [.target(1)])
+        draft.targets[1] = "106"
+        XCTAssertTrue(layout().handles.isEmpty)
+        draft.targets[0] = ""
+        XCTAssertEqual(layout().handles.map(\.kind), [.target(0)])
+    }
+
+    func testCreateFromDisplacedEntryTracksPointerAndNeverChangesEntry() throws {
+        for m in [mapper(), mapper(log: true)] {
+            let entry = ChartOrderLevel(id: .limit, price: 100, long: true)
+            let layout = ChartOrderLayout(levels: [entry], mapper: m, topInset: 410, allowsProtection: true)
+            let handle = try XCTUnwrap(layout.handles.first)
+            let point = CGPoint(x: handle.frame.midX, y: handle.frame.midY)
+            let hit = try XCTUnwrap(layout.hit(point))
+            var drag = ChartOrderDrag(original: hit.level, start: point, period: .m15, tick: Decimal(0.05),
+                                      creating: hit.creating)
+            drag.update(point, mapper: m)
+            XCTAssertNil(drag.preview)
+            drag.update(CGPoint(x: point.x, y: m.y(forPrice: 98.078)), mapper: m)
+            let stop = try XCTUnwrap(drag.preview)
+            XCTAssertEqual(stop.price.description, "98.1")
+            XCTAssertEqual(stop.id, .stop)
+            XCTAssertEqual(entry.price, 100)
+            let preview = ChartOrderLayout(levels: [entry], mapper: m, topInset: 410, allowsProtection: true,
+                                           moving: stop)
+            XCTAssertEqual(Set(preview.rows.map(\.id)), [.limit, .stop])
+            XCTAssertEqual(preview.handles.map(\.kind), [.stop, .target(0)])
+            drag.update(CGPoint(x: point.x, y: -5), mapper: m)
+            XCTAssertNil(drag.preview)
+        }
+    }
+
+    func testShortDraftCreatesProfitBelowAndStopAboveLimit() throws {
+        var draft = DesktopOrder.Draft()
+        draft.kind = "limit"
+        draft.price = "100"
+        draft.side = "short"
+        let m = mapper(log: true)
+        let layout = ChartOrderLayout(levels: ChartOrderLevel.levels(draft: draft, plan: nil, adding: false),
+                                      mapper: m, topInset: 40, allowsProtection: true)
+        for handle in layout.handles {
+            let start = CGPoint(x: handle.frame.midX, y: handle.frame.midY)
+            let hit = try XCTUnwrap(layout.hit(start))
+            XCTAssertFalse(hit.level.long)
+            let wrong: Double = handle.kind == .stop ? 98 : 102
+            var drag = ChartOrderDrag(original: hit.level, start: start, period: .m15, tick: Decimal(0.05),
+                                      creating: true)
+            drag.update(CGPoint(x: start.x, y: m.y(forPrice: wrong)), mapper: m)
+            XCTAssertNotNil(drag.preview)
+            XCTAssertNotNil(drag.preview?.protectionIssue(entry: hit.level.price, targets: draft.targets))
+            drag.update(CGPoint(x: start.x, y: m.y(forPrice: 200 - wrong)), mapper: m)
+            XCTAssertNil(drag.preview?.protectionIssue(entry: hit.level.price, targets: draft.targets))
+            XCTAssertEqual(drag.preview?.price, Decimal(200 - wrong))
+        }
+    }
+
+    func testProtectionCannotCrossEntryOrTheOtherCustomTarget() {
+        for long in [true, false] {
+            let sign: Decimal = long ? 1 : -1
+            let first = 100 + sign * 3
+            let second = 100 + sign * 5
+            let targets = [first.description, second.description]
+            func issue(_ kind: ChartOrderLevel.Kind, _ price: Decimal) -> String? {
+                ChartOrderLevel(id: kind, price: price, long: long).protectionIssue(entry: 100, targets: targets)
+            }
+            XCTAssertNotNil(issue(.stop, 100))
+            XCTAssertNotNil(issue(.target(0), 100))
+            XCTAssertNotNil(issue(.target(0), second + sign))
+            XCTAssertNotNil(issue(.target(1), first))
+            XCTAssertNil(issue(.stop, 100 - sign))
+            XCTAssertNil(issue(.target(0), first))
+            XCTAssertNil(issue(.target(1), second))
+        }
+    }
+
+    func testMarketEntryCanStartProtectionButPendingCannot() {
+        let m = mapper()
+        let market = ChartOrderLevel.levels(draft: .init(), plan: nil, adding: false, reference: 101)
+        XCTAssertEqual(market.map(\.id), [.market])
+        let layout = ChartOrderLayout(levels: market, mapper: m, topInset: 0, allowsProtection: true)
+        XCTAssertEqual(layout.handles.map(\.kind), [.stop, .target(0)])
+        let pending = ChartOrderLevel(id: .pending, price: 100, long: false)
+        XCTAssertTrue(ChartOrderLayout(levels: [pending], mapper: m, topInset: 0, allowsProtection: true).handles.isEmpty)
+    }
+
     func testLabelsAvoidCollisionsAndDragUsesPriceScaleAndTick() {
         let levels = [ChartOrderLevel(id: .target(0), price: 111, long: true),
                       .init(id: .target(1), price: 112, long: true),

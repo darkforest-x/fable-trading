@@ -98,6 +98,9 @@ struct DesktopOrderPanel: View {
         .onChange(of: session.chartLimitID) { _, id in
             if id != nil { focus = nil }
         }
+        .onChange(of: session.draft.targets) { _, targets in
+            if targets.contains(where: { !$0.isEmpty }) { showTargets = true }
+        }
         .task(id: session.refreshID) { await session.follow() }
     }
 

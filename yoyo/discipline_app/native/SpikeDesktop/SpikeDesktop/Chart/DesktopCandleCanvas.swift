@@ -239,6 +239,7 @@ final class ChartCanvasController {
     var hoverModifiers: NSEvent.ModifierFlags = []
     var hoveredDrawingId: String?
     var hoveredAlertId: Int?
+    var hoveringOrderLevel = false
     var draggingAlert: (id: Int, previewPrice: Double)?
     var magnetIndicator: MagnetSnapResult?
     var glide: ChartGlide?
@@ -612,7 +613,8 @@ struct DesktopCandleCanvas: View {
                 AppKitChartEventBridge(
                     isDrawingToolActive: activeTool != .select,
                     isHoveringDrawing: controller.hoveredDrawingId != nil || controller.hoveredAlertId != nil,
-                    isHoveringProtection: tradeWorkspace?.paperChart.hover != nil,
+                    isHoveringProtection: tradeWorkspace?.paperChart.hover != nil ||
+                        (controller.hoveringOrderLevel && orderStore?.orderSession?.selectedSection == .entry),
                     isReplayMode: replayPayload != nil,
                     isReplayPicking: isReplayPicking,
                     isBarReplayActive: isBarReplayActive,
