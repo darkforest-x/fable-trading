@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-settled-sign-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 54a832606c0a248b2b34049b8115c274c922a590
+    status: active
+    question: "Can positive settled funding, independent of relative instrument ranks, confirm the first short M1-D rejection across time on OKX60?"
+    single_variable: "For the same H1 plus first M15 upper rejection with 1R room, compare no extra filter against requiring the last realized contract funding strictly before the signal to be positive. Never consult the charge at the decision, future funding or TP. Freeze native fills, costs, risk and capital. Also restore the two ranked comparators unchanged."
+    result: "Pending locked study."
+    notes: "All 54 months were viewed. Screen only the positive sign on June 2022 through May 2024. Keep both subsequent fixed years and final half for historical diagnostics. No fallback candidate. Actual print time precedes confirmation. Record any unavailable first print separately. All net controls rematched only by the original pair identifiers."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-weekly-entry-okx288-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5a366dd66bd65912aaf6f20356f8ac3c2897f988
