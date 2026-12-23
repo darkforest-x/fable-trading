@@ -1,0 +1,21 @@
+{
+  "parent": "exp-spike-mac-upper-recovery-okx26-20261219-v1",
+  "feed": "ee053102c76493da3cc5dec5def0e2772ba757fbb6844b440b30323673bab59c",
+  "receipts": "b54fc74e68a3f30e7e0ab2415a1ae1f09f8ca20799d3440f2f48a6a80fe1b96d",
+  "question": "Can one closed-bar confluence on the original H1-box / M15 M1-D upper recovery produce over 65% funded net wins and consistent finite-account gains?",
+  "single_variable": "categorical pre-entry confluence. No parameter fitting, TP filters, timestamp changes or combinations beyond the stated clock comparison.",
+  "arms": ["base", "m5_bear", "h1_bear", "h4_bear", "m5_h1_bear", "h1_lower_close", "h4_lower_close", "h1_inside", "m15_edge_reject", "sweep_extension", "far_room"],
+  "selection": "Choose at most one non-base arm using winter + summer ONLY. Require >=8 funded per half, >=20 pooled, both halves net positive, pooled net win >65%, max DD <=35%, matched compounded end above mean of the two random ends. Rank by minimum half-year gain then compounded end, stable config order. No fallback using validation.",
+  "development": ["winter","summer"],
+  "validation": ["preceding","primary"],
+  "diagnostic": "recent only for t >= 2026-12-01 UTC. Controls can occur in November. Do not join this short extension to the four half-years.",
+  "validation_test": "Apply development requirements unchanged on validation. Also show every half, development, validation, full path, monthly returns, concentration, 95% NY week bootstrap intervals. Unselected results are exploratory. Reused history cannot establish fresh forward profitability.",
+  "costs": {"tier_as_of":"2026-10-23 OKX Lv1","maker":0.0002,"taker":0.0005,"market_slippage":0.0005,"funding":"archived realized OKX ticks"},
+  "account": {"starting_usdt":1000,"max_slots":2,"per_trade_risk":0.01,"per_trade_notional_cap":0.75,"total_notional_cap":3,"top_up":0,"mark_minutes":5},
+  "controls": "Original two nonoverlapping-to-event random times, same instrument, NY 6h bucket, minute, volatility bucket, horizon, relative barriers and costs. Paired parents require both draws. Apply the same account capacity separately.",
+  "bootstrap_draws": 10000,
+  "seed": 20261223,
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_confluence",
+  "training_eligible": false,
+  "production_eligible": false
+}
