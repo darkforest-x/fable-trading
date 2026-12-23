@@ -1244,6 +1244,13 @@ final class WorkspaceStore {
         v7Progress[.sniper5m] = nil
     }
 
+    // The general watchlist defaults an unknown category to crypto. A cold radar scan
+    // must wait for an actual category before admitting a symbol, including flagged ones.
+    func v7HasCryptoCategory(_ symbol: String) -> Bool {
+        let key = symbol.uppercased()
+        return (screenerItems[key]?.cat ?? okxInstrumentCategories[key]) == "1"
+    }
+
     func refreshV7MarketScan(
         mode: PlaybookV7ScanMode? = nil, force: Bool = true, scheduledClose: Double? = nil
     ) {
@@ -1278,17 +1285,22 @@ final class WorkspaceStore {
             }
             if Task.isCancelled { return }
 
-            let stockSet = Set((Array(tickers.keys) + watchlistFallback)
-                .filter { self.isStockSymbol($0) }
+            if self.screenerItems.isEmpty && self.okxInstrumentCategories.isEmpty {
+                let categories = await MonitorAPI.shared.fetchOkxSwapInstrumentCategories()
+                guard !Task.isCancelled else { return }
+                if self.okxInstrumentCategories.isEmpty { self.okxInstrumentCategories = categories }
+            }
+            let excluded = Set((Array(tickers.keys) + watchlistFallback + flaggedSnapshot)
+                .filter { !self.v7HasCryptoCategory($0) }
                 .map { $0.uppercased() })
             var universe = PlaybookV7MarketScanner.selectUniverse(
                 tickers: tickers,
-                stockSymbols: stockSet,
+                stockSymbols: excluded,
                 flaggedSymbols: flaggedSnapshot,
                 maxCount: targetLimit
             )
             if universe.isEmpty {
-                universe = Array(watchlistFallback.filter { !stockSet.contains($0.uppercased()) }.prefix(targetLimit))
+                universe = Array(watchlistFallback.filter { !excluded.contains($0.uppercased()) }.prefix(targetLimit))
             }
             self.v7Progress[targetMode]?.total = universe.count
             await PlaybookV7MarketScanner.scanUniverse(

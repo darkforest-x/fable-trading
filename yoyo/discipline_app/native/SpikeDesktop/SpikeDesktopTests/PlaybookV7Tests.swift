@@ -1071,8 +1071,8 @@ final class PlaybookV7Tests: XCTestCase {
         XCTAssertEqual(PlaybookV7ScanClock.nextClose(after: close + 973), close + 1200)
         let pending = Candle(time: close - 300, open: 10, high: 11, low: 9, close: 10, confirmed: false)
         let previous = Candle(time: close - 600, open: 10, high: 11, low: 9, close: 10)
-        let missing = await PlaybookV7MarketScanner.confirmedFiveMinuteBars(
-            closingAt: close, fetch: { [previous, pending] }, retryDelay: .zero
+        let missing = await PlaybookV7MarketScanner.confirmedRadarBars(
+            period: .m5, closingAt: close, fetch: { [previous, pending] }, retryDelay: .zero
         )
         XCTAssertNil(missing)
         actor Source {
@@ -1085,12 +1085,20 @@ final class PlaybookV7Tests: XCTestCase {
             }
         }
         let source = Source()
-        let ready = await PlaybookV7MarketScanner.confirmedFiveMinuteBars(
-            closingAt: close, fetch: { await source.fetch(pending) }, retryDelay: .zero
+        let ready = await PlaybookV7MarketScanner.confirmedRadarBars(
+            period: .m5, closingAt: close, fetch: { await source.fetch(pending) }, retryDelay: .zero
         )
         XCTAssertEqual(ready?.first?.confirmed, true)
         let calls = await source.count
         XCTAssertEqual(calls, 2)
+        let hourlySource = Source()
+        let hourly = Candle(time: close - 3600, open: 10, high: 11, low: 9, close: 10, confirmed: false)
+        let h1 = await PlaybookV7MarketScanner.confirmedRadarBars(
+            period: .h1, closingAt: close, fetch: { await hourlySource.fetch(hourly) }, retryDelay: .zero
+        )
+        XCTAssertEqual(h1?.first?.confirmed, true)
+        let hourlyCalls = await hourlySource.count
+        XCTAssertEqual(hourlyCalls, 2)
     }
 
     func testV7FirstDiscoverySurvivesRefreshRestartAndArchiving() throws {
@@ -1136,6 +1144,17 @@ final class PlaybookV7Tests: XCTestCase {
         XCTAssertEqual(archived.first?.status, .archived)
         XCTAssertEqual(archived.first?.firstSeenAt, close + 70)
         XCTAssertEqual(archived.first?.discovery, .backfill)
+    }
+
+    @MainActor
+    func testV7StartupRequiresKnownCryptoCategories() {
+        let store = WorkspaceStore()
+        store.workspacePersistenceReady = false
+        XCTAssertFalse(store.v7HasCryptoCategory("META-USDT-SWAP"))
+        store.okxInstrumentCategories = ["META-USDT-SWAP": "3", "NG-USDT-SWAP": "4", "BTC-USDT-SWAP": "1"]
+        XCTAssertFalse(store.v7HasCryptoCategory("META-USDT-SWAP"))
+        XCTAssertFalse(store.v7HasCryptoCategory("NG-USDT-SWAP"))
+        XCTAssertTrue(store.v7HasCryptoCategory("btc-usdt-swap"))
     }
 
     @MainActor

@@ -640,7 +640,8 @@ enum PlaybookV7MarketScanner {
     }
 
     /// OKX can briefly serve the previous snapshot just after the boundary.
-    static func confirmedFiveMinuteBars(
+    static func confirmedRadarBars(
+        period: CandlePeriod,
         closingAt close: Double,
         fetch: @Sendable () async -> [Candle],
         retryDelay: Duration = .seconds(2)
@@ -651,7 +652,7 @@ enum PlaybookV7MarketScanner {
             }
             guard !Task.isCancelled else { return nil }
             let bars = await fetch()
-            if bars.contains(where: { $0.isValid && $0.confirmed && $0.time + CandlePeriod.m5.seconds == close }) {
+            if bars.contains(where: { $0.isValid && $0.confirmed && $0.time + period.seconds == close }) {
                 return bars
             }
         }
@@ -690,6 +691,7 @@ enum PlaybookV7MarketScanner {
         let limit = max(1, min(effectiveConc, total))
 
         let close = floor(nowSec / CandlePeriod.m5.seconds) * CandlePeriod.m5.seconds
+        let hourClose = floor(nowSec / CandlePeriod.h1.seconds) * CandlePeriod.h1.seconds
         await withTaskGroup(of: (String, [PlaybookV7ScanHit]?).self) { group in
             var nextIdx = 0
 
@@ -714,13 +716,16 @@ enum PlaybookV7MarketScanner {
                         m5Bars = []
                         await V7HourlyCandleCache.shared.set(symbol: sym, bars: h1Bars, nowSec: nowSec)
                     case .sniper5m:
-                        async let m5 = confirmedFiveMinuteBars(closingAt: close, fetch: {
+                        async let m5 = confirmedRadarBars(period: .m5, closingAt: close, fetch: {
                             await MonitorAPI.shared.fetchOkxDirectCandles(instId: sym, period: .m5, limit: 300)
                         })
                         if let cached = await V7HourlyCandleCache.shared.get(symbol: sym, nowSec: nowSec) {
                             h1Bars = cached
                         } else {
-                            h1Bars = await MonitorAPI.shared.fetchOkxDirectCandles(instId: sym, period: .h1, limit: 240)
+                            guard let hourly = await confirmedRadarBars(period: .h1, closingAt: hourClose, fetch: {
+                                await MonitorAPI.shared.fetchOkxDirectCandles(instId: sym, period: .h1, limit: 240)
+                            }) else { return (sym, nil) }
+                            h1Bars = hourly
                             await V7HourlyCandleCache.shared.set(symbol: sym, bars: h1Bars, nowSec: nowSec)
                         }
                         guard let confirmed = await m5 else { return (sym, nil) }

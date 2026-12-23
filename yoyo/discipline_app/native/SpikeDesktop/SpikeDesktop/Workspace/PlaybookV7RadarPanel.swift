@@ -330,6 +330,7 @@ struct PlaybookV7RadarPanel: View {
         return HStack(spacing: 6) {
             Text(isScanningCurrent
                  ? "扫描中 \(store.v7ScanCompleted)/\(max(1, store.v7ScanTotal))…"
+                 : universeN == 0 ? "暂无可扫描币种 · 等待分类与行情"
                  : (unavailableN > 0
                     ? "已扫 \(universeN) 币 · \(unavailableN) 币数据缺失"
                     : (store.v7ScanMode == .sniper5m
