@@ -1,0 +1,19 @@
+{
+  "question": "Does the locked M1-D far-room signal hold up on a full independent year preceding both earlier experiments?",
+  "single_variable": "Calendar only. Two disjoint half-years before the earlier verification. No new eligibility rule or reranking.",
+  "parent": "exp-spike-m1d-rewind-okx26-20261223-v1",
+  "parent_receipt": "22c9ef7ecd71484797386700a2114fe118a047e1ea4b5cea62920dc2bf5bee29",
+  "parent_module": "1cb029bcc92544ccbc7efcffeeb9ec47a56692b984913a8d5bab7361a6cff8e4",
+  "selection": "59dd4ae94ea82066d59892bed98419bea3e54cc9424a0a46d0ea3d5a8dfb25af",
+  "dates_utc_exclusive": ["2023-06-01","2023-12-01","2024-06-01"],
+  "rule": "far_room",
+  "validation": "Use the original development and test requirements on the full prior year, report every half and retain failures. Historical backfill only. End this extension at this one-year boundary irrespective of results.",
+  "sources": "Original OKX26 eligibility including warmup and new listings. Existing raw data first, then confirmed public OKX history-candles in memory. Capture hashes and clipping checks before settlement. Reconcile realized rates across the last June tick with the adjacent pinned calendar.",
+  "controls": "Original 20261219 matched draws. Same-symbol, NY six-hour block and minute, realized volatility bin, relative barriers and horizon. Include baseline. Compare monthly stability and cluster uncertainty without modifying the frozen selection.",
+  "costs": {"tier":"OKX Lv1 2026-10-23","maker":0.0002,"taker":0.0005,"market_slippage":0.0005,"funding":"archived realized OKX"},
+  "funding_time": "Use actual recorded payment instants in (entry,exit]. Use the last available M5 mark at payment. Compare with nominal slots for the historical subminute offsets.",
+  "risk":[1000,2,0.01,0.75],
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_prior_year",
+  "training_eligible": false,
+  "production_eligible": false
+}
