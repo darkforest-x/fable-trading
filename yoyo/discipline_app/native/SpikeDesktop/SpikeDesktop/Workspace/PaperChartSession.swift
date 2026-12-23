@@ -88,7 +88,7 @@ final class PaperChartSession {
     func apply(_ edit: PaperProtectionEdit, level: PaperLevel, in source: Context) async -> String? {
         guard context == source, saving == nil, let position,
               position.id == edit.positionID, position.revision == edit.body.protectionRevision,
-              fresh(position) else { return "模拟持仓或行情已变化，请重新拖动" }
+              fresh(position) else { return "模拟持仓或行情已变化，请重试" }
         epoch = UUID()
         let current = epoch
         saving = level

@@ -1,22 +1,25 @@
 import SwiftUI
 
+extension WorkspaceStore {
+    func latestPaperMark(_ position: PaperChartPosition) -> Decimal? {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["SPIKE_ORDER_FIXTURE"] == "1" { return nil }
+        #endif
+        let repo = activeTab.repo
+        guard repo.activeSymbol == position.symbol,
+              repo.hasLiveUpdate, !repo.isPaused, let time = repo.lastSuccessfulUpdateAt,
+              time.timeIntervalSince1970 >= position.quotedAt, time.timeIntervalSinceNow >= -15,
+              let price = repo.livePrice, price.isFinite, price > 0 else { return nil }
+        return Decimal(price)
+    }
+}
+
 extension DesktopCandleCanvas {
     var activePaperChart: PaperChartSession? {
         guard let store = paperWorkspace, let context = store.paperChartContext,
               context == store.paperChart.context, context.symbol == symbol, period == context.period,
               replayPayload == nil, !isBarReplayActive, !isReplayPicking, replayCutoffTime == nil else { return nil }
         return store.paperChart
-    }
-
-    func latestPaperMark(_ position: PaperChartPosition) -> Decimal? {
-        #if DEBUG
-        if ProcessInfo.processInfo.environment["SPIKE_ORDER_FIXTURE"] == "1" { return nil }
-        #endif
-        guard let repo = paperWorkspace?.activeTab.repo, repo.activeSymbol == position.symbol,
-              repo.hasLiveUpdate, !repo.isPaused, let time = repo.lastSuccessfulUpdateAt,
-              time.timeIntervalSince1970 >= position.quotedAt, time.timeIntervalSinceNow >= -15,
-              let price = repo.livePrice, price.isFinite, price > 0 else { return nil }
-        return Decimal(price)
     }
 
     private func paperHit(_ point: CGPoint, mapper: ChartCoordinateMapper) -> PaperChartLayout.Row? {

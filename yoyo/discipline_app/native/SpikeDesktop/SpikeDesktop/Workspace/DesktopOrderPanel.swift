@@ -7,8 +7,7 @@ struct DesktopOrderPanel: View {
     let store: WorkspaceStore
     let palette: TerminalPalette
     @State private var showTargets = false
-    @State private var showPaperBook = false
-    @State private var pendingAction: Order.PaperAction?
+    @State private var selectedSection: PaperBookSection?
     @State private var lastLiveID: String?
     @State private var escapeMonitor: Any?
     @FocusState private var focus: Field?
@@ -40,23 +39,24 @@ struct DesktopOrderPanel: View {
             } else if let review = session.review {
                 confirmation(review)
             } else if let market = session.market {
-                ScrollView {
-                    editor(market)
+                let section = paper ? selectedSection ?? PaperBookSection.initial(market) : .entry
+                if paper {
+                    PaperBookTabs(market: market, selection: section, palette: palette) { next in
+                        focus = nil
+                        session.issue = nil
+                        selectedSection = next
+                    }
+                    .disabled(session.busy)
+                }
+                if section == .entry {
+                    entryForm(market)
+                } else {
+                    PaperBookList(section: section, market: market, session: session, store: store, palette: palette)
+                        .id(section)
+                        .onAppear { selectedSection = section }
                         .disabled(session.busy)
+                    if let issue = session.issue { warning(issue) }
                 }
-                .scrollIndicators(.hidden)
-                if let issue = session.issue ?? validation(market) {
-                    if session.issue == nil && issue == "请输入有效的止损价" {
-                        Text("填写止损价，或点「自动 1R」按风险预算计算。")
-                            .foregroundStyle(palette.textSecondary).font(.caption)
-                    } else { warning(issue) }
-                }
-                action(session.busy ? "正在核算…" : "预览\(environmentLabel)\(market.position == nil ? side : (long ? "加多" : "加空"))") {
-                    focus = nil
-                    pendingAction = nil
-                    Task { await session.calculate() }
-                }
-                .disabled(session.busy || validation(market) != nil)
             } else {
                 Spacer()
                 if let issue = session.connectionIssue {
@@ -69,12 +69,6 @@ struct DesktopOrderPanel: View {
                 }
                 Spacer()
             }
-        }
-        .onChange(of: session.market?.snapshot.pending) { _, orders in
-            if case let .cancel(row) = pendingAction, orders?.contains(row) != true { pendingAction = nil }
-        }
-        .onChange(of: session.market?.snapshot.positions) { _, positions in
-            if case let .close(row) = pendingAction, positions?.contains(row) != true { pendingAction = nil }
         }
         .padding(16)
         .frame(maxHeight: .infinity)
@@ -157,8 +151,7 @@ struct DesktopOrderPanel: View {
         guard account != session.account, !session.busy, session.intent == nil else { return }
         focus = nil
         showTargets = false
-        showPaperBook = false
-        pendingAction = nil
+        selectedSection = nil
         session.select(account)
         store.orderAccountID = session.account?.id
     }
@@ -180,63 +173,24 @@ struct DesktopOrderPanel: View {
         .disabled(account == nil)
     }
 
-    private func paperBook(_ state: Order.Snapshot) -> some View {
-        let orders = state.pending ?? []
-        return VStack(spacing: 8) {
-            Button {
-                showPaperBook.toggle()
-                pendingAction = nil
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: showPaperBook ? "chevron.down" : "chevron.right").font(.caption)
-                    Text("模拟持仓 \(state.positions.count) · 挂单 \(orders.count)")
-                    Spacer()
-                    if let equity = state.equity, let value = Decimal(string: equity) {
-                        Text("权益 \(value.formatted(.number.precision(.fractionLength(0...2)))) U")
-                            .foregroundStyle(palette.textSecondary)
-                    }
-                }
-                .font(.system(size: 12, weight: .medium))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            if showPaperBook {
-                if orders.isEmpty && state.positions.isEmpty {
-                    Text("暂无模拟持仓和挂单").font(.caption).foregroundStyle(palette.textSecondary)
-                }
-                ForEach(state.positions, id: \.id) { row in
-                    paperRow(.close(row), symbol: row.symbol, side: row.side,
-                             detail: "\(row.remaining ?? "—") \(PriceFormatter.shortSymbol(row.symbol)) · 均价 \(row.entry ?? "—")")
-                }
-                ForEach(orders, id: \.id) { row in
-                    paperRow(.cancel(row), symbol: row.symbol, side: row.side, detail: "限价 \(row.price)")
-                }
-            }
+    @ViewBuilder
+    private func entryForm(_ market: Order.Market) -> some View {
+        ScrollView {
+            editor(market)
+                .disabled(session.busy)
         }
-        .padding(10)
-        .background(palette.gutterBg, in: RoundedRectangle(cornerRadius: 7))
-    }
-
-    private func paperRow(_ action: Order.PaperAction, symbol: String, side: String, detail: String) -> some View {
-        HStack(spacing: 6) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("\(PriceFormatter.shortSymbol(symbol)) · \(side == "long" ? "多" : "空")")
-                    .fontWeight(.semibold).foregroundStyle(side == "long" ? palette.bull : palette.bear)
-                Text(detail).foregroundStyle(palette.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            Spacer(minLength: 2)
-            if pendingAction == action {
-                Button("取消") { pendingAction = nil }
-                Button("确认\(action.title)") {
-                    pendingAction = nil
-                    Task { await session.managePaper(action) }
-                }
-            } else {
-                Button(action.title) { pendingAction = action }
-            }
+        .scrollIndicators(.hidden)
+        if let issue = session.issue ?? validation(market) {
+            if session.issue == nil && issue == "请输入有效的止损价" {
+                Text("填写止损价，或点「自动 1R」按风险预算计算。")
+                    .foregroundStyle(palette.textSecondary).font(.caption)
+            } else { warning(issue) }
         }
-        .font(.system(size: 12))
-        .controlSize(.small)
+        action(session.busy ? "正在核算…" : "预览\(environmentLabel)\(market.position == nil ? side : (long ? "加多" : "加空"))") {
+            focus = nil
+            Task { await session.calculate() }
+        }
+        .disabled(session.busy || validation(market) != nil)
     }
 
     private func editor(_ market: Order.Market) -> some View {
@@ -334,7 +288,6 @@ struct DesktopOrderPanel: View {
             rule
             metric("目标名义金额", "\(Order.format(notional, digits: 2)) USDT")
             metric("预估数量", session.draft.estimatedQuantity(market).map { "≈ \(Order.format($0, digits: 8, rounding: .down)) \(coin)" } ?? "—")
-            if paper { paperBook(market.snapshot) }
             Text(paper ? "使用公开行情模拟成交，挂单会预占额度。" : "已计入开仓挂单，实际数量以预览核算为准。")
                 .font(.caption).foregroundStyle(palette.textSecondary).frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -534,7 +487,11 @@ struct DesktopOrderPanel: View {
             Text("请求编号  \(intent.id)").font(.caption).foregroundStyle(palette.textSecondary).textSelection(.enabled)
             Spacer()
             if result?.resolved == true {
-                Button("返回下单") { session.startNext() }
+                let next = paper ? PaperBookSection.after(result?.status) : .entry
+                Button(next == .positions ? "查看持仓" : next == .orders ? "查看挂单" : "返回下单") {
+                    selectedSection = next
+                    session.startNext()
+                }
             } else {
                 Text("可关闭面板，再次打开时会继续核对。").font(.caption)
             }

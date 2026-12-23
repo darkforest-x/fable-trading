@@ -21,7 +21,7 @@ KEYS = [
 ]
 I = {k: oid(k) for k in KEYS}
 T = "\t\t\t\t"
-VERSION, BUILD = "1.3.0", "4"
+VERSION, BUILD = "1.3.1", "5"
 
 
 def lines(*xs: str) -> str:
@@ -82,6 +82,8 @@ proj_d = common + lines(
     "ONLY_ACTIVE_ARCH = YES;",
 )
 proj_r = common + lines(
+    "ARCHS = arm64;",
+    "ONLY_ACTIVE_ARCH = NO;",
     'DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";',
     "VALIDATE_PRODUCT = YES;",
 )

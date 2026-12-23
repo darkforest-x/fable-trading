@@ -616,6 +616,9 @@ final class ChartEventNSView: NSView {
 
     @discardableResult
     private func handleChartKeyDown(_ event: NSEvent) -> Bool {
+        // The chart may still be first responder after a popover closes.
+        // Direct keyDown events must respect the same gate as the monitor.
+        guard !isKeyboardCaptureSuspended else { return false }
         let centerX = bounds.width * 0.5
         let mods = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
 

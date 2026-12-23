@@ -1008,7 +1008,7 @@ struct DesktopCandleCanvas: View {
             }
             if let mapper, let session = activePaperChart, let position = session.position {
                 PaperPositionOverlay(position: position, session: session, mapper: mapper, palette: palette,
-                                     latest: latestPaperMark(position), topInset: paperTopInset)
+                                     latest: paperWorkspace?.latestPaperMark(position), topInset: paperTopInset)
             }
         }
     }
