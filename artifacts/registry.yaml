@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-listed-rank-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_listed_rank
+    source_repo: darkforest-x/fable-trading
+    source_commit: ac73d9aa58e0bcc9a833882120e43953e2b59c2f
+    generator_commit: ac73d9aa58e0bcc9a833882120e43953e2b59c2f
+    source_path: experiments/active/exp-spike-m1d-listed-rank-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-listed-rank-okx60-20261223-v1/summary.json
+    sha256: ffa625c37e14925fc0df92b6e05420319112b3e72e2b6a294106724a36ada44e
+    size_bytes: 34109
+    config_hash: e21d4e7057e2a0bc3cbfde9b3aaba32278a35be53207009865b982b44894676f
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Latest half only, archived plus currently listed rank competition. See m1d_listed_rank."
+
   - artifact_id: spike-m1d-retired-rank-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_retired_rank
