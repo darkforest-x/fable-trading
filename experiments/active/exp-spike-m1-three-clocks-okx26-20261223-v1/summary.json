@@ -1,0 +1,401 @@
+{
+  "code": "d547da738dc37459235aecb556eb17b4f9cd927a",
+  "generated_utc": "2026-12-23T05:03:55.686018+00:00",
+  "python": "3.9.6",
+  "sources": {
+    "inputs": {
+      "15m": {
+        "directory": "experiments/active/exp-spike-chart-quarter-okx26-20261219-v1",
+        "feed_file": "okx26-chart-quarter.json.gz",
+        "capital_file": "okx26-chart-quarter-capital.json.gz",
+        "feed_sha256": "0a66ba491f6ddf91de122c2879b3318109ac1742326fafea5ab2c004ae4b38ac",
+        "capital_sha256": "00f02ed7eae61685088f56101e9bfbb355b9c45c7522a76a7eb9998687f0c7a7"
+      },
+      "1h": {
+        "directory": "experiments/active/exp-spike-m1-quarter-okx26-20261219-v1",
+        "feed_file": "okx26-quarter.json.gz",
+        "capital_file": "okx26-quarter-capital.json.gz",
+        "feed_sha256": "2f8864f2e7f93f412821296896b9127d2a08c782ce88abaf3a36f7615aefa075",
+        "capital_sha256": "f268bd1249b2f7ce2a96833ac9b8fbd99c3cc526fd1ab93f303c069f47e801b4"
+      }
+    },
+    "symbols": [
+      "ETH-USDT-SWAP",
+      "SOL-USDT-SWAP",
+      "XRP-USDT-SWAP",
+      "DOGE-USDT-SWAP",
+      "SUI-USDT-SWAP",
+      "AAVE-USDT-SWAP",
+      "ADA-USDT-SWAP",
+      "AVAX-USDT-SWAP",
+      "BNB-USDT-SWAP",
+      "ENA-USDT-SWAP",
+      "HYPE-USDT-SWAP",
+      "INJ-USDT-SWAP",
+      "LINK-USDT-SWAP",
+      "LTC-USDT-SWAP",
+      "MOODENG-USDT-SWAP",
+      "NIGHT-USDT-SWAP",
+      "PEPE-USDT-SWAP",
+      "PIPPIN-USDT-SWAP",
+      "TRUMP-USDT-SWAP",
+      "TRX-USDT-SWAP",
+      "UNI-USDT-SWAP",
+      "VVV-USDT-SWAP",
+      "WIF-USDT-SWAP",
+      "YB-USDT-SWAP",
+      "ZEC-USDT-SWAP"
+    ],
+    "windows": {
+      "preceding": [
+        1764547200000,
+        1780272000000
+      ],
+      "primary": [
+        1780272000000,
+        1796083200000
+      ]
+    },
+    "minimum_stop": 0.002,
+    "risk": [
+      1000.0,
+      2,
+      0.01,
+      0.75
+    ],
+    "costs": [
+      0.0002,
+      0.0005,
+      0.0005
+    ],
+    "skipped_symbol_batches": {
+      "NIGHT-USDT-SWAP": 10,
+      "PIPPIN-USDT-SWAP": 9,
+      "VVV-USDT-SWAP": 40,
+      "YB-USDT-SWAP": 1,
+      "ZEC-USDT-SWAP": 5
+    },
+    "feed_batches": 54,
+    "versions": [
+      "3.12.12",
+      "2.5.3",
+      "3.0.5",
+      "1.231.0"
+    ],
+    "signal_counts": {
+      "15m": {
+        "M1-A": 582,
+        "M1-B": 409,
+        "M1-C": 966,
+        "M1-D": 628
+      },
+      "1h": {
+        "M1-A": 281,
+        "M1-B": 164,
+        "M1-C": 453,
+        "M1-D": 306
+      }
+    },
+    "skip_counts": {
+      "15m": {
+        "insufficient_room": 18,
+        "next_quote/insufficient_room": 7,
+        "stale_retest": 10
+      },
+      "1h": {
+        "insufficient_room": 7,
+        "next_quote/insufficient_room": 5,
+        "stale_retest": 10
+      }
+    },
+    "eligible_receipt_counts": {
+      "15m": 2550,
+      "1h": 1182
+    },
+    "matches_by_model": {
+      "M1-A": 180,
+      "M1-B": 114,
+      "M1-C": 383,
+      "M1-D": 246
+    },
+    "direct_inputs": {
+      "m5": "exp-spike-week-five-okx26-20261219-v1",
+      "feed_sha256": "5aefeb50877ae62a58567a1dfbd1a448a35fa93b2d3fac9ef7ccb5ab40ebda2e",
+      "capital_sha256": "0a80810a546149524c13425350884f2a8bfcea967290b71a553603f35949bfdb"
+    }
+  },
+  "groups": {
+    "M1-A": {
+      "signals": 101,
+      "symbol_weeks": 96,
+      "skip": {
+        "next_quote/insufficient_room": 1
+      },
+      "actual": {
+        "win": 0.43,
+        "gross_pct": -0.7194943289111745,
+        "fees_pct": 0.0919033692647983,
+        "friction_pct": 0.08674544681216968,
+        "funding_pct": 0.0056343284356337306,
+        "net_pct": -0.9037774734237766,
+        "net_r": -0.23114593089421903,
+        "first_paid": 0.38,
+        "final_paid": 0.12,
+        "worst_path_r": -0.23114593089421903,
+        "n": 100,
+        "wins": 43,
+        "total_r": -23.114593089421895,
+        "loss_tail_pct": -7.464478683960741,
+        "median_pct": -0.8322413364094381,
+        "ambiguous": 0,
+        "expiry_legs": 31
+      },
+      "paired": {
+        "win": 0.43,
+        "gross_pct": -0.7194943289111745,
+        "fees_pct": 0.0919033692647983,
+        "friction_pct": 0.08674544681216968,
+        "funding_pct": 0.0056343284356337306,
+        "net_pct": -0.9037774734237766,
+        "net_r": -0.23114593089421903,
+        "first_paid": 0.38,
+        "final_paid": 0.12,
+        "worst_path_r": -0.23114593089421903,
+        "n": 100,
+        "wins": 43,
+        "total_r": -23.114593089421895,
+        "loss_tail_pct": -7.464478683960741,
+        "median_pct": -0.8322413364094381,
+        "ambiguous": 0,
+        "expiry_legs": 31
+      },
+      "random": {
+        "win": 0.415,
+        "gross_pct": -0.3972698593939726,
+        "fees_pct": 0.09230422495573914,
+        "friction_pct": 0.08730613143911996,
+        "funding_pct": 0.006434831403568676,
+        "net_pct": -0.5833150471924003,
+        "net_r": -0.17393527900555095,
+        "first_paid": 0.355,
+        "final_paid": 0.125,
+        "worst_path_r": -0.17393527900555095,
+        "n": 100,
+        "wins": 41.5,
+        "total_r": -17.393527900555092,
+        "loss_tail_pct": -10.202549142758707,
+        "median_pct": -0.6476899970022015,
+        "ambiguous": 0.0,
+        "expiry_legs": 44.0
+      },
+      "ci95": {
+        "weeks": 37,
+        "net_pct": [
+          -1.5954924047318562,
+          -0.16136824776142503
+        ],
+        "delta_pct": [
+          -1.2260172963251528,
+          0.6743348567129853
+        ],
+        "delta_r": [
+          -0.3088971749523399,
+          0.22586196208584083
+        ]
+      },
+      "n_draws": 200,
+      "initial_15m": 290,
+      "last": {
+        "1h": 63,
+        "15m+1h": 31,
+        "15m": 6,
+        "5m": 1
+      },
+      "median_minutes_after_m15": 75
+    },
+    "M1-B": {
+      "signals": 63,
+      "symbol_weeks": 62,
+      "skip": {
+        "insufficient_room": 1
+      },
+      "actual": {
+        "win": 0.5483870967741935,
+        "gross_pct": 0.6109492707668113,
+        "fees_pct": 0.08808328857696372,
+        "friction_pct": 0.08034246395990544,
+        "funding_pct": -0.011153586212469202,
+        "net_pct": 0.4536771044424113,
+        "net_r": 0.1367779595286994,
+        "first_paid": 0.532258064516129,
+        "final_paid": 0.27419354838709675,
+        "worst_path_r": 0.1367779595286994,
+        "n": 62,
+        "wins": 34,
+        "total_r": 8.480233490779352,
+        "loss_tail_pct": -8.150657125801276,
+        "median_pct": 0.3390461359679614,
+        "ambiguous": 0,
+        "expiry_legs": 11
+      },
+      "paired": {
+        "win": 0.5483870967741935,
+        "gross_pct": 0.6109492707668113,
+        "fees_pct": 0.08808328857696372,
+        "friction_pct": 0.08034246395990544,
+        "funding_pct": -0.011153586212469202,
+        "net_pct": 0.4536771044424113,
+        "net_r": 0.1367779595286994,
+        "first_paid": 0.532258064516129,
+        "final_paid": 0.27419354838709675,
+        "worst_path_r": 0.1367779595286994,
+        "n": 62,
+        "wins": 34,
+        "total_r": 8.480233490779352,
+        "loss_tail_pct": -8.150657125801276,
+        "median_pct": 0.3390461359679614,
+        "ambiguous": 0,
+        "expiry_legs": 11
+      },
+      "random": {
+        "win": 0.5241935483870968,
+        "gross_pct": -0.053640255203699486,
+        "fees_pct": 0.08995463626483868,
+        "friction_pct": 0.08323984693046904,
+        "funding_pct": -0.00858773865950436,
+        "net_pct": -0.21824699973950282,
+        "net_r": -0.07444200602681474,
+        "first_paid": 0.47580645161290325,
+        "final_paid": 0.21774193548387097,
+        "worst_path_r": -0.07444200602681474,
+        "n": 62,
+        "wins": 32.5,
+        "total_r": -4.615404373662514,
+        "loss_tail_pct": -5.505350947398833,
+        "median_pct": 0.06053401769426847,
+        "ambiguous": 0.0,
+        "expiry_legs": 15.0
+      },
+      "ci95": {
+        "weeks": 26,
+        "net_pct": [
+          -0.7165526591103022,
+          1.6336755844350153
+        ],
+        "delta_pct": [
+          -0.7964714999139025,
+          2.0788575148066406
+        ],
+        "delta_r": [
+          -0.2992539699446227,
+          0.7711655425998214
+        ]
+      },
+      "n_draws": 124,
+      "initial_15m": 181,
+      "last": {
+        "15m+1h": 27,
+        "1h": 34,
+        "15m": 2
+      },
+      "median_minutes_after_m15": 30
+    },
+    "合计": {
+      "signals": 164,
+      "symbol_weeks": 158,
+      "skip": {
+        "insufficient_room": 1,
+        "next_quote/insufficient_room": 1
+      },
+      "actual": {
+        "win": 0.47530864197530864,
+        "gross_pct": -0.21031221051589605,
+        "fees_pct": 0.09044136307562703,
+        "friction_pct": 0.08429492251068581,
+        "funding_pct": -0.000790675935862454,
+        "net_pct": -0.3842578201663465,
+        "net_r": -0.09033555307804036,
+        "first_paid": 0.4382716049382716,
+        "final_paid": 0.17901234567901234,
+        "worst_path_r": -0.09033555307804036,
+        "n": 162,
+        "wins": 77,
+        "total_r": -14.634359598642536,
+        "loss_tail_pct": -8.150657125801276,
+        "median_pct": -0.3146110928065997,
+        "ambiguous": 0,
+        "expiry_legs": 42
+      },
+      "paired": {
+        "win": 0.47530864197530864,
+        "gross_pct": -0.21031221051589605,
+        "fees_pct": 0.09044136307562703,
+        "friction_pct": 0.08429492251068581,
+        "funding_pct": -0.000790675935862454,
+        "net_pct": -0.3842578201663465,
+        "net_r": -0.09033555307804036,
+        "first_paid": 0.4382716049382716,
+        "final_paid": 0.17901234567901234,
+        "worst_path_r": -0.09033555307804036,
+        "n": 162,
+        "wins": 77,
+        "total_r": -14.634359598642536,
+        "loss_tail_pct": -8.150657125801276,
+        "median_pct": -0.3146110928065997,
+        "ambiguous": 0,
+        "expiry_legs": 42
+      },
+      "random": {
+        "win": 0.4567901234567901,
+        "gross_pct": -0.2657572948273248,
+        "fees_pct": 0.09140499965428342,
+        "friction_pct": 0.08574989909630293,
+        "funding_pct": 0.0006854527374543042,
+        "net_pct": -0.4435976463153655,
+        "net_r": -0.13585760663097293,
+        "first_paid": 0.4012345679012346,
+        "final_paid": 0.16049382716049382,
+        "worst_path_r": -0.13585760663097293,
+        "n": 162,
+        "wins": 74.0,
+        "total_r": -22.00893227421761,
+        "loss_tail_pct": -10.202549142758707,
+        "median_pct": -0.3555230843251762,
+        "ambiguous": 0.0,
+        "expiry_legs": 59.0
+      },
+      "ci95": {
+        "weeks": 48,
+        "net_pct": [
+          -1.0505483385962235,
+          0.3564958777553606
+        ],
+        "delta_pct": [
+          -0.7416898055658184,
+          0.9256807286953129
+        ],
+        "delta_r": [
+          -0.20935932987038863,
+          0.33222325751018905
+        ]
+      },
+      "n_draws": 324,
+      "initial_15m": 471,
+      "last": {
+        "1h": 97,
+        "15m+1h": 58,
+        "15m": 8,
+        "5m": 1
+      },
+      "median_minutes_after_m15": 60.0
+    }
+  },
+  "files": {
+    "signals.csv": "f80fada1a81962747cda0ede26b350c1fef3b5bc7d87be334b1b2d42ecc47d41",
+    "orders.json.gz": "d7f894754229943e028927bbb5d6d10eac518265786a65b6c74ce92ea4e6bb6a",
+    "cohorts.csv": "04d5baaa21445fafa4ec1b812b474b025b2b061e554c64fd9d0f51fb38a6acb8",
+    "config.json": "a4fc955f9873e9bd79ae7e528cf64c0e9431975650ea955c9126f3b042fabd17"
+  },
+  "training_eligible": false,
+  "production_eligible": false
+}

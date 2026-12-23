@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1-three-clocks-okx26-20261223-v1
+    artifact_type: manifest
+    role: native_m1_three_clocks
+    source_repo: darkforest-x/fable-trading
+    source_commit: d547da738dc37459235aecb556eb17b4f9cd927a
+    generator_commit: d547da738dc37459235aecb556eb17b4f9cd927a
+    source_path: experiments/active/exp-spike-m1-three-clocks-okx26-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1-three-clocks-okx26-20261223-v1/summary.json
+    sha256: 6a70eef98f199b97029e510813395c52813162d2003aef4c339430ef57c5b83c
+    size_bytes: 11391
+    config_hash: a4fc955f9873e9bd79ae7e528cf64c0e9431975650ea955c9126f3b042fabd17
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Later-clock NT receipts with matched controls and paired timing audit. See m1_three_clocks module and config."
+
   - artifact_id: spike-m1-five-fifteen-okx26-20261223-v1
     artifact_type: manifest
     role: native_m1_five_fifteen

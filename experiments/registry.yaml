@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1-three-clocks-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 51e191b5075758b1e801ce4586651df1f0e5d9c4
-    status: active
+    source_commit: d547da738dc37459235aecb556eb17b4f9cd927a
+    status: inconclusive
     question: "How do M1-A and M1-B perform when an initial M15 three-touch must be confirmed on both independent M5 and H1 before entry?"
     single_variable: "Require H1 as an additional confirmation on the existing M5 and M15 exact-sweep set. Compare both directions separately. No TP filter, other rule changes or search."
-    result: "Pending paired audit of later-clock fills."
+    result: "M15 first-touch plus direct M5 and H1: A 101 signals, 100 fills, 43 wins, mean net -0.90378% vs -0.58332% random. B 63 signals, 62 fills, 34 wins, +0.45368% vs -0.21825%, second half -0.42139%. Both paired difference intervals cross zero."
     notes: "From exp-spike-m1-five-fifteen-okx26-20261223-v1 and exp-spike-m1-family-okx26-20261223-v1. Last first-observation plus one 5m quote, locked NT order and controls. Compare timing against M15/H1 in the same calendar."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1-three-clocks-okx26-20261223-v1]
 
   - experiment_id: exp-spike-m1-five-fifteen-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
