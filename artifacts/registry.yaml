@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1-family-okx26-20261223-v1
+    artifact_type: manifest
+    role: native_m1_family_clocks
+    source_repo: darkforest-x/fable-trading
+    source_commit: 31599c124460e467b219a6b7389ba93c65ab0dc3
+    generator_commit: 31599c124460e467b219a6b7389ba93c65ab0dc3
+    source_path: experiments/active/exp-spike-m1-family-okx26-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1-family-okx26-20261223-v1/summary.json
+    sha256: d9eb5a3ff4765dd60208c223ae55ceeebc2d89c41885a9a0417e28039e5560f6
+    size_bytes: 65220
+    config_hash: 15aeaab2d168a04484cda054dc62544ad5a4ff531e5a542fda6d66ee7727c4fe
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Native receipts, paired random controls and exported chart index. Use m1a_macos_build --family, m1_family_charts and m1_family_summary as recorded in the learning note."
+
   - artifact_id: spike-m1a-missed-okx26-20261223-v1
     artifact_type: manifest
     role: native_m1a_missed_summary
