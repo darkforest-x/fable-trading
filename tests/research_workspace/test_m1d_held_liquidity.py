@@ -65,3 +65,66 @@ def test_same_close_payment_is_not_a_later_payment():
 def test_ranking_requires_every_symbol():
     with pytest.raises(AssertionError):
         q.weeks({})
+
+
+def test_archived_rank_membership_and_fills():
+    import csv
+    import gzip
+    import json
+    from decimal import Decimal
+
+    s = json.loads((q.ROOT / "summary.json").read_text())
+
+    def load(file):
+        with gzip.open(q.ROOT / ("okx60-" + file + ".json.gz")) as f:
+            return json.load(f)
+
+    record = load("accounts")
+    ranks = load("ranks")
+    assert len(ranks["daily"]) == 60
+    assert s["checks"]["parent_accounts"] == 16
+    for week, table in ranks["weekly"].items():
+        end = q.o.millis(week)
+        src = {
+            sym: {
+                int(k): Decimal(v)
+                for k, v in series.items()
+                if end - 7 * q.DAY <= int(k) < end
+            }
+            for sym, series in ranks["daily"].items()
+        }
+        complete = {sym: sum(x.values()) for sym, x in src.items() if len(x) == 7}
+        order = sorted(complete, key=lambda k: (-complete[k], k))
+        assert set(order) == set(table)
+        assert all(
+            table[sym][0] == i + 1 and Decimal(table[sym][1]) == complete[sym]
+            for i, sym in enumerate(order)
+        )
+
+    for tag in q.ARMS:
+        expected = set()
+        for key, item in record["events"].items():
+            v = record["subbars"][key]
+            ranking = ranks["weekly"][item["week"]].get(item["symbol"], [0, None])
+            assert ranking == [item["rank"], item["amount"]]
+            assert q.o.millis(item["week"]) <= item["t"]
+            if not 1 <= item["rank"] <= 20 or not max(v[:3]) >= v[6] > v[5]:
+                continue
+            if tag == "prior20" or max(v[:2]) >= v[6] > max(v[4:6]):
+                expected.add(key)
+        with (q.ROOT / ("okx60-" + tag + ".csv")).open(encoding="utf-8-sig") as src:
+            rows = list(csv.DictReader(src))
+        assert {v["事件ID"] for v in rows} == expected
+        assert len(rows) == s["total"][tag]["signals"] == len(expected)
+        trades = [r for r in rows if r["账户状态"] == "已成交"]
+        assert len(trades) == s["total"][tag]["all"]["trades"]
+        net = [float(t["净盈亏U"]) for t in trades]
+        assert sum(net) == pytest.approx(s["total"][tag]["all"]["net"])
+        assert sum(v > 0 for v in net) == s["total"][tag]["all"]["win"]
+        for r in trades:
+            assert float(r["初始风险金额U"]) <= 0.01 * float(r["入场盯市权益U"]) + 1e-9
+            assert (
+                float(r["持仓数量"]) * float(r["延迟报价"])
+                <= 0.75 * float(r["入场盯市权益U"]) + 1e-9
+            )
+    assert s["passed"] == s["total"]["held20"]["pass"]

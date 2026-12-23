@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-held-liquidity-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_held_liquidity
+    source_repo: darkforest-x/fable-trading
+    source_commit: 7035890b53088e4d52425d15ef07cd05b3c4823c
+    generator_commit: fe2d4ae7894a62c8b2a63faf59be55f23c9a50c4
+    source_path: experiments/active/exp-spike-m1d-held-liquidity-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-held-liquidity-okx60-20261223-v1/summary.json
+    sha256: 66f2ba843f43bf26a92cc8adefb4a71ba95adf67e0d35b8d928bf67b64b55acc
+    size_bytes: 63553
+    config_hash: 116ebf62fb3f6b8e8dee73efa8d503af9a8cf2175a1d28a25031a231d0f359c0
+    data_cutoff: "2024-06-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Separate replication for prior20 with original delayed payments. See m1d_held_liquidity."
+
   - artifact_id: spike-m1d-m5-hold-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_m5_hold
