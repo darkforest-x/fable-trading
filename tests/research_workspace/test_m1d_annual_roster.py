@@ -82,3 +82,18 @@ def test_month_crossing_preserves_actual_mixed_prints():
     v["fees", "X", "2026-06"][0].pop(0)
     with pytest.raises(AssertionError):
         ai.stamps(SimpleNamespace(done=v), "X", start, end)
+
+
+def test_all_five_scans_count_executable_before_room():
+    from yoyo.research_workspace.spike_goal import m1d_annual_inputs as ai
+    from yoyo.research_workspace.spike_goal import m1d_annual_scan as sc
+
+    counts = a.scan_counts(a.read(sc.SCAN)["packets"])
+    inputs = a.read(ai.INPUTS)
+    assert [row["room"] for row in counts.values()] == [4, 1, 0, 0, 0]
+    assert len(inputs["prior"]) == 295 and len(inputs["tail"]) == 15
+    for n in a.HALVES:
+        q = inputs[n]["period"]
+        assert len(q["bars"]) == len(q["funding"]) == counts[n]["executable"]
+        assert q["risk"] == [1000, 2, 0.01, 0.75]
+        assert q["costs"] == [0.0002, 0.0005, 0.0005]
