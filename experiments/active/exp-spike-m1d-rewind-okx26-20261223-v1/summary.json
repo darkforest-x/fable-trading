@@ -1,0 +1,1085 @@
+{
+  "code": "762e3efa21ed571642bc5a8d47e910fdf05fef62",
+  "created_utc": "2026-12-23T05:28:32.755412+00:00",
+  "files": {
+    "config.json": "036effc369015fc0ace8ec9129cbd2d43ea9c82f027700e1274c45501797e825",
+    "okx26-m1d-rewind.json.gz": "22c9ef7ecd71484797386700a2114fe118a047e1ea4b5cea62920dc2bf5bee29"
+  },
+  "sources": {
+    "m1d_rewind.py": "1cb029bcc92544ccbc7efcffeeb9ec47a56692b984913a8d5bab7361a6cff8e4",
+    "m1d_rewind_data.py": "f55b527023dc6806bee902d8212c61c7270c0cba0b8c825c4b631d90a90d796c",
+    "m1d_confluence.py": "b8c66eae1cec1ae64de4ea84733230d532c21c4095a8121c9a3b59aac974d62f"
+  },
+  "inputs": [
+    "3de9db7bb682b46513dc3eb0fa6aa305563fbb679cc644d274896cb5ea0266c6",
+    "1ac229064a2b2ab7032769c1c9b9f30a5a906867b3c9795c18801ee25e27465c",
+    "ee053102c76493da3cc5dec5def0e2772ba757fbb6844b440b30323673bab59c",
+    "59dd4ae94ea82066d59892bed98419bea3e54cc9424a0a46d0ea3d5a8dfb25af"
+  ],
+  "windows": {
+    "prior": [
+      1717200000000,
+      1733011200000
+    ]
+  },
+  "costs": [
+    0.0002,
+    0.0005,
+    0.0005
+  ],
+  "risk": [
+    1000.0,
+    2,
+    0.01,
+    0.75
+  ],
+  "versions": [
+    "3.12.12",
+    "2.5.3",
+    "3.0.5",
+    "1.231.0"
+  ],
+  "symbols": 18,
+  "packets": 53,
+  "reference_quotes": 32,
+  "clips": 4,
+  "decisions": 303762,
+  "results": {
+    "base": {
+      "accounts": {
+        "all": {
+          "trades": 14,
+          "accepted": [
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1717419600.0/1717387200.0/M1-D/1717551900",
+              "equity": 1000.0,
+              "units": 6586.458241854747,
+              "risk": 7.3254588565909,
+              "net": -8.810612082074217,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/SUI-USDT-SWAP/1717639200.0/1717660800.0/M1-D/1717759800",
+              "equity": 991.1893879179257,
+              "units": 307.27885045662225,
+              "risk": 9.911893879179258,
+              "net": 9.929032357063486,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/BNB-USDT-SWAP/1719457200.0/1719421200.0/M1-D/1719538200",
+              "equity": 1001.1184202749893,
+              "units": 0.8153791311049374,
+              "risk": 10.011184202749893,
+              "net": 0.31286709063057844,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/SOL-USDT-SWAP/1719795600.0/1719831600.0/M1-D/1719927000",
+              "equity": 1001.4312873656198,
+              "units": 2.806772837222958,
+              "risk": 10.014312873656198,
+              "net": 1.0291963421028405,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1719842400.0/1719878400.0/M1-D/1719972900",
+              "equity": 1002.4604837077227,
+              "units": 5827.806858234183,
+              "risk": 7.256202319187375,
+              "net": 0.9656103271348984,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/ADA-USDT-SWAP/1720990800.0/1720958400.0/M1-D/1721101500",
+              "equity": 1003.4260940348576,
+              "units": 750.0120295055311,
+              "risk": 10.034260940348576,
+              "net": 2.572505625962546,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/AAVE-USDT-SWAP/1722618000.0/1722610800.0/M1-D/1722695400",
+              "equity": 1005.9985996608201,
+              "units": 1.6316974699908675,
+              "risk": 10.059985996608201,
+              "net": 4.070976679745456,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/ETH-USDT-SWAP/1724184000.0/1724166000.0/M1-D/1724270400",
+              "equity": 1010.0695763405656,
+              "units": 0.16624307661172244,
+              "risk": 10.100695763405657,
+              "net": -10.962163223820522,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/BNB-USDT-SWAP/1725721200.0/1725728400.0/M1-D/1725785100",
+              "equity": 999.1074131167451,
+              "units": 1.127845316803255,
+              "risk": 9.991074131167451,
+              "net": 3.4722015099902652,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/WIF-USDT-SWAP/1726106400.0/1726063200.0/M1-D/1726265700",
+              "equity": 1002.5796146267353,
+              "units": 144.2643626434234,
+              "risk": 10.025796146267353,
+              "net": 10.526023016176094,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1726412400.0/1726452000.0/M1-D/1726587900",
+              "equity": 1013.1056376429115,
+              "units": 5022.834098378364,
+              "risk": 10.131056376429115,
+              "net": -11.767649040922366,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1729998000.0/1730023200.0/M1-D/1730118600",
+              "equity": 1001.3379886019891,
+              "units": 1394.1163208336586,
+              "risk": 10.01337988601989,
+              "net": 0.37927809759527764,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1732276800.0/1732280400.0/M1-D/1732327200",
+              "equity": 1001.7172666995843,
+              "units": 83.89451321582422,
+              "risk": 10.017172666995844,
+              "net": 2.1160739746009893,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/LINK-USDT-SWAP/1732492800.0/1732496400.0/M1-D/1732533300",
+              "equity": 1003.8333406741854,
+              "units": 10.999810327777368,
+              "risk": 10.038333406741854,
+              "net": 1.980514573538305,
+              "model": "M1-D"
+            }
+          ],
+          "skips": [],
+          "end": 1005.8138552477236,
+          "max_dd": 0.014869537192376159,
+          "peak": 1726690500000,
+          "trough": 1732389900000,
+          "peak_equity": 1015.1693497876394,
+          "trough_equity": 1000.0742513844117,
+          "components": {
+            "gross": 16.071211934213736,
+            "fees": 5.423875901136987,
+            "friction": 4.866717519137492,
+            "funding": -0.03323673378437578,
+            "net": 5.81385524772363
+          },
+          "win": 11,
+          "maximum_exposure": 0.7621759778450042,
+          "threshold": false,
+          "candidates": 14,
+          "ambiguous": 0,
+          "stress": {
+            "end": 1005.8138552477236,
+            "max_dd": 0.014869537192376159,
+            "trades": 14
+          },
+          "subset_ceiling": 1037.944467696939
+        },
+        "matched": {
+          "trades": 14,
+          "accepted": [
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1717419600.0/1717387200.0/M1-D/1717551900",
+              "equity": 1000.0,
+              "units": 6586.458241854747,
+              "risk": 7.3254588565909,
+              "net": -8.810612082074217,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/SUI-USDT-SWAP/1717639200.0/1717660800.0/M1-D/1717759800",
+              "equity": 991.1893879179257,
+              "units": 307.27885045662225,
+              "risk": 9.911893879179258,
+              "net": 9.929032357063486,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/BNB-USDT-SWAP/1719457200.0/1719421200.0/M1-D/1719538200",
+              "equity": 1001.1184202749893,
+              "units": 0.8153791311049374,
+              "risk": 10.011184202749893,
+              "net": 0.31286709063057844,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/SOL-USDT-SWAP/1719795600.0/1719831600.0/M1-D/1719927000",
+              "equity": 1001.4312873656198,
+              "units": 2.806772837222958,
+              "risk": 10.014312873656198,
+              "net": 1.0291963421028405,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1719842400.0/1719878400.0/M1-D/1719972900",
+              "equity": 1002.4604837077227,
+              "units": 5827.806858234183,
+              "risk": 7.256202319187375,
+              "net": 0.9656103271348984,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/ADA-USDT-SWAP/1720990800.0/1720958400.0/M1-D/1721101500",
+              "equity": 1003.4260940348576,
+              "units": 750.0120295055311,
+              "risk": 10.034260940348576,
+              "net": 2.572505625962546,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/AAVE-USDT-SWAP/1722618000.0/1722610800.0/M1-D/1722695400",
+              "equity": 1005.9985996608201,
+              "units": 1.6316974699908675,
+              "risk": 10.059985996608201,
+              "net": 4.070976679745456,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/ETH-USDT-SWAP/1724184000.0/1724166000.0/M1-D/1724270400",
+              "equity": 1010.0695763405656,
+              "units": 0.16624307661172244,
+              "risk": 10.100695763405657,
+              "net": -10.962163223820522,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/BNB-USDT-SWAP/1725721200.0/1725728400.0/M1-D/1725785100",
+              "equity": 999.1074131167451,
+              "units": 1.127845316803255,
+              "risk": 9.991074131167451,
+              "net": 3.4722015099902652,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/WIF-USDT-SWAP/1726106400.0/1726063200.0/M1-D/1726265700",
+              "equity": 1002.5796146267353,
+              "units": 144.2643626434234,
+              "risk": 10.025796146267353,
+              "net": 10.526023016176094,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1726412400.0/1726452000.0/M1-D/1726587900",
+              "equity": 1013.1056376429115,
+              "units": 5022.834098378364,
+              "risk": 10.131056376429115,
+              "net": -11.767649040922366,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1729998000.0/1730023200.0/M1-D/1730118600",
+              "equity": 1001.3379886019891,
+              "units": 1394.1163208336586,
+              "risk": 10.01337988601989,
+              "net": 0.37927809759527764,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1732276800.0/1732280400.0/M1-D/1732327200",
+              "equity": 1001.7172666995843,
+              "units": 83.89451321582422,
+              "risk": 10.017172666995844,
+              "net": 2.1160739746009893,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/LINK-USDT-SWAP/1732492800.0/1732496400.0/M1-D/1732533300",
+              "equity": 1003.8333406741854,
+              "units": 10.999810327777368,
+              "risk": 10.038333406741854,
+              "net": 1.980514573538305,
+              "model": "M1-D"
+            }
+          ],
+          "skips": [],
+          "end": 1005.8138552477236,
+          "max_dd": 0.014869537192376159,
+          "peak": 1726690500000,
+          "trough": 1732389900000,
+          "peak_equity": 1015.1693497876394,
+          "trough_equity": 1000.0742513844117,
+          "components": {
+            "gross": 16.071211934213736,
+            "fees": 5.423875901136987,
+            "friction": 4.866717519137492,
+            "funding": -0.03323673378437578,
+            "net": 5.81385524772363
+          },
+          "win": 11,
+          "maximum_exposure": 0.7621759778450042,
+          "threshold": false,
+          "candidates": 14,
+          "ambiguous": 0,
+          "stress": {
+            "end": 1005.8138552477236,
+            "max_dd": 0.014869537192376159,
+            "trades": 14
+          },
+          "subset_ceiling": 1037.944467696939
+        },
+        "random1": {
+          "trades": 14,
+          "accepted": [
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1719842400.0/1719878400.0/M1-D/1719972900",
+              "equity": 1000.0,
+              "units": 6582.411795681938,
+              "risk": 7.2380200105318995,
+              "net": -8.72972470141967,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1717419600.0/1717387200.0/M1-D/1717551900",
+              "equity": 991.2702752985804,
+              "units": 6395.84227868148,
+              "risk": 7.261839323215008,
+              "net": -8.706062011606862,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/SUI-USDT-SWAP/1717639200.0/1717660800.0/M1-D/1717759800",
+              "equity": 982.5642132869734,
+              "units": 406.3776286827904,
+              "risk": 9.825642132869735,
+              "net": -10.529065944813484,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/BNB-USDT-SWAP/1719457200.0/1719421200.0/M1-D/1719538200",
+              "equity": 972.03514734216,
+              "units": 0.7852607708997581,
+              "risk": 9.7203514734216,
+              "net": 0.2921765670177512,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/SOL-USDT-SWAP/1719795600.0/1719831600.0/M1-D/1719927000",
+              "equity": 972.3273239091777,
+              "units": 2.339620544349844,
+              "risk": 9.723273239091778,
+              "net": 0.9992853229241638,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/ADA-USDT-SWAP/1720990800.0/1720958400.0/M1-D/1721101500",
+              "equity": 973.3266092321019,
+              "units": 950.5699642870685,
+              "risk": 9.733266092321019,
+              "net": 2.4514379264961264,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/WIF-USDT-SWAP/1726106400.0/1726063200.0/M1-D/1726265700",
+              "equity": 975.778047158598,
+              "units": 160.05098638414043,
+              "risk": 9.757780471585981,
+              "net": 3.214815791633164,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/AAVE-USDT-SWAP/1722618000.0/1722610800.0/M1-D/1722695400",
+              "equity": 978.9928629502311,
+              "units": 1.2435633226046934,
+              "risk": 9.789928629502311,
+              "net": 0.7476455874324833,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/ETH-USDT-SWAP/1724184000.0/1724166000.0/M1-D/1724270400",
+              "equity": 979.7405085376637,
+              "units": 0.1780114999173289,
+              "risk": 9.797405085376637,
+              "net": 1.74788140486734,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/BNB-USDT-SWAP/1725721200.0/1725728400.0/M1-D/1725785100",
+              "equity": 981.4883899425311,
+              "units": 0.9949809081459172,
+              "risk": 9.814883899425311,
+              "net": 0.49365583651383693,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1726412400.0/1726452000.0/M1-D/1726587900",
+              "equity": 981.9820457790448,
+              "units": 4780.595130612158,
+              "risk": 9.819820457790449,
+              "net": 5.730267574232026,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1729998000.0/1730023200.0/M1-D/1730118600",
+              "equity": 987.7123133532768,
+              "units": 1313.4646914896125,
+              "risk": 9.877123133532768,
+              "net": 0.30041982156768127,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/LINK-USDT-SWAP/1732492800.0/1732496400.0/M1-D/1732533300",
+              "equity": 988.0127331748446,
+              "units": 13.95492888904018,
+              "risk": 9.880127331748445,
+              "net": 6.615333948480766,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1732276800.0/1732280400.0/M1-D/1732327200",
+              "equity": 994.6280671233253,
+              "units": 106.3690286344837,
+              "risk": 9.946280671233254,
+              "net": 2.1011017174646396,
+              "model": "M1-D"
+            }
+          ],
+          "skips": [],
+          "end": 996.72916884079,
+          "max_dd": 0.03046088254422208,
+          "peak": 1717113600000,
+          "trough": 1719924300000,
+          "peak_equity": 1000.0,
+          "trough_equity": 969.539117455778,
+          "components": {
+            "gross": 6.80464942893727,
+            "fees": 5.370137912835462,
+            "friction": 4.852650740509961,
+            "funding": -0.14730806519811435,
+            "net": -3.2708311592100365
+          },
+          "win": 11,
+          "maximum_exposure": 0.7629322201323232,
+          "threshold": false,
+          "candidates": 14,
+          "ambiguous": 0,
+          "stress": {
+            "end": 996.72916884079,
+            "max_dd": 0.03046088254422208,
+            "trades": 14
+          },
+          "subset_ceiling": 1025.4044533061178
+        },
+        "random2": {
+          "trades": 14,
+          "accepted": [
+            {
+              "event": "V4.2/SUI-USDT-SWAP/1717639200.0/1717660800.0/M1-D/1717759800",
+              "equity": 1000.0,
+              "units": 384.99890275312714,
+              "risk": 10.0,
+              "net": -10.71002908145518,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1717419600.0/1717387200.0/M1-D/1717551900",
+              "equity": 989.2899709185448,
+              "units": 6357.904697419954,
+              "risk": 7.247375564589,
+              "net": 0.7483298544696617,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/ADA-USDT-SWAP/1720990800.0/1720958400.0/M1-D/1721101500",
+              "equity": 990.0383007730145,
+              "units": 922.7512776097146,
+              "risk": 9.900383007730145,
+              "net": -10.569997862193345,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/SOL-USDT-SWAP/1719795600.0/1719831600.0/M1-D/1719927000",
+              "equity": 979.4683029108212,
+              "units": 2.6795787683792986,
+              "risk": 9.794683029108212,
+              "net": -10.645097578387167,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1719842400.0/1719878400.0/M1-D/1719972900",
+              "equity": 968.823205332434,
+              "units": 5417.262387231234,
+              "risk": 7.0126461602708545,
+              "net": 0.5560463398533235,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/BNB-USDT-SWAP/1719457200.0/1719421200.0/M1-D/1719538200",
+              "equity": 967.7156155263733,
+              "units": 0.7607346683200619,
+              "risk": 9.677156155263733,
+              "net": 0.29087817126781856,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/ETH-USDT-SWAP/1724184000.0/1724166000.0/M1-D/1724270400",
+              "equity": 969.6701298435551,
+              "units": 0.1307289740145475,
+              "risk": 9.696701298435551,
+              "net": 1.6998328070774529,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/AAVE-USDT-SWAP/1722618000.0/1722610800.0/M1-D/1722695400",
+              "equity": 971.3699626506326,
+              "units": 1.3713870357713576,
+              "risk": 9.713699626506326,
+              "net": -10.067906595018947,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1726412400.0/1726452000.0/M1-D/1726587900",
+              "equity": 961.3020560556137,
+              "units": 4705.806031210145,
+              "risk": 9.613020560556137,
+              "net": -10.982718347502471,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/WIF-USDT-SWAP/1726106400.0/1726063200.0/M1-D/1726265700",
+              "equity": 950.3193377081111,
+              "units": 145.78155420072,
+              "risk": 9.50319337708111,
+              "net": 3.110744370807475,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/BNB-USDT-SWAP/1725721200.0/1725728400.0/M1-D/1725785100",
+              "equity": 953.4300820789186,
+              "units": 0.9507510841964011,
+              "risk": 9.534300820789186,
+              "net": -10.607995753534139,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1729998000.0/1730023200.0/M1-D/1730118600",
+              "equity": 942.8220863253845,
+              "units": 1252.38713945616,
+              "risk": 9.428220863253845,
+              "net": 0.27367465787160455,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/LINK-USDT-SWAP/1732492800.0/1732496400.0/M1-D/1732533300",
+              "equity": 943.0957609832561,
+              "units": 13.39842004176325,
+              "risk": 9.43095760983256,
+              "net": 6.315024784317596,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1732276800.0/1732280400.0/M1-D/1732327200",
+              "equity": 949.4107857675737,
+              "units": 113.4175994504283,
+              "risk": 9.494107857675736,
+              "net": -9.708086241884756,
+              "model": "M1-D"
+            }
+          ],
+          "skips": [],
+          "end": 939.702699525689,
+          "max_dd": 0.061186208833983624,
+          "peak": 1718398200000,
+          "trough": 1731452400000,
+          "peak_equity": 1000.4933375939878,
+          "trough_equity": 939.2769433029528,
+          "components": {
+            "gross": -49.4823943801797,
+            "fees": 5.536758637664469,
+            "friction": 5.179371053566617,
+            "funding": 0.09877640290029893,
+            "net": -60.29730047431107
+          },
+          "win": 7,
+          "maximum_exposure": 1.2223437188393986,
+          "threshold": false,
+          "candidates": 14,
+          "ambiguous": 0,
+          "stress": {
+            "end": 939.702699525689,
+            "max_dd": 0.061186208833983624,
+            "trades": 14
+          },
+          "subset_ceiling": 1013.7068319169134
+        }
+      },
+      "signals": 14,
+      "independent_wins": 11,
+      "admitted_pass": true,
+      "funded_win": {
+        "n": 14,
+        "weeks": 12,
+        "mean": 0.7857142857142857,
+        "ci95": [
+          0.5714285714285714,
+          1.0
+        ]
+      },
+      "funded_net_r": {
+        "n": 14,
+        "weeks": 12,
+        "mean": 0.0231530113306792,
+        "ci95": [
+          -0.2774334770202096,
+          0.3025681738833713
+        ]
+      },
+      "paired_delta_r": {
+        "n": 14,
+        "weeks": 12,
+        "mean": 0.27630534756992503,
+        "ci95": [
+          -0.1298140532220863,
+          0.5989133510436262
+        ]
+      }
+    },
+    "far_room": {
+      "accounts": {
+        "all": {
+          "trades": 4,
+          "accepted": [
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1717419600.0/1717387200.0/M1-D/1717551900",
+              "equity": 1000.0,
+              "units": 6586.458241854747,
+              "risk": 7.3254588565909,
+              "net": -8.810612082074217,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/SUI-USDT-SWAP/1717639200.0/1717660800.0/M1-D/1717759800",
+              "equity": 991.1893879179257,
+              "units": 307.27885045662225,
+              "risk": 9.911893879179258,
+              "net": 9.929032357063486,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/WIF-USDT-SWAP/1726106400.0/1726063200.0/M1-D/1726265700",
+              "equity": 1001.1184202749893,
+              "units": 144.0541067507467,
+              "risk": 10.011184202749893,
+              "net": 10.510682024644652,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1732276800.0/1732280400.0/M1-D/1732327200",
+              "equity": 1011.6291022996339,
+              "units": 84.72463629584378,
+              "risk": 10.11629102299634,
+              "net": 2.137012195445373,
+              "model": "M1-D"
+            }
+          ],
+          "skips": [],
+          "end": 1013.7661144950793,
+          "max_dd": 0.009376250989994839,
+          "peak": 1717113600000,
+          "trough": 1717782300000,
+          "peak_equity": 1000.0,
+          "trough_equity": 990.6237490100052,
+          "components": {
+            "gross": 16.09189260521413,
+            "fees": 1.2622723547921055,
+            "friction": 1.1382479488420627,
+            "funding": -0.07474219349933216,
+            "net": 13.766114495079295
+          },
+          "win": 3,
+          "maximum_exposure": 0.7621759778450042,
+          "threshold": false,
+          "candidates": 4,
+          "ambiguous": 0,
+          "stress": {
+            "end": 1013.7661144950793,
+            "max_dd": 0.009376250989994839,
+            "trades": 4
+          },
+          "subset_ceiling": 1022.7774095005295
+        },
+        "matched": {
+          "trades": 4,
+          "accepted": [
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1717419600.0/1717387200.0/M1-D/1717551900",
+              "equity": 1000.0,
+              "units": 6586.458241854747,
+              "risk": 7.3254588565909,
+              "net": -8.810612082074217,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/SUI-USDT-SWAP/1717639200.0/1717660800.0/M1-D/1717759800",
+              "equity": 991.1893879179257,
+              "units": 307.27885045662225,
+              "risk": 9.911893879179258,
+              "net": 9.929032357063486,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/WIF-USDT-SWAP/1726106400.0/1726063200.0/M1-D/1726265700",
+              "equity": 1001.1184202749893,
+              "units": 144.0541067507467,
+              "risk": 10.011184202749893,
+              "net": 10.510682024644652,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1732276800.0/1732280400.0/M1-D/1732327200",
+              "equity": 1011.6291022996339,
+              "units": 84.72463629584378,
+              "risk": 10.11629102299634,
+              "net": 2.137012195445373,
+              "model": "M1-D"
+            }
+          ],
+          "skips": [],
+          "end": 1013.7661144950793,
+          "max_dd": 0.009376250989994839,
+          "peak": 1717113600000,
+          "trough": 1717782300000,
+          "peak_equity": 1000.0,
+          "trough_equity": 990.6237490100052,
+          "components": {
+            "gross": 16.09189260521413,
+            "fees": 1.2622723547921055,
+            "friction": 1.1382479488420627,
+            "funding": -0.07474219349933216,
+            "net": 13.766114495079295
+          },
+          "win": 3,
+          "maximum_exposure": 0.7621759778450042,
+          "threshold": false,
+          "candidates": 4,
+          "ambiguous": 0,
+          "stress": {
+            "end": 1013.7661144950793,
+            "max_dd": 0.009376250989994839,
+            "trades": 4
+          },
+          "subset_ceiling": 1022.7774095005295
+        },
+        "random1": {
+          "trades": 4,
+          "accepted": [
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1717419600.0/1717387200.0/M1-D/1717551900",
+              "equity": 1000.0,
+              "units": 6452.167928423951,
+              "risk": 7.3257914659326095,
+              "net": -8.782732851526807,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/SUI-USDT-SWAP/1717639200.0/1717660800.0/M1-D/1717759800",
+              "equity": 991.2172671484732,
+              "units": 409.9564355043184,
+              "risk": 9.912172671484733,
+              "net": -10.621791258334692,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/WIF-USDT-SWAP/1726106400.0/1726063200.0/M1-D/1726265700",
+              "equity": 980.5954758901385,
+              "units": 160.84116015630462,
+              "risk": 9.805954758901384,
+              "net": 3.230687378421082,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1732276800.0/1732280400.0/M1-D/1732327200",
+              "equity": 983.8261632685596,
+              "units": 105.21383499133866,
+              "risk": 9.838261632685597,
+              "net": 2.078283239390944,
+              "model": "M1-D"
+            }
+          ],
+          "skips": [],
+          "end": 985.9044465079505,
+          "max_dd": 0.01975859109380773,
+          "peak": 1718012100000,
+          "trough": 1723818000000,
+          "peak_equity": 1000.1313232815893,
+          "trough_equity": 980.3701374247595,
+          "components": {
+            "gross": -11.394915513285572,
+            "fees": 1.4034451746380419,
+            "friction": 1.3698151319902767,
+            "funding": -0.07262232786441686,
+            "net": -14.09555349204947
+          },
+          "win": 2,
+          "maximum_exposure": 0.7629322201323233,
+          "threshold": false,
+          "candidates": 4,
+          "ambiguous": 0,
+          "stress": {
+            "end": 985.9044465079505,
+            "max_dd": 0.01975859109380773,
+            "trades": 4
+          },
+          "subset_ceiling": 1005.4140272439366
+        },
+        "random2": {
+          "trades": 4,
+          "accepted": [
+            {
+              "event": "V4.2/SUI-USDT-SWAP/1717639200.0/1717660800.0/M1-D/1717759800",
+              "equity": 1000.0,
+              "units": 384.99890275312714,
+              "risk": 10.0,
+              "net": -10.71002908145518,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/TRX-USDT-SWAP/1717419600.0/1717387200.0/M1-D/1717551900",
+              "equity": 989.2899709185448,
+              "units": 6357.904697419954,
+              "risk": 7.247375564589,
+              "net": 0.7483298544696617,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/WIF-USDT-SWAP/1726106400.0/1726063200.0/M1-D/1726265700",
+              "equity": 990.0383007730145,
+              "units": 151.87455045691226,
+              "risk": 9.900383007730145,
+              "net": 3.240759130968452,
+              "model": "M1-D"
+            },
+            {
+              "event": "V4.2/XRP-USDT-SWAP/1732276800.0/1732280400.0/M1-D/1732327200",
+              "equity": 993.2790599039829,
+              "units": 118.65814908307478,
+              "risk": 9.93279059903983,
+              "net": -10.15665602325141,
+              "model": "M1-D"
+            }
+          ],
+          "skips": [],
+          "end": 983.1224038807316,
+          "max_dd": 0.01736236820430037,
+          "peak": 1718398200000,
+          "trough": 1731894900000,
+          "peak_equity": 1000.4933375939878,
+          "trough_equity": 983.1224038807316,
+          "components": {
+            "gross": -14.556882258708923,
+            "fees": 1.3099356939386069,
+            "friction": 1.2139663810737655,
+            "funding": -0.20318821445281743,
+            "net": -16.877596119268475
+          },
+          "win": 2,
+          "maximum_exposure": 0.7574037037613427,
+          "threshold": false,
+          "candidates": 4,
+          "ambiguous": 0,
+          "stress": {
+            "end": 983.1224038807316,
+            "max_dd": 0.01736236820430037,
+            "trades": 4
+          },
+          "subset_ceiling": 1004.0322747694526
+        }
+      },
+      "signals": 4,
+      "independent_wins": 3,
+      "admitted_pass": false,
+      "funded_win": {
+        "n": 4,
+        "weeks": 3,
+        "mean": 0.75,
+        "ci95": [
+          0.5,
+          1.0
+        ]
+      },
+      "funded_net_r": {
+        "n": 4,
+        "weeks": 3,
+        "mean": 0.26503227559346526,
+        "ci95": [
+          -0.10050475573079065,
+          1.0498939797509226
+        ]
+      },
+      "paired_delta_r": {
+        "n": 4,
+        "weeks": 3,
+        "mean": 0.6891211658426653,
+        "ci95": [
+          0.6168911608723258,
+          0.7214947145953324
+        ]
+      }
+    }
+  },
+  "stability": {
+    "base": {
+      "all": {
+        "prior_and_validation_wins": 68,
+        "prior_and_validation_n": 96,
+        "prior_end": 1005.8138552477236,
+        "validation_end": 1029.8896195721982,
+        "historical_rolling_six_positive": 17,
+        "historical_rolling_six_count": 19,
+        "historical_rolling_six_min_usdt": -7.881998098931263,
+        "historical_positive_months": 12,
+        "historical_loss_months": 12,
+        "historical_flat_months": 0,
+        "historical_latest_four_months_usdt": -55.39159347224768,
+        "validation_largest_symbol_net": 26.087688474555954,
+        "validation_largest_week_net": 26.06183058860357,
+        "five_half_years_end": 1082.2652641858417,
+        "five_half_years_wins": 100,
+        "five_half_years_n": 141
+      },
+      "matched": {
+        "prior_and_validation_wins": 66,
+        "prior_and_validation_n": 94,
+        "prior_end": 1005.8138552477236,
+        "validation_end": 1026.6116220271133,
+        "historical_rolling_six_positive": 16,
+        "historical_rolling_six_count": 19,
+        "historical_rolling_six_min_usdt": -9.744074687571128,
+        "historical_positive_months": 12,
+        "historical_loss_months": 12,
+        "historical_flat_months": 0,
+        "historical_latest_four_months_usdt": -57.185172503427566,
+        "validation_largest_symbol_net": 26.04086957716436,
+        "validation_largest_week_net": 26.06183058860357,
+        "five_half_years_end": 1078.8205621403877,
+        "five_half_years_wins": 98,
+        "five_half_years_n": 139
+      },
+      "random1": {
+        "prior_and_validation_wins": 59,
+        "prior_and_validation_n": 91,
+        "prior_end": 996.72916884079,
+        "validation_end": 959.4233143278611,
+        "historical_rolling_six_positive": 12,
+        "historical_rolling_six_count": 19,
+        "historical_rolling_six_min_usdt": -79.45191679179561,
+        "historical_positive_months": 15,
+        "historical_loss_months": 9,
+        "historical_flat_months": 0,
+        "historical_latest_four_months_usdt": -8.59064065363998,
+        "validation_largest_symbol_net": 30.92200409459425,
+        "validation_largest_week_net": 14.849904367366506,
+        "five_half_years_end": 1015.341827931697,
+        "five_half_years_wins": 95,
+        "five_half_years_n": 137
+      },
+      "random2": {
+        "prior_and_validation_wins": 68,
+        "prior_and_validation_n": 91,
+        "prior_end": 939.702699525689,
+        "validation_end": 1127.5881103737204,
+        "historical_rolling_six_positive": 18,
+        "historical_rolling_six_count": 19,
+        "historical_rolling_six_min_usdt": -8.51767737148407,
+        "historical_positive_months": 15,
+        "historical_loss_months": 9,
+        "historical_flat_months": 0,
+        "historical_latest_four_months_usdt": 8.131411153654199,
+        "validation_largest_symbol_net": 34.03571255656342,
+        "validation_largest_week_net": 19.819198722175177,
+        "five_half_years_end": 1052.9089024120485,
+        "five_half_years_wins": 101,
+        "five_half_years_n": 137
+      }
+    },
+    "far_room": {
+      "all": {
+        "prior_and_validation_wins": 27,
+        "prior_and_validation_n": 38,
+        "prior_end": 1013.7661144950793,
+        "validation_end": 1044.6977128057194,
+        "historical_rolling_six_positive": 19,
+        "historical_rolling_six_count": 19,
+        "historical_rolling_six_min_usdt": 1.8948733866752718,
+        "historical_positive_months": 17,
+        "historical_loss_months": 6,
+        "historical_flat_months": 1,
+        "historical_latest_four_months_usdt": -34.80088410614076,
+        "validation_largest_symbol_net": 30.82081991657686,
+        "validation_largest_week_net": 26.180438372725078,
+        "five_half_years_end": 1163.711578698702,
+        "five_half_years_wins": 50,
+        "five_half_years_n": 65
+      },
+      "matched": {
+        "prior_and_validation_wins": 27,
+        "prior_and_validation_n": 38,
+        "prior_end": 1013.7661144950793,
+        "validation_end": 1044.6977128057194,
+        "historical_rolling_six_positive": 19,
+        "historical_rolling_six_count": 19,
+        "historical_rolling_six_min_usdt": 1.8948733866752718,
+        "historical_positive_months": 17,
+        "historical_loss_months": 6,
+        "historical_flat_months": 1,
+        "historical_latest_four_months_usdt": -34.80088410614076,
+        "validation_largest_symbol_net": 30.82081991657686,
+        "validation_largest_week_net": 26.180438372725078,
+        "five_half_years_end": 1163.711578698702,
+        "five_half_years_wins": 50,
+        "five_half_years_n": 65
+      },
+      "random1": {
+        "prior_and_validation_wins": 21,
+        "prior_and_validation_n": 38,
+        "prior_end": 985.9044465079505,
+        "validation_end": 966.9387308078822,
+        "historical_rolling_six_positive": 5,
+        "historical_rolling_six_count": 19,
+        "historical_rolling_six_min_usdt": -76.87788535765344,
+        "historical_positive_months": 10,
+        "historical_loss_months": 13,
+        "historical_flat_months": 1,
+        "historical_latest_four_months_usdt": 2.645693921685506,
+        "validation_largest_symbol_net": 11.840268206171437,
+        "validation_largest_week_net": 11.591005728954476,
+        "five_half_years_end": 960.1809134646444,
+        "five_half_years_wins": 40,
+        "five_half_years_n": 66
+      },
+      "random2": {
+        "prior_and_validation_wins": 28,
+        "prior_and_validation_n": 37,
+        "prior_end": 983.1224038807316,
+        "validation_end": 1071.6726987422942,
+        "historical_rolling_six_positive": 11,
+        "historical_rolling_six_count": 19,
+        "historical_rolling_six_min_usdt": -23.644476750159697,
+        "historical_positive_months": 13,
+        "historical_loss_months": 10,
+        "historical_flat_months": 1,
+        "historical_latest_four_months_usdt": -6.806366606343772,
+        "validation_largest_symbol_net": 23.92749675787781,
+        "validation_largest_week_net": 19.601243642700386,
+        "five_half_years_end": 1029.2421301250704,
+        "five_half_years_wins": 46,
+        "five_half_years_n": 65
+      }
+    }
+  },
+  "training_eligible": false,
+  "production_eligible": false
+}

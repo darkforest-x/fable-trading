@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-rewind-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 06f63012d972caa8f8b7fde383e84636d372e1f2
-    status: active
+    source_commit: 762e3efa21ed571642bc5a8d47e910fdf05fef62
+    status: inconclusive
     question: "Does the previously locked M1-D recovery rule retain over 65 percent net wins and a positive 1000 USDT account in June-November 2024?"
     single_variable: "Shift only the calendar. Fixed far-room rule, baseline control, matched random entries, same native fills, exits, costs and finite account."
-    result: "Pending independent historical replay."
+    result: "All 53 original packets and 4 clips verified. 2024-06 to 2024-11 prior replication 3/4 +13.77 vs paired -14.10 and -16.88. Below prespecified 8 trades. 27/38 combined across non-selection calendars. No reranking."
     notes: "Parent exp-spike-m1d-confluence-okx26-20261223-v1. Historical backward replication, independent of the selection calendar. No reranking."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-rewind-okx26-20261223-v1]
 
   - experiment_id: exp-spike-m1d-confluence-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading

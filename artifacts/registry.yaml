@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-rewind-okx26-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_rewind
+    source_repo: darkforest-x/fable-trading
+    source_commit: 762e3efa21ed571642bc5a8d47e910fdf05fef62
+    generator_commit: 762e3efa21ed571642bc5a8d47e910fdf05fef62
+    source_path: experiments/active/exp-spike-m1d-rewind-okx26-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-rewind-okx26-20261223-v1/summary.json
+    sha256: 3ac40ea655b8ab7cdf1af747b20e71fdd48a9248b4f52c3a633c19df701f1d07
+    size_bytes: 38863
+    config_hash: 036effc369015fc0ace8ec9129cbd2d43ea9c82f027700e1274c45501797e825
+    data_cutoff: "2024-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Prior calendar, pinned Swift signals, native orders and matched accounts. See m1d_rewind and config."
+
   - artifact_id: spike-m1d-confluence-okx26-20261223-v1
     artifact_type: manifest
     role: native_m1d_confluence
