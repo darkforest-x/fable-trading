@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1-four-joint-okx82-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 51d80cb3514c973a508def297ce153f74d847fa3
+    status: active
+    question: "Does one-family-at-a-time shared net selection survive the next six months on 82 OKX swaps?"
+    single_variable: "Change only one M1 admission rule per step, reallocate the exact same 1000 USDT and matched accounts, ABCD order, same candidates. No change to priority, risk or execution."
+    result: "Pending locked study."
+    notes: "Chronological six-month check and a separate explicitly in-sample descriptive refit. The original 26 were previously reviewed. No monthly veto and no TP gate."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1-four-book-okx82-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 5ede875b8164a0a8cc415c06668f1e190e488027
