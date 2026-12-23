@@ -30,3 +30,47 @@ def test_joint_limits_preserve_duplicate_columns_and_ratio_of_totals():
     assert (b[2] <= b[3] + 1e-12).all()
     with pytest.raises(ValueError):
         m.limits(data, np.zeros((3, len(data)), int), 0.95)
+
+
+def test_all_frozen_arms_and_simultaneous_bounds_from_direct_week_draws():
+    import gzip
+    import json
+
+    cfg = m.config()
+    result = json.loads((m.ROOT / "summary.json").read_text())
+    assert all(m.sha(m.ROOT / key) == z for key, z in result["files"].items())
+    doc = json.loads(gzip.decompress((m.ROOT / "okx60-weekly.json.gz").read_bytes()))
+    x = np.array(doc["sums_and_counts"])
+    assert x.shape == (236, 16, 2, 2)
+    assert doc["weeks"] == m.calendar(cfg) and doc["labels"] == cfg["arms"]
+    assert (
+        np.count_nonzero(x[:, :, :, 1].sum(axis=(1, 2)) == 0)
+        == result["empty_weeks"]
+        == 88
+    )
+    assert result["distinct_signal_sets"] == 14
+    assert np.array_equal(x[:, 0], x[:, 2])
+    assert np.array_equal(x[:, 7], x[:, 8])
+    for block in cfg["blocks"]:
+        stats = result["results"][str(block)]
+        rng = np.random.default_rng(cfg["seed"])
+        starts = rng.integers(236, size=(cfg["draws"], 236 // block))
+        samples = np.stack([(starts + i) % 236 for i in range(block)], axis=-1).reshape(
+            cfg["draws"], 236
+        )
+        total = x.sum(axis=0)
+        means = total[..., 0] / total[..., 1]
+        raw = np.concatenate(
+            [x[chunk].sum(axis=1) for chunk in np.array_split(samples, 100)]
+        )
+        ratio = raw[..., 0] / raw[..., 1]
+        std = ratio.std(axis=0, ddof=1)
+        mx = ((ratio - means) / std).max(axis=(1, 2))
+        crit = sorted(mx)[9500]
+        assert crit == pytest.approx(stats["critical"])
+        for j, label in enumerate(cfg["arms"]):
+            for k, metric in enumerate(cfg["estimands"]):
+                z = stats["measures"][label][metric]
+                assert z["point"] == pytest.approx(means[j, k])
+                assert z["joint_lower"] == pytest.approx(means[j, k] - crit * std[j, k])
+                assert z["single_lower"] >= z["joint_lower"]

@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-common-weeks-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_common_weeks
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2c56ff78ad2eb881dfeeb2525e8e54f4b8a411ce
+    generator_commit: 2c56ff78ad2eb881dfeeb2525e8e54f4b8a411ce
+    source_path: experiments/active/exp-spike-m1d-common-weeks-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-common-weeks-okx60-20261223-v1/summary.json
+    sha256: d5e1d2ff37c1d689d842de40822c10c4da5813e4ef7a0649926270eff24d69d4
+    size_bytes: 15918
+    config_hash: 7b0aa9bf7faaa8a1a1128ce374e76275412dd32c95306ed4107744cedbf9553b
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Joint inference on archived native ledgers, no additional trades. See m1d_common_weeks."
+
   - artifact_id: spike-m1d-relative-btc-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_relative_btc
