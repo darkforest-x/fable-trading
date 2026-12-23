@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-listed-rank-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 2eca62d501f7ca3fb02de37e264a9cd215eeedb4
+    status: active
+    question: "Can previous full weeks from the full current OKX USDT perpetual list overturn the recent top-20 sample?"
+    single_variable: "Only add rank competitors from the public current USDT linear perpetual roster to the historical lower bound. Preserve current M1-D eligible contracts, rules, fees and two native paired clocks. No new fills from added contracts."
+    result: "Pending locked study."
+    notes: "UTC 2026-06-01 through 2026-11-30 only. Reconcile all old event amounts. Count only seven consecutive confirmed 1Dutc quote values after listing per instrument. Exclude missing entries from competition as unknown. Deduplicate by instrument and week. Historical partial rankings, no validation claim."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-retired-rank-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: 6b5cbfeae1eceeca80963fb018981d2aab7b5aec
