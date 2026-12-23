@@ -15,6 +15,20 @@ schema_version: 1
 
 experiments:
 
+  - experiment_id: exp-spike-m1d-common-weeks-okx60-20261223-v1
+    source_repo: darkforest-x/fable-trading
+    source_commit: 576026f66c16ce1350fd79cad03613d03dfd2fdf
+    status: active
+    question: "Across previously evaluated M1-D rules sharing the same 54 months, do historical win rate and paired net R clear their reference levels after accounting for multiple comparisons?"
+    single_variable: "Only change uncertainty accounting on frozen trades. Use common NY calendar weeks, with all rules and both endpoints resampled together. Include every label of the five registered sources. Never retune, rescore or choose a strategy. No new trade PnL."
+    result: "Pending locked study."
+    notes: "Same OKX60 retrospective 54 months. Use original funded wins and original independent net R versus the mean of both matched timings on paired events only. Include empty weeks. Four consecutive week circular block bootstrap, single-week sensitivity, one-sided approximate 95 percent simultaneous lower limits from the max standardized centered error. Confirm each previous win and paired estimate. Original stability gates unchanged."
+    holdout_consumed: false
+    training_eligible: false
+    production_eligible: false
+    reuse_allowed: false
+    artifacts: []
+
   - experiment_id: exp-spike-m1d-relative-btc-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
     source_commit: a1151345af8743c6141de81c028f5d1c35af538d
