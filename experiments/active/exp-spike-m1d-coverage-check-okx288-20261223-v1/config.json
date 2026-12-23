@@ -1,0 +1,51 @@
+{
+  "risk": [
+    1000,
+    2,
+    0.01,
+    0.75
+  ],
+  "costs": {
+    "tier": "OKX Lv1 on 2026-10-23",
+    "maker": 0.0002,
+    "taker": 0.0005,
+    "market_slippage": 0.0005,
+    "funding": "Same actual print method, one original print per eight-hour funding slot. Preserve December 2022 late timestamps. No invented settlements."
+  },
+  "gate": "Net win rate strictly over 65 percent, positive PnL, at least 20 annual fills and 8 per half, both half nets positive, drawdown at most 35 percent, matched equity above the two-draw mean. Also report each half independently.",
+  "controls": "Two original random clocks with matched symbol, NY six-hour block, minute, realized volatility bin, horizon, barriers, and costs. Reallocate control capital separately. Seed 20261219.",
+  "fixed": "Native short M1-D room plus M15 rejection, same first confirmation and 5m delayed quote, split midpoint and lower, identical costs incl. realized funding, risk and stop. Admit in existing score order, never sort entries by turnover. BTC remains in the original 26 only once.",
+  "dates_utc_exclusive": [
+    "2025-12-01",
+    "2026-06-01",
+    "2026-12-01"
+  ],
+  "freeze_utc": "2025-11-24",
+  "training_eligible": false,
+  "production_eligible": false,
+  "arms": [
+    "prior20",
+    "held20",
+    "weekly",
+    "held_weekly",
+    "fixed",
+    "held_fixed"
+  ],
+  "registered": "2026-12-23T09:51:38.351467+00:00",
+  "parent": "exp-spike-m1d-annual-roster-okx288-20261223-v1",
+  "summary": "270aff341175f3f580ad1c65eff22604c7450814d5cfb41596deb6d5952b4b86",
+  "question": "Could missing perpetual IDs and partial delisting archives in the provider directory change the preyear or weekly top membership?",
+  "single_variable": "Membership coverage audit only. Restore OKX native quoted volume for all three provider-only IDs PNUT RVN SOPH and incomplete ICX LRC monthly chains. Compare top 60 at the preyear cut and every weekly top 20 including the fixed roster. Preserve existing ranks and cash books.",
+  "cuts": "No new trade returns. Reconcile exact decimal days and shared weeks before adding any competitor. If any membership changes, isolate the affected slots before a new replay. Missing data stay unknown. Use an earlier OKX roster as an independent identity check. Historical directory limits remain.",
+  "provider": "data/research/cloud_close_okx_roster_audit/okex-swap-provider.json",
+  "earlier": "exp-cloud-allmarket-screen-20261108-v1",
+  "source": "https://static.okx.com/cdn/okex/traderecords/candlesticks/monthly",
+  "names": [
+    "ICX-USDT-SWAP",
+    "LRC-USDT-SWAP",
+    "PNUT-USDT-SWAP",
+    "RVN-USDT-SWAP",
+    "SOPH-USDT-SWAP"
+  ],
+  "run": ".venv/bin/python -m yoyo.research_workspace.spike_goal.m1d_coverage_check"
+}
