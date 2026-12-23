@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-edge-quarter-okx26-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_edge_quarter
+    source_repo: darkforest-x/fable-trading
+    source_commit: f29e617fb83455444989be500cd7704940b0d8a2
+    generator_commit: f29e617fb83455444989be500cd7704940b0d8a2
+    source_path: experiments/active/exp-spike-m1d-edge-quarter-okx26-20261223-v1/manifest.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-edge-quarter-okx26-20261223-v1/manifest.json
+    sha256: 9cf8d3001ae266853d4b9a8f48602dd5dfc17aa6e197bc967aea1a7dcd13ad86
+    size_bytes: 1100
+    config_hash: 2f8bbaf039a5ab1b65de3eddf18c5d12f85b9899fd0992bd64bc40441ec6bd9f
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Separate March to May 2022 prefix and descriptive linkage through November 2026. See m1d_edge_quarter and m1d_edge_link."
+
   - artifact_id: spike-m1d-clock-check-okx26-20261223-v1
     artifact_type: manifest
     role: native_m1d_clock_check

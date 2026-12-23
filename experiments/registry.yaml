@@ -17,17 +17,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-edge-quarter-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 222d3c36a2f7f98034700cb94162a4c66cfb140e
-    status: active
+    source_commit: f29e617fb83455444989be500cd7704940b0d8a2
+    status: inconclusive
     question: "Do the fixed M1-D gates admit different signals in the earliest contiguous complete June-adjacent quarter?"
     single_variable: "Frozen upper edge rejection versus the same room-only parent. March through May 2022. Preserve all costs, symbols, barriers, capacity and paired random clocks."
-    result: "Pending independent historical replay."
+    result: "Both gated rules returned 3/6 and -15.49 USDT in March through May 2022, vs +7.89/-4.92. The combined earlier 14/21 and +25.71 did not distinguish them. Full descriptive path with edge confirmation 80/105, +261.28 vs -89.38/-23.61, DD 4.05%. Prespecified annual decision unchanged."
     notes: "Parent exp-spike-m1d-clock-check-okx26-20261223-v1. Descriptive prefix only, annual replication decision unchanged."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-edge-quarter-okx26-20261223-v1]
 
   - experiment_id: exp-spike-m1d-clock-check-okx26-20261223-v1
     source_repo: darkforest-x/fable-trading
