@@ -31,17 +31,17 @@ experiments:
 
   - experiment_id: exp-spike-m1d-m5-hold-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading
-    source_commit: 8abb1541127f1548bc739c562df49a9911883e47
-    status: active
+    source_commit: fe2d4ae7894a62c8b2a63faf59be55f23c9a50c4
+    status: rejected
     question: "Does a confirmed rejection already in place before the final M5 inside the same M15 improve M1-D across periods?"
     single_variable: "M5 hold. During the original M15, the first or second M5 high must reach the upper edge. Both the second and third M5 closes must be strictly below that edge. No quote bar or future outcome as input. No search over lengths or thresholds."
-    result: "Pending independent historical replay."
+    result: "Rejected. In 30 viewed months 80/118 net wins and +90.47 U, but latest 17/28 and -11.45 U. Separate earlier transfer 16/21 and +22.89 U versus baseline +62.89 U. Second half -6.51 U. Prior20 slice diagnostic only."
     notes: "30 months already evaluated. Freeze before computing the M5 gate. June 2023 through May 2024 on the 34 additional names is separate, earlier historical validation with post-hoc name selection and listing warm-up. No live forward credit."
     holdout_consumed: false
     training_eligible: false
     production_eligible: false
     reuse_allowed: false
-    artifacts: []
+    artifacts: [spike-m1d-m5-hold-okx60-20261223-v1]
 
   - experiment_id: exp-spike-m1d-prior-turnover-okx60-20261223-v1
     source_repo: darkforest-x/fable-trading

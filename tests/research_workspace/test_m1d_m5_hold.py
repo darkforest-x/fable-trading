@@ -107,3 +107,82 @@ def test_actual_late_funding_second_cannot_enter_on_the_hour():
     )
     assert times.tolist() == [7000]
     assert amounts.tolist() == [0.1] and rates.tolist() == [0, 0.0005, 0]
+
+
+def test_committed_gates_and_matched_fills():
+    import csv
+    import gzip
+    import json
+
+    main = json.loads((a.ROOT / "summary.json").read_text())
+    with gzip.open(a.ROOT / "okx60-accounts.json.gz") as f:
+        history = json.load(f)
+    previous = a.w.read("okx60-accounts.json.gz")["merged"]
+    assert history["record"]["facts"] == previous["facts"]
+    for n, v in previous["accounts"].items():
+        for tag, part in v.items():
+            assert history["record"]["accounts"][n][tag] == part
+    for folder, record, paths, scores, arms, prefix in [
+        (
+            a.ROOT,
+            history["record"],
+            history["subbars"],
+            main["total"],
+            ["held", "held20"],
+            "okx60-",
+        ),
+        (
+            a.EARLY,
+            a.read("okx34-accounts.json.gz"),
+            a.read("okx34-subbars.json.gz"),
+            main["periods"]["separate_34"],
+            ["held", "all60"],
+            "okx34-",
+        ),
+    ]:
+        assert paths.keys() == record["facts"].keys() == record["gates"].keys()
+        for key, v in paths.items():
+            tags = record["gates"][key]
+            assert ("all60" in tags) == (max(v[:3]) >= v[6] > v[5])
+            assert ("held" in tags) == (max(v[:2]) >= v[6] > max(v[4:6]))
+            assert ("held20" in tags) == ("prior20" in tags and "held" in tags)
+        for tag in arms:
+            with (folder / (prefix + tag + ".csv")).open(encoding="utf-8-sig") as f:
+                rows = list(csv.DictReader(f))
+            assert (
+                len(rows)
+                == scores[tag]["signals"]
+                == sum(tag in v for v in record["gates"].values())
+            )
+            filled = [
+                float(row["净盈亏U"]) for row in rows if row["账户状态"] == "已成交"
+            ]
+            account = scores[tag]["all"]
+            assert sum(filled) == pytest.approx(account["net"])
+            assert len(filled) == account["trades"]
+            assert sum(v > 0 for v in filled) == account["win"]
+            assert abs(account["end"] - 1000 - sum(filled)) < 1e-6
+            assert scores[tag]["matched"]["trades"] <= scores[tag]["signals"]
+    assert main["passed"] == all(v["held"]["pass"] for v in main["periods"].values())
+
+
+def test_archives_and_true_funding_boundaries():
+    inputs = a.read("okx34-inputs.json.gz")
+    signals = a.read("okx34-signals.json.gz")
+    assert all(not x["residual_m15_diffs"] for x in inputs["checks"].values())
+    seen = set()
+    for k, v in inputs["periods"].items():
+        ticks = v["funding"]
+        assert set(ticks) == set(v["spans"])
+        seen.update(ticks)
+        for s, x in ticks.items():
+            assert x["ticks"] == [[t - t % a.o.FIVE, r] for t, r in x["prints"]]
+            if k == "first":
+                assert (
+                    x["prints"][-1]
+                    == inputs["periods"]["second"]["funding"][s]["prints"][0]
+                )
+        assert all(
+            row["symbol"] in ticks for b in signals[k]["batches"] for row in b["rows"]
+        )
+    assert seen == set(inputs["checks"]) and a.d.REFERENCE not in seen

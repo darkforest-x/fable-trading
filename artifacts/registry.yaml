@@ -19,6 +19,23 @@ schema_version: 1
 
 artifacts:
 
+  - artifact_id: spike-m1d-m5-hold-okx60-20261223-v1
+    artifact_type: manifest
+    role: native_m1d_m5_hold
+    source_repo: darkforest-x/fable-trading
+    source_commit: fe2d4ae7894a62c8b2a63faf59be55f23c9a50c4
+    generator_commit: fe2d4ae7894a62c8b2a63faf59be55f23c9a50c4
+    source_path: experiments/active/exp-spike-m1d-m5-hold-okx60-20261223-v1/summary.json
+    storage_uri: repo://experiments/active/exp-spike-m1d-m5-hold-okx60-20261223-v1/summary.json
+    sha256: 1f265a1864fa6010291c03a225a2041a2e9b12310b1b89252ebde1d2b99ea273
+    size_bytes: 350738
+    config_hash: f1f7ab1badf61039e55b9365c3552d646b6877aec68f8c8ef99a2fb63a1cf0a8
+    data_cutoff: "2026-12-01T00:00:00Z"
+    holdout_status: historical
+    training_eligible: false
+    production_eligible: false
+    notes: "Causal M5 path inside M15 on OKX60 and an earlier OKX34 year. See m1d_m5_hold."
+
   - artifact_id: spike-m1d-prior-turnover-okx60-20261223-v1
     artifact_type: manifest
     role: native_m1d_prior_turnover
